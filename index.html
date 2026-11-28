@@ -3030,7 +3030,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=17;
+const BUILD=18;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(d)MD[id]=d}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -3994,7 +3994,7 @@ function update(dt){
     else if(e.type==='guard'){ // pushes in behind its shield and rams the player at close range
       const want=d>5.5?1:d<4?-.4:0;p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.cd-=dt;e.bc=(e.bc||0)-dt;
       if(d<7.2&&P.y<4&&e.bc<=0){e.bc=1.6;t2.copy(tv).negate();damage(60,t2,p,'Svalinnの盾突進');P.vel.addScaledVector(tv,14);SFX.clank(true);shake=Math.max(shake,.45);play('clankL',sp(p,.8))}
-      if(e.cd<=0&&d<45){e.cd=2.6+rnd();for(let k=0;k<3;k++)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;tv.set(P.pos.x-e.m.position.x,0,P.pos.z-e.m.position.z).normalize();eShoot(e,tv,20,45,'grn',1.5);SFX.enemyShot(e.m.position)},k*140)}}
+      if(e.cd<=0&&d<45){e.cd=2.6+rnd();for(let k=0;k<3;k++)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;tv.set(P.pos.x-e.m.position.x,0,P.pos.z-e.m.position.z).normalize();eShoot(e,tv,20,20,'grn',1.5);SFX.enemyShot(e.m.position)},k*140)}}
     else if(e.type==='kolga'){const X=e.ex;for(const [i,w] of X.wings.entries())w.rotation.z=(i?-1:1)*Math.sin(now*5+e.ph)*.45;X.body.position.y=Math.sin(now*3+e.ph)*.08;
       e.cd-=dt;const want=d>40?1:d<24?-1:0;if(!(e.op>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);
       if(!(e.op>0)&&e.cd<=0&&d<60){e.op=2.2;e.shot=0;play('screech',sp(p,1.4,.25))}
