@@ -3464,9 +3464,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=46;
+const BUILD=47;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
@@ -4678,7 +4678,12 @@ function buildBeacon(){beacon=new THREE.Group();scene.add(beacon);const Bm=new T
 function beaconTick(dt){if(!beacon)return;const u=beacon.userData;const on=!!(drop&&!drop.imp);u.a+=((on?1:0)-u.a)*Math.min(1,dt*(on?6:1.6));beacon.visible=u.a>.01;if(!beacon.visible)return;
   beacon.position.set(P.pos.x,0,P.pos.z);const pl=.7+.3*Math.sin(now*9);u.Bm.opacity=.5*u.a*pl;u.core.material.opacity=.9*u.a;u.top.material.opacity=u.a;u.disc.material.opacity=.45*u.a*pl;
   u.rings.forEach((r,k)=>{const f=((now*.7+k/3)%1);r.scale.setScalar(1+f*5.5);r.material.opacity=u.a*.8*(1-f)})}
-function updateShip(dt){beaconTick(dt);if(!ship||!ship.visible)return;ship.position.addScaledVector(shipV,dt);for(const l of shipLights)l.visible=Math.sin(now*5)>0;
+// Meshy mothership model: replaces the hand-built hull and its containers (the model has its own); engine glows and nav lights stay
+function shipSculpt(){if(!ship||ship.userData.sc||!MD.w_ms)return;ship.userData.sc=1;const keep=new Set(shipLights);
+  ship.traverse(o=>{if(o.isMesh&&!keep.has(o)&&o!==shipCone&&!(o.material&&o.material.blending===THREE.AdditiveBlending))o.visible=false});
+  const W=wpMat('ms'),B=new THREE.MeshLambertMaterial({map:W.map,emissive:0x5a5a5e,emissiveMap:W.map}),G=new THREE.MeshBasicMaterial({map:W.emissiveMap,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  for(const mt of[B,G]){const m=new THREE.Mesh(wpGeo('ms','body'),mt);m.scale.setScalar(52);m.position.set(0,.5,-12);ship.add(m)}} // the hull's own texture lights its underside (seen from below on the drop), glow strips added on top
+function updateShip(dt){beaconTick(dt);if(!ship||!ship.visible)return;shipSculpt();ship.position.addScaledVector(shipV,dt);for(const l of shipLights)l.visible=Math.sin(now*5)>0;
   if(!drop&&!orbs.length){shipV.z+=dt*12;shipV.y+=dt*3}
   if(!drop&&!orbs.length&&ship.position.distanceTo(P.pos)>330)ship.visible=false;
   for(const b of shipBoxes){b.lamp.visible=Math.sin(now*4+b.z)>-.2;const op=drop&&b===shipBoxes[DROPBOX]?Math.min(1,drop.t/.45)*(drop.imp?Math.max(0,1-(drop.t-drop.ti)):1):0;b.door.rotation.x=-1.45*op}}
