@@ -749,16 +749,18 @@ function mergeInto(list,mtl,parent,ox,oz){let n=0;for(const g of list)n+=g.attri
 function propBegin(){propSB=SB;SB=LM.map(()=>[])}
 function propEnd(x,z,hw,hd,h,hp,kind){const list=SB;SB=propSB;const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const ms=[];list.forEach((L,i)=>{if(L.length)ms.push(mergeInto(L,LM[i],g,x,z))});
   props.push({g,ms,x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
-function hitProp(pr,dmg){if(!pr.alive)return;pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
+function hitProp(pr,dmg){if(!pr.alive||pr.kind==='bld')return;pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
 function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);
   if(pr.kind==='gas'){/* the gas tank goes up in a fireball that hurts nearby enemies */const fb=new V(pr.x,pr.h*.5,pr.z);explode(fb,3.4,false);setTimeout(()=>explode(fb.clone().setY(pr.h*.8),2.4,true),120);blast(fb.clone(),12,650);shake=Math.max(shake,1.2)}
+  if(pr.kind==='pole'){const a=rnd()*TAU;pr.rx=Math.cos(a)*1.45;pr.rz=Math.sin(a)*1.45;play('pipeSnap',sp(c,1,.3));for(let k=0;k<5;k++)spark(tv.set(pr.x,.6,pr.z),2,6);return}
   if(pr.kind==='car'||pr.kind==='tank')explode(c,1.4+R*.15);else{SFX.boom(1.2,c);play('clankL',sp(c,.8,.2))}
   for(let k=0;k<10+R*4;k++)puff(tv.set(pr.x+(rnd()-.5)*R*2.2,.4+rnd()*pr.h*.6,pr.z+(rnd()-.5)*R*2.2),1.2+rnd()*1.4,0x7a6a58,.5+rnd()*.6);
   for(let k=0;k<8+R*3;k++){const d=debris[dbi++%debris.length];d.m.position.set(pr.x+(rnd()-.5)*R,.5+rnd()*pr.h*.7,pr.z+(rnd()-.5)*R);d.v.set((rnd()-.5)*10,3+rnd()*7,(rnd()-.5)*10);d.av.set(rnd()*10,rnd()*10,rnd()*10);d.life=2.5+rnd();d.m.scale.set(.2+rnd()*.5,.15+rnd()*.35,.2+rnd()*.5);d.m.visible=true}
   for(let k=0;k<6;k++){const z0=.4+rnd()*.9;box(z0,z0*.5,z0*1.2,LM[4],(rnd()-.5)*R*2.4,z0*.2,(rnd()-.5)*R*2.4,pr.g).rotation.set(rnd(),rnd()*3,rnd())}
   shake=Math.max(shake,.25*Math.min(1,att(c)*2))}
 function updateProps(dt){for(const pr of props){if(pr.fl>0){pr.fl-=dt;pr.g.position.x=pr.x+(pr.fl>0?(rnd()-.5)*.12:0)}
-  if(!pr.alive&&pr.t<1){pr.t=Math.min(1,pr.t+dt*1.8);const k=1-Math.pow(1-pr.t,3);for(const m of pr.ms){m.scale.y=1-.74*k}pr.g.rotation.x=pr.rx*k;pr.g.rotation.z=pr.rz*k;if(pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
+  if(!pr.alive&&pr.t<1){const pole=pr.kind==='pole',bl=pr.kind==='bld';pr.t=Math.min(1,pr.t+dt*(pole?1.6:bl?.9:1.8));const k=pole?pr.t*pr.t:1-Math.pow(1-pr.t,3);if(!pole)for(const m of pr.ms){if(m.userData.sy==null)m.userData.sy=m.scale.y;m.scale.y=m.userData.sy*(1-(bl?.85:.74)*k)}pr.g.rotation.x=pr.rx*k;pr.g.rotation.z=pr.rz*k;
+    if(pole&&pr.t>=1&&!pr.dk){pr.dk=1;SFX.boom(.5,new V(pr.x,.5,pr.z))}if(!pole&&pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
 function propSeg(ax,ay,az,bx,by,bz){let best=null,bt=1;for(const pr of props){if(!pr.alive)continue;if(Math.abs(bx-pr.x)>pr.hw+4&&Math.abs(ax-pr.x)>pr.hw+4)continue;if(Math.abs(bz-pr.z)>pr.hd+4&&Math.abs(az-pr.z)>pr.hd+4)continue;const t=segBox(ax,ay,az,bx,by,bz,pr);if(t<bt){bt=t;best=pr}}return best?{pr:best,t:bt}:null}
 function propsAoe(pos,r,dmg){for(const pr of props){if(!pr.alive)continue;const dx=Math.max(0,Math.abs(pos.x-pr.x)-pr.hw),dz=Math.max(0,Math.abs(pos.z-pr.z)-pr.hd);if(Math.hypot(dx,dz)<r)hitProp(pr,dmg)}}
 // ===== map themes: sky / fog / ground / light per map =====
@@ -831,10 +833,19 @@ function dcRoad(c,h){for(let k=Math.floor((c-h-28)/40);k<=Math.ceil((c+h-20)/40)
 // Built from plain boxes as a stand-in until a Meshy model arrives (MD.w_tower is used instead when present).
 // DEAD CITY buildings from Meshy (damaged / collapsed): fitted into the lot, turned in 90-degree steps to face the streets; box ruins otherwise
 const CITYB=['bd1','bd2','bd3'];
-function cityBld(x,z,hw,hd,h){const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length||(WIP.cityModel&&!window.HP_TEST)||rnd()<.33){ruin(x,z,hw,hd,h,true);return}
-  const k=ok[Math.floor(rnd()*ok.length)],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],sy=d.bmax[1]-d.bmin[1],q=rnd()<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*(.95+rnd()*.15);
-  const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(rnd()<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);
-  blds.push({x,z,hw:fx*S/2*.92,hd:fz*S/2*.92,h:sy*S*.9})}
+function cityBld(x,z,hw,hd,h){const ok=CITYB.filter(k=>MD['w_'+k]),b0=blds.length,r0=roofB.length;
+  if(!ok.length||(WIP.cityModel&&!window.HP_TEST)||rnd()<.33){propBegin();ruin(x,z,hw,hd,h,true);propEnd(x,z,hw,hd,h,1e9,'bld')}
+  else{const k=ok[Math.floor(rnd()*ok.length)],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],sy=d.bmax[1]-d.bmin[1],q=rnd()<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*(.95+rnd()*.15);
+    modelProp(k,x,z,(q?Math.PI/2:0)+(rnd()<.5?Math.PI:0),S,fx*S/2*.92,fz*S/2*.92,sy*S*.9,1e9,'bld');const pr=props[props.length-1];blds.push({x,z,hw:pr.hw,hd:pr.hd,h:pr.h})}
+  /* only bosses break buildings: remember which collision boxes belong to this one */const pr=props[props.length-1];pr.bl=blds.slice(b0);pr.rf=roofB.slice(r0)}
+// a boss smashes the first building its body overlaps (r = reach around p); returns true if one fell
+function bossSmash(p,r){for(const pr of props){if(!pr.alive||pr.kind!=='bld')continue;if(Math.abs(p.x-pr.x)<pr.hw+r&&Math.abs(p.z-pr.z)<pr.hd+r){breakBld(pr);return true}}return false}
+function bossSmashSeg(a,b,w){let n=0;for(const pr of props){if(!pr.alive||pr.kind!=='bld')continue;const box={x:pr.x,z:pr.z,hw:pr.hw+w,hd:pr.hd+w,h:pr.h+20};if(segBox(a.x,a.y,a.z,b.x,b.y,b.z,box)<1){breakBld(pr);n++}}return n}
+function breakBld(pr){for(const b of pr.bl||[]){const i=blds.indexOf(b);if(i>=0)blds.splice(i,1)}for(const b of pr.rf||[]){const i=roofB.indexOf(b);if(i>=0)roofB.splice(i,1)}
+  pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.3;pr.rz=(rnd()-.5)*.3;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,2,pr.z);play('boomBig',sp(c,1.3,.4));SFX.bossLand(c);shake=Math.max(shake,1.3*Math.min(1,att(c)*2));
+  for(let k=0;k<26+R*3;k++)puff(tv.set(pr.x+(rnd()-.5)*R*2.6,.5+rnd()*pr.h*.5,pr.z+(rnd()-.5)*R*2.6),2.5+rnd()*3,0x6a5a4a,.6+rnd()*1.5);
+  for(let k=0;k<22;k++){const d=debris[dbi++%debris.length];d.m.position.set(pr.x+(rnd()-.5)*R*1.6,1+rnd()*pr.h*.8,pr.z+(rnd()-.5)*R*1.6);d.v.set((rnd()-.5)*14,4+rnd()*9,(rnd()-.5)*14);d.av.set(rnd()*10,rnd()*10,rnd()*10);d.life=3+rnd();d.m.scale.set(.5+rnd()*1.2,.4+rnd()*.9,.5+rnd()*1.2);d.m.visible=true}
+  propsAoe(c,R+3,9999)}
 function cityModelOK(k){return !!MD['w_'+k]&&!(WIP.cityModel&&!window.HP_TEST)}
 // a breakable prop made of one Meshy model (collapses and chars like the box props)
 function modelProp(k,x,z,ry,S,hw,hd,h,hp,kind){const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=ry;g.add(m);
@@ -1022,6 +1033,7 @@ function buildLevel0(kind){
       propBegin();sgeo(new THREE.CylinderGeometry(R,R,h,14),8,x,h/2,z);sgeo(new THREE.CylinderGeometry(R*.6,R,1.2,14),4,x,h+.4,z,.3,0,.2);propEnd(x,z,R*.9,R*.9,h+.8,500+R*80,'tank');}
     if(MAP==='deadcity'){cityLights();cityStreet()}
   }else{
+    if(MAP==='deadcity')for(let i=0,t=0;i<5&&t<200;t++){const a=rnd()*TAU,rr=42+rnd()*(ARENA-52),x=Math.cos(a)*rr,z=Math.sin(a)*rr,hw=3.5+rnd()*3,hd=3.5+rnd()*3;if(!free(x,z,hw,hd,12))continue;cityBld(x,z,hw,hd,10+rnd()*12);i++}
     for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.4,rr=30+rnd()*28,x=Math.cos(a)*rr,z=Math.sin(a)*rr,h=4+rnd()*5;
       propBegin();sgeo(new THREE.CylinderGeometry(1.3,1.5,h,10),0,x,h/2,z);sgeo(new THREE.CylinderGeometry(1.1,1.3,1.4,10),0,x+.3,h+.3,z,.5,0,.4);propEnd(x,z,1.4,1.4,h,450,'pillar');}
     for(let i=0;i<10;i++){const a=rnd()*TAU,rr=15+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr,hw=1.5+rnd()*2.5,hd=1.5+rnd()*2.5,h=1.4+rnd()*1.2;if(!free(x,z,hw,hd,6))continue;
@@ -1754,6 +1766,9 @@ const DEF=[
    for(const [f,dt_] of[[36,0],[36.6,9],[54,-6],[72.4,4],[108,0]]){const os1=c.createOscillator();os1.type='sawtooth';os1.frequency.setValueAtTime(f*.82,t);os1.frequency.exponentialRampToValueAtTime(f,t+1.4);os1.frequency.exponentialRampToValueAtTime(f*.9,t+4.2);os1.detune.value=dt_;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.26,t+1.1);g.gain.setTargetAtTime(0,t+2.6,.5);os1.connect(g);g.connect(lp);os1.start(t);os1.stop(t+4.5)}
    const am=c.createGain();am.gain.value=.6;am.connect(lp);const lf=c.createOscillator();lf.frequency.value=6;const lg=c.createGain();lg.gain.value=.35;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+4.5);const sb=c.createOscillator();sb.frequency.setValueAtTime(24,t);sb.frequency.linearRampToValueAtTime(31,t+2);const sg=c.createGain();sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.7,t+1.2);sg.gain.setTargetAtTime(0,t+2.8,.5);sb.connect(sg);sg.connect(b);sb.start(t);sb.stop(t+4.5);
    eN(c,am,t,{buf:bB,type:'lowpass',f:200,f1:700,fd:1.5,v:.9,a:1,h:.9,d:1});eN(c,b,t+.2,{f:300,f1:1800,fd:1.6,q:3,v:.25,a:1.2,h:.4,d:.6});eO(c,b,t+1.25,{f:60,f1:30,v:.7,d:.6})},2],
+ // a steel pole snapping: a bright metallic "paKIN" (inharmonic ring) over a sharp crack, then a short groan as it bends
+ ['pipeSnap',3,1.1,(c,o)=>{const b=chain(c,o,1.5,.9,.25,9000),t=.004;eN(c,b,t,{type:'highpass',f:2600,v:1,d:.012});eN(c,b,t,{f:4200,q:2,v:.5,d:.03});modal(c,b,t,1900*vr(.08),.55,.5,[1,2.76,5.4,8.9]);modal(c,b,t+.008,700*vr(.08),.3,.35,[1,1.71,2.6]);
+   eO(c,b,t+.06,{type:'sawtooth',f:240*vr(.1),f1:120,fd:.45,v:.1,a:.04,d:.35})}],
  // FENRIR roar "GUOOOO": a rough growl (31 Hz roughness) on a low saw stack through an "o" vowel formant that opens then closes
  ['fenRoar',1,3.2,(c,o)=>{const b=chain(c,o,2.6,2.4,.42,2600,[[.3,.18,800]]),t=.01,f1=c.createBiquadFilter();f1.type='bandpass';f1.frequency.setValueAtTime(380,t);f1.frequency.linearRampToValueAtTime(620,t+.45);f1.frequency.linearRampToValueAtTime(420,t+2.4);f1.Q.value=2.2;f1.connect(b);
    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(1600,t+.4);lp.frequency.linearRampToValueAtTime(600,t+2.6);lp.Q.value=2;lp.connect(b);
@@ -2222,6 +2237,7 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
   else if(e.fs==='run'){const v=ph>=2?46:40,R=ARENA-6;p.addScaledVector(e.fd,v*dt);e.m.rotation.set(0,Math.atan2(e.fd.x,e.fd.z),0);e.yaw=e.m.rotation.y;if(u){u.uU.value=1;u.uA.value=1;u.uG.value+=dt*14}
     if(rnd()<.8)puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),2,0x5a4a3a,.8);if(Math.floor(e.ft*7)!==e.sn){e.sn=Math.floor(e.ft*7);SFX.bossStep(p);shake=Math.max(shake,.4)}
     propsAoe(p,e.r+1,9999);if(e.wl){e.wl.position.set(p.x,.1,p.z)}
+    if(bossSmash(t3.set(p.x+e.fd.x*(e.r+1.5),0,p.z+e.fd.z*(e.r+1.5)),1)){/* rams a building: it comes down and the charge ends there (no stun) */e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru)e.ru.uU.value=.6;e.fn=9;return true}
     if(!e.hitP&&d<e.r+2.5&&P.y<5){e.hitP=true;t2.copy(e.fd).negate();damage(ph>=2?340:280,t2,P.pos.clone().setY(2),'FENRIRの角突進',1);P.vel.addScaledVector(e.fd,30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2)}
     const out=Math.hypot(p.x,p.z)>R;if(out||e.ft>1.6){if(out){const k=R/Math.hypot(p.x,p.z);p.x*=k;p.z*=k;explode(p.clone().setY(2),2,true);SFX.bossLand(p);shake=Math.max(shake,1)}
       e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null}}
@@ -2295,7 +2311,8 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
   else if(e.as==='roll'){const spd=(e.phs||0)>=1?37:31;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.7*dt,Math.min(.7*dt,Math.asin(Math.max(-1,Math.min(1,-cr)))));
     const c=Math.cos(tr),sn=Math.sin(tr),bx=e.bdir.x*c+e.bdir.z*sn,bz=-e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
-    if(inBld(t3)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.8;e.bdir.normalize();explode(t3.clone().setY(2),1.8);shake=Math.max(shake,.9);SFX.bossLand(t3);if((e.phs||0)>=2)bossBarrage(e,p,14,12)}
+    if(bossSmash(t3,.5)){/* rolls into a building: smashes it and stops rolling */e.as='uncurl';e.at=0;p.y=e.y;shake=Math.max(shake,1.2)}
+    else if(inBld(t3)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.8;e.bdir.normalize();explode(t3.clone().setY(2),1.8);shake=Math.max(shake,.9);SFX.bossLand(t3);if((e.phs||0)>=2)bossBarrage(e,p,14,12)}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
     p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;propsAoe(p,e.r+1,9999);
     if(rnd()<.8)puff(tv.set(p.x-e.bdir.x*3+(rnd()-.5)*3,.4,p.z-e.bdir.z*3+(rnd()-.5)*3),1.6+rnd(),0x5a4a3a,.5);if(rnd()<.5)spark(tv.set(p.x,.3,p.z),2,8);
@@ -2902,6 +2919,7 @@ function bossBeam(e,p,d,dt){
     for(const [m,k] of [[e.bm,1],[e.bc,.42]]){m.visible=true;m.position.copy(t3);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(w*k,len,w*k)}
     e.glow.scale.setScalar(3+rnd()*.5);
     for(let k=0;k<3;k++){const u=rnd();const q=_pv.copy(t3).addScaledVector(dir,len*u);if(q.y<4){spark(q,2,9);if(rnd()<.3)puff(q,1.5,0x4a3a30,1.2)}}
+    bossSmashSeg(t3,end,w+2.5);/* the beam brings down any building it passes close to */
     const pc=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(segHit(t3,end,pc,w+1.4)){const dd=_pv2.copy(dir).negate();damage(480*dt,dd,pc.clone(),'NORN QUEENの極太ビーム')}
     shake=Math.max(shake,.45*Math.min(1,att(p)*2));
     if(e.phs){tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,dt0=e.bdir.x*tv.x+e.bdir.z*tv.z,an=Math.atan2(cr,dt0),mx=(e.phs>=2?.17:.12)*dt,r=Math.max(-mx,Math.min(mx,an)),c=Math.cos(r),sn=Math.sin(r),bx=e.bdir.x*c-e.bdir.z*sn,bz=e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();if(e.wl){e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z)}}
@@ -3323,7 +3341,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=38;
+const BUILD=39;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_gas","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
