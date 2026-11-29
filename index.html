@@ -1633,8 +1633,16 @@ function buildMech(){
   upper=new THREE.Group();upper.position.set(0,hipY,legZ);mech.add(upper);
   const cw=fort?1.7:cfg.B==='lite'?1.0:cfg.B==='quad'?1.4:cfg.B==='rapt'?1.2:1.32;
   // pelvis + skirt armour (not on tracked chassis)
-  if(cfg.G!=='tank'){cbox(1.02,.42,.72,G_,0,0,0,upper);for(const s of[-1,1]){const sk=cbox(.4,.5,.12,P_,s*.28,-.22,.4,upper);sk.rotation.x=.22;const ss=cbox(.12,.5,.5,P_,s*.55,-.2,0,upper);ss.rotation.z=s*.2}
-  if(!(cfg.B==='lite'&&!(WIP.hornetV2&&!window.HP_TEST)))cyl(.3,.5,D_,0,.42,0,upper);}
+  const hn2=cfg.B==='lite'&&!(WIP.hornetV2&&!window.HP_TEST);
+  if(cfg.G!=='tank'&&hn2){/* Hornet v2 waist: slim core, a V codpiece pointing down, swept hip plates like small fins, a short tail plate at the back */
+    cbox(.8,.34,.56,G_,0,.02,0,upper,.08);cbox(.56,.12,.42,D_,0,.22,0,upper,.03);
+    {const g=new THREE.CylinderGeometry(.26,.06,.46,4,1).toNonIndexed();g.rotateY(Math.PI/4);g.computeVertexNormals();const cp=new THREE.Mesh(g,P_);cp.scale.z=.42;cp.position.set(0,-.12,.3);cp.rotation.x=-.18;upper.add(cp);box(.05,.3,.03,MK.acc,0,-.06,.39,upper).rotation.x=-.18}
+    for(const s of[-1,1]){const hp=new THREE.Group();hp.position.set(s*.47,0,0);hp.rotation.set(0,s*.25,s*.22);upper.add(hp);
+      const sh=new THREE.Shape();sh.moveTo(.3,.16);sh.lineTo(-.28,.12);sh.lineTo(-.46,-.3);sh.lineTo(.18,-.36);const eg=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false});eg.translate(0,0,-.035);const pl=new THREE.Mesh(eg,P_);pl.rotation.y=-s*Math.PI/2;hp.add(pl);
+      const st=box(.075,.05,.5,MK.acc,0,.1,-.05,hp);st.rotation.x=.06;cyl(.07,.08,D_,s*.04,0,.05,hp,'x')}
+    const rp=cbox(.5,.3,.08,P_,0,-.06,-.3,upper,.03);rp.rotation.x=-.25}
+  else if(cfg.G!=='tank'){cbox(1.02,.42,.72,G_,0,0,0,upper);for(const s of[-1,1]){const sk=cbox(.4,.5,.12,P_,s*.28,-.22,.4,upper);sk.rotation.x=.22;const ss=cbox(.12,.5,.5,P_,s*.55,-.2,0,upper);ss.rotation.z=s*.2}
+  cyl(.3,.5,D_,0,.42,0,upper);}
   buildTorso(cfg.B,cw,P_,G_,D_);const torsoN=upper.children.length;
   arms=BODY[cfg.B].slots.map((c,i)=>buildMount(i,cfg.W[i]));
   buildModule();if(cfg.B==='std')vangSculpt(torsoN);if(cfg.B==='fort')fortSculpt(torsoN);
