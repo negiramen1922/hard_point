@@ -634,7 +634,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,desModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,desModel:true,cityModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 const isUnl=(k,id)=>ADMIN||DEF_UNL[k].includes(id)||UNL.includes(k+':'+id);
 try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
@@ -828,6 +828,12 @@ function dcGround(){if(DC.gtex)return DC.gtex;const N=1024,[cv,x]=dcCanvas(N,N),
 function dcRoad(c,h){for(let k=Math.floor((c-h-28)/40);k<=Math.ceil((c+h-20)/40);k++){const a=20+40*k-1,b=27+40*k+1;if(c+h>a&&c-h<b)return true}return false}
 // DEAD CITY landmark: a skyscraper snapped in half, its top leaning on a neighbour, rebar at the break, a smoke plume and a blinking red beacon.
 // Built from plain boxes as a stand-in until a Meshy model arrives (MD.w_tower is used instead when present).
+// DEAD CITY buildings from Meshy (damaged / collapsed): fitted into the lot, turned in 90-degree steps to face the streets; box ruins otherwise
+const CITYB=['bd1','bd2'];
+function cityBld(x,z,hw,hd,h){const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length||(WIP.cityModel&&!window.HP_TEST)||rnd()<.33){ruin(x,z,hw,hd,h,true);return}
+  const k=ok[Math.floor(rnd()*ok.length)],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],sy=d.bmax[1]-d.bmin[1],q=rnd()<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*(.95+rnd()*.15);
+  const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(rnd()<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);
+  blds.push({x,z,hw:fx*S/2*.92,hd:fz*S/2*.92,h:sy*S*.9})}
 function dcLandmark(parent){const g=new THREE.Group();g.position.set(118,0,-140);g.rotation.y=-.55;parent.add(g);
   /* no fog: it stands as a dark silhouette against the dusk sky from anywhere in the map */
   const C=new THREE.MeshLambertMaterial({color:0x4a3a30,fog:false}),D=new THREE.MeshLambertMaterial({color:0x140e0b,fog:false}),R=new THREE.MeshLambertMaterial({color:0x2e2019,fog:false});
@@ -895,6 +901,15 @@ function wreck(x,z,alongX,S){const ry=alongX?Math.PI/2:0;sbox(S*1.3,S*1.1,S*3.4,
   for(let k=0;k<8;k++){const q=.5+rnd()*1.4;sbox(q,q*.4,q*1.3,k%3?14:12,x+(rnd()-.5)*S*4,q*.2,z+(rnd()-.5)*S*4,rnd(),rnd()*3,rnd())}
   blds.push({x,z,hw:alongX?S*1.6:S*.75,hd:alongX?S*.75:S*1.6,h:S*.95})}
 function dune(x,z,R,h,mi){const g=new THREE.SphereGeometry(1,16,6,0,TAU,0,Math.PI/2);g.scale(R,h,R*(.45+rnd()*.4));sgeo(g,mi,x,-.02,z,0,rnd()*3,0)}
+// half-buried robot remains (stand-ins until Meshy models): 0 head, 1 raised arm, 2 torso, 3 foot; solid cover with a sand mound
+function buriedBot(x,z,ry,S,kind){const c=Math.cos(ry),sn=Math.sin(ry),P=(u,y,v)=>[x+c*u+sn*v,y,z-sn*u+c*v],M=25,L=26,K=3,E=16;dune(x,z,S*3.2,S*.9,17);
+  if(kind===0){let [a,b,d]=P(0,S*1.1,0);sbox(S*2.6,S*2.2,S*2.4,L,a,b,d,.25,ry,.35);[a,b,d]=P(0,S*1.6,S*1.15);sbox(S*2.1,S*.5,S*.3,K,a,b,d,.25,ry,.35);[a,b,d]=P(-S*.5,S*1.62,S*1.32);sbox(S*.35,S*.22,S*.08,E,a,b,d,.25,ry,.35);
+    [a,b,d]=P(S*.3,S*2.4,-S*.2);sbox(S*.25,S*1.4,S*.25,M,a,b,d,.6,ry,.2);[a,b,d]=P(-S*2.2,S*.5,-S*.6);sbox(S*2.2,S*1.2,S*2.8,M,a,b,d,.1,ry,-.5);blds.push({x,z,hw:S*1.6,hd:S*1.6,h:S*2.4})}
+  else if(kind===1){let [a,b,d]=P(0,S*1.8,0);sgeo(new THREE.CylinderGeometry(S*.55,S*.7,S*3.6,8),M,a,b,d,.25,ry,.15);[a,b,d]=P(0,S*3.9,S*.5);sbox(S*1.3,S*1.1,S*.9,L,a,b,d,.4,ry,.15);
+    for(let k=0;k<4;k++){[a,b,d]=P((k-1.5)*S*.3,S*4.9,S*.75);sbox(S*.22,S*1.1,S*.22,M,a,b,d,.6+k*.12,ry,(k-1.5)*.15)}[a,b,d]=P(0,S*1.2,0);sgeo(new THREE.TorusGeometry(S*.75,S*.18,6,12),K,a,b,d,Math.PI/2+.25,ry,0);blds.push({x,z,hw:S*.9,hd:S*.9,h:S*4})}
+  else if(kind===2){let [a,b,d]=P(0,S*.9,0);sbox(S*3.4,S*2.2,S*2.2,L,a,b,d,-.15,ry,.1);for(let k=0;k<3;k++){[a,b,d]=P(-S*.8+k*S*.8,S*1.2,S*1.12);sbox(S*.5,S*.9,S*.1,K,a,b,d,-.15,ry,.1)}
+    [a,b,d]=P(S*1.9,S*1.6,0);sbox(S*1.6,S*1.2,S*1.8,M,a,b,d,0,ry,.5);[a,b,d]=P(-S*.2,S*2.3,S*.2);sgeo(new THREE.CylinderGeometry(S*.2,S*.2,S*1.6,6),M,a,b,d,.4,ry,-.3);blds.push({x,z,hw:S*1.9,hd:S*1.3,h:S*2.2})}
+  else{let [a,b,d]=P(0,S*.7,0);sbox(S*1.6,S*1.4,S*2.6,M,a,b,d,.5,ry,.2);[a,b,d]=P(0,S*2.2,-S*.6);sbox(S*1.1,S*2.4,S*1.1,L,a,b,d,.5,ry,.2);[a,b,d]=P(0,S*.5,S*1.4);sbox(S*1.8,S*.5,S*.8,K,a,b,d,.5,ry,.2);blds.push({x,z,hw:S*1.3,hd:S*1.3,h:S*2})}}
 function buildDesert(boss,free){const volc=boss&&stage>=3;
   for(let i=0;i<34;i++){const a=rnd()*TAU,rr=ARENA+14+rnd()*90;mesa(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,boss?8+rnd()*16:10+rnd()*28,false,volc)}
   for(let i=0;i<40;i++){const a=rnd()*TAU,rr=ARENA+6+rnd()*120;dune(Math.cos(a)*rr,Math.sin(a)*rr,14+rnd()*26,2+rnd()*6,volc?15:rnd()<.5?17:10)}
@@ -903,6 +918,7 @@ function buildDesert(boss,free){const volc=boss&&stage>=3;
     for(let i=0;i<34;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,.25+rnd()*.35,rnd()<.5?17:10)}
     for(let i=0;i<3;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=40+rnd()*(ARENA-55),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,12,12,10)){fossil(x,z,rnd()*TAU,6+Math.floor(rnd()*3),2.2+rnd()*.5);break}}}
     for(let i=0;i<2;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=35+rnd()*(ARENA-50),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,7,7,10)){wreck(x,z,rnd()<.5,3+rnd());break}}}
+    for(let i=0;i<6;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-42),x=Math.cos(a)*rr,z=Math.sin(a)*rr,S=1.6+rnd()*1.2;if(free(x,z,S*2.2,S*2.2,10)){buriedBot(x,z,rnd()*TAU,S,i%4);break}}}
     while(blds.length<60&&tries++<4000){const R=3.5+rnd()*4,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,R,R,15))mesa(x,z,R,7+rnd()*14,true)}
     for(let i=0;i<24;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=1+rnd()*1.6;if(!free(x,z,R+1,R+1,3))continue;propBegin();sgeo(new THREE.DodecahedronGeometry(R,0),12,x,R*.55,z,rnd(),rnd(),rnd());sgeo(new THREE.DodecahedronGeometry(R*.55,0),11,x+R*.9,R*.3,z+R*.4,rnd(),rnd(),rnd());propEnd(x,z,R*.9,R*.9,R*1.2,260+R*140,'ruin')}
     for(let i=0,t=0;i<9&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,4))continue;propBegin();
@@ -936,7 +952,12 @@ function warehouse(x,z,w,d,h,col){sbox(w,h,d,28,x,h/2,z);for(let k=0;k<Math.floo
   for(let k=0;k<2;k++)sbox(w*.3,h*.6,.12,25,x+(k?1:-1)*w*.22,h*.3,z+d/2+.02);if(col)blds.push({x,z,hw:w/2,hd:d/2,h})}
 function lightTower(x,z){const H=12+rnd()*3;sbox(.4,H,.4,26,x,H/2,z);sbox(2.2,.5,1.0,26,x,H,z);for(let k=0;k<3;k++)sbox(.5,.35,.12,20,x-.7+k*.7,H-.1,z+.52)}
 const SHORE=36,naglStage=()=>MAP==='harbor'&&arenaBoss&&stage>=3;
-function buildHarbor(boss,free){
+const HSHIP={g:null,glo:null};
+function harborShip(parent){HSHIP.g=null;if(stage>=3||!MD.w_nag||(WIP.harborModel&&!window.HP_TEST))return;const g=new THREE.Group();g.position.set(-60,13,205);g.rotation.set(.04,.7,.12);parent.add(g);
+  const M=wpMat('nag').clone();M.fog=false;M.color.setHex(0x9aa6b4);const m=new THREE.Mesh(wpGeo('nag','body'),M);m.scale.setScalar(48);g.add(m);
+  const glo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('190,90,255'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,opacity:0}));glo.scale.setScalar(54);glo.position.set(0,6,0);g.add(glo);HSHIP.g=g;HSHIP.glo=glo}
+function harborTick(dt){if(!HSHIP.g||HSHIP.g.parent!==levelG||MAP!=='harbor')return;const k=Math.max(0,Math.sin(now*.7))**6;HSHIP.glo.material.opacity=.55*k}
+function buildHarbor(boss,free){harborShip(levelG);
   for(let i=0;i<24;i++){const a=rnd()*TAU,rr=ARENA+16+rnd()*80;warehouse(Math.cos(a)*rr,Math.sin(a)*rr,8+rnd()*10,14+rnd()*18,7+rnd()*7,false)}
   for(let i=0;i<18;i++){const a=rnd()*TAU,rr=ARENA+8+rnd()*40;yard(Math.cos(a)*rr,Math.sin(a)*rr,rnd()<.5,2+Math.floor(rnd()*3),2,false)}
   for(let i=0;i<4;i++){const a=i/4*TAU+rnd()*.6,rr=ARENA+18+rnd()*20;crane(Math.cos(a)*rr,Math.sin(a)*rr,rnd()<.5,false)}
@@ -978,7 +999,7 @@ function buildLevel0(kind){
   for(let i=0;i<70;i++){const a=rnd()*TAU,rr=ARENA+10+rnd()*80,w=3+rnd()*7,d=3+rnd()*7,h=6+rnd()*(boss?18:30);ruin(Math.cos(a)*rr,Math.sin(a)*rr,w,d,h,false)}
   let tries=0;
   if(!boss){
-    const deco=[];while(blds.length<30&&tries++<4000){const hw=3.5+rnd()*6,hd=3.5+rnd()*6,h=8+rnd()*22,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,hw,hd,16))ruin(x,z,hw,hd,h,true)}
+    const deco=[];while(blds.length<30&&tries++<4000){const hw=3.5+rnd()*6,hd=3.5+rnd()*6,h=8+rnd()*22,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,hw,hd,16))cityBld(x,z,hw,hd,h)}
     for(let i=0;i<26;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(blds.some(b=>Math.abs(x-b.x)<b.hw+4&&Math.abs(z-b.z)<b.hd+4))continue;const hw=1+rnd()*2.2,hd=1+rnd()*2.2,h=1.4+rnd()*3;propBegin();ruin(x,z,hw,hd,h,false);propEnd(x,z,hw+.2,hd+.2,h,260+hw*hd*40,'ruin')}
     for(let i=0,t=0;i<16&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,2.4,2.4,3)){propBegin();car(x,z,rnd()*3);propEnd(x,z,1.8,1.8,1.8,220,'car');i++}}
     for(let i=0;i<10;i++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-40),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=2.5+rnd()*2,h=4+rnd()*5;if(!free(x,z,R,R,5))continue;
@@ -3266,9 +3287,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=33;
+const BUILD=34;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
@@ -3935,7 +3956,7 @@ function hlTick(){const k=state==='menu'?menuFocus:null;
   if(HL.list.length)hlMat.opacity=.65+.3*Math.sin(now*4)}
 // ===== FROST HARBOR weather: constant snowfall around the camera, and a blizzard every so often that pulls the fog in =====
 let SNOW=null;const WX={t:25,on:0,k:0};
-function weatherTick(dt){dcTick(dt);const act=MAP==='harbor'&&!TUT&&(state==='play'||state==='demo'||state==='menu'||state==='trans'||state==='drop');
+function weatherTick(dt){dcTick(dt);harborTick(dt);const act=MAP==='harbor'&&!TUT&&(state==='play'||state==='demo'||state==='menu'||state==='trans'||state==='drop');
   if(!act){if(SNOW)SNOW.visible=false;WX.k=0;return}
   if(!SNOW){const n=1400,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(rnd()-.5)*90;a[i*3+1]=rnd()*40;a[i*3+2]=(rnd()-.5)*90}g.setAttribute('position',new THREE.BufferAttribute(a,3));
     SNOW=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.85,depthWrite:false}));SNOW.frustumCulled=false;scene.add(SNOW)}
