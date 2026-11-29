@@ -829,7 +829,7 @@ function dcRoad(c,h){for(let k=Math.floor((c-h-28)/40);k<=Math.ceil((c+h-20)/40)
 // DEAD CITY landmark: a skyscraper snapped in half, its top leaning on a neighbour, rebar at the break, a smoke plume and a blinking red beacon.
 // Built from plain boxes as a stand-in until a Meshy model arrives (MD.w_tower is used instead when present).
 // DEAD CITY buildings from Meshy (damaged / collapsed): fitted into the lot, turned in 90-degree steps to face the streets; box ruins otherwise
-const CITYB=['bd1','bd2'];
+const CITYB=['bd1','bd2','bd3'];
 function cityBld(x,z,hw,hd,h){const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length||(WIP.cityModel&&!window.HP_TEST)||rnd()<.33){ruin(x,z,hw,hd,h,true);return}
   const k=ok[Math.floor(rnd()*ok.length)],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],sy=d.bmax[1]-d.bmin[1],q=rnd()<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*(.95+rnd()*.15);
   const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(rnd()<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);
@@ -841,6 +841,12 @@ function modelProp(k,x,z,ry,S,hw,hd,h,hp,kind){const g=new THREE.Group();g.posit
 // traffic lights on the street corners of the city grid (streets at 20..27 + 40k)
 function cityLights(){if(!cityModelOK('tlt'))return;for(let i=-3;i<=2;i++)for(let j=-3;j<=2;j++){if(rnd()<.45)continue;const cx=20+40*i,cz=20+40*j,sx=rnd()<.5?-1:1,sz=rnd()<.5?-1:1,x=cx+3.5+sx*5,z=cz+3.5+sz*5;
   if(Math.hypot(x,z)>ARENA-8||Math.hypot(x,z)<14||blds.some(b=>Math.abs(x-b.x)<b.hw+1.5&&Math.abs(z-b.z)<b.hd+1.5))continue;modelProp('tlt',x,z,(sx>0?0:Math.PI)+(sz>0?Math.PI/2:-Math.PI/2)*0+(rnd()<.5?Math.PI/2:0),3.6,.5,.5,6,120,'pole')}}
+// overturned buses lying across the streets, bent street lamps on the kerbs (arm over the road)
+function cityStreet(){if(cityModelOK('bus'))for(let n=0,t=0;n<3&&t<60;t++){const k=Math.floor(rnd()*6)-3,along=(rnd()-.5)*2*(ARENA-20),onX=rnd()<.5,x=onX?23.5+40*k:along,z=onX?along:23.5+40*k;
+    if(Math.hypot(x,z)>ARENA-12||Math.hypot(x,z)<20||blds.some(b=>Math.abs(x-b.x)<b.hw+6&&Math.abs(z-b.z)<b.hd+6))continue;modelProp('bus',x,z,(onX?Math.PI/2:0)+(rnd()-.5)*.5,5.2,onX?1.8:5,onX?5:1.8,3.4,700,'car');n++}
+  if(cityModelOK('lamp'))for(let i=-3;i<=2;i++)for(let q=-3;q<=3;q++){if(rnd()<.55)continue;const side=rnd()<.5?-1:1,onX=rnd()<.5,c=23.5+40*i+side*4.6,a=q*40+(rnd()-.5)*16,x=onX?c:a,z=onX?a:c;
+    if(Math.hypot(x,z)>ARENA-6||Math.hypot(x,z)<14||blds.some(b=>Math.abs(x-b.x)<b.hw+1.2&&Math.abs(z-b.z)<b.hd+1.2))continue;
+    /* lamp head points to +z in the model: turn it toward the road */ const ry=onX?(side>0?-Math.PI/2:Math.PI/2):(side>0?Math.PI:0);modelProp('lamp',x,z,ry+(rnd()-.5)*.3,3.6,.4,.4,6,90,'pole')}}
 function dcLandmark(parent){const g=new THREE.Group();g.position.set(118,0,-140);g.rotation.y=-.55;parent.add(g);
   /* no fog: it stands as a dark silhouette against the dusk sky from anywhere in the map */
   const C=new THREE.MeshLambertMaterial({color:0x4a3a30,fog:false}),D=new THREE.MeshLambertMaterial({color:0x140e0b,fog:false}),R=new THREE.MeshLambertMaterial({color:0x2e2019,fog:false});
@@ -1011,9 +1017,9 @@ function buildLevel0(kind){
     const deco=[];while(blds.length<30&&tries++<4000){const hw=3.5+rnd()*6,hd=3.5+rnd()*6,h=8+rnd()*22,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,hw,hd,16))cityBld(x,z,hw,hd,h)}
     for(let i=0;i<26;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(blds.some(b=>Math.abs(x-b.x)<b.hw+4&&Math.abs(z-b.z)<b.hd+4))continue;const hw=1+rnd()*2.2,hd=1+rnd()*2.2,h=1.4+rnd()*3;if(cityModelOK('rub')){const S=Math.max(hw,hd)*1.25;modelProp('rub',x,z,rnd()*TAU,S,S*.85,S*.85,S*.75,260+hw*hd*40,'ruin');continue}propBegin();ruin(x,z,hw,hd,h,false);propEnd(x,z,hw+.2,hd+.2,h,260+hw*hd*40,'ruin')}
     for(let i=0,t=0;i<16&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,2.4,2.4,3)){if(cityModelOK('car'))modelProp('car',x,z,rnd()*3,2.45,1.9,1.9,1.6,220,'car');else{propBegin();car(x,z,rnd()*3);propEnd(x,z,1.8,1.8,1.8,220,'car')}i++}}
-    for(let i=0;i<10;i++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-40),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=2.5+rnd()*2,h=4+rnd()*5;if(!free(x,z,R,R,5))continue;
+    for(let i=0;i<10;i++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-40),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=2.5+rnd()*2,h=4+rnd()*5;if(!free(x,z,R,R,5))continue;if(cityModelOK('wtw')){const S=(h+4)/1.9*1.1;modelProp('wtw',x,z,rnd()*TAU,S,.42*S,.42*S,1.9*S,500+R*80,'tank');continue}
       propBegin();sgeo(new THREE.CylinderGeometry(R,R,h,14),8,x,h/2,z);sgeo(new THREE.CylinderGeometry(R*.6,R,1.2,14),4,x,h+.4,z,.3,0,.2);propEnd(x,z,R*.9,R*.9,h+.8,500+R*80,'tank');}
-    if(MAP==='deadcity')cityLights();
+    if(MAP==='deadcity'){cityLights();cityStreet()}
   }else{
     for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.4,rr=30+rnd()*28,x=Math.cos(a)*rr,z=Math.sin(a)*rr,h=4+rnd()*5;
       propBegin();sgeo(new THREE.CylinderGeometry(1.3,1.5,h,10),0,x,h/2,z);sgeo(new THREE.CylinderGeometry(1.1,1.3,1.4,10),0,x+.3,h+.3,z,.5,0,.4);propEnd(x,z,1.4,1.4,h,450,'pillar');}
@@ -3316,9 +3322,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=36;
+const BUILD=37;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
