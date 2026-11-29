@@ -1957,10 +1957,26 @@ function bossIntroStart(pos){const g=new THREE.Group();g.position.set(pos.x,0,po
   const disc=new THREE.Group();disc.add(core,sw,halo,...rings);g.add(disc);const L=new THREE.PointLight(0xa070ff,0,140);L.position.y=10;g.add(L);
   spawn('boss',new V(pos.x,0,pos.z+6));const e=enemies[enemies.length-1];e.mat=0;e.m.scale.setScalar(.6);e.m.visible=false;e.intro=1;
   const u=new V(pos.x-P.pos.x,0,pos.z-P.pos.z).normalize(),flying=e.kind==='whale',R=flying?20:Math.max(9,e.r*1.7);
-  intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone()};
-  state='intro';quietMotors();$('hud').classList.add('hide');$('ctl').classList.add('hide');play('gateOpen',{v:1.25,pv:0});SFX.warp(pos)}
-function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
-  if(enemies.includes(e)){e.intro=0;e.m.visible=true;e.m.scale.setScalar(1);const p=e.m.position,ex=I.pos.x-I.u.x*(I.R*.9),ez=I.pos.z-I.u.z*(I.R*.9);p.x=ex;p.z=ez;if(e.ru){e.ru.uM.value=0;e.ru.uA.value=0}if(e.mdl)e.mdl.rotation.x=0;if(e.glow&&!e.bs)e.glow.visible=false;if(e.ilt){e.m.remove(e.ilt);e.ilt=null}if(e.img){e.m.remove(e.img);e.img=null}}
+  const mode=e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':'gate';if(mode!=='gate'){disc.visible=false;e.m.scale.setScalar(1)}
+  intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone(),mode,keep:mode==='worm',fog0:scene.fog?[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]:null};
+  state='intro';quietMotors();$('hud').classList.add('hide');$('ctl').classList.add('hide');if(mode==='gate'){play('gateOpen',{v:1.25,pv:0});SFX.warp(pos)}}
+// NIDHOGG: the ground bubbles and swells (boko boko boko...), then bursts open and the worm shoots up
+function wormIntro(I,dt){const t=I.t,e=I.e,p=e.m.position,X=e.ex,B=3.4,yaw=Math.atan2(-I.u.x,-I.u.z);p.x=I.pos.x;p.z=I.pos.z;e.m.visible=true;e.m.rotation.set(0,yaw,0);e.tyaw=yaw;
+  if(t<B){const k=t/B;X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.set(.6+.7*k,(.5+.9*k)*(1+Math.sin(t*(9+14*k))*.3),.6+.7*k);
+    if(rnd()<dt*(12+50*k))puff(tv.set(p.x+(rnd()-.5)*12*(.4+k),.4,p.z+(rnd()-.5)*12*(.4+k)),1.1+rnd()*1.8*k,0x9a7048,.8+2.5*k);
+    const n=Math.floor(t*(2.5+6*k));if(n!==I.bb){I.bb=n;SFX.boom(.22+.45*k,p);spark(tv.set(p.x+(rnd()-.5)*7,.4,p.z+(rnd()-.5)*7),3+Math.floor(6*k),5+6*k);puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),2+2*k,0x8a6038,2+3*k)}
+    shake=Math.max(shake,.12+.6*k);e.ext=0;wormPose(e,0,6)}
+  else{if(!I.burst){I.burst=1;X.mound.visible=false;const c=new V(p.x,1,p.z);explode(c,4.5,true);for(let k=0;k<34;k++)puff(t3.set(c.x+(rnd()-.5)*20,.5+rnd()*5,c.z+(rnd()-.5)*20),2.6+rnd()*2.4,0x9a7048,2+rnd()*4);SFX.bossLand(c);SFX.boom(2.2,c);shake=Math.max(shake,2)}
+    e.ext=Math.min(1,(t-B)/.4);wormPose(e,e.ext,6)}}
+// NAGLFAR: a fog bank rolls in, the ship's dark shape grows out of it and sails forward as the fog lifts
+function fogIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,F=scene.fog,f0=I.fog0,yaw=Math.atan2(-I.u.x,-I.u.z),k=sm(t/4.6),c=sm((t-2.2)/3.4);e.m.visible=true;e.m.rotation.set(0,yaw,0);
+  const along=-70+(I.R*.9+70)*k;p.x=I.pos.x-I.u.x*along;p.z=I.pos.z-I.u.z*along;
+  if(F&&f0){F.near=5+(f0[0]-5)*c;F.far=38+(f0[1]-38)*c;F.color.setHex(f0[2]).lerp(_fogW,.6*(1-c))}
+  if(t<5.5&&rnd()<dt*26){const a=rnd()*TAU,r=10+rnd()*30;puff(tv.set(p.x+Math.cos(a)*r,1+rnd()*6,p.z+Math.sin(a)*r),4+rnd()*4,0xd8e0e6,.4)}
+  if(t>1&&!I.h1){I.h1=1;bossVoice(e,p,.7,.35)}if(t>3.1&&!I.h2){I.h2=1;bossVoice(e,p,.8,.3);SFX.emerge(p)}shake=Math.max(shake,.1+.2*k)}
+const _fogW=new THREE.Color(0xc8d2d8);
+function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.fog0&&scene.fog){scene.fog.near=I.fog0[0];scene.fog.far=I.fog0[1];scene.fog.color.setHex(I.fog0[2])}scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+  if(enemies.includes(e)){e.intro=0;e.m.visible=true;e.m.scale.setScalar(1);const p=e.m.position,ex=I.pos.x-I.u.x*(I.keep?0:I.R*.9),ez=I.pos.z-I.u.z*(I.keep?0:I.R*.9);p.x=ex;p.z=ez;if(e.ru){e.ru.uM.value=0;e.ru.uA.value=0}if(e.mdl)e.mdl.rotation.x=0;if(e.glow&&!e.bs)e.glow.visible=false;if(e.ilt){e.m.remove(e.ilt);e.ilt=null}if(e.img){e.m.remove(e.img);e.img=null}}
   intro=null;state='play';$('hud').classList.remove('hide');$('ctl').classList.remove('hide');camPos.copy(cam.position);spawnT=Math.max(spawnT,3);banner('BATTLE START')}
 function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=I.t,e=I.e,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   // gate: grows huge and stands upright facing the player, swirling
@@ -1969,13 +1985,14 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   I.rings.forEach((r,k)=>{r.rotation.z+=dt*(k%2?-1.6:2.2);r.rotation.x=Math.sin(t*1.3+k)*.12});I.halo.rotation.z+=dt*.8;I.sw.rotation.z-=dt*3;I.sw.material.opacity=.25+.15*Math.sin(t*9);I.L.intensity=6*open*shut;
   if(t<7&&rnd()<.8){const a=rnd()*TAU;spark(tv.set(I.pos.x+Math.cos(a)*G*.9*Math.abs(I.u.z),I.disc.position.y+Math.sin(a)*G*.9,I.pos.z+Math.cos(a)*G*.9*Math.abs(I.u.x)),1,3)}
   if(t<2.4)shake=Math.max(shake,.15+.35*open);
+  const p=e.m.position;if(I.mode==='worm')wormIntro(I,dt);else if(I.mode==='fog')fogIntro(I,dt,sm);else{
   // boss steps out of the gate toward the player
-  const p=e.m.position,k=sm((t-2)/1.9);if(t>2&&!e.m.visible){e.m.visible=true;SFX.emerge(I.pos)}
+  const k=sm((t-2)/1.9);if(t>2&&!e.m.visible){e.m.visible=true;SFX.emerge(I.pos)}
   const d0=-6,d1=I.R*.9;const along=d0+(d1-d0)*k;p.x=I.pos.x-I.u.x*along;p.z=I.pos.z-I.u.z*along;e.m.scale.setScalar(.6+.4*k);
   const yaw=Math.atan2(-I.u.x,-I.u.z);e.m.rotation.set(0,yaw,0);
   if(e.ru){e.ru.uA.value=t>2&&t<3.9?1:Math.max(0,e.ru.uA.value-dt*3);e.ru.uG.value+=dt*(t<3.9?6:0);e.ru.uT.value=now}
   if(e.legs&&t<3.9)for(const L of e.legs){L.hip.rotation.y=Math.sin(t*6+L.ph)*.22}
-  if(t>2.6&&t<3.9&&Math.floor(t*2.2)!==I.st){I.st=Math.floor(t*2.2);SFX.bossStep(p);shake=Math.max(shake,.35)}
+  if(t>2.6&&t<3.9&&Math.floor(t*2.2)!==I.st){I.st=Math.floor(t*2.2);SFX.bossStep(p);shake=Math.max(shake,.35)}}
   // roar: jaws open, rears up, the world shakes
   const rr=t<4.2?0:t<4.55?(t-4.2)/.35:t<6.3?1:Math.max(0,1-(t-6.3)/.5);
   if(t>=4.2&&!I.roared){I.roared=true;bossVoice(e,null,1.6);
@@ -1988,10 +2005,10 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   if(t>=7.6)bossIntroEnd()}
 // camera for the entrance: from behind the mech looking up at the gate, then a low close-up on the roaring boss, then back
 function introCam(dt){const I=intro,t=I.t,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},e=I.e,p=e.m.position,u=I.u,sd=new V(u.z,0,-u.x);
-  const A=new V(P.pos.x-u.x*7+sd.x*5,6,P.pos.z-u.z*7+sd.z*5),LA=new V(I.pos.x,I.H*.9+(e.kind==='whale'?10:0),I.pos.z);
-  const qn=e.kind==='spider',B=new V(p.x-u.x*(I.R*(qn?1.45:1.9))+sd.x*I.R*(qn?.45:.7),qn?5.5:Math.max(2.5,I.H*.35)+(e.kind==='whale'?18:0),p.z-u.z*(I.R*(qn?1.45:1.9))+sd.z*I.R*(qn?.45:.7)),LB=new V(p.x-u.x*(qn?3:0),qn?7.5:Math.max(3,I.H*.55)+(e.kind==='whale'?20:0),p.z-u.z*(qn?3:0));
+  const A=new V(P.pos.x-u.x*7+sd.x*5,6,P.pos.z-u.z*7+sd.z*5),LA=new V(I.pos.x,I.mode==='worm'?(I.t<3.4?2:12):I.mode==='fog'?7:I.H*.9+(e.kind==='whale'?10:0),I.pos.z);
+  const qn=e.kind==='spider',B=new V(p.x-u.x*(I.R*(qn?1.45:1.9))+sd.x*I.R*(qn?.45:.7),qn?5.5:Math.max(2.5,I.H*.35)+(e.kind==='whale'?18:0),p.z-u.z*(I.R*(qn?1.45:1.9))+sd.z*I.R*(qn?.45:.7)),LB=new V(p.x-u.x*(qn?3:0),qn?7.5:I.mode==='worm'?(t<3.4?2:13):Math.max(3,I.H*.55)+(e.kind==='whale'?20:0),p.z-u.z*(qn?3:0));
   const C=new V(P.pos.x-u.x*10.5+sd.x*2.9,6,P.pos.z-u.z*10.5+sd.z*2.9),LC=new V(P.pos.x+u.x*12,4,P.pos.z+u.z*12);
-  const kb=sm((t-3.6)/1.2),kc=sm((t-6.6)/1);tv.copy(A).lerp(B,kb).lerp(C,kc);t2.copy(LA).lerp(LB,kb).lerp(LC,kc);
+  const kb=I.mode==='worm'?sm((t-.6)/1.6):sm((t-3.6)/1.2),kc=sm((t-6.6)/1);tv.copy(A).lerp(B,kb).lerp(C,kc);t2.copy(LA).lerp(LB,kb).lerp(LC,kc);
   cam.position.copy(tv);I.look.lerp(t2,Math.min(1,dt*5));cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(I.look);shake=Math.max(0,shake-dt*2.5)}
 addEventListener('pointerdown',()=>{if(state==='intro'&&intro&&intro.t>1)bossIntroEnd()},true);addEventListener('keydown',()=>{if(state==='intro'&&intro&&intro.t>1)bossIntroEnd()},true);
 function updatePortals(dt){
@@ -3046,13 +3063,23 @@ function openStages(from){ssFrom=from;mapShot();const cl=clrList();let soon=0;co
 $('ssList').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||b.disabled)return;launch(+b.dataset.n,b.dataset.map)});
 $('ssBack').addEventListener('click',()=>{$('stsel').classList.add('hide')});
 function launch(n,map){if(map&&!mapRel(map))return;endDemo();if(map)MAP=map;hideAll();sortie(n)}
+// TEST ONLY: a home-screen button that drops you straight into any boss fight (no ruins waves)
+if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR'},b=document.createElement('button');b.textContent='ボス戦テスト';
+  b.style.cssText='position:fixed;left:10px;bottom:28px;z-index:40;background:#2a1a12;color:#ffb070;border:1px solid #ff7a3a;font:700 13px "Zen Kaku Gothic New",sans-serif;padding:8px 14px;display:none';
+  const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.92);display:none;overflow:auto;padding:24px;color:#fff;font:14px "Zen Kaku Gothic New",sans-serif';
+  let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b style="font-size:20px;color:#ffb070">ボス戦テスト</b><button data-x="1" style="background:none;border:1px solid #666;color:#fff;padding:8px 16px">閉じる</button></div>';
+  for(const m in BOSSES){h+=`<div style="margin:10px 0 6px;color:#aaa;font-weight:700">${MN[m]||m}</div><div style="display:flex;flex-wrap:wrap;gap:8px">`;for(let st=1;st<BOSSES[m].length;st++)h+=`<button data-m="${m}" data-s="${st}" style="background:#3a2418;color:#fff;border:1px solid #ff7a3a;padding:12px 16px;min-width:150px;font:700 15px sans-serif">${BNAME[BOSSES[m][st]]||BOSSES[m][st]}<br><small style="color:#ffb070;font-weight:400">ステージ${st}</small></button>`;h+='</div>'}
+  ov.innerHTML=h;document.body.append(b,ov);b.onclick=()=>{ov.style.display='block'};
+  ov.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;ov.style.display='none';if(t.dataset.x)return;const m=t.dataset.m,st=+t.dataset.s;
+    launch(st,m);const iv=setInterval(()=>{if(state==='play'&&phase==='ruins'){clearInterval(iv);sub=3;toSpawn=[];nextWave()}else if(state==='menu'||state==='over')clearInterval(iv)},200)};
+  setInterval(()=>{b.style.display=(state==='menu'||state==='demo')&&$('sheet').classList.contains('hide')?'block':'none'},400)}
 // ===== home / attract demo =====
 let demo=null;
 const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lanc',G:'horse',A:'bulwark',W:['gat','flame']},{B:'chim',G:'spider',A:'deploy',W:['mini','tesla','flame','melt']},{B:'spec',G:'rev',A:'cloak',W:['shot','flame']},{B:'std',G:'horse',A:'missile',W:['twin','mini']},{B:'lite',G:'drone',A:'turret',W:['rkt','shot']},{B:'fort',G:'hover',A:'orbital',W:['gat','melt']},{B:'std',G:'bip',A:'missile',W:['gat','mini']},{B:'fort',G:'tank',A:'orbital',W:['gat','cannon']},{B:'quad',G:'spider',A:'turret',W:['mini','tesla','msl','mini']},{B:'lite',G:'rev',A:'missile',W:['mini','tesla']},{B:'fort',G:'bip',A:'barrier',W:['gat','gat']}];
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=25;
+const BUILD=26;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
