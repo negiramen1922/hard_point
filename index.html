@@ -1448,15 +1448,19 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     {/* chest: a wedge that narrows downward and sits straight on the hips (no waist pole) */const fg=new THREE.CylinderGeometry(.78,.42,1.25,4,1).toNonIndexed();fg.rotateY(Math.PI/4);fg.computeVertexNormals();const ch=new THREE.Mesh(fg,P_);ch.scale.z=.64;ch.position.y=.85;t.add(ch);
      box(.3,.05,.04,MKY,0,1.3,.32,t)}
     cbox(cw*.6,.14,.5,G_,0,1.5,-.02,t,.04);
-    // beacons: two hex capsules carried upright on the back — spike at the foot, glowing cyan band, three fins and a whip antenna on top
-    const bcM=new THREE.MeshBasicMaterial({color:0x8ff0ff});cbox(.7,.16,.16,D_,0,1.05,-.36,t,.03);
-    for(const sd of[-1,1]){const b=new THREE.Group();b.position.set(sd*.27,1.12,-.47);b.rotation.set(-.18,0,sd*.12);t.add(b);
-      const hx=new THREE.Mesh(new THREE.CylinderGeometry(.085,.085,.62,6),P_);b.add(hx);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,.07,6),bcM);bd.position.y=.08;b.add(bd);
-      for(const y of[-.2,.27]){const r=new THREE.Mesh(new THREE.CylinderGeometry(.095,.095,.04,6),MK.dk);r.position.y=y;b.add(r)}
-      const sp=new THREE.Mesh(new THREE.ConeGeometry(.07,.28,6),MK.gm);sp.rotation.x=Math.PI;sp.position.y=-.45;b.add(sp);
-      const cap=new THREE.Mesh(new THREE.ConeGeometry(.085,.14,6),MK.acc);cap.position.y=.38;b.add(cap);
-      for(let q=0;q<3;q++){const f=box(.015,.16,.1,MK.gm,0,.3,0,b);const a=q/3*TAU;f.position.set(Math.sin(a)*.12,.3,Math.cos(a)*.12);f.rotation.y=a}
-      const an=box(.012,.32,.012,MK.dk,.03,.6,0,b);an.rotation.z=-.1;const lt=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),bcM);lt.position.set(.045,.77,0);b.add(lt)}
+    // beacons (variants under review)
+    const bcM=new THREE.MeshBasicMaterial({color:0x8ff0ff}),bv=window.__bcnV||0;
+    if(bv===0){/* A: stack of three disc beacons (throwable pucks) in a holder on the back */const hb=new THREE.Group();hb.position.set(0,1.05,-.5);hb.rotation.x=-.25;t.add(hb);cbox(.42,.74,.12,D_,0,0,.06,hb,.03);
+      for(let q=0;q<3;q++){const y=-.23+q*.23;const d=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.1,16),P_);d.rotation.x=Math.PI/2;d.position.set(0,y,-.06);hb.add(d);const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.016,6,20),bcM);r.position.set(0,y,-.115);hb.add(r);
+        const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.12,10),MK.acc);c.rotation.x=Math.PI/2;c.position.set(0,y,-.07);hb.add(c)}}
+    if(bv===1){/* B: one folded tripod beacon on the back — mast with a lamp head, three legs folded along it */const b=new THREE.Group();b.position.set(.18,1.1,-.5);b.rotation.set(-.2,0,-.15);t.add(b);
+      cyl(.05,1.1,D_,0,.1,0,b);const hd=cbox(.2,.2,.2,P_,0,.72,0,b,.04);const ln=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),bcM);ln.position.set(0,.84,0);b.add(ln);box(.22,.04,.22,MK.acc,0,.62,0,b);
+      for(let q=0;q<3;q++){const a=q/3*TAU,l=box(.04,.9,.04,P_,Math.sin(a)*.08,-.05,Math.cos(a)*.08,b);l.rotation.set(Math.cos(a)*.08,0,-Math.sin(a)*.08)}
+      cbox(.5,.14,.14,D_,0,1.05,-.38,t,.03)}
+    if(bv===2){/* C: javelin dart beacon carried across the back in a quiver tube */const q=new THREE.Group();q.position.set(0,1.15,-.5);q.rotation.z=-.5;t.add(q);
+      const tb=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.2,8),D_);q.add(tb);for(const y of[-.4,.4])box(.26,.06,.26,MK.gm,0,y,0,q);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(.08,.3,8),MK.acc);tip.position.y=.75;q.add(tip);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.08,8),bcM);bd.position.y=.56;q.add(bd);
+      for(let k2=0;k2<3;k2++){const a=k2/3*TAU,f=box(.015,.22,.14,P_,Math.sin(a)*.16,-.62,Math.cos(a)*.16,q);f.rotation.y=a}}
     // head: the chest's top flows forward into a jet-fighter forward fuselage — a tapering wedge flush with the collar, then a rounded drooping nose; canopy on top, canards on the sides
     {const hd=new THREE.Group();hd.position.set(0,1.22,.34);hd.rotation.x=.14;t.add(hd);
      const fg=new THREE.CylinderGeometry(.34,.74,.8,4,1).toNonIndexed();fg.rotateY(Math.PI/4);fg.rotateX(Math.PI/2);fg.scale(1,.5,1);fg.computeVertexNormals();hd.add(new THREE.Mesh(fg,P_));
