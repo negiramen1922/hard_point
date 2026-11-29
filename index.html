@@ -867,9 +867,9 @@ function dcBlock(t,cx,cz,bi,bj,boss){const r=(bi*3+bj*5+9)%4,at=(dx,dz)=>{const 
   else if(t==='C'){lot(DC_LOTS[0],0);P('rub',7,-7,.6,3.8,420,'ruin');P('rub',-6,8,2.2,3.3,380,'ruin');P('cnr',8,8,-.5,3.2,900,'wall',.5);P('car',-1,1,1.9,2.45,220,'car')}
   else if(t==='K'){for(const [dx,dz] of[[-10,-6],[-3.5,-6],[10,-6],[-10,6],[3.5,6],[10,6]])P('car',dx,dz,Math.PI/2+(dcH(cx+dx,cz+dz)-.5)*.5,2.45,220,'car');P('cnr',1,0,.2,3,900,'wall',.5)}
   else if(t==='I'){P('gas',-7,-6,.3,4.4,450+4.4*48,'gas');P('gas',6.5,-7,1.4,3.8,450+3.8*48,'gas');P('wtw',-7,8,.8,6.5,600,'tank');P('cnr',7,7,2.6,3,900,'wall',.5);
-    for(const dx of[-3.2,1])P('bar',dx,13.6,0,2.1,260,'wall')}}
+    for(const dx of[-3.2,1])P('bar',dx,13.6,0,2.1,260,'bar')}}
 // barricades across a road: two jersey barriers side by side (road runs along 'z' → barriers lie along x)
-function dcBarricade(x,z,along){const ry=along==='z'?0:Math.PI/2,ux=along==='z'?1:0,uz=1-ux;for(const [o,s,a] of[[-1.9,.4,.12],[2,-.4,-.1]])dcProp('bar',x+ux*o+uz*s,z+uz*o+ux*s,ry+a,2.1,260,'wall')}
+function dcBarricade(x,z,along){const ry=along==='z'?0:Math.PI/2,ux=along==='z'?1:0,uz=1-ux;for(const [o,s,a] of[[-1.9,.4,.12],[2,-.4,-.1]])dcProp('bar',x+ux*o+uz*s,z+uz*o+ux*s,ry+a,2.1,260,'bar')}
 // lamps midway along the block sides (every other one), traffic lights on some street corners
 function dcStreetFurniture(R0){for(let i=-3;i<=1;i++)for(let m=-3;m<=2;m++){if((i+m+9)%2)continue;const c=DCR(i),a=DCB(m),side=(i+m+20)%4<2?-1:1;
     for(const onX of[true,false]){const x=onX?c+side*4.3:a,z=onX?a:c+side*4.3,R=Math.hypot(x,z);if(R<R0||R>ARENA-6)continue;
@@ -3401,7 +3401,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=40;
+const BUILD=41;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -4240,6 +4240,8 @@ function update(dt){
   else{const k=Math.min(1,dt*(air?3:cfg.G==='hover'?2.2:8));P.vel.x+=(mvx*spd-P.vel.x)*k;P.vel.z+=(mvz*spd-P.vel.z)*k}
   P.vel.y=0;P.pos.addScaledVector(P.vel,dt);P.pos.y=0;
   const pr=Math.hypot(P.pos.x,P.pos.z);if(pr>ARENA){P.pos.x*=ARENA/pr;P.pos.z*=ARENA/pr}if(naglStage()&&P.pos.z>SHORE-2){P.pos.z=SHORE-2;if(P.vel.z>0)P.vel.z=0}
+  /* walking into small street props (cars, buses, barricades, street lamps, traffic lights) tramples them — no need to aim at them. Rubble, cover walls and tanks stay */
+  for(const q of props){if(!q.alive||(q.kind!=='car'&&q.kind!=='pole'&&q.kind!=='bar')||P.y>q.h+.5)continue;if(Math.abs(P.pos.x-q.x)<q.hw+1.5&&Math.abs(P.pos.z-q.z)<q.hd+1.5){hitProp(q,1e9);shake=Math.max(shake,.22)}}
   pushOut(P.pos,1.4,P.y);
   for(const e of enemies){if(e.type!=='boss'||e.js==='air')continue;const dx=P.pos.x-e.m.position.x,dz=P.pos.z-e.m.position.z,dd=Math.hypot(dx,dz),mn=e.r+1.6;if(dd<mn&&dd>.01){P.pos.x+=dx/dd*(mn-dd);P.pos.z+=dz/dd*(mn-dd)}}
   const fl=floorAt(P.pos.x,P.pos.z,P.y,1.4);
