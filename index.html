@@ -805,6 +805,28 @@ function dcGround(){if(DC.gtex)return DC.gtex;const N=1024,[cv,x]=dcCanvas(N,N),
   const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(15,15);t.anisotropy=4;return DC.gtex=t}
 // the ground texture's streets run along x,z in [20,27]+40k (tile 40, road 7): keep buildings and props off them
 function dcRoad(c,h){for(let k=Math.floor((c-h-28)/40);k<=Math.ceil((c+h-20)/40);k++){const a=20+40*k-1,b=27+40*k+1;if(c+h>a&&c-h<b)return true}return false}
+// DEAD CITY landmark: a skyscraper snapped in half, its top leaning on a neighbour, rebar at the break, a smoke plume and a blinking red beacon.
+// Built from plain boxes as a stand-in until a Meshy model arrives (MD.w_tower is used instead when present).
+function dcLandmark(parent){const g=new THREE.Group();g.position.set(118,0,-140);g.rotation.y=-.55;parent.add(g);
+  /* no fog: it stands as a dark silhouette against the dusk sky from anywhere in the map */
+  const C=new THREE.MeshLambertMaterial({color:0x4a3a30,fog:false}),D=new THREE.MeshLambertMaterial({color:0x140e0b,fog:false}),R=new THREE.MeshLambertMaterial({color:0x2e2019,fog:false});
+  const bx=(w,h,d,m,x,y,z,p,rx,rz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;(p||g).add(o);return o};
+  if(MD.w_tower){const m=new THREE.Mesh(wpGeo('tower','body'),wpMat('tower'));m.scale.setScalar(150);g.add(m)}
+  else{const W=16,H1=78;bx(W,H1,W,C,0,H1/2,0);for(let y=6;y<H1-4;y+=5)for(const s of[-1,1]){bx(W*.86,1.6,.3,D,0,y,s*W/2);bx(.3,1.6,W*.86,D,s*W/2,y,0)}
+    for(let k=0;k<7;k++){const h=2+Math.random()*6;bx(2+Math.random()*3,h,2+Math.random()*3,C,(Math.random()-.5)*W*.8,H1+h/2-1,(Math.random()-.5)*W*.8,null,Math.random()*.4,Math.random()*.4)}
+    for(let k=0;k<12;k++){const r=bx(.25,4+Math.random()*5,.25,R,(Math.random()-.5)*W*.9,H1+2,(Math.random()-.5)*W*.9,null,(Math.random()-.5)*.8,(Math.random()-.5)*.8)}
+    // the snapped top, leaning across onto the neighbour
+    const top=new THREE.Group();top.position.set(-W/2+1,H1-2,0);top.rotation.z=.62;g.add(top);const H2=66;bx(W*.96,H2,W*.96,C,W/2,H2/2,0,top);
+    for(let y=4;y<H2-6;y+=5)for(const s of[-1,1])bx(W*.82,1.6,.3,D,W/2,y,s*W*.48,top);bx(W*.6,5,W*.6,D,W/2,H2+2.5,0,top);
+    const ant=bx(.6,26,.6,R,W/2,H2+16,0,top);bx(4,.4,.4,R,W/2,H2+10,0,top);bx(3,.4,.4,R,W/2,H2+18,0,top);
+    const bea=new THREE.Mesh(new THREE.SphereGeometry(.9,10,8),new THREE.MeshBasicMaterial({color:0xff2a1a,fog:false}));bea.position.set(W/2,H2+29.5,0);top.add(bea);
+    const glo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('255,60,30'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));glo.scale.setScalar(14);bea.add(glo);
+    // the neighbour it leans on
+    bx(30,56,26,R,-42,28,0);for(let y=5;y<52;y+=5)bx(28,1.4,.3,D,-42,y,13.1);bx(12,8,10,C,-38,58,4,null,.2,.15);
+    DC.bea={bea,glo}}
+  DC.lmk=g;DC.smoke=new V(150-Math.cos(.55)*-8,80,-185);return g}
+function dcTick(dt){if(!DC.lmk||DC.lmk.parent!==levelG||MAP!=="deadcity")return;if(DC.bea){const on=Math.sin(now*2.6)>.2;DC.bea.bea.visible=on;DC.bea.glo.material.opacity=on?.9:0}
+  DC.st=(DC.st||0)-dt;if(DC.st<=0){DC.st=.35;DC.lmk.updateMatrixWorld();tv.set(0,80,0).applyMatrix4(DC.lmk.matrixWorld);puff(tv.set(tv.x+(rnd()-.5)*8,tv.y,tv.z+(rnd()-.5)*8),6+rnd()*5,0x2a2220,2.5+rnd()*2)}}
 function dcDress(on,boss){const sky=on?dcSky():DC.sky;if(sky)sky.visible=on;for(const c of DC.line)c.visible=on;
   if(on){mat.ground.map=dcGround();mat.ground.color.setHex(boss?0xa89080:0xffffff);
     const U=DC.sky.material.uniforms;U.hor.value.setHex(boss?0x8a2a10:0x7a3418);U.mid.value.setHex(boss?0x2a0e08:0x2a1410)}
@@ -906,6 +928,7 @@ function buildLevel0(kind){
   const boss=kind==='boss';ARENA=boss?85:120;applyTheme(MAP,boss&&!(MAP==='desert'&&stage<3));// desert: only SURTR's arena is volcanic
   const edge=new THREE.Mesh(new THREE.RingGeometry(ARENA+1.2,ARENA+1.7,96),new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,opacity:.5,side:THREE.DoubleSide}));edge.rotation.x=-Math.PI/2;edge.position.y=.03;levelG.add(edge);
   const free=(x,z,hw,hd,gap)=>!(MAP==='deadcity'&&!boss&&(dcRoad(x,hw)||dcRoad(z,hd)))&&Math.hypot(x,z)>(boss?0:28)+Math.max(hw,hd)&&Math.hypot(x,z)<ARENA-6-Math.max(hw,hd)&&blds.every(b=>Math.abs(x-b.x)>hw+b.hw+gap||Math.abs(z-b.z)>hd+b.hd+gap);
+  if(MAP==='deadcity')dcLandmark(levelG);
   if(MAP==='desert'){buildDesert(boss,free);flushSB();return}
   if(MAP==='harbor'){buildHarbor(boss,free);flushSB();return}
   for(let i=0;i<70;i++){const a=rnd()*TAU,rr=ARENA+10+rnd()*80,w=3+rnd()*7,d=3+rnd()*7,h=6+rnd()*(boss?18:30);ruin(Math.cos(a)*rr,Math.sin(a)*rr,w,d,h,false)}
@@ -3199,7 +3222,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=31;
+const BUILD=32;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -3868,7 +3891,7 @@ function hlTick(){const k=state==='menu'?menuFocus:null;
   if(HL.list.length)hlMat.opacity=.65+.3*Math.sin(now*4)}
 // ===== FROST HARBOR weather: constant snowfall around the camera, and a blizzard every so often that pulls the fog in =====
 let SNOW=null;const WX={t:25,on:0,k:0};
-function weatherTick(dt){const act=MAP==='harbor'&&!TUT&&(state==='play'||state==='demo'||state==='menu'||state==='trans'||state==='drop');
+function weatherTick(dt){dcTick(dt);const act=MAP==='harbor'&&!TUT&&(state==='play'||state==='demo'||state==='menu'||state==='trans'||state==='drop');
   if(!act){if(SNOW)SNOW.visible=false;WX.k=0;return}
   if(!SNOW){const n=1400,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(rnd()-.5)*90;a[i*3+1]=rnd()*40;a[i*3+2]=(rnd()-.5)*90}g.setAttribute('position',new THREE.BufferAttribute(a,3));
     SNOW=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.85,depthWrite:false}));SNOW.frustumCulled=false;scene.add(SNOW)}
