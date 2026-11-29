@@ -1458,13 +1458,14 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     // head: the chest's top flows forward into a jet-fighter forward fuselage — a tapering wedge flush with the collar, then a rounded drooping nose; canopy on top, canards on the sides
     {const hd=new THREE.Group();hd.position.set(0,1.22,.34);hd.rotation.x=.14;t.add(hd);
      const fg=new THREE.CylinderGeometry(.34,.74,.8,4,1).toNonIndexed();fg.rotateY(Math.PI/4);fg.rotateX(Math.PI/2);fg.scale(1,.5,1);fg.computeVertexNormals();hd.add(new THREE.Mesh(fg,P_));
-     const L=.62,pts=[];for(let q=0;q<=14;q++){const y=q/14*L,u=y/L;pts.push(new THREE.Vector2(Math.max(.001,.21*Math.pow(1-Math.pow(u,2.4),.5)),y))}
+     const L=.4,pts=[];for(let q=0;q<=14;q++){const y=q/14*L,u=y/L;pts.push(new THREE.Vector2(Math.max(.001,.21*Math.pow(1-Math.pow(u,2.4),.5)),y))}
      const ng=new THREE.Group();ng.position.z=.39;ng.rotation.x=.3;hd.add(ng);const nose=new THREE.Mesh(new THREE.LatheGeometry(pts,14),P_);nose.rotation.x=Math.PI/2;nose.scale.set(1,1,.52);ng.add(nose);
      const rb=new THREE.Mesh(new THREE.CylinderGeometry(.215,.215,.035,14),MK.dk);rb.rotation.x=Math.PI/2;rb.scale.set(1,1,.53);ng.add(rb);
      const cn=new THREE.Mesh(new THREE.SphereGeometry(.13,14,10),new THREE.MeshLambertMaterial({color:0x2a3f52,emissive:0x0c1a26}));cn.scale.set(1.15,.75,2.8);cn.position.set(0,.15,.08);hd.add(cn);
      box(.04,.03,.5,MK.acc,0,.15,-.38,hd);
-     for(const sd of[-1,1]){const cd=ext([[0,0],[.26,-.1],[.26,-.18],[0,-.24]],.03,P_);cd.rotation.x=-Math.PI/2;cd.scale.x=sd;cd.position.set(sd*.22,-.02,.36);hd.add(cd);box(.02,.04,.5,MK.acc,sd*.3,.07,-.05,hd)}
+     for(const sd of[-1,1])box(.02,.04,.5,MK.acc,sd*.3,.07,-.05,hd)
      box(.06,.04,.04,cyMat,0,-.13,.36,hd)}
+    {/* small boarding ladder up the right of the chest to the cockpit */const ld=new THREE.Group();ld.position.set(.3,.98,.32);ld.rotation.x=.15;t.add(ld);for(const x of[-.07,.07])box(.025,.86,.025,MK.dk,x,0,0,ld);for(let q=0;q<6;q++)box(.14,.02,.03,MK.gm,0,-.36+q*.15,0,ld);for(const y of[-.3,.3])box(.02,.03,.06,MK.dk,0,y,-.03,ld)}
     for(const sd of[-1,1]){const g=new THREE.Group();g.position.set(sd*.16,1.46,-.12);g.rotation.z=-sd*.4;t.add(g);const tl=ext([[0,0],[.3,.42],[.44,.42],[.44,0]],.04,P_);tl.rotation.y=Math.PI/2;g.add(tl);box(.14,.06,.05,MK.acc,.37,.42,0,tl)}
   }else if(k==='lite'){ // Hornet: slim, forward-leaning wasp — narrow waist, striped abdomen pack, swept wings, twin-eye dart head
     const t=new THREE.Group();t.rotation.x=.12;U_.add(t);
@@ -1636,7 +1637,7 @@ function buildMech(){
   const hn2=cfg.B==='lite'&&!(WIP.hornetV2&&!window.HP_TEST);
   if(cfg.G!=='tank'&&hn2){/* Hornet v2 waist: slim core, a V codpiece pointing down, swept hip plates like small fins, a short tail plate at the back */
     cbox(.8,.34,.56,G_,0,.02,0,upper,.08);cbox(.56,.12,.42,D_,0,.22,0,upper,.03);
-    {const g=new THREE.CylinderGeometry(.26,.06,.46,4,1).toNonIndexed();g.rotateY(Math.PI/4);g.computeVertexNormals();const cp=new THREE.Mesh(g,P_);cp.scale.z=.42;cp.position.set(0,-.12,.3);cp.rotation.x=-.18;upper.add(cp);box(.05,.3,.03,MK.acc,0,-.06,.39,upper).rotation.x=-.18}
+    {const g=new THREE.CylinderGeometry(.4,.06,.66,4,1).toNonIndexed();g.rotateY(Math.PI/4);g.computeVertexNormals();const cp=new THREE.Mesh(g,P_);cp.scale.z=.36;cp.position.set(0,-.2,.32);cp.rotation.x=-.18;upper.add(cp);box(.05,.44,.03,MK.acc,0,-.12,.43,upper).rotation.x=-.18}
     for(const s of[-1,1]){const hp=new THREE.Group();hp.position.set(s*.47,0,0);hp.rotation.set(0,s*.25,s*.22);upper.add(hp);
       const sh=new THREE.Shape();sh.moveTo(.3,.16);sh.lineTo(-.28,.12);sh.lineTo(-.46,-.3);sh.lineTo(.18,-.36);const eg=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false});eg.translate(0,0,-.035);const pl=new THREE.Mesh(eg,P_);pl.rotation.y=-s*Math.PI/2;hp.add(pl);
       const st=box(.075,.05,.5,MK.acc,0,.1,-.05,hp);st.rotation.x=.06;cyl(.07,.08,D_,s*.04,0,.05,hp,'x')}
