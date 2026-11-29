@@ -1467,9 +1467,9 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
      box(.06,.04,.04,cyMat,0,-.13,.36,hd)}
     {/* boarding ladder on the right side of the cockpit, its face turned sideways; like a pool ladder the two rails rise above the rim and bend over inward as grab handles
      (scale: a car is ~2.45 units, so 1 unit ~ 1.8 m: rungs ~26 cm apart, ~43 cm wide, ~1.55 m long) */
-     const ld=new THREE.Group();ld.name="ladder";ld.position.set(.42,1.28,.4);ld.rotation.set(.145,Math.PI/2,0);t.add(ld);const rM=MK.dk;
-     for(const x of[-.12,.12]){const c=new THREE.CatmullRomCurve3([new V(x,-.86,0),new V(x,-.3,0),new V(x,.02,0),new V(x,.13,-.03),new V(x,.17,-.11),new V(x,.12,-.18),new V(x,.04,-.2)]);ld.add(new THREE.Mesh(new THREE.TubeGeometry(c,24,.016,6,false),rM))}
-     for(let q=0;q<6;q++)box(.24,.022,.03,MK.gm,0,-.12-q*.145,0,ld);for(const y of[-.25,-.7])box(.2,.02,.02,MK.dk,0,y,-.06,ld)}
+     const ld=new THREE.Group();ld.name="ladder";ld.position.set(.52,1.28,.5);ld.rotation.set(.145,Math.PI/2,0);t.add(ld);const rM=MK.dk;
+     for(const x of[-.12,.12]){const c=new THREE.CatmullRomCurve3([new V(x,-.86,0),new V(x,-.3,0),new V(x,.02,0),new V(x,.13,-.04),new V(x,.18,-.14),new V(x,.13,-.24),new V(x,.04,-.28)]);ld.add(new THREE.Mesh(new THREE.TubeGeometry(c,24,.016,6,false),rM))}
+     for(let q=0;q<6;q++)box(.24,.022,.03,MK.gm,0,-.12-q*.145,0,ld);for(const y of[-.25,-.7])box(.02,.02,.16,MK.dk,.12,y,-.08,ld)}
     for(const sd of[-1,1]){const g=new THREE.Group();g.position.set(sd*.16,1.46,-.12);g.rotation.z=-sd*.4;t.add(g);const tl=ext([[0,0],[.3,.42],[.44,.42],[.44,0]],.04,P_);tl.rotation.y=Math.PI/2;g.add(tl);box(.14,.06,.05,MK.acc,.37,.42,0,tl)}
   }else if(k==='lite'){ // Hornet: slim, forward-leaning wasp — narrow waist, striped abdomen pack, swept wings, twin-eye dart head
     const t=new THREE.Group();t.rotation.x=.12;U_.add(t);
