@@ -1737,6 +1737,23 @@ const DEF=[
    for(const [f,dt_] of[[36,0],[36.6,9],[54,-6],[72.4,4],[108,0]]){const os1=c.createOscillator();os1.type='sawtooth';os1.frequency.setValueAtTime(f*.82,t);os1.frequency.exponentialRampToValueAtTime(f,t+1.4);os1.frequency.exponentialRampToValueAtTime(f*.9,t+4.2);os1.detune.value=dt_;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.26,t+1.1);g.gain.setTargetAtTime(0,t+2.6,.5);os1.connect(g);g.connect(lp);os1.start(t);os1.stop(t+4.5)}
    const am=c.createGain();am.gain.value=.6;am.connect(lp);const lf=c.createOscillator();lf.frequency.value=6;const lg=c.createGain();lg.gain.value=.35;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+4.5);const sb=c.createOscillator();sb.frequency.setValueAtTime(24,t);sb.frequency.linearRampToValueAtTime(31,t+2);const sg=c.createGain();sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.7,t+1.2);sg.gain.setTargetAtTime(0,t+2.8,.5);sb.connect(sg);sg.connect(b);sb.start(t);sb.stop(t+4.5);
    eN(c,am,t,{buf:bB,type:'lowpass',f:200,f1:700,fd:1.5,v:.9,a:1,h:.9,d:1});eN(c,b,t+.2,{f:300,f1:1800,fd:1.6,q:3,v:.25,a:1.2,h:.4,d:.6});eO(c,b,t+1.25,{f:60,f1:30,v:.7,d:.6})},2],
+ // FENRIR roar "GUOOOO": a rough growl (31 Hz roughness) on a low saw stack through an "o" vowel formant that opens then closes
+ ['fenRoar',1,3.2,(c,o)=>{const b=chain(c,o,2.6,2.4,.42,2600,[[.3,.18,800]]),t=.01,f1=c.createBiquadFilter();f1.type='bandpass';f1.frequency.setValueAtTime(380,t);f1.frequency.linearRampToValueAtTime(620,t+.45);f1.frequency.linearRampToValueAtTime(420,t+2.4);f1.Q.value=2.2;f1.connect(b);
+   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(500,t);lp.frequency.linearRampToValueAtTime(1600,t+.4);lp.frequency.linearRampToValueAtTime(600,t+2.6);lp.Q.value=2;lp.connect(b);
+   const am=c.createGain();am.gain.value=.55;am.connect(f1);am.connect(lp);const lf=c.createOscillator();lf.type='sawtooth';lf.frequency.value=31;const lg=c.createGain();lg.gain.value=.42;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+3);
+   for(const [f,v] of[[72,.42],[73.5,.3],[108,.22],[144,.12]])eO(c,am,t,{type:'sawtooth',f:f*.82,f1:f*1.08,fd:.5,v,a:.16,h:1.7,d:.7});eO(c,b,t,{f:46,f1:38,fd:2,v:.5,a:.2,h:1.6,d:.6});
+   eN(c,lp,t,{buf:bB,type:'lowpass',f:1200,v:.55,a:.15,h:1.5,d:.7});eN(c,b,t,{type:'bandpass',f:1800,q:1.2,v:.12,a:.25,h:1.2,d:.6})}],
+ // NORN QUEEN "GYURURURU": an insect trill - a buzzy saw chopped ~38 times a second through a narrow band, sliding down, with chitter clicks
+ ['queenTrill',1,2.8,(c,o)=>{const b=chain(c,o,2,2,.38,6000,[[.22,.16,1500]]),t=.01,bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1300,t);bp.frequency.linearRampToValueAtTime(1700,t+.35);bp.frequency.exponentialRampToValueAtTime(650,t+2.4);bp.Q.value=4;bp.connect(b);
+   const am=c.createGain();am.gain.value=.5;am.connect(bp);const lf=c.createOscillator();lf.type='square';lf.frequency.setValueAtTime(34,t);lf.frequency.linearRampToValueAtTime(44,t+.6);lf.frequency.linearRampToValueAtTime(30,t+2.4);const lg=c.createGain();lg.gain.value=.5;lf.connect(lg);lg.connect(am.gain);
+   const env=c.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.08);env.gain.setValueAtTime(1,t+1.9);env.gain.linearRampToValueAtTime(0,t+2.6);env.connect(am);lf.start(t);lf.stop(t+2.7);
+   for(const [f,v] of[[820,.6],[1240,.35],[410,.4]])eO(c,env,t,{type:'sawtooth',f,f1:f*.62,fd:2.4,v,a:.05,h:1.9,d:.6});
+   for(let k=0;k<26;k++)eN(c,b,t+rnd()*2.3,{type:'highpass',f:3200+rnd()*2500,v:.35+rnd()*.35,d:.006});eO(c,b,t,{type:'sawtooth',f:95,f1:70,fd:2,v:.18,a:.1,h:1.6,d:.6})}],
+ // JORMUNGANDR: a very low beast growl - sub saw stack, slow 17 Hz grit, an "u" formant, rumbling breath
+ ['armaGrowl',1,3.2,(c,o)=>{const b=chain(c,o,2.6,2.6,.45,1600,[[.35,.2,600]]),t=.01,f1=c.createBiquadFilter();f1.type='bandpass';f1.frequency.setValueAtTime(240,t);f1.frequency.linearRampToValueAtTime(360,t+.6);f1.frequency.linearRampToValueAtTime(220,t+2.6);f1.Q.value=2.5;f1.connect(b);
+   const am=c.createGain();am.gain.value=.55;am.connect(f1);const lf=c.createOscillator();lf.type='sawtooth';lf.frequency.value=17;const lg=c.createGain();lg.gain.value=.4;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+3);
+   for(const [f,v] of[[44,.45],[44.8,.35],[66,.25],[88,.15]])eO(c,am,t,{type:'sawtooth',f:f*.85,f1:f*1.05,fd:.7,v,a:.25,h:1.7,d:.8});eO(c,b,t,{f:32,f1:27,fd:2.2,v:.6,a:.3,h:1.6,d:.7});
+   for(let k=0;k<10;k++)eN(c,f1,t+.2+rnd()*2,{buf:bB,type:'lowpass',f:700,v:.45,a:.01,d:.06});eN(c,b,t,{buf:bB,type:'lowpass',f:380,v:.75,a:.3,h:1.5,d:.7})}],
  ['queenRoar',1,4.2,(c,o)=>{const b=chain(c,o,2.6,2.6,.42,3000,[[.28,.22,900],[.55,.1,600]]),t=.01;
    const f1=c.createBiquadFilter();f1.type='bandpass';f1.Q.value=5;f1.frequency.setValueAtTime(420,t);f1.frequency.linearRampToValueAtTime(820,t+.5);f1.frequency.linearRampToValueAtTime(700,t+2.2);f1.frequency.linearRampToValueAtTime(380,t+3.4);f1.connect(b);
    const f2=c.createBiquadFilter();f2.type='bandpass';f2.Q.value=6;f2.frequency.setValueAtTime(1100,t);f2.frequency.linearRampToValueAtTime(1500,t+.5);f2.frequency.linearRampToValueAtTime(1050,t+3.2);f2.connect(b);
@@ -1768,7 +1785,7 @@ function play(name,o){o=o||{};const L=SBK[name];if(!L||!ok(o.lim))return;const b
   const t=AC.currentTime+(o.d||0);s.start(t);vq.push(t+b.duration/rt)}
 const DV={drone:['vBug',1.1,.35],drifa:['vBug',1.45,.4],hound:['vHowl',1,.6],shooter:['vGurgle',1,.6],tentacle:['vGurgle',.55,.9],flyer:['vWarble',1.2,.5],kolga:['vWarble',1.55,.5],manta:['vWarble',.6,.8],mortar:['vGrunt',.9,.6],sniper:['vGrunt',1.25,.5],guard:['vGrunt',.8,.7],skoll:['vClick',1,.6],logi:['vHiss',.9,.6],dvalin:['vSqueak',.75,.6],mjoll:['vSqueak',1.1,.6]};
 function cry(e,v){const d=DV[e.type];if(!d)return;const o=sp(e.m.position,d[2]*(v||1),.15);o.rate=d[1];play(d[0],o)}
-const BV={spider:['queenRoar',1],hrungnir:['vChitterBig',.9],nidhogg:['vRumble',1],turtle:['roar',.62],crab:['vChitterBig',.7],whale:['whaleCall',1],naglfar:['hornCall',1],arma:['roar',.75],quad:['roar',.9]};
+const BV={spider:['queenTrill',1],hrungnir:['vChitterBig',.9],nidhogg:['vRumble',1],turtle:['roar',.62],crab:['vChitterBig',.7],whale:['whaleCall',1],naglfar:['hornCall',1],arma:['armaGrowl',1],quad:['fenRoar',1]};
 function bossVoice(e,p,v,mn,r){const q=BV[e.kind||'quad']||['roar',1],o=p?sp(p,v,mn==null?.4:mn):{v};o.rate=q[1]*(r||1);play(q[0],o)}
 const SFX={
   gun(k){if(k==='gat'){play('gat',{v:1.9,rate:.8,lim:170});play('gatSub',{v:1.3,lim:170});return}if(k==='mini'){play('gat',{v:1.5,rate:.92,lim:170});play('gatSub',{v:.8,rate:1.15,lim:170});return}play(k==='gat'?'gat':k==='ar'?'ar':'mini',{v:k==='turret'?.45:k==='mini'?.95:k==='gat'?.8:1,rate:k==='turret'?1.12:1,lim:170})},
@@ -1891,8 +1908,10 @@ snip:`float w=rig.x,c=uG+rig.y*6.2832,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cos(c)*.16*uA*w;transformed.y+=sw*.12*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.4)*.008);
  transformed.z-=cn*.14*uR;transformed.y+=cn*.04*uR+cn*.02*uK*sin(uT*40.);`,
 arma:`float w=rig.x,c=uG+rig.y*6.2832,tu=rig.w,b=1.-w,sw=max(0.,sin(c));
- transformed.z-=cos(c)*.12*uA*w;transformed.y+=sw*.1*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.3)*.01-.14*uC)+w*.16*uU;
- transformed.z-=tu*.06*uR;`,
+ transformed.z-=cos(c)*.12*uA*w;transformed.y+=sw*.1*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.3)*.01-.3*uC)+w*.16*uU;transformed.z-=b*.06*uC;
+ transformed.z-=tu*.06*uR;
+ /* JORMUNGANDR roar: the head (rig2.x) pitches up around the neck (uM); it tucks down a little in the crouch (uC) */
+ float hd=rig2.x;if(hd>0.){vec3 q=transformed-vec3(0.,-.1,.62);float a=(-1.05*uM+.25*uC)*hd,c2=cos(a),s2=sin(a);transformed=vec3(0.,-.1,.62)+vec3(q.x,c2*q.y-s2*q.z,s2*q.y+c2*q.z);}`,
 quad:`float w=rig.x,c=uG+rig.y*6.2832,dm=rig.z,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cos(c)*.16*uA*w;transformed.y+=sw*.13*uA*w*w;
  transformed.y+=b*(abs(sin(uG))*.03*uA+sin(uT*1.5)*.012-.16*uC)+w*.2*uU;
@@ -3287,7 +3306,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=34;
+const BUILD=35;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
