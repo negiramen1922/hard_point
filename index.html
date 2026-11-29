@@ -2290,9 +2290,9 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     const out=Math.hypot(p.x,p.z)>R;if(out||e.ft>1.6){if(out){const k=R/Math.hypot(p.x,p.z);p.x*=k;p.z*=k;explode(p.clone().setY(2),2,true);SFX.bossLand(p);shake=Math.max(shake,1)}
       e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null}}
   else if(e.fs==='stun'){const T=ph>=2?3:4,k=Math.min(1,e.ft/T);/* staggers, head lolling, smoke and sparks around the horns; recovers with a shake */
-    e.m.rotation.set(Math.sin(e.ft*3.1)*.07*(1-k)+.12*(1-k),e.yaw+Math.sin(e.ft*2.3)*.18*(1-k),Math.sin(e.ft*5.3)*.1*(1-k));if(u){u.uA.value*=.8;u.uK.value=0}
+    e.tlt={x:Math.sin(e.ft*3.1)*.07*(1-k)+.12*(1-k),y:Math.sin(e.ft*2.3)*.18*(1-k),z:Math.sin(e.ft*5.3)*.1*(1-k)};e.m.rotation.set(e.tlt.x,e.yaw+e.tlt.y,e.tlt.z);if(u){u.uA.value*=.8;u.uK.value=0}
     if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*4,e.y+2+rnd()*2,p.z+(rnd()-.5)*4),1.6,0x3a3430,.9);if(rnd()<.25){spark(tv.set(p.x+e.fd.x*e.r*.7,e.y+2.5,p.z+e.fd.z*e.r*.7),2,5)}
-    if(e.ft>=T){e.m.rotation.set(0,e.yaw,0);e.fs=null;e.fcd=2.5;e.cd=Math.max(e.cd,1);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
+    if(e.ft>=T){e.tlt=null;e.m.rotation.set(0,e.yaw,0);e.fs=null;e.fcd=2.5;e.cd=Math.max(e.cd,1);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else if(e.fs==='rec'){if(u)u.uU.value*=.9;if(e.ft>.7){const more=ph>=2?2:ph>=1?1:0;if(e.fn<more){e.fn++;e.fs='paw';e.ft=0;e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14)}else{e.fs=null;e.fcd=(ph>=2?3.5:5)+rnd()*2;e.cd=Math.max(e.cd,1.2)}}}
   else if(e.fs==='aim'){e.m.rotation.set(0,yawTo,0);e.yaw=yawTo;if(u){u.uK.value=Math.min(1,e.ft/1.1);u.uA.value*=.8}if(rnd()<.5&&e.ex&&e.ex.mz)for(const m of e.ex.mz){m.getWorldPosition(tv);spark(tv,1,3)}
     if(e.ft>=1.1){e.fs='fire';e.ft=0;e.fn=0}}
@@ -2365,10 +2365,20 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
     if(inBld(t3)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.8;e.bdir.normalize();explode(t3.clone().setY(2),1.8);shake=Math.max(shake,.9);SFX.bossLand(t3);if((e.phs||0)>=2)bossBarrage(e,p,14,12)}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
-    p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;propsAoe(p,e.r+1,9999);
+    p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;
+    /* rolls into a gas tank: the blast knocks it out of the ball and it lies on its side, dazed (stunned) */
+    const gt=props.find(pr=>pr.alive&&pr.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1.5);
+    if(gt){hitProp(gt,1e9);e.as='stun';e.at=0;e.bs='stun';e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;
+      const dm=e.max*.05;e.hp-=dm;e.flash=.2;popNum(p.clone().setY(e.y+4),Math.round(dm),'big',e.r);if(e.hp<=0){kill(e);return true}
+      toast('JORMUNGANDR がガスタンクに激突！ 今がチャンス');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);return true}
+    propsAoe(p,e.r+1,9999);
     if(rnd()<.8)puff(tv.set(p.x-e.bdir.x*3+(rnd()-.5)*3,.4,p.z-e.bdir.z*3+(rnd()-.5)*3),1.6+rnd(),0x5a4a3a,.5);if(rnd()<.5)spark(tv.set(p.x,.3,p.z),2,8);
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+1.8&&P.y<5&&now-(e.rh||0)>.9){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(380,t2,P.pos.clone().setY(2),'JORMUNGANDRのローリング突進');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,8);shake=Math.max(shake,1.1);SFX.bossLand(P.pos)}
     if(e.at>((e.phs||0)>=1?4.4:3.4)){e.as='uncurl';e.at=0}}
+  else if(e.as==='stun'){const T=(e.phs||0)>=2?3:4,k=Math.min(1,e.at/T),tip=k<.85?1:1-(k-.85)/.15;/* tipped on its side, legs kicking, smoke and sparks */
+    e.tlt={x:Math.sin(e.at*3.1)*.05*tip,y:0,z:(.55+Math.sin(e.at*4.2)*.06)*tip};p.y=e.y*(1-.12*tip);for(const L of e.legs)L.hip.rotation.y=Math.sin(e.at*14+L.ph)*.6*tip;
+    if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*6,e.y+2+rnd()*2,p.z+(rnd()-.5)*6),1.8,0x3a3430,.9);if(rnd()<.25)spark(tv.set(p.x+(rnd()-.5)*5,e.y+1.5,p.z+(rnd()-.5)*5),2,5);
+    if(e.at>=T){e.tlt=null;e.m.rotation.x=e.m.rotation.z=0;p.y=e.y;e.as=null;e.bs=null;e.rcd=((e.phs||0)>=2?3:7)+rnd()*3;e.cd=1;e.jcd=Math.max(e.jcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else{const k=Math.min(1,e.at/.6);e.ball.scale.setScalar(1-.5*k);e.ball.visible=k<.75;e.bodyG.visible=k>.25;e.bodyG.scale.setScalar(.45+.55*k);for(const L of e.legs)L.hip.visible=k>.4;
     if(e.at>=.6){e.as=null;e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;e.bs=null;e.rcd=((e.phs||0)>=2?2.5:7)+rnd()*3;e.cd=1.2;e.jcd=Math.max(e.jcd||0,2.5)}}
   return true}
@@ -3391,7 +3401,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=39;
+const BUILD=40;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -4408,7 +4418,7 @@ function update(dt){
       if(e.stk>=2){e.ph=e.ph>3?1:5;e.stk=0}}
     const ox=p.x,oz=p.z;pushOut(p,e.r,e.type==='flyer'||e.type==='manta'||e.type==='drifa'||e.kind==='whale'?p.y:0,true);if(e.type!=='flyer'&&e.type!=='manta'&&e.type!=='drifa'&&e.kind!=='whale')for(const pr of props){if(pr.alive&&Math.abs(p.x-pr.x)<pr.hw+e.r*.7&&Math.abs(p.z-pr.z)<pr.hd+e.r*.7)hitProp(pr,(e.type==='boss'?4000:500)*dt)}if(Math.abs(p.x-ox)+Math.abs(p.z-oz)>.001){const sd=e.ph>3?1:-1;p.x+=-tv.z*e.spd*.7*dt*sd;p.z+=tv.x*e.spd*.7*dt*sd}
     if(!(e.pj>0))p.y=(e.hid?-(e.r+6):e.y)+(e.type==='flyer'||e.type==='manta'||(e.type==='drifa'&&!e.dv)?Math.sin(now*1.5+e.ph)*.8:0);}e.wp+=dt*e.spd*.9;if(e.type==='boss'){const si=Math.floor(e.wp/Math.PI);if(si!==e.ls){e.ls=si;SFX.bossStep(p);const dd=p.distanceTo(P.pos);if(dd<45)shake=Math.max(shake,.25*(1-dd/45));puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.5,0x5a4a3a,.4)}}if(e.type==='hound'){for(const L of e.legs)L.hip.rotation.x=e.pj>0?(L.hip.position.z>0?-.9:.9):Math.sin(e.wp*1.5+L.ph)*.85}else for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35);L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)}
-    if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);
+    if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.tlt){/* stunned bosses: tilt on top of the facing set above */e.m.rotation.x+=e.tlt.x;e.m.rotation.y+=e.tlt.y;e.m.rotation.z+=e.tlt.z}
     e.flash-=dt;if(e.flash>0)e.mt.emissive.setHex(0x999999);else if(e.melt>.03){const m=e.melt;e.mt.emissive.setRGB(.25+.75*m,.05+.85*m*m,.7*m*m*m)}else if(e.phs)e.mt.emissive.setRGB(e.phs*.22*(.55+.45*Math.sin(now*(e.phs>1?9:5))),.02,0);else e.mt.emissive.setHex(0);
   }
   for(const b of eb){if(!b.on)continue;b.m.position.addScaledVector(b.v,dt);b.life-=dt;
