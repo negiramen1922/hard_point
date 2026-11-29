@@ -1451,10 +1451,10 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     {const rp=new THREE.Group();rp.position.set(-1.05,1.58,0);U_.add(rp);for(let q=0;q<3;q++){const pl=cbox(.86-q*.08,.16,1.02-q*.06,P_,-.06,.1-q*.17,0,rp,.05);pl.rotation.z=.25+q*.1}box(.08,.08,.8,MK.acc,-.38,.2,0,rp).rotation.z=.25;cbox(.3,.3,.3,G_,.2,-.1,-.42,rp,.05)}
     const la=new THREE.Group();la.position.set(1.0,1.3,0);U_.add(la);cyl(.2,.42,D_,0,0,0,la,'x');for(let q=0;q<2;q++){const pd=cbox(.7-q*.08,.24,.9-q*.06,P_,.12,.22-q*.2,0,la,.06);pd.rotation.z=-.22-q*.1}cyl(.16,.75,D_,0,-.38,0,la);cyl(.19,.36,G_,0,-.72,0,la,'x');lancArm=la;
     lancSh=new THREE.Group();U_.add(lancSh);{const sg=new THREE.Group();sg.position.y=-.2;lancSh.add(sg);
-      const kite=(w,t,b)=>[[-w,t],[0,t+.18,w,t],[w*1.04,t-1.0],[w*.9,b*.25,0,b],[-w*.9,b*.25,-w*1.04,t-1.0],[-w,t]];
-      const rim=ext(kite(1.0,1.55,-1.75),.16,MK.gm);sg.add(rim);const face=ext(kite(.9,1.45,-1.58),.12,P_);face.position.z=.08;sg.add(face);
-      const in2=ext(kite(.66,1.12,-1.18),.08,G_);in2.position.z=.16;sg.add(in2);
-      for(let q=0;q<2;q++){const w=.62-q*.2,cv=ext([[-w,0],[0,-.4],[w,0],[w,-.14],[0,-.54],[-w,-.14]],.05,MK.acc);cv.position.set(0,-.5-q*.42,.22);sg.add(cv)}
+      const kite=(w,t,b)=>[[-w,t],[0,t+.18,w,t],[w*1.04,t-1.6],[w*.9,b*.5,0,b],[-w*.9,b*.5,-w*1.04,t-1.6],[-w,t]];
+      const rim=ext(kite(1.0,1.55,-2.75),.16,MK.gm);sg.add(rim);const face=ext(kite(.9,1.45,-2.58),.12,P_);face.position.z=.08;sg.add(face);
+      const in2=ext(kite(.66,1.12,-2.0),.08,G_);in2.position.z=.16;sg.add(in2);
+      for(let q=0;q<2;q++){const w=.62-q*.2,cv=ext([[-w,0],[0,-.4],[w,0],[w,-.14],[0,-.54],[-w,-.14]],.05,MK.acc);cv.position.set(0,-1.0-q*.5,.22);sg.add(cv)}
       const bs=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,.16,8),G_);bs.rotation.x=Math.PI/2;bs.position.set(0,.2,.27);sg.add(bs);box(.12,.62,.06,MK.acc,0,.2,.36,sg);box(.5,.12,.06,MK.acc,0,.3,.36,sg);
       box(.9,.07,.06,D_,0,1.12,.22,sg);for(const q of[-1,1])box(.04,.3,.05,MK.gm,q*.47,1.12,.22,sg);
       for(const q of[-1,1]){const pc=cyl(.06,.9,D_,q*.3,.1,-.22,sg);pc.rotation.z=q*.3;cyl(.085,.4,MK.gm,q*.38,.38,-.22,sg)}cbox(.5,.3,.2,G_,0,.5,-.2,sg,.04)}
