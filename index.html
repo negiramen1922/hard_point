@@ -3000,7 +3000,7 @@ function bossBeam(e,p,d,dt){
     for(const [m,k] of [[e.bm,1],[e.bc,.42]]){m.visible=true;m.position.copy(t3);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(w*k,len,w*k)}
     e.glow.scale.setScalar(3+rnd()*.5);
     for(let k=0;k<3;k++){const u=rnd();const q=_pv.copy(t3).addScaledVector(dir,len*u);if(q.y<4){spark(q,2,9);if(rnd()<.3)puff(q,1.5,0x4a3a30,1.2)}}
-    bossSmashSeg(t3,end,w+2.5);/* the beam brings down any building it passes close to */
+    bossSmashSeg(t3,_pv2.copy(t3).addScaledVector(dir,Math.min(len,30)),w+1.5);/* only buildings near the queen (first ~30 m of the beam) come down, so the city isn't flattened */
     const pc=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(segHit(t3,end,pc,w+1.4)){const dd=_pv2.copy(dir).negate();damage(480*dt,dd,pc.clone(),'NORN QUEENの極太ビーム')}
     shake=Math.max(shake,.45*Math.min(1,att(p)*2));
     if(e.phs){tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,dt0=e.bdir.x*tv.x+e.bdir.z*tv.z,an=Math.atan2(cr,dt0),mx=(e.phs>=2?.17:.12)*dt,r=Math.max(-mx,Math.min(mx,an)),c=Math.cos(r),sn=Math.sin(r),bx=e.bdir.x*c-e.bdir.z*sn,bz=e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();if(e.wl){e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z)}}
@@ -3431,7 +3431,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=43;
+const BUILD=44;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -3828,13 +3828,15 @@ const zCore=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity
 function zSeg(A,B,w,m){const k=zsi++%400;let o=zSegs[k];if(!o){o={m:new THREE.Mesh(beamGeo,m),t:0};zSegs[k]=o;scene.add(o.m)}o.m.material=m;o.m.position.copy(A);const d=B.clone().sub(A),L=d.length()||.01;o.m.quaternion.setFromUnitVectors(up,d.multiplyScalar(1/L));o.m.scale.set(w,L,w);o.m.visible=true;o.t=.09+rnd()*.04}
 function bolt(A,B){const n=7,d=B.clone().sub(A),L=d.length(),j=Math.min(1.2,L*.07);let pv=A.clone();for(let k=1;k<=n;k++){const p=A.clone().addScaledVector(d,k/n);if(k<n){p.x+=(rnd()-.5)*j*2;p.y+=(rnd()-.5)*j*2;p.z+=(rnd()-.5)*j*2}zSeg(pv,p,.07,zCore);zSeg(pv,p,.36,zGlow);pv=p}}
 function updateZaps(dt){for(const o of zSegs){if(o&&o.t>0){o.t-=dt;if(o.t<=0)o.m.visible=false}}}
+// line of sight for arcs: buildings (and their roof blocks) stop lightning
+function arcLOS(a,b){for(const k of blds)if(segBox(a.x,a.y,a.z,b.x,b.y,b.z,k)<1)return false;return true}
 function zap(a,tgt){const W=a.W;a.mz.getWorldPosition(tv);const from=tv.clone(),R=W.range;
-  let f=tgt&&enemies.includes(tgt)&&!(tgt.mat>0)&&tgt.m.position.distanceTo(P.pos)<R+tgt.r?tgt:null;
-  if(!f){let bd=1e9;for(const e of enemies){if(e.mat>0)continue;const d=e.m.position.distanceTo(P.pos)-e.r;if(d<R&&d<bd){bd=d;f=e}}}
+  let f=tgt&&enemies.includes(tgt)&&!(tgt.mat>0)&&tgt.m.position.distanceTo(P.pos)<R+tgt.r&&arcLOS(from,tgt.m.position)?tgt:null;
+  if(!f){let bd=1e9;for(const e of enemies){if(e.mat>0)continue;const d=e.m.position.distanceTo(P.pos)-e.r;if(d<R&&d<bd&&arcLOS(from,e.m.position)){bd=d;f=e}}}
   muzL.intensity=3;muzL.color.setHex(0x9fdcff);muzL.position.copy(from);
   if(!f){t2.set(Math.sin(upper.rotation.y),0,Math.cos(upper.rotation.y));bolt(from,from.clone().addScaledVector(t2,4+rnd()*3).add(new V((rnd()-.5)*2,(rnd()-.5)*2,(rnd()-.5)*2)));if(rnd()<.2)play('zap',{v:.25,rate:1.3});return}
   const hit=[f];let cur=f,n=W.chain+U.tC;
-  while(n-->0){let nb=null,bd=W.jump;for(const e of enemies){if(e.mat>0||hit.includes(e))continue;const d=e.m.position.distanceTo(cur.m.position)-e.r-cur.r;if(d<bd){bd=d;nb=e}}if(!nb)break;hit.push(nb);cur=nb}
+  while(n-->0){let nb=null,bd=W.jump;for(const e of enemies){if(e.mat>0||hit.includes(e))continue;const d=e.m.position.distanceTo(cur.m.position)-e.r-cur.r;if(d<bd&&arcLOS(cur.m.position,e.m.position)){bd=d;nb=e}}if(!nb)break;hit.push(nb);cur=nb}
   let pv=from,dm=W.dmg*(U.twin&&firingCount>=2?1.35:1)*fpM();
   for(const e of hit){const p=e.m.position.clone();bolt(pv,p);e.hp-=dm*hitMul(e)*amBoss('HE',e);e.flash=.08;spark(p,4,12);dm*=.85;pv=p}
   for(const e of hit)if(e.hp<=0&&enemies.includes(e))kill(e);
