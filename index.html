@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';if(UNL.includes('B:spec')){UNL=UNL.filter(x=>x!=='B:spec');SCRAP+=UNLOCK_COST;refundMsg='機体 Specter は廃止になりました。<br>解禁に使った '+UNLOCK_COST+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
@@ -1432,6 +1432,33 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     cbox(1.0,.3,.9,D_,0,1.32,-.62,U_,.05);for(const x of[.42,-.32])cbox(.5,.18,.5,G_,x,1.38,-.8,U_,.04);
     const ra=new THREE.Group();ra.position.set(-.82,1.3,0);U_.add(ra);cyl(.18,.4,D_,0,0,0,ra,'x');const rp=cbox(.5,.4,.7,P_,-.08,.12,0,ra,.06);rp.rotation.z=.2;cyl(.13,.7,D_,0,-.38,0,ra);
     const cl=new THREE.Group();cl.position.set(0,-.78,.15);cl.rotation.x=-.6;ra.add(cl);cbox(.3,.3,.5,G_,0,0,.1,cl,.05);for(const q of[-1,1]){const f=cbox(.08,.1,.7,MK.dk,q*.12,0,.55,cl,.02);f.rotation.y=-q*.25;box(.08,.08,.18,MK.acc,q*.2,0,.85,cl).rotation.y=q*.5}
+  }else if(k==='lanc'&&!(WIP.lancV2&&!window.HP_TEST)){ // Lancelot v2 (blockout): bigger layered breastplate, helm with a tall swept crest, heavier right shoulder,
+    // left arm carries a kite shield (layered plates, reinforced rim, raised emblem boss, dark viewing slit, hydraulic arm on the back) whose top stays below the face
+    const ext=(pts,d,m,cv)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))q.length>2?sh.quadraticCurveTo(q[0],q[1],q[2],q[3]):sh.lineTo(q[0],q[1]);const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:!!cv,bevelThickness:.03,bevelSize:.03,bevelSegments:1});g.translate(0,0,-d/2);return new THREE.Mesh(g,m)};
+    cbox(1.6,1.0,1.0,G_,0,1.06,-.02,U_,.16);
+    // breastplate: three overlapping lames stepping out toward the top, a center ridge, gorget at the neck
+    for(let q=0;q<3;q++){const l=cbox(1.5-q*.12,.34,.22,P_,0,.72+q*.3,.46+q*.05,U_,.07);l.rotation.x=-.12-q*.05}
+    box(.08,.86,.08,MK.gm,0,1.04,.66,U_).rotation.x=-.16;cbox(.9,.18,.7,G_,0,1.6,0,U_,.05);for(const s of[-1,1]){const sp=cbox(.5,.5,.16,P_,s*.58,1.1,.4,U_,.05);sp.rotation.set(-.15,-s*.35,0)}
+    cbox(1.2,.8,.5,G_,0,1.08,-.66,U_,.06);for(let q=0;q<3;q++)box(.9,.05,.04,D_,0,.86+q*.16,-.92,U_);
+    // helm with a tall swept crest (three layered blades) and cheek guards
+    const h=new THREE.Group();h.position.set(0,1.88,.06);U_.add(h);cbox(.46,.44,.5,P_,0,0,0,h,.12);box(.36,.05,.05,cyMat,0,.03,.26,h);for(let q=0;q<4;q++)box(.03,.13,.04,D_,-.12+q*.08,-.1,.26,h);
+    for(const s of[-1,1]){const ck=cbox(.08,.3,.34,P_,s*.25,-.06,.08,h,.03);ck.rotation.y=-s*.2}cbox(.52,.08,.56,G_,0,.2,0,h,.03);
+    {/* crest: a tall sweeping plume running from the brow over the top to well behind the head, layered three deep, with a dark base rail */
+     const cr=[[.26,0],[.32,.5,0,.78],[-.5,.98,-.95,.7],[-1.1,.55],[-.85,.5,-.6,.3],[-.5,0]];for(const [w,sc,m,yy] of[[.09,1,MK.acc,.2],[.05,.82,P_,.21],[.035,.62,MK.acc,.22]]){const c=ext(cr,w,m);c.rotation.y=-Math.PI/2;c.scale.setScalar(sc);c.position.set(0,yy,0);h.add(c)}
+     box(.14,.08,.62,D_,0,.22,-.05,h)}
+    for(const s of[-1,1]){const fl=ext([[.05,0],[.1,.22,-.1,.38],[-.45,.42],[-.35,.15],[-.2,0]],.03,P_);fl.rotation.set(0,-Math.PI/2,s*.35);fl.position.set(s*.24,.16,-.02);h.add(fl)}
+    // heavier right shoulder (weapon side): layered pauldron over the arm mount
+    {const rp=new THREE.Group();rp.position.set(-1.05,1.58,0);U_.add(rp);for(let q=0;q<3;q++){const pl=cbox(.86-q*.08,.16,1.02-q*.06,P_,-.06,.1-q*.17,0,rp,.05);pl.rotation.z=.25+q*.1}box(.08,.08,.8,MK.acc,-.38,.2,0,rp).rotation.z=.25;cbox(.3,.3,.3,G_,.2,-.1,-.42,rp,.05)}
+    const la=new THREE.Group();la.position.set(1.0,1.3,0);U_.add(la);cyl(.2,.42,D_,0,0,0,la,'x');for(let q=0;q<2;q++){const pd=cbox(.7-q*.08,.24,.9-q*.06,P_,.12,.22-q*.2,0,la,.06);pd.rotation.z=-.22-q*.1}cyl(.16,.75,D_,0,-.38,0,la);cyl(.19,.36,G_,0,-.72,0,la,'x');lancArm=la;
+    lancSh=new THREE.Group();U_.add(lancSh);{const sg=new THREE.Group();sg.position.y=-.2;lancSh.add(sg);
+      const kite=(w,t,b)=>[[-w,t],[0,t+.18,w,t],[w*1.04,t-1.0],[w*.9,b*.25,0,b],[-w*.9,b*.25,-w*1.04,t-1.0],[-w,t]];
+      const rim=ext(kite(1.0,1.55,-1.75),.16,MK.gm);sg.add(rim);const face=ext(kite(.9,1.45,-1.58),.12,P_);face.position.z=.08;sg.add(face);
+      const in2=ext(kite(.66,1.12,-1.18),.08,G_);in2.position.z=.16;sg.add(in2);
+      for(let q=0;q<2;q++){const w=.62-q*.2,cv=ext([[-w,0],[0,-.4],[w,0],[w,-.14],[0,-.54],[-w,-.14]],.05,MK.acc);cv.position.set(0,-.5-q*.42,.22);sg.add(cv)}
+      const bs=new THREE.Mesh(new THREE.CylinderGeometry(.3,.38,.16,8),G_);bs.rotation.x=Math.PI/2;bs.position.set(0,.2,.27);sg.add(bs);box(.12,.62,.06,MK.acc,0,.2,.36,sg);box(.5,.12,.06,MK.acc,0,.3,.36,sg);
+      box(.9,.07,.06,D_,0,1.12,.22,sg);for(const q of[-1,1])box(.04,.3,.05,MK.gm,q*.47,1.12,.22,sg);
+      for(const q of[-1,1]){const pc=cyl(.06,.9,D_,q*.3,.1,-.22,sg);pc.rotation.z=q*.3;cyl(.085,.4,MK.gm,q*.38,.38,-.22,sg)}cbox(.5,.3,.2,G_,0,.5,-.2,sg,.04)}
+    poseShield(0);
   }else if(k==='lanc'){ // Lancelot: knightly breastplate, crested helm with visor slit, tabard, left arm carries a tower shield
     cbox(1.35,.9,.9,P_,0,1.05,0,U_,.18);for(const s of[-1,1]){const pl=cbox(.66,.52,.2,P_,s*.33,1.15,.46,U_);pl.rotation.set(-.2,-s*.2,0)}
     box(.1,.6,.05,MK.acc,0,1.08,.56,U_);box(.5,.08,.05,MK.acc,0,1.22,.56,U_);
@@ -1649,6 +1676,9 @@ function buildMech(){
       const sh=new THREE.Shape();sh.moveTo(.3,.16);sh.lineTo(-.28,.12);sh.lineTo(-.46,-.3);sh.lineTo(.18,-.36);const eg=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false});eg.translate(0,0,-.035);const pl=new THREE.Mesh(eg,P_);pl.rotation.y=-s*Math.PI/2;hp.add(pl);
       const st=box(.075,.05,.5,MK.acc,0,.1,-.05,hp);st.rotation.x=.06;cyl(.07,.08,D_,s*.04,0,.05,hp,'x')}
     const rp=cbox(.5,.3,.08,P_,0,-.06,-.3,upper,.03);rp.rotation.x=-.25}
+  else if(cfg.G!=='tank'&&cfg.B==='lanc'&&!(WIP.lancV2&&!window.HP_TEST)){/* Lancelot v2: overlapping metal faulds instead of the cloth tabard */
+    cbox(1.1,.44,.76,G_,0,0,0,upper,.08);for(let r=0;r<2;r++)for(const s of[-1,1]){const f=cbox(.5,.32,.1,P_,s*.27,-.12-r*.26,.42+r*.03,upper,.03);f.rotation.x=.18+r*.08;box(.4,.03,.02,MK.acc,s*.27,-.02-r*.26,.47+r*.04,upper).rotation.x=.18}
+    for(const s of[-1,1])for(let r=0;r<2;r++){const t=cbox(.1,.34,.52,P_,s*(.6+r*.04),-.12-r*.24,0,upper,.03);t.rotation.z=s*(.22+r*.06)}const bk=cbox(.8,.36,.1,P_,0,-.12,-.42,upper,.03);bk.rotation.x=-.2;cyl(.3,.5,D_,0,.42,0,upper)}
   else if(cfg.G!=='tank'){cbox(1.02,.42,.72,G_,0,0,0,upper);for(const s of[-1,1]){const sk=cbox(.4,.5,.12,P_,s*.28,-.22,.4,upper);sk.rotation.x=.22;const ss=cbox(.12,.5,.5,P_,s*.55,-.2,0,upper);ss.rotation.z=s*.2}
   cyl(.3,.5,D_,0,.42,0,upper);}
   buildTorso(cfg.B,cw,P_,G_,D_);const torsoN=upper.children.length;
