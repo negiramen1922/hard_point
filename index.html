@@ -938,7 +938,8 @@ function mtBuild(g,MT,s){g.position.set(MT.p[0],MT.p[1],MT.p[2]);
 const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1,flame:1,twin:1,pod:1},WPT={};
 function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const pre=src===d.tex?d._t:src===d.em?d._e:null;let x;if(pre){x=new THREE.Texture(pre);x.needsUpdate=true}else x=new THREE.TextureLoader().load(src);x.flipY=false;return x};
   return WPT[t]=new THREE.MeshLambertMaterial(d.em?{map:tl(d.tex),emissive:0xffffff,emissiveMap:tl(d.em),emissiveIntensity:1}:{map:tl(d.tex)})}
-function wpGeo(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
+const WGC={};function wpGeo(t,nm){if(WGC[t+'|'+nm])return WGC[t+'|'+nm];return WGC[t+'|'+nm]=wpGeo0(t,nm)}
+function wpGeo0(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(q.p)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b(q.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(q.i)),1));g.computeVertexNormals();return g}
 function wpSculpt(a,w,t){if(!WPM[t]||(WIP.wpModels&&!window.HP_TEST)||!MD['w_'+t])return;
   w.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(w.matrixWorld).invert(),bb=new THREE.Box3(),tb=new THREE.Box3(),m4=new THREE.Matrix4();
@@ -2341,9 +2342,10 @@ function crabLeg(g,sd,z,hy,mt,ph,legs){const hip=new THREE.Group();hip.position.
 // FROST HARBOR bosses (Meshy models): the procedural meshes are hidden and the model pieces ride the same moving groups,
 // so every existing attack animation (claw raise, fin flap, tail beat...) still drives them. Glows/FX (transparent) and `keep` stay.
 function hbSculpt(id,root,host,S,off,targets,keep){if((WIP.harborModel&&!window.HP_TEST)||!MD['w_'+id])return null;const ks=new Set();for(const k of keep||[])k.traverse(o=>ks.add(o));
-  root.traverse(o=>{if(o.isMesh&&!ks.has(o)&&!(o.material&&o.material.transparent))o.visible=false});root.updateMatrixWorld(true);const out={};
+  root.traverse(o=>{if(o.isMesh&&!ks.has(o)&&!(o.material&&o.material.blending===THREE.AdditiveBlending))o.visible=false});root.updateMatrixWorld(true);const out={};
   for(const nm in MD['w_'+id].parts){const t=targets&&targets[nm],M=t&&t.mat?t.mat:wpMat(id),m=new THREE.Mesh(wpGeo(id,nm),M);m.scale.setScalar(S);m.position.set(off[0],off[1],off[2]);host.add(m);
-    if(t&&t.g){host.updateMatrixWorld(true);t.g.updateMatrixWorld(true);t.g.attach(m)}out[nm]=m}return out}
+    if(t&&t.g){if(t.g.isMesh&&!t.g.visible){t.g.visible=true;t.g.material=HB_NONE}host.updateMatrixWorld(true);t.g.updateMatrixWorld(true);t.g.attach(m)}out[nm]=m}return out}
+const HB_NONE=new THREE.MeshBasicMaterial({visible:false});
 function makeCrab(mt){const hy=2.0,cy=hy+.5,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);const body=new THREE.Group();body.position.y=cy;g.add(body);
   const shell=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.0,1.3,8),mt);shell.scale.set(1,1,.8);body.add(shell);const top=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.3,.7,8),mt);top.position.y=1.0;top.scale.set(1,1,.8);body.add(top);
   ell(body,iceM,1.6,.35,1.2,0,1.42,-.1);for(let k=0;k<8;k++){const a=k/8*TAU+.2;cone(body,iceM,.2,.7,Math.cos(a)*2.15,.75,Math.sin(a)*1.7,0,0,0)}ell(body,legMat,1.9,.4,1.5,0,-.75,0);
@@ -2404,16 +2406,16 @@ function makeClione(mt){const root=new THREE.Group(),body=new THREE.Group();root
   const cones=new THREE.Group();cones.position.set(0,.25,.25);hd.add(cones);for(let k=0;k<6;k++){const a=k/6*TAU;cone(cones,core,.13,.9,Math.cos(a)*.18,.2,Math.sin(a)*.18,-.3*Math.sin(a),0,.3*Math.cos(a))}cones.scale.setScalar(.01);
   for(const sd of[-1,1])ell(hd,eyeMat,.05,.05,.05,sd*.18,.45,.6);
   const wings=[];for(const sd of[-1,1]){const w=new THREE.Group();w.position.set(sd*.75,0,.2);body.add(w);const m=ell(w,jelly,.75,.08,.4,sd*.55,0,0);m.rotation.y=-sd*.3;wings.push(w)}
-  const muz=new THREE.Object3D();muz.position.set(0,.6,.3);hd.add(muz);return{root,legs:[],cy:.8,s:1.2,muz,ex:{halves,cones,wings,body}}}
+  const muz=new THREE.Object3D();muz.position.set(0,.6,.3);hd.add(muz);hbSculpt('kol',root,body,1.9,[0,0,0],{wingR:{g:wings[1]},wingL:{g:wings[0]}},[cones]);return{root,legs:[],cy:.8,s:1.2,muz,ex:{halves,cones,wings,body}}}
 function makeSnowbug(mt){const root=new THREE.Group(),body=new THREE.Group();root.add(body);const fluff=new THREE.MeshLambertMaterial({color:0xf6f8fa,emissive:0x20262a}),wingM=new THREE.MeshLambertMaterial({color:0xdff2fb,transparent:true,opacity:.55});
   ell(body,legMat,.32,.3,.5,0,0,.15);ell(body,fluff,.5,.42,.45,0,.12,-.1);ell(body,fluff,.42,.36,.38,0,.05,-.45);for(const sd of[-1,1])ell(body,eyeMat,.06,.06,.05,sd*.14,.06,.62);
   const bomb=ell(body,sacM,.5,.46,.55,0,-.15,-.95);const wings=[];for(const sd of[-1,1]){const w=new THREE.Group();w.position.set(sd*.2,.25,0);body.add(w);ell(w,wingM,.6,.04,.32,sd*.55,0,0);wings.push(w)}
-  root.userData.sac=bomb;return{root,legs:[],cy:6,s:.6,ex:{wings,bomb}}}
+  root.userData.sac=bomb;hbSculpt('dri',root,body,1.3,[0,0,-.2],{wingR:{g:wings[1]},wingL:{g:wings[0]},sac:{g:bomb}});return{root,legs:[],cy:6,s:.6,ex:{wings,bomb}}}
 function makePenguin(mt){const root=new THREE.Group(),g=new THREE.Group();root.add(g);const body=new THREE.Group();g.add(body);const white=new THREE.MeshLambertMaterial({color:0xf2f4f6}),beak=new THREE.MeshLambertMaterial({color:0xf0a020});
   ell(body,mt,.62,.95,.58,0,0,0);ell(body,white,.48,.8,.3,0,-.05,.32);const hd=new THREE.Group();hd.position.set(0,.98,.05);body.add(hd);ell(hd,mt,.42,.4,.42,0,0,0);
   for(const sd of[-1,1]){ell(hd,white,.12,.1,.05,sd*.2,.08,.36);ell(hd,glowM,.05,.05,.04,sd*.2,.08,.4)}cone(hd,beak,.1,.38,0,-.04,.5,Math.PI/2);
   const fl=[];for(const sd of[-1,1]){const f=new THREE.Group();f.position.set(sd*.58,.25,0);body.add(f);const m=ell(f,mt,.12,.55,.25,sd*.05,-.4,0);m.rotation.z=sd*.25;fl.push(f)}
-  for(const sd of[-1,1])ell(body,beak,.18,.06,.28,sd*.22,-.95,.18);return{root,legs:[],cy:.95,s:.8,ex:{body,fl,hd}}}
+  for(const sd of[-1,1])ell(body,beak,.18,.06,.28,sd*.22,-.95,.18);hbSculpt('mjo',root,body,1.6,[0,.25,0],{flR:{g:fl[1]},flL:{g:fl[0]},head:{g:hd}});return{root,legs:[],cy:.95,s:.8,ex:{body,fl,hd}}}
 function makeManta(mt){const cy=9,root=new THREE.Group(),body=new THREE.Group();root.add(body);
   ell(body,mt,1.7,.38,2.2,0,0,0);ell(body,new THREE.MeshLambertMaterial({color:0xcfe0ea}),1.4,.2,1.8,0,-.2,0);for(const x of[-.5,0,.5])ell(body,glowM,.18,.08,.18,x,-.38,.6-Math.abs(x));
   const wing=sd=>{const w=new THREE.Group();w.position.set(sd*1.3,0,.1);body.add(w);const m=ell(w,mt,2.6,.16,1.35,sd*2.2,0,-.3);m.rotation.y=-sd*.25;ell(w,legMat,1.6,.1,.5,sd*2.6,.1,.5);return w};
@@ -2616,6 +2618,7 @@ function makeTurtle(mt){const cy=3.4,root=new THREE.Group(),g=new THREE.Group();
   const legs=[];for(const [x,z] of[[-3.7,3.4],[3.7,3.4],[-3.7,-3.4],[3.7,-3.4]]){const hip=new THREE.Group();hip.position.set(x,cy-1.3,z);g.add(hip);
     ell(hip,mt,1.15,1.7,1.15,0,-.9,0);ell(hip,rock2,1.3,.5,1.5,0,-2.0,.35);for(const c of[-.5,0,.5])ell(hip,rock,.22,.2,.4,c,-2.15,1.6);legs.push({hip,ph:(x>0)===(z>0)?0:Math.PI,by:cy-1.3})}
   const tail=new THREE.Mesh(new THREE.ConeGeometry(.7,2.6,7),mt);tail.rotation.x=-Math.PI/2-.25;tail.position.set(0,-.6,-6.6);body.add(tail);
+  hbSculpt('sur',root,body,8,[0,-cy+.68*8,0],{head:{g:head},tail:{g:tail},vol:{g:vol},legFL:{g:legs[0].hip},legFR:{g:legs[1].hip},legBL:{g:legs[2].hip},legBR:{g:legs[3].hip}},[muz]);
   return{root,legs,cy,s:6.5,kind:'turtle',body,muz,head,ex:{crater,vlight,lava,vol,plates,head,tail}}}
 // SURTR forms: PHASE 2 blows the crater open (bigger volcano, spin charge unlocked); FINAL PHASE shatters the shell plates and exposes the magma
 function turtlePhase(e,tg){const X=e.ex;X.crater.getWorldPosition(t3);
@@ -3150,15 +3153,15 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=28;
+const BUILD=29;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
 // ===== loading screen: a random enemy file (3D model turning in place + name / kind / description) and a progress bar =====
 const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP_TEST?[]:['bug'],flyer:WIP.jellyModel&&!window.HP_TEST?[]:['jelly'],sniper:WIP.snipModel&&!window.HP_TEST?[]:['snip'],mortar:WIP.mortModel&&!window.HP_TEST?[]:['mort'],guard:WIP.shldModel&&!window.HP_TEST?[]:['shld','shldS','shldN'],logi:WIP.desModel&&!window.HP_TEST?[]:['logi'],dvalin:WIP.desModel&&!window.HP_TEST?[]:['dval'],
-  boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_hrungnir:WIP.desModel&&!window.HP_TEST?[]:['w_hru'],boss_crab:WIP.harborModel&&!window.HP_TEST?[]:['w_aeg'],boss_whale:WIP.harborModel&&!window.HP_TEST?[]:['w_bal'],boss_naglfar:WIP.harborModel&&!window.HP_TEST?[]:['w_nag'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
+  boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_turtle:WIP.desModel&&!window.HP_TEST?[]:['w_sur'],kolga:WIP.harborModel&&!window.HP_TEST?[]:['w_kol'],drifa:WIP.harborModel&&!window.HP_TEST?[]:['w_dri'],mjoll:WIP.harborModel&&!window.HP_TEST?[]:['w_mjo'],boss_hrungnir:WIP.desModel&&!window.HP_TEST?[]:['w_hru'],boss_crab:WIP.harborModel&&!window.HP_TEST?[]:['w_aeg'],boss_whale:WIP.harborModel&&!window.HP_TEST?[]:['w_bal'],boss_naglfar:WIP.harborModel&&!window.HP_TEST?[]:['w_nag'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
 let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
 const ldDeps=it=>it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
