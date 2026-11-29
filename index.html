@@ -936,7 +936,7 @@ function mtBuild(g,MT,s){g.position.set(MT.p[0],MT.p[1],MT.p[2]);
 // reload timing and effects) but hidden; the model is fitted over its bounds with the muzzle end at the front. Moving pieces are
 // separate parts: 'cyl' (Behemoth's cylinder cap, turns with the revolver) and 'eng' (Hammerhead's V-engine, shakes) =====
 const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1,flame:1,twin:1,pod:1},WPT={};
-function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const x=new THREE.TextureLoader().load(src);x.flipY=false;return x};
+function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const pre=src===d.tex?d._t:src===d.em?d._e:null;let x;if(pre){x=new THREE.Texture(pre);x.needsUpdate=true}else x=new THREE.TextureLoader().load(src);x.flipY=false;return x};
   return WPT[t]=new THREE.MeshLambertMaterial(d.em?{map:tl(d.tex),emissive:0xffffff,emissiveMap:tl(d.em),emissiveIntensity:1}:{map:tl(d.tex)})}
 function wpGeo(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(q.p)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b(q.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(q.i)),1));g.computeVertexNormals();return g}
@@ -1127,11 +1127,11 @@ function buildMount(i,t){
   return a;
 }
 // Vanguard upper body (made in Meshy): replaces the procedural chest, pelvis, shoulder pads and missile pod; weapons and missile launch points move onto the model
-const VG={s:2.05,x:-.1,y:1.5,z:0,arm:[1.07,.88,0],pod:[-1.18,2.63,-.2]};
+const VG={s:2.05,x:-.1,y:1.5,z:0,hand:{1:[1.11,.84,.7],'-1':[-1.04,.84,.7]},pod:[-1.18,2.63,-.2]};
 function vangSculpt(n){if((WIP.vangModel&&!window.HP_TEST)||!MD.w_vang)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(VG.s);G.position.set(VG.x,VG.y,VG.z);upper.add(G);G.add(new THREE.Mesh(wpGeo('vang','body'),wpMat('vang')));
-  for(const a of arms){if(a.g.parent!==upper)continue;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(a.s*VG.arm[0],VG.arm[1],VG.arm[2])}
+  for(const a of arms){if(a.g.parent!==upper)continue;for(const c of a.g.children)if(c!==a.ap)c.visible=false;const h=VG.hand[a.s];/* weapon root sits just behind the model's C-shaped hand */a.g.position.set(h[0]-a.ap.position.x+a.s*.25,h[1]-a.ap.position.y,h[2]-.35)}
   if(cfg.A==='missile'){const bx=podL.length?podL[0].parent:null;for(const c of abMod.children)if(c!==bx)c.visible=false;
     if(bx){bx.traverse(o=>{if(o.isMesh)o.visible=false});bx.position.set(VG.pod[0],VG.pod[1],VG.pod[2]);for(const o of podL){o.userData.head.scale.setScalar(1e-4)}}}
   upper.userData.vang=G}
@@ -2906,7 +2906,9 @@ $('shClose').addEventListener('click',closeSheet);
 const TH={};let thR=null,thS=null,thC=null;
 function thInit(){thR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});thR.setPixelRatio(1);thR.setSize(224,168);
   thS=new THREE.Scene();thS.add(new THREE.HemisphereLight(0xfff0e0,0x4a3a2c,1.05));const d=new THREE.DirectionalLight(0xffe0c0,.9);d.position.set(5,9,7);thS.add(d);const d2=new THREE.DirectionalLight(0x9fc8ff,.35);d2.position.set(-6,3,-5);thS.add(d2);thC=new THREE.PerspectiveCamera(28,4/3,.1,200)}
-function thShot(obj,dir,mg){const bb=new THREE.Box3().setFromObject(obj),c=bb.getCenter(new V()),r=bb.getSize(new V()).length()*.5;thC.position.copy(c).addScaledVector(dir.clone().normalize(),r/Math.tan(14*Math.PI/180)*(mg||1));thC.lookAt(c);thR.render(thS,thC);return thR.domElement.toDataURL('image/png')}
+function shown(o){for(;o;o=o.parent)if(!o.visible)return false;return true}
+function visBox(obj){obj.updateMatrixWorld(true);const bb=new THREE.Box3(),t=new THREE.Box3();obj.traverse(o=>{if(o.isMesh&&shown(o)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);bb.union(t)}});return bb.isEmpty()?new THREE.Box3().setFromObject(obj):bb}
+function thShot(obj,dir,mg){const bb=visBox(obj),c=bb.getCenter(new V()),r=bb.getSize(new V()).length()*.5;thC.position.copy(c).addScaledVector(dir.clone().normalize(),r/Math.tan(14*Math.PI/180)*(mg||1));thC.lookAt(c);thR.render(thS,thC);return thR.domElement.toDataURL('image/png')}
 function genThumbs(k,ids){const need=ids.filter(id=>!TH[k+id]);if(need.length){if(!thR)thInit();
   if(k==='w'){for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
       thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.05);thS.remove(upper);upper=keepU}}
@@ -3040,12 +3042,12 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=23;
+const BUILD=24;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
-const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(d)MD[id]=d}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
+const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
-  for(const k in MESH)if(MESH[k]==null)delete MESH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
+  for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
 // ===== loading screen: a random enemy file (3D model turning in place + name / kind / description) and a progress bar =====
 const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP_TEST?[]:['bug'],flyer:WIP.jellyModel&&!window.HP_TEST?[]:['jelly'],sniper:WIP.snipModel&&!window.HP_TEST?[]:['snip'],mortar:WIP.mortModel&&!window.HP_TEST?[]:['mort'],guard:WIP.shldModel&&!window.HP_TEST?[]:['shld','shldS','shldN'],logi:WIP.desModel&&!window.HP_TEST?[]:['logi'],dvalin:WIP.desModel&&!window.HP_TEST?[]:['dval'],
   boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
@@ -3703,9 +3705,9 @@ function hlTargets(k){if(!mech)return[];if(k==='P')return[mech];if(k==='G')retur
   if(k==='B'){const skip=new Set(arms.map(a=>a.g));return upper.children.filter(c=>!skip.has(c))}return[]}
 function hlTick(){const k=state==='menu'?menuFocus:null;
   if(k!==HL.key||mech!==HL.mech){hlClear();HL.key=k;HL.mech=mech;if(k&&mech){mech.updateMatrixWorld(true);const ws=new V(),seen=[];
-    for(const t of hlTargets(k))t&&t.traverse(o=>{if(!o.isMesh||!o.visible||o.material===hlMat||(o.material&&o.material.transparent))return;seen.push(o)});
+    for(const t of hlTargets(k))t&&t.traverse(o=>{if(!o.isMesh||!shown(o)||o.material===hlMat||(o.material&&o.material.transparent))return;seen.push(o)});
     for(const o of seen){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();o.getWorldScale(ws);const r=o.geometry.boundingSphere.radius*Math.max(ws.x,ws.y,ws.z);if(!(r>0))continue;
-      const h=new THREE.Mesh(o.geometry,hlMat);h.scale.setScalar(1+Math.min(.5,.08/r));h.renderOrder=-1;o.add(h);HL.list.push(h)}}}
+      const h=new THREE.Mesh(o.geometry,hlMat),k=1+Math.min(.5,.08/r);h.scale.setScalar(k);h.position.copy(o.geometry.boundingSphere.center).multiplyScalar(1-k);/* grow around the part's centre (model meshes have their origin at the muzzle) */h.renderOrder=-1;o.add(h);HL.list.push(h)}}}
   if(HL.list.length)hlMat.opacity=.65+.3*Math.sin(now*4)}
 // ===== FROST HARBOR weather: constant snowfall around the camera, and a blizzard every so often that pulls the fog in =====
 let SNOW=null;const WX={t:25,on:0,k:0};
