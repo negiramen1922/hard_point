@@ -834,11 +834,20 @@ function cityBld(x,z,hw,hd,h){const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length
   const k=ok[Math.floor(rnd()*ok.length)],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],sy=d.bmax[1]-d.bmin[1],q=rnd()<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*(.95+rnd()*.15);
   const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(rnd()<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);
   blds.push({x,z,hw:fx*S/2*.92,hd:fz*S/2*.92,h:sy*S*.9})}
+function cityModelOK(k){return !!MD['w_'+k]&&!(WIP.cityModel&&!window.HP_TEST)}
+// a breakable prop made of one Meshy model (collapses and chars like the box props)
+function modelProp(k,x,z,ry,S,hw,hd,h,hp,kind){const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=ry;g.add(m);
+  props.push({g,ms:[m],x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
+// traffic lights on the street corners of the city grid (streets at 20..27 + 40k)
+function cityLights(){if(!cityModelOK('tlt'))return;for(let i=-3;i<=2;i++)for(let j=-3;j<=2;j++){if(rnd()<.45)continue;const cx=20+40*i,cz=20+40*j,sx=rnd()<.5?-1:1,sz=rnd()<.5?-1:1,x=cx+3.5+sx*5,z=cz+3.5+sz*5;
+  if(Math.hypot(x,z)>ARENA-8||Math.hypot(x,z)<14||blds.some(b=>Math.abs(x-b.x)<b.hw+1.5&&Math.abs(z-b.z)<b.hd+1.5))continue;modelProp('tlt',x,z,(sx>0?0:Math.PI)+(sz>0?Math.PI/2:-Math.PI/2)*0+(rnd()<.5?Math.PI/2:0),3.6,.5,.5,6,120,'pole')}}
 function dcLandmark(parent){const g=new THREE.Group();g.position.set(118,0,-140);g.rotation.y=-.55;parent.add(g);
   /* no fog: it stands as a dark silhouette against the dusk sky from anywhere in the map */
   const C=new THREE.MeshLambertMaterial({color:0x4a3a30,fog:false}),D=new THREE.MeshLambertMaterial({color:0x140e0b,fog:false}),R=new THREE.MeshLambertMaterial({color:0x2e2019,fog:false});
   const bx=(w,h,d,m,x,y,z,p,rx,rz)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);if(rx)o.rotation.x=rx;if(rz)o.rotation.z=rz;(p||g).add(o);return o};
-  if(MD.w_tower){const m=new THREE.Mesh(wpGeo('tower','body'),wpMat('tower'));m.scale.setScalar(150);g.add(m)}
+  if(cityModelOK('tower')){const M=wpMat('tower').clone();M.fog=false;M.color.setHex(0x8a7a6e);const m=new THREE.Mesh(wpGeo('tower','body'),M);m.scale.setScalar(150);g.add(m);
+    const bea=new THREE.Mesh(new THREE.SphereGeometry(1.4,10,8),new THREE.MeshBasicMaterial({color:0xff2a1a,fog:false}));{const pa=wpGeo('tower','body').attributes.position;let bi=0;for(let i=1;i<pa.count;i++)if(pa.getY(i)>pa.getY(bi))bi=i;bea.position.set(pa.getX(bi)*150,pa.getY(bi)*150+2,pa.getZ(bi)*150)}g.add(bea);
+    const glo=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('255,60,30'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));glo.scale.setScalar(18);bea.add(glo);DC.bea={bea,glo}}
   else{const W=16,H1=78;bx(W,H1,W,C,0,H1/2,0);for(let y=6;y<H1-4;y+=5)for(const s of[-1,1]){bx(W*.86,1.6,.3,D,0,y,s*W/2);bx(.3,1.6,W*.86,D,s*W/2,y,0)}
     for(let k=0;k<7;k++){const h=2+Math.random()*6;bx(2+Math.random()*3,h,2+Math.random()*3,C,(Math.random()-.5)*W*.8,H1+h/2-1,(Math.random()-.5)*W*.8,null,Math.random()*.4,Math.random()*.4)}
     for(let k=0;k<12;k++){const r=bx(.25,4+Math.random()*5,.25,R,(Math.random()-.5)*W*.9,H1+2,(Math.random()-.5)*W*.9,null,(Math.random()-.5)*.8,(Math.random()-.5)*.8)}
@@ -1000,10 +1009,11 @@ function buildLevel0(kind){
   let tries=0;
   if(!boss){
     const deco=[];while(blds.length<30&&tries++<4000){const hw=3.5+rnd()*6,hd=3.5+rnd()*6,h=8+rnd()*22,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,hw,hd,16))cityBld(x,z,hw,hd,h)}
-    for(let i=0;i<26;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(blds.some(b=>Math.abs(x-b.x)<b.hw+4&&Math.abs(z-b.z)<b.hd+4))continue;const hw=1+rnd()*2.2,hd=1+rnd()*2.2,h=1.4+rnd()*3;propBegin();ruin(x,z,hw,hd,h,false);propEnd(x,z,hw+.2,hd+.2,h,260+hw*hd*40,'ruin')}
-    for(let i=0,t=0;i<16&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,2.4,2.4,3)){propBegin();car(x,z,rnd()*3);propEnd(x,z,1.8,1.8,1.8,220,'car');i++}}
+    for(let i=0;i<26;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(blds.some(b=>Math.abs(x-b.x)<b.hw+4&&Math.abs(z-b.z)<b.hd+4))continue;const hw=1+rnd()*2.2,hd=1+rnd()*2.2,h=1.4+rnd()*3;if(cityModelOK('rub')){const S=Math.max(hw,hd)*1.25;modelProp('rub',x,z,rnd()*TAU,S,S*.85,S*.85,S*.75,260+hw*hd*40,'ruin');continue}propBegin();ruin(x,z,hw,hd,h,false);propEnd(x,z,hw+.2,hd+.2,h,260+hw*hd*40,'ruin')}
+    for(let i=0,t=0;i<16&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,2.4,2.4,3)){if(cityModelOK('car'))modelProp('car',x,z,rnd()*3,2.45,1.9,1.9,1.6,220,'car');else{propBegin();car(x,z,rnd()*3);propEnd(x,z,1.8,1.8,1.8,220,'car')}i++}}
     for(let i=0;i<10;i++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-40),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=2.5+rnd()*2,h=4+rnd()*5;if(!free(x,z,R,R,5))continue;
       propBegin();sgeo(new THREE.CylinderGeometry(R,R,h,14),8,x,h/2,z);sgeo(new THREE.CylinderGeometry(R*.6,R,1.2,14),4,x,h+.4,z,.3,0,.2);propEnd(x,z,R*.9,R*.9,h+.8,500+R*80,'tank');}
+    if(MAP==='deadcity')cityLights();
   }else{
     for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.4,rr=30+rnd()*28,x=Math.cos(a)*rr,z=Math.sin(a)*rr,h=4+rnd()*5;
       propBegin();sgeo(new THREE.CylinderGeometry(1.3,1.5,h,10),0,x,h/2,z);sgeo(new THREE.CylinderGeometry(1.1,1.3,1.4,10),0,x+.3,h+.3,z,.5,0,.4);propEnd(x,z,1.4,1.4,h,450,'pillar');}
@@ -3306,9 +3316,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=35;
+const BUILD=36;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
