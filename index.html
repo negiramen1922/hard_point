@@ -1458,8 +1458,9 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     cbox(.62,.12,.2,D_,0,1.32,-.66,t,.03);
     // head: jet-fighter cockpit
     const h=new THREE.Group();h.position.set(0,1.27,.08);h.scale.setScalar(1.45);t.add(h);/* the cockpit grows straight out of the chest: its fuselage runs back into the torso, a fairing blends it into the collar */
-    cbox(.34,.24,.9,P_,0,0,-.15,h,.07);const fr=cbox(.46,.2,.5,P_,0,-.06,-.42,h,.08);fr.rotation.x=.18;for(const sd of[-1,1]){const ch=cbox(.16,.26,.5,G_,sd*.2,-.14,-.2,h,.05);ch.rotation.z=sd*.25}const nose=new THREE.Mesh(new THREE.CylinderGeometry(.005,.15,.55,6),P_);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/6;nose.position.set(0,-.02,.56);h.add(nose);
-    const tipN=new THREE.Mesh(new THREE.CylinderGeometry(.003,.04,.12,6),MK.dk);tipN.rotation.x=Math.PI/2;tipN.position.set(0,-.02,.86);h.add(tipN);
+    cbox(.34,.24,.9,P_,0,0,-.15,h,.07);const fr=cbox(.46,.2,.5,P_,0,-.06,-.42,h,.08);fr.rotation.x=.18;for(const sd of[-1,1]){const ch=cbox(.16,.26,.5,G_,sd*.2,-.14,-.2,h,.05);ch.rotation.z=sd*.25}{/* rounded nose that droops forward-down */const L=.58,pts=[];for(let q=0;q<=14;q++){const y=q/14*L,u=y/L;pts.push(new THREE.Vector2(Math.max(.001,.155*Math.pow(1-Math.pow(u,2.4),.5)),y))}
+      const ng=new THREE.Group();ng.position.set(0,-.02,.28);ng.rotation.x=.42;h.add(ng);const nose=new THREE.Mesh(new THREE.LatheGeometry(pts,14),P_);nose.rotation.x=Math.PI/2;nose.scale.set(1,1,.85);ng.add(nose);
+      const rb=new THREE.Mesh(new THREE.CylinderGeometry(.158,.158,.04,14),MK.dk);rb.rotation.x=Math.PI/2;rb.position.z=.03;ng.add(rb)}
     const cn=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshLambertMaterial({color:0x2a3f52,emissive:0x0c1a26}));cn.scale.set(1,.8,2.3);cn.position.set(0,.13,.14);h.add(cn);
     for(const sd of[-1,1]){const cd=ext([[0,0],[.22,-.08],[.22,-.16],[0,-.2]],.03,P_);cd.rotation.x=-Math.PI/2;cd.scale.x=sd;cd.position.set(sd*.15,-.03,.42);h.add(cd);
       const g=new THREE.Group();g.position.set(sd*.1,.1,-.2);g.rotation.z=-sd*.4;h.add(g);const tl=ext([[0,0],[.22,.3],[.32,.3],[.32,0]],.03,P_);tl.rotation.y=Math.PI/2;g.add(tl);box(.1,.05,.04,MK.acc,.27,.3,0,tl);
