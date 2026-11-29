@@ -935,7 +935,7 @@ function mtBuild(g,MT,s){g.position.set(MT.p[0],MT.p[1],MT.p[2]);
 // ===== weapon sculpts (Meshy models in models/w_<type>.json): the procedural weapon is still built (its parts keep driving muzzles,
 // reload timing and effects) but hidden; the model is fitted over its bounds with the muzzle end at the front. Moving pieces are
 // separate parts: 'cyl' (Behemoth's cylinder cap, turns with the revolver) and 'eng' (Hammerhead's V-engine, shakes) =====
-const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1,flame:1},WPT={};
+const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1,flame:1,twin:1},WPT={};
 function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const x=new THREE.TextureLoader().load(src);x.flipY=false;return x};
   return WPT[t]=new THREE.MeshLambertMaterial(d.em?{map:tl(d.tex),emissive:0xffffff,emissiveMap:tl(d.em),emissiveIntensity:1}:{map:tl(d.tex)})}
 function wpGeo(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
@@ -944,7 +944,7 @@ function wpSculpt(a,w,t){if(!WPM[t]||(WIP.wpModels&&!window.HP_TEST)||!MD['w_'+t
   w.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(w.matrixWorld).invert(),bb=new THREE.Box3(),tb=new THREE.Box3(),m4=new THREE.Matrix4();
   w.traverse(o=>{if(o.isMesh&&o.visible&&o!==a.orb){o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));bb.union(tb)}});if(bb.isEmpty())return;
   for(const c of w.children)if(c!==a.mz&&c!==a.orb)c.visible=false;
-  const G=new THREE.Group();G.scale.setScalar((bb.max.z-bb.min.z)*(WSC[t]||1));G.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z);w.add(G);
+  const G=new THREE.Group();G.scale.setScalar((bb.max.z-bb.min.z)*(WSC[t]||1));G.rotation.z=a.roll||0;G.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z);w.add(G);
   let M=wpMat(t);if(t==='melt'||t==='tesla'){M=M.clone();a.smat=M}
   for(const nm in MD['w_'+t].parts){const o=MD['w_'+t].parts[nm].o,ms=new THREE.Mesh(wpGeo(t,nm),M);
     if(nm==='body'){G.add(ms);continue}const pv=new THREE.Group();pv.position.set(o[0],o[1],o[2]);G.add(pv);const inner=new THREE.Group();pv.add(inner);inner.add(ms);
@@ -1031,7 +1031,7 @@ function buildMount(i,t){
     a.lb=new THREE.Mesh(beamGeo,mk2(0xff3a1a,.75));a.lc=new THREE.Mesh(beamGeo,mk2(0xfff0e0,.95));a.lg=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('255,90,40'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
     for(const m of[a.lb,a.lc,a.lg]){m.visible=false;scene.add(m);liveBeams.push(m)}
   }else if(t==='twin'){ // Gemini: stepped twin-barrel breech (thick sleeve -> long thin barrel -> muzzle block per barrel), two round drum magazines tilted outward on top of the rear
-    const T_=new THREE.Group();w.add(T_);if(arm)T_.rotation.z=-s*Math.PI/2;// arm-mounted: rolled onto its side so the drums face outward and stay visible from behind
+    const T_=new THREE.Group();w.add(T_);if(arm)T_.rotation.z=-s*Math.PI/2;a.roll=T_.rotation.z;// arm-mounted: rolled onto its side so the drums face outward and stay visible from behind
     cbox(.8,.6,1.05,G_,0,0,.3,T_,.1);cbox(.64,.46,.5,G_,0,-.02,1.0,T_,.08);box(.82,.07,.9,MK.acc,0,.34,.3,T_);cbox(.36,.26,.5,D_,0,-.4,.25,T_,.05);vents(3,.05,.24,D_,s*.41,0,.3,T_,.14);
     a.brls=[];a.mzs=[];for(const sx of[-1,1]){const g2=new THREE.Group();g2.position.set(sx*.19,.04,1.15);T_.add(g2);cyl(.15,.55,D_,0,0,.27,g2,'z');cbox(.22,.22,.24,MK.gm,0,0,.6,g2,.04);cyl(.085,1.85,mat.gun,0,0,1.6,g2,'z');cyl(.11,.12,D_,0,0,1.0,g2,'z');cbox(.24,.2,.36,D_,0,0,2.6,g2,.05);
       const mz2=new THREE.Object3D();mz2.position.set(sx*.19,.04,1.15+2.82);T_.add(mz2);a.brls.push(g2);a.mzs.push(mz2)}
@@ -3035,9 +3035,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=20;
+const BUILD=21;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(d)MD[id]=d}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
