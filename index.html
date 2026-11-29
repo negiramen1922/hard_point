@@ -2152,7 +2152,7 @@ function spawn(type,pos){
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
   const sc=1+wave*.09,hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:200,manta:900,tentacle:1500,gmsl:650,kolga:240,drifa:45,mjoll:130,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.1,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc);
-  enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.2,shooter:1.6,hound:2.7,flyer:1.5,mortar:2,sniper:1.3,guard:3.6,skoll:1.7,logi:1.7,dvalin:2,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:9,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
+  enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.2,shooter:1.6,hound:2.7,flyer:1.5,mortar:2,sniper:1.3,guard:3.6,skoll:1.7,logi:1.7,dvalin:2,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
 }
 const portals=[];const ptCore=new THREE.MeshBasicMaterial({color:0x05000c});
@@ -2258,11 +2258,13 @@ function updatePortals(dt){
 const warns=[];
 function onTop(g){g.traverse(o=>{if(o.material){o.material.depthTest=false;o.renderOrder=3}});return g}
 // Ullr: after the aim telegraph it fires an instant beam along the locked line (blocked by buildings)
-function snipeBeam(e,o,dir){const L=160;e.laser.visible=true;e.laser.position.copy(o);e.laser.quaternion.setFromUnitVectors(up,dir);e.laser.scale.set(.4,L,.4);e.bmT=.22;
+// Ullr fires a sustained beam (about 1.5 s) down the locked line: it burns every 0.2 s while the player stays in it
+function snipeBeam(e,o,dir){const L=160;e.laser.visible=true;e.laser.position.copy(o);e.laser.quaternion.setFromUnitVectors(up,dir);e.laser.scale.set(.4,L,.4);e.bmT=1.5;e.bmK=0;e.bmO=o.clone();e.bmD=dir.clone()}
+function ullrBeamTick(e){const o=e.bmO,dir=e.bmD,L=160;if(!o)return;spark(t3.copy(o),2,6);
   const px=P.pos.x-o.x,py=P.y+2.2-o.y,pz=P.pos.z-o.z,t=px*dir.x+py*dir.y+pz*dir.z;if(t<0||t>L)return;
   const dx=px-dir.x*t,dy=py-dir.y*t,dz=pz-dir.z*t;if(Math.hypot(dx,dy,dz)>1.9)return;
   for(const b of blds)if(segBox(o.x,o.y,o.z,P.pos.x,P.y+2.2,P.pos.z,b)<1)return;
-  damage(140,t2.copy(dir).negate(),P.pos.clone().setY(P.y+2),'Ullrの狙撃ビーム')}
+  damage(32,t2.copy(dir).negate(),P.pos.clone().setY(P.y+2),'Ullrの狙撃ビーム')}
 function makeWarn(p,R){const g=new THREE.Group();g.position.set(p.x,.07,p.z);const mk=o=>new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
   const fill=new THREE.Mesh(new THREE.CircleGeometry(R,48),mk(.22)),ring=new THREE.Mesh(new THREE.RingGeometry(R-.7,R,64),mk(.9)),inner=new THREE.Mesh(new THREE.RingGeometry(R-.5,R,64),mk(.9));
   for(const m of[fill,ring,inner]){m.rotation.x=-Math.PI/2;g.add(m)}
@@ -2290,9 +2292,9 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     const out=Math.hypot(p.x,p.z)>R;if(out||e.ft>1.6){if(out){const k=R/Math.hypot(p.x,p.z);p.x*=k;p.z*=k;explode(p.clone().setY(2),2,true);SFX.bossLand(p);shake=Math.max(shake,1)}
       e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null}}
   else if(e.fs==='stun'){const T=ph>=2?3:4,k=Math.min(1,e.ft/T);/* staggers, head lolling, smoke and sparks around the horns; recovers with a shake */
-    e.tlt={x:Math.sin(e.ft*3.1)*.07*(1-k)+.12*(1-k),y:Math.sin(e.ft*2.3)*.18*(1-k),z:Math.sin(e.ft*5.3)*.1*(1-k)};e.m.rotation.set(e.tlt.x,e.yaw+e.tlt.y,e.tlt.z);if(u){u.uA.value*=.8;u.uK.value=0}
+    e.tlt={x:Math.sin(e.ft*3.1)*.07*(1-k)+.12*(1-k),y:Math.sin(e.ft*2.3)*.18*(1-k),z:Math.sin(e.ft*5.3)*.1*(1-k)};stunStars(e,e.fd);e.m.rotation.set(e.tlt.x,e.yaw+e.tlt.y,e.tlt.z);if(u){u.uA.value*=.8;u.uK.value=0}
     if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*4,e.y+2+rnd()*2,p.z+(rnd()-.5)*4),1.6,0x3a3430,.9);if(rnd()<.25){spark(tv.set(p.x+e.fd.x*e.r*.7,e.y+2.5,p.z+e.fd.z*e.r*.7),2,5)}
-    if(e.ft>=T){e.tlt=null;e.m.rotation.set(0,e.yaw,0);e.fs=null;e.fcd=2.5;e.cd=Math.max(e.cd,1);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
+    if(e.ft>=T){e.tlt=null;stunStarsOff(e);e.m.rotation.set(0,e.yaw,0);e.fs=null;e.fcd=2.5;e.cd=Math.max(e.cd,1);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else if(e.fs==='rec'){if(u)u.uU.value*=.9;if(e.ft>.7){const more=ph>=2?2:ph>=1?1:0;if(e.fn<more){e.fn++;e.fs='paw';e.ft=0;e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14)}else{e.fs=null;e.fcd=(ph>=2?3.5:5)+rnd()*2;e.cd=Math.max(e.cd,1.2)}}}
   else if(e.fs==='aim'){e.m.rotation.set(0,yawTo,0);e.yaw=yawTo;if(u){u.uK.value=Math.min(1,e.ft/1.1);u.uA.value*=.8}if(rnd()<.5&&e.ex&&e.ex.mz)for(const m of e.ex.mz){m.getWorldPosition(tv);spark(tv,1,3)}
     if(e.ft>=1.1){e.fs='fire';e.ft=0;e.fn=0}}
@@ -2376,9 +2378,9 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+1.8&&P.y<5&&now-(e.rh||0)>.9){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(380,t2,P.pos.clone().setY(2),'JORMUNGANDRのローリング突進');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,8);shake=Math.max(shake,1.1);SFX.bossLand(P.pos)}
     if(e.at>((e.phs||0)>=1?4.4:3.4)){e.as='uncurl';e.at=0}}
   else if(e.as==='stun'){const T=(e.phs||0)>=2?3:4,k=Math.min(1,e.at/T),tip=k<.85?1:1-(k-.85)/.15;/* tipped on its side, legs kicking, smoke and sparks */
-    e.tlt={x:Math.sin(e.at*3.1)*.05*tip,y:0,z:(.55+Math.sin(e.at*4.2)*.06)*tip};p.y=e.y*(1-.12*tip);for(const L of e.legs)L.hip.rotation.y=Math.sin(e.at*14+L.ph)*.6*tip;
+    e.tlt={x:Math.sin(e.at*3.1)*.05*tip,y:0,z:(.55+Math.sin(e.at*4.2)*.06)*tip};stunStars(e,e.bdir);p.y=e.y*(1-.12*tip);for(const L of e.legs)L.hip.rotation.y=Math.sin(e.at*14+L.ph)*.6*tip;
     if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*6,e.y+2+rnd()*2,p.z+(rnd()-.5)*6),1.8,0x3a3430,.9);if(rnd()<.25)spark(tv.set(p.x+(rnd()-.5)*5,e.y+1.5,p.z+(rnd()-.5)*5),2,5);
-    if(e.at>=T){e.tlt=null;e.m.rotation.x=e.m.rotation.z=0;p.y=e.y;e.as=null;e.bs=null;e.rcd=((e.phs||0)>=2?3:7)+rnd()*3;e.cd=1;e.jcd=Math.max(e.jcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
+    if(e.at>=T){e.tlt=null;stunStarsOff(e);e.m.rotation.x=e.m.rotation.z=0;p.y=e.y;e.as=null;e.bs=null;e.rcd=((e.phs||0)>=2?3:7)+rnd()*3;e.cd=1;e.jcd=Math.max(e.jcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else{const k=Math.min(1,e.at/.6);e.ball.scale.setScalar(1-.5*k);e.ball.visible=k<.75;e.bodyG.visible=k>.25;e.bodyG.scale.setScalar(.45+.55*k);for(const L of e.legs)L.hip.visible=k>.4;
     if(e.at>=.6){e.as=null;e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;e.bs=null;e.rcd=((e.phs||0)>=2?2.5:7)+rnd()*3;e.cd=1.2;e.jcd=Math.max(e.jcd||0,2.5)}}
   return true}
@@ -2993,7 +2995,16 @@ function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)
 function updateShells(dt){for(let i=shells.length-1;i>=0;i--){const q=shells[i];q.t+=dt;const u=Math.min(1,q.t/q.T);q.m.position.set(q.from.x+(q.to.x-q.from.x)*u,q.from.y*(1-u)+4*q.h*u*(1-u),q.from.z+(q.to.z-q.from.z)*u);
   if(q.rock){q.m.rotation.x+=dt*6;q.m.rotation.y+=dt*4}if(rnd()<(q.lava?.9:.5))puff(q.m.position,q.lava||q.rock?1:.5,q.lava?0x2a2220:q.rock?0x9a7048:0x5a4a3a,.2);const W=q.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-u));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(8+u*14)));
   if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);const c=new V(q.to.x,.8,q.to.z);explode(c,q.lava?3:q.rock?2.6:2.2,false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
-function kill(e){const i=enemies.indexOf(e);if(i<0)return;if(e.type==='guard'&&e.hp<=0&&e.shp>0){gAbsorb(e);if(e.hp>0)return}if(e.type!=='boss'&&e.wl){dropFx(e.wl);e.wl=null}if(e.type==='tentacle'){if(e.par&&enemies.includes(e.par)&&!e.par.wipe&&e.wipe!==1){e.par.hp-=e.par.max*.04;e.par.flash=.2;toast('触手を撃破！ NAGLFARに大ダメージ');if(e.par.hp<=0)setTimeout(()=>kill(e.par),0)}}if(e.warn&&e.type!=='boss'){dropWarn(e.warn);e.warn=null}if(e.tw){dropWarn(e.tw);e.tw=null}
+// stunned bosses: a ring of little stars circling over the head (the classic "seeing stars")
+let starTex=null;function starTexture(){if(starTex)return starTex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);
+  const g=x.createRadialGradient(0,0,2,0,0,31);g.addColorStop(0,'rgba(255,236,140,.85)');g.addColorStop(1,'rgba(255,190,50,0)');x.fillStyle=g;x.fillRect(-32,-32,64,64);
+  x.fillStyle='#fff6b0';x.beginPath();for(let i=0;i<10;i++){const r=i%2?8:21,a=i*Math.PI/5-Math.PI/2;x.lineTo(Math.cos(a)*r,Math.sin(a)*r)}x.closePath();x.fill();return starTex=new THREE.CanvasTexture(c)}
+function stunStars(e,fw){if(!e.stars){const g=new THREE.Group();for(let i=0;i<5;i++)g.add(new THREE.Sprite(new THREE.SpriteMaterial({map:starTexture(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending})));
+    scene.add(g);e.stars=g;const bb=new THREE.Box3().setFromObject(e.m);e.starH=bb.max.y-e.m.position.y+1}
+  const g=e.stars,p=e.m.position,R=Math.max(2.4,e.r*.55),S=Math.max(1.9,e.r*.42);g.position.set(p.x+(fw?fw.x*e.r*.5:0),p.y+e.starH,p.z+(fw?fw.z*e.r*.5:0));
+  g.children.forEach((st,i)=>{const a=now*3.4+i/5*TAU;st.position.set(Math.cos(a)*R,Math.sin(a*2)*.3,Math.sin(a)*R);st.scale.setScalar(S*(.8+.2*Math.sin(now*9+i*2)))})}
+function stunStarsOff(e){if(!e.stars)return;scene.remove(e.stars);for(const st of e.stars.children)st.material.dispose();e.stars=null}
+function kill(e){const i=enemies.indexOf(e);if(i<0)return;stunStarsOff(e);if(e.type==='guard'&&e.hp<=0&&e.shp>0){gAbsorb(e);if(e.hp>0)return}if(e.type!=='boss'&&e.wl){dropFx(e.wl);e.wl=null}if(e.type==='tentacle'){if(e.par&&enemies.includes(e.par)&&!e.par.wipe&&e.wipe!==1){e.par.hp-=e.par.max*.04;e.par.flash=.2;toast('触手を撃破！ NAGLFARに大ダメージ');if(e.par.hp<=0)setTimeout(()=>kill(e.par),0)}}if(e.warn&&e.type!=='boss'){dropWarn(e.warn);e.warn=null}if(e.tw){dropWarn(e.tw);e.tw=null}
   if(e.type==='boss'&&e.js==='air'){e.hp=Math.max(e.hp,1);return}
   if(state==='play'&&!TUT&&!TEST){dexAdd(e);dropScrap(e)}
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);if(dd>.5&&state==='play'&&(e===lockT||dd>=120||e.type==='boss'))popNum(e.m.position,dd,'big',e.r);e.dacc=0}
@@ -3025,7 +3036,7 @@ function nextWave(){
   sub++;wave=(stage-1)*4+sub;toSpawn=[];sqDir=null;sqLast=0;sqN=0;spawnT=1.5;const wr=mkRng(seedOf('wave',stage,wave));
   for(let i=0;i<28+wave*9;i++)toSpawn.push('drone');
   const mix=(t,n)=>{for(let i=0;i<n;i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,t)};
-  if(wave>=2)mix('flyer',2+Math.floor(wave*.8));if(stage>=2)mix('mortar',1+Math.floor(stage*.7));if(stage>=3){mix('sniper',1+Math.floor(stage*.6));mix('guard',2+Math.floor(stage*.8))}
+  if(wave>=2)mix('flyer',2+Math.floor(wave*.8));if(stage>=2)mix('mortar',1+Math.floor(stage*.7));if(stage>=3){/* Ullr come as a team of three (they stay together in one squad) */for(let g=0;g<Math.max(1,Math.floor(stage*.6));g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'sniper','sniper','sniper');mix('guard',2+Math.floor(stage*.8))}
   if(MAP==='harbor'){mix('manta',1+Math.floor(wave*.35));mix('drifa',4+Math.floor(wave*1.2));mix('mjoll',3+Math.floor(wave*.8));mix('kolga',1+Math.floor(wave*.45))}
   if(MAP==='desert'){mix('skoll',3+Math.floor(wave*.9));mix('logi',1+Math.floor(wave*.5));if(stage>=2)mix('dvalin',2+Math.floor(wave*.4))}
   for(let i=0;i<5+Math.floor(wave*2);i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'shooter');
@@ -3401,7 +3412,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=41;
+const BUILD=42;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -3604,8 +3615,8 @@ const DEXE=[{k:'drone',n:'Surtling',j:'爆発虫',d:'群れで押し寄せ、取
  {k:'hound',n:'Garm',j:'猟犬型',d:'一つ目の高速個体。距離を詰めて飛びかかる。',a:'飛びかかり・噛みつき'},
  {k:'flyer',n:'Huginn',j:'浮遊型',d:'クラゲのように漂い、上空から撃ってくる。',a:'光弾'},
  {k:'mortar',n:'Muspel',j:'迫撃型',d:'遠くから緑の砲弾を山なりに撃ち込む。着弾点に警告円。',a:'迫撃弾'},
- {k:'sniper',n:'Ullr',j:'狙撃型',d:'レーザーで狙いを定めてから高威力の一撃。射線を切れ。',a:'狙撃'},
- {k:'guard',n:'Svalinn',j:'装甲型',d:'正面の甲殻でほとんどの弾を弾く。側面かAP弾で崩せ。',a:'三連射'},
+ {k:'sniper',n:'Ullr',j:'狙撃型',d:'3体1組で現れる。レーザーで狙いを定めてから、極太のビームを約1.5秒照射する。射線を切れ。',a:'狙撃ビーム'},
+ {k:'guard',n:'Svalinn',j:'装甲型',d:'正面の甲殻でほとんどの弾を弾く。盾を構えたまま素早く迫り、体当たりしてくる。側面かAP弾で崩せ。',a:'盾突進'},
  {k:'skoll',map:'desert',n:'Skoll',j:'砂蠍',d:'灼熱砂漠を素早く這い回る蠍型。距離を詰めると一気に突進し、毒針で刺してくる。',a:'突進・毒針'},
   {k:'logi',map:'desert',n:'Logi',j:'火蜥蜴',d:'喉に溶岩を溜めた蜥蜴型。距離を取って溶岩の塊を放物線で吐きかけてくる。',a:'溶岩弾'},
   {k:'dvalin',map:'desert',n:'Dvalin',j:'潜地獣',d:'砂の中を潜って近づき、足元から飛び出して襲いかかる。潜っている間は砂の盛り上がりしか見えず、攻撃も当たらない。',a:'奇襲・爪'},
@@ -4358,16 +4369,17 @@ function update(dt){
     else if(e.type==='mortar'){const want=d>48?1:d<30?-1:0;p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.cd-=dt;
       if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);
       if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();puff(from,1.2,0x5a6a3a,2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('bshot',sp(p,.9,.2))}}
-    else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);const want=d>62?1:d<42?-1:0;if(!e.aim)p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.cd-=dt;
+    else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);const want=d>62?1:d<42?-1:0;if(!e.aim&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0))e.cd-=dt;
       if(!e.aim&&e.cd<=0&&d<85){let ok2=true;for(const b of blds)if(segBox(p.x,p.y+1,p.z,P.pos.x,P.y+2.6,P.pos.z,b)<1){ok2=false;break}if(ok2){e.aim=1.7;play('ui',{v:.5*att(p),rate:2})}else e.cd=.8}
       if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=tgp.distanceTo(t3)+30;
         e.laser.visible=(e.aim>.5||Math.sin(now*60)>0);e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=e.aim<.5?.09:.04;e.laser.scale.set(w,len,w);e.laser.material.opacity=e.aim<.5?1:.6;
-        if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=4+rnd()*2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(.5,p)}}
-      if(e.bmT>0){e.bmT-=dt;const f=Math.max(0,e.bmT/.22);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=.08+.32*f;e.laser.material.opacity=f}}
+        if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(.5,p)}}
+      if(e.bmT>0){e.bmT-=dt;const f=Math.min(1,e.bmT/.25);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=(.3+.1*Math.sin(now*50))*f+.05;e.laser.material.opacity=.55+.45*f;
+        e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}}
     else if(e.type==='guard'){ // pushes in behind its shield and rams the player at close range
-      const want=d>5.5?1:d<4?-.4:0;p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.cd-=dt;e.bc=(e.bc||0)-dt;
-      if(d<7.2&&P.y<4&&e.bc<=0){e.bc=1.6;t2.copy(tv).negate();damage(60,t2,p,'Svalinnの盾突進');P.vel.addScaledVector(tv,14);SFX.clank(true);shake=Math.max(shake,.45);play('clankL',sp(p,.8))}
-      if(e.cd<=0&&d<45){e.cd=2.6+rnd();for(let k=0;k<3;k++)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;tv.set(P.pos.x-e.m.position.x,0,P.pos.z-e.m.position.z).normalize();eShoot(e,tv,20,20,'grn',1.5);SFX.enemyShot(e.m.position)},k*140)}}
+      /* no gun: it charges in fast behind the shield and bashes the player at close range */
+      const want=d>4.5?1:d<3.2?-.4:0;p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.bc=(e.bc||0)-dt;
+      if(d<6.6&&P.y<4&&e.bc<=0){e.bc=1.2;t2.copy(tv).negate();damage(85,t2,p,'Svalinnの盾突進');P.vel.addScaledVector(tv,16);SFX.clank(true);shake=Math.max(shake,.5);play('clankL',sp(p,.8))}}
     else if(e.type==='kolga'){const X=e.ex;for(const [i,w] of X.wings.entries())w.rotation.z=(i?-1:1)*Math.sin(now*5+e.ph)*.45;X.body.position.y=Math.sin(now*3+e.ph)*.08;
       e.cd-=dt;const want=d>40?1:d<24?-1:0;if(!(e.op>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);
       if(!(e.op>0)&&e.cd<=0&&d<60){e.op=2.2;e.shot=0;play('screech',sp(p,1.4,.25))}
