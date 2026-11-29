@@ -1969,7 +1969,7 @@ function wormIntro(I,dt){const t=I.t,e=I.e,p=e.m.position,X=e.ex,B=3.4,yaw=Math.
   if(t<B){const k=t/B;X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.set(.6+.7*k,(.5+.9*k)*(1+Math.sin(t*(9+14*k))*.3),.6+.7*k);
     if(rnd()<dt*(12+50*k))puff(tv.set(p.x+(rnd()-.5)*12*(.4+k),.4,p.z+(rnd()-.5)*12*(.4+k)),1.1+rnd()*1.8*k,0x9a7048,.8+2.5*k);
     const n=Math.floor(t*(2.5+6*k));if(n!==I.bb){I.bb=n;SFX.boom(.22+.45*k,p);spark(tv.set(p.x+(rnd()-.5)*7,.4,p.z+(rnd()-.5)*7),3+Math.floor(6*k),5+6*k);puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),2+2*k,0x8a6038,2+3*k)}
-    shake=Math.max(shake,.12+.6*k);e.ext=0;wormPose(e,0,6)}
+    shake=Math.max(shake,.12+.6*k);e.ext=0;if(t>1)wormArch(e,-1.5+3.2*k+.4*Math.sin(t*5),t*.6,7);else wormPose(e,0,6)}
   else{if(!I.burst){I.burst=1;X.mound.visible=false;const c=new V(p.x,1,p.z);explode(c,4.5,true);for(let k=0;k<34;k++)puff(t3.set(c.x+(rnd()-.5)*20,.5+rnd()*5,c.z+(rnd()-.5)*20),2.6+rnd()*2.4,0x9a7048,2+rnd()*4);SFX.bossLand(c);SFX.boom(2.2,c);shake=Math.max(shake,2)}
     e.ext=Math.min(1,(t-B)/.4);wormPose(e,e.ext,6)}}
 // NAGLFAR: a fog bank rolls in, the ship's dark shape grows out of it and sails forward as the fog lifts
@@ -2150,6 +2150,7 @@ function makeScorp(mt,s,boss){const lh=(boss?.85:.95)*s,cy=lh+.25*s,root=new THR
   const TR=1.05*s,N=11;let ty=0,tz=0;for(let k=0;k<N;k++){const th=-Math.PI/2+k/(N-1)*Math.PI*1.22;ty=TR+TR*Math.sin(th);tz=-TR*Math.cos(th);const r=(.34-k*.014)*s;ell(tail,k%2?plate:mt,r,r*.92,r*1.25,0,ty,tz)}
   ell(tail,boss?acidM:sacM,.3*s,.27*s,.34*s,0,ty-.05*s,tz+.25*s);cone(tail,legMat,.1*s,.6*s,0,ty-.35*s,tz+.6*s,2.2);const muz=new THREE.Object3D();muz.position.set(0,ty-.5*s,tz+.8*s);tail.add(muz);
   const legs=[];[.5,.1,-.3,-.7].forEach((zz,i)=>{for(const x of[-1,1])sLeg(g,x,zz*s,lh,s,mt,(i+(x>0?1:0))%2?Math.PI:0,legs,1.0,.45,1.9,(zz-.1)*.6)});
+  if(boss)hbSculpt('hru',root,body,7.5,[0,-cy+.76*7.5,.3],{clawR:{g:claws[1]},clawL:{g:claws[0]},tail:{g:tail}},[muz]);
   return{root,legs,cy,s,muz,tail,kind:boss?'hrungnir':undefined,ex:{claws}}}
 function makeLizard(mt,s){const lh=.7*s,cy=lh+.25*s,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);const body=new THREE.Group();body.position.y=cy;g.add(body);
   ell(body,mt,.62*s,.4*s,1.45*s,0,0,0);ell(body,lavaGlow,.4*s,.3*s,.55*s,0,-.12*s,1.15*s);for(let k=0;k<5;k++)cone(body,legMat,.12*s,.45*s,0,.42*s,(1-k*.5)*s);
@@ -2215,35 +2216,61 @@ function makeWorm(mt){const cy=8,root=new THREE.Group(),seg=[],N=16,plate=new TH
   for(const x of[-1.3,1.3])ell(head,eyeMat,.22,.16,.12,x,.9,1.9);
   const muz=new THREE.Object3D();muz.position.z=3.2;head.add(muz);
   const mound=ell(root,sandM,4.2,1.3,5.2,0,0,0);mound.visible=false;
-  nidSculpt(seg,head);
-  return{root,legs:[],cy,s:6,kind:'nidhogg',muz,ex:{seg,head,mound,mouth}}}
-// NIDHOGG model (Meshy): cut into 16 body pieces + head along its length, each riding one of the procedural segments so it still bends along the curve
-function nidSculpt(seg,head){if((WIP.nidModel&&!window.HP_TEST)||!MD.w_nid)return;const M=wpMat('nid'),S=9.5;
-  const add=(g,nm)=>{g.traverse(o=>{if(o.isMesh)o.visible=false});const m=new THREE.Mesh(wpGeo('nid',nm),M);m.scale.setScalar(S);g.add(m)};
-  seg.forEach((sg,k)=>add(sg.g,'s'+k));add(head,'h')}
+  const nm=nidSculpt(seg,head,root);
+  return{root,legs:[],cy,s:6,kind:'nidhogg',muz,ex:{seg,head,mound,mouth,nm}}}
+// NIDHOGG model (Meshy), one continuous mesh bent along the worm curve in the vertex shader: each vertex stores how far along the
+// spine it sits (wrm.x, tail 0 -> head 1) and its offset in the spine frame (wrm.yzw); the frame rule (X from world X, Z = X x T) matches the bake
+const NIDS=9.5;
+function nidSculpt(seg,head,root){if((WIP.nidModel&&!window.HP_TEST)||!MD.w_nid||!MD.w_nid.w)return null;const d=MD.w_nid,b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer;
+  for(const sg of seg)sg.g.traverse(o=>{if(o.isMesh)o.visible=false});head.traverse(o=>{if(o.isMesh)o.visible=false});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(d.p)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b(d.u)),2));
+  g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(b(d.n)),3));g.setAttribute('wrm',new THREE.BufferAttribute(new Float32Array(b(d.w)),4));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(d.i)),1));
+  const M=wpMat('nid').clone(),U={wA:{value:new V()},wB:{value:new V()},wC:{value:new V()},wS:{value:NIDS},wL:{value:1},wN:{value:30}};
+  M.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute vec4 wrm;uniform vec3 wA,wB,wC;uniform float wS,wL,wN;\n'+sh.vertexShader
+    .replace('#include <beginnormal_vertex>','float wt=1.-(1.-wrm.x)*wL,tc=clamp(wt,0.,1.),wu=1.-tc;vec3 wT=normalize(2.*wu*(wB-wA)+2.*tc*(wC-wB));vec3 wX=normalize(vec3(1.,0.,0.)-wT*wT.x);vec3 wZ=cross(wX,wT);vec3 objectNormal=wX*normal.x+wT*normal.y+wZ*normal.z;')
+    .replace('#include <begin_vertex>','vec3 transformed=wu*wu*wA+2.*wu*tc*wB+tc*tc*wC+wT*(wt-tc)*wN+(wX*wrm.y+wT*wrm.z+wZ*wrm.w)*wS;')};
+  M.customProgramCacheKey=()=>'nidbend';const m=new THREE.Mesh(g,M);m.frustumCulled=false;root.add(m);return{m,U,Ls:d.Ls}}
+// feed the current curve (_w0,_w1,_w2, root-local) to the bent model
+function nidCurve(X,show){const N=X.nm;if(!N)return;N.m.visible=show;N.U.wA.value.copy(_w0);N.U.wB.value.copy(_w1);N.U.wC.value.copy(_w2);
+  let L=0;bez(_w0,_w1,_w2,0,_wa);for(let k=1;k<=10;k++){bez(_w0,_w1,_w2,k/10,_wb);L+=_wa.distanceTo(_wb);_wa.copy(_wb)}N.U.wN.value=L;N.U.wL.value=N.Ls*NIDS/Math.max(1,L)}
 function bez(a,b,c,t,o){const u=1-t;return o.set(u*u*a.x+2*u*t*b.x+t*t*c.x,u*u*a.y+2*u*t*b.y+t*t*c.y,u*u*a.z+2*u*t*b.z+t*t*c.z)}
 function bezT(a,b,c,t,o){return o.set(2*(1-t)*(b.x-a.x)+2*t*(c.x-b.x),2*(1-t)*(b.y-a.y)+2*t*(c.y-b.y),2*(1-t)*(b.z-a.z)+2*t*(c.z-b.z)).normalize()}
 function wormPose(e,ext,lean,hg){const X=e.ex,cy=e.y,H=18*ext*(hg==null?1:hg);
   _w0.set(0,-cy-9,0);_w1.set(0,-cy+H*.8,-lean*.25*ext);_w2.set(Math.sin(now*1.3)*1.3*ext,-cy+H,lean*ext);
-  const N=X.seg.length,show=ext>.04;for(let k=0;k<N;k++){const t=(k+1)/(N+1),sg=X.seg[k];bez(_w0,_w1,_w2,t,_wa);bezT(_w0,_w1,_w2,t,_wb);sg.g.position.copy(_wa);sg.g.quaternion.setFromUnitVectors(up,_wb);sg.g.visible=show&&_wa.y>-cy-sg.r*.7}
-  bezT(_w0,_w1,_w2,1,_wb);X.head.position.copy(_w2);X.head.quaternion.setFromUnitVectors(_wz,_wb);X.head.visible=show&&_w2.y>-cy-1}
-function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs||0,X=e.ex;
+  wormApply(e,ext>.04)}
+// lay the segments/head (and the bent model) along the current _w0.._w2 curve
+function wormApply(e,show){const X=e.ex,cy=e.y,N=X.seg.length;for(let k=0;k<N;k++){const t=(k+1)/(N+1),sg=X.seg[k];bez(_w0,_w1,_w2,t,_wa);bezT(_w0,_w1,_w2,t,_wb);sg.g.position.copy(_wa);sg.g.quaternion.setFromUnitVectors(up,_wb);sg.g.visible=show&&_wa.y>-cy-sg.r*.7}
+  bezT(_w0,_w1,_w2,1,_wb);X.head.position.copy(_w2);X.head.quaternion.setFromUnitVectors(_wz,_wb);X.head.visible=show&&_w2.y>-cy-1;nidCurve(X,show)}
+// an arch through the ground (its back breaking the surface): ends A/C underground, peak h above the ground, turned by angle a
+function wormArch(e,h,a,len){const cy=e.y,c=Math.cos(a),s2=Math.sin(a),L=len||9;_w0.set(-L*s2,-cy-3,-L*c);_w2.set(L*s2,-cy-3,L*c);_w1.set(0,2*(-cy+h)-(-cy-3),0);wormApply(e,true)}
+// a leap along a parabola from A to B (world), head at parameter u, body trailing behind; root sits at A with no rotation
+function wormLeap(e,A,B,Hh,u,Lf){const P0=v=>tv.set(A.x+(B.x-A.x)*v,4*Hh*v*(1-v),A.z+(B.z-A.z)*v),cy=e.y;
+  P0(u-Lf);_w0.set(tv.x-A.x,tv.y-cy,tv.z-A.z);P0(u);_w2.set(tv.x-A.x,tv.y-cy,tv.z-A.z);P0(u-Lf/2);_w1.set(2*(tv.x-A.x)-(_w0.x+_w2.x)/2,2*(tv.y-cy)-(_w0.y+_w2.y)/2,2*(tv.z-A.z)-(_w0.z+_w2.z)/2);wormApply(e,true)}
+function nidRing(e){if(!e.bm){e.bm=new THREE.Mesh(new THREE.RingGeometry(3,18,40,1),new THREE.MeshBasicMaterial({color:0x6a4a2a,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));e.bm.rotation.x=-Math.PI/2;onTop(e.bm);scene.add(e.bm);bossFx.push(e.bm)}return e.bm}
+function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs||0,X=e.ex;e.cpose=0;
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;if(!e.ws){e.ws='emerged';e.wt=0;e.ext=1;e.nA=0;e.vT=1.2}
   e.wt+=dt;let lean=6;
   if(e.ws==='under'){e.hid=true;e.ext=0;const v=ph>=2?27:ph>=1?24:21;if(d>2)p.addScaledVector(t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),v*dt);e.tyaw=ty;
     X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=.85+Math.sin(now*9)*.15;if(rnd()<dt*30)puff(t3.set(p.x+(rnd()-.5)*7,.4,p.z+(rnd()-.5)*7),1.6+rnd(),0x9a7048,1);shake=Math.max(shake,.12*Math.max(0,1-d/40));
     // surfaces where the mound is, once the mound has crept within ~10 m of the player (or after a long chase)
-    if(d<10||e.wt>9){e.ws='warn';e.wt=0;e.warn=makeWarn(p,9);
-      toast('NIDHOGG 足元から来るぞ！ 赤い円から離れろ');bossVoice(e,p,.55,.6);SFX.bossCrouch(p)}}
+    wormArch(e,.2+.5*Math.abs(Math.sin(now*2.6+e.ph)),0,8);e.cpose=1;
+    if(ph>=1&&!e.lpd&&e.wt>1&&d>13&&d<46){e.lpc=0;nidLeapStart(e,p)}
+    else if(d<10||e.wt>9){e.ws='warn';e.wt=0;e.warn=makeWarn(p,9);e.lpd=false;nidRing(e).visible=true;
+      toast('NIDHOGG 流砂！ 引き込まれる前に赤い円から離れろ');bossVoice(e,p,.55,.6);SFX.bossCrouch(p);SFX.boom(1.2,p)}}
+  else if(e.ws==='lprep'||e.ws==='leap'){nidLeap(e,p,d,dt,ph)}
   else if(e.ws==='warn'){e.hid=true;if(d>2)p.addScaledVector(t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),(ph>=2?5:4)*dt);e.warn.position.set(p.x,.07,p.z);X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=1+Math.sin(now*14)*.25;shake=Math.max(shake,.3);
-    const T=ph>=2?.85:1.05,W=e.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-e.wt/T));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(10+e.wt*14)));if(rnd()<.7)puff(t3.set(p.x+(rnd()-.5)*12,.4,p.z+(rnd()-.5)*12),1.4,0x9a7048,1.4);
-    if(e.wt>=T){dropWarn(e.warn);e.warn=null;e.ws='burst';e.wt=0;e.hid=false;X.mound.visible=false;const c=new V(p.x,1,p.z);explode(c,4,true);for(let k=0;k<26;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);
+    {const B=e.bm,f=Math.min(1,e.wt/.4);B.position.set(p.x,.08,p.z);B.rotation.z+=dt*3;B.material.opacity=.55*f;B.scale.setScalar(.5+.25*f);
+     if(d<17&&d>2&&P.y<3){const pull=(ph>=2?7.5:6)*f*(1-d/19);P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
+     if(rnd()<dt*30){const a=rnd()*TAU,rr=3+rnd()*10;puff(t3.set(p.x+Math.cos(a)*rr,.3,p.z+Math.sin(a)*rr),1.2,0x8a6038,.3)}
+     wormArch(e,.6+.7*Math.abs(Math.sin(now*4)),now*1.5,7);e.cpose=1}
+    const T=ph>=2?1.1:1.3,W=e.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-e.wt/T));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(10+e.wt*14)));if(rnd()<.7)puff(t3.set(p.x+(rnd()-.5)*12,.4,p.z+(rnd()-.5)*12),1.4,0x9a7048,1.4);
+    if(e.wt>=T){dropWarn(e.warn);e.warn=null;e.ws='burst';e.wt=0;e.hid=false;X.mound.visible=false;if(e.bm)e.bm.visible=false;const c=new V(p.x,1,p.z);explode(c,4,true);for(let k=0;k<26;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);
       SFX.bossLand(c);shake=Math.max(shake,1.5);propsAoe(c,10,9999);e.nA++;
       const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<8){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(400*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの奇襲',1);P.vel.addScaledVector(t2,-16);P.vy=Math.max(P.vy,15)}
 }}
   else if(e.ws==='burst'){e.ext=Math.min(1,e.wt/.3);lean=2;if(e.wt>=.55){if(e.nA<(ph>=2?3:ph>=1?2:1)){e.ws='dive';e.wt=0;e.quick=1}else{e.ws='emerged';e.wt=0;e.vT=.5}}}
   else if(e.ws==='emerged'&&!e.wm){const o=ph>=1?['spit','vortex']:['spit'];e.wm=o[(e.wmi=(e.wmi==null?-1:e.wmi)+1)%o.length];e.wt=0;e.hid=false;
-    if(e.wm==='vortex'){if(!e.bm){e.bm=new THREE.Mesh(new THREE.RingGeometry(3,18,40,1),new THREE.MeshBasicMaterial({color:0x6a4a2a,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));e.bm.rotation.x=-Math.PI/2;onTop(e.bm);scene.add(e.bm);bossFx.push(e.bm)}e.bm.visible=true;e.vT=1;toast('NIDHOGG 流砂！ 引き込まれるな');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
+    if(e.wm==='vortex'){nidRing(e);e.bm.visible=true;e.vT=1;toast('NIDHOGG 流砂！ 引き込まれるな');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
   else if(e.ws==='emerged'&&e.wm==='vortex'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw+=dt*1.2;lean=3;const B=e.bm,dur=ph>=2?5:4.2,f=Math.min(1,e.wt/.6)*Math.min(1,(dur-e.wt)/.4);
     B.position.set(p.x,.08,p.z);B.rotation.z+=dt*2.5;B.material.opacity=.5*Math.max(0,f);B.scale.setScalar(.6+.4*Math.max(0,f));
     if(rnd()<dt*40){const a=rnd()*TAU,r=4+rnd()*14;puff(t3.set(p.x+Math.cos(a)*r,.4,p.z+Math.sin(a)*r),1.4,0x9a7048,.4)}
@@ -2259,8 +2286,24 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
   else if(e.ws==='dive'){lean=3;e.ext=Math.max(0,1-e.wt/(e.quick?.35:.8));if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),2,0x9a7048,1.5);
     if(e.ext<=0){e.ws='under';e.wt=0;if(!e.quick)e.nA=0;e.hid=true;for(let k=0;k<12;k++)puff(t3.set(p.x+(rnd()-.5)*8,.5,p.z+(rnd()-.5)*8),2.2,0x9a7048,2);SFX.boom(1.6,p)}}
   if(!e.hid)X.mound.visible=false;
-  if(e.spit>0&&!(e.ws==='emerged'&&e.wm==='spit'))e.spit-=dt;wormPose(e,e.ext*(e.spit>0?.95:1),lean);X.mouth.material.color.setRGB(1,.42+(e.spit>0?.35:0),.16);
+  if(e.spit>0&&!(e.ws==='emerged'&&e.wm==='spit'))e.spit-=dt;if(!e.cpose)wormPose(e,e.ext*(e.spit>0?.95:1),lean);X.mouth.material.color.setRGB(1,.42+(e.spit>0?.35:0),.16);
   return true}
+// NIDHOGG PHASE 2+: LEAP — the head bursts out of the ground at the mound, the whole worm arcs through the air over the player
+// and dives into a marked spot beyond; PHASE 3 chains two. The root rides under the head so hits land on the visible worm.
+function nidLeapStart(e,p){const A=new V(p.x,0,p.z),dir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),B=new V(P.pos.x+dir.x*13,0,P.pos.z+dir.z*13),R=Math.hypot(B.x,B.z);if(R>ARENA-8)B.multiplyScalar((ARENA-8)/R);
+  e.ws='lprep';e.wt=0;e.lA=A;e.lB=B;e.lH=16;e.warn=makeWarn(B,9);e.lHit=e.lLand=false;toast('NIDHOGG 跳び移り！ 着地点の赤い円から離れろ');bossVoice(e,p,.7,.6);SFX.bossCrouch(p)}
+function nidLeap(e,p,d,dt,ph){const X=e.ex,A=e.lA,B=e.lB,dist=A.distanceTo(B),arc=Math.hypot(dist,e.lH*2)*1.1,Lf=Math.min(1.2,NIDS*(X.nm?X.nm.Ls:3)/arc);e.tyaw=0;e.spin=0;
+  if(e.ws==='lprep'){e.hid=true;p.set(A.x,e.y,A.z);X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=1+Math.sin(now*20)*.35;shake=Math.max(shake,.3);if(rnd()<.8)puff(t3.set(A.x+(rnd()-.5)*8,.4,A.z+(rnd()-.5)*8),1.6,0x9a7048,2);
+    const W=e.warn.userData;W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*12));wormArch(e,-2,0,6);e.cpose=1;
+    if(e.wt>=(ph>=2?.75:.95)){e.ws='leap';e.wt=0;X.mound.visible=false;explode(A.clone().setY(1),2.4,true);for(let k=0;k<16;k++)puff(t3.set(A.x+(rnd()-.5)*12,.5+rnd()*3,A.z+(rnd()-.5)*12),2.4,0x9a7048,2.5);SFX.bossLand(A);bossVoice(e,A,1,.7);shake=Math.max(shake,1)}
+    return}
+  const T=ph>=2?1.6:1.9,u=e.wt/T*(1+Lf);e.hid=false;
+  const hu=Math.min(1,u);tv.set(A.x+(B.x-A.x)*hu,0,A.z+(B.z-A.z)*hu);p.set(tv.x,e.y,tv.z);const O=p.clone().setY(0);
+  {const Q=v=>t3.set(A.x+(B.x-A.x)*v-O.x,4*e.lH*v*(1-v)-e.y,A.z+(B.z-A.z)*v-O.z);Q(u-Lf);_w0.copy(t3);Q(u);_w2.copy(t3);Q(u-Lf/2);_w1.set(2*t3.x-(_w0.x+_w2.x)/2,2*t3.y-(_w0.y+_w2.y)/2,2*t3.z-(_w0.z+_w2.z)/2);wormApply(e,true);e.cpose=1}
+  if(!e.lHit&&u<1.05){const hx=A.x+(B.x-A.x)*Math.min(u,1),hz=A.z+(B.z-A.z)*Math.min(u,1),hy=4*e.lH*u*(1-u);if(Math.hypot(P.pos.x-hx,P.pos.z-hz,(P.y+2)-hy)<7){e.lHit=true;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(ph>=2?300:260,t2,P.pos.clone().setY(2),'NIDHOGGの跳び移り',1);P.vel.addScaledVector(t2,-18);P.vy=Math.max(P.vy,12)}}
+  if(!e.lLand&&u>=1){e.lLand=true;dropWarn(e.warn);e.warn=null;const c=B.clone().setY(1);explode(c,3.6,true);for(let k=0;k<22;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);SFX.bossLand(c);shake=Math.max(shake,1.4);propsAoe(c,10,9999);
+    const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<8){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}}
+  if(u>=1+Lf){p.set(B.x,e.y,B.z);e.lpc=(e.lpc||0)+1;if(ph>=2&&e.lpc<2&&d>8){nidLeapStart(e,p)}else{e.ws='under';e.wt=0;e.ext=0;e.lpd=true;e.hid=true}}}
 // ===== breakable shields / claws: shatter into flying shards with a crack =====
 const SHARDS=[],shardG=new THREE.BoxGeometry(1,1,1);
 function shatter(obj,col,n,big){obj.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(obj),c=bb.getCenter(new V()),sz=bb.getSize(new V()),R=Math.max(sz.x,sz.y,sz.z)*.5;
@@ -3107,15 +3150,15 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=27;
+const BUILD=28;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
 // ===== loading screen: a random enemy file (3D model turning in place + name / kind / description) and a progress bar =====
 const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP_TEST?[]:['bug'],flyer:WIP.jellyModel&&!window.HP_TEST?[]:['jelly'],sniper:WIP.snipModel&&!window.HP_TEST?[]:['snip'],mortar:WIP.mortModel&&!window.HP_TEST?[]:['mort'],guard:WIP.shldModel&&!window.HP_TEST?[]:['shld','shldS','shldN'],logi:WIP.desModel&&!window.HP_TEST?[]:['logi'],dvalin:WIP.desModel&&!window.HP_TEST?[]:['dval'],
-  boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_crab:WIP.harborModel&&!window.HP_TEST?[]:['w_aeg'],boss_whale:WIP.harborModel&&!window.HP_TEST?[]:['w_bal'],boss_naglfar:WIP.harborModel&&!window.HP_TEST?[]:['w_nag'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
+  boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_hrungnir:WIP.desModel&&!window.HP_TEST?[]:['w_hru'],boss_crab:WIP.harborModel&&!window.HP_TEST?[]:['w_aeg'],boss_whale:WIP.harborModel&&!window.HP_TEST?[]:['w_bal'],boss_naglfar:WIP.harborModel&&!window.HP_TEST?[]:['w_nag'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
 let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
 const ldDeps=it=>it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
