@@ -1442,24 +1442,29 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
       box(.24,H*.62,.06,MK.acc,0,-.1,.18,sg);box(Wd*.62,.24,.06,MK.acc,0,H*.12,.18,sg);cbox(.5,.5,.14,D_,0,H*.12,.22,sg,.05);box(Wd*.4,.07,.05,cyMat,0,H/2-.45,.17,sg);
       for(let q=0;q<4;q++)cyl(.06,.06,D_,(q%2?1:-1)*(Wd/2-.25),(q<2?1:-1)*(H/2-.3),.14,sg,'z')}
     poseShield(0);
-  }else if(k==='lite'&&!(WIP.hornetV2&&!window.HP_TEST)){ // Hornet v2 (blockout): a jet fighter standing up — pointed nose with canopy, side intakes, swept delta wings
-    // and twin canted tails on the back, two engine nozzles glowing at the rear, laser designator under the chin for the orbital strike
-    const t=new THREE.Group();t.rotation.x=.1;U_.add(t);const ext=(pts,d,m)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],q[1]);const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return new THREE.Mesh(g,m)};
-    cyl(.22,.5,D_,0,.42,0,t);
-    cbox(.66,.56,1.4,P_,0,1.05,-.1,t,.16);cbox(.5,.2,1.1,G_,0,1.38,-.2,t,.06);
-    const nose=new THREE.Mesh(new THREE.CylinderGeometry(.01,.3,1.0,6),P_);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/6;nose.position.set(0,1.08,1.08);t.add(nose);
-    const ns=new THREE.Mesh(new THREE.CylinderGeometry(.005,.08,.25,6),MK.dk);ns.rotation.x=Math.PI/2;ns.position.set(0,1.08,1.62);t.add(ns);
-    const cnM=new THREE.MeshLambertMaterial({color:0x2a3f52,emissive:0x0c1a26}),cn=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),cnM);cn.scale.set(1,.85,2.4);cn.position.set(0,1.36,.42);t.add(cn);
-    box(.36,.04,.06,MK.gm,0,1.42,.12,t);
-    for(const sd of[-1,1]){const it=cbox(.24,.36,.6,G_,sd*.43,.92,.36,t,.05);it.rotation.y=-sd*.08;box(.18,.28,.04,MK.dk,sd*.44,.92,.67,t);box(.03,.3,.5,MK.acc,sd*.56,.92,.34,t)}
-    for(const sd of[-1,1]){const w=ext([[0,.55],[1.55,-.45],[1.55,-.72],[0,-.85]],.06,P_);w.rotation.x=-Math.PI/2;w.scale.x=sd;w.position.set(sd*.3,1.5,-.3);w.rotation.z=sd*.1;t.add(w);
-      box(.08,.3,.09,MK.acc,1.52,-.58,0,w);const st=box(.6,.05,.08,MKY,.75,-.35,0,w);st.rotation.z=-.55}
-    for(const sd of[-1,1]){const tl=ext([[0,0],[.42,.75],[.62,.75],[.55,0]],.05,P_);tl.rotation.y=-Math.PI/2;tl.position.set(sd*.24,1.48,-.35);tl.rotation.z=0;const g=new THREE.Group();g.position.set(sd*.24,1.48,-.4);g.rotation.z=-sd*.38;t.add(g);tl.position.set(0,0,0);g.add(tl);box(.22,.07,.07,MK.acc,.52,.7,0,tl)}
-    const glowM=new THREE.MeshBasicMaterial({color:0x7fe0ff}),nzM=new THREE.MeshLambertMaterial({color:0x1c1d22,side:THREE.DoubleSide});
-    for(const sd of[-1,1]){const nz=new THREE.Mesh(new THREE.CylinderGeometry(.17,.13,.36,10,1,true),nzM);nz.rotation.x=Math.PI/2;nz.position.set(sd*.2,1.05,-.95);t.add(nz);
-      const gd=new THREE.Mesh(new THREE.CircleGeometry(.12,10),glowM);gd.rotation.y=Math.PI;gd.position.set(sd*.2,1.05,-.92);t.add(gd);
-      const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('120,220,255'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));gs.scale.setScalar(.7);gs.position.set(sd*.2,1.05,-1.12);t.add(gs)}
-    const dz=new THREE.Group();dz.position.set(0,.74,.7);t.add(dz);cbox(.2,.14,.24,MK.gm,0,0,0,dz,.04);const ln=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),new THREE.MeshBasicMaterial({color:0xff4030}));ln.position.set(0,-.06,.08);dz.add(ln);
+  }else if(k==='lite'&&!(WIP.hornetV2&&!window.HP_TEST)){ // Hornet v2 (blockout): slim fast robot torso; the head is a small jet-fighter cockpit (pointed nose, canopy, canards, twin tail fins);
+    // compact twin-thruster pack on the back with a rack of two orbital-strike beacons (stakes with a blinking cyan light)
+    const t=new THREE.Group();t.rotation.x=.12;U_.add(t);const ext=(pts,d,m)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],q[1]);const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false});g.translate(0,0,-d/2);return new THREE.Mesh(g,m)};
+    cyl(.2,.5,D_,0,.42,0,t);cbox(.5,.3,.42,G_,0,.72,0,t,.06);
+    cbox(cw*.9,.58,.7,P_,0,1.1,.02,t,.14);for(const sd of[-1,1]){const pl=cbox(cw*.44,.5,.14,P_,sd*cw*.23,1.12,.4,t,.04);pl.rotation.set(-.25,-sd*.35,0);box(.04,.36,.03,MK.acc,sd*cw*.36,1.12,.44,t).rotation.y=-sd*.35}
+    vents(3,cw*.3,.04,D_,0,.86,.36,t,.07);cbox(cw*.6,.14,.5,G_,0,1.43,-.02,t,.04);
+    // back: twin thrusters
+    cbox(.6,.56,.34,G_,0,1.1,-.46,t,.06);const glowM=new THREE.MeshBasicMaterial({color:0x7fe0ff}),nzM=new THREE.MeshLambertMaterial({color:0x1c1d22,side:THREE.DoubleSide});
+    for(const sd of[-1,1]){const nz=new THREE.Mesh(new THREE.CylinderGeometry(.13,.1,.3,10,1,true),nzM);nz.position.set(sd*.17,.76,-.52);t.add(nz);const gd=new THREE.Mesh(new THREE.CircleGeometry(.09,10),glowM);gd.rotation.x=Math.PI/2;gd.position.set(sd*.17,.66,-.52);t.add(gd);
+      const gs=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('120,220,255'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.75}));gs.scale.setScalar(.5);gs.position.set(sd*.17,.56,-.52);t.add(gs)}
+    // beacon rack: two stakes angled up behind the shoulders
+    const bcM=new THREE.MeshBasicMaterial({color:0x8ff0ff});for(const sd of[-1,1]){const b=new THREE.Group();b.position.set(sd*.24,1.32,-.66);b.rotation.set(-.35,0,sd*.22);t.add(b);
+      cyl(.05,.9,D_,0,.1,0,b);cbox(.13,.18,.13,P_,0,.5,0,b,.03);box(.14,.04,.14,MK.acc,0,.42,0,b);const lt=new THREE.Mesh(new THREE.SphereGeometry(.06,10,8),bcM);lt.position.y=.64;b.add(lt);const sp=new THREE.Mesh(new THREE.ConeGeometry(.05,.18,6),MK.gm);sp.rotation.x=Math.PI;sp.position.y=-.43;b.add(sp)}
+    cbox(.62,.12,.2,D_,0,1.32,-.66,t,.03);
+    // head: jet-fighter cockpit
+    const h=new THREE.Group();h.position.set(0,1.7,.1);h.scale.setScalar(1.3);t.add(h);
+    cbox(.34,.24,.6,P_,0,0,0,h,.07);const nose=new THREE.Mesh(new THREE.CylinderGeometry(.005,.15,.55,6),P_);nose.rotation.x=Math.PI/2;nose.rotation.y=Math.PI/6;nose.position.set(0,-.02,.56);h.add(nose);
+    const tipN=new THREE.Mesh(new THREE.CylinderGeometry(.003,.04,.12,6),MK.dk);tipN.rotation.x=Math.PI/2;tipN.position.set(0,-.02,.86);h.add(tipN);
+    const cn=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),new THREE.MeshLambertMaterial({color:0x2a3f52,emissive:0x0c1a26}));cn.scale.set(1,.8,2.3);cn.position.set(0,.13,.14);h.add(cn);
+    for(const sd of[-1,1]){const cd=ext([[0,0],[.22,-.08],[.22,-.16],[0,-.2]],.03,P_);cd.rotation.x=-Math.PI/2;cd.scale.x=sd;cd.position.set(sd*.15,-.03,.42);h.add(cd);
+      const g=new THREE.Group();g.position.set(sd*.1,.1,-.2);g.rotation.z=-sd*.4;h.add(g);const tl=ext([[0,0],[.22,.3],[.32,.3],[.32,0]],.03,P_);tl.rotation.y=Math.PI/2;g.add(tl);box(.1,.05,.04,MK.acc,.27,.3,0,tl);
+      box(.08,.12,.2,MK.dk,sd*.18,-.04,.12,h);box(.02,.05,.3,MK.acc,sd*.175,.06,.0,h)}
+    box(.06,.04,.04,cyMat,0,-.1,.32,h);
   }else if(k==='lite'){ // Hornet: slim, forward-leaning wasp — narrow waist, striped abdomen pack, swept wings, twin-eye dart head
     const t=new THREE.Group();t.rotation.x=.12;U_.add(t);
     cyl(.22,.5,D_,0,.42,0,t);
