@@ -1614,7 +1614,11 @@ function buildMech(){
   arms=BODY[cfg.B].slots.map((c,i)=>buildMount(i,cfg.W[i]));
   buildModule();if(cfg.B==='std')vangSculpt(torsoN);if(cfg.B==='fort')fortSculpt(torsoN);
   bubble=new THREE.Group();bubble.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.7,1),bubMat));bubble.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.72,1),bubWire));
-  bubble.position.y=3;bubble.visible=false;mech.add(bubble);
+  bubble.position.y=3;bubble.visible=false;
+  if(upper.userData.fort){/* Bastion model: grow the barrier so it also covers the reactor ring on the back */mech.updateMatrixWorld(true);const bb=new THREE.Box3();
+    mech.traverse(m=>{if(!m.isMesh)return;for(let q=m;q;q=q.parent)if(!q.visible)return;m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))});
+    if(!bb.isEmpty()){bb.getCenter(bubble.position);bubble.scale.setScalar(Math.max(1,bb.getSize(new V()).length()*.5/3.7))}}
+  mech.add(bubble);
 }
 
 // ---------- pools ----------
@@ -3467,7 +3471,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=50;
+const BUILD=51;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
