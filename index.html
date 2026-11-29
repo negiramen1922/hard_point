@@ -766,14 +766,20 @@ const THEME={deadcity:{bg:0x3a1c12,bgB:0x2e100a,gr:0x3b2e23,grB:0x3a2620,grid:fa
 THEME.harbor={bg:0xb9c7d2,bgB:0x56687a,gr:0xa3b2bd,grB:0x9ab8cc,grid:false,fog:[60,240],fogB:[50,200],hemi:[0xf0f6ff,0x6a7a88,.8],hemiB:[0xc8dcff,0x24303c,.85],sun:[0xf4f8ff,.7],sunB:[0xb0c8ff,.8]};
 let WXF=230;
 // ===== DEAD CITY dressing: gradient dusk sky with a smoke-dimmed sun, two layers of distant skyline (lit windows, smoke, fires), city-block ground =====
-const DC={sky:null,line:[],gtex:null};
+const DC={sky:null,line:[],gtex:null,lines:{},gt:{}};
 function dcCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]}
 function dcSky(){if(DC.sky)return DC.sky;const U={top:{value:new THREE.Color(0x0c0810)},mid:{value:new THREE.Color(0x2a1410)},hor:{value:new THREE.Color(0x7a3418)},sd:{value:new V(-.55,.1,-.83).normalize()},sc:{value:new THREE.Color(0xff6a2a)}};
   const m=new THREE.ShaderMaterial({uniforms:U,side:THREE.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 vd;void main(){vd=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
     fragmentShader:'uniform vec3 top,mid,hor,sc,sd;varying vec3 vd;void main(){float h=vd.y;vec3 c=mix(hor,mid,smoothstep(-.02,.22,h));c=mix(c,top,smoothstep(.22,.75,h));c=mix(c,hor*.55,smoothstep(0.,-.2,h));float d=max(dot(normalize(vd),sd),0.);c+=sc*(pow(d,400.)*1.6+pow(d,40.)*.35+pow(d,6.)*.12);gl_FragColor=vec4(c,1.);}'});
   const g=new THREE.Mesh(new THREE.SphereGeometry(390,32,16),m);g.renderOrder=-10;g.frustumCulled=false;g.onBeforeRender=(r,sc2,c)=>{g.position.copy(c.position);g.updateMatrixWorld()};
   scene.add(g);DC.sky=g;
-  // skyline bands: canvas silhouettes on open cylinders that follow the camera horizontally (always on the horizon)
+  return g}
+// skyline bands per map: canvas silhouettes on open cylinders that follow the camera horizontally (always on the horizon)
+function skyBand(R,H,lift,paint){const [cv,x]=dcCanvas(2048,256);paint(x);const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.repeat.x=2;
+  const cy=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,64,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.BackSide,depthWrite:false,fog:false}));
+  cy.renderOrder=-9;cy.frustumCulled=false;cy.onBeforeRender=(r,sc2,c)=>{cy.position.set(c.position.x,H/2-12+lift,c.position.z);cy.updateMatrixWorld()};scene.add(cy);return cy}
+function skyLines(id){if(DC.lines[id])return DC.lines[id];const L=[];
+  if(id==='deadcity'){
   for(const [R,H,col,win,seed,lift] of[[360,120,'#3a1e16',.0,7,0],[330,95,'#1a100c',.35,3,-6]]){const [cv,x]=dcCanvas(2048,256);const rn=mkRng(seed);
     for(let px=0;px<2048;){const w=20+rn()*70,h=40+rn()*170,top=256-h;x.fillStyle=col;x.fillRect(px,top,w,h);
       if(rn()<.35){x.beginPath();x.moveTo(px,top);for(let k=0;k<5;k++)x.lineTo(px+w*k/4,top-rn()*24);x.lineTo(px+w,top);x.fill()}
@@ -785,8 +791,23 @@ function dcSky(){if(DC.sky)return DC.sky;const U={top:{value:new THREE.Color(0x0
       for(let j=0;j<14;j++){const yy=base-j*12,rr=14+j*3.5,ox=sx+Math.sin(j*.7)*8+j*2.5;const sg=x.createRadialGradient(ox,yy,1,ox,yy,rr);sg.addColorStop(0,'rgba(40,30,28,'+(.55-j*.03)+')');sg.addColorStop(1,'rgba(40,30,28,0)');x.fillStyle=sg;x.fillRect(ox-rr,yy-rr,rr*2,rr*2)}}
     const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.repeat.x=2;
     const cy=new THREE.Mesh(new THREE.CylinderGeometry(R,R,H,64,1,true),new THREE.MeshBasicMaterial({map:t,transparent:true,side:THREE.BackSide,depthWrite:false,fog:false}));
-    cy.renderOrder=-9;cy.frustumCulled=false;cy.onBeforeRender=(r,sc2,c)=>{cy.position.set(c.position.x,H/2-12+lift,c.position.z);cy.updateMatrixWorld()};scene.add(cy);DC.line.push(cy)}
-  return g}
+    cy.renderOrder=-9;cy.frustumCulled=false;cy.onBeforeRender=(r,sc2,c)=>{cy.position.set(c.position.x,H/2-12+lift,c.position.z);cy.updateMatrixWorld()};scene.add(cy);L.push(cy)}
+  }else if(id==='desert'){ // layered buttes and mesas in the heat haze, a far dust storm
+    L.push(skyBand(365,110,0,x=>{const rn=mkRng(21);x.fillStyle='rgba(200,150,105,.85)';for(let px=-40;px<2100;){const w=90+rn()*260,h=30+rn()*90,b=256;x.beginPath();x.moveTo(px,b);x.lineTo(px+w*.12,b-h);x.lineTo(px+w*.88,b-h-rn()*8);x.lineTo(px+w,b);x.fill();px+=w*(.6+rn()*.5)}
+      const g=x.createLinearGradient(0,120,0,256);g.addColorStop(0,'rgba(230,200,150,0)');g.addColorStop(1,'rgba(230,200,150,.35)');x.fillStyle=g;x.fillRect(0,120,2048,136);
+      const sx=500+rn()*900,dg=x.createRadialGradient(sx,256,10,sx,200,260);dg.addColorStop(0,'rgba(190,140,90,.55)');dg.addColorStop(1,'rgba(190,140,90,0)');x.fillStyle=dg;x.fillRect(sx-300,0,600,256)}));
+    L.push(skyBand(330,85,-8,x=>{const rn=mkRng(22);x.fillStyle='rgba(150,98,64,.95)';for(let px=0;px<2100;){const w=60+rn()*180,h=25+rn()*110,b=256;
+      x.beginPath();x.moveTo(px,b);let y=b-h;x.lineTo(px+w*.1,y);for(let k=1;k<5;k++)x.lineTo(px+w*(.1+k*.2),y+(rn()-.5)*10);x.lineTo(px+w*.95,y);x.lineTo(px+w,b);x.fill();
+      x.fillStyle='rgba(120,74,48,.9)';x.fillRect(px+w*.1,y+h*.35,w*.85,3);x.fillStyle='rgba(150,98,64,.95)';px+=w+rn()*120}}))
+  }else if(id==='harbor'){ // icy mountains far away, then the dark line of cranes and warehouses with a few lit windows
+    L.push(skyBand(368,120,0,x=>{const rn=mkRng(31);for(let px=-80;px<2150;){const w=160+rn()*300,h=60+rn()*140,b=256,pk=px+w*(.35+rn()*.3);
+      x.fillStyle='rgba(150,170,190,.9)';x.beginPath();x.moveTo(px,b);x.lineTo(pk,b-h);x.lineTo(px+w,b);x.fill();
+      x.fillStyle='rgba(235,242,248,.85)';x.beginPath();x.moveTo(pk,b-h);x.lineTo(pk-w*.12,b-h*.7);x.lineTo(pk-w*.04,b-h*.75);x.lineTo(pk+w*.05,b-h*.68);x.lineTo(pk+w*.13,b-h*.72);x.fill();px+=w*(.5+rn()*.4)}}));
+    L.push(skyBand(332,90,-8,x=>{const rn=mkRng(32),col='#3c4652';x.fillStyle=col;for(let px=0;px<2048;){const w=40+rn()*110,h=20+rn()*45;x.fillRect(px,256-h,w,h);
+      for(let wy=256-h+6;wy<250;wy+=8)for(let wx=px+4;wx<px+w-4;wx+=9)if(rn()<.05){x.fillStyle='rgba(255,220,150,.8)';x.fillRect(wx,wy,3,3);x.fillStyle=col}
+      if(rn()<.35){const cx=px+w*.5,ch=90+rn()*60;x.fillRect(cx-2,256-h-ch,4,ch);x.fillRect(cx-40,256-h-ch,90,4);x.fillRect(cx+40,256-h-ch,2,30);x.fillStyle='rgba(255,60,40,.9)';x.fillRect(cx-1,256-h-ch-4,3,3);x.fillStyle=col}
+      px+=w+rn()*30}}))}
+  return DC.lines[id]=L}
 function dcGround(){if(DC.gtex)return DC.gtex;const N=1024,[cv,x]=dcCanvas(N,N),rn=mkRng(11),RW=180,SW=34;
   x.fillStyle='#4a3e34';x.fillRect(0,0,N,N);
   for(let k=0;k<9000;k++){const v=rn();x.fillStyle=v<.5?'rgba(20,14,10,.18)':'rgba(120,100,80,.12)';x.fillRect(rn()*N,rn()*N,1+rn()*3,1+rn()*3)}
@@ -827,14 +848,37 @@ function dcLandmark(parent){const g=new THREE.Group();g.position.set(118,0,-140)
   DC.lmk=g;DC.smoke=new V(150-Math.cos(.55)*-8,80,-185);return g}
 function dcTick(dt){if(!DC.lmk||DC.lmk.parent!==levelG||MAP!=="deadcity")return;if(DC.bea){const on=Math.sin(now*2.6)>.2;DC.bea.bea.visible=on;DC.bea.glo.material.opacity=on?.9:0}
   DC.st=(DC.st||0)-dt;if(DC.st<=0){DC.st=.35;DC.lmk.updateMatrixWorld();tv.set(0,80,0).applyMatrix4(DC.lmk.matrixWorld);puff(tv.set(tv.x+(rnd()-.5)*8,tv.y,tv.z+(rnd()-.5)*8),6+rnd()*5,0x2a2220,2.5+rnd()*2)}}
-function dcDress(on,boss){const sky=on?dcSky():DC.sky;if(sky)sky.visible=on;for(const c of DC.line)c.visible=on;
-  if(on){mat.ground.map=dcGround();mat.ground.color.setHex(boss?0xa89080:0xffffff);
-    const U=DC.sky.material.uniforms;U.hor.value.setHex(boss?0x8a2a10:0x7a3418);U.mid.value.setHex(boss?0x2a0e08:0x2a1410)}
-  else mat.ground.map=null;mat.ground.needsUpdate=true}
+function texOf(key,N,rep,paint){if(DC.gt[key])return DC.gt[key];const [cv,x]=dcCanvas(N,N);paint(x,N,mkRng(N+key.length*7));const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return DC.gt[key]=t}
+const GROUND={
+  sand:()=>texOf('sand',1024,10,(x,N,rn)=>{x.fillStyle='#c79c66';x.fillRect(0,0,N,N);
+    for(let k=0;k<9000;k++){x.fillStyle=rn()<.5?'rgba(120,80,40,.14)':'rgba(255,235,200,.14)';x.fillRect(rn()*N,rn()*N,1+rn()*2,1+rn()*2)}
+    for(let k=0;k<70;k++){const y0=rn()*N,a=rn()*.3-.15;x.strokeStyle=rn()<.5?'rgba(140,96,56,.35)':'rgba(240,215,170,.35)';x.lineWidth=1.5+rn()*2;x.beginPath();for(let px=0;px<=N;px+=16){const yy=y0+px*a+Math.sin(px*.03+k)*10;px?x.lineTo(px,yy):x.moveTo(px,yy)}x.stroke()}
+    for(let k=0;k<6;k++){const cx=rn()*N,cz=rn()*N,R=60+rn()*110;x.save();x.beginPath();x.arc(cx,cz,R,0,7);x.clip();x.fillStyle='rgba(176,130,88,.55)';x.fillRect(cx-R,cz-R,R*2,R*2);x.strokeStyle='rgba(90,60,36,.6)';x.lineWidth=1.5;
+      for(let j=0;j<30;j++){let px=cx+(rn()-.5)*R*2,pz=cz+(rn()-.5)*R*2,a=rn()*7;x.beginPath();x.moveTo(px,pz);for(let q=0;q<5;q++){a+=(rn()-.5)*1.4;px+=Math.cos(a)*18;pz+=Math.sin(a)*18;x.lineTo(px,pz)}x.stroke()}x.restore()}
+    for(let k=0;k<40;k++){const cx=rn()*N,cz=rn()*N,R=8+rn()*24,g=x.createRadialGradient(cx,cz,1,cx,cz,R);g.addColorStop(0,'rgba(80,56,38,.5)');g.addColorStop(1,'rgba(80,56,38,0)');x.fillStyle=g;x.fillRect(cx-R,cz-R,R*2,R*2)}
+    x.fillStyle='rgba(110,76,46,.35)';for(let t=0;t<2;t++){let px=0,pz=rn()*N,a=(rn()-.5)*.4;for(let q=0;q<140;q++){a+=(rn()-.5)*.06;px+=Math.cos(a)*8;pz+=Math.sin(a)*8;for(const o of[-14,14])x.fillRect(px,pz+o,5,4)}}}),
+  basalt:()=>texOf('basalt',1024,10,(x,N,rn)=>{x.fillStyle='#2e2622';x.fillRect(0,0,N,N);
+    for(let k=0;k<8000;k++){x.fillStyle=rn()<.5?'rgba(0,0,0,.25)':'rgba(110,90,80,.18)';x.fillRect(rn()*N,rn()*N,1+rn()*3,1+rn()*3)}
+    for(let k=0;k<26;k++){let px=rn()*N,pz=rn()*N,a=rn()*7;x.lineWidth=2+rn()*3;x.strokeStyle='rgba(255,'+(70+rn()*60|0)+',20,.85)';x.shadowColor='#ff5010';x.shadowBlur=8;x.beginPath();x.moveTo(px,pz);for(let j=0;j<8+rn()*10;j++){a+=(rn()-.5)*1.2;px+=Math.cos(a)*14;pz+=Math.sin(a)*14;x.lineTo(px,pz)}x.stroke()}x.shadowBlur=0}),
+  snow:()=>texOf('snow',1024,12,(x,N,rn)=>{x.fillStyle='#dde5ec';x.fillRect(0,0,N,N);
+    x.strokeStyle='rgba(120,130,140,.35)';x.lineWidth=3;for(let k=0;k<=N;k+=128){x.beginPath();x.moveTo(k,0);x.lineTo(k,N);x.stroke();x.beginPath();x.moveTo(0,k);x.lineTo(N,k);x.stroke()}
+    for(let k=0;k<30;k++){const cx=rn()*N,cz=rn()*N,R=40+rn()*120,g=x.createRadialGradient(cx,cz,2,cx,cz,R);g.addColorStop(0,rn()<.5?'rgba(255,255,255,.75)':'rgba(170,185,200,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(cx-R,cz-R,R*2,R*2)}
+    for(let k=0;k<5;k++){const cx=rn()*N,cz=rn()*N,R=30+rn()*70;x.fillStyle='rgba(150,200,225,.5)';x.beginPath();x.ellipse(cx,cz,R,R*.6,rn()*3,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;for(let j=0;j<4;j++){x.beginPath();x.moveTo(cx-R*.6+rn()*R*.3,cz+(rn()-.5)*R*.5);x.lineTo(cx+R*.6,cz+(rn()-.5)*R*.5);x.stroke()}}
+    x.fillStyle='rgba(225,180,40,.65)';x.fillRect(0,N*.5-6,N,12);for(let k=0;k<N;k+=60)x.fillRect(k,N*.5+20,30,8);
+    x.fillStyle='rgba(110,120,130,.3)';for(let t=0;t<3;t++){let px=rn()*N,pz=0,a=Math.PI/2+(rn()-.5)*.3;for(let q=0;q<150;q++){a+=(rn()-.5)*.05;px+=Math.cos(a)*8;pz+=Math.sin(a)*8;for(const o of[-12,12])x.fillRect(px+o,pz,5,5)}}
+    for(let k=0;k<5000;k++){x.fillStyle=rn()<.6?'rgba(255,255,255,.5)':'rgba(130,140,150,.15)';x.fillRect(rn()*N,rn()*N,1+rn()*2,1+rn()*2)}})};
+// per-map dress: sky colours (horizon / middle / top / sun direction + colour), skyline bands, ground texture + tint
+const DRESS={deadcity:{n:[0x7a3418,0x2a1410,0x0c0810],b:[0x8a2a10,0x2a0e08,0x0c0608],sd:[-.55,.1,-.83],sc:0xff6a2a,g:()=>dcGround(),gt:[0xffffff,0xa89080]},
+  desert:{n:[0xe6c899,0xc0a27c,0x6d8aa6],b:[0x8a4a2a,0x4a2418,0x1a0c0a],sd:[.4,.55,-.73],sc:0xfff0c0,sbc:0xff7a3a,g:()=>GROUND.sand(),gb:()=>GROUND.basalt(),gt:[0xffffff,0xffffff]},
+  harbor:{n:[0xc4d0da,0x9eacba,0x5a6c80],b:[0x7a8a9a,0x4a5866,0x1e2630],sd:[.6,.18,-.78],sc:0xe8f0ff,g:()=>GROUND.snow(),gt:[0xffffff,0xc8d4e0]}};
+function mapDress(id,boss){const D=DRESS[id],sky=D?dcSky():DC.sky;if(sky)sky.visible=!!D;for(const k in DC.lines)for(const c of DC.lines[k])c.visible=false;
+  if(!D){mat.ground.map=null;mat.ground.needsUpdate=true;return}for(const c of skyLines(id))c.visible=true;
+  const U=DC.sky.material.uniforms,C=boss?D.b:D.n;U.hor.value.setHex(C[0]);U.mid.value.setHex(C[1]);U.top.value.setHex(C[2]);U.sd.value.set(D.sd[0],D.sd[1],D.sd[2]).normalize();U.sc.value.setHex(boss&&D.sbc||D.sc);
+  mat.ground.map=boss&&D.gb?D.gb():D.g();mat.ground.color.setHex(boss?D.gt[1]:D.gt[0]);mat.ground.needsUpdate=true}
 function applyTheme(id,boss){const T=THEME[id]||THEME.deadcity,f=boss&&T.fogB||T.fog,h=boss&&T.hemiB||T.hemi,su=boss&&T.sunB||T.sun,bg=boss?T.bgB:T.bg;
   scene.fog.color.setHex(bg);scene.background.setHex(bg);scene.fog.near=f[0];scene.fog.far=f[1];WXF=f[1];mat.ground.color.setHex(boss?T.grB:T.gr);grid.visible=T.grid;
   hemi.color.setHex(h[0]);hemi.groundColor.setHex(h[1]);hemi.intensity=h[2];sun.color.setHex(su[0]);sun.intensity=su[1];
-  dcDress(id==='deadcity',boss);if(id==='deadcity'){sun.position.set(-55,30,-80);/* low red sun behind the smoke */}else sun.position.set(20,40,12)}
+  mapDress(id,boss);if(id==='deadcity'){sun.position.set(-55,30,-80);/* low red sun behind the smoke */}else if(id==='harbor')sun.position.set(60,18,-78);else sun.position.set(20,40,12)}
 // ===== SCORCHED DUNES: sandstone buttes, giant fossils, crashed hulls, low dunes; the boss arenas are volcanic basalt =====
 function mesa(x,z,R,h,col,dark){const sides=6+Math.floor(rnd()*3),L=2+Math.floor(rnd()*3),cs=dark?[15,12,15]:[11,18,10];let y=0,r=R;
   for(let k=0;k<L;k++){const hh=h/L*(.8+rnd()*.4),top=r*(.8+rnd()*.12);sgeo(new THREE.CylinderGeometry(top,r,hh,sides),cs[k%3],x+(rnd()-.5)*.5,y+hh/2,z+(rnd()-.5)*.5,0,rnd()*3,0);y+=hh;r=top*(.93+rnd()*.05)}
@@ -3222,7 +3266,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=32;
+const BUILD=33;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
