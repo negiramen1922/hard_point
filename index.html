@@ -1448,19 +1448,13 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     {/* chest: a wedge that narrows downward and sits straight on the hips (no waist pole) */const fg=new THREE.CylinderGeometry(.78,.42,1.25,4,1).toNonIndexed();fg.rotateY(Math.PI/4);fg.computeVertexNormals();const ch=new THREE.Mesh(fg,P_);ch.scale.z=.64;ch.position.y=.85;t.add(ch);
      box(.3,.05,.04,MKY,0,1.3,.32,t)}
     cbox(cw*.6,.14,.5,G_,0,1.5,-.02,t,.04);
-    // beacons (variants under review)
-    const bcM=new THREE.MeshBasicMaterial({color:0x8ff0ff}),bv=window.__bcnV||0;
-    if(bv===0){/* A: stack of three disc beacons (throwable pucks) in a holder on the back */const hb=new THREE.Group();hb.position.set(0,1.05,-.5);hb.rotation.x=-.25;t.add(hb);cbox(.42,.74,.12,D_,0,0,.06,hb,.03);
-      for(let q=0;q<3;q++){const y=-.23+q*.23;const d=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.1,16),P_);d.rotation.x=Math.PI/2;d.position.set(0,y,-.06);hb.add(d);const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.016,6,20),bcM);r.position.set(0,y,-.115);hb.add(r);
-        const c=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.12,10),MK.acc);c.rotation.x=Math.PI/2;c.position.set(0,y,-.07);hb.add(c)}}
-    if(bv===1){/* B: one folded tripod beacon on the back — mast with a lamp head, three legs folded along it */const b=new THREE.Group();b.position.set(.18,1.1,-.5);b.rotation.set(-.2,0,-.15);t.add(b);
-      cyl(.05,1.1,D_,0,.1,0,b);const hd=cbox(.2,.2,.2,P_,0,.72,0,b,.04);const ln=new THREE.Mesh(new THREE.SphereGeometry(.08,12,8),bcM);ln.position.set(0,.84,0);b.add(ln);box(.22,.04,.22,MK.acc,0,.62,0,b);
-      for(let q=0;q<3;q++){const a=q/3*TAU,l=box(.04,.9,.04,P_,Math.sin(a)*.08,-.05,Math.cos(a)*.08,b);l.rotation.set(Math.cos(a)*.08,0,-Math.sin(a)*.08)}
-      cbox(.5,.14,.14,D_,0,1.05,-.38,t,.03)}
-    if(bv===2){/* C: javelin dart beacon carried across the back in a quiver tube */const q=new THREE.Group();q.position.set(0,1.15,-.5);q.rotation.z=-.5;t.add(q);
-      const tb=new THREE.Mesh(new THREE.CylinderGeometry(.11,.11,1.2,8),D_);q.add(tb);for(const y of[-.4,.4])box(.26,.06,.26,MK.gm,0,y,0,q);
-      const tip=new THREE.Mesh(new THREE.ConeGeometry(.08,.3,8),MK.acc);tip.position.y=.75;q.add(tip);const bd=new THREE.Mesh(new THREE.CylinderGeometry(.115,.115,.08,8),bcM);bd.position.y=.56;q.add(bd);
-      for(let k2=0;k2<3;k2++){const a=k2/3*TAU,f=box(.015,.22,.14,P_,Math.sin(a)*.16,-.62,Math.cos(a)*.16,q);f.rotation.y=a}}
+    // orbital beacon: a tall box on the back; from its top an inverted tripod opens out and keeps spinning (hnBcn, turned every frame)
+    {const bcM=new THREE.MeshBasicMaterial({color:0x8ff0ff}),b=new THREE.Group();b.position.set(0,1.2,-.6);b.rotation.x=-.12;t.add(b);
+     cbox(.34,.95,.26,G_,0,0,0,b,.04);cbox(.26,.8,.04,P_,0,-.02,-.14,b,.02);box(.32,.06,.26,MK.acc,0,.3,0,b);box(.12,.4,.02,D_,0,-.1,-.165,b);box(.12,.06,.03,bcM,0,.22,-.165,b);cbox(.44,.16,.3,D_,0,-.38,.18,b,.03);
+     const sp=new THREE.Group();sp.position.y=.52;b.add(sp);cyl(.07,.12,MK.gm,0,0,0,sp);const hub=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),bcM);hub.position.y=.08;sp.add(hub);
+     for(let q=0;q<3;q++){const a=q/3*TAU,arm=new THREE.Group();arm.rotation.y=a;sp.add(arm);const l=box(.045,.62,.045,P_,0,0,0,arm);l.position.set(0,.25,.2);l.rotation.x=.7;
+       const tp=new THREE.Mesh(new THREE.SphereGeometry(.045,8,6),bcM);tp.position.set(0,.48,.4);arm.add(tp);box(.05,.05,.05,MK.acc,0,.05,.03,arm)}
+     hnBcn=sp}
     // head: the chest's top flows forward into a jet-fighter forward fuselage — a tapering wedge flush with the collar, then a rounded drooping nose; canopy on top, canards on the sides
     {const hd=new THREE.Group();hd.position.set(0,1.22,.34);hd.rotation.x=.14;t.add(hd);
      const fg=new THREE.CylinderGeometry(.34,.74,.8,4,1).toNonIndexed();fg.rotateY(Math.PI/4);fg.rotateX(Math.PI/2);fg.scale(1,.5,1);fg.computeVertexNormals();hd.add(new THREE.Mesh(fg,P_));
@@ -1626,12 +1620,12 @@ function buildLegs(k,P_,G_,D_){
   }
   return 3.15*SC}
 function trackUpdate(du){P.tr=(P.tr||0)+du;for(const links of treadL)links.forEach((l,q)=>{const r=trackPos(P.tr+q*TRK_P/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
-let fortRx=null;
+let fortRx=null,hnBcn=null;
 function fortRxTick(dt,on){const X=fortRx;if(!X)return;const sp=on?3.4:1;X.t+=dt*sp;const R=.48;for(const o of X.orbs){const a=X.t*1.9+o.ph;o.m.position.set((o.u.x*Math.cos(a)+o.v.x*Math.sin(a))*R,(o.u.y*Math.cos(a)+o.v.y*Math.sin(a))*R,(o.u.z*Math.cos(a)+o.v.z*Math.sin(a))*R)}
   X.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});const k=1+Math.sin(now*(on?14:5))*(on?.14:.06);X.core.scale.setScalar(k);X.glow.material.opacity=on?.95:.7;X.glow.scale.setScalar((on?2.1:1.5)*k)}
 let lancSh=null,lancArm=null,ovMat=null,ovStk=null,HS=null,hsLoad=12,rapEye=null,rapEyeM=null,rapTail=null,rapBm=null;const rapDir=new V(0,0,1);
 function buildMech(){
-  applyPaint();fortRx=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
+  applyPaint();fortRx=null;hnBcn=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
@@ -4411,7 +4405,7 @@ function update(dt){
   // barrier
   if(U.regen)P.hp=Math.min(P.max,P.hp+P.max*.008*U.regen*dt);
   if(P.bar>0){P.bar-=dt;if(P.bar<=0){P.bar=0;AB.body.act=0}}
-  fortRxTick(dt,P.bar>0);bubble.visible=P.bar>0;if(bubble.visible){bubble.rotation.y+=dt*.6;bubMat.opacity=.1+Math.sin(now*6)*.04}
+  fortRxTick(dt,P.bar>0);if(hnBcn)hnBcn.rotation.y+=dt*4;bubble.visible=P.bar>0;if(bubble.visible){bubble.rotation.y+=dt*.6;bubMat.opacity=.1+Math.sin(now*6)*.04}
   // missiles
   for(const m of missiles){if(!m.on)continue;
     if(m.delay>0){m.delay-=dt;if(m.delay<=0){m.src.getWorldPosition(m.m.position);if(m.src.userData.fwd){m.src.getWorldDirection(t3);m.v.copy(t3).multiplyScalar(24).add(tv.set((rnd()-.5)*3,(rnd()-.5)*2,(rnd()-.5)*3));if(m.src.userData.rear){const rp=new V(),bd=t3.clone().negate();m.src.userData.rear.getWorldPosition(rp);backblast(rp,bd,true)}}else m.v.set((rnd()-.5)*7,15+rnd()*5,(rnd()-.5)*7).addScaledVector(fw,4);m.m.visible=true;play('mfire',{v:.7,rate:.95+rnd()*.15,lim:200});if(HS)HS.n++;puff(m.m.position,.6,0xb8b2a6,.8)}continue}
