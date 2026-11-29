@@ -634,7 +634,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],dcLayout:true,tempestModel:true,vangModel:true,desModel:true,cityModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],dcLayout:true,fortV2:true,tempestModel:true,vangModel:true,desModel:true,cityModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 const isUnl=(k,id)=>ADMIN||DEF_UNL[k].includes(id)||UNL.includes(k+':'+id);
 try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
@@ -1188,7 +1188,14 @@ function buildMount(i,t){
   const g=new THREE.Group();upper.add(g);
   if(MT)mtBuild(g,MT,s);
   else if(arm){g.position.set(s*wid,1.25,0);const PS={lite:.7,quad:.88,fort:1.3}[cfg.B]||1,pg=new THREE.Group();pg.scale.setScalar(PS);pg.position.x=s*(PS-1)*.25;g.add(pg);
-    if(cfg.B==='fort'){// Bastion: tall slab pauldrons reaching down past the elbow; the weapon bolts onto their outer face
+    if(cfg.B==='fort'&&!(WIP.fortV2&&!window.HP_TEST)){// Bastion v2: armoured shoulder block over a tall slab pauldron with an orange-framed face; the weapon hardpoint (clamp ring) sits low on the slab's outer face, where the weapon pivot is
+      const cap=cbox(.92,.5,1.26,MK.paint,s*.3,.34,0,pg,.09);cap.rotation.z=-s*.1;for(const z of[-.63,.63])box(.94,.05,.04,MK.acc,s*.3,.34,z,pg).rotation.z=-s*.1;box(.05,.5,1.28,MK.acc,s*.76,.3,0,pg).rotation.z=-s*.1;
+      const sl=new THREE.Group();sl.position.set(s*.56,-.46,0);pg.add(sl);cbox(.58,1.22,1.18,MK.paint,0,0,0,sl,.1);cbox(.62,.14,1.2,MK.gm,0,-.64,0,sl,.04);
+      for(const [y,h] of[[.53,.06],[-.53,.06]])box(.6,h,.06,MK.acc,0,y,.6,sl);for(const x of[-.27,.27])box(.06,1.12,.06,MK.acc,x,0,.6,sl);
+      for(const [x,y] of[[-.2,.42],[.2,.42],[-.2,-.42],[.2,-.42]])cyl(.035,.04,MK.dk,x,y,.62,sl,'z');for(let q=0;q<3;q++)box(.04,.05,.5,MK.dk,s*.3,.3-q*.1,-.2,sl);
+      const hp=new THREE.Group();g.add(hp);hp.position.set(s*1.16,-.55,0);cyl(.17,.16,MK.gm,0,0,0,hp,'x');const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.055,6,16),MK.dk);ring.rotation.y=Math.PI/2;ring.position.x=s*.06;hp.add(ring);
+      for(const a of[0,Math.PI])box(.1,.12,.16,MK.dk,s*.06,Math.cos(a)*.23,Math.sin(a)*.23,hp)}
+    else if(cfg.B==='fort'){// Bastion: tall slab pauldrons reaching down past the elbow; the weapon bolts onto their outer face
       const cap=cbox(.95,.3,1.26,MK.paint,s*.2,.3,0,pg,.08);cap.rotation.z=-s*.32;const ct=box(.9,.05,1.0,MK.acc,s*.22,.46,0,pg);ct.rotation.z=-s*.32;
       const sl=new THREE.Group();sl.position.set(s*.38,-.42,0);sl.rotation.z=-s*.08;pg.add(sl);cbox(.62,1.2,1.12,MK.paint,0,0,0,sl,.1);cbox(.68,.14,1.16,MK.gm,0,-.62,0,sl,.04);
       const fp=cbox(.12,.9,.9,MK.paint,s*.33,-.02,0,sl,.04);box(.05,.7,.1,MK.acc,s*.4,0,.36,sl);vents(3,.05,.06,MK.dk,s*.4,-.15,-.15,sl,.14);for(const z of[-.36,.36])cyl(.06,.06,MK.dk,s*.4,.42,z,sl,'x')}
@@ -1374,6 +1381,7 @@ function buildModule(){
     cbox(.5,.3,.5,mat.dark,.2,.66,-.4,bx,.05);box(.3,.04,.04,cyMat,.2,.7,-.14,bx);
     for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=(c-1.5)*.3,y=(1-r)*.3;openTube(.12,1.56,x,y,0,bx);const tp=loadedMsl(.085,.95,x,y,.12,bx);
       const o=new THREE.Object3D();o.position.set(x,y,.9);const rr=new THREE.Object3D();rr.position.set(x,y,-.9);bx.add(rr);o.userData={fwd:1,head:tp,rear:rr};bx.add(o);podL.push(o)}
+  }else if(cfg.A==='barrier'&&cfg.B==='fort'&&!(WIP.fortV2&&!window.HP_TEST)){/* Bastion v2: the barrier reactor on its back is the module */
   }else if(cfg.A==='barrier'){
     const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.1,12),mat.gun);c.position.set(0,1.05,-.72);c.scale.set(.8,.9,.8);abMod.add(c);
     box(.7,.08,.08,cyMat,0,1.35,-1.05,abMod);box(.7,.08,.08,cyMat,0,.8,-1.05,abMod);box(.24,.24,.16,cyMat,0,1.05,-1.08,abMod);
@@ -1450,6 +1458,28 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     for(const [x,h,lean,sc] of[[-.42,.5,.35,.85],[0,.72,.2,1],[.42,.5,.35,.85]]){const nk=new THREE.Group();nk.position.set(x,1.48,.22);nk.rotation.set(lean,0,-x*.5);U_.add(nk);
       cyl(.07,h,D_,0,h/2,0,nk);cyl(.1,.12,MK.gm,0,.05,0,nk);const hd=new THREE.Group();hd.position.y=h;hd.scale.setScalar(sc);nk.add(hd);
       cbox(.3,.2,.4,G_,0,0,.05,hd,.05);cbox(.32,.06,.3,P_,0,.12,0,hd,.02);box(.12,.07,.05,cyMat,0,0,.26,hd);box(.03,.03,.3,P_,.1,.14,-.15,hd).rotation.x=-.5}
+  }else if(k==='fort'&&!(WIP.fortV2&&!window.HP_TEST)){ // Bastion v2: the hull is the fortress — big sloped glacis with bolts and orange corner marks (no visor, no lights on the front),
+    // flat top deck with a hatch and a small sensor, skirt plates on a dark belt; on the back the AEGIS barrier reactor: an octagonal frame holding a gyro cage
+    // with a glowing core and six orbiting orbs (spun every frame by fortRxTick, faster while the barrier is up)
+    cbox(cw+.25,.42,1.5,G_,0,.58,0,U_,.1);
+    cbox(cw*.96,1.08,1.42,P_,0,1.14,-.06,U_,.14);
+    const gl=cbox(cw*.9,.98,.22,P_,0,1.16,.7,U_,.08);gl.rotation.x=-.3;const lg=cbox(cw*.82,.38,.2,P_,0,.68,.76,U_,.06);lg.rotation.x=.34;
+    for(const [x,y] of[[-.6,1.5],[.6,1.5],[-.62,.86],[.62,.86]])cyl(.045,.05,MK.gm,x*cw/1.7,y,.86+(1.5-y)*-.28,U_,'z');
+    for(const sd of[-1,1]){const m1=box(.18,.05,.04,MK.acc,sd*.52*cw/1.7,.82,.92,U_);m1.rotation.z=sd*.6;box(.1,.05,.04,MK.acc,sd*.42*cw/1.7,.8,.92,U_)}
+    for(const sd of[-1,1]){const ch=cbox(.24,1.0,1.32,P_,sd*cw*.48,1.1,-.02,U_,.06);ch.rotation.z=sd*.2;vents(3,.05,.07,D_,sd*cw*.4,.62,.72,U_,.1)}
+    vents(4,cw*.36,.05,D_,0,.5,.84,U_,.07);box(cw*.84,.1,.14,D_,0,.36,.78,U_);
+    for(const x of[-.48,-.16,.16,.48]){const sk=cbox(.28,.58,.08,P_,x,.02,.8,U_,.03);sk.rotation.x=.12;box(.04,.3,.02,MK.acc,x-.08,.02,.85,U_)}
+    cbox(cw*.72,.18,1.0,P_,0,1.74,-.12,U_,.05);box(.5,.08,.12,D_,0,1.86,.22,U_);cbox(.32,.2,.3,P_,0,1.95,.05,U_,.04);cyl(.06,.05,D_,0,1.96,.21,U_,'z');box(.1,.05,.04,MK.acc,.12,2.07,.05,U_);
+    {const RX=new THREE.Group();RX.position.set(0,2.55,-.95);U_.add(RX);
+     cbox(.8,.34,.6,G_,0,-.72,.06,RX,.06);for(const sd of[-1,1]){const st=cbox(.14,.6,.14,D_,sd*.5,-.5,.05,RX,.03);st.rotation.z=-sd*.5}
+     const fr=new THREE.Mesh(new THREE.TorusGeometry(.82,.13,4,8),MK.dk);fr.rotation.z=Math.PI/8;RX.add(fr);
+     for(const [x,y,w,h] of[[.88,0,.16,.42],[-.88,0,.16,.42],[0,.88,.42,.16]])cbox(w,h,.34,MK.gm,x,y,0,RX,.04);
+     const ringM=new THREE.MeshLambertMaterial({color:0x2a6f8a,emissive:0x0a3a4a}),rings=[];for(const [rx,ry] of[[.4,0],[1.2,.6],[-.3,1.1]]){const r=new THREE.Mesh(new THREE.TorusGeometry(.48,.025,6,32),ringM);r.rotation.set(rx,ry,0);RX.add(r);rings.push(r)}
+     const core=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshBasicMaterial({color:0x8ff0ff}));RX.add(core);
+     const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('90,220,255'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.75}));glow.scale.setScalar(1.5);RX.add(glow);
+     const orbs=[];for(let q=0;q<6;q++){const m=new THREE.Mesh(new THREE.SphereGeometry(.085,10,8),new THREE.MeshBasicMaterial({color:0xbff8ff}));RX.add(m);const a=q*1.05,tilt=(q%3)*1.05;
+       orbs.push({m,ph:q*TAU/6,u:new V(Math.cos(tilt),0,Math.sin(tilt)),v:new V(-Math.sin(tilt)*Math.sin(a),Math.cos(a),Math.cos(tilt)*Math.sin(a)).normalize()})}
+     fortRx={g:RX,core,glow,orbs,rings,t:0}}
   }else if(k==='fort'){ // Bastion: angular fortress hull — sloped glacis, cheek plates leaning in, vision slit under a brow, flat deck with hatch, engine block and twin stacks at the back
     cbox(cw+.3,.4,1.5,G_,0,.6,0,U_,.1);
     cbox(cw*.92,1.0,1.36,P_,0,1.12,-.02,U_,.14);
@@ -1562,9 +1592,12 @@ function buildLegs(k,P_,G_,D_){
   }
   return 3.15*SC}
 function trackUpdate(du){P.tr=(P.tr||0)+du;for(const links of treadL)links.forEach((l,q)=>{const r=trackPos(P.tr+q*TRK_P/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
+let fortRx=null;
+function fortRxTick(dt,on){const X=fortRx;if(!X)return;const sp=on?3.4:1;X.t+=dt*sp;const R=.48;for(const o of X.orbs){const a=X.t*1.9+o.ph;o.m.position.set((o.u.x*Math.cos(a)+o.v.x*Math.sin(a))*R,(o.u.y*Math.cos(a)+o.v.y*Math.sin(a))*R,(o.u.z*Math.cos(a)+o.v.z*Math.sin(a))*R)}
+  X.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});const k=1+Math.sin(now*(on?14:5))*(on?.14:.06);X.core.scale.setScalar(k);X.glow.material.opacity=on?.95:.7;X.glow.scale.setScalar((on?2.1:1.5)*k)}
 let lancSh=null,lancArm=null,ovMat=null,ovStk=null,HS=null,hsLoad=12,rapEye=null,rapEyeM=null,rapTail=null,rapBm=null;const rapDir=new V(0,0,1);
 function buildMech(){
-  applyPaint();lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
+  applyPaint();fortRx=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
@@ -3431,7 +3464,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=44;
+const BUILD=45;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
@@ -4340,7 +4373,7 @@ function update(dt){
   // barrier
   if(U.regen)P.hp=Math.min(P.max,P.hp+P.max*.008*U.regen*dt);
   if(P.bar>0){P.bar-=dt;if(P.bar<=0){P.bar=0;AB.body.act=0}}
-  bubble.visible=P.bar>0;if(bubble.visible){bubble.rotation.y+=dt*.6;bubMat.opacity=.1+Math.sin(now*6)*.04}
+  fortRxTick(dt,P.bar>0);bubble.visible=P.bar>0;if(bubble.visible){bubble.rotation.y+=dt*.6;bubMat.opacity=.1+Math.sin(now*6)*.04}
   // missiles
   for(const m of missiles){if(!m.on)continue;
     if(m.delay>0){m.delay-=dt;if(m.delay<=0){m.src.getWorldPosition(m.m.position);if(m.src.userData.fwd){m.src.getWorldDirection(t3);m.v.copy(t3).multiplyScalar(24).add(tv.set((rnd()-.5)*3,(rnd()-.5)*2,(rnd()-.5)*3));if(m.src.userData.rear){const rp=new V(),bd=t3.clone().negate();m.src.userData.rear.getWorldPosition(rp);backblast(rp,bd,true)}}else m.v.set((rnd()-.5)*7,15+rnd()*5,(rnd()-.5)*7).addScaledVector(fw,4);m.m.visible=true;play('mfire',{v:.7,rate:.95+rnd()*.15,lim:200});if(HS)HS.n++;puff(m.m.position,.6,0xb8b2a6,.8)}continue}
