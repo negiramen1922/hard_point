@@ -634,7 +634,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,desModel:true,nidModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,desModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 const isUnl=(k,id)=>ADMIN||DEF_UNL[k].includes(id)||UNL.includes(k+':'+id);
 try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
@@ -2250,6 +2250,12 @@ const iceM=new THREE.MeshLambertMaterial({color:0xd4eaf4});
 function crabLeg(g,sd,z,hy,mt,ph,legs){const hip=new THREE.Group();hip.position.set(sd*1.85,hy,z);g.add(hip);
   const k1=new V(sd*1.7,1.0,z*.15),k2=new V(sd*3.1,-hy+.05,z*.35);const seg=(a,b,w,m)=>{const d=b.clone().sub(a),L=d.length(),o=new THREE.Mesh(new THREE.CylinderGeometry(w*.8,w,L,7),m);o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());hip.add(o)};
   seg(new V(0,0,0),k1,.28,mt);seg(k1,k2,.2,mt);ell(hip,legMat,.3,.3,.3,k1.x,k1.y,k1.z);cone(hip,legMat,.14,.5,k2.x,k2.y+.2,k2.z,Math.PI);legs.push({hip,ph,by:hy})}
+// FROST HARBOR bosses (Meshy models): the procedural meshes are hidden and the model pieces ride the same moving groups,
+// so every existing attack animation (claw raise, fin flap, tail beat...) still drives them. Glows/FX (transparent) and `keep` stay.
+function hbSculpt(id,root,host,S,off,targets,keep){if((WIP.harborModel&&!window.HP_TEST)||!MD['w_'+id])return null;const ks=new Set();for(const k of keep||[])k.traverse(o=>ks.add(o));
+  root.traverse(o=>{if(o.isMesh&&!ks.has(o)&&!(o.material&&o.material.transparent))o.visible=false});root.updateMatrixWorld(true);const out={};
+  for(const nm in MD['w_'+id].parts){const t=targets&&targets[nm],M=t&&t.mat?t.mat:wpMat(id),m=new THREE.Mesh(wpGeo(id,nm),M);m.scale.setScalar(S);m.position.set(off[0],off[1],off[2]);host.add(m);
+    if(t&&t.g){host.updateMatrixWorld(true);t.g.updateMatrixWorld(true);t.g.attach(m)}out[nm]=m}return out}
 function makeCrab(mt){const hy=2.0,cy=hy+.5,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);const body=new THREE.Group();body.position.y=cy;g.add(body);
   const shell=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.0,1.3,8),mt);shell.scale.set(1,1,.8);body.add(shell);const top=new THREE.Mesh(new THREE.CylinderGeometry(1.5,2.3,.7,8),mt);top.position.y=1.0;top.scale.set(1,1,.8);body.add(top);
   ell(body,iceM,1.6,.35,1.2,0,1.42,-.1);for(let k=0;k<8;k++){const a=k/8*TAU+.2;cone(body,iceM,.2,.7,Math.cos(a)*2.15,.75,Math.sin(a)*1.7,0,0,0)}ell(body,legMat,1.9,.4,1.5,0,-.75,0);
@@ -2261,6 +2267,8 @@ function makeCrab(mt){const hy=2.0,cy=hy+.5,root=new THREE.Group(),g=new THREE.G
     tip(cg,cm,.62,2.8,-sd*.35,-.55,2.1,sd);const fg=new THREE.Group();fg.position.set(sd*.25,.55,2.0);cg.add(fg);tip(fg,cm,.55,2.6,0,0,0,-sd);
     cl.push({arm,up,fo,g:cg,fin:fg,mat:cm,base:cm.color.clone(),hp:1,max:1,sd,big})}
   const legs=[];[.9,.3,-.3,-.9].forEach((zz,i)=>{for(const x of[-1,1])crabLeg(g,x,zz*1.4,hy,mt,(i+(x>0?1:0))%2?Math.PI:0,legs)});
+  {const B=cl.find(c=>c.big),Sm=cl.find(c=>!c.big),cm=()=>{const m=MD.w_aeg?wpMat('aeg').clone():null;return m};const mb=cm(),ms=cm();
+   if(hbSculpt('aeg',root,body,6,[0,-cy+.79*6,.6],{big:{g:B.arm,mat:mb},small:{g:Sm.arm,mat:ms}},[muz])){B.mat=mb;B.base=mb.color.clone();Sm.mat=ms;Sm.base=ms.color.clone()}}
   return{root,legs,cy,s:5.5,kind:'crab',body,muz,ex:{cl}}}
 // AEGIR alternates: GUARD (giant claw held in front, frontal damage is blocked — loud sparks show it; enough blocked damage = GUARD BREAK stagger)
 // and ATTACK (claw raised, body open, it hurls ground-skimming slash waves). The small claw snaps up close.
@@ -2335,7 +2343,7 @@ function makeWhale(mt){const cy=24,root=new THREE.Group(),body=new THREE.Group()
   const halo=new THREE.Group();halo.position.set(0,3.6,4.6);body.add(halo);const hm=new THREE.Mesh(new THREE.TorusGeometry(2.0,.13,8,40),new THREE.MeshBasicMaterial({color:0xfff2b0}));hm.rotation.x=Math.PI/2;halo.add(hm);
   const hg=new THREE.Mesh(new THREE.TorusGeometry(2.0,.42,8,40),mkAdd(0xffe080,.35));hg.rotation.x=Math.PI/2;halo.add(hg);
   const blow=new THREE.Object3D();blow.position.set(0,2.3,3.4);body.add(blow);
-  body.scale.setScalar(1.6);return{root,legs:[],cy,s:11,kind:'whale',body,tail,ex:{ports,fins,halo,hg,blow}}}
+  body.scale.setScalar(1.6);hbSculpt('bal',root,body,10.6,[0,0,0],{tail:{g:tail},finR:{g:fins[1]},finL:{g:fins[0]}});return{root,legs:[],cy,s:11,kind:'whale',body,tail,ex:{ports,fins,halo,hg,blow}}}
 // BALDR specials (between broadsides and charges): SPOUT (blowhole sprays a volley of ice bombs around the player), HALO BEAM (PHASE 2+:
 // the halo charges and burns a beam onto the ground that chases the player), SONG (PHASE 2+: it stops, sings, and pours spiral arms of shots)
 function whaleSp(e,p,d,dt,ph,X){
@@ -2390,6 +2398,7 @@ function bossWhale(e,p,d,dt){if(e.kind!=='whale')return false;const ph=e.phs||0,
 // ===== NAGLFAR (FROST HARBOR final boss): a broken icebreaker adrift offshore, overrun by tentacled parasites. It shells the pier with
 // deck cannons; its tentacles reach onto the pier, slam down after a red line, then lie there to be hacked at (damage is shared with the ship) =====
 const NG_Z=80;
+const NGM={s:26,off:[0,7.5,0]};
 function makeNaglfar(mt){const root=new THREE.Group(),body=new THREE.Group();root.add(body);const hull=new THREE.MeshLambertMaterial({color:0x6e2c22}),top=new THREE.MeshLambertMaterial({color:0x2e3238}),flesh=new THREE.MeshLambertMaterial({color:0x4a2c6e,emissive:0x1a0828});
   const sh=new THREE.Group();sh.rotation.set(.05,0,.1);body.add(sh);
   cbox(44,5,11,hull,0,0,0,sh,.8);cbox(40,1.2,10.4,top,0,2.9,0,sh,.3);const bw=cbox(10,4.6,8,hull,25,.4,0,sh,.6);bw.rotation.y=.0;bw.scale.z=.7;cbox(6,3.6,5,hull,29.5,.8,0,sh,.6);
@@ -2407,6 +2416,7 @@ function makeNaglfar(mt){const root=new THREE.Group(),body=new THREE.Group();roo
   for(let k=0;k<9;k++){const a=k/9*TAU;ell(core,k%2?mt:flesh,2.2,2.2,2.2,Math.cos(a)*5.6,1.5+Math.sin(a*2)*1.5,Math.sin(a)*4.6)}
   const eye=new THREE.Group();eye.position.set(0,2.2,-4.6);core.add(eye);ell(eye,new THREE.MeshLambertMaterial({color:0xe6dccb}),2.4,2.4,1.6,0,0,0);const pupil=new THREE.Object3D();pupil.position.z=1.5;eye.add(pupil);
   ell(eye,new THREE.MeshBasicMaterial({color:0xff3a1a}),1.2,1.2,.5,0,0,1.25);ell(eye,new THREE.MeshBasicMaterial({color:0x200408}),.5,.9,.3,0,0,1.6);
+  hbSculpt('nag',root,sh,NGM.s,NGM.off,null,[core]);
   return{root,legs:[],cy:0,s:16,kind:'naglfar',body,ex:{tur,ten,sh,main:{g:mg,mz:mmz,glow:mglow},core,eye,pupil}}}
 // NAGLFAR's giant missile (PHASE 2+): launched straight up from the deck, then arcs down onto a red circle that creeps after the player.
 // It is a normal enemy target: lock on and shoot it down before it lands
@@ -3042,15 +3052,15 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=24;
+const BUILD=25;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
 // ===== loading screen: a random enemy file (3D model turning in place + name / kind / description) and a progress bar =====
 const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP_TEST?[]:['bug'],flyer:WIP.jellyModel&&!window.HP_TEST?[]:['jelly'],sniper:WIP.snipModel&&!window.HP_TEST?[]:['snip'],mortar:WIP.mortModel&&!window.HP_TEST?[]:['mort'],guard:WIP.shldModel&&!window.HP_TEST?[]:['shld','shldS','shldN'],logi:WIP.desModel&&!window.HP_TEST?[]:['logi'],dvalin:WIP.desModel&&!window.HP_TEST?[]:['dval'],
-  boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
+  boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_crab:WIP.harborModel&&!window.HP_TEST?[]:['w_aeg'],boss_whale:WIP.harborModel&&!window.HP_TEST?[]:['w_bal'],boss_naglfar:WIP.harborModel&&!window.HP_TEST?[]:['w_nag'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
 let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
 const ldDeps=it=>it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
