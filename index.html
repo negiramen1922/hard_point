@@ -634,7 +634,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,desModel:true,cityModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],dcLayout:true,tempestModel:true,vangModel:true,desModel:true,cityModel:true,nidModel:true,harborModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 const isUnl=(k,id)=>ADMIN||DEF_UNL[k].includes(id)||UNL.includes(k+':'+id);
 try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
@@ -758,7 +758,7 @@ function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5
   for(let k=0;k<6;k++){const z0=.4+rnd()*.9;box(z0,z0*.5,z0*1.2,LM[4],(rnd()-.5)*R*2.4,z0*.2,(rnd()-.5)*R*2.4,pr.g).rotation.set(rnd(),rnd()*3,rnd())}
   shake=Math.max(shake,.25*Math.min(1,att(c)*2))}
 function updateProps(dt){for(const pr of props){if(pr.fl>0){pr.fl-=dt;pr.g.position.x=pr.x+(pr.fl>0?(rnd()-.5)*.12:0)}
-  if(!pr.alive&&pr.t<1){pr.t=Math.min(1,pr.t+dt*1.8);const k=1-Math.pow(1-pr.t,3);for(const m of pr.ms){m.scale.y=1-.74*k}pr.g.rotation.x=pr.rx*k;pr.g.rotation.z=pr.rz*k;if(pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
+  if(!pr.alive&&pr.t<1){pr.t=Math.min(1,pr.t+dt*1.8);const k=1-Math.pow(1-pr.t,3);for(const m of pr.ms){m.scale.y=(m.userData.sy0||1)*(1-.74*k)}pr.g.rotation.x=pr.rx*k;pr.g.rotation.z=pr.rz*k;if(pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
 function propSeg(ax,ay,az,bx,by,bz){let best=null,bt=1;for(const pr of props){if(!pr.alive)continue;if(Math.abs(bx-pr.x)>pr.hw+4&&Math.abs(ax-pr.x)>pr.hw+4)continue;if(Math.abs(bz-pr.z)>pr.hd+4&&Math.abs(az-pr.z)>pr.hd+4)continue;const t=segBox(ax,ay,az,bx,by,bz,pr);if(t<bt){bt=t;best=pr}}return best?{pr:best,t:bt}:null}
 function propsAoe(pos,r,dmg){for(const pr of props){if(!pr.alive)continue;const dx=Math.max(0,Math.abs(pos.x-pr.x)-pr.hw),dz=Math.max(0,Math.abs(pos.z-pr.z)-pr.hd);if(Math.hypot(dx,dz)<r)hitProp(pr,dmg)}}
 // ===== map themes: sky / fog / ground / light per map =====
@@ -836,8 +836,67 @@ function cityBld(x,z,hw,hd,h){const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length
   const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(rnd()<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);
   blds.push({x,z,hw:fx*S/2*.92,hd:fz*S/2*.92,h:sy*S*.9})}
 function cityModelOK(k){return !!MD['w_'+k]&&!(WIP.cityModel&&!window.HP_TEST)}
+// ===== DEAD CITY laid out by hand — nothing is scattered at random. Street grid every 40 m (roads at x/z = 23.5+40k, 7 m wide),
+// 33 m blocks between them. Every block has a fixed role: B = buildings along the streets with a courtyard, C = collapsed block
+// (one standing ruin, rubble, broken building corners), K = car park, I = industrial yard (gas tanks that blow up, a water tower),
+// P = the drop plaza. Street props sit where they belong: cars and buses on the carriageway, lamps on the kerbs, traffic lights on
+// corners, barricades across a few roads. The boss arenas keep a wide open field ringed by buildings, with gas tanks around it.
+const DCR=k=>23.5+40*k,DCB=k=>43.5+40*k;
+const DC_GRID=['IBBCB','BKBBI','CBPKB','BCBBK','KIBCB'];// rows z = -76.5 .. 83.5, columns x = -76.5 .. 83.5 (block index -3 .. 1)
+const dcH=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};// fixed per-spot variation (no RNG)
+// one Meshy prop: uniform scale S, vertical squash sy, turned ry; its breakable box comes from the turned footprint
+function dcProp(k,x,z,ry,S,hp,kind,sy){if(Math.hypot(x,z)>ARENA-4)return null;sy=sy||1;
+  if(!cityModelOK(k)){const fb={gas:[2.4,7,'tank'],wtw:[2.2,9,'tank'],cnr:[2.6,2.6,'wall'],bar:[0,1.4,'wall'],rub:[1.8,1.6,'ruin'],car:[0,0,'car']}[k];if(!fb)return null;
+    propBegin();if(k==='car')car(x,z,ry);else if(k==='bar')sbox(4,1.4,1,4,x,.7,z,0,ry,0);else if(k==='gas'||k==='wtw')sgeo(new THREE.CylinderGeometry(fb[0],fb[0],fb[1],14),8,x,fb[1]/2,z);else sbox(fb[0]*2,fb[1],fb[0]*2,4,x,fb[1]/2,z,0,ry,0);
+    const r=k==='bar'?2:Math.max(fb[0],1.9);propEnd(x,z,r,k==='bar'?r:r,fb[1]||1.6,hp,fb[2]);return props[props.length-1]}
+  const d=MD['w_'+k],ex=(d.bmax[0]-d.bmin[0])/2*S,ez=(d.bmax[2]-d.bmin[2])/2*S,c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry));
+  const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.set(S,S*sy,S);m.userData.sy0=S*sy;m.rotation.y=ry;g.add(m);
+  const pr={g,ms:[m],x,z,hw:(ex*c+ez*s)*.88,hd:(ex*s+ez*c)*.88,h:d.bmax[1]*S*sy,hp,max:hp,alive:true,kind,t:-1,fl:0};props.push(pr);return pr}
+// a building model fitted into a lot (long side along the lot's long side); box ruin when the models are missing
+function dcBld(x,z,hw,hd,v,flip){const ks=['bd1','bd2','bd3'].filter(cityModelOK);if(!ks.length){ruin(x,z,hw,hd,12+v*16,true);return}
+  const k=ks[Math.floor(v*ks.length)%ks.length],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],sy=d.bmax[1]-d.bmin[1],q=hd>hw,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz);
+  const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(flip?Math.PI:0);m.position.set(x,0,z);levelG.add(m);
+  blds.push({x,z,hw:fx*S/2*.92,hd:fz*S/2*.92,h:sy*S*.9})}
+// block patterns in block-local metres (block centre = 0,0; usable lot area about ±14.5), turned in 90° steps per block
+const DC_LOTS=[[-8,-8,6.5,6],[8.5,-8,5.5,6],[-8,8.5,6,5.5]];
+function dcRot(r,dx,dz){return r===0?[dx,dz]:r===1?[-dz,dx]:r===2?[-dx,-dz]:[dz,-dx]}
+function dcBlock(t,cx,cz,bi,bj,boss){const r=(bi*3+bj*5+9)%4,at=(dx,dz)=>{const q=dcRot(r,dx,dz);return[cx+q[0],cz+q[1]]},v=dcH(bi,bj);
+  const lot=(L,n)=>{const[x,z]=at(L[0],L[1]),odd=r%2,hw=odd?L[3]:L[2],hd=odd?L[2]:L[3];if(boss&&Math.hypot(x,z)<66)return;dcBld(x,z,hw,hd,dcH(bi*7+n,bj*3+n),(r+n)%2)};
+  const P=(k,dx,dz,ry,S,hp,kind,sy)=>{const[x,z]=at(dx,dz);if(boss&&Math.hypot(x,z)<66)return;dcProp(k,x,z,ry+r*Math.PI/2,S,hp,kind,sy)};
+  if(t==='B'){DC_LOTS.forEach((L,n)=>lot(L,n));const c=Math.floor(v*3);if(c===0)P('cnr',8,8,.4,3.1,900,'wall',.5);else if(c===1)P('car',8,8,.7,2.45,220,'car');else P('rub',8,8,1.1,3.2,380,'ruin')}
+  else if(t==='C'){lot(DC_LOTS[0],0);P('rub',7,-7,.6,3.8,420,'ruin');P('rub',-6,8,2.2,3.3,380,'ruin');P('cnr',8,8,-.5,3.2,900,'wall',.5);P('car',-1,1,1.9,2.45,220,'car')}
+  else if(t==='K'){for(const [dx,dz] of[[-10,-6],[-3.5,-6],[10,-6],[-10,6],[3.5,6],[10,6]])P('car',dx,dz,Math.PI/2+(dcH(cx+dx,cz+dz)-.5)*.5,2.45,220,'car');P('cnr',1,0,.2,3,900,'wall',.5)}
+  else if(t==='I'){P('gas',-7,-6,.3,4.4,450+4.4*48,'gas');P('gas',6.5,-7,1.4,3.8,450+3.8*48,'gas');P('wtw',-7,8,.8,6.5,600,'tank');P('cnr',7,7,2.6,3,900,'wall',.5);
+    for(const dx of[-3.2,1])P('bar',dx,13.6,0,2.1,260,'wall')}}
+// barricades across a road: two jersey barriers side by side (road runs along 'z' → barriers lie along x)
+function dcBarricade(x,z,along){const ry=along==='z'?0:Math.PI/2,ux=along==='z'?1:0,uz=1-ux;for(const [o,s,a] of[[-1.9,.4,.12],[2,-.4,-.1]])dcProp('bar',x+ux*o+uz*s,z+uz*o+ux*s,ry+a,2.1,260,'wall')}
+// lamps midway along the block sides (every other one), traffic lights on some street corners
+function dcStreetFurniture(R0){for(let i=-3;i<=1;i++)for(let m=-3;m<=2;m++){if((i+m+9)%2)continue;const c=DCR(i),a=DCB(m),side=(i+m+20)%4<2?-1:1;
+    for(const onX of[true,false]){const x=onX?c+side*4.3:a,z=onX?a:c+side*4.3,R=Math.hypot(x,z);if(R<R0||R>ARENA-6)continue;
+      dcProp('lamp',x,z,onX?(side>0?-Math.PI/2:Math.PI/2):(side>0?Math.PI:0),3.6,90,'pole')}}
+  for(let i=-3;i<=1;i++)for(let j=-3;j<=1;j++){if((i*2+j+12)%3)continue;const sx=(i+12)%2?1:-1,sz=(j+12)%2?1:-1,x=DCR(i)+sx*5,z=DCR(j)+sz*5,R=Math.hypot(x,z);if(R<R0||R>ARENA-8)continue;
+    dcProp('tlt',x,z,(i+j)%2?Math.PI/2:0,3.6,120,'pole')}}
+// the city beyond the arena edge: box ruins on every lot of the outer blocks (cheap merged geometry, mostly in the haze)
+function dcOuter(){for(let i=-6;i<=5;i++)for(let j=-6;j<=5;j++){if(i>=-3&&i<=1&&j>=-3&&j<=1&&ARENA>100)continue;const cx=DCB(i),cz=DCB(j);
+  for(const [dx,dz] of[[-8,-8],[8,-8],[-8,8],[8,8]]){const x=cx+dx,z=cz+dz,R=Math.hypot(x,z);if(R-9<ARENA+1||R>ARENA+110)continue;const v=dcH(x,z);
+    ruin(x,z,5.5+v*1.5,5.5+dcH(z,x)*1.5,10+v*(18+(R-ARENA)*.25),false)}}}
+function buildDeadCity(boss){dcOuter();
+  if(!boss){DC_GRID.forEach((row,j)=>[...row].forEach((t,i)=>{if(t!=='P')dcBlock(t,DCB(i-3),DCB(j-3),i,j,false)}));
+    for(const [x,z,ry] of[[63.5,-22,Math.PI/2+.12],[-30,-56.5,.1],[44,63.5,1.15]])dcProp('bus',x,z,ry,5.2,700,'car');
+    for(const [x,z,ry] of[[23.5,-40,Math.PI/2+.08],[22.6,-33,Math.PI/2-.25],[-16.5,48,Math.PI/2+.3],[-56.5,-8,Math.PI/2-.1],[8,63.5,.15],[-72,23.5,-.2],[58,23.5,.35],[-17.4,-70,Math.PI/2+.5],[70,-56.5,.05],[-40,-16.5,.2]])dcProp('car',x,z,ry,2.45,220,'car');
+    for(const [x,z,a] of[[-56.5,40,'z'],[60,-16.5,'x'],[63.5,58,'z'],[-44,23.5,'x'],[-16.5,-78,'z']])dcBarricade(x,z,a);
+    dcStreetFurniture(26);return}
+  // boss arena (radius 85): open field, the gate lane in front of the player (x -14..14, z -10..48) stays clear
+  DC_GRID.forEach((row,j)=>[...row].forEach((t,i)=>{if(t==='B'||t==='C')dcBlock(t,DCB(i-3),DCB(j-3),i,j,true)}));
+  for(const [x,z,S] of[[-40,-38,4.2],[46,-40,3.8],[50,8,4.4],[40,46,4],[-38,44,4.2],[-52,2,3.8]])dcProp('gas',x,z,dcH(x,z)*3,S,450+S*48,'gas');
+  for(const [x,z] of[[-26,-30],[32,-28],[34,34],[-30,34],[-22,-52],[-44,-8],[44,-4],[-12,57]])dcProp('cnr',x,z,dcH(z,x)*6,3.1,900,'wall',.5);
+  for(const [x,z] of[[-60,-40],[62,-30],[20,-66],[-30,62]])dcProp('rub',x,z,dcH(x,z)*6,3.6,400,'ruin');
+  dcProp('bus',23.5,-46,Math.PI/2+.2,5.2,700,'car');
+  for(const [x,z,ry] of[[-16.5,-30,Math.PI/2+.2],[42,23.5,.3],[-44,-16.5,-.15],[-16.5,44,Math.PI/2-.3],[63.5,-18,Math.PI/2]])dcProp('car',x,z,ry,2.45,220,'car');
+  for(const [x,z,a] of[[-56.5,-26,'z'],[30,-56.5,'x'],[63.5,40,'z']])dcBarricade(x,z,a);
+  dcStreetFurniture(40)}
 // a breakable prop made of one Meshy model (collapses and chars like the box props)
-function modelProp(k,x,z,ry,S,hw,hd,h,hp,kind){const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=ry;g.add(m);
+function modelProp(k,x,z,ry,S,hw,hd,h,hp,kind){const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.userData.sy0=S;m.rotation.y=ry;g.add(m);
   props.push({g,ms:[m],x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
 // traffic lights on the street corners of the city grid (streets at 20..27 + 40k)
 function cityLights(){if(!cityModelOK('tlt'))return;for(let i=-3;i<=2;i++)for(let j=-3;j<=2;j++){if(rnd()<.45)continue;const cx=20+40*i,cz=20+40*j,sx=rnd()<.5?-1:1,sz=rnd()<.5?-1:1,x=cx+3.5+sx*5,z=cz+3.5+sz*5;
@@ -1012,6 +1071,7 @@ function buildLevel0(kind){
   if(MAP==='deadcity')dcLandmark(levelG);
   if(MAP==='desert'){buildDesert(boss,free);flushSB();return}
   if(MAP==='harbor'){buildHarbor(boss,free);flushSB();return}
+  if(MAP==='deadcity'&&!(WIP.dcLayout&&!window.HP_TEST)){buildDeadCity(boss);flushSB();return}
   for(let i=0;i<70;i++){const a=rnd()*TAU,rr=ARENA+10+rnd()*80,w=3+rnd()*7,d=3+rnd()*7,h=6+rnd()*(boss?18:30);ruin(Math.cos(a)*rr,Math.sin(a)*rr,w,d,h,false)}
   let tries=0;
   if(!boss){
@@ -2221,10 +2281,18 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     if(e.ft>=T){e.fs='run';e.ft=0;e.hitP=false;if(u)u.uP.value=0;SFX.thrust(true);bossVoice(e,p,1.2,.7);shake=Math.max(shake,.6)}}
   else if(e.fs==='run'){const v=ph>=2?46:40,R=ARENA-6;p.addScaledVector(e.fd,v*dt);e.m.rotation.set(0,Math.atan2(e.fd.x,e.fd.z),0);e.yaw=e.m.rotation.y;if(u){u.uU.value=1;u.uA.value=1;u.uG.value+=dt*14}
     if(rnd()<.8)puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),2,0x5a4a3a,.8);if(Math.floor(e.ft*7)!==e.sn){e.sn=Math.floor(e.ft*7);SFX.bossStep(p);shake=Math.max(shake,.4)}
+    /* horns-first into a gas tank: the tank blows up in its face and FENRIR is left reeling (stunned) */
+    const gt=props.find(pr=>pr.alive&&pr.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1.5);
+    if(gt){hitProp(gt,1e9);e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;const dm=e.max*.05;e.hp-=dm;e.flash=.2;popNum(p.clone().setY(e.y+4),Math.round(dm),'big',e.r);if(e.hp<=0){kill(e);return true}
+      toast('FENRIR がガスタンクに激突！ 今がチャンス');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);if(u){u.uA.value=0;u.uU.value=0;u.uP.value=0}return true}
     propsAoe(p,e.r+1,9999);if(e.wl){e.wl.position.set(p.x,.1,p.z)}
     if(!e.hitP&&d<e.r+2.5&&P.y<5){e.hitP=true;t2.copy(e.fd).negate();damage(ph>=2?340:280,t2,P.pos.clone().setY(2),'FENRIRの角突進',1);P.vel.addScaledVector(e.fd,30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2)}
     const out=Math.hypot(p.x,p.z)>R;if(out||e.ft>1.6){if(out){const k=R/Math.hypot(p.x,p.z);p.x*=k;p.z*=k;explode(p.clone().setY(2),2,true);SFX.bossLand(p);shake=Math.max(shake,1)}
       e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null}}
+  else if(e.fs==='stun'){const T=ph>=2?3:4,k=Math.min(1,e.ft/T);/* staggers, head lolling, smoke and sparks around the horns; recovers with a shake */
+    e.m.rotation.set(Math.sin(e.ft*3.1)*.07*(1-k)+.12*(1-k),e.yaw+Math.sin(e.ft*2.3)*.18*(1-k),Math.sin(e.ft*5.3)*.1*(1-k));if(u){u.uA.value*=.8;u.uK.value=0}
+    if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*4,e.y+2+rnd()*2,p.z+(rnd()-.5)*4),1.6,0x3a3430,.9);if(rnd()<.25){spark(tv.set(p.x+e.fd.x*e.r*.7,e.y+2.5,p.z+e.fd.z*e.r*.7),2,5)}
+    if(e.ft>=T){e.m.rotation.set(0,e.yaw,0);e.fs=null;e.fcd=2.5;e.cd=Math.max(e.cd,1);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else if(e.fs==='rec'){if(u)u.uU.value*=.9;if(e.ft>.7){const more=ph>=2?2:ph>=1?1:0;if(e.fn<more){e.fn++;e.fs='paw';e.ft=0;e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14)}else{e.fs=null;e.fcd=(ph>=2?3.5:5)+rnd()*2;e.cd=Math.max(e.cd,1.2)}}}
   else if(e.fs==='aim'){e.m.rotation.set(0,yawTo,0);e.yaw=yawTo;if(u){u.uK.value=Math.min(1,e.ft/1.1);u.uA.value*=.8}if(rnd()<.5&&e.ex&&e.ex.mz)for(const m of e.ex.mz){m.getWorldPosition(tv);spark(tv,1,3)}
     if(e.ft>=1.1){e.fs='fire';e.ft=0;e.fn=0}}
@@ -3323,9 +3391,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=38;
+const BUILD=39;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_gas","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
