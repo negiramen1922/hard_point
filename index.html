@@ -634,7 +634,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],tempestModel:true,vangModel:true,desModel:true,bugModel:true,fenrirModel:true,jellyModel:true,snipModel:true,armaModel:true,mortModel:true,shldModel:true,wpModels:true};delete WP.shield;/* Buckler removed (no real use); saved loadouts with it fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 const isUnl=(k,id)=>ADMIN||DEF_UNL[k].includes(id)||UNL.includes(k+':'+id);
 try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
@@ -935,7 +935,7 @@ function mtBuild(g,MT,s){g.position.set(MT.p[0],MT.p[1],MT.p[2]);
 // ===== weapon sculpts (Meshy models in models/w_<type>.json): the procedural weapon is still built (its parts keep driving muzzles,
 // reload timing and effects) but hidden; the model is fitted over its bounds with the muzzle end at the front. Moving pieces are
 // separate parts: 'cyl' (Behemoth's cylinder cap, turns with the revolver) and 'eng' (Hammerhead's V-engine, shakes) =====
-const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1},WPT={};
+const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1,flame:1},WPT={};
 function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const x=new THREE.TextureLoader().load(src);x.flipY=false;return x};
   return WPT[t]=new THREE.MeshLambertMaterial(d.em?{map:tl(d.tex),emissive:0xffffff,emissiveMap:tl(d.em),emissiveIntensity:1}:{map:tl(d.tex)})}
 function wpGeo(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
@@ -1839,6 +1839,11 @@ function makeShieldSculpt(){const q=makeSculpt('shld',8,'bug',0);if(!q)return nu
   // the shield-less body (its own Meshy model, same walk rig and uniforms) replaces the whole bug once the shield breaks
   let nb=null;const gN=meshData('shldN');if(gN){const m2=sculptMat(gN,'bug',q.ru);q.mat3.userData.tw=m2;nb=new THREE.Mesh(gN,m2);const bS=meshData('shld').userData.bmin,bN=gN.userData.bmin,k=1.05;nb.scale.setScalar(q.sc*k);nb.position.y=bS[1]*q.sc-bN[1]*q.sc*k;nb.visible=false;q.mdl.add(nb)}
   q.ex={shd:sh,shc:0x8a5a3a,nb,body:q.mdl.children[0]};q.s=1.6;return q}
+// Logi (LogiDesertLizard) and Dvalin (DvalinBurrowingBeast), made in Meshy, facing +Z; both walk with the bug rig (diagonal gait)
+function makeLogiSculpt(){const q=makeSculpt('logi',5.2,'bug',0);if(!q)return null;const s=q.sc,M=MD.logi.muz;q.s=1;
+  const muz=new THREE.Object3D();muz.position.set(M[0]*s,M[1]*s,M[2]*s);q.mdl.add(muz);q.muz=muz;return q}
+function makeDvalSculpt(){const q=makeSculpt('dval',4.6,'bug',0);if(!q)return null;q.s=1;
+  const mound=ell(q.root,sandM,1.5,.6,1.7,0,6,0);mound.visible=false;q.ex={mound,g:q.mdl};return q}
 function makeFenrirSculpt(){const q=makeSculpt('fenrir',10,'quad',0);if(!q)return null;const s=q.sc,M=MD.fenrir.muz;q.s=4.2;
   const mz=M.map(m=>{const o=new THREE.Object3D();o.position.set(m[0]*s,m[1]*s,(m[2]+.04)*s);q.mdl.add(o);return o});q.ex={mz};q.muz=mz[0];return q}
 function makeSpiderSculpt(){const q=makeSculpt('spider',17,'spider',0);if(!q)return null;const s=q.sc;q.s=2.6;
@@ -1880,7 +1885,7 @@ function makeQuad(type,mt){
   if(type==='sniper'&&!(WIP.snipModel&&!window.HP_TEST)){const q=makeSnipSculpt();if(q)return q}
   if(type==='hound')return makeHound(mt);
   if(type==='boss'){const bk=bossKind();if(bk==='spider')return makeSpiderSculpt()||makeSpider(mt);if(bk==='quad'&&!(WIP.fenrirModel&&!window.HP_TEST)){const q=makeFenrirSculpt();if(q)return q}if(bk==='arma')return (!(WIP.armaModel&&!window.HP_TEST)&&makeArmaSculpt())||makeArma(mt);if(bk==='turtle')return makeTurtle(mt);if(bk==='hrungnir')return makeScorp(mt,2.6,true);if(bk==='nidhogg')return makeWorm(mt);if(bk==='crab')return makeCrab(mt);if(bk==='whale')return makeWhale(mt);if(bk==='naglfar')return makeNaglfar(mt)}
-  if(type==='kolga')return makeClione(mt);if(type==='drifa')return makeSnowbug(mt);if(type==='mjoll')return makePenguin(mt);if(type==='tentacle')return makeTentacle(mt);if(type==='gmsl')return makeBigMissile(mt);if(type==='manta')return makeManta(mt);if(type==='skoll')return makeScorp(mt,.9,false);if(type==='logi')return makeLizard(mt,1);if(type==='dvalin')return makeMole(mt,1);
+  if(type==='kolga')return makeClione(mt);if(type==='drifa')return makeSnowbug(mt);if(type==='mjoll')return makePenguin(mt);if(type==='tentacle')return makeTentacle(mt);if(type==='gmsl')return makeBigMissile(mt);if(type==='manta')return makeManta(mt);if(type==='skoll')return makeScorp(mt,.9,false);if(type==='logi')return (!(WIP.desModel&&!window.HP_TEST)&&makeLogiSculpt())||makeLizard(mt,1);if(type==='dvalin')return (!(WIP.desModel&&!window.HP_TEST)&&makeDvalSculpt())||makeMole(mt,1);
   if(type==='flyer')return makeFlyer(mt);
   const s={drone:.55,shooter:1,boss:2.6,mortar:1.3,sniper:.9,guard:2.2}[type],lh=1.6*s*(type==='sniper'?1.35:1),cy=lh+.3*s;
   const root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);
@@ -3030,14 +3035,14 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=19;
+const BUILD=20;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(d)MD[id]=d}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
 // ===== loading screen: a random enemy file (3D model turning in place + name / kind / description) and a progress bar =====
-const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP_TEST?[]:['bug'],flyer:WIP.jellyModel&&!window.HP_TEST?[]:['jelly'],sniper:WIP.snipModel&&!window.HP_TEST?[]:['snip'],mortar:WIP.mortModel&&!window.HP_TEST?[]:['mort'],guard:WIP.shldModel&&!window.HP_TEST?[]:['shld','shldS','shldN'],
+const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP_TEST?[]:['bug'],flyer:WIP.jellyModel&&!window.HP_TEST?[]:['jelly'],sniper:WIP.snipModel&&!window.HP_TEST?[]:['snip'],mortar:WIP.mortModel&&!window.HP_TEST?[]:['mort'],guard:WIP.shldModel&&!window.HP_TEST?[]:['shld','shldS','shldN'],logi:WIP.desModel&&!window.HP_TEST?[]:['logi'],dvalin:WIP.desModel&&!window.HP_TEST?[]:['dval'],
   boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma']};
 let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
