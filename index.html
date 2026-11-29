@@ -751,6 +751,7 @@ function propEnd(x,z,hw,hd,h,hp,kind){const list=SB;SB=propSB;const g=new THREE.
   props.push({g,ms,x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
 function hitProp(pr,dmg){if(!pr.alive)return;pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
 function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);
+  if(pr.kind==='gas'){/* the gas tank goes up in a fireball that hurts nearby enemies */const fb=new V(pr.x,pr.h*.5,pr.z);explode(fb,3.4,false);setTimeout(()=>explode(fb.clone().setY(pr.h*.8),2.4,true),120);blast(fb.clone(),12,650);shake=Math.max(shake,1.2)}
   if(pr.kind==='car'||pr.kind==='tank')explode(c,1.4+R*.15);else{SFX.boom(1.2,c);play('clankL',sp(c,.8,.2))}
   for(let k=0;k<10+R*4;k++)puff(tv.set(pr.x+(rnd()-.5)*R*2.2,.4+rnd()*pr.h*.6,pr.z+(rnd()-.5)*R*2.2),1.2+rnd()*1.4,0x7a6a58,.5+rnd()*.6);
   for(let k=0;k<8+R*3;k++){const d=debris[dbi++%debris.length];d.m.position.set(pr.x+(rnd()-.5)*R,.5+rnd()*pr.h*.7,pr.z+(rnd()-.5)*R);d.v.set((rnd()-.5)*10,3+rnd()*7,(rnd()-.5)*10);d.av.set(rnd()*10,rnd()*10,rnd()*10);d.life=2.5+rnd();d.m.scale.set(.2+rnd()*.5,.15+rnd()*.35,.2+rnd()*.5);d.m.visible=true}
@@ -1017,7 +1018,7 @@ function buildLevel0(kind){
     const deco=[];while(blds.length<30&&tries++<4000){const hw=3.5+rnd()*6,hd=3.5+rnd()*6,h=8+rnd()*22,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,hw,hd,16))cityBld(x,z,hw,hd,h)}
     for(let i=0;i<26;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(blds.some(b=>Math.abs(x-b.x)<b.hw+4&&Math.abs(z-b.z)<b.hd+4))continue;const hw=1+rnd()*2.2,hd=1+rnd()*2.2,h=1.4+rnd()*3;if(cityModelOK('rub')){const S=Math.max(hw,hd)*1.25;modelProp('rub',x,z,rnd()*TAU,S,S*.85,S*.85,S*.75,260+hw*hd*40,'ruin');continue}propBegin();ruin(x,z,hw,hd,h,false);propEnd(x,z,hw+.2,hd+.2,h,260+hw*hd*40,'ruin')}
     for(let i=0,t=0;i<16&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,2.4,2.4,3)){if(cityModelOK('car'))modelProp('car',x,z,rnd()*3,2.45,1.9,1.9,1.6,220,'car');else{propBegin();car(x,z,rnd()*3);propEnd(x,z,1.8,1.8,1.8,220,'car')}i++}}
-    for(let i=0;i<10;i++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-40),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=2.5+rnd()*2,h=4+rnd()*5;if(!free(x,z,R,R,5))continue;if(cityModelOK('wtw')){const S=(h+4)/1.9*1.1;modelProp('wtw',x,z,rnd()*TAU,S,.42*S,.42*S,1.9*S,500+R*80,'tank');continue}
+    for(let i=0,nT=0;i<80&&nT<5;i++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-40),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=2.5+rnd()*2,h=4+rnd()*5;if(!free(x,z,R,R,5))continue;nT++;if(cityModelOK('gas')&&rnd()<.5){const S=R*1.25;modelProp('gas',x,z,rnd()*TAU,S,.85*S,.85*S,1.85*S,450+R*60,'gas');continue}if(cityModelOK('wtw')){const S=(h+4)/1.9*1.1;modelProp('wtw',x,z,rnd()*TAU,S,.42*S,.42*S,1.9*S,500+R*80,'tank');continue}
       propBegin();sgeo(new THREE.CylinderGeometry(R,R,h,14),8,x,h/2,z);sgeo(new THREE.CylinderGeometry(R*.6,R,1.2,14),4,x,h+.4,z,.3,0,.2);propEnd(x,z,R*.9,R*.9,h+.8,500+R*80,'tank');}
     if(MAP==='deadcity'){cityLights();cityStreet()}
   }else{
@@ -3322,9 +3323,9 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=37;
+const BUILD=38;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
-const MODEL_IDS=["w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
+const MODEL_IDS=["w_gas","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];if(state==='menu'||state==='demo')try{buildMech()}catch(e){}});return f}
