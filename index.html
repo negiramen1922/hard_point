@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,revV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,revV2:true,spdV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 if(WIP.revV2&&window.HP_TEST)LEGS.rev.n='Quake';/* Grasshopper v2: armoured stomping legs, renamed */
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
@@ -1678,6 +1678,22 @@ function buildLegs(k,P_,G_,D_){
     cbox(1.6,.7,1.9,P_,0,1.35,0,legsRoot);vents(3,.9,.05,D_,0,1.35,.96,legsRoot,.14);
     for(const s of[-1,1]){cyl(.12,.5,D_,s*.5,1.55,-1.0,legsRoot,'z');flameAt(legsRoot,s*.5,1.55,-1.25,Math.PI/2,0,.8)}
     trackUpdate(0);return 1.15}
+  if(k==='spider'&&!(WIP.spdV2&&!window.HP_TEST)){ // Tarantula v2 (blockout): a low hexagonal armoured hull ringed with hip sockets, six legs with armoured femur plates,
+    // knee spikes and tapered tibias ending in pointed claw tips that dig in; the anchor stake housing shows under the belly
+    {const hx=new THREE.Mesh(new THREE.CylinderGeometry(1.25,1.45,.6,6),G_);hx.position.y=1.78;hx.rotation.y=Math.PI/6;legsRoot.add(hx);const tp=new THREE.Mesh(new THREE.CylinderGeometry(1.0,1.2,.25,6),P_);tp.position.y=2.2;tp.rotation.y=Math.PI/6;legsRoot.add(tp);
+     for(let q=0;q<6;q++){const a=q/6*TAU,pl=cbox(.9,.3,.12,P_,Math.sin(a)*1.32,1.82,Math.cos(a)*1.32,legsRoot,.03);pl.rotation.y=a;pl.rotation.x=0;box(.7,.05,.03,MK.acc,Math.sin(a)*1.39,1.9,Math.cos(a)*1.39,legsRoot).rotation.y=a}
+     const bl=new THREE.Mesh(new THREE.CylinderGeometry(.5,.62,.4,6),D_);bl.position.y=1.35;legsRoot.add(bl);cyl(.36,.1,MK.acc,0,1.14,0,legsRoot)}
+    anchorG=new THREE.Group();anchorG.position.set(0,1.5,0);anchorG.scale.y=.01;anchorG.visible=false;legsRoot.add(anchorG);cyl(.22,2.1,D_,0,-1.05,0,anchorG);cyl(.32,.3,MK.gm,0,-.1,0,anchorG);const tipS=new THREE.Mesh(new THREE.ConeGeometry(.24,.55,6),mat.acc);tipS.rotation.x=Math.PI;tipS.position.y=-2.35;anchorG.add(tipS);
+    [[1,.95],[-1,.95],[1,0],[-1,0],[1,-.95],[-1,-.95]].forEach(([sx,sz],q)=>{const L=new THREE.Group();L.position.set(sx*.95,1.75,sz);const yw=sz===0?sx*Math.PI/2:Math.atan2(sx*.9,sz);L.rotation.y=yw;L.scale.setScalar(.66);legsRoot.add(L);
+      cyl(.36,.5,D_,0,0,0,L);cyl(.42,.1,MK.gm,0,.2,0,L);const fm=new THREE.Group();fm.rotation.x=-.43;L.add(fm);cbox(.44,.44,1.45,G_,0,0,.72,fm,.06);
+      {const ar=cbox(.62,.16,1.3,P_,0,.3,.72,fm,.05);for(let k2=0;k2<3;k2++)box(.5,.04,.04,MK.acc,0,.4,.3+k2*.4,fm);const sp=new THREE.Mesh(new THREE.ConeGeometry(.1,.4,5),MK.dk);sp.position.set(0,.5,1.2);sp.rotation.x=-.4;fm.add(sp)}
+      const kn=new THREE.Group();kn.position.set(0,.6,1.3);L.add(kn);cyl(.26,.5,D_,0,0,0,kn,'x');{const ks=new THREE.Mesh(new THREE.ConeGeometry(.14,.55,5),P_);ks.position.set(0,.4,.05);ks.rotation.x=-.3;kn.add(ks)}
+      const tb=new THREE.Group();tb.rotation.x=-.23;kn.add(tb);
+      {const t1=new THREE.Mesh(new THREE.CylinderGeometry(.36,.24,1.9,6),P_);t1.position.y=-.95;tb.add(t1);cbox(.14,1.4,.3,G_,.28,-.9,0,tb,.03);box(.04,1.2,.05,MK.acc,.36,-.9,0,tb);cyl(.08,1.4,D_,-.22,-1.0,-.12,tb);
+       const t2=new THREE.Mesh(new THREE.CylinderGeometry(.24,.06,1.1,6),G_);t2.position.y=-2.45;tb.add(t2);const cl=new THREE.Mesh(new THREE.ConeGeometry(.12,.45,6),MK.dk);cl.rotation.x=Math.PI;cl.position.y=-3.1;tb.add(cl);cyl(.27,.12,MK.dk,0,-1.9,0,tb)}
+      const aYaw=sz>0?sx*.28:sz<0?Math.PI-sx*.28:sx*Math.PI/2;
+      L.userData={quad:true,yaw:yw,aYaw,y:1.75,off:(q%2===0)===(q<2||q>3)?0:Math.PI,fm};legParts.push(L)});
+    return 2.4}
   if(k==='spider'){ // Tarantula: six splayed legs, low hull, belly stake for anchor mode
     cbox(1.8,.56,2.2,G_,0,1.78,0,legsRoot,.16);cbox(1.35,.28,1.7,P_,0,2.12,0,legsRoot,.1);for(const s of[-1,1]){box(1.3,.06,.06,MK.acc,0,1.9,s*1.11,legsRoot)}
     anchorG=new THREE.Group();anchorG.position.set(0,1.5,0);anchorG.scale.y=.01;anchorG.visible=false;legsRoot.add(anchorG);cyl(.22,2.1,D_,0,-1.05,0,anchorG);cyl(.32,.3,MK.gm,0,-.1,0,anchorG);const tipS=new THREE.Mesh(new THREE.ConeGeometry(.24,.55,6),mat.acc);tipS.rotation.x=Math.PI;tipS.position.y=-2.35;anchorG.add(tipS);
