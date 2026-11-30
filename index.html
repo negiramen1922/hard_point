@@ -2090,6 +2090,31 @@ const DEF=[
    for(let k=0;k<26;k++){const tt=t+.1+Math.pow(rnd(),1.4)*2.4;if(rnd()<.55)eN(c,b,tt,{f:1500+rnd()*5000,q:3,v:.04+rnd()*.12,d:.02+rnd()*.06});else eO(c,b,tt,{f:150+rnd()*220,f1:60,v:.1+rnd()*.14,d:.08})}},2],
  ['clankL',3,1,(c,o)=>{const b=chain(c,o,1.3,.9,.18,4000),t=.005;eN(c,b,t,{type:'highpass',f:2500,v:.6,d:.006});modal(c,b,t,560*vr(.08),.35,.45);eN(c,b,t,{f:1400,q:1,v:.3,d:.03})}],
  ['clankH',3,1.4,(c,o)=>{const b=chain(c,o,1.4,1.1,.2,3000),t=.005;eN(c,b,t,{type:'highpass',f:2000,v:.6,d:.008});modal(c,b,t,230*vr(.08),.4,.75);eO(c,b,t,{f:120,f1:55,v:.8,d:.1});eN(c,b,t,{f:900,q:1,v:.35,d:.04})}],
+ // ===== drive movement sounds =====
+ // Strider: a heavy metal foot lands (deep thud + a dull clank of the armoured sole) with a short knee servo
+ ['stepStr',4,.8,(c,o)=>{const b=chain(c,o,1.5,.8,.14,2200),t=.03;eO(c,b,t,{f:62*vr(.06),f1:28,v:1.1,d:.25});eN(c,b,t,{buf:bB,type:'lowpass',f:260*vr(.1),v:1.1,d:.18});
+   modal(c,b,t+.003,180*vr(.06),.22,.22,[1,2.3,3.9]);eN(c,b,t,{f:1300,q:1,v:.18,d:.03});
+   const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=4;bp.connect(b);eO(c,bp,t+.05,{type:'sawtooth',f:180*vr(.1),f1:320,fd:.12,a:.02,v:.22,d:.13})}],
+ // Quake: a lighter springy landing with a hydraulic "shh" from the reverse knee
+ ['stepQk',4,.7,(c,o)=>{const b=chain(c,o,1.3,.7,.1,4000),t=.02;eO(c,b,t,{f:95*vr(.08),f1:45,v:.7,d:.14});eN(c,b,t,{buf:bB,type:'lowpass',f:420*vr(.1),v:.7,d:.1});
+   modal(c,b,t+.002,420*vr(.06),.1,.12,[1,2.6]);eN(c,b,t+.04,{f:3600*vr(.15),q:1.4,v:.32,a:.03,d:.16});eO(c,b,t+.03,{f:160*vr(.08),f1:120,v:.14,a:.01,d:.1})}],
+ // Tarantula: a spiked foot tip taps hard on the ground (sharp tick + short ring + tiny thud)
+ ['stepTar',6,.35,(c,o)=>{const b=chain(c,o,1.3,.5,.08,6000),t=.005;eN(c,b,t,{type:'highpass',f:2600,v:.7,d:.008});modal(c,b,t,1150*vr(.1),.2,.06,[1,2.4]);
+   eO(c,b,t,{f:110*vr(.1),f1:60,v:.4,d:.06});const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=6;bp.connect(b);eO(c,bp,t+.02,{type:'sawtooth',f:600*vr(.1),f1:900,a:.01,v:.08,d:.06})}],
+ // Chariot: a hoof "clop" — a hollow knock with a short body, a little dust
+ ['hoof',6,.4,(c,o)=>{const b=chain(c,o,1.3,.6,.1,5000),t=.005;eN(c,b,t,{f:1100*vr(.1),q:3,v:.8,d:.05});modal(c,b,t,560*vr(.08),.28,.07,[1,1.58,2.4]);
+   eO(c,b,t,{f:140*vr(.08),f1:70,v:.55,d:.09});eN(c,b,t+.01,{buf:bB,type:'lowpass',f:500,v:.35,d:.07})}],
+ // Juggernaut: tread links clacking over the sprockets (played once per link that passes)
+ ['trackClk',4,.2,(c,o)=>{const b=chain(c,o,1.2,.4,.05,5000),t=.003;eN(c,b,t,{type:'highpass',f:1800,v:.4,d:.006});modal(c,b,t,640*vr(.12),.16,.05,[1,2.2,3.7]);eO(c,b,t,{f:90,f1:60,v:.2,d:.04})}],
+ // Juggernaut diesel: a low engine with a firing chug (12 pulses/s) and rattling noise
+ ['dieselLoop',1,1,(c,o)=>{const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=360;lp.Q.value=2;lp.connect(sat(c,o,2.2));const am=c.createGain();am.gain.value=.55;am.connect(lp);
+   const a=c.createOscillator();a.type='sawtooth';a.frequency.value=48;a.connect(am);a.start(0);const q=c.createOscillator();q.type='square';q.frequency.value=24;steady(c,lp,q,.18);
+   const nn=c.createBufferSource();nn.buffer=bB;const ng=c.createGain();ng.gain.value=.5;nn.connect(ng);ng.connect(am);nn.start(0);
+   const lf=c.createOscillator();lf.type='square';lf.frequency.value=12;const lg=c.createGain();lg.gain.value=.45;lf.connect(lg);lg.connect(am.gain);lf.start(0)}],
+ // Dragonfly: four ducted fans — a breathy whoosh and a blade-pass hum that beats a little
+ ['fanLoop',1,1,(c,o)=>{const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=.8;bp.connect(o);const nn=c.createBufferSource();nn.buffer=nB;const ng=c.createGain();ng.gain.value=.5;nn.connect(ng);ng.connect(bp);nn.start(0);
+   const lf=c.createOscillator();lf.frequency.value=31;const lg=c.createGain();lg.gain.value=.22;lf.connect(lg);lg.connect(ng.gain);lf.start(0);
+   const hp=c.createBiquadFilter();hp.type='bandpass';hp.frequency.value=240;hp.Q.value=2;hp.connect(o);for(const [f,v] of[[120,.22],[121,.18],[240,.1]]){const x=c.createOscillator();x.type='triangle';x.frequency.value=f;steady(c,hp,x,v)}}],
  ['step',4,.9,(c,o)=>{const b=chain(c,o,1.4,.8,.12,2500),t=.04;
    eO(c,b,t,{f:72*vr(.06),f1:30,v:1,d:.22});eN(c,b,t,{buf:bB,type:'lowpass',f:320*vr(.1),v:1,d:.16});modal(c,b,t+.004,260*vr(.06),.09,.3);
    const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=700;bp.Q.value=3;bp.connect(b);eO(c,bp,0,{type:'sawtooth',f:140*vr(.1),f1:260,a:.03,v:.35,d:.12});
@@ -2234,9 +2259,9 @@ const SFX={
 // looped engines: gatling spin (pitch follows rpm), beam hum, tank engine — updated at ~14Hz, never per frame
 function motor(kind){return{kind,src:null,lt:0,lv:-1}}
 function motorSet(m,v){if(!m||!AC||!isFinite(v)||AC.state!=='running')return;
-  if(!m.src){const nm=m.kind==='gat'?'spinLoop':m.kind==='beam'?'beamLoop':m.kind==='melt'?'meltLoop':m.kind==='fire'?'fireLoop':m.kind==='arc'?'arcLoop':'engLoop',L=SBK[nm];if(!L)return;const s=AC.createBufferSource();s.buffer=L[0];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g);g.connect(sfxG);s.start();m.src={s,g}}
+  if(!m.src){const nm=m.kind==='gat'?'spinLoop':m.kind==='beam'?'beamLoop':m.kind==='melt'?'meltLoop':m.kind==='fire'?'fireLoop':m.kind==='arc'?'arcLoop':m.kind==='diesel'?'dieselLoop':m.kind==='fan'?'fanLoop':'engLoop',L=SBK[nm];if(!L)return;const s=AC.createBufferSource();s.buffer=L[0];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g);g.connect(sfxG);s.start();m.src={s,g}}
   if(now-m.lt<.07&&Math.abs(v-m.lv)<.08&&m.fire===m.lf)return;m.lt=now;m.lv=v;m.lf=m.fire;
-  let gv,rv;if(m.kind==='melt'){gv=v>0?.62:0;rv=.92+Math.max(0,v-1)*.35}else if(m.kind==='fire'){gv=v>0?.8:0;rv=.92}else if(m.kind==='arc'){gv=v>0?.5:0;rv=.95+v*.08}else if(m.kind==='gat'){gv=v<.02?0:Math.min(1,v*1.6)*(m.fire?.07:.26);rv=.5+v*1.25}else if(m.kind==='beam'){if(v>1.5){gv=.6;rv=1}else{gv=v>0?.06+v*.22:0;rv=.5+v*.9}}else{gv=.22+v*.25;rv=.8+v*.6}
+  let gv,rv;if(m.kind==='melt'){gv=v>0?.62:0;rv=.92+Math.max(0,v-1)*.35}else if(m.kind==='fire'){gv=v>0?.8:0;rv=.92}else if(m.kind==='arc'){gv=v>0?.5:0;rv=.95+v*.08}else if(m.kind==='gat'){gv=v<.02?0:Math.min(1,v*1.6)*(m.fire?.07:.26);rv=.5+v*1.25}else if(m.kind==='beam'){if(v>1.5){gv=.6;rv=1}else{gv=v>0?.06+v*.22:0;rv=.5+v*.9}}else if(m.kind==='diesel'){gv=.28+v*.3;rv=.75+v*.45}else if(m.kind==='fan'){gv=.2+v*.18;rv=.85+v*.3}else{gv=.22+v*.25;rv=.8+v*.6}
   const t=AC.currentTime,G=m.src.g.gain,Rp=m.src.s.playbackRate;for(const pa of[G,Rp]){if(pa.cancelAndHoldAtTime)pa.cancelAndHoldAtTime(t);else pa.cancelScheduledValues(t)}G.setTargetAtTime(muted?0:gv,t,.05);Rp.setTargetAtTime(rv,t,.06)}
 let motors=[];
 function quietMotors(){if(!AC)return;const t=AC.currentTime;for(const m of motors){if(!m||!m.src||m.lv===0)continue;const G=m.src.g.gain;try{if(G.cancelAndHoldAtTime)G.cancelAndHoldAtTime(t);else G.cancelScheduledValues(t);G.setTargetAtTime(0,t,.04)}catch(e){}m.lv=0;m.lt=0}megaLoop(false)}
@@ -3565,7 +3590,7 @@ function sortie(n){if(!modelsOK){ldOpen(true);modelsP.then(()=>{ldClose();sortie
   const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
   resetU();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];if(TUT)startTraining();else if(TEST)startTest();else startStage(n);
-  buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank'||cfg.G==='hover'||cfg.G==='drone')motors.push(P.eng=motor('eng'));else P.eng=null;
+  buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('fan'));else if(cfg.G==='hover')motors.push(P.eng=motor('eng'));else P.eng=null;
   if(state!=='drop')state='play';$('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
 }
 const MAXST=3;
@@ -3812,7 +3837,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=99;
+const BUILD=100;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4763,8 +4788,10 @@ function update(dt){
     if(anchorG){anchorG.visible=P.ancK>.02;const sk=P.ancK<.5?.01:Math.min(1,(P.ancK-.5)*2);anchorG.scale.y=Math.max(.01,sk)}}
   if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;for(const w of wheelL){if(cfg.G==='drone')w.rotation.y+=sp2*dt;else{w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0)}}
     if(cfg.G==='hover'){legsRoot.position.y=Math.sin(now*2.4)*.07;if(rnd()<Math.min(.5,mv/25))puff(tv.set(P.pos.x+(rnd()-.5)*2,.25,P.pos.z+(rnd()-.5)*2),.8,0x7a6a58,.2)}}
-  if(cfg.G!=='tank'&&cfg.G!=='hover'&&cfg.G!=='drone'&&!air&&P.hov<.1&&mv>1.5){const si=Math.floor(P.ph/Math.PI);if(si!==P.ls){P.ls=si;SFX.step(Math.min(1,mv/12)*(cfg.G==='rev'?.75:1));shake=Math.max(shake,.04)}}
-  if(P.eng)motorSet(P.eng,Math.min(1,mv/14));
+  if(cfg.G!=='tank'&&cfg.G!=='hover'&&cfg.G!=='drone'&&cfg.G!=='horse'&&!air&&P.hov<.1&&mv>1.5){const si=Math.floor(P.ph/Math.PI);if(si!==P.ls){P.ls=si;const v=Math.min(1,mv/12);
+    if(cfg.G==='spider'){for(let q=0;q<3;q++)setTimeout(()=>play('stepTar',{v:1.1*v,rate:.9+rnd()*.25}),q*55+rnd()*25)}else play(cfg.G==='rev'?'stepQk':'stepStr',{v:.85*v});shake=Math.max(shake,cfg.G==='spider'?.02:.04)}}
+  if(P.eng)motorSet(P.eng,cfg.G==='drone'&&AB.leg.act>0?1.6:cfg.G==='tank'&&AB.leg.act>0?1.4:Math.min(1,mv/14));
+  /* Juggernaut: one clack per tread link passing (by distance travelled) */if(cfg.G==='tank'&&state==='play'){P.tkD=(P.tkD||0)+mv*dt;if(P.tkD>.55){P.tkD=0;play('trackClk',{v:.22+Math.min(.3,mv/40),rate:.9+rnd()*.2,lim:60})}}
   for(const a of arms){if(!a.motor)continue;a.motor.fire=a.bar&&now-(a.gf||0)<.12;motorSet(a.motor,a.bar?a.spin*(1+a.heat*.6):a.W.kind==='saw'?a.spin*1.5:a.W.kind==='tesla'?(a.zon?1:0):a.W.kind==='laser'?(a.lon?1+a.heat:0):a.W.kind==='flame'?(a.fon?1:0):a.fireT>0?2:a.ch)}
   if(turretG&&turretG.userData.motor)motorSet(turretG.userData.motor,AB.body.act>0?1:0);
   const boostPose=P.dash>0||P.hov>.25||(AB.leg.act>0&&cfg.G!=='tank'&&cfg.G!=='spider'&&cfg.G!=='horse');
@@ -4773,7 +4800,7 @@ function update(dt){
       const hip=Math.sin(ph)*A+(gal?(front?-.12:.1):0);l.rotation.x+=(hip-l.rotation.x)*Math.min(1,dt*22);
       const kn=ud.ka*(gal?1.6:1.25)*Math.pow(Math.max(0,sw),.7)*amp+(front?.08:-.06)*amp;ud.knee.rotation.x+=(kn-ud.knee.rotation.x)*Math.min(1,dt*22);
       const pw=((ph%TAU)+TAU)%TAU,was=ud.lp==null?pw:ud.lp;ud.lp=pw;
-      if(amp>.25&&was<Math.PI*1.5&&pw>=Math.PI*1.5&&(state==='play'||state==='demo')){ud.knee.getWorldPosition(t3);t3.y=Math.max(.1,t3.y-1.1);if(state==='play')play('step',{v:(gal?.55:.28),rate:1.35+rnd()*.15});if(gal){puff(t3,.45+rnd()*.3,0x8a7a68,.8);if(rnd()<.5)spark(t3,2,5);shake=Math.max(shake,.1)}}});
+      if(amp>.25&&was<Math.PI*1.5&&pw>=Math.PI*1.5&&(state==='play'||state==='demo')){ud.knee.getWorldPosition(t3);t3.y=Math.max(.1,t3.y-1.1);if(state==='play')play('hoof',{v:(gal?.75:.45),rate:.95+rnd()*.12});if(gal){puff(t3,.45+rnd()*.3,0x8a7a68,.8);if(rnd()<.5)spark(t3,2,5);shake=Math.max(shake,.1)}}});
     legsRoot.rotation.x=(gal?Math.sin(P.ph*1+.6)*.07:Math.sin(P.ph*2)*.015)*Math.min(1,mv/5)}
   else legsRoot.rotation.x=0;
   P.jcK=qkCrouch(dt);
