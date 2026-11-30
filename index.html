@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';if(UNL.includes('B:spec')){UNL=UNL.filter(x=>x!=='B:spec');SCRAP+=UNLOCK_COST;refundMsg='機体 Specter は廃止になりました。<br>解禁に使った '+UNLOCK_COST+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
@@ -1454,6 +1454,20 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     cbox(2.7,.26,.95,G_,0,1.52,.05,U_,.06);for(const x of[-1.35,1.35])cbox(.3,.34,.7,D_,x,1.52,.05,U_,.05);for(let q=0;q<5;q++){const sp=box(.1,.3,.1,MK.acc,-1.1+q*.55,1.72,-.32,U_);sp.rotation.x=-.5}
     cbox(1.3,.8,.6,G_,0,1.05,-.78,U_);cbox(1.15,.8,.42,G_,0,1.18,-1.02,U_,.06);box(.92,.6,.03,ovMat,0,1.16,-1.235,U_);for(let q=0;q<6;q++)box(1.0,.045,.07,D_,0,.9+q*.105,-1.25,U_);for(const x of[-.5,.5])box(.07,.66,.08,G_,x,1.16,-1.25,U_);box(.5,.1,.1,MK.acc,0,1.62,-1.02,U_)
     for(const s of[-1,1]){cyl(.15,.8,D_,s*.5,1.55,-1.0,U_);cyl(.18,.08,MK.gm,s*.5,1.95,-1.0,U_)}ovStk=[new V(.5,2.05,-1.0),new V(-.5,2.05,-1.0),new V(0,1.5,-1.15)];
+  }else if(k==='chim'&&!(WIP.chimV2&&!window.HP_TEST)){ // Chimera v2 (blockout): asymmetric — gun side on the left (arm + boom), a big beast claw on the right,
+    // a compact sensor head off-centre on the right, and a spine rack on the back whose two hinged gantry arms carry the stowed weapons and swing them up on Unfold (chimRig)
+    cbox(1.35,.92,.95,G_,0,1.02,0,U_,.14);
+    {const lp=cbox(.78,.7,.22,P_,.28,1.08,.48,U_,.06);lp.rotation.set(-.15,.22,0);box(.05,.56,.04,MK.acc,.62,1.06,.5,U_).rotation.y=.22;const rp=cbox(.5,.56,.2,P_,-.38,1.0,.46,U_,.05);rp.rotation.set(-.1,-.3,0)}
+    cbox(.85,.5,.75,P_,.5,1.55,-.05,U_,.08);box(.8,.06,.05,MK.acc,.5,1.82,.3,U_);for(let q=0;q<3;q++)box(.05,.3,.05,D_,.82,1.5,-.25+q*.2,U_);
+    {const h=new THREE.Group();h.position.set(-.3,1.62,.28);U_.add(h);cbox(.4,.3,.46,P_,0,0,0,h,.08);const vz=cbox(.34,.1,.1,D_,0,.0,.24,h,.02);box(.26,.04,.03,cyMat,0,0,.3,h);box(.03,.03,.5,P_,-.12,.2,-.1,h).rotation.x=-.6;box(.03,.03,.36,P_,.0,.2,-.12,h).rotation.x=-.7}
+    // spine rack with two hinge brackets for the gantry arms
+    cbox(.95,.75,.45,D_,0,1.12,-.62,U_,.05);for(const z of[-.86])for(const x of[.42,-.32]){cbox(.26,.26,.2,G_,x,1.5,z,U_,.03);cyl(.1,.32,MK.gm,x,1.5,z,U_,'x')}
+    for(let q=0;q<4;q++)box(.8,.04,.04,MK.gm,0,.86+q*.16,-.85,U_);
+    // right arm: a big beast claw with pistons
+    const ra=new THREE.Group();ra.position.set(-.9,1.32,0);U_.add(ra);cyl(.22,.46,D_,0,0,0,ra,'x');{const rpd=cbox(.66,.46,.86,P_,-.12,.16,0,ra,.08);rpd.rotation.z=.22;box(.06,.06,.7,MK.acc,-.42,.34,0,ra).rotation.z=.22}
+    cbox(.34,.8,.4,G_,0,-.45,0,ra,.06);cyl(.05,.6,MK.gm,-.18,-.4,.18,ra);
+    const cl=new THREE.Group();cl.position.set(0,-.9,.18);cl.rotation.x=-.5;ra.add(cl);cbox(.42,.36,.5,P_,0,0,.08,cl,.06);
+    for(const [x,y] of[[-.14,.08],[.14,.08],[0,-.14]]){const t=new THREE.Group();t.position.set(x,y,.3);t.rotation.set(x===0?.35:-.1,0,x*1.2);cl.add(t);cbox(.08,.08,.42,MK.dk,0,0,.2,t,.02);const tp=box(.07,.07,.2,MK.acc,0,0,.48,t);tp.rotation.x=x===0?-.4:.3}
   }else if(k==='chim'){ // Chimera: asymmetric — stacked gun arm + boom on the left, claw on the right, stowed weapons lie on the back like a tail
     cbox(1.25,.86,.9,P_,0,1.02,0,U_,.14);const pl=cbox(.7,.5,.22,P_,-.2,1.12,.46,U_);pl.rotation.set(-.22,.25,0);box(.06,.5,.05,MK.acc,.3,1.05,.47,U_);
     cbox(.8,.55,.7,G_,.45,1.55,-.05,U_,.06);box(.75,.06,.05,MK.acc,.45,1.84,.3,U_);
@@ -1700,7 +1714,7 @@ function fortRxTick(dt,on){const X=fortRx;if(!X)return;const sp=on?3.4:1;X.t+=dt
   X.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});const k=1+Math.sin(now*(on?14:5))*(on?.14:.06);X.core.scale.setScalar(k);X.glow.material.opacity=on?.95:.7;X.glow.scale.setScalar((on?2.1:1.5)*k)}
 let lancSh=null,lancArm=null,ovMat=null,ovStk=null,HS=null,hsLoad=12,rapEye=null,rapEyeM=null,rapTail=null,rapBm=null;const rapDir=new V(0,0,1);
 function buildMech(){
-  applyPaint();fortRx=null;hnBcn=null;cerbOv=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
+  applyPaint();chimArms=[];fortRx=null;hnBcn=null;cerbOv=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
@@ -1727,7 +1741,7 @@ function buildMech(){
   cyl(.3,.5,D_,0,.42,0,upper);}
   buildTorso(cfg.B,cw,P_,G_,D_);const torsoN=upper.children.length;
   arms=BODY[cfg.B].slots.map((c,i)=>buildMount(i,cfg.W[i]));if(hn2)for(const a of arms)a.g.position.y-=.22;
-  buildModule();if(cfg.B==='std')vangSculpt(torsoN);if(cfg.B==='fort')fortSculpt(torsoN);if(cfg.B==='lite')phanSculpt(torsoN);
+  buildModule();if(cfg.B==='std')vangSculpt(torsoN);if(cfg.B==='fort')fortSculpt(torsoN);if(cfg.B==='lite')phanSculpt(torsoN);if(cfg.B==='chim'&&!(WIP.chimV2&&!window.HP_TEST))chimRig();
   bubble=new THREE.Group();bubble.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.7,1),bubMat));bubble.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.72,1),bubWire));
   bubble.position.y=3;bubble.visible=false;
   if(upper.userData.fort){/* Bastion model: grow the barrier so it also covers the reactor ring on the back */mech.updateMatrixWorld(true);const bb=new THREE.Box3();
@@ -4226,7 +4240,11 @@ const cloakMat=new THREE.MeshLambertMaterial({color:0x9cc4d4,transparent:true,op
 function cloakSet(on){P.clk=on;if(!mech)return;mech.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om&&!o.material.transparent){o.userData.om=o.material;o.material=cloakMat}}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}});
   upper.getWorldPosition(tv);for(let q=0;q<10;q++)spark(tv.set(P.pos.x+(rnd()-.5)*2.4,P.y+1+rnd()*3.4,P.pos.z+(rnd()-.5)*2.4),1,4);play('bup',{v:.5,rate:on?1.5:.8})}
 function poseShield(u){if(!lancSh)return;const e=u*u*(3-2*u);lancSh.position.set(1.8-1.55*e,.15*Math.sin(Math.PI*e),.1+1.45*e);lancSh.rotation.set(0,Math.PI/2*(1-e)-.06*e,0);if(lancArm)lancArm.rotation.set(-1.15*e,-.55*e,0)}
-function poseDeploy(u){const e=u*u*(3-2*u);for(const a of arms){if(!a.sp)continue;a.g.position.lerpVectors(a.sp,a.dp,e);a.g.position.y+=Math.sin(e*Math.PI)*.9;a.g.rotation.x=-2.55*(1-e)}}
+// Chimera v2: a gantry arm from a hinge on the back to each stowed weapon cradle, re-aimed every pose so the weapon visibly rides on it
+let chimArms=[];const CHV=new V(),CHZ=new V(0,0,1);function chimRig(){chimArms=[];const H=[new V(.42,1.5,-.86),new V(-.32,1.5,-.86)];let n=0;
+  for(const a of arms){if(!a.sp)continue;const h=H[n++]||H[0],g=new THREE.Group();upper.add(g);const bm=new THREE.Mesh(new THREE.BoxGeometry(.16,.16,1),MK.gm);g.add(bm);const st=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,1),MK.acc);st.position.y=.1;g.add(st);
+    const pz=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1,6),MK.dk);pz.rotation.x=Math.PI/2;pz.position.set(.12,-.08,0);pz.scale.y=.8;g.add(pz);chimArms.push({a,h,g})}poseDeploy(P.dep||0)}
+function poseDeploy(u){const e=u*u*(3-2*u);for(const a of arms){if(!a.sp)continue;a.g.position.lerpVectors(a.sp,a.dp,e);a.g.position.y+=Math.sin(e*Math.PI)*.9;a.g.rotation.x=-2.55*(1-e)}for(const c of chimArms){const p=c.a.g.position,d=CHV.copy(p).sub(c.h),L=d.length();c.g.position.copy(c.h).addScaledVector(d,.5);c.g.scale.set(1,1,Math.max(.01,L-.1));c.g.quaternion.setFromUnitVectors(CHZ,d.normalize())}}
 function hailTick(){if(cfg.A!=='missile'||!podL.length)return;const N=podL.length,st=AB.body,tot=ABIL.missile.cd*U.cd;
   if(HS&&HS.n<HS.tot){const gone=Math.min(N,HS.n);podL.forEach((o,q)=>o.userData.head.visible=q>=gone);return}HS=null;
   const n=st.cd>0?Math.min(N,Math.floor((1-st.cd/tot)*N*1.08)):N;if(n>hsLoad){if(state==='play')play('tube',{v:.45,rate:1.1+rnd()*.15});hsLoad=n}podL.forEach((o,q)=>o.userData.head.visible=q<n)}
