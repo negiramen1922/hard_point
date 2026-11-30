@@ -1006,22 +1006,32 @@ function buriedBot(x,z,ry,S,kind){const c=Math.cos(ry),sn=Math.sin(ry),P=(u,y,v)
   else if(kind===2){let [a,b,d]=P(0,S*.9,0);sbox(S*3.4,S*2.2,S*2.2,L,a,b,d,-.15,ry,.1);for(let k=0;k<3;k++){[a,b,d]=P(-S*.8+k*S*.8,S*1.2,S*1.12);sbox(S*.5,S*.9,S*.1,K,a,b,d,-.15,ry,.1)}
     [a,b,d]=P(S*1.9,S*1.6,0);sbox(S*1.6,S*1.2,S*1.8,M,a,b,d,0,ry,.5);[a,b,d]=P(-S*.2,S*2.3,S*.2);sgeo(new THREE.CylinderGeometry(S*.2,S*.2,S*1.6,6),M,a,b,d,.4,ry,-.3);blds.push({x,z,hw:S*1.9,hd:S*1.3,h:S*2.2})}
   else{let [a,b,d]=P(0,S*.7,0);sbox(S*1.6,S*1.4,S*2.6,M,a,b,d,.5,ry,.2);[a,b,d]=P(0,S*2.2,-S*.6);sbox(S*1.1,S*2.4,S*1.1,L,a,b,d,.5,ry,.2);[a,b,d]=P(0,S*.5,S*1.4);sbox(S*1.8,S*.5,S*.8,K,a,b,d,.5,ry,.2);blds.push({x,z,hw:S*1.3,hd:S*1.3,h:S*2})}}
+// desert props made in Meshy (pivot at the base centre). mode 'bld' = solid scenery (collision box), 'prop' = breakable, 'deco' = far scenery
+const dsOK=k=>!!MD['w_'+k]&&!(WIP.desModel&&!window.HP_TEST);
+function dsM(k,x,z,ry,S,mode,hp,kind){if(!dsOK(k))return null;const d=MD['w_'+k],m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.userData.sy0=S;m.rotation.y=ry;
+  const ex=(d.bmax[0]-d.bmin[0])/2*S,ez=(d.bmax[2]-d.bmin[2])/2*S,c=Math.abs(Math.cos(ry)),sn=Math.abs(Math.sin(ry)),hw=(ex*c+ez*sn)*.8,hd=(ex*sn+ez*c)*.8,h=d.bmax[1]*S;
+  const g=new THREE.Group();g.position.set(x,0,z);g.userData.ds=k;levelG.add(g);g.add(m);
+  if(mode==='prop'){const pr={g,ms:[m],x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0};props.push(pr);return pr}
+  if(mode==='bld')blds.push({x,z,hw,hd,h});return g}
 function buildDesert(boss,free){const volc=boss&&stage>=3;
-  for(let i=0;i<34;i++){const a=rnd()*TAU,rr=ARENA+14+rnd()*90;mesa(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,boss?8+rnd()*16:10+rnd()*28,false,volc)}
+  for(let i=0;i<34;i++){const a=rnd()*TAU,rr=ARENA+14+rnd()*90,x=Math.cos(a)*rr,z=Math.sin(a)*rr,h=boss?8+rnd()*16:10+rnd()*28,ry=rnd()*TAU;
+    if(volc||!(i%3?dsM('dmp',x,z,ry,h/1.9,'deco'):dsM('dmt',x,z,ry,(h*.8)/1.2,'deco')))mesa(x,z,6+rnd()*12,h,false,volc)}
   for(let i=0;i<40;i++){const a=rnd()*TAU,rr=ARENA+6+rnd()*120;dune(Math.cos(a)*rr,Math.sin(a)*rr,14+rnd()*26,2+rnd()*6,volc?15:rnd()<.5?17:10)}
   let tries=0;
   if(!boss){
     for(let i=0;i<34;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,.25+rnd()*.35,rnd()<.5?17:10)}
-    for(let i=0;i<3;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=40+rnd()*(ARENA-55),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,12,12,10)){fossil(x,z,rnd()*TAU,6+Math.floor(rnd()*3),2.2+rnd()*.5);break}}}
-    for(let i=0;i<2;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=35+rnd()*(ARENA-50),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,7,7,10)){wreck(x,z,rnd()<.5,3+rnd());break}}}
-    for(let i=0;i<6;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-42),x=Math.cos(a)*rr,z=Math.sin(a)*rr,S=1.6+rnd()*1.2;if(free(x,z,S*2.2,S*2.2,10)){buriedBot(x,z,rnd()*TAU,S,i%4);break}}}
-    while(blds.length<60&&tries++<4000){const R=3.5+rnd()*4,a=rnd()*TAU,rr=30+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,R,R,15))mesa(x,z,R,7+rnd()*14,true)}
+    for(let i=0;i<3;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=40+rnd()*(ARENA-55),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,12,12,10)){if(!dsM('drib',x,z,rnd()*TAU,5.5+rnd()*1.5,'bld'))fossil(x,z,rnd()*TAU,6+Math.floor(rnd()*3),2.2+rnd()*.5);break}}}
+    for(let i=0;i<2;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=35+rnd()*(ARENA-50),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,7,7,10)){if(!dsM('dtrk',x,z,rnd()*TAU,4.4+rnd()*.8,'bld'))wreck(x,z,rnd()<.5,3+rnd());break}}}
+    for(let i=0;i<6;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-42),x=Math.cos(a)*rr,z=Math.sin(a)*rr,S=1.6+rnd()*1.2;if(free(x,z,S*2.2,S*2.2,10)){const k=i%4,ry=rnd()*TAU;if(!dsM(['dbh','dba','dbt','dbf'][k],x,z,ry,S*[1.5,1.6,1.9,1.4][k],'bld'))buriedBot(x,z,ry,S,k);break}}}
+    {let nP=0,nT=0;while((nP<14||nT<4)&&tries++<4000){const big=nT<4&&(nP>=14||rnd()<.25),a=rnd()*TAU,rr=(big?40:30)+rnd()*(ARENA-(big?55:32)),x=Math.cos(a)*rr,z=Math.sin(a)*rr;
+      if(big){const S=6.5+rnd()*3,R=S*.95;if(!free(x,z,R,R,18))continue;if(!dsM('dmt',x,z,rnd()*TAU,S,'bld'))mesa(x,z,R*.8,S*1.2,true);nT++}
+      else{const h=9+rnd()*12,S=h/1.9,R=Math.max(3.5,S*.6);if(!free(x,z,R,R,15))continue;if(!dsM('dmp',x,z,rnd()*TAU,S,'bld'))mesa(x,z,R,h,true);nP++}}}
     for(let i=0;i<24;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=1+rnd()*1.6;if(!free(x,z,R+1,R+1,3))continue;propBegin();sgeo(new THREE.DodecahedronGeometry(R,0),12,x,R*.55,z,rnd(),rnd(),rnd());sgeo(new THREE.DodecahedronGeometry(R*.55,0),11,x+R*.9,R*.3,z+R*.4,rnd(),rnd(),rnd());propEnd(x,z,R*.9,R*.9,R*1.2,260+R*140,'ruin')}
     for(let i=0,t=0;i<9&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,4))continue;propBegin();
-      for(let k=0;k<3;k++){const ox=(k-1)*1.15,oz=(k%2)*.8;sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?9:14,x+ox,.75,z+oz)}propEnd(x,z,1.9,1.4,1.6,240,'tank');i++}
+      if(dsM('ddrm',x,z,rnd()*TAU,1.35,'prop',240,'tank')){i++;continue}for(let k=0;k<3;k++){const ox=(k-1)*1.15,oz=(k%2)*.8;sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?9:14,x+ox,.75,z+oz)}propEnd(x,z,1.9,1.4,1.6,240,'tank');i++}
   }else if(!volc){// sand arena (HRUNGNIR / NIDHOGG): open dunes, a ring of sandstone columns, scattered boulders
     for(let i=0;i<18;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,7+rnd()*12,.3+rnd()*.35,rnd()<.5?17:10)}
-    for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;propBegin();for(let k=0;k<3;k++){const h=3.5+rnd()*5,ox=(rnd()-.5)*2.4,oz=(rnd()-.5)*2.4;sgeo(new THREE.CylinderGeometry(.85,1.05,h,7),k%2?11:18,x+ox,h/2,z+oz,0,rnd(),0)}propEnd(x,z,1.9,1.9,6,520,'pillar')}
+    for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(dsM('dmp',x,z,rnd()*TAU,(6+rnd()*3)/1.9,'prop',520,'pillar'))continue;propBegin();for(let k=0;k<3;k++){const h=3.5+rnd()*5,ox=(rnd()-.5)*2.4,oz=(rnd()-.5)*2.4;sgeo(new THREE.CylinderGeometry(.85,1.05,h,7),k%2?11:18,x+ox,h/2,z+oz,0,rnd(),0)}propEnd(x,z,1.9,1.9,6,520,'pillar')}
     for(let i=0;i<10;i++){const a=rnd()*TAU,rr=15+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=1.3+rnd()*1.6;if(!free(x,z,R+1,R+1,6))continue;propBegin();sgeo(new THREE.DodecahedronGeometry(R,0),12,x,R*.55,z,rnd(),rnd(),rnd());propEnd(x,z,R*.9,R*.9,R*1.1,380+R*120,'wall')}
   }else{
     for(let i=0;i<9;i++){const a=i/9*TAU+rnd()*.35,rr=30+rnd()*28,x=Math.cos(a)*rr,z=Math.sin(a)*rr;propBegin();for(let k=0;k<4;k++){const h=3+rnd()*5,ox=(rnd()-.5)*2.2,oz=(rnd()-.5)*2.2;sgeo(new THREE.CylinderGeometry(.75,.85,h,6),15,x+ox,h/2,z+oz,0,rnd(),0)}propEnd(x,z,1.9,1.9,6,520,'pillar')}
@@ -3838,7 +3848,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=104;
+const BUILD=105;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3848,8 +3858,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(window.HP_TEST&&WIP.lancModel&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
