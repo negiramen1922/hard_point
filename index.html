@@ -1719,7 +1719,8 @@ function buildLegs(k,P_,G_,D_){
   if(k==='drone'&&!(WIP.drnV2&&!window.HP_TEST)){ // Dragonfly v2 (blockout, built 1.5x): an armoured core pod with a chin sensor ball, four swept arms ending in big
     // ducted fans (thick shrouds with guard grilles, glowing hubs), no tail and no skids
     const DR=new THREE.Group();DR.scale.setScalar(1.5);legsRoot.add(DR);const glowM=new THREE.MeshBasicMaterial({color:0x7fe0ff});
-    cbox(1.05,.55,1.2,P_,0,1.55,0,DR,.14);cbox(.8,.35,.9,G_,0,1.2,0,DR,.08);box(.9,.05,.05,MK.acc,0,1.66,.61,DR);vents(2,.6,.04,D_,0,1.48,.61,DR,.1);
+    cbox(1.25,.55,1.35,P_,0,1.55,0,DR,.14);cbox(.8,.35,.9,G_,0,1.2,0,DR,.08);box(1.0,.05,.05,MK.acc,0,1.66,.68,DR);vents(2,.7,.04,D_,0,1.48,.68,DR,.1);
+    /* a raised saddle ring on the pod top that the upper body sits down into */cyl(.5,.16,G_,0,1.88,0,DR);cyl(.42,.04,MK.dk,0,1.97,0,DR);for(const sx of[-1,1]){const cl=cbox(.14,.3,.6,P_,sx*.52,1.95,0,DR,.03);cl.rotation.z=-sx*.25}
     {const sb=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),MK.gm);sb.position.set(0,.98,.32);DR.add(sb);const ln=cyl(.09,.05,D_,0,.98,.5,DR,'z');box(.1,.03,.03,MK.acc,0,1.06,.5,DR)}
     for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const a=Math.atan2(sz,sx),arm=cbox(1.0,.16,.26,G_,sx*.68,1.6,sz*.6,DR,.04);arm.rotation.y=-a;const ap=box(.9,.05,.12,MK.acc,sx*.68,1.69,sz*.6,DR);ap.rotation.y=-a;
       const dg=new THREE.Group();dg.position.set(sx*1.22,1.62,sz*1.12);dg.rotation.set(sz*.08,0,-sx*.08);DR.add(dg);
