@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,revV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
@@ -1752,6 +1752,19 @@ function buildLegs(k,P_,G_,D_){
       flameAt(knee,0,-1.75,-.25,0,0,1);flameAt(knee,0,-1.75,.45,0,0,.8);flameAt(knee,s*.42,-.7,-.08,0,s*1.15,.75);flameAt(knee,s*.42,-.4,-.08,0,s*1.15,.6);
       for(const [y,ln,dz,ht] of[[-.12,1.3,-.2,.4],[-.18,1.0,.05,.3]]){const wp=new THREE.Group();wp.position.set(s*(.4+(ht<.35?.05:0)),y,dz);knee.add(wp);cbox(.05,ht,ln,P_,0,0,-ln/2+.15,wp,.02);box(.06,.06,ln*.85,MK.acc,0,ht/2-.03,-ln/2+.15,wp);box(.06,ht*.6,.08,MK.dk,0,0,-ln+.22,wp);wp.userData={s,k:ht<.35?.75:1};wp.rotation.x=-1.45;wingL.push(wp)}
       leg.userData={knee,kb:0,ka:.7};vangLeg(leg,knee,s);
+    }else if(!(WIP.revV2&&!window.HP_TEST)){ // Grasshopper v2 (blockout): powerful reverse-joint jumping legs — a thick armoured thigh, a long shin with a big
+      // spring-piston shock running from thigh to ankle, a calf jump booster, and a splayed three-toe foot with a heel spur
+      const t=cbox(.62,1.3,.72,P_,0,-.55,.3,leg,.1);t.rotation.x=-.45;{const tp=cbox(.1,1.0,.5,G_,s*.33,-.55,.3,leg,.03);tp.rotation.x=-.45;box(.05,.7,.06,MK.acc,s*.39,-.5,.35,leg).rotation.x=-.45}
+      knee=new THREE.Group();knee.position.set(0,-1.1,.58);leg.add(knee);
+      cyl(.26,.6,D_,0,0,0,knee,'x');{const kc=cbox(.5,.4,.3,P_,0,.12,.22,knee,.06);kc.rotation.x=-.4}
+      const sh=cbox(.46,1.45,.5,P_,0,-.65,-.43,knee,.08);sh.rotation.x=.55;{const sp=cbox(.08,1.1,.36,G_,s*.27,-.62,-.42,knee,.03);sp.rotation.x=.55}
+      /* calf jump booster */{const jb=new THREE.Group();jb.position.set(0,-.55,-.78);jb.rotation.x=.55;knee.add(jb);cbox(.36,.6,.3,G_,0,0,0,jb,.05);cyl(.13,.16,D_,0,-.36,0,jb);flameAt(knee,0,-.92,-1.0,.55,0,.9)}
+      /* spring-piston shock in front of the shin */{const pg=new THREE.Group();pg.position.set(0,-.1,.05);pg.rotation.x=.35;knee.add(pg);cyl(.07,1.2,MK.gm,0,-.6,0,pg);for(let q=0;q<7;q++){const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,5,12),MK.acc);r.rotation.x=Math.PI/2;r.position.y=-.3-q*.1;pg.add(r)}cyl(.1,.4,D_,0,-1.05,0,pg)}
+      cyl(.19,.5,D_,0,-1.2,-.86,knee,'x');const ank=new THREE.Group();ank.position.set(0,-1.2,-.86);knee.add(ank);const f=cbox(.32,.8,.32,G_,0,-.3,.06,ank,.05);f.rotation.x=-.25;
+      cbox(.5,.18,.5,G_,0,-.66,.05,ank,.05);for(const [x,ay] of[[-.2,-.35],[0,0],[.2,.35]]){const tg=new THREE.Group();tg.position.set(x*.8,-.66,.25);tg.rotation.y=ay*.6;ank.add(tg);cbox(.16,.14,.75,P_,0,0,.35,tg,.03);const cl=cbox(.14,.1,.2,MK.dk,0,-.03,.78,tg,.02);cl.rotation.x=.3}
+      {const sp=cbox(.12,.12,.45,MK.dk,0,-.62,-.32,ank,.02);sp.rotation.x=-.4}
+      flameAt(legsRoot,s*.72,.55,-.1,.35,0,1.1);
+      leg.userData={knee,ank,kb:0,ka:-.4};
     }else{ // Grasshopper: big reverse-joint legs, long hopping stride
       const t=cbox(.5,1.25,.6,P_,0,-.55,.3,leg);t.rotation.x=-.45;cbox(.08,.85,.42,G_,s*.27,-.55,.3,leg).rotation.x=-.45;box(.05,.4,.05,MK.acc,s*.27,-.45,.62,leg);
       knee=new THREE.Group();knee.position.set(0,-1.1,.58);leg.add(knee);
