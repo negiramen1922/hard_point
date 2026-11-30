@@ -1749,10 +1749,25 @@ function buildLegs(k,P_,G_,D_){
   return 3.15*SC}
 // Juggernaut drive (made in Meshy): a squat hull on a turntable with triangular track units on both sides; the exhausts are the two round ports at the back.
 // The model replaces the procedural tracks (which are hidden; they still tick but cannot be seen) and returns the new hip height.
-function jugSculpt(){if((WIP.jugModel&&!window.HP_TEST)||!MD.w_jug)return 0;const S=1.6,fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
-  legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const m=new THREE.Mesh(wpGeo('jug','body'),wpMat('jug'));m.scale.setScalar(S);m.position.y=-MD.w_jug.bmin[1]*S;legsRoot.add(m);
-  flames.forEach((f,i)=>{if(f.parent===legsRoot)f.position.set(i%2?.53:-.53,1.05,-1.68)});return 1.35}
-function trackUpdate(du){P.tr=(P.tr||0)+du;for(const links of treadL)links.forEach((l,q)=>{const r=trackPos(P.tr+q*TRK_P/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
+// The road wheels are separate parts (w0..w3 on each side, pivot at their hub) and spin; a tread of links runs round them (the loop is the hull
+// around the wheels, walked by arc length — trackHull/trackPosH).
+const JUG_R=[.18,.165,.17,.19];
+function jugSculpt(){if((WIP.jugModel&&!window.HP_TEST)||!MD.w_jug)return 0;const S=2.0,Y0=-MD.w_jug.bmin[1]*S+.1,fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
+  legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});treadL.length=0;wheelL.length=0;const M=wpMat('jug');
+  const m=new THREE.Mesh(wpGeo('jug','body'),M);m.scale.setScalar(S);m.position.y=Y0;legsRoot.add(m);const W=[];
+  for(const nm in MD.w_jug.parts){if(nm==='body')continue;const o=MD.w_jug.parts[nm].o,pv=new THREE.Group();pv.position.set(o[0]*S,Y0+o[1]*S,o[2]*S);legsRoot.add(pv);
+    const w=new THREE.Mesh(wpGeo('jug',nm),M);w.scale.setScalar(S);pv.add(w);wheelL.push(pv);if(nm.endsWith('R'))W.push([o[2]*S,Y0+o[1]*S,JUG_R[+nm[1]]*S])}
+  W.push([.201*S,Y0+.28*S,.17*S]);/* the hub at the top of the triangular frame: the tread runs over it, so the loop is a triangle */TRKH=trackHull(W);const nL=Math.round(TRKH.L/.2),D=MK.dk,G=MK.gm;
+  for(const sd of[-1,1]){const side=new THREE.Group();side.position.x=sd*.66*S;legsRoot.add(side);const links=[];
+    for(let q=0;q<nL;q++){const l=new THREE.Group();side.add(l);box(.62,.06,.16,D,0,0,0,l);box(.62,.04,.05,G,0,.05,0,l);links.push(l)}treadL.push(links)}
+  trackUpdate(0);flames.forEach((f,i)=>{if(f.parent===legsRoot)f.position.set((i%2?.33:-.33)*S,Y0+.15*S,-1.05*S)});return Y0+.36*S}
+let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=0;q<48;q++){const a=q/48*TAU;P.push([z+Math.cos(a)*(r+.04),y+Math.sin(a)*(r+.04)])}
+  P.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const H=lo.slice(0,-1).concat(up.slice(0,-1)),cum=[0];for(let i=1;i<=H.length;i++){const a=H[i-1],b=H[i%H.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}return{H,cum,L:cum[H.length]}}
+function trackPosH(u,o){const T=TRKH;u=((u%T.L)+T.L)%T.L;let i=0,j=T.H.length;while(j-i>1){const m=(i+j)>>1;if(T.cum[m]<=u)i=m;else j=m}const a=T.H[i],b=T.H[(i+1)%T.H.length],k=(u-T.cum[i])/((T.cum[i+1]-T.cum[i])||1);
+  o.set(0,a[1]+(b[1]-a[1])*k,a[0]+(b[0]-a[0])*k);return -Math.atan2(b[1]-a[1],b[0]-a[0])}
+function trackUpdate(du){P.tr=(P.tr||0)+du;const TP=TRKH?TRKH.L:TRK_P,F=TRKH?trackPosH:trackPos;for(const links of treadL)links.forEach((l,q)=>{const r=F(P.tr+q*TP/links.length,l.position);l.rotation.x=r;});for(const w of wheelL)w.rotation.x=-P.tr/.3}
 let fortRx=null,hnBcn=null;
 // barrier reactor: idle = calm blue core; barrier up = spins faster and faster; barrier over = core shrinks and dims while the
 // ability recharges, slowly growing back with the charge; recharge complete = it flares back to full size with a pulse
@@ -1771,7 +1786,7 @@ function buildMech(){
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
-  flames=[];wingL=[];treadL=[];wheelL=[];anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
+  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
   upper=new THREE.Group();upper.position.set(0,hipY,legZ);mech.add(upper);
   const cw=fort?1.7:cfg.B==='lite'?1.0:cfg.B==='quad'?1.4:cfg.B==='rapt'?1.2:1.32;
   // pelvis + skirt armour (not on tracked chassis)
@@ -3704,7 +3719,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=78;
+const BUILD=79;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
