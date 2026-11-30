@@ -144,7 +144,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #ring .hit{pointer-events:auto;touch-action:none}
 .sg{fill:rgba(20,26,32,.6);stroke:rgba(140,200,240,.75);stroke-width:1.5}
 .sg.on{fill:rgba(255,90,60,.5)}
-.pg{fill:rgba(120,200,255,.3);pointer-events:none}
+.pg{fill:rgba(120,200,255,.3);pointer-events:none}.pg.rl{fill:rgba(255,190,70,.35)}.sg.off{fill:rgba(60,60,64,.75);stroke:rgba(150,150,155,.6)}
 .lab{font:700 10px "Zen Kaku Gothic New";fill:#fff;pointer-events:none;text-anchor:middle}
 .lab.n{font:700 13px "Chakra Petch"}.lab.rl{fill:#ff8a5a}.lab.k{fill:#9fb8c8;font-size:9px}
 #fireC{fill:url(#rg);stroke:rgba(255,220,210,.75);stroke-width:3}
@@ -4159,11 +4159,11 @@ function buildButtons(){
   let svg=`<svg viewBox="0 0 240 240"><defs><radialGradient id="rg" cx=".4" cy=".35"><stop offset="0" stop-color="#ff7a5a"/><stop offset=".8" stop-color="#c41a0c"/></radialGradient></defs>`;
   ringRefs=[];buildGauge();
   arms.forEach((a,i)=>{const am=(BODY[cfg.B].lay||LAY[n])[i]*Math.PI/180,a0=am-span/2,a1=am+span/2,rm=(R1+R2)/2,tx=(RC+rm*Math.cos(am)).toFixed(1),ty=RC+rm*Math.sin(am);
-    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+20).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+29.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><text class="lab k" x="${tx}" y="${(ty-14).toFixed(1)}">${sln(i)}</text><g transform="translate(${(+tx-10).toFixed(1)} ${(ty-10).toFixed(1)}) scale(.83)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g><text class="lab n" id="tx${i}" x="${tx}" y="${(ty+19).toFixed(1)}"></text>`;
+    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+20).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+29.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><text class="lab k" x="${tx}" y="${(ty-14).toFixed(1)}">${sln(i)}</text><g id="si${i}" transform="translate(${(+tx-11).toFixed(1)} ${(ty-6).toFixed(1)}) scale(.92)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g>`;
     ringRefs.push({a0,a1})});
-  svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><text class="lab n" x="${RC}" y="${RC+6}" style="font-size:17px">FIRE</text><rect class="kbt kbr" x="${RC-32}" y="${RC+16}" width="64" height="13" rx="3"/><text class="kbt" x="${RC}" y="${RC+25.5}">左クリック / ${keyName(KB.fire[0])}</text>`;
+  svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><rect class="kbt kbr" x="${RC-32}" y="${RC+16}" width="64" height="13" rx="3"/><text class="kbt" x="${RC}" y="${RC+25.5}">左クリック / ${keyName(KB.fire[0])}</text>`;
   const hasGun=arms.some(a=>a.W.kind==='gun');
-  if(hasGun)svg+=`<circle class="hit" id="rlC" cx="${RC}" cy="${RC+80}" r="21"/><rect class="kbt kbr" x="${RC+12}" y="${RC+60}" width="14" height="12" rx="3"/><text class="kbt" x="${RC+19}" y="${RC+69.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-15} ${RC+65}) scale(.5)" style="color:#fff;pointer-events:none">${IC.reload}</g>`;
+  if(hasGun){const a0=52*Math.PI/180,a1=128*Math.PI/180,r2=R1+30,ry=RC+(R1+r2)/2;svg+=`<path class="hit" id="rlC" d="${arcP(R1,r2,a0,a1)}"/><rect class="kbt kbr" x="${RC+16}" y="${ry+8}" width="14" height="12" rx="3"/><text class="kbt" x="${RC+23}" y="${ry+17.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-12} ${ry-12}) scale(.4)" style="color:#fff;pointer-events:none">${IC.reload}</g>`}
   svg+='</svg>';
   $('ring').innerHTML=svg;
   hold($('fireC'),v=>inp.all=v,true);
@@ -4986,8 +4986,8 @@ function hudUpdate(){
     else if(Wp.kind==='harpoon'){f=a.hp?0:1;t=a.hp==='out'?'SHOT':a.hp?'RETURN':'READY'}
     else{f=a.guard;t=a.guard>.5?'GUARD':'—'}
     $('pg'+i).style.fill=a.heat>.05?`rgba(255,${Math.round(200-a.heat*150)},${Math.round(255-a.heat*230)},${(.3+a.heat*.25).toFixed(2)})`:'';$('pg'+i).setAttribute('d',f>.01?arcP(R1,R2,r.a0,r.a0+(r.a1-r.a0)*Math.min(1,f)):'');
-    if(a.sp&&(P.dep||0)<.95){f=0;t='格納'}else if(P.stun>0){t='STUN'}$('pg'+i).setAttribute('d',f>.01?arcP(R1,R2,r.a0,r.a0+(r.a1-r.a0)*Math.min(1,f)):'');
-    const tx=$('tx'+i);tx.textContent=t;tx.classList.toggle('rl',a.rl>0)});
+    const off=(a.sp&&(P.dep||0)<.95)||P.stun>0;if(off)f=0;const pg=$('pg'+i);pg.setAttribute('d',f>.01?arcP(R1,R2,r.a0,r.a0+(r.a1-r.a0)*Math.min(1,f)):'');pg.classList.toggle('rl',a.rl>0||a.rf>0);
+    $('sg'+i).classList.toggle('off',off);$('si'+i).style.opacity=off?.35:1});
   for(const b of abBtns){const st=AB[b.k],def=b.def;let cls='ab',txt='',off=0;
     if(b.k==='leg'&&cfg.G==='rev'&&P.jmp){cls=P.slam?'ab act':P.vy<=1.5?'ab act slm':'ab';txt='';off=CC}
     else if(def.toggle&&P.anc){cls='ab act';txt=P.anc===2?'ON':'…';off=P.anc===2?0:CC*(1-(P.ancK||0))}
