@@ -1747,7 +1747,7 @@ function buildLegs(k,P_,G_,D_){
     legParts.push(leg);
   }
   return 3.15*SC}
-// Juggernaut drive (made in Meshy): a squat hull on a turntable with triangular track units on both sides; the exhausts are the two round ports at the back.
+// Juggernaut drive (made in Meshy): a squat hull on a turntable with triangular track units on both sides; the end with the two round ports faces forward.
 // The model replaces the procedural tracks (which are hidden; they still tick but cannot be seen) and returns the new hip height.
 // The road wheels are separate parts (w0..w3 on each side, pivot at their hub) and spin; a tread of links runs round them (the loop is the hull
 // around the wheels, walked by arc length — trackHull/trackPosH).
@@ -1757,7 +1757,7 @@ function jugSculpt(){if((WIP.jugModel&&!window.HP_TEST)||!MD.w_jug)return 0;cons
   const m=new THREE.Mesh(wpGeo('jug','body'),M);m.scale.setScalar(S);m.position.y=Y0;legsRoot.add(m);const W=[];
   for(const nm in MD.w_jug.parts){if(nm==='body')continue;const o=MD.w_jug.parts[nm].o,pv=new THREE.Group();pv.position.set(o[0]*S,Y0+o[1]*S,o[2]*S);legsRoot.add(pv);
     const w=new THREE.Mesh(wpGeo('jug',nm),M);w.scale.setScalar(S);pv.add(w);wheelL.push(pv);if(nm.endsWith('R'))W.push([o[2]*S,Y0+o[1]*S,JUG_R[+nm[1]]*S])}
-  W.push([.201*S,Y0+.28*S,.17*S]);/* the hub at the top of the triangular frame: the tread runs over it, so the loop is a triangle */TRKH=trackHull(W);const nL=Math.round(TRKH.L/.2),D=MK.dk,G=MK.gm;
+  W.push([-.201*S,Y0+.28*S,.17*S]);/* the hub at the top of the triangular frame: the tread runs over it, so the loop is a triangle */TRKH=trackHull(W);const nL=Math.round(TRKH.L/.2),D=MK.dk,G=MK.gm;
   for(const sd of[-1,1]){const side=new THREE.Group();side.position.x=sd*.66*S;legsRoot.add(side);const links=[];
     for(let q=0;q<nL;q++){const l=new THREE.Group();side.add(l);box(.62,.06,.16,D,0,0,0,l);box(.62,.04,.05,G,0,.05,0,l);links.push(l)}treadL.push(links)}
   trackUpdate(0);flames.forEach((f,i)=>{if(f.parent===legsRoot)f.position.set((i%2?.33:-.33)*S,Y0+.15*S,-1.05*S)});return Y0+.36*S}
@@ -3719,7 +3719,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=79;
+const BUILD=80;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
