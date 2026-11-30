@@ -1401,13 +1401,17 @@ function buildModule(){
     const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.1,12),mat.gun);c.position.set(0,1.05,-.72);c.scale.set(.8,.9,.8);abMod.add(c);
     box(.7,.08,.08,cyMat,0,1.35,-1.05,abMod);box(.7,.08,.08,cyMat,0,.8,-1.05,abMod);box(.24,.24,.16,cyMat,0,1.05,-1.08,abMod);
   }else if(cfg.A==='turret'){
-    turretG=new THREE.Group();turretG.position.set(0,1.95,-.5);abMod.add(turretG);
-    if(cfg.B==='quad'&&!(WIP.quadV2&&!window.HP_TEST)){/* Legion v2: the gatling sits folded low on the back and rises on a telescopic mast when Sentry fires */
-      const ms=new THREE.Group();ms.position.set(0,1.45,-.86);ms.scale.y=.05;abMod.add(ms);cyl(.1,1,MK.gm,0,.5,0,ms);
-      turretG.position.set(0,1.62,-.86);turretG.userData.lift={y0:1.62,y1:2.75,ms,k:0}}
-    box(.55,.28,.55,mat.dark,0,-.12,0,turretG);box(.38,.36,.5,mat.gun,0,.1,0,turretG);
-    turretBar=gatModel(null,.045,1.1,.1,turretG);turretBar.position.set(0,.1,.2);
-    turretMz=new THREE.Object3D();turretMz.position.set(0,.1,1.45);turretG.add(turretMz);
+    turretG=new THREE.Group();turretG.position.set(0,1.95,-.5);abMod.add(turretG);let tp=turretG,GL=1.1;
+    if(cfg.B==='quad'&&!(WIP.quadV2&&!window.HP_TEST)){/* Legion v2: a bigger gatling stowed barrel-up inside a silo on the back; on Sentry the silo doors open,
+      the gun rises out on a mast and swings level to fire, then folds back in */
+      const hz=-.98;cbox(.86,1.5,.78,MK.gm,0,1.2,hz,abMod,.06);box(.7,1.2,.04,MK.dk,0,1.2,hz-.4,abMod);for(const y of[.7,1.7])box(.9,.06,.82,MK.acc,0,y,hz,abMod);
+      const drs=[];for(const sd of[-1,1]){const dg=new THREE.Group();dg.position.set(sd*.42,1.96,hz);abMod.add(dg);cbox(.42,.06,.76,MK.paint,-sd*.21,0,0,dg,.02);drs.push(dg)}
+      const ms=new THREE.Group();ms.position.set(0,.4,hz);ms.scale.y=.05;abMod.add(ms);cyl(.12,1,MK.gm,0,.5,0,ms);
+      turretG.position.set(0,.66,hz);turretG.scale.setScalar(1.35);tp=new THREE.Group();turretG.add(tp);tp.rotation.x=-Math.PI/2;GL=.75;
+      turretG.userData.lift={y0:.66,y1:2.75,ms,drs,tp,k:0}}
+    box(.55,.28,.55,mat.dark,0,-.12,0,tp);box(.38,.36,.5,mat.gun,0,.1,0,tp);
+    turretBar=gatModel(null,.045,GL,.1,tp);turretBar.position.set(0,.1,.2);
+    turretMz=new THREE.Object3D();turretMz.position.set(0,.1,.35+GL);tp.add(turretMz);
   }
 }
 // ===== hard-surface mech kit: chamfered armour plates, joints, pistons, vents, sensor lights =====
@@ -1544,7 +1548,7 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     box(.1,.8,.12,MK.gm,0,1.0,.66,U_);vents(3,.5,.05,D_,0,.62,.6,U_,.08);
     cbox(1.2,.24,.8,P_,0,1.58,0,U_,.06);{const vz=cbox(.9,.14,.1,D_,0,1.5,.42,U_,.03);vz.rotation.x=-.3;for(let q=0;q<5;q++)box(.08,.05,.03,cyMat,-.32+q*.16,1.5,.47,U_)}
     for(const sd of[-1,1]){cbox(.56,.12,.9,G_,sd*1.02,1.74,-.3,U_,.03);for(const z of[-.6,0])box(.6,.05,.05,MK.acc,sd*1.02,1.81,z,U_)}
-    cbox(1.1,.8,.5,G_,0,1.0,-.72,U_,.06);for(const sd of[-1,1]){const dr=cyl(.26,.5,mat.mag,sd*.5,.95,-.95,U_,'x');const bl=box(.1,.5,.06,MK.gm,sd*.6,1.35,-.7,U_);bl.rotation.x=.4}
+    cbox(1.1,.8,.5,G_,0,1.0,-.72,U_,.06);for(const sd of[-1,1]){const dr=cyl(.26,.4,mat.mag,sd*.68,.95,-.95,U_,'x');const bl=box(.1,.5,.06,MK.gm,sd*.6,1.35,-.7,U_);bl.rotation.x=.4}
     cbox(.5,.3,.4,D_,0,1.4,-.86,U_,.04);
   }else if(k==='quad'){ // Hydra: squat hexagonal gun deck with three sensor heads on necks + shoulder gantry
     const hx=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.12,.78,6),P_);hx.position.y=.95;hx.rotation.y=Math.PI/6;U_.add(hx);
@@ -1689,6 +1693,8 @@ function buildLegs(k,P_,G_,D_){
   }
   return 3.15*SC}
 function trackUpdate(du){P.tr=(P.tr||0)+du;for(const links of treadL)links.forEach((l,q)=>{const r=trackPos(P.tr+q*TRK_P/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
+function sentryPose(L,k){const sm=x=>x<0?0:x>1?1:x*x*(3-2*x),d=sm(k/.2),r=sm((k-.15)/.5),p=sm((k-.6)/.4);for(const [i,g] of L.drs.entries())g.rotation.z=(i?-1:1)*1.9*d;
+  const h=(L.y1-L.y0)*r;turretG.position.y=L.y0+h;L.ms.scale.y=Math.max(.05,L.y0+h-.6);L.tp.rotation.x=-Math.PI/2*(1-p)}
 let fortRx=null,hnBcn=null,cerbOv=null;
 function fortRxTick(dt,on){const X=fortRx;if(!X)return;const sp=on?3.4:1;X.t+=dt*sp;const R=.48;for(const o of X.orbs){const a=X.t*1.9+o.ph;o.m.position.set((o.u.x*Math.cos(a)+o.v.x*Math.sin(a))*R,(o.u.y*Math.cos(a)+o.v.y*Math.sin(a))*R,(o.u.z*Math.cos(a)+o.v.z*Math.sin(a))*R)}
   X.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});const k=1+Math.sin(now*(on?14:5))*(on?.14:.06);X.core.scale.setScalar(k);X.glow.material.opacity=on?.95:.7;X.glow.scale.setScalar((on?2.1:1.5)*k)}
@@ -4482,9 +4488,9 @@ function update(dt){
   // back turret
   if(turretG){
     const on=AB.body.act>0;turretBar.rotation.z+=(on?40:0)*dt;
-    {const L=turretG.userData.lift;if(L){L.k+=((on?1:0)-L.k)*Math.min(1,dt*(on?5:2.5));const h=(L.y1-L.y0)*L.k*L.k*(3-2*L.k);turretG.position.y=L.y0+h;L.ms.scale.y=Math.max(.05,L.y0+h-1.71)}}
+    {const L=turretG.userData.lift;if(L){L.k+=((on?1:0)-L.k)*Math.min(1,dt*(on?3:2));sentryPose(L,L.k)}}
     if(on){const tg=nearest(P.pos,55);if(tg){const ty=Math.atan2(tg.m.position.x-P.pos.x,tg.m.position.z-P.pos.z),dd=((ty-upper.rotation.y-turretG.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;turretG.rotation.y+=Math.max(-2.6*dt,Math.min(2.6*dt,dd));
-      if(Math.abs(dd)<.22)turretG.userData.acc=(turretG.userData.acc||0)+16*(1+U.abTur*.5)*dt;while(turretG.userData.acc>=1){turretG.userData.acc--;turretMz.getWorldPosition(tv);{const yw=upper.rotation.y+turretG.rotation.y,h=Math.hypot(tg.m.position.x-tv.x,tg.m.position.z-tv.z),pt=Math.atan2(tg.m.position.y-tv.y,h);t2.set(Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt))}fireBullet(tv,t2,.05,120,9,.8);muzL.intensity=2.5;muzL.position.copy(tv);if(now-(turretG.userData.ls||0)>.055){SFX.gun('turret');turretG.userData.ls=now}}}}
+      if(Math.abs(dd)<.22&&(!turretG.userData.lift||turretG.userData.lift.k>.95))turretG.userData.acc=(turretG.userData.acc||0)+16*(1+U.abTur*.5)*dt;while(turretG.userData.acc>=1){turretG.userData.acc--;turretMz.getWorldPosition(tv);{const yw=upper.rotation.y+turretG.rotation.y,h=Math.hypot(tg.m.position.x-tv.x,tg.m.position.z-tv.z),pt=Math.atan2(tg.m.position.y-tv.y,h);t2.set(Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt))}fireBullet(tv,t2,.05,120,9,.8);muzL.intensity=2.5;muzL.position.copy(tv);if(now-(turretG.userData.ls||0)>.055){SFX.gun('turret');turretG.userData.ls=now}}}}
     else turretG.rotation.y=la(turretG.rotation.y,0,dt*4);
   }
   // barrier
