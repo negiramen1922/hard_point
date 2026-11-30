@@ -2091,21 +2091,22 @@ const DEF=[
  ['clankL',3,1,(c,o)=>{const b=chain(c,o,1.3,.9,.18,4000),t=.005;eN(c,b,t,{type:'highpass',f:2500,v:.6,d:.006});modal(c,b,t,560*vr(.08),.35,.45);eN(c,b,t,{f:1400,q:1,v:.3,d:.03})}],
  ['clankH',3,1.4,(c,o)=>{const b=chain(c,o,1.4,1.1,.2,3000),t=.005;eN(c,b,t,{type:'highpass',f:2000,v:.6,d:.008});modal(c,b,t,230*vr(.08),.4,.75);eO(c,b,t,{f:120,f1:55,v:.8,d:.1});eN(c,b,t,{f:900,q:1,v:.35,d:.04})}],
  // ===== drive movement sounds =====
- // Strider: a heavy metal foot lands (deep thud + a dull clank of the armoured sole) with a short knee servo
- ['stepStr',4,.8,(c,o)=>{const b=chain(c,o,1.5,.8,.14,2200),t=.03;eO(c,b,t,{f:62*vr(.06),f1:28,v:1.1,d:.25});eN(c,b,t,{buf:bB,type:'lowpass',f:260*vr(.1),v:1.1,d:.18});
-   modal(c,b,t+.003,180*vr(.06),.22,.22,[1,2.3,3.9]);eN(c,b,t,{f:1300,q:1,v:.18,d:.03});
-   const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=4;bp.connect(b);eO(c,bp,t+.05,{type:'sawtooth',f:180*vr(.1),f1:320,fd:.12,a:.02,v:.22,d:.13})}],
- // Quake: a lighter springy landing with a hydraulic "shh" from the reverse knee
- ['stepQk',4,.7,(c,o)=>{const b=chain(c,o,1.3,.7,.1,4000),t=.02;eO(c,b,t,{f:95*vr(.08),f1:45,v:.7,d:.14});eN(c,b,t,{buf:bB,type:'lowpass',f:420*vr(.1),v:.7,d:.1});
-   modal(c,b,t+.002,420*vr(.06),.1,.12,[1,2.6]);eN(c,b,t+.04,{f:3600*vr(.15),q:1.4,v:.32,a:.03,d:.16});eO(c,b,t+.03,{f:160*vr(.08),f1:120,v:.14,a:.01,d:.1})}],
- // Tarantula: a spiked foot tip taps hard on the ground (sharp tick + short ring + tiny thud)
- ['stepTar',6,.35,(c,o)=>{const b=chain(c,o,1.3,.5,.08,6000),t=.005;eN(c,b,t,{type:'highpass',f:2600,v:.7,d:.008});modal(c,b,t,1150*vr(.1),.2,.06,[1,2.4]);
-   eO(c,b,t,{f:110*vr(.1),f1:60,v:.4,d:.06});const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1800;bp.Q.value=6;bp.connect(b);eO(c,bp,t+.02,{type:'sawtooth',f:600*vr(.1),f1:900,a:.01,v:.08,d:.06})}],
- // Chariot: a hoof "clop" — a hollow knock with a short body, a little dust
- ['hoof',6,.4,(c,o)=>{const b=chain(c,o,1.3,.6,.1,5000),t=.005;eN(c,b,t,{f:1100*vr(.1),q:3,v:.8,d:.05});modal(c,b,t,560*vr(.08),.28,.07,[1,1.58,2.4]);
-   eO(c,b,t,{f:140*vr(.08),f1:70,v:.55,d:.09});eN(c,b,t+.01,{buf:bB,type:'lowpass',f:500,v:.35,d:.07})}],
- // Juggernaut: tread links clacking over the sprockets (played once per link that passes)
- ['trackClk',4,.2,(c,o)=>{const b=chain(c,o,1.2,.4,.05,5000),t=.003;eN(c,b,t,{type:'highpass',f:1800,v:.4,d:.006});modal(c,b,t,640*vr(.12),.16,.05,[1,2.2,3.7]);eO(c,b,t,{f:90,f1:60,v:.2,d:.04})}],
+ // (built from filtered noise and short low "weight" rather than pitched tones, so they read as heavy machinery, not toys)
+ // Strider: a heavy armoured foot plants — a low boom with no pitch slide, ground crunch, and a dull muffled metal knock
+ ['stepStr',4,.7,(c,o)=>{const b=chain(c,o,1.8,.9,.16,1800),t=.02;eO(c,b,t,{f:46*vr(.05),f1:40,v:1,a:.004,d:.16});eN(c,b,t,{buf:bB,type:'lowpass',f:180*vr(.1),v:1.4,d:.2});
+   eN(c,b,t,{f:900*vr(.15),q:.7,v:.35,d:.06});eN(c,b,t+.008,{buf:bB,type:'bandpass',f:420,q:1.2,v:.5,d:.08});eN(c,b,t+.03,{f:2500,q:.8,v:.08,a:.01,d:.12})}],
+ // Quake: a jumper built to hit — a big heavy landing (deep boom, ground crunch) and a low hydraulic blow-off from the reverse knee
+ ['stepQk',4,.8,(c,o)=>{const b=chain(c,o,1.9,1,.18,1600),t=.02;eO(c,b,t,{f:42*vr(.05),f1:36,v:1.1,a:.004,d:.2});eN(c,b,t,{buf:bB,type:'lowpass',f:160*vr(.1),v:1.6,d:.24});
+   eN(c,b,t+.005,{buf:bB,type:'bandpass',f:380,q:1,v:.6,d:.1});eN(c,b,t,{f:800,q:.7,v:.3,d:.05});eN(c,b,t+.06,{f:1500*vr(.1),f1:700,fd:.25,q:.9,v:.28,a:.02,d:.28})}],
+ // Tarantula: hard spikes punch into the ground — a short dry stab (crunch of grit), a little thump, no ringing
+ ['stepTar',6,.3,(c,o)=>{const b=chain(c,o,1.6,.6,.08,4000),t=.004;eN(c,b,t,{type:'highpass',f:1500,v:.5,d:.012});eN(c,b,t+.004,{f:2200*vr(.15),q:1.2,v:.45,d:.035});
+   eN(c,b,t,{buf:bB,type:'lowpass',f:220,v:.9,d:.07});eO(c,b,t,{f:58*vr(.06),f1:50,v:.45,a:.003,d:.06})}],
+ // Chariot: heavy armoured hooves — a deep thud with a hard knock on top and grit
+ ['hoof',6,.35,(c,o)=>{const b=chain(c,o,1.7,.7,.12,2500),t=.004;eO(c,b,t,{f:55*vr(.06),f1:48,v:.9,a:.003,d:.1});eN(c,b,t,{buf:bB,type:'lowpass',f:240*vr(.1),v:1.2,d:.12});
+   eN(c,b,t,{f:650*vr(.12),q:2.2,v:.55,d:.045});eN(c,b,t+.005,{f:1800,q:1,v:.15,d:.03})}],
+ // Juggernaut: heavy tread plates slamming over the sprockets — low, dark, gritty
+ ['trackClk',4,.25,(c,o)=>{const b=chain(c,o,1.6,.5,.08,1800),t=.003;eN(c,b,t,{buf:bB,type:'lowpass',f:200*vr(.1),v:.9,d:.06});eN(c,b,t,{f:420*vr(.15),q:1.6,v:.5,d:.04});
+   eO(c,b,t,{f:70*vr(.08),f1:62,v:.35,a:.002,d:.05});eN(c,b,t,{f:1300,q:1,v:.08,d:.02})}],
  // Juggernaut diesel: a low engine with a firing chug (12 pulses/s) and rattling noise
  ['dieselLoop',1,1,(c,o)=>{const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=360;lp.Q.value=2;lp.connect(sat(c,o,2.2));const am=c.createGain();am.gain.value=.55;am.connect(lp);
    const a=c.createOscillator();a.type='sawtooth';a.frequency.value=48;a.connect(am);a.start(0);const q=c.createOscillator();q.type='square';q.frequency.value=24;steady(c,lp,q,.18);
@@ -3837,7 +3838,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=100;
+const BUILD=101;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4791,7 +4792,7 @@ function update(dt){
   if(cfg.G!=='tank'&&cfg.G!=='hover'&&cfg.G!=='drone'&&cfg.G!=='horse'&&!air&&P.hov<.1&&mv>1.5){const si=Math.floor(P.ph/Math.PI);if(si!==P.ls){P.ls=si;const v=Math.min(1,mv/12);
     if(cfg.G==='spider'){for(let q=0;q<3;q++)setTimeout(()=>play('stepTar',{v:1.1*v,rate:.9+rnd()*.25}),q*55+rnd()*25)}else play(cfg.G==='rev'?'stepQk':'stepStr',{v:.85*v});shake=Math.max(shake,cfg.G==='spider'?.02:.04)}}
   if(P.eng)motorSet(P.eng,cfg.G==='drone'&&AB.leg.act>0?1.6:cfg.G==='tank'&&AB.leg.act>0?1.4:Math.min(1,mv/14));
-  /* Juggernaut: one clack per tread link passing (by distance travelled) */if(cfg.G==='tank'&&state==='play'){P.tkD=(P.tkD||0)+mv*dt;if(P.tkD>.55){P.tkD=0;play('trackClk',{v:.22+Math.min(.3,mv/40),rate:.9+rnd()*.2,lim:60})}}
+  /* Juggernaut: one clack per tread link passing (by distance travelled) */if(cfg.G==='tank'&&state==='play'){P.tkD=(P.tkD||0)+mv*dt;if(P.tkD>.55){P.tkD=0;play('trackClk',{v:.32+Math.min(.3,mv/40),rate:.9+rnd()*.2,lim:60})}}
   for(const a of arms){if(!a.motor)continue;a.motor.fire=a.bar&&now-(a.gf||0)<.12;motorSet(a.motor,a.bar?a.spin*(1+a.heat*.6):a.W.kind==='saw'?a.spin*1.5:a.W.kind==='tesla'?(a.zon?1:0):a.W.kind==='laser'?(a.lon?1+a.heat:0):a.W.kind==='flame'?(a.fon?1:0):a.fireT>0?2:a.ch)}
   if(turretG&&turretG.userData.motor)motorSet(turretG.userData.motor,AB.body.act>0?1:0);
   const boostPose=P.dash>0||P.hov>.25||(AB.leg.act>0&&cfg.G!=='tank'&&cfg.G!=='spider'&&cfg.G!=='horse');
