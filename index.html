@@ -3796,7 +3796,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=96;
+const BUILD=97;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4171,7 +4171,7 @@ function buildButtons(){
   arms.forEach((a,i)=>{const am=slotA[i],a0=am-span/2,a1=am+span/2,rm=(R1+R2)/2,tx=(RC+rm*Math.cos(am)).toFixed(1),ty=RC+rm*Math.sin(am);
     svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+13).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+22.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><g id="si${i}" transform="translate(${(+tx-11).toFixed(1)} ${(ty-11).toFixed(1)}) scale(.92)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g>`;
     ringRefs.push({a0,a1})});
-  svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><rect class="kbt kbr" x="${RC-32}" y="${RC+16}" width="64" height="13" rx="3"/><text class="kbt" x="${RC}" y="${RC+25.5}">左クリック / ${keyName(KB.fire[0])}</text>`;
+  svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><g class="kbt" transform="translate(${RC-22} ${RC+12})"><rect x="0" y="0" width="13" height="19" rx="6.5" fill="#efe8da" stroke="#2a2a2a" stroke-width="1"/><path d="M.5 7.5V6.5A6 6 0 0 1 6.5 .5V7.5Z" fill="#ffd23a" stroke="#2a2a2a" stroke-width=".8"/><line x1="6.5" y1="7.5" x2="6.5" y2="1" stroke="#2a2a2a" stroke-width=".8"/><line x1=".5" y1="7.5" x2="12.5" y2="7.5" stroke="#2a2a2a" stroke-width=".8"/></g><text class="kbt" x="${RC-2}" y="${RC+25}" style="text-anchor:start;fill:#fff;font-size:11px">/</text><rect class="kbt kbr" x="${RC+6}" y="${RC+15}" width="16" height="13" rx="3"/><text class="kbt" x="${RC+14}" y="${RC+24.5}">${keyName(KB.fire[0])}</text>`;
   const hasGun=arms.some(a=>a.W.kind==='gun');
   if(hasGun){const [a0,a1]=RL,ry=RC+(R1+R2)/2;svg+=`<path class="hit" id="rlC" d="${arcP(R1,R2,a0,a1)}"/><rect class="kbt kbr" x="${RC-7}" y="${ry+12}" width="14" height="12" rx="3"/><text class="kbt" x="${RC}" y="${ry+21.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-12} ${ry-12}) scale(.4)" style="color:#fff;pointer-events:none">${IC.reload}</g>`}
   svg+='</svg>';
