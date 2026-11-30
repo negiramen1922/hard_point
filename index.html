@@ -1752,19 +1752,23 @@ function buildLegs(k,P_,G_,D_){
       flameAt(knee,0,-1.75,-.25,0,0,1);flameAt(knee,0,-1.75,.45,0,0,.8);flameAt(knee,s*.42,-.7,-.08,0,s*1.15,.75);flameAt(knee,s*.42,-.4,-.08,0,s*1.15,.6);
       for(const [y,ln,dz,ht] of[[-.12,1.3,-.2,.4],[-.18,1.0,.05,.3]]){const wp=new THREE.Group();wp.position.set(s*(.4+(ht<.35?.05:0)),y,dz);knee.add(wp);cbox(.05,ht,ln,P_,0,0,-ln/2+.15,wp,.02);box(.06,.06,ln*.85,MK.acc,0,ht/2-.03,-ln/2+.15,wp);box(.06,ht*.6,.08,MK.dk,0,0,-ln+.22,wp);wp.userData={s,k:ht<.35?.75:1};wp.rotation.x=-1.45;wingL.push(wp)}
       leg.userData={knee,kb:0,ka:.7};vangLeg(leg,knee,s);
-    }else if(!(WIP.revV2&&!window.HP_TEST)){ // Grasshopper v2 (blockout): powerful reverse-joint jumping legs — a thick armoured thigh, a long shin with a big
-      // spring-piston shock running from thigh to ankle, a calf jump booster, and a splayed three-toe foot with a heel spur
-      const t=cbox(.62,1.3,.72,P_,0,-.55,.3,leg,.1);t.rotation.x=-.45;{const tp=cbox(.1,1.0,.5,G_,s*.33,-.55,.3,leg,.03);tp.rotation.x=-.45;box(.05,.7,.06,MK.acc,s*.39,-.5,.35,leg).rotation.x=-.45}
+    }else if(!(WIP.revV2&&!window.HP_TEST)){ // Grasshopper v2 (blockout): reverse-joint legs dressed like medieval plate armour — a cuisse over the thigh, a knee cop with a
+      // side wing, a rounded greave down the shin and layered sabaton plates over the foot — plus a pile driver in each heel that rams down on the stomp (ud.pile)
+      const t=cbox(.6,1.3,.7,G_,0,-.55,.3,leg,.08);t.rotation.x=-.45;
+      for(let q=0;q<3;q++){const k=.2+q*.3,y=-1.1*k+.47*.38,z=.58*k+.88*.38,c=cbox(.7-q*.04,.42,.14,P_,0,y,z,leg,.05);c.rotation.x=-.48;box(.62-q*.04,.04,.04,MK.acc,0,y+.19,z+.12,leg).rotation.x=-.48}
       knee=new THREE.Group();knee.position.set(0,-1.1,.58);leg.add(knee);
-      cyl(.26,.6,D_,0,0,0,knee,'x');{const kc=cbox(.5,.4,.3,P_,0,.12,.22,knee,.06);kc.rotation.x=-.4}
-      const sh=cbox(.46,1.45,.5,P_,0,-.65,-.43,knee,.08);sh.rotation.x=.55;{const sp=cbox(.08,1.1,.36,G_,s*.27,-.62,-.42,knee,.03);sp.rotation.x=.55}
-      /* calf jump booster */{const jb=new THREE.Group();jb.position.set(0,-.55,-.78);jb.rotation.x=.55;knee.add(jb);cbox(.36,.6,.3,G_,0,0,0,jb,.05);cyl(.13,.16,D_,0,-.36,0,jb);flameAt(knee,0,-.92,-1.0,.55,0,.9)}
-      /* spring-piston shock in front of the shin */{const pg=new THREE.Group();pg.position.set(0,-.1,.05);pg.rotation.x=.35;knee.add(pg);cyl(.07,1.2,MK.gm,0,-.6,0,pg);for(let q=0;q<7;q++){const r=new THREE.Mesh(new THREE.TorusGeometry(.12,.025,5,12),MK.acc);r.rotation.x=Math.PI/2;r.position.y=-.3-q*.1;pg.add(r)}cyl(.1,.4,D_,0,-1.05,0,pg)}
-      cyl(.19,.5,D_,0,-1.2,-.86,knee,'x');const ank=new THREE.Group();ank.position.set(0,-1.2,-.86);knee.add(ank);const f=cbox(.32,.8,.32,G_,0,-.3,.06,ank,.05);f.rotation.x=-.25;
-      cbox(.5,.18,.5,G_,0,-.66,.05,ank,.05);for(const [x,ay] of[[-.2,-.35],[0,0],[.2,.35]]){const tg=new THREE.Group();tg.position.set(x*.8,-.66,.25);tg.rotation.y=ay*.6;ank.add(tg);cbox(.16,.14,.75,P_,0,0,.35,tg,.03);const cl=cbox(.14,.1,.2,MK.dk,0,-.03,.78,tg,.02);cl.rotation.x=.3}
-      {const sp=cbox(.12,.12,.45,MK.dk,0,-.62,-.32,ank,.02);sp.rotation.x=-.4}
+      cyl(.24,.6,D_,0,0,0,knee,'x');{const kc=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8,0,TAU,0,Math.PI/2),P_);kc.rotation.x=Math.PI/2+.3;kc.position.set(0,.02,.18);knee.add(kc);
+        const wg=cbox(.06,.5,.45,P_,s*.33,0,.05,knee,.02);wg.rotation.x=-.3;box(.07,.06,.4,MK.acc,s*.35,.22,.05,knee).rotation.x=-.3;cyl(.06,.06,MK.dk,s*.36,0,.05,knee,'x')}
+      cbox(.36,1.4,.36,G_,0,-.65,-.43,knee,.05).rotation.x=.55;
+      {const gv=new THREE.Group();gv.position.set(0,-.62,-.4);gv.rotation.x=.55;knee.add(gv);const g=new THREE.Mesh(new THREE.CylinderGeometry(.3,.26,1.3,12,1,false,-Math.PI*.55,Math.PI*1.1),P_);gv.add(g);box(.05,1.1,.05,MK.gm,0,0,.3,gv);for(const y of[-.4,.4])box(.5,.04,.05,MK.acc,0,y,.26,gv)}
+      cyl(.19,.5,D_,0,-1.2,-.86,knee,'x');const ank=new THREE.Group();ank.position.set(0,-1.2,-.86);knee.add(ank);cbox(.3,.8,.3,G_,0,-.3,.06,ank,.05).rotation.x=-.25;
+      for(let q=0;q<4;q++){const sb=cbox(.5-q*.05,.16,.34,P_,0,-.58+q*.0-.02*q,.2+q*.26,ank,.04);sb.rotation.x=.12+q*.08;box(.44-q*.05,.03,.03,MK.gm,0,-.49-q*.01,.36+q*.26,ank)}
+      {const tp=cbox(.24,.14,.3,P_,0,-.6,1.2,ank,.04);tp.rotation.x=.4}cbox(.56,.12,1.3,D_,0,-.7,.55,ank,.03);
+      /* pile driver: a housing on the back of the heel with a ram that drives down through the ground plate */
+      const ph=cbox(.36,.6,.36,G_,0,-.38,-.3,ank,.05);box(.38,.05,.38,MK.acc,0,-.1,-.3,ank);const pile=new THREE.Group();pile.position.set(0,-.02,-.3);ank.add(pile);
+      cyl(.11,.6,MK.gm,0,-.15,0,pile);const tip=new THREE.Mesh(new THREE.ConeGeometry(.15,.28,8),MK.dk);tip.rotation.x=Math.PI;tip.position.y=-.55;pile.add(tip);cyl(.17,.08,MK.dk,0,-.38,0,pile);
       flameAt(legsRoot,s*.72,.55,-.1,.35,0,1.1);
-      leg.userData={knee,ank,kb:0,ka:-.4};
+      leg.userData={knee,ank,kb:0,ka:-.4,pile,pk:0};
     }else{ // Grasshopper: big reverse-joint legs, long hopping stride
       const t=cbox(.5,1.25,.6,P_,0,-.55,.3,leg);t.rotation.x=-.45;cbox(.08,.85,.42,G_,s*.27,-.55,.3,leg).rotation.x=-.45;box(.05,.4,.05,MK.acc,s*.27,-.45,.62,leg);
       knee=new THREE.Group();knee.position.set(0,-1.1,.58);leg.add(knee);
@@ -4553,6 +4557,7 @@ function update(dt){
   legParts.forEach((l,i)=>{const ud=l.userData;if(cfg.G==='horse'&&legParts.length===4)return;
     if(ud.quad){const w=Math.min(1,mv/4)*(1-(P.ancK||0)),ph=P.ph+ud.off,ak=P.ancK||0,dy=((ud.aYaw-ud.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;l.rotation.y=ud.yaw+dy*ak+Math.sin(ph)*.32*w;ud.fm.rotation.x=-.43+.3*ak;l.position.y+=((ud.y+Math.max(0,Math.cos(ph))*.4*w-ak*.35)-l.position.y)*Math.min(1,dt*14);return}
     if(ud.ank){ud.ank.rotation.x+=((air||boostPose?0:-(l.rotation.x+ud.knee.rotation.x)*.85)-ud.ank.rotation.x)*Math.min(1,dt*18)}
+    if(ud.pile){const pt=cfg.G==='rev'&&P.jmp&&(P.slam||P.vy<-2)?1:0;ud.pk+=(pt-ud.pk)*Math.min(1,dt*(pt?14:4));ud.pile.position.y=-.02-.55*ud.pk}
     if(ud.knee){const kt=boostPose?(cfg.G==='rev'?-.15:.75):air?(cfg.G==='rev'?-.2:ud.ka*.9):Math.max(0,-Math.cos(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0))))*ud.ka*1.3*Math.min(1,mv/6);ud.knee.rotation.x+=(kt-ud.knee.rotation.x)*Math.min(1,dt*18)}
     const tgt=boostPose?(cfg.G==='rev'?.12+(i?.06:0):.55+(i?.1:0)):air?(cfg.G==='rev'?.1+(i?.12:0):-.5+(i?.3:0)):Math.sin(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0)))*(cfg.G==='rev'?.36:cfg.G==='horse'?.55:.5)*Math.min(1,mv/6);l.rotation.x+=(tgt-l.rotation.x)*Math.min(1,dt*(boostPose?12:20))});
   if(legZ){const ly=legsRoot.rotation.y;upper.position.x=Math.sin(ly)*legZ;upper.position.z=Math.cos(ly)*legZ}// 上半身は常に脚（馬体）の前側に乗せる
