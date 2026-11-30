@@ -76,7 +76,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 .lkm.on i{color:#ff3b2a;text-shadow:0 0 2px #000}.lkm.on::after{content:'';position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ff3b2a;box-shadow:0 0 4px rgba(255,50,30,.7)}
 .lkm.fl b{animation:lkf .65s ease-out}@keyframes lkf{0%{opacity:0;transform:scale(1.7)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 #lock::before{content:"";position:absolute;inset:0;border:2px dashed #ff3b2a;border-radius:50%;animation:spin 2s linear infinite}
-#lock b{position:absolute;left:44px;top:-4px;font:700 11px "Chakra Petch";color:#ff6a5a;white-space:nowrap;text-shadow:0 1px 2px #000}
+#lock b{position:absolute;left:44px;top:-4px;transform-origin:0 50%;font:700 11px "Chakra Petch";color:#ff6a5a;white-space:nowrap;text-shadow:0 1px 2px #000}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ind{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px}
 .ind::before{content:"";position:absolute;left:0;top:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #ff2a1a;filter:drop-shadow(0 0 4px rgba(255,40,20,.9))}
@@ -4055,7 +4055,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=132;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=133;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4759,10 +4759,12 @@ function lockTick(dt){if(state!=='play'&&state!=='demo'){locks.length=0;return}c
     if(best){locks.push({e:best,p:0,done:false,lost:0,ft:0});lkStep=.05}else lkStep=.1}
   let prog=false,fin=false;for(const l of locks){if(l.done||l.lost)continue;prog=true;l.p+=dt*U.mT/LOCKT;if(l.p>=1){l.p=1;l.done=true;l.ft=now;fin=true}}
   if(state==='play'){if(fin&&now-(LKS.on||0)>.3){play('lkOn',{v:.6});LKS.on=now}else if(prog&&now-(LKS.tk||0)>.085){play('lkTick',{v:.35,rate:.97+rnd()*.06});LKS.tk=now}}}
+// an enemy's radius on screen in CSS pixels (markers are sized from it so a far, small enemy is not buried under a fixed-size marker)
+function scrR(e,H){return e.r*H/(2*Math.tan(cam.fov*Math.PI/360)*Math.max(1,e.m.position.distanceTo(cam.position)))}
 function lockHud(W,H){const box=$('locks');if(!box)return;let i=0;
   for(const l of locks){let el=lkEls[i];if(!el){el=document.createElement('div');el.className='lkm';el.innerHTML='<i>&lt;</i><i>&gt;</i><b>LOCK</b>';box.appendChild(el);lkEls.push(el)}
     tv.copy(l.e.m.position);tv.y+=l.e.r*.4;tv.project(cam);if(tv.z>1){el.style.display='none';i++;continue}el.style.display='block';el.style.left=((tv.x+1)/2*W)+'px';el.style.top=((1-tv.y)/2*H)+'px';
-    const base=l.e.type==='boss'?30:Math.min(26,8+l.e.r*4),g=base+(1-l.p)*(1-l.p)*60;el.children[0].style.transform=`translateX(${-g}px)`;el.children[1].style.transform=`translateX(${g}px)`;el.style.opacity=l.lost?.3:.75;
+    const pr=scrR(l.e,H),k=Math.max(.6,Math.min(1,pr/14)),base=Math.max(7,Math.min(l.e.type==='boss'?60:26,pr*1.1+4)),g=base+(1-l.p)*(1-l.p)*60;el.children[0].style.transform=`translateX(${-g}px) scale(${k})`;el.children[1].style.transform=`translateX(${g}px) scale(${k})`;el.style.opacity=l.lost?.3:.75;
     el.classList.toggle('on',!!l.done);el.classList.toggle('fl',!!l.done&&now-l.ft<.65);i++}
   for(;i<lkEls.length;i++)lkEls[i].style.display='none'}
 function pickTargets(n){
@@ -5236,7 +5238,7 @@ function hudUpdate(){
     const d=e.m.position.distanceTo(P.pos);
     tv.copy(e.m.position);tv.y+=e.r+.8;tv.project(cam);
     if(tv.z<1&&Math.abs(tv.x)<.98&&Math.abs(tv.y)<.98){
-      if(d<110&&(e.hp<e.max||e.type==='boss'||e===lockT)){const el=ehP[hi]||mk(ehP,'eh','<i></i>');hi++;const w=e.type==='boss'?80:30;el.style.display='block';el.style.width=w+'px';el.style.transform=`translate(${(tv.x+1)/2*W-w/2}px,${(1-tv.y)/2*H}px)`;el.firstChild.style.width=((e.fin0?.2*e.hp/e.fin0:e.hp/e.max)*100)+'%'}
+      if(d<110&&(e.hp<e.max||e.type==='boss'||e===lockT)){const el=ehP[hi]||mk(ehP,'eh','<i></i>');hi++;const w=e.type==='boss'?80:Math.round(Math.max(14,Math.min(30,scrR(e,H)*2)));el.style.display='block';el.style.width=w+'px';el.style.transform=`translate(${(tv.x+1)/2*W-w/2}px,${(1-tv.y)/2*H}px)`;el.firstChild.style.width=((e.fin0?.2*e.hp/e.fin0:e.hp/e.max)*100)+'%'}
     }else{
       t2.copy(e.m.position).applyMatrix4(cam.matrixWorldInverse);let x=t2.x,y=t2.y*.4;if(t2.z>0)y=-Math.max(Math.abs(y),t2.z*.6);
       const a=Math.atan2(-y,x),c=Math.cos(a),sn=Math.sin(a),k=Math.min((cx-24)/Math.max(.001,Math.abs(c)),(cy-24)/Math.max(.001,Math.abs(sn)));
@@ -5248,7 +5250,7 @@ function hudUpdate(){
   {const ap=$('aimP'),uy=upper.rotation.y,dl=lockT&&enemies.includes(lockT)?Math.max(10,Math.hypot(lockT.m.position.x-P.pos.x,lockT.m.position.z-P.pos.z)):40;tv.set(P.pos.x+Math.sin(uy)*dl,lockT&&enemies.includes(lockT)?lockT.m.position.y:2.8+P.y,P.pos.z+Math.cos(uy)*dl).project(cam);
    if(tv.z<1&&Math.abs(tv.x)<1.1&&Math.abs(tv.y)<1.1){ap.style.opacity=.9;ap.style.left=((tv.x+1)/2*W)+'px';ap.style.top=((1-tv.y)/2*H)+'px'}else ap.style.opacity=0}
   lockHud(W,H);const lk=$('lock');
-  if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=.72;lk.style.transform=`scale(${lockT.type==='boss'?1.5:1})`;$('lockD').textContent=Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m'}else lk.style.opacity=0}else lk.style.opacity=0;
+  if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=.72;{const sc=Math.max(.45,Math.min(lockT.type==='boss'?2.2:1,scrR(lockT,H)*2.5/40));lk.style.transform=`scale(${sc})`;/* keep the distance text readable */$('lockD').style.transform=`scale(${1/sc})`};$('lockD').textContent=Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m'}else lk.style.opacity=0}else lk.style.opacity=0;
   arms.forEach((a,i)=>{const r=ringRefs[i];if(!r)return;const Wp=a.W;let f,t;
     if(Wp.kind==='gun'){f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo}
     else if(Wp.kind==='beam'){f=a.fireT>0?a.fireT/(Wp.maxT*U.bL):a.cd>0?0:a.ch;t=a.fireT>0?'FIRING':a.cd>0?'COOL':a.ch>=1?'FULL':a.ch>0?Math.round(a.ch*100)+'%':'READY'}
