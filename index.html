@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
@@ -1695,6 +1695,22 @@ function buildLegs(k,P_,G_,D_){
       const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.17,.36,D_,0,0,0,kn,'x');cbox(.3,1.0,.34,G_,0,-.5,0,kn,.06);cbox(.42,.2,.46,D_,0,-1.08,.04,kn,.05);
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
     return 3.05}
+  if(k==='hover'&&!(WIP.hovV2&&!window.HP_TEST)){ // Glider v2 (blockout): a sleek wedge hull clearly floating off the ground on four corner lift nacelles
+    // (downward glowing fans), a low skirt rim, two big rear thrusters with tail fins, and a glow disc + dust ring under the hull
+    const glowM=new THREE.MeshBasicMaterial({color:0x7fe0ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false});
+    {const sh=new THREE.Shape();sh.moveTo(-.95,-1.25);sh.lineTo(.95,-1.25);sh.lineTo(1.1,.6);sh.lineTo(.55,1.45);sh.lineTo(-.55,1.45);sh.lineTo(-1.1,.6);sh.closePath();
+     const g=new THREE.ExtrudeGeometry(sh,{depth:.42,bevelEnabled:true,bevelThickness:.08,bevelSize:.08,bevelSegments:1});g.rotateX(Math.PI/2);g.translate(0,1.32,0);legsRoot.add(new THREE.Mesh(g,P_));
+     const g2=new THREE.ExtrudeGeometry(sh,{depth:.12,bevelEnabled:false});g2.rotateX(Math.PI/2);g2.scale(1.08,1,1.06);g2.translate(0,.86,0);legsRoot.add(new THREE.Mesh(g2,G_))}
+    box(1.4,.05,.05,MK.acc,0,1.36,1.42,legsRoot);for(const sx of[-1,1]){const st=box(.05,.05,1.6,MK.acc,sx*1.0,1.36,-.15,legsRoot);st.rotation.y=sx*.04}
+    cbox(1.1,.38,1.0,G_,0,1.52,-.1,legsRoot,.08);vents(3,.8,.05,D_,0,1.12,1.48,legsRoot,.1);
+    for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const n=new THREE.Group();n.position.set(sx*1.18,.78,sz>0?.95:-1.0);legsRoot.add(n);
+      const sh=new THREE.Mesh(new THREE.CylinderGeometry(.42,.48,.36,16,1,true),G_);sh.material=MK.gm;n.add(sh);const rim=new THREE.Mesh(new THREE.TorusGeometry(.44,.06,6,20),D_);rim.rotation.x=Math.PI/2;rim.position.y=.18;n.add(rim);
+      const fan=new THREE.Group();n.add(fan);for(let b=0;b<5;b++){const bl=box(.78,.03,.12,MK.dk,0,0,0,fan);bl.rotation.set(0,b/5*Math.PI,.25)}wheelL.push(fan);
+      const gd=new THREE.Mesh(new THREE.CircleGeometry(.36,16),glowM);gd.rotation.x=Math.PI/2;gd.position.y=-.16;n.add(gd);cbox(.3,.2,.5,P_,-sx*.3,.15,0,n,.04)}
+    for(const sx of[-1,1]){const t=new THREE.Group();t.position.set(sx*.62,1.32,-1.55);legsRoot.add(t);cyl(.28,.7,G_,0,0,0,t,'z');cyl(.3,.12,D_,0,0,-.38,t,'z');cyl(.2,.06,glowM,0,0,-.44,t,'z');
+      const fin=box(.06,.55,.5,P_,sx*.12,.4,.1,t);fin.rotation.z=-sx*.25;box(.07,.08,.4,MK.acc,sx*.2,.66,.12,t).rotation.z=-sx*.25;flameAt(legsRoot,sx*.62,1.32,-1.95,Math.PI/2,0,1)}
+    const rg=new THREE.Mesh(new THREE.RingGeometry(1.0,1.75,40),new THREE.MeshBasicMaterial({color:0x7fe0ff,transparent:true,opacity:.28,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.06;legsRoot.add(rg);wheelL.push(rg);
+    return 1.9}
   if(k==='hover'){ // Glider: skirted hover hull, glowing lift ring, rear thrusters
     cbox(2.1,.6,2.7,P_,0,1.0,0,legsRoot,.2);cbox(2.5,.32,3.0,G_,0,.62,0,legsRoot,.12);box(2.1,.06,2.2,MK.acc,0,1.32,-.1,legsRoot);cbox(1.0,.5,1.0,G_,0,1.5,0,legsRoot,.1);
     for(const sx of[-1,1]){cbox(.5,.5,1.2,D_,sx*.75,1.0,-1.25,legsRoot,.08);cyl(.2,.3,D_,sx*.75,1.0,-1.9,legsRoot,'z');flameAt(legsRoot,sx*.75,1.0,-2.0,Math.PI/2,0,1);vents(3,.5,.05,D_,sx*.7,1.0,1.36,legsRoot,.12)}
@@ -4495,7 +4511,7 @@ function update(dt){
   if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
     else if(P.anc===3){P.ancT+=dt;P.ancK=Math.max(0,1-P.ancT/.8);if(P.ancT>=.8){P.anc=0;P.ancK=0;AB.leg.cd=LEGS.spider.ab.cd}}else P.ancK=P.anc===2?1:0;
     if(anchorG){anchorG.visible=P.ancK>.02;const sk=P.ancK<.5?.01:Math.min(1,(P.ancK-.5)*2);anchorG.scale.y=Math.max(.01,sk)}}
-  if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;for(const w of wheelL){if(cfg.G==='drone')w.rotation.y+=sp2*dt;else{w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0)}}
+  if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;for(const w of wheelL){if(cfg.G==='drone')w.rotation.y+=sp2*dt;else if(w.material)w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0);else w.rotation.y+=(AB.leg.act>0?40:22)*dt}
     if(cfg.G==='hover'){legsRoot.position.y=Math.sin(now*2.4)*.07;if(rnd()<Math.min(.5,mv/25))puff(tv.set(P.pos.x+(rnd()-.5)*2,.25,P.pos.z+(rnd()-.5)*2),.8,0x7a6a58,.2)}}
   if(cfg.G!=='tank'&&cfg.G!=='hover'&&cfg.G!=='drone'&&!air&&P.hov<.1&&mv>1.5){const si=Math.floor(P.ph/Math.PI);if(si!==P.ls){P.ls=si;SFX.step(Math.min(1,mv/12)*(cfg.G==='rev'?.75:1));shake=Math.max(shake,.04)}}
   if(P.eng)motorSet(P.eng,Math.min(1,mv/14));
