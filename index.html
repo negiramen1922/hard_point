@@ -2099,8 +2099,8 @@ const DEF=[
  ['stepQk',4,.6,(c,o)=>{const b=chain(c,o,1.6,.7,.1,1800),t=.02;eO(c,b,t,{f:48*vr(.05),f1:42,v:.95,a:.004,d:.14});eN(c,b,t,{buf:bB,type:'lowpass',f:200*vr(.1),v:1.1,d:.15});
    eN(c,b,t+.005,{buf:bB,type:'bandpass',f:420,q:1.2,v:.4,d:.07});eN(c,b,t,{f:900,q:.8,v:.25,d:.04});eN(c,b,t+.05,{f:2200*vr(.1),q:1.6,v:.12,a:.015,d:.09})}],
  // Tarantula: hard spikes punch into the ground — a short dry stab (crunch of grit), a little thump, no ringing
- ['stepTar',6,.3,(c,o)=>{const b=chain(c,o,1.6,.6,.08,4000),t=.004;eN(c,b,t,{type:'highpass',f:1500,v:.5,d:.012});eN(c,b,t+.004,{f:2200*vr(.15),q:1.2,v:.45,d:.035});
-   eN(c,b,t,{buf:bB,type:'lowpass',f:220,v:.9,d:.07});eO(c,b,t,{f:58*vr(.06),f1:50,v:.45,a:.003,d:.06})}],
+ ['stepTar',6,.32,(c,o)=>{const b=chain(c,o,1.6,.6,.08,3000),t=.004;eN(c,b,t,{type:'highpass',f:1000,v:.4,d:.012});eN(c,b,t+.004,{f:1400*vr(.15),q:1.2,v:.45,d:.04});
+   eN(c,b,t,{buf:bB,type:'lowpass',f:170,v:1,d:.08});eO(c,b,t,{f:48*vr(.06),f1:42,v:.5,a:.003,d:.07})}],
  // Chariot: heavy armoured hooves — a deep thud with a hard knock on top and grit
  ['hoof',6,.35,(c,o)=>{const b=chain(c,o,1.7,.7,.12,2500),t=.004;eO(c,b,t,{f:55*vr(.06),f1:48,v:.9,a:.003,d:.1});eN(c,b,t,{buf:bB,type:'lowpass',f:240*vr(.1),v:1.2,d:.12});
    eN(c,b,t,{f:650*vr(.12),q:2.2,v:.55,d:.045});eN(c,b,t+.005,{f:1800,q:1,v:.15,d:.03})}],
@@ -3838,7 +3838,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=102;
+const BUILD=103;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
