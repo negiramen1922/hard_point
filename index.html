@@ -3158,6 +3158,10 @@ function rigStep(e,p,dt){const u=e.ru,K=RIG_K[e.kind]||RIG_K.drone;
 function bossBeam(e,p,d,dt){
   if(bossPhase(e,p,dt))return true;
   if(e.kind!=='spider')return false;
+  /* knocked off balance by a gas-tank blast: the beam is cut, the legs buckle and she reels in place */
+  if(e.sst>0){e.sst-=dt;const fw=new V(Math.sin(e.m.rotation.y),0,Math.cos(e.m.rotation.y));stunStars(e,fw);if(e.ru){e.ru.uC.value=.55+Math.sin(now*5)*.1;e.ru.uP.value=0;e.ru.uK.value=0;e.ru.uR.value=0}
+    if(rnd()<dt*6)spark(tv.set(p.x+(rnd()-.5)*6,p.y+1+rnd()*3,p.z+(rnd()-.5)*6),2,6);
+    if(e.sst<=0){e.sst=0;stunStarsOff(e);e.bcd=Math.max(e.bcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}return true}
   if((e.phs||0)>=2){e.spw=(e.spw||2)-dt;if(e.spw<=0&&enemies.length<40){e.spw=2.6;for(let k=0;k<3;k++){const a=rnd()*TAU;spawn('drone',new V(p.x-Math.sin(e.m.rotation.y)*5+Math.cos(a)*2,0,p.z-Math.cos(e.m.rotation.y)*5+Math.sin(a)*2))}puff(tv.set(p.x,2,p.z),3,0x2f6a2a,.6)}}
   if(!e.bs){if(e.bcd==null)e.bcd=5;e.bcd-=dt;if(e.bcd>0||e.js||d>120)return false;
     e.bs='charge';e.bt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);toast('超大型ビーム チャージ中！ 赤い射線から離れろ');play('warp',{v:1,rate:.55});play('bcrouch',{v:.9,rate:.7})}
@@ -3608,7 +3612,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=64;
+const BUILD=65;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3667,10 +3671,11 @@ const TIPS=[
  {t:'スラスターなどのドライブアビリティで、ボスの突進や予告範囲から一気に抜け出せる'},
  {t:'格納庫から入れる訓練場では、組んだ機体をその場で試運転できる。DPS も表示される'}];
 function tipFor(by,noModel){const A=noModel?TIPS.filter(x=>!x.m):TIPS,m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:A;return esc(L[Math.floor(Math.random()*L.length)].t)}
-// a gas-tank blast stuns the bosses that have a stagger (FENRIR, JORMUNGANDR) unless they are mid-air or already reeling
+// a gas-tank blast stuns FENRIR, JORMUNGANDR and NORN QUEEN unless they are mid-air or already reeling
 function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;
   if(e.kind==='quad'&&e.fs!=='stun'){e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru){e.ru.uA.value=0;e.ru.uU.value=0;e.ru.uP.value=0}}
   else if(e.kind==='arma'&&e.as!=='stun'){e.as='stun';e.at=0;e.bs='stun';dropFx(e.wl);e.wl=null;if(e.ball)e.ball.visible=false;if(e.bodyG){e.bodyG.visible=true;e.bodyG.scale.setScalar(1)}for(const L of e.legs)L.hip.visible=true}
+  else if(e.kind==='spider'&&!(e.sst>0)){e.sst=(e.phs||0)>=2?2.5:3.5;if(e.bs){e.bs=null;if(e.bm)e.bm.visible=e.bc.visible=false;if(e.glow)e.glow.visible=false;dropFx(e.wl);e.wl=null;megaLoop(false)}}
   else return;toast(eName(e)+' が爆発に巻き込まれた！ 今がチャンス');bossVoice(e,p,1.4,0,.8);if(SET.slow)slowT=Math.max(slowT,.3)}
 function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,true);const W=$('ldW');W.classList.remove('hide','out');ldProg();const cv=$('ldCv');
   if(!LD){const Rr=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});Rr.setPixelRatio(Math.min(2,devicePixelRatio||1));const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffe8d0,0x302018,1.05));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,3,2.5);S.add(dl);const rl=new THREE.DirectionalLight(0x7fe0ff,.5);rl.position.set(-3,1.5,-2);S.add(rl);
