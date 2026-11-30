@@ -1717,11 +1717,13 @@ function buildLegs(k,P_,G_,D_){
       if(front){cyl(.26,.5,D_,0,0,0,leg,'x');cbox(.5,1.1,.66,P_,0,-.45,.05,leg,.12);box(.05,.8,.06,MK.acc,sx*.26,-.45,.05,leg)}
       else{/* hind leg: a big muscular haunch (gaskin) */cyl(.34,.56,D_,0,0,0,leg,'x');const hn=cbox(.62,1.2,1.0,P_,0,-.42,-.05,leg,.2);hn.rotation.x=.12;box(.05,.9,.06,MK.acc,sx*.32,-.45,.1,leg);cyl(.07,.9,MK.gm,0,-.5,.48,leg).rotation.x=.25}
       const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.21,.42,D_,0,0,0,kn,'x');{const kc=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),P_);kc.scale.set(1,1,.7);kc.position.z=front?.15:-.15;kn.add(kc)}
-      cbox(.26,.9,.28,G_,0,-.48,0,kn,.06);cyl(.06,.75,D_,0,-.48,front?-.17:.17,kn);cyl(.13,.3,D_,0,-.95,0,kn,'x');
-      /* hoof: a long toe in front, a short heel at the back, an arched gap underneath between them */
-      {const hf=new THREE.Group();hf.position.set(0,-1.06,0);kn.add(hf);cbox(.44,.16,.82,P_,0,.02,.06,hf,.06);
-       const toe=cbox(.46,.26,.46,P_,0,-.17,.32,hf,.07);toe.rotation.x=-.1;box(.42,.04,.05,MK.acc,0,-.02,.55,hf);cbox(.42,.26,.16,P_,0,-.17,-.27,hf,.05);
-       const ar=new THREE.Mesh(new THREE.TorusGeometry(.14,.045,6,14,Math.PI),MK.dk);ar.rotation.y=Math.PI/2;ar.position.set(0,-.3,.02);hf.add(ar);box(.46,.04,.44,MK.dk,0,-.31,.32,hf);box(.44,.04,.16,MK.dk,0,-.31,-.27,hf)}
+      /* lower leg: the shin flares straight down into a skirt-shaped hoof — four tapered armour panels, each with an arched opening where it meets the ground */
+      cbox(.26,.55,.28,G_,0,-.32,0,kn,.06);cyl(.06,.5,D_,0,-.3,front?-.17:.17,kn);
+      {const H=.85,wt=.3,wb=.72,r=.2,base=-1.39,sh=new THREE.Shape();sh.moveTo(-wb/2,0);sh.lineTo(-r,0);sh.absarc(0,0,r,Math.PI,0,true);sh.lineTo(wb/2,0);sh.lineTo(wt/2,H);sh.lineTo(-wt/2,H);sh.closePath();
+       const g=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});g.translate(0,0,-.03);const tilt=Math.atan2((wb-wt)/2,H);
+       for(let k=0;k<4;k++){const pg=new THREE.Group();pg.position.set(0,base,0);pg.rotation.y=k*Math.PI/2;kn.add(pg);const pm=new THREE.Mesh(g,P_);pm.position.z=wb/2;pm.rotation.x=-tilt;pg.add(pm)}
+       const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,4),MK.acc);rim.rotation.y=Math.PI/4;rim.position.y=base+H-.06;kn.add(rim);
+       const sole=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.05,4,1,true),MK.dk);sole.rotation.y=Math.PI/4;sole.position.y=base+.03;sole.material=new THREE.MeshLambertMaterial({color:0x1c1d22,side:THREE.DoubleSide});kn.add(sole)}
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
     return 3.05}
   if(k==='horse'){ // Centaur: armoured horse barrel with four jointed legs; humanoid torso rides at the front
