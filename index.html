@@ -1421,23 +1421,24 @@ function vents(n,w,h,m,x,y,z,p,gap){for(let i=0;i<n;i++)box(w,h,.04,m,x,y-(i-(n-
 function buildTorso(k,cw,P_,G_,D_){const U_=upper;
   if(k==='cerb'&&!(WIP.cerbV2&&!window.HP_TEST)){ // Cerberus v2 (blockout): a wide heavy gun platform — broad chest, a shoulder yoke carrying the two outer guns far apart
     // on armoured pylons, the centre gun raised on a spine mount. Overload: the chest limiter shutters slide open over a glowing core, heat channels on the pylons
-    // light up, and a fan of radiator fins on the back swings up and glows (cerbOv, driven in bodyTick)
+    // light up, and the clamshell doors on the back swing open over a glowing radiator and the pylon side panels lift (cerbOv, driven in bodyTick)
     ovMat=new THREE.MeshLambertMaterial({color:0x3a1a10,emissive:0x000000});
     cbox(2.1,1.0,1.25,G_,0,1.0,0,U_,.16);for(const sd of[-1,1]){const pl=cbox(.86,.62,.24,P_,sd*.58,1.08,.62,U_,.06);pl.rotation.set(-.2,-sd*.22,0);box(.05,.5,.04,MK.acc,sd*.96,1.06,.62,U_).rotation.y=-sd*.22}
     const core=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.12,12),ovMat);core.rotation.x=Math.PI/2;core.position.set(0,1.12,.62);U_.add(core);
     const shL=cbox(.4,.78,.12,P_,-.2,1.12,.72,U_,.03),shR=cbox(.4,.78,.12,P_,.2,1.12,.72,U_,.03);box(.04,.5,.03,MK.acc,0,1.12,.79,U_);
     cbox(.9,.26,.16,D_,0,.62,.6,U_,.04);vents(3,.7,.05,D_,0,.62,.69,U_,.07);
-    // shoulder yoke and pylons
+    // shoulder yoke and pylons (their outer armour panels swing up on Overload to bare glowing radiator grilles)
+    const pans=[];
     cbox(3.3,.32,.9,P_,0,1.56,0,U_,.08);box(3.0,.06,.05,MK.acc,0,1.66,.46,U_);
-    for(const sd of[-1,1]){cbox(.8,.95,1.1,P_,sd*1.72,1.25,.05,U_,.1);cbox(.86,.2,1.16,G_,sd*1.72,1.8,.05,U_,.05);for(let q=0;q<3;q++)box(.04,.6,.05,ovMat,sd*2.13,1.2,-.3+q*.25,U_);
+    for(const sd of[-1,1]){cbox(.8,.95,1.1,P_,sd*1.72,1.25,.05,U_,.1);cbox(.86,.2,1.16,G_,sd*1.72,1.8,.05,U_,.05);for(let q=0;q<5;q++)box(.04,.62,.07,ovMat,sd*2.12,1.22,-.34+q*.17,U_);{const pg=new THREE.Group();pg.position.set(sd*2.15,1.62,.05);U_.add(pg);cbox(.08,.8,.98,P_,0,-.4,0,pg,.03);box(.03,.06,.8,MK.acc,sd*.04,-.7,0,pg);pans.push(pg)}
       cbox(.3,.5,.3,D_,sd*1.72,.62,.05,U_,.05);const br=cbox(.16,.9,.16,G_,sd*1.25,1.15,-.3,U_,.03);br.rotation.z=sd*.6}
     // centre gun spine mount
     cbox(.7,.5,.8,G_,0,1.95,.1,U_,.06);cbox(.5,.16,.6,D_,0,2.22,.12,U_,.04);
     // back: radiator fan + twin stacks
-    cbox(1.5,.9,.6,G_,0,1.05,-.82,U_,.06);const fins=[];
-    for(let q=0;q<7;q++){const a=(q-3)*.26,fg=new THREE.Group();fg.position.set(Math.sin(a)*.3,1.45,-1.05);fg.rotation.z=-a;U_.add(fg);const fp=new THREE.Group();fg.add(fp);cbox(.24,1.5,.07,G_,0,.75,0,fp,.02);box(.15,1.3,.03,ovMat,0,.78,-.045,fp);box(.15,1.3,.03,ovMat,0,.78,.045,fp);box(.26,.12,.09,MK.acc,0,1.46,0,fp);fins.push(fp)}
+    cbox(1.5,.95,.6,G_,0,1.08,-.82,U_,.06);for(let q=0;q<7;q++)box(.08,.8,.06,ovMat,-.48+q*.16,1.08,-1.12,U_);box(1.2,.06,.08,D_,0,.66,-1.12,U_);box(1.2,.06,.08,D_,0,1.5,-1.12,U_);
+    const doors=[];for(const sd of[-1,1]){const dg=new THREE.Group();dg.position.set(sd*.64,1.08,-1.17);U_.add(dg);cbox(.64,.92,.1,P_,-sd*.32,0,0,dg,.03);box(.05,.7,.03,MK.acc,-sd*.52,0,-.06,dg);for(const y of[-.3,.3])cyl(.05,.12,D_,0,y,0,dg);doors.push(dg)}
     for(const sd of[-1,1]){cyl(.15,.8,D_,sd*.62,1.55,-.95,U_);cyl(.18,.08,MK.gm,sd*.62,1.95,-.95,U_)}ovStk=[new V(.62,2.05,-.95),new V(-.62,2.05,-.95),new V(0,1.4,-1.15)];
-    cerbOv={sh:[shL,shR],fins,o:0};
+    cerbOv={sh:[shL,shR],doors,pans,o:0};
   }else if(k==='cerb'){ // Cerberus: broad hunched hound chest, armoured collar carrying three gun-heads, glowing heat-sink spine
     ovMat=new THREE.MeshLambertMaterial({color:0x3a1a10,emissive:0x000000});
     cbox(1.9,.9,1.2,P_,0,1.0,0,U_,.16);for(const s of[-1,1]){const pl=cbox(.9,.55,.24,P_,s*.46,1.1,.62,U_);pl.rotation.set(-.25,-s*.18,0);cbox(.42,.85,1.05,G_,s*1.05,.92,0,U_,.08);box(.06,.6,.9,MK.acc,s*1.27,.95,0,U_)}
@@ -1696,6 +1697,10 @@ function buildMech(){
       const sh=new THREE.Shape();sh.moveTo(.3,.16);sh.lineTo(-.28,.12);sh.lineTo(-.46,-.3);sh.lineTo(.18,-.36);const eg=new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:false});eg.translate(0,0,-.035);const pl=new THREE.Mesh(eg,P_);pl.rotation.y=-s*Math.PI/2;hp.add(pl);
       const st=box(.075,.05,.5,MK.acc,0,.1,-.05,hp);st.rotation.x=.06;cyl(.07,.08,D_,s*.04,0,.05,hp,'x')}
     const rp=cbox(.5,.3,.08,P_,0,-.06,-.3,upper,.03);rp.rotation.x=-.25}
+  else if(cfg.G!=='tank'&&cfg.B==='cerb'&&!(WIP.cerbV2&&!window.HP_TEST)){/* Cerberus v2: a heavy waist to carry the wide gun platform */
+    cbox(1.75,.6,1.05,G_,0,.02,0,upper,.1);cbox(1.3,.55,.9,D_,0,.5,0,upper,.08);box(1.1,.06,.05,MK.acc,0,.62,.46,upper);
+    for(const s of[-1,1]){const hp=cbox(.4,.78,1.0,P_,s*.98,-.05,0,upper,.08);hp.rotation.z=s*.12;box(.05,.5,.7,MK.acc,s*1.18,0,0,upper).rotation.z=s*.12}
+    for(const s of[-1,1]){const f=cbox(.62,.5,.14,P_,s*.34,-.24,.56,upper,.04);f.rotation.x=.16}cbox(.3,.4,.16,G_,0,-.2,.58,upper,.04);const bk=cbox(1.1,.5,.14,P_,0,-.2,-.55,upper,.04);bk.rotation.x=-.16}
   else if(cfg.G!=='tank'&&cfg.B==='lanc'&&!(WIP.lancV2&&!window.HP_TEST)){/* Lancelot v2: overlapping metal faulds instead of the cloth tabard */
     cbox(1.1,.44,.76,G_,0,0,0,upper,.08);for(let r=0;r<2;r++)for(const s of[-1,1]){const f=cbox(.5,.32,.1,P_,s*.27,-.12-r*.26,.42+r*.03,upper,.03);f.rotation.x=.18+r*.08;box(.4,.03,.02,MK.acc,s*.27,-.02-r*.26,.47+r*.04,upper).rotation.x=.18}
     for(const s of[-1,1])for(let r=0;r<2;r++){const t=cbox(.1,.34,.52,P_,s*(.6+r*.04),-.12-r*.24,0,upper,.03);t.rotation.z=s*(.22+r*.06)}const bk=cbox(.8,.36,.1,P_,0,-.12,-.42,upper,.03);bk.rotation.x=-.2;cyl(.3,.5,D_,0,.42,0,upper)}
@@ -4246,7 +4251,7 @@ function bodyTick(dt){const act=AB.body.act>0;hailTick();
     else if(P.ovW){P.ovW=false;P.stun=1.5;P.ovH=1;play('vent',{v:1});SFX.clank(true);shake=Math.max(shake,.4);
       if(ovStk)for(const sk of ovStk)for(let k=0;k<8;k++){t3.copy(sk);upper.localToWorld(t3);t3.x+=(rnd()-.5)*.6;t3.z+=(rnd()-.5)*.6;puff(t3,1.4+rnd(),0xd8d2c8,3+rnd()*3)}}
     else P.ovH=Math.max(0,(P.ovH||0)-dt*(P.stun>0?.4:.6));
-    if(cerbOv){const X=cerbOv;X.o+=((act?1:0)-X.o)*Math.min(1,dt*(act?5:2));const e=X.o*X.o*(3-2*X.o);X.sh[0].position.x=-.2-.42*e;X.sh[1].position.x=.2+.42*e;for(const f of X.fins)f.rotation.x=-1.25*(1-e)}
+    if(cerbOv){const X=cerbOv;X.o+=((act?1:0)-X.o)*Math.min(1,dt*(act?5:2));const e=X.o*X.o*(3-2*X.o);X.sh[0].position.x=-.2-.42*e;X.sh[1].position.x=.2+.42*e;X.doors.forEach((d,i)=>d.rotation.y=(i?-1:1)*1.35*e);X.pans.forEach((g,i)=>g.rotation.z=(i?1:-1)*1.1*e)}
     const h=P.ovH||0;if(ovMat){const fl=act?.9+Math.sin(now*(10+u*20))*.1:1;ovMat.emissive.setRGB(Math.min(1,h*1.3)*fl,h*h*.75*fl,h*h*h*h*.6*fl);ovMat.color.setRGB(.23+h*.5,.1+h*h*.3,.06+h*h*h*.3)}
     if(act&&ovStk){P.ovP=(P.ovP||0)-dt;if(P.ovP<=0){P.ovP=.7-.55*u;for(const sk of ovStk){t3.copy(sk);upper.localToWorld(t3);puff(t3,.7+u*.9,u>.6?0x1e1a16:0x3a3430,2.5+u*2)}play('puffb',{v:.3+u*.45,rate:1.15-u*.3});if(u>.5){t3.copy(ovStk[0]);upper.localToWorld(t3);spark(t3,2+Math.round(u*4),6)}}}
     if(P.stun>0&&ovStk&&rnd()<dt*30){const sk=ovStk[Math.floor(rnd()*ovStk.length)];t3.copy(sk);upper.localToWorld(t3);puff(t3,1+rnd()*.6,0xd8d2c8,3+rnd()*2)}}
