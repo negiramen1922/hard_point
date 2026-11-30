@@ -1337,11 +1337,11 @@ function buildMount(i,t){
       const p1=box(.07,.07,.6,MK.gm,0,0,.2,pg2);p1.rotation.x=-.25;const tp=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),cyMat);tp.position.set(0,.12,.48);pg2.add(tp);a.prong.push(tp)}
     a.tip=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),cyMat);a.tip.position.set(0,0,2.35);w.add(a.tip);a.mz.position.set(0,0,2.4);a.arcT=0;
     a.mag=cbox(.3,.36,.5,mat.mag,s*.36,-.1,.45,w,.04);box(.04,.26,.36,cyMat,s*.52,-.1,.45,a.mag.parent);
-  }else if(t==='harpoon'){ // Gungnir: long heavy launcher tube, receiver with box mag and grip, cable reel on the side, a huge barbed harpoon riding under the barrel
+  }else if(t==='harpoon'){ // Gungnir: long heavy launcher tube, receiver with box mag and grip, cable reel on the side, a huge barbed harpoon loaded in the barrel, its head sticking out of the muzzle
     cbox(.56,.6,1.5,G_,0,0,.3,w,.09);box(.58,.07,1.2,MK.acc,0,.33,.3,w);cbox(.36,.5,.5,mat.mag,0,-.5,.45,w,.05);cbox(.18,.42,.24,D_,0,-.42,-.2,w,.04);
     cyl(.24,2.5,MK.gm,0,.06,2.2,w,'z');cyl(.28,.3,D_,0,.06,1.2,w,'z');cyl(.3,.34,D_,0,.06,3.35,w,'z');cyl(.18,.1,MK.dk,0,.06,3.53,w,'z');for(let q=0;q<3;q++)box(.5,.05,.12,MK.dk,0,.06,1.6+q*.45,w);
-    box(.12,.14,2.3,MK.dk,0,-.3,2.1,w);const rl=new THREE.Group();rl.position.set(s*.38,-.12,.35);w.add(rl);cyl(.26,.18,MK.dk,0,0,0,rl,'x');cyl(.17,.2,MK.acc,0,0,0,rl,'x');a.reel=rl;
-    a.spike=harpoonMesh();a.spike.position.set(0,-.3,3.05);w.add(a.spike);a.mz.position.set(0,-.3,4.15);a.mag=null;a.hp=null;a.cd=0;
+    const rl=new THREE.Group();rl.position.set(s*.38,-.12,.35);w.add(rl);cyl(.26,.18,MK.dk,0,0,0,rl,'x');cyl(.17,.2,MK.acc,0,0,0,rl,'x');a.reel=rl;
+    a.spike=harpoonMesh();a.spike.position.set(0,.06,3.05);w.add(a.spike);a.mz.position.set(0,.06,4.15);/* the harpoon is loaded in the barrel itself: its shaft sits inside the tube and the barbed head sticks out of the muzzle */a.mag=null;a.hp=null;a.cd=0;
   }else if(t==='flame'){ // Inferno: twin fuel tanks, igniter block, flared nozzle with a pilot light
     cbox(.46,.46,1.0,G_,0,0,.45,w,.08);box(.48,.06,.8,MK.acc,0,.26,.45,w);
     for(const q of[-1,1]){cyl(.15,.9,MKR,s*.38,-.05+q*.0,.35+q*.0,w,'z').position.set(s*.36,q*.15-.02,.35);cyl(.16,.06,D_,s*.36,q*.15-.02,.82,w,'z')}
@@ -3777,7 +3777,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=90;
+const BUILD=91;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
