@@ -1724,7 +1724,7 @@ function buildLegs(k,P_,G_,D_){
     for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const a=Math.atan2(sz,sx),arm=cbox(1.0,.16,.26,G_,sx*.68,1.6,sz*.6,DR,.04);arm.rotation.y=-a;const ap=box(.9,.05,.12,MK.acc,sx*.68,1.69,sz*.6,DR);ap.rotation.y=-a;
       const dg=new THREE.Group();dg.position.set(sx*1.22,1.62,sz*1.12);dg.rotation.set(sz*.08,0,-sx*.08);DR.add(dg);
       const sh=new THREE.Mesh(new THREE.CylinderGeometry(.66,.6,.3,24,1,true),P_);sh.material=P_;dg.add(sh);const rim=new THREE.Mesh(new THREE.TorusGeometry(.66,.06,6,24),G_);rim.rotation.x=Math.PI/2;rim.position.y=.15;dg.add(rim);
-      for(let q=0;q<4;q++){const gb=box(1.25,.025,.03,MK.dk,0,.17,0,dg);gb.rotation.y=q*Math.PI/4}cbox(.24,.2,.3,G_,-sx*.6,0,-sz*.2,dg,.04);
+      for(let q=0;q<4;q++){const gb=box(1.25,.025,.03,MK.dk,0,.17,0,dg);gb.rotation.y=q*Math.PI/4}/* stator vanes across the exhaust underneath */for(let q=0;q<6;q++){const sv=new THREE.Group();sv.rotation.y=q/6*Math.PI;dg.add(sv);const v=box(1.08,.1,.03,MK.gm,0,-.08,0,sv);v.rotation.x=.35}cyl(.16,.16,MK.dk,0,-.12,0,dg);cbox(.24,.2,.3,G_,-sx*.6,0,-sz*.2,dg,.04);
       const pr=new THREE.Group();dg.add(pr);for(let b=0;b<5;b++){const bl=box(1.1,.025,.16,MK.gm,0,0,0,pr);bl.rotation.set(0,b/5*Math.PI,.22)}const hub=cyl(.12,.14,glowM,0,0,0,pr);wheelL.push(pr)}
     return 3.1}
   if(k==='drone'){ // Dragonfly: X-frame with four ducted fans (built 1.5x)
