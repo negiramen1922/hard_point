@@ -1492,6 +1492,17 @@ function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.
 // Centaur drive (made in Meshy): armoured horse body with a segmented tail; each leg is thigh + shin on hip and knee joints, driven by the horse gait.
 // The model is shifted back so the humanoid upper body (legZ ahead of centre) rides on its chest.
 // Dragonfly (made in Meshy): octagonal hub on four arms with a ducted fan at each end; the rotors inside the ducts are separate parts and spin
+// Dragonfly downwash while flying: a column of streaking air pushed down out of each duct, and dust blown out in a ring on the ground below
+let DW=null;const dwTex=(()=>{const cv=document.createElement('canvas');cv.width=64;cv.height=128;const g=cv.getContext('2d');
+  for(let i=0;i<26;i++){const x=Math.random()*64,w=1+Math.random()*3,y=Math.random()*128,h=20+Math.random()*60,gr=g.createLinearGradient(0,y,0,y+h);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.5,'rgba(255,255,255,.9)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(x,y,w,h);g.fillRect(x,y-128,w,h)}
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t})();
+function droneWash(){DW=null;const mt=new THREE.MeshBasicMaterial({map:dwTex,color:0xdfeef8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),cones=[];
+  legsRoot.updateMatrixWorld(true);for(const w of wheelL){const p=new V();w.getWorldPosition(p);legsRoot.worldToLocal(p);const L=5,c=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.5,L,16,1,true),mt);c.position.set(p.x,p.y-L/2-.1,p.z);c.visible=false;legsRoot.add(c);cones.push(c)}
+  DW={mt,cones,k:0,dt:0}}
+function dwTick(dt){if(!DW||cfg.G!=='drone')return;const on=AB.leg.act>0;DW.k+=((on?1:0)-DW.k)*Math.min(1,dt*(on?6:3));const vis=DW.k>.02;for(const c of DW.cones)c.visible=vis;if(!vis)return;
+  DW.mt.opacity=.3*DW.k;dwTex.offset.y=(dwTex.offset.y+dt*3.5)%1;DW.dt-=dt;
+  const fl=Math.max(0,floorAt(P.pos.x,P.pos.z,P.y,1.4)),h=P.y-fl;if(on&&h<14&&DW.dt<=0){DW.dt=.05;const k=1-h/14;
+    for(let q=0;q<3;q++){const a=rnd()*TAU,r=2+rnd()*2.5;puff(tv.set(P.pos.x+Math.cos(a)*r,fl+.3,P.pos.z+Math.sin(a)*r),(.6+rnd()*.6)*(.4+k),0x8a7a68,.15);/* blown outward */smokes[(smi-1+smokes.length)%smokes.length].v.set(Math.cos(a)*(6+rnd()*4)*k,.3,Math.sin(a)*(6+rnd()*4)*k)}}}
 function dflySculpt(){if((WIP.dflyModel&&!window.HP_TEST)||!MD.w_dfly)return;const S=2.7,Y=2.33,M=wpMat('dfly'),fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});wheelL.length=0;
   const b=new THREE.Mesh(wpGeo('dfly','body'),M);b.scale.setScalar(S);b.position.y=Y;legsRoot.add(b);
@@ -1764,7 +1775,7 @@ function buildLegs(k,P_,G_,D_){
     for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const arm=cbox(1.3,.14,.2,P_,sx*.6,1.55,sz*.6,DR,.04);arm.rotation.y=Math.atan2(sz,sx)*-1;
       const dg=new THREE.Group();dg.position.set(sx*1.2,1.55,sz*1.2);DR.add(dg);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.1,8,24),G_);ring.rotation.x=Math.PI/2;dg.add(ring);box(.08,.25,.08,D_,0,-.12,0,dg);
       const pr=new THREE.Group();dg.add(pr);for(let b=0;b<3;b++){const bl=box(1.05,.03,.14,MK.paint,0,0,0,pr);bl.rotation.y=b*Math.PI/3}cyl(.1,.12,mat.acc,0,0,0,pr);wheelL.push(pr)}
-    dflySculpt();return 3.1}
+    dflySculpt();droneWash();return 3.1}
   const rev=k==='rev',SC=rev?.96:1.16;
   for(const s of[-1,1]){
     const leg=new THREE.Group();leg.position.set(s*(rev?.5:.52),3.05*SC,0);leg.scale.setScalar(SC);legsRoot.add(leg);
@@ -1852,7 +1863,7 @@ function buildMech(){
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
-  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;tarH=0;jugStk=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
+  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;DW=null;tarH=0;jugStk=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
   upper=new THREE.Group();upper.position.set(0,hipY,legZ);mech.add(upper);
   const cw=fort?1.7:cfg.B==='lite'?1.0:cfg.B==='quad'?1.4:cfg.B==='rapt'?1.2:1.32;
   // pelvis + skirt armour (not on tracked chassis)
@@ -3801,7 +3812,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=98;
+const BUILD=99;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4801,7 +4812,7 @@ function update(dt){
   // barrier
   if(U.regen)P.hp=Math.min(P.max,P.hp+P.max*.008*U.regen*dt);
   if(P.bar>0){P.bar-=dt;if(P.bar<=0){P.bar=0;AB.body.act=0}}
-  fortRxTick(dt,P.bar>0);rippleTick(dt);tkShTick(dt);jugSmoke(dt);if(hnBcn)hnBcn.rotation.y+=dt*4;bubble.visible=P.bar>0;if(bubble.visible){bubble.rotation.y+=dt*.6;bubMat.opacity=.1+Math.sin(now*6)*.04}
+  fortRxTick(dt,P.bar>0);rippleTick(dt);tkShTick(dt);jugSmoke(dt);dwTick(dt);if(hnBcn)hnBcn.rotation.y+=dt*4;bubble.visible=P.bar>0;if(bubble.visible){bubble.rotation.y+=dt*.6;bubMat.opacity=.1+Math.sin(now*6)*.04}
   // missiles
   for(const m of missiles){if(!m.on)continue;
     if(m.delay>0){m.delay-=dt;if(m.delay<=0){m.src.getWorldPosition(m.m.position);if(m.src.userData.fwd){m.src.getWorldDirection(t3);m.v.copy(t3).multiplyScalar(24).add(tv.set((rnd()-.5)*3,(rnd()-.5)*2,(rnd()-.5)*3));if(m.src.userData.rear){const rp=new V(),bd=t3.clone().negate();m.src.userData.rear.getWorldPosition(rp);backblast(rp,bd,true)}}else m.v.set((rnd()-.5)*7,15+rnd()*5,(rnd()-.5)*7).addScaledVector(fw,4);m.m.visible=true;play('mfire',{v:.7,rate:.95+rnd()*.15,lim:200});if(HS)HS.n++;puff(m.m.position,.6,0xb8b2a6,.8)}continue}
