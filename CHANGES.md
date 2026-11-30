@@ -7,6 +7,7 @@
 
 ## 未公開（テスト版にのみ反映）
 
+- Dragonfly のファンが回るとき、ダクトの内側のカバーや腕の付け根まで一緒に回っていたのを修正（回るのは中心の軸と羽だけに）
 - ドライブ Chariot と Dragonfly の3Dモデルを 1.2 倍の大きさに
 - NIDHOGG の地中からの奇襲・潜り込みが、フライトで高く飛んでいる Dragonfly にも当たるように（上方向の当たり判定 8m→22m）。跳び移りの体当たりも上方向に少し当たりやすく
 - ボディ（Bastion・Phantom・Lancelot・Cerberus・Legion・Dragoon）とドライブ（Quake・Tarantula・Chariot・Juggernaut・Dragonfly）の新しい3Dモデルを本番公開の対象に。バージョン表示を 1.1.xxx → 1.2.xxx に（テスト版は 1.3.xxx）
