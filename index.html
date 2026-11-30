@@ -634,6 +634,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,revV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
+if(WIP.revV2&&window.HP_TEST)LEGS.rev.n='Quake';/* Grasshopper v2: armoured stomping legs, renamed */
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';if(UNL.includes('B:spec')){UNL=UNL.filter(x=>x!=='B:spec');SCRAP+=UNLOCK_COST;refundMsg='機体 Specter は廃止になりました。<br>解禁に使った '+UNLOCK_COST+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
@@ -4180,6 +4181,7 @@ const UP=[
  {id:'phase',n:'時空干渉弾',d:'ゲートから出てきて2秒以内の敵に3倍ダメージ',tag:'レア',rare:1,f:()=>{U.phase=1},max:1},
  {id:'crit',n:'弱点解析AI',d:'15%の確率でダメージ3倍',tag:'レア',rare:1,f:()=>{U.crit+=.15},max:2},
 ];
+if(WIP.revV2&&window.HP_TEST)for(const u of UP)if(u.tag==='Grasshopper')u.tag='Quake';/* Grasshopper is renamed Quake on the test site */
 const magOf=a=>Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
 const anchOn=()=>cfg.G==='spider'&&P.anc===2;const odOn=()=>(U.od&&P.hp<P.max*.3)||anchOn();
 const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>(odOn()?1.3:1)*(ovOn()?1.4:1)*(P.amb>0?1.5:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?1.5:1);
