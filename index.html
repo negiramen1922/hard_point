@@ -1711,11 +1711,17 @@ function buildLegs(k,P_,G_,D_){
     for(const sx of[-1,1]){const sc=cbox(.1,.7,2.6,P_,sx*.62,2.42,-.55,legsRoot,.04);box(.04,.06,2.4,MK.acc,sx*.68,2.72,-.55,legsRoot);for(let q=0;q<4;q++)cyl(.05,.04,MK.dk,sx*.68,2.25,.4-q*.6,legsRoot,'x')}
     cbox(1.0,.25,1.4,P_,0,3.02,-.7,legsRoot,.08);cbox(1.1,.85,.8,P_,0,2.55,-1.85,legsRoot,.18);
     for(let q=0;q<5;q++){const tl=cbox(.28-q*.03,.24,.42,q%2?MK.gm:P_,0,2.65-q*.25,-2.3-q*.26,legsRoot,.05);tl.rotation.x=.7+q*.15}
+    /* gallop boosters: twin nozzles on the hindquarters that fire during Gallop */
+    for(const sx of[-1,1]){const bt=new THREE.Group();bt.position.set(sx*.5,2.7,-2.4);bt.rotation.x=-.25;legsRoot.add(bt);cbox(.34,.34,.5,G_,0,0,0,bt,.05);cyl(.15,.14,D_,0,0,-.3,bt,'z');box(.36,.05,.05,MK.acc,0,.18,.1,bt);flameAt(bt,0,0,-.38,Math.PI/2,0,.9)}
     [[1,.55,0],[-1,.55,Math.PI],[1,-1.75,Math.PI],[-1,-1.75,0]].forEach(([sx,z,off],q)=>{const front=z>0,leg=new THREE.Group();leg.position.set(sx*.45,2.15,z);legsRoot.add(leg);
-      cyl(.26,.5,D_,0,0,0,leg,'x');cbox(.5,1.1,.66,P_,0,-.45,front?.05:-.08,leg,.12);box(.05,.8,.06,MK.acc,sx*.26,-.45,front?.05:-.08,leg);
+      if(front){cyl(.26,.5,D_,0,0,0,leg,'x');cbox(.5,1.1,.66,P_,0,-.45,.05,leg,.12);box(.05,.8,.06,MK.acc,sx*.26,-.45,.05,leg)}
+      else{/* hind leg: a big muscular haunch (gaskin) */cyl(.34,.56,D_,0,0,0,leg,'x');const hn=cbox(.62,1.2,1.0,P_,0,-.42,-.05,leg,.2);hn.rotation.x=.12;box(.05,.9,.06,MK.acc,sx*.32,-.45,.1,leg);cyl(.07,.9,MK.gm,0,-.5,.48,leg).rotation.x=.25}
       const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.21,.42,D_,0,0,0,kn,'x');{const kc=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),P_);kc.scale.set(1,1,.7);kc.position.z=front?.15:-.15;kn.add(kc)}
-      cbox(.28,.95,.3,G_,0,-.5,0,kn,.06);cyl(.06,.8,D_,0,-.5,front?-.18:.18,kn);
-      const hf=new THREE.Mesh(new THREE.CylinderGeometry(.24,.32,.3,10),P_);hf.position.set(0,-1.08,.04);kn.add(hf);cyl(.33,.06,MK.dk,0,-1.22,.04,kn);box(.4,.05,.05,MK.acc,0,-.98,.28,kn);
+      cbox(.26,.9,.28,G_,0,-.48,0,kn,.06);cyl(.06,.75,D_,0,-.48,front?-.17:.17,kn);cyl(.13,.3,D_,0,-.95,0,kn,'x');
+      /* hoof: a long toe in front, a short heel at the back, an arched gap underneath between them */
+      {const hf=new THREE.Group();hf.position.set(0,-1.06,0);kn.add(hf);cbox(.44,.16,.82,P_,0,.02,.06,hf,.06);
+       const toe=cbox(.46,.26,.46,P_,0,-.17,.32,hf,.07);toe.rotation.x=-.1;box(.42,.04,.05,MK.acc,0,-.02,.55,hf);cbox(.42,.26,.16,P_,0,-.17,-.27,hf,.05);
+       const ar=new THREE.Mesh(new THREE.TorusGeometry(.14,.045,6,14,Math.PI),MK.dk);ar.rotation.y=Math.PI/2;ar.position.set(0,-.3,.02);hf.add(ar);box(.46,.04,.44,MK.dk,0,-.31,.32,hf);box(.44,.04,.16,MK.dk,0,-.31,-.27,hf)}
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
     return 3.05}
   if(k==='horse'){ // Centaur: armoured horse barrel with four jointed legs; humanoid torso rides at the front
