@@ -608,8 +608,8 @@ const BODY={
 const LEGS={
   bip:{n:'Strider',ty:'ミディアム二脚',spd:12.5,hp:520,wt:30,ab:{n:'スラスター',sn:'スラスター',cd:4,ic:'dash'},d:'バランス型。スラスター噴射で進行方向へ瞬間加速'},
   rev:{n:'Grasshopper',ty:'逆関節ライト',spd:14.5,hp:340,wt:20,ab:{n:'ジャンプユニット',sn:'ジャンプ',cd:9,ic:'jump'},d:'軽快だが打たれ弱い。大ジャンプで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる'},
-  tank:{n:'Juggernaut',ty:'キャタピラ',spd:8,hp:920,wt:48,ab:{n:'タックル',sn:'タックル',cd:10,dur:3,ic:'boost'},d:'鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ'},
-  spider:{n:'Tarantula',ty:'6脚',spd:9.5,hp:780,wt:42,ab:{n:'アンカー',sn:'アンカー',cd:2.5,ic:'anchor',toggle:1},d:'安定した6脚。アンカーで変形すると脚をひし形に開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
+  tank:{n:'Juggernaut',ty:'キャタピラ',spd:9,hp:1300,wt:48,ab:{n:'タックル',sn:'タックル',cd:10,dur:3,ic:'boost'},d:'鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ'},
+  spider:{n:'Tarantula',ty:'6脚',spd:10.5,hp:1050,wt:42,ab:{n:'アンカー',sn:'アンカー',cd:2.5,ic:'anchor',toggle:1},d:'安定した6脚。アンカーで変形すると脚をひし形に開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
   horse:{n:'Centaur',ty:'4脚（馬型）',spd:14,hp:560,wt:38,ab:{n:'ギャロップ',sn:'ギャロップ',cd:9,dur:3.5,ic:'gallop'},d:'馬の胴体に人型の上半身。速い。ギャロップで3.5秒間疾走し、ぶつかった敵を蹴散らす'},
   drone:{n:'Dragonfly',ty:'ドローン',spd:13,hp:300,wt:18,ab:{n:'フライト',sn:'フライト',cd:12,dur:5,ic:'fly'},d:'4基のダクトファンで浮遊。フライトで5秒間高く上昇し、ビルの上から撃てる。装甲は最軽量'}
 };
@@ -3916,7 +3916,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=117;
+const BUILD=118;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
