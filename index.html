@@ -638,6 +638,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,hrsModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.qkModel&&window.HP_TEST)LEGS.rev.n='Quake';
 if(WIP.tarModel&&window.HP_TEST)LEGS.spider.ty='5脚';
+if(WIP.hrsModel&&window.HP_TEST)LEGS.horse.n='Chariot';
 if(WIP.tkShield&&window.HP_TEST)LEGS.tank.d='鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を止める（爆発は半分が回り込む）';
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
@@ -2136,11 +2137,15 @@ const DEF=[
    eN(c,am,t,{buf:bB,type:'lowpass',f:200,f1:700,fd:1.5,v:.9,a:1,h:.9,d:1});eN(c,b,t+.2,{f:300,f1:1800,fd:1.6,q:3,v:.25,a:1.2,h:.4,d:.6});eO(c,b,t+1.25,{f:60,f1:30,v:.7,d:.6})},2],
  // a steel pole snapping: a bright metallic "paKIN" (inharmonic ring) over a sharp crack, then a short groan as it bends
  // street lamp: the post cracks at its base with a low metal groan and the lamp glass shatters; then a heavy hollow clang + thud when it lands
- ['poleBreak',2,1.2,(c,o)=>{const b=chain(c,o,1.4,1,.22,6000),t=.004;eN(c,b,t,{type:'lowpass',f:500,v:.9,d:.06});modal(c,b,t,330*vr(.08),.32,.25,[1,2.3,3.9]);
-   eO(c,b,t+.02,{type:'sawtooth',f:95*vr(.1),f1:62,fd:.4,v:.12,a:.03,d:.4});
-   for(let k=0;k<7;k++)eN(c,b,t+.03+k*.018+Math.random()*.02,{type:'highpass',f:5000+Math.random()*3000,v:.35-k*.03,d:.015+Math.random()*.02})}],
- ['poleLand',2,1.4,(c,o)=>{const b=chain(c,o,1.5,1.2,.3,4000),t=.004;eN(c,b,t,{type:'lowpass',f:220,v:1.1,d:.18});modal(c,b,t,190*vr(.08),.5,.55,[1,2.41,4.2,6.3]);
-   modal(c,b,t+.16,240*vr(.1),.18,.25,[1,2.6]);eN(c,b,t+.15,{type:'lowpass',f:300,v:.35,d:.08});eN(c,b,t,{f:1800,q:1,v:.25,d:.05})}],
+ // street lamp = a tall hollow steel pipe: it creaks as it bends, snaps with a sharp crack and a bright ring;
+ // when it hits the ground it goes CLANG (long hollow ring, free-bar partials) and bounces twice more, each quieter
+ ['poleBreak',2,1.4,(c,o)=>{const b=chain(c,o,1.3,.9,.18,9000),t=.004,R=[1,2.76,5.4,8.93];
+   eN(c,b,t,{f:1600,f1:900,fd:.14,q:6,v:.35,a:.05,d:.14});eO(c,b,t,{type:'sawtooth',f:520*vr(.08),f1:380,fd:.14,v:.05,a:.04,d:.14});
+   const s=t+.15;eN(c,b,s,{type:'highpass',f:3000,v:1,d:.01});eN(c,b,s,{f:2400,q:1.5,v:.5,d:.04});modal(c,b,s,1320*vr(.05),.55,.55,R);modal(c,b,s,2010*vr(.05),.2,.3,[1,2.76])}],
+ ['poleLand',2,2.4,(c,o)=>{const b=chain(c,o,1.4,1.4,.25,7000),t=.004,R=[1,2.76,5.4,8.93],f=610*vr(.06);
+   eN(c,b,t,{type:'highpass',f:2500,v:.9,d:.008});eN(c,b,t,{type:'lowpass',f:180,v:.6,d:.1});modal(c,b,t,f,.85,1.4,R);modal(c,b,t,f*1.47,.3,.9,[1,2.76,5.4]);
+   eN(c,b,t+.24,{type:'highpass',f:2800,v:.45,d:.006});modal(c,b,t+.24,f*1.03,.4,.7,R);
+   eN(c,b,t+.4,{type:'highpass',f:2800,v:.22,d:.005});modal(c,b,t+.4,f*.98,.18,.45,R)}],
  ['pipeSnap',3,1.1,(c,o)=>{const b=chain(c,o,1.5,.9,.25,9000),t=.004;eN(c,b,t,{type:'highpass',f:2600,v:1,d:.012});eN(c,b,t,{f:4200,q:2,v:.5,d:.03});modal(c,b,t,1900*vr(.08),.55,.5,[1,2.76,5.4,8.9]);modal(c,b,t+.008,700*vr(.08),.3,.35,[1,1.71,2.6]);
    eO(c,b,t+.06,{type:'sawtooth',f:240*vr(.1),f1:120,fd:.45,v:.1,a:.04,d:.35})}],
  // FENRIR roar "GUOOOO": a rough growl (31 Hz roughness) on a low saw stack through an "o" vowel formant that opens then closes
@@ -3791,7 +3796,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=92;
+const BUILD=93;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4322,7 +4327,7 @@ const UP=[
  {id:'jump2',n:'予備ジャンプユニット',d:'ジャンプを2回分ストック（使い切ってからリキャスト）',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
  {id:'tackle',n:'衝角',d:'タックルの威力2倍・持続+1秒',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tackle=1},max:1},
  {id:'anc',n:'深層アンカー',d:'アンカー中の被ダメージをさらに-15%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.anc=(U.anc||0)+1},max:2},
- {id:'gal',n:'蹄鉄強化',d:'ギャロップの持続+1.5秒・蹴散らし威力2倍',tag:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:1},
+ {id:'gal',n:'蹄鉄強化',d:'ギャロップの持続+1.5秒・蹴散らし威力2倍',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:1},
  {id:'dfl',n:'大容量バッテリー',d:'フライトの滞空+3秒',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.dfl=(U.dfl||0)+1},max:2},
  {id:'stomp',n:'落下衝撃',d:'着地の衝撃波の威力+40%、さらに広い範囲へ追加の爆風',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stomp=1},max:1},
  {id:'abMis',n:'増設ポッド',d:'Hailstormの発射数+6',tag:'背部',ok:()=>cfg.A==='missile',f:()=>{U.abMis+=6},max:2},
