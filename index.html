@@ -2337,18 +2337,18 @@ let sqDir=null,sqT=0,sqLast=0,sqN=0,bmN=0,DCQ=null;
 const DC_GATE={N:[-16.5,63.5],NE:[63.5,63.5],E:[63.5,-16.5],SE:[63.5,-56.5],S:[23.5,-56.5],SW:[-56.5,-56.5],W:[-56.5,23.5],NW:[-56.5,63.5]},DC_GO=['N','NE','E','SE','S','SW','W','NW'];
 const DC_T={d:'drone',s:'shooter',f:'flyer',h:'hound',m:'mortar',n:'sniper',g:'guard'};
 const DC_WAVES=[
- [ // STAGE 1
-  ['N d8','NE d8 s1','NW d8 s2','E d6 s2','N d7 s2'],
-  ['E d10','S d8 s2','N d8 s2 f1','W d10 s2 f1','NE d10 s3 f1'],
-  ['S d10 s2','SW d10 s2 f1','E d10 s2 f1','N d10 s2 f1','NW d8 s2','NE d7 s1 f1']],
- [ // STAGE 2 (Garm and Muspel join)
-  ['N d10 h2','E d10 s2 h2','W d10 s2 f1','S d10 s2 m1 f1','NE d10 s3 h2 f1','SW d10 s3 h2 f1','NW d13 s3 h2 m1 f2'],
-  ['E d12 h2','N d12 s3 f1','SE d12 s3 h2','W d12 s3 f1 m1','S d12 s3 h3 f1','NE d11 s3 h2 f2','NW d11 s2 h2 f1 m1'],
-  ['N d12 h2','NE d12 s3 h2 f1','NW d12 s3 h2 f1','E d12 s3 m1 f1','W d12 s3 h2 f1','S d12 s3 h2 f1','SE d10 s2 h2 f1 m1','N d9 s2 h1 f1']],
- [ // STAGE 3 (Ullr team and Svalinn join)
-  ['N d14 h2','E d14 s3 h2 f1','W d14 s3 h2 f1','NE d12 s3 g2 m1','NW d12 s3 n3','S d14 s3 h3 f2 m1','SE d14 s4 h3 f2','SW d15 s4 h3 g2 f3 m1'],
-  ['E d15 h2','N d15 s3 h2 f1','S d15 s3 h3 f1','W d15 s3 g2 m1','NE d15 s4 n3','NW d15 s4 h3 f2 m1','SE d14 s4 h3 f3','SW d14 s4 h4 g2 f3 m1'],
-  ['N d16 h2','NE d16 s3 h2 f1','NW d16 s3 h2 f1','E d16 s4 g2 m1','W d16 s4 n3','S d16 s4 h4 f2 m1','SE d16 s4 h4 f3','SW d15 s5 h4 g2 f3 m1']]];
+ [ // STAGE 1（Surtling・Garm・Draugr から。1-2 から Huginn）
+  ['N d6 h1 s2','NE d7 h1 s1','NW d5 h1 s2','E d7 h1 s1','N d6 h1 s2'],
+  ['E d8 h1 s2 f1','S d8 h1 s2','N d8 h1 s2 f1','W d7 h1 s2 f1','NE d9 h1 s2'],
+  ['S d7 h2 s2 f1','SW d7 h1 s2 f1','E d9 h1 s2','N d7 h2 s2 f1','NW d7 h1 s2 f1','NE d9 h1 s2']],
+ [ // STAGE 2（Svalinn と Muspel が加わる）
+  ['N d9 h2 s2 f1 g1','E d11 h1 s2 f1','W d9 h2 s2 f1 m1','S d10 h1 s3 f1 g1','NE d10 h2 s2 f1','SW d11 h1 s2 g1','NW d10 h1 s2 f1 m1'],
+  ['E d11 h2 s2 f1 g1','N d11 h2 s3 f1','SE d11 h1 s2 f1 m1 g1','W d10 h2 s3 f1','S d12 h1 s2 f1 g1','NE d11 h2 s3 g1','NW d12 h1 s2 f1 m1'],
+  ['N d10 h2 s2 f1 g1','NE d11 h2 s3 f1','NW d12 h1 s2 f1 g1','E d9 h2 s2 f1 m1 g1','W d10 h2 s3 f1','S d13 h1 s2 g1','SE d11 h2 s3 f1','N d10 h1 s2 f1 m1 g1']],
+ [ // STAGE 3（Ullr の3体チームが加わる）
+  ['N d14 h2 s3 f1 g1','E d12 h2 s3 f1 n3','W d11 h2 s3 f2 m1 g1','NE d16 h2 s2 f1','NW d13 h2 s3 f1 m1 g1','S d11 h2 s3 f1 n3','SE d14 h2 s3 f1 g1','SW d15 h1 s3 f1 m1'],
+  ['E d14 h3 s3 f1 g1','N d13 h2 s3 f2 n3','S d15 h2 s3 f1 m1 g1','W d16 h2 s3 f1','NE d13 h2 s4 f1 m1 g1','NW d13 h2 s3 f2 n3','SE d16 h2 s3 f1 g1','SW d15 h2 s3 f1 m1'],
+  ['N d16 h3 s3 f1 g1','NE d13 h2 s4 f2 n3','NW d16 h2 s3 f1 m1 g1','E d18 h2 s3 f1','W d14 h3 s4 f1 m1 g1','S d14 h2 s3 f2 n3','SE d16 h2 s4 f1 g1','SW d17 h2 s3 f1 m1']]];
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
 function dcSquad(str){const [g,...parts]=str.split(' '),c={};for(const p of parts)c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(+p.slice(1));
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
@@ -3607,7 +3607,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=62;
+const BUILD=63;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
