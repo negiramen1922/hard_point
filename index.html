@@ -1382,12 +1382,20 @@ function phanSculpt(n){if((WIP.hornetV2&&!window.HP_TEST)||!MD.w_phan)return;
   upper.userData.phan=G}
 // Lancelot upper body (made in Meshy): replaces the procedural breastplate, helm and right pauldron; the tower shield stays procedural for now
 // right-arm weapon bolts to the round socket on the right forearm, the shoulder weapon onto the mount block on the right pauldron
-const LG={s:2.0,y:1.6,arm:[-.64,-.25,.02],top:[-.66,.62,0]};
+const LG={s:2.0,y:1.6,fitTop:{x:-1.22,y:2.3,z:-.32},fitArm:{x:-1.42,y:1.0,z:-.2}};
+// bounding box of the visible meshes under g, in the local space of ref
+function visBox(g,ref){ref.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(ref.matrixWorld).invert(),B=new THREE.Box3(),m=new THREE.Matrix4();
+  g.traverse(o=>{if(!o.isMesh)return;for(let q=o;q&&q!==ref;q=q.parent)if(!q.visible)return;o.geometry.computeBoundingBox();B.union(o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)))});return B}
 function lancSculpt(n){if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
   for(let i=0;i<n;i++){const c=upper.children[i];if(c!==lancSh)c.visible=false}
   const G=new THREE.Group();G.scale.setScalar(LG.s);G.position.y=LG.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('lanc','body'),wpMat('lanc')));
-  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;const q=i===0?LG.top:LG.arm;/* model: heavy weapon (slot 0) rides the shoulder mount, light weapon (slot 1) sits beside the torso at the forearm socket */
-    a.g.position.set(q[0]*LG.s-a.ap.position.x+(i===1?-.08:0),LG.y+q[1]*LG.s-a.ap.position.y,q[2]*LG.s+(i===1?.2:0))});
+  /* weapons are fitted by their visible bounds: the heavy one (slot 0) bolts onto the outer face of the right pauldron,
+     the light one (slot 1) hugs the outside of the right forearm socket */
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
+    const B=visBox(a.g,upper),t=i===0?LG.fitTop:LG.fitArm,cz=(B.min.z+B.max.z)/2;
+    a.g.position.set(t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)});
+  /* tower shield model replaces the procedural slab (same group, so raising/lowering and blocking work as before) */
+  if(lancSh&&MD.w_lsh){const sg=lancSh.children[0];if(sg){for(const c of sg.children)c.visible=false;const H=hipY+2.5,m=new THREE.Mesh(wpGeo('lsh','body'),wpMat('lsh'));m.scale.setScalar(H/2);sg.add(m)}}
   upper.userData.lanc=G}
 function vangLeg(leg,knee,s){if((WIP.vangModel&&!window.HP_TEST)||!MD.w_vlegs)return;const fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   leg.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const S=1.87,M=wpMat('vlegs'),sd=s>0?'R':'L';
@@ -3521,7 +3529,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=57;
+const BUILD=58;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3531,8 +3539,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(window.HP_TEST&&WIP.lancModel&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={lancModel:['w_lanc'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_lanc","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={lancModel:['w_lanc','w_lsh'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
