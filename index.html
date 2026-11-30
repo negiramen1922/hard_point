@@ -611,7 +611,6 @@ const LEGS={
   tank:{n:'Juggernaut',ty:'キャタピラ',spd:8,hp:920,wt:48,ab:{n:'タックル',sn:'タックル',cd:10,dur:3,ic:'boost'},d:'鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ'},
   spider:{n:'Tarantula',ty:'6脚',spd:9.5,hp:780,wt:42,ab:{n:'アンカー',sn:'アンカー',cd:2.5,ic:'anchor',toggle:1},d:'安定した6脚。アンカーで変形すると脚をひし形に開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
   horse:{n:'Centaur',ty:'4脚（馬型）',spd:14,hp:560,wt:38,ab:{n:'ギャロップ',sn:'ギャロップ',cd:9,dur:3.5,ic:'gallop'},d:'馬の胴体に人型の上半身。速い。ギャロップで3.5秒間疾走し、ぶつかった敵を蹴散らす'},
-  hover:{n:'Glider',ty:'ホバー',spd:13.5,hp:440,wt:26,ab:{n:'ブースト',sn:'ブースト',cd:6,dur:2.5,ic:'dash'},d:'少し浮いて滑るように走る。慣性が強い。ブーストで2.5秒間大加速'},
   drone:{n:'Dragonfly',ty:'ドローン',spd:13,hp:300,wt:18,ab:{n:'フライト',sn:'フライト',cd:12,dur:5,ic:'fly'},d:'4基のダクトファンで浮遊。フライトで5秒間高く上昇し、ビルの上から撃てる。装甲は最軽量'}
 };
 const ABIL={
@@ -642,7 +641,8 @@ if(WIP.tarModel&&window.HP_TEST)LEGS.spider.ty='5脚';
 if(WIP.tkShield&&window.HP_TEST)LEGS.tank.d='鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を止める（爆発は半分が回り込む）';
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
-let refundMsg='';if(UNL.includes('B:spec')){UNL=UNL.filter(x=>x!=='B:spec');SCRAP+=UNLOCK_COST;refundMsg='機体 Specter は廃止になりました。<br>解禁に使った '+UNLOCK_COST+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
+let refundMsg='';{const RF=[['B:spec','機体 Specter'],['G:hover','ドライブ Glider']],got=RF.filter(([k])=>UNL.includes(k));/* removed parts: refund each unlock once */
+  if(got.length){UNL=UNL.filter(x=>!got.some(([k])=>k===x));SCRAP+=UNLOCK_COST*got.length;refundMsg=got.map(([,n])=>n).join('と')+' は廃止になりました。<br>解禁に使った '+UNLOCK_COST*got.length+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 const isUnl=(k,id)=>ADMIN||DEF_UNL[k].includes(id)||UNL.includes(k+':'+id);
 try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
@@ -1730,11 +1730,6 @@ function buildLegs(k,P_,G_,D_){
       const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.17,.36,D_,0,0,0,kn,'x');cbox(.3,1.0,.34,G_,0,-.5,0,kn,.06);cbox(.42,.2,.46,D_,0,-1.08,.04,kn,.05);
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
     return 3.05}
-  if(k==='hover'){ // Glider: skirted hover hull, glowing lift ring, rear thrusters
-    cbox(2.1,.6,2.7,P_,0,1.0,0,legsRoot,.2);cbox(2.5,.32,3.0,G_,0,.62,0,legsRoot,.12);box(2.1,.06,2.2,MK.acc,0,1.32,-.1,legsRoot);cbox(1.0,.5,1.0,G_,0,1.5,0,legsRoot,.1);
-    for(const sx of[-1,1]){cbox(.5,.5,1.2,D_,sx*.75,1.0,-1.25,legsRoot,.08);cyl(.2,.3,D_,sx*.75,1.0,-1.9,legsRoot,'z');flameAt(legsRoot,sx*.75,1.0,-2.0,Math.PI/2,0,1);vents(3,.5,.05,D_,sx*.7,1.0,1.36,legsRoot,.12)}
-    const rg=new THREE.Mesh(new THREE.RingGeometry(.9,1.35,32),new THREE.MeshBasicMaterial({color:0x7fe0ff,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,depthWrite:false}));rg.rotation.x=-Math.PI/2;rg.position.y=.44;legsRoot.add(rg);wheelL.push(rg);
-    return 1.85}
   if(k==='drone'){ // Dragonfly: X-frame with four ducted fans (built 1.5x)
     const DR=new THREE.Group();DR.scale.setScalar(1.5);legsRoot.add(DR);
     cbox(1.0,.5,1.0,G_,0,1.55,0,DR,.1);cbox(.6,.4,.6,D_,0,1.15,0,DR,.08);box(.12,.12,.12,cyMat,0,1.0,.25,DR);
@@ -3764,11 +3759,11 @@ if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:
   setInterval(()=>{b.style.display=(state==='menu'||state==='demo')&&$('sheet').classList.contains('hide')?'block':'none'},400)}
 // ===== home / attract demo =====
 let demo=null;
-const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lanc',G:'horse',A:'bulwark',W:['gat','flame']},{B:'chim',G:'spider',A:'deploy',W:['mini','tesla','flame','melt']},{B:'std',G:'horse',A:'missile',W:['twin','mini']},{B:'lite',G:'drone',A:'turret',W:['rkt','shot']},{B:'fort',G:'hover',A:'orbital',W:['gat','melt']},{B:'std',G:'bip',A:'missile',W:['gat','mini']},{B:'fort',G:'tank',A:'orbital',W:['gat','cannon']},{B:'quad',G:'spider',A:'turret',W:['mini','tesla','msl','mini']},{B:'lite',G:'rev',A:'missile',W:['mini','tesla']},{B:'fort',G:'bip',A:'barrier',W:['gat','gat']}];
+const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lanc',G:'horse',A:'bulwark',W:['gat','flame']},{B:'chim',G:'spider',A:'deploy',W:['mini','tesla','flame','melt']},{B:'std',G:'horse',A:'missile',W:['twin','mini']},{B:'lite',G:'drone',A:'turret',W:['rkt','shot']},{B:'std',G:'bip',A:'missile',W:['gat','mini']},{B:'fort',G:'tank',A:'orbital',W:['gat','cannon']},{B:'quad',G:'spider',A:'turret',W:['mini','tesla','msl','mini']},{B:'lite',G:'rev',A:'missile',W:['mini','tesla']},{B:'fort',G:'bip',A:'barrier',W:['gat','gat']}];
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=88;
+const BUILD=89;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4284,7 +4279,6 @@ const UP=[
  {id:'tackle',n:'衝角',d:'タックルの威力2倍・持続+1秒',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tackle=1},max:1},
  {id:'anc',n:'深層アンカー',d:'アンカー中の被ダメージをさらに-15%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.anc=(U.anc||0)+1},max:2},
  {id:'gal',n:'蹄鉄強化',d:'ギャロップの持続+1.5秒・蹴散らし威力2倍',tag:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:1},
- {id:'hvb',n:'推力増強',d:'ブーストのリキャスト-35%',tag:'Glider',ok:()=>cfg.G==='hover',f:()=>{U.hvb=1},max:1},
  {id:'dfl',n:'大容量バッテリー',d:'フライトの滞空+3秒',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.dfl=(U.dfl||0)+1},max:2},
  {id:'stomp',n:'落下衝撃',d:'着地の衝撃波の威力+40%、さらに広い範囲へ追加の爆風',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stomp=1},max:1},
  {id:'abMis',n:'増設ポッド',d:'Hailstormの発射数+6',tag:'背部',ok:()=>cfg.A==='missile',f:()=>{U.abMis+=6},max:2},
