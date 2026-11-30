@@ -1006,6 +1006,18 @@ function buriedBot(x,z,ry,S,kind){const c=Math.cos(ry),sn=Math.sin(ry),P=(u,y,v)
   else if(kind===2){let [a,b,d]=P(0,S*.9,0);sbox(S*3.4,S*2.2,S*2.2,L,a,b,d,-.15,ry,.1);for(let k=0;k<3;k++){[a,b,d]=P(-S*.8+k*S*.8,S*1.2,S*1.12);sbox(S*.5,S*.9,S*.1,K,a,b,d,-.15,ry,.1)}
     [a,b,d]=P(S*1.9,S*1.6,0);sbox(S*1.6,S*1.2,S*1.8,M,a,b,d,0,ry,.5);[a,b,d]=P(-S*.2,S*2.3,S*.2);sgeo(new THREE.CylinderGeometry(S*.2,S*.2,S*1.6,6),M,a,b,d,.4,ry,-.3);blds.push({x,z,hw:S*1.9,hd:S*1.3,h:S*2.2})}
   else{let [a,b,d]=P(0,S*.7,0);sbox(S*1.6,S*1.4,S*2.6,M,a,b,d,.5,ry,.2);[a,b,d]=P(0,S*2.2,-S*.6);sbox(S*1.1,S*2.4,S*1.1,L,a,b,d,.5,ry,.2);[a,b,d]=P(0,S*.5,S*1.4);sbox(S*1.8,S*.5,S*.8,K,a,b,d,.5,ry,.2);blds.push({x,z,hw:S*1.3,hd:S*1.3,h:S*2})}}
+// SCORCHED DUNES field layout (fixed). T = big flat-topped mesas [x,z,scale], P = rock pillars [x,z,height], F = ribcages [x,z,yaw],
+// W = truck wrecks, B = buried mech parts [x,z,yaw,kind 0 head/1 arm/2 torso/3 foot,size], R = boulders [x,z,r], D = fuel drums [x,z]
+const DS_LAY={
+  T:[[-30,88,8.5],[34,94,9],[-88,38,7.5],[80,-70,8]],
+  P:[[31,27,13],[-34,23,15],[-22,-38,12],[38,-30,16],
+     [4,74,19],[-60,76,14],[64,66,17],
+     [-48,-62,18],[-24,-78,13],[2,-62,16],[22,-88,20],[44,-60,12],[-6,-98,15],[-62,-90,11]],
+  F:[[62,18,.4],[82,-14,2.1],[52,-30,1.2]],
+  W:[[-62,-6,.5],[-44,52,2.6]],
+  B:[[-78,-24,.8,0,2.4],[-52,-32,2.2,1,2.4],[-72,14,4.1,2,2.2],[-40,-14,1.4,3,2.3],[18,-50,3.3,0,2],[-14,52,5.2,3,2]],
+  R:[[18,38,1.6],[-16,34,1.3],[44,6,1.8],[-46,4,1.5],[8,-34,1.4],[-36,-48,2],[70,38,1.7],[92,10,1.4],[68,-40,2.2],[-90,-8,1.6],[-66,40,1.3],[-30,64,1.9],[50,48,1.5],[30,-74,1.6],[-80,-58,2.1],[10,96,1.8],[-100,20,1.5]],
+  D:[[-56,-20],[-70,0],[-38,40],[48,-8],[70,4],[60,-48],[-12,-56],[28,-42],[14,58]]};
 // desert props made in Meshy (pivot at the base centre). mode 'bld' = solid scenery (collision box), 'prop' = breakable, 'deco' = far scenery
 const dsOK=k=>!!MD['w_'+k]&&!(WIP.desModel&&!window.HP_TEST);
 function dsM(k,x,z,ry,S,mode,hp,kind){if(!dsOK(k))return null;const d=MD['w_'+k],m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.userData.sy0=S;m.rotation.y=ry;
@@ -1020,15 +1032,17 @@ function buildDesert(boss,free){const volc=boss&&stage>=3;
   let tries=0;
   if(!boss){
     for(let i=0;i<34;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,.25+rnd()*.35,rnd()<.5?17:10)}
-    for(let i=0;i<3;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=40+rnd()*(ARENA-55),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,12,12,10)){if(!dsM('drib',x,z,rnd()*TAU,5.5+rnd()*1.5,'bld'))fossil(x,z,rnd()*TAU,6+Math.floor(rnd()*3),2.2+rnd()*.5);break}}}
-    for(let i=0;i<2;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=35+rnd()*(ARENA-50),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,7,7,10)){if(!dsM('dtrk',x,z,rnd()*TAU,4.4+rnd()*.8,'bld'))wreck(x,z,rnd()<.5,3+rnd());break}}}
-    for(let i=0;i<6;i++){for(let t=0;t<300;t++){const a=rnd()*TAU,rr=30+rnd()*(ARENA-42),x=Math.cos(a)*rr,z=Math.sin(a)*rr,S=1.6+rnd()*1.2;if(free(x,z,S*2.2,S*2.2,10)){const k=i%4,ry=rnd()*TAU;if(!dsM(['dbh','dba','dbt','dbf'][k],x,z,ry,S*[1.5,1.6,1.9,1.4][k],'bld'))buriedBot(x,z,ry,S,k);break}}}
-    {let nP=0,nT=0;while((nP<14||nT<4)&&tries++<4000){const big=nT<4&&(nP>=14||rnd()<.25),a=rnd()*TAU,rr=(big?40:30)+rnd()*(ARENA-(big?55:32)),x=Math.cos(a)*rr,z=Math.sin(a)*rr;
-      if(big){const S=6.5+rnd()*3,R=S*.95;if(!free(x,z,R,R,18))continue;if(!dsM('dmt',x,z,rnd()*TAU,S,'bld'))mesa(x,z,R*.8,S*1.2,true);nT++}
-      else{const h=9+rnd()*12,S=h/1.9,R=Math.max(3.5,S*.6);if(!free(x,z,R,R,15))continue;if(!dsM('dmp',x,z,rnd()*TAU,S,'bld'))mesa(x,z,R,h,true);nP++}}}
-    for(let i=0;i<24;i++){const a=rnd()*TAU,rr=12+rnd()*(ARENA-15),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=1+rnd()*1.6;if(!free(x,z,R+1,R+1,3))continue;propBegin();sgeo(new THREE.DodecahedronGeometry(R,0),12,x,R*.55,z,rnd(),rnd(),rnd());sgeo(new THREE.DodecahedronGeometry(R*.55,0),11,x+R*.9,R*.3,z+R*.4,rnd(),rnd(),rnd());propEnd(x,z,R*.9,R*.9,R*1.2,260+R*140,'ruin')}
-    for(let i=0,t=0;i<9&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,4))continue;propBegin();
-      if(dsM('ddrm',x,z,rnd()*TAU,1.35,'prop',240,'tank')){i++;continue}for(let k=0;k<3;k++){const ox=(k-1)*1.15,oz=(k%2)*.8;sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?9:14,x+ox,.75,z+oz)}propEnd(x,z,1.9,1.4,1.6,240,'tank');i++}
+    /* laid out by hand (same every time, like DEAD CITY). Zones: the drop plaza in the middle is open sand; to the north a ridge of big mesas with
+       gaps between them; west the crash site (a truck and a wrecked mech spread over the sand); east a field of giant ribcages; south a forest of
+       rock pillars to weave through; a ring of pillars round the plaza gives the first cover. Fuel drums sit where fights happen. */
+    const H=(a,b)=>dcH(a*1.7+3,b*2.3+1);
+    for(const [x,z,S] of DS_LAY.T)if(!dsM('dmt',x,z,H(x,z)*TAU,S,'bld'))mesa(x,z,S*.75,S*1.2,true);
+    for(const [x,z,h] of DS_LAY.P)if(!dsM('dmp',x,z,H(x,z)*TAU,h/1.9,'bld'))mesa(x,z,Math.max(3.5,h*.3),h,true);
+    for(const [x,z,ry] of DS_LAY.F)if(!dsM('drib',x,z,ry,6.2,'bld'))fossil(x,z,ry,7,2.4);
+    for(const [x,z,ry] of DS_LAY.W)if(!dsM('dtrk',x,z,ry,4.8,'bld'))wreck(x,z,Math.abs(Math.sin(ry))>.7,3.5);
+    for(const [x,z,ry,k,S] of DS_LAY.B)if(!dsM(['dbh','dba','dbt','dbf'][k],x,z,ry,S*[1.5,1.6,1.9,1.4][k],'bld'))buriedBot(x,z,ry,S,k);
+    for(const [x,z,R] of DS_LAY.R){propBegin();sgeo(new THREE.DodecahedronGeometry(R,0),12,x,R*.55,z,H(x,1),H(1,z),H(z,x));sgeo(new THREE.DodecahedronGeometry(R*.55,0),11,x+R*.9,R*.3,z+R*.4,H(x,2),H(2,z),0);propEnd(x,z,R*.9,R*.9,R*1.2,260+R*140,'ruin')}
+    for(const [x,z] of DS_LAY.D){if(dsM('ddrm',x,z,H(x,z)*TAU,1.35,'prop',240,'tank'))continue;propBegin();for(let k=0;k<3;k++){const ox=(k-1)*1.15,oz=(k%2)*.8;sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?9:14,x+ox,.75,z+oz)}propEnd(x,z,1.9,1.4,1.6,240,'tank')}
   }else if(!volc){// sand arena (HRUNGNIR / NIDHOGG): open dunes, a ring of sandstone columns, scattered boulders
     for(let i=0;i<18;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,7+rnd()*12,.3+rnd()*.35,rnd()<.5?17:10)}
     for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(dsM('dmp',x,z,rnd()*TAU,(6+rnd()*3)/1.9,'prop',520,'pillar'))continue;propBegin();for(let k=0;k<3;k++){const h=3.5+rnd()*5,ox=(rnd()-.5)*2.4,oz=(rnd()-.5)*2.4;sgeo(new THREE.CylinderGeometry(.85,1.05,h,7),k%2?11:18,x+ox,h/2,z+oz,0,rnd(),0)}propEnd(x,z,1.9,1.9,6,520,'pillar')}
@@ -3848,7 +3862,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=105;
+const BUILD=106;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
