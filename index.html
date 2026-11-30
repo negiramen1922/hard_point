@@ -54,7 +54,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 .hpb{position:relative;height:20px;background:rgba(0,0,0,.55);margin-top:3px;overflow:hidden}
 .hpb i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#5be07c,#26a84a)}
 .hpb span{position:relative;display:block;font:700 13px/20px "Chakra Petch";padding-left:5px;color:#fff;text-shadow:0 1px 2px #000}
-.hpb.bb{height:9px}.hpb.bb i{background:linear-gradient(#9ff0ff,#38b8e0)}
+.hpb.bb{height:16px}.hpb.bb span{font:700 11px/16px "Chakra Petch"}.hpb.bb i{background:linear-gradient(#9ff0ff,#38b8e0)}
 #mid{position:absolute;top:6px;left:50%;transform:translateX(-50%);text-align:center}
 #mid .pl{background:rgba(12,16,20,.6);padding:1px 18px;font:700 20px/1.25 "Chakra Petch";color:#fff;border-bottom:3px solid #e53a2a}
 #pips{margin-top:3px;font:700 15px "Zen Kaku Gothic New";color:#ff6a5a;text-shadow:0 1px 3px #000}
@@ -328,7 +328,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 .scrapIn{display:inline-flex;align-items:center;gap:6px;font:700 17px "Chakra Petch";color:#ffe3b0;margin-left:14px;vertical-align:middle}
 .sh h3 .scrapIn{margin-left:auto;font-size:16px}.sh h3 #shT{flex:none}
 #over .scrapIn{display:flex;justify-content:center;margin-left:0}
-#scrapH{display:flex;align-items:center;gap:6px}#scrapH b{margin-left:0}
+#scrapH{display:flex;align-items:center;gap:6px}#scrapH.bbOn{top:81px}#scrapH b{margin-left:0}
 .op .lkc{gap:5px}.op .lkc .si{width:15px;height:15px}.op .lkc.short{color:#ff7a5a}
 .op.pc2{grid-template-columns:84px minmax(0,1fr)}.op.pc2 b{font-size:16px;margin-bottom:4px}
 .srw{display:flex;flex-wrap:wrap;gap:4px 12px;font:700 14px "Chakra Petch";color:var(--ink)}
@@ -456,7 +456,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div id="hurt"></div><div id="speed"></div><div id="flash"></div><div id="fade"></div>
 <div id="hud" class="hide">
   <div id="scrapH"><svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#ffcf8a" stroke="#7a4a18" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 2.5l8.2 4.75L12 12 3.8 7.25z" fill="#ffe7bf" opacity=".55"/><circle cx="12" cy="12" r="3.6" fill="#1a1410" stroke="#7a4a18" stroke-width="1.2"/></svg><b id="scrapN">0</b><span id="tmr">00:00.0</span></div>
-  <div id="me"><div class="nm">[HARD POINT] PILOT</div><div class="hpb"><i id="apB"></i><span id="apT"></span></div><div class="hpb bb hide" id="bbW"><i id="bbB"></i></div></div>
+  <div id="me"><div class="nm">[HARD POINT] PILOT</div><div class="hpb"><i id="apB"></i><span id="apT"></span></div><div class="hpb bb hide" id="bbW"><i id="bbB"></i><span id="bbT"></span></div></div>
   <div id="mid"><div class="pl" id="waveT">WAVE 1</div><div id="pips"></div></div>
   <div id="score"><small>SCORE</small><span id="scoreT">0</span></div>
   <div id="bossW" class="hide"><span id="bossN">BOSS</span><div class="hpb"><i id="bossB"></i><b class="tk" style="left:60%"></b><b class="tk" style="left:20%"></b></div></div>
@@ -1170,15 +1170,21 @@ function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const pre=
 const WGC={};function wpGeo(t,nm){if(WGC[t+'|'+nm])return WGC[t+'|'+nm];return WGC[t+'|'+nm]=wpGeo0(t,nm)}
 function wpGeo0(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(q.p)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b(q.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(q.i)),1));g.computeVertexNormals();return g}
+const chG=new THREE.CircleGeometry(.017,12),chM=new THREE.MeshBasicMaterial({color:0x08080a});/* an empty chamber */
 function wpSculpt(a,w,t){if(!WPM[t]||(WIP.wpModels&&!window.HP_TEST)||!MD['w_'+t])return;
   w.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(w.matrixWorld).invert(),bb=new THREE.Box3(),tb=new THREE.Box3(),m4=new THREE.Matrix4();
   w.traverse(o=>{if(o.isMesh&&o.visible&&o!==a.orb){o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));bb.union(tb)}});if(bb.isEmpty())return;
   for(const c of w.children)if(c!==a.mz&&c!==a.orb)c.visible=false;
   const G=new THREE.Group();G.scale.setScalar((bb.max.z-bb.min.z)*(WSC[t]||1));G.rotation.z=a.roll||0;G.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z);w.add(G);
   let M=wpMat(t);if(t==='melt'||t==='tesla'){M=M.clone();a.smat=M}
-  for(const nm in MD['w_'+t].parts){const o=MD['w_'+t].parts[nm].o,ms=new THREE.Mesh(wpGeo(t,nm),M);
-    if(nm==='body'){G.add(ms);continue}const pv=new THREE.Group();pv.position.set(o[0],o[1],o[2]);G.add(pv);const inner=new THREE.Group();pv.add(inner);inner.add(ms);
-    if(nm==='cyl')a.scyl=inner;if(nm==='eng')a.eng=inner}
+  for(const nm in MD['w_'+t].parts){const pt=MD['w_'+t].parts[nm],o=pt.o,ms=new THREE.Mesh(wpGeo(t,nm),M);
+    if(nm==='body'){G.add(ms);continue}
+    /* Behemoth's rounds (rd0..rd5) sit in the cylinder and turn with it; each can be hidden on its own */if(/^rd\d$/.test(nm)&&a.scyl){a.scyl.add(ms);(a.srd=a.srd||[])[+nm[2]]=ms;continue}
+    const pv=new THREE.Group();pv.position.set(o[0],o[1],o[2]);
+    /* the cylinder hangs on a crane hinge (hg) so it can swing out of the frame for reloading */if(pt.hg){const hg=new THREE.Group();hg.position.set(pt.hg[0],pt.hg[1],pt.hg[2]);G.add(hg);pv.position.sub(hg.position);hg.add(pv);a.shg=hg}else G.add(pv);
+    const inner=new THREE.Group();pv.add(inner);inner.add(ms);
+    if(nm==='cyl'){a.scyl=inner;if(pt.ch){a.sch=pt.ch.map(c=>{const e=new THREE.Mesh(chG,chM);e.position.set(c[0],c[1],pt.chz+.006);e.rotation.y=Math.PI;inner.add(e);const k=new THREE.Object3D();k.position.set(c[0],c[1],pt.chz);inner.add(k);return k});a.chA=pt.ch.map(c=>Math.atan2(c[1],c[0]))}}
+    if(nm==='eng')a.eng=inner}
   if(WMZ[t])for(const[x,y,r]of WMZ[t])wpMuzzle(G,x,y,r);
   a.sculpt=G}
 // shotgun muzzles (model coords: barrel centre x,y and radius): a short sleeve over each barrel end hides the model's closed caps / side holes and opens a wide bore
@@ -1397,7 +1403,7 @@ function lancSculpt(n){if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
   const G=new THREE.Group();G.scale.setScalar(LG.s);G.position.y=LG.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('lanc','body'),wpMat('lanc')));
   /* weapons are fitted by their visible bounds: the heavy one (slot 0) bolts onto the outer face of the right pauldron,
      the light one (slot 1) hugs the outside of the right forearm socket */
-  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
     const B=visBox(a.g,upper),t=i===0?LG.fitTop:LG.fitArm,cz=(B.min.z+B.max.z)/2;
     a.g.position.set(t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)});
   /* tower shield model replaces the procedural slab (same group, so raising/lowering and blocking work as before) */
@@ -1421,7 +1427,7 @@ function dragSculpt(n){if((WIP.dragModel&&!window.HP_TEST)||!MD.w_drag||BODY.chi
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(DRG.s);G.position.set(0,DRG.y,-DRG.cz*DRG.s);upper.add(G);G.add(new THREE.Mesh(wpGeo('drag','body'),wpMat('drag')));
   const X=v=>v*DRG.s,Y=v=>DRG.y+v*DRG.s,Z=v=>(v-DRG.cz)*DRG.s;
-  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
     const B=visBox(a.g,upper);
     if(a.W.c!=='重'){const sd=a.s,x=X(DRG.arm[0]);a.g.position.set(sd>0?x-B.min.x:-x-B.max.x,Y(DRG.arm[1])-(B.min.y+B.max.y)/2,Z(DRG.arm[2])-B.min.z)}
     else{/* stowed standing upright on the back (muzzle up) at the rear end of the rail; Unfold tips it 90 degrees forward onto the rail, then runs it forward.
@@ -1434,7 +1440,7 @@ function legSculpt(n){if((WIP.legModel&&!window.HP_TEST)||!MD.w_legion)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(LEG.s);G.position.y=LEG.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('legion','body'),wpMat('legion')));
   const at=q=>new V(q[0]*LEG.s,LEG.y+q[1]*LEG.s,q[2]*LEG.s);
-  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
     const B=visBox(a.g,upper),sd=a.s;
     if(i<2){const t=at(LEG.arm);a.g.position.set(sd>0?t.x-B.min.x:-t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)}
     else{const t=at(LEG.rail);a.g.position.set(sd*t.x-(B.min.x+B.max.x)/2,t.y-B.min.y-.02,t.z-B.min.z)}});
@@ -1459,7 +1465,7 @@ function cerbSculpt(n){cerbD=null;if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cer
   const lt=new THREE.PointLight(0xff6a20,0,7);lt.position.set(0,0,-.45);core.add(lt);
   const doors=[];for(const [nm,s] of [['dL',1],['dR',-1]]){const h=new THREE.Group();h.position.set(s*CG.hinge,0,CG.hz);G.add(h);const m=new THREE.Mesh(wpGeo('cerb',nm),M);m.position.set(-s*CG.hinge,0,-CG.hz);h.add(m);doors.push({h,s})}
   cerbD={doors,heart,heartM,ringM,rings,glow,sparks,seamM,lt,open:0,t:0};
-  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
     const B=visBox(a.g,upper),m=CG.m[i]||CG.m[1];
     a.g.position.set(m[0]*CG.s-(B.min.x+B.max.x)/2,CG.y+(m[1]-.14)*CG.s-B.min.y,m[2]*CG.s-.55-B.min.z)});
   if(ovStk)ovStk=CG.stk.map(q=>new V(q[0]*CG.s,CG.y+q[1]*CG.s,q[2]*CG.s));
@@ -2347,7 +2353,7 @@ function makeArmaSculpt(){const q=makeSculpt('arma',19,'arma',0);if(!q)return nu
   if(MD.w_jcu){ball.traverse(o=>{if(o.isMesh)o.visible=false});const cm=new THREE.Mesh(wpGeo('jcu','body'),wpMat('jcu'));cm.scale.setScalar(3.4);ball.add(cm)}/* curled-up model (Meshy) for the roll */
   q.ball=ball;q.body=q.mdl;return q}
 // Muspel (AlienMortarBug) and Svalinn (AlienShieldBug) sculpts, made in Meshy, facing +Z; both walk with the bug rig
-function makeMortSculpt(){const q=makeSculpt('mort',4,'bug',0);if(!q)return null;const s=q.sc,M=MD.mort.muz;q.s=.8;
+function makeMortSculpt(){const q=makeSculpt('mort',5,'bug',0);if(!q)return null;const s=q.sc,M=MD.mort.muz;q.s=.8;
   const muz=new THREE.Object3D();muz.position.set(M[0]*s,M[1]*s,M[2]*s);q.mdl.add(muz);q.muz=muz;return q}
 function makeShieldSculpt(){const q=makeSculpt('shld',8,'bug',0);if(!q)return null;const g=meshData('shldS');if(!g)return q;
   // the front shield is its own mesh (same scale and material as the body) so breakShield() can shatter and hide it
@@ -2360,7 +2366,7 @@ function makeLogiSculpt(){const q=makeSculpt('logi',5.2,'bug',0);if(!q)return nu
   const muz=new THREE.Object3D();muz.position.set(M[0]*s,M[1]*s,M[2]*s);q.mdl.add(muz);q.muz=muz;return q}
 function makeDvalSculpt(){const q=makeSculpt('dval',4.6,'bug',0);if(!q)return null;q.s=1;
   const mound=ell(q.root,sandM,1.5,.6,1.7,0,6,0);mound.visible=false;q.ex={mound,g:q.mdl};return q}
-function makeFenrirSculpt(){const q=makeSculpt('fenrir',10,'quad',0);if(!q)return null;const s=q.sc,M=MD.fenrir.muz;q.s=4.2;
+function makeFenrirSculpt(){const q=makeSculpt('fenrir',11,'quad',0);if(!q)return null;const s=q.sc,M=MD.fenrir.muz;q.s=4.2;
   const mz=M.map(m=>{const o=new THREE.Object3D();o.position.set(m[0]*s,m[1]*s,(m[2]+.04)*s);q.mdl.add(o);return o});q.ex={mz};q.muz=mz[0];return q}
 function makeSpiderSculpt(){const q=makeSculpt('spider',17,'spider',0);if(!q)return null;const s=q.sc;q.s=2.6;
   const glow=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xb0ffe8,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false}));glow.position.set(0,.575*s,1.0*s);glow.visible=false;q.mdl.add(glow);
@@ -2433,7 +2439,7 @@ function spawn(type,pos){
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
   const sc=1+wave*.09,hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:200,manta:900,tentacle:1500,gmsl:650,kolga:240,drifa:45,mjoll:130,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.1,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc);
-  enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.2,shooter:1.6,hound:2.7,flyer:1.5,mortar:2,sniper:1.3,guard:3.6,skoll:1.7,logi:1.7,dvalin:2,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
+  enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.2,shooter:1.6,hound:2.7,flyer:1.5,mortar:2.5,sniper:1.3,guard:3.6,skoll:1.7,logi:1.7,dvalin:2,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
 }
 const portals=[];const ptCore=new THREE.MeshBasicMaterial({color:0x05000c});
@@ -3737,7 +3743,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=83;
+const BUILD=84;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4187,6 +4193,10 @@ function zap(a,tgt){const W=a.W;a.mz.getWorldPosition(tv);const from=tv.clone(),
 function blast(p,R,dmg,ex){p.y=Math.max(p.y,.4);aoe(p,R,dmg,ex);explode(p,Math.max(1.2,R*.3))}
 const casings=[],casG=new THREE.CylinderGeometry(.04,.04,.16,6);
 const revSpent=new THREE.MeshStandardMaterial({color:0x4a3418,roughness:.7,metalness:.5});
+// model: every chamber empties (spent and live rounds alike) while the cylinder is swung out
+function dumpShellsS(a){for(const k of a.sch||[]){let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Mesh(casG,MKB),v:new V(),on:false,life:0};scene.add(c.m);casings.push(c)}
+  k.getWorldPosition(c.m.position);a.w.getWorldDirection(t3);c.v.set(P.vel.x*.8-t3.x*2+(rnd()-.5)*1.2,-.6-rnd()*.8,P.vel.z*.8-t3.z*2+(rnd()-.5)*1.2);c.m.scale.setScalar(1.7);c.m.rotation.set(Math.PI/2+(rnd()-.5)*.5,0,(rnd()-.5)*.5);c.life=1.8;c.on=true;c.m.visible=true}
+  if(a.srd)a.srd.forEach(m=>m.visible=false)}
 function dumpShells(a){for(let i=0;i<6;i++){const r=a.rims[i];if(r.material!==revSpent)continue;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Mesh(casG,MKB),v:new V(),on:false,life:0};scene.add(c.m);casings.push(c)}
   r.getWorldPosition(c.m.position);c.v.set(P.vel.x*.8+(rnd()-.5)*1.4,-.4-rnd()*.8,P.vel.z*.8+(rnd()-.5)*1.4);c.m.scale.setScalar(3.2);c.m.rotation.set(Math.PI/2+(rnd()-.5)*.5,0,(rnd()-.5)*.5);c.life=1.8;c.on=true;c.m.visible=true}}
 function cluster(p,d){for(let k=0;k<3;k++)setTimeout(()=>{if(state!=='play')return;const q=p.clone();const an=rnd()*TAU,r=1.8+rnd()*2.2;q.x+=Math.cos(an)*r;q.z+=Math.sin(an)*r;q.y=Math.max(.4,q.y-.5);aoe(q,2.4,d*.35,null);explode(q,.6)},150+k*110)}
@@ -4548,15 +4558,18 @@ function updateArms(dt,tgt){
         if(pr&&a.rl<=0&&a.ammo>0&&a.spin>.3)a.heat=Math.min(1,a.heat+dt/(W.heatT*U.gH));else a.heat=Math.max(0,a.heat-dt*U.gK/(a.rl>0?1.2:2.5));
         a.hmat.emissive.setRGB(a.heat*.95,a.heat*a.heat*.25,0);if(a.heat>.5&&!pr&&rnd()<a.heat*.25){a.mz.getWorldPosition(t3);puff(t3,.3,0x777068,.8)}}
       if(a.rev){a.cylA+=(a.cylT-a.cylA)*Math.min(1,dt*14);a.cyl.rotation.z=a.cylA;if(a.scyl)a.scyl.rotation.z=a.cylA;let sw=0;
+        if(a.srd&&a.chA&&!(a.rl>0)){const n=Math.ceil(a.ammo/magOf(a)*6-1e-6);let v=a.srd.filter(m=>m.visible).length;
+          while(v>n){let bi=-1,bd=9;a.srd.forEach((m,k)=>{if(!m.visible)return;const d=Math.abs(((a.chA[k]+a.cylT-Math.PI)%TAU+TAU*1.5)%TAU-Math.PI);if(d<bd){bd=d;bi=k}});if(bi<0)break;a.srd[bi].visible=false;v--}
+          if(v<n)a.srd.forEach(m=>m.visible=true)}
         if(a.rl>0){const T=a.rlT,e=T-a.rl;sw=e<.25?e/.25:a.rl<.3?Math.max(0,a.rl/.3):1;
-          if(!a.dumped&&e>.3){a.dumped=true;a.rl2=0;a.rtn=0;dumpShells(a);a.rims.forEach(r=>r.visible=false)}
-          if(a.dumped){const f=e/T,tn=[.2,.33,.46].filter(x=>f>=x).length,ld=[.62,.72,.82].filter(x=>f>=x).length;if(tn>(a.rtn||0)){a.cylT-=TAU/3*(tn-(a.rtn||0));a.rtn=tn}if(ld>(a.rl2||0)){a.rl2=ld;a.rims.forEach((r,i)=>{if(i<ld*2){r.visible=true;r.material=MKB}})}}
-          if(a.dumped&&!a.loaded&&e>T*.9){a.loaded=true;a.rims.forEach(r=>{r.visible=true;r.material=MKB});a.ci=0;a.spent=0}}
+          if(!a.dumped&&e>.3){a.dumped=true;a.rl2=0;a.rtn=0;if(a.srd)dumpShellsS(a);else dumpShells(a);a.rims.forEach(r=>r.visible=false)}
+          if(a.dumped){const f=e/T,tn=[.2,.33,.46].filter(x=>f>=x).length,ld=[.62,.72,.82].filter(x=>f>=x).length;if(tn>(a.rtn||0)){a.cylT-=TAU/3*(tn-(a.rtn||0));a.rtn=tn}if(ld>(a.rl2||0)){a.rl2=ld;a.rims.forEach((r,i)=>{if(i<ld*2){r.visible=true;r.material=MKB}});if(a.srd)a.srd.forEach((m,i)=>m.visible=i<ld*2)}}
+          if(a.dumped&&!a.loaded&&e>T*.9){a.loaded=true;a.rims.forEach(r=>{r.visible=true;r.material=MKB});if(a.srd)a.srd.forEach(m=>m.visible=true);a.ci=0;a.spent=0}}
         else{a.dumped=a.loaded=false}
-        a.mag.rotation.z=-a.s*sw*sw*(3-2*sw)*1.25}
+        a.mag.rotation.z=-a.s*sw*sw*(3-2*sw)*1.25;/* model: the cylinder swings out on its crane and tips its back end out */if(a.shg){const k=sw*sw*(3-2*sw);a.shg.rotation.set(0,-k*.35,-k*1.05)}}
       if(a.rl>0){
         a.rl-=dt;const T=a.rlT,e=T-a.rl,u=e<.3?e/.3:a.rl<.35?Math.max(0,a.rl/.35):1;
-        if(a.bar){a.w.rotation.x=-u*1.4;a.w.rotation.z=u*a.s*.25}else{a.w.rotation.x=-u*.5;a.w.rotation.z=-u*a.s*.7}
+        /* weapons fitted against a body model only tilt a little, so they stay on their mount */const fk=a.fit?.3:1;if(a.bar){a.w.rotation.x=-u*1.4*fk;a.w.rotation.z=u*a.s*.25*fk}else{a.w.rotation.x=-u*.5*fk;a.w.rotation.z=-u*a.s*.7*fk}
         const RS=RLS[a.t];if(RS){const f=e/T;while(RS.seq[a.rq]&&RS.seq[a.rq][0]<=f){const q=RS.seq[a.rq++];play(q[1],q[2]);if(q[1]==='chak'&&a.lev)a.levA=a.levA>0?-.65:.65}if(RS.nomag){a.dropped=a.clicked=true}}
         if(!a.dropped&&e>.35){a.dropped=true;dropMag(a);a.mag.visible=false;if(RS){if(RS.drop)play(RS.drop[0],RS.drop[1])}else play('magRel',{v:.8})}
         if(a.dropped&&e>T*.62&&!(RS&&RS.nomag)){a.mag.visible=!a.sculpt;const k=Math.min(1,(e-T*.62)/.22);a.mag.position.copy(a.magHome);a.mag.position.y-=.9*(1-k);if(k>=1&&!a.clicked){a.clicked=true;if(RS){if(RS.ins)play(RS.ins[0],RS.ins[1])}else play('magIn',{v:.9});shake=Math.max(shake,.12)}}
@@ -4868,7 +4881,7 @@ function hudUpdate(){
   $('plh').classList.toggle('on',state==='play'&&document.pointerLockElement!==cv&&now-(P.t0||0)<9999);
   $('apT').textContent=fmt(P.hp);{const t=String(P.runScrap||0);if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
   $('apB').style.background=P.hp/P.max<.3?'linear-gradient(#ff8a5a,#d8321e)':'';
-  $('bbW').classList.toggle('hide',!(P.bar>0));if(P.bar>0)$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*(1+U.abBar*.6))*100)+'%';
+  $('bbW').classList.toggle('hide',!(P.bar>0));$('scrapH').classList.toggle('bbOn',P.bar>0);if(P.bar>0){$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*(1+U.abBar*.6))*100)+'%';$('bbT').textContent=fmt(P.bhp)}
   $('waveT').textContent=stageLabel();$('scoreT').textContent=score.toLocaleString();{const te=$('tmr');te.textContent=TUT||TEST?'':fmtT(RUN.t);const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
   const left=enemies.length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0),ps='残り '+left;if(ps!==pipS){$('pips').textContent=ps;pipS=ps}
   const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?.2*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
