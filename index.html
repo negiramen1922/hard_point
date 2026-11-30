@@ -769,7 +769,7 @@ function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5
   shake=Math.max(shake,.25*Math.min(1,att(c)*2))}
 function updateProps(dt){for(const pr of props){if(pr.fl>0){pr.fl-=dt;pr.g.position.x=pr.x+(pr.fl>0?(rnd()-.5)*.12:0)}
   if(!pr.alive&&pr.t<1){const pole=pr.kind==='pole',bl=pr.kind==='bld';pr.t=Math.min(1,pr.t+dt*(pole?1.6:bl?.9:1.8));const k=pole?pr.t*pr.t:1-Math.pow(1-pr.t,3);if(!pole)for(const m of pr.ms){const s0=m.userData.sy0||(m.userData.sy0=m.scale.y);m.scale.y=s0*(1-(bl?.85:.74)*k)}pr.g.rotation.x=pr.rx*k;pr.g.rotation.z=pr.rz*k;
-    if(pole&&pr.t>=1&&!pr.dk){pr.dk=1;const lp=new V(pr.x+Math.sin(pr.rz||0)*3,.5,pr.z);play('poleLand',sp(lp,.9,.25));shake=Math.max(shake,.12*att(lp));puff(lp,1,0x7a6a58,.4)}if(!pole&&pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
+    if(pole&&pr.t>=1&&!pr.dk){pr.dk=1;const lp=new V(pr.x+Math.sin(pr.rz||0)*3,.5,pr.z);play('poleLand',sp(lp,.42,.12));shake=Math.max(shake,.12*att(lp));puff(lp,1,0x7a6a58,.4)}if(!pole&&pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
 function propSeg(ax,ay,az,bx,by,bz){let best=null,bt=1;for(const pr of props){if(!pr.alive)continue;if(Math.abs(bx-pr.x)>pr.hw+4&&Math.abs(ax-pr.x)>pr.hw+4)continue;if(Math.abs(bz-pr.z)>pr.hd+4&&Math.abs(az-pr.z)>pr.hd+4)continue;const t=segBox(ax,ay,az,bx,by,bz,pr);if(t<bt){bt=t;best=pr}}return best?{pr:best,t:bt}:null}
 function propsAoe(pos,r,dmg){for(const pr of props){if(!pr.alive)continue;const dx=Math.max(0,Math.abs(pos.x-pr.x)-pr.hw),dz=Math.max(0,Math.abs(pos.z-pr.z)-pr.hd);if(Math.hypot(dx,dz)<r)hitProp(pr,dmg)}}
 // ===== map themes: sky / fog / ground / light per map =====
@@ -3796,7 +3796,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=95;
+const BUILD=96;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4160,15 +4160,20 @@ const WSIL={
 const WSIL_OF={gat:'bullets',mini:'bullets',ar:'bullets',cannon:'shell',twin:'shell2',shot:'shotshell',burst:'shotshell',rkt:'rocket',pod:'rocket',msl:'missile',beam:'beam',melt:'laser',tesla:'bolt',flame:'flame',harpoon:'spear',shield:'shield',saw:'bolt'};
 function buildButtons(){
   inp.all=false;inp.w.fill(false);
-  const n=arms.length,span=(n===4?40:56)*Math.PI/180;
+  /* the buttons close the ring round the fire button: reload at the bottom plus one slot per weapon, evenly spaced (two weapons leave the top slot open);
+     each weapon takes the free slot nearest to where it sits on the mech (LAY / BODY.lay angles) */
+  const n=arms.length,NS=Math.max(4,n+1),GAP=2.5*Math.PI/180,span=TAU/NS-GAP*2,want=(BODY[cfg.B].lay||LAY[n]||LAY[4]).map(d=>d*Math.PI/180),slotA=[],free=[];
+  for(let k=1;k<NS;k++)free.push(Math.PI/2+k*TAU/NS);
+  want.slice(0,n).forEach((w,i)=>{let bi=0,bd=9;free.forEach((f,j)=>{const d=Math.abs(((f-w)%TAU+TAU*1.5)%TAU-Math.PI);if(d<bd){bd=d;bi=j}});slotA[i]=free.splice(bi,1)[0]});
+  const RL=[Math.PI/2-span/2,Math.PI/2+span/2];
   let svg=`<svg viewBox="0 0 240 240"><defs><radialGradient id="rg" cx=".4" cy=".35"><stop offset="0" stop-color="#ff7a5a"/><stop offset=".8" stop-color="#c41a0c"/></radialGradient></defs>`;
   ringRefs=[];buildGauge();
-  arms.forEach((a,i)=>{const am=(BODY[cfg.B].lay||LAY[n])[i]*Math.PI/180,a0=am-span/2,a1=am+span/2,rm=(R1+R2)/2,tx=(RC+rm*Math.cos(am)).toFixed(1),ty=RC+rm*Math.sin(am);
-    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+20).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+29.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><text class="lab k" x="${tx}" y="${(ty-14).toFixed(1)}">${sln(i)}</text><g id="si${i}" transform="translate(${(+tx-11).toFixed(1)} ${(ty-6).toFixed(1)}) scale(.92)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g>`;
+  arms.forEach((a,i)=>{const am=slotA[i],a0=am-span/2,a1=am+span/2,rm=(R1+R2)/2,tx=(RC+rm*Math.cos(am)).toFixed(1),ty=RC+rm*Math.sin(am);
+    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+13).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+22.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><g id="si${i}" transform="translate(${(+tx-11).toFixed(1)} ${(ty-11).toFixed(1)}) scale(.92)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g>`;
     ringRefs.push({a0,a1})});
   svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><rect class="kbt kbr" x="${RC-32}" y="${RC+16}" width="64" height="13" rx="3"/><text class="kbt" x="${RC}" y="${RC+25.5}">左クリック / ${keyName(KB.fire[0])}</text>`;
   const hasGun=arms.some(a=>a.W.kind==='gun');
-  if(hasGun){const a0=52*Math.PI/180,a1=128*Math.PI/180,r2=R1+30,ry=RC+(R1+r2)/2;svg+=`<path class="hit" id="rlC" d="${arcP(R1,r2,a0,a1)}"/><rect class="kbt kbr" x="${RC+16}" y="${ry+8}" width="14" height="12" rx="3"/><text class="kbt" x="${RC+23}" y="${ry+17.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-12} ${ry-12}) scale(.4)" style="color:#fff;pointer-events:none">${IC.reload}</g>`}
+  if(hasGun){const [a0,a1]=RL,ry=RC+(R1+R2)/2;svg+=`<path class="hit" id="rlC" d="${arcP(R1,R2,a0,a1)}"/><rect class="kbt kbr" x="${RC-7}" y="${ry+12}" width="14" height="12" rx="3"/><text class="kbt" x="${RC}" y="${ry+21.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-12} ${ry-12}) scale(.4)" style="color:#fff;pointer-events:none">${IC.reload}</g>`}
   svg+='</svg>';
   $('ring').innerHTML=svg;
   hold($('fireC'),v=>inp.all=v,true);
