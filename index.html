@@ -2260,16 +2260,16 @@ spider:`float w=rig.x,c=uG+rig.y*6.2832,ab=rig.z,cn=rig.w,b=1.-w,sx=sign(positio
  vec2 pv=transformed.yz-vec2(.24,.06);transformed.yz=vec2(.24,.06)+vec2(pv.x*cos(th)-pv.y*sin(th),pv.x*sin(th)+pv.y*cos(th));transformed.x+=sign(position.x)*jw*uM*.11*smoothstep(.0,.08,abs(position.x));
  transformed.xyz+=(jw+hw)*uM*vec3(sin(uT*61.),cos(uT*57.),0.)*.004;`,
 hound:`float w=rig.x,c=uG+rig.y*6.2832,tl=rig.z,hd=rig.w,b=1.-w,fr=position.z>.05?1.:-1.;
- transformed.z-=cos(c)*.13*uA*w;transformed.y+=max(0.,sin(c))*.08*uA*w;
+ transformed.z-=cos(c)*.18*uA*w;transformed.y+=max(0.,sin(c))*.12*uA*w;
  transformed.z+=fr*uK*.22*w;transformed.y+=uK*.07*w*max(fr,0.);
- transformed.y+=b*(abs(sin(uG))*.03*uA-.03*uK+sin(uT*2.)*.006);
+ transformed.y+=b*(abs(sin(uG))*.055*uA-.03*uK+sin(uT*2.)*.006);
  transformed.x+=sin(uT*(4.+7.*uA)-tl*3.)*.11*tl*tl;transformed.y+=sin(uT*2.3)*.03*tl+uK*.06*tl;
  transformed.y+=hd*(sin(2.*uG+1.)*.022*uA+sin(uT*1.9)*.012-uK*.03);transformed.z+=hd*uK*.05;`,
 jelly:`float w=rig.x,ph=rig.y*6.2832,bl=rig.z,pu=sin(uT*2.6);
  transformed.xz*=1.+bl*(.07*pu+.04*uK);transformed.y+=bl*(.03*pu);
  float sw=w*w;transformed.x+=sin(uT*2.2+ph+position.y*4.)*.13*sw;transformed.z+=cos(uT*1.9+ph*1.3+position.y*3.5)*.13*sw;transformed.y+=sw*.05*pu;`,
 snip:`float w=rig.x,c=uG+rig.y*6.2832,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
- transformed.z-=cos(c)*.16*uA*w;transformed.y+=sw*.12*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.4)*.008);
+ transformed.z-=cos(c)*.2*uA*w;transformed.y+=sw*.17*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.4)*.008);
  transformed.z-=cn*.14*uR;transformed.y+=cn*.04*uR+cn*.02*uK*sin(uT*40.);`,
 arma:`float w=rig.x,c=uG+rig.y*6.2832,tu=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cos(c)*.12*uA*w;transformed.y+=sw*.1*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.3)*.01-.3*uC)+w*.16*uU;transformed.z-=b*.06*uC;
@@ -2286,12 +2286,12 @@ quad:`float w=rig.x,c=uG+rig.y*6.2832,dm=rig.z,cn=rig.w,b=1.-w,sw=max(0.,sin(c))
  if(jw>0.){vec3 q=transformed-vec3(0.,.04,.6);float a=.95*uM*jw,c2=cos(a),s2=sin(a);transformed=vec3(0.,.04,.6)+vec3(q.x,c2*q.y-s2*q.z,s2*q.y+c2*q.z);}
  if(hd>0.){vec3 q=transformed-vec3(0.,.15,.46);float a=(-.9*uM+.45*uU)*hd,c2=cos(a),s2=sin(a);transformed=vec3(0.,.15,.46)+vec3(q.x,c2*q.y-s2*q.z,s2*q.y+c2*q.z);}`,
 bug:`float w=rig.x,c=uG+rig.y*6.2832,ab=rig.z,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
- transformed.z-=cos(c)*.13*uA*w;transformed.y+=sw*.14*uA*w*w;transformed.y+=sin(uT*1.9+rig.y*9.)*.006*w*(1.-uA);
+ transformed.z-=cos(c)*.18*uA*w;transformed.y+=sw*.19*uA*w*w;transformed.y+=sin(uT*1.9+rig.y*9.)*.006*w*(1.-uA);
  transformed.y+=b*(abs(sin(uG*2.))*.025*uA+sin(uT*2.2)*.01);
  transformed+=(position-vec3(0.,-.1,-.55))*ab*(.035*sin(uT*2.6)+.04*uK);
  transformed.z-=cn*.16*uR;transformed.y+=cn*.03*uR;`,
 drone:`float w=rig.x,c=uG+rig.y*6.2832,sac=rig.z,b=1.-w;vec2 r=position.xz,tg=vec2(-r.y,r.x)/max(.2,length(r));
- transformed.xz+=tg*cos(c)*.11*uA*w;transformed.y+=max(0.,sin(c))*.1*uA*w+sin(uT*9.+rig.y*20.)*.012*w*(1.-uA);
+ transformed.xz+=tg*cos(c)*.17*uA*w;transformed.y+=max(0.,sin(c))*.16*uA*w+sin(uT*9.+rig.y*20.)*.012*w*(1.-uA);
  transformed+=objectNormal*sac*(.012+.06*uK)*(.5+.5*sin(uT*(5.+11.*uK)));transformed.y+=b*abs(sin(uG))*.025*uA;`};
 function sculptMat(g,kind,u0){if(g&&g.userData.map){const m=new THREE.MeshLambertMaterial({map:g.userData.map,emissive:0xffffff,emissiveMap:g.userData.em,emissiveIntensity:1.4});
   if(kind&&RIG_GLSL[kind]&&g.attributes.rig){const u=u0||{};if(!u0)for(const k of['uG','uA','uT','uC','uU','uK','uR','uP','uM'])u[k]={value:0};m.userData.ru=u;
@@ -3272,12 +3272,18 @@ function bossPhase(e,p,dt){const f=e.fin0?0:e.hp/e.max,tg=e.fin0?2:f<.2?2:f<.6?1
   if(e.ptr>0){e.ptr-=dt;if(rnd()<.5)spark(tv.set(p.x+(rnd()-.5)*5,p.y+2,p.z+(rnd()-.5)*5),2,8);return true}return false}
 function bossBarrage(e,c,n,spd){curVol=++eVol;for(let j=0;j<n;j++){const q=j/n*TAU+now;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),spd,70,'mag',2.2,new V(c.x,2,c.z))}curVol=0}
 // gait for the rigged sculpts: phase advances with real ground distance (no foot sliding), turns are rate-limited
-const RIG_K={jelly:{k:1,cap:6,ref:6,tr:3,R:1},snip:{k:2.2,cap:10,ref:4.5,tr:3,R:2},arma:{k:1.4,cap:8,ref:4,tr:1.4,R:5},quad:{k:1.6,cap:9,ref:4,tr:1.6,R:4},bug:{k:3.2,cap:16,ref:6,tr:4,R:1.5},spider:{k:1.75,cap:8,ref:3.4,tr:1.5,R:5},hound:{k:2.1,cap:19,ref:11,tr:7,R:2},drone:{k:7,cap:30,ref:7,tr:9,R:.6}};
+const RIG_K={jelly:{k:1,cap:6,ref:6,tr:3,R:1},snip:{k:2.2,cap:14,ref:4.5,tr:3,R:2},arma:{k:1.4,cap:8,ref:4,tr:1.4,R:5},quad:{k:1.6,cap:9,ref:4,tr:1.6,R:4},bug:{k:3.2,cap:30,ref:6,tr:4,R:1.5},spider:{k:1.75,cap:8,ref:3.4,tr:1.5,R:5},hound:{k:1.15,cap:46,ref:11,tr:7,R:2},drone:{k:2.9,cap:90,ref:7,tr:9,R:.6}};
+// body motion on top of the leg cycle: bob on each footfall, roll from side to side, lean into the run (per enemy type)
+const GB={drone:{b:.14,r:.14,p:.18,f:2},shooter:{b:.09,r:.08,p:.08,f:2},mortar:{b:.13,r:.06,p:.04,f:2},guard:{b:.16,r:.06,p:.05,f:2},sniper:{b:.2,r:.07,p:.06,f:2}};
+function gaitBody(e,dt){const u=e.ru,m=e.mdl;if(!u||!m)return;
+  if(e.kind==='jelly'){/* jellyfish: rises on each pulse of the bell and drifts down between, tips into the way it swims */const pu=Math.sin(u.uT.value*2.6);m.position.y=pu*.35;m.rotation.x+=(.35*u.uA.value-m.rotation.x)*Math.min(1,dt*3);m.rotation.z=Math.sin(u.uT.value*1.3+(e.ph||0))*.08;return}
+  const g=GB[e.type];if(!g)return;const a=u.uA.value,c=u.uG.value;
+  m.position.y=Math.abs(Math.sin(c*g.f/2))*g.b*a;m.rotation.z=Math.sin(c)*g.r*a;m.rotation.x+=(g.p*a+Math.sin(c*g.f)*g.p*.35*a-m.rotation.x)*Math.min(1,dt*10)}
 function rigStep(e,p,dt){const u=e.ru,K=RIG_K[e.kind]||RIG_K.drone;
   let ty;if(e.bs)ty=Math.atan2(e.bdir.x,e.bdir.z);else if(e.kind==='hound'&&e.pj>0)ty=Math.atan2(e.pv.x,e.pv.z);else if(e.kind==='drone'&&e.md&&e.md.lengthSq()>.01)ty=Math.atan2(e.md.x,e.md.z);else ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
   if(e.yaw==null)e.yaw=ty;const df=((ty-e.yaw)%TAU+TAU*1.5)%TAU-Math.PI,tr=(e.bs?2.4:K.tr)*dt,dy=Math.max(-tr,Math.min(tr,df));e.yaw+=dy;e.m.rotation.set(0,e.yaw,0);
   let dist=e.lx==null?0:Math.hypot(p.x-e.lx,p.z-e.lz);e.lx=p.x;e.lz=p.z;if(e.js==='air'||e.pj>0)dist=0;dist+=Math.abs(dy)*K.R;
-  const sp=dist/Math.max(dt,1e-4);u.uA.value+=(Math.min(1,sp/K.ref)-u.uA.value)*Math.min(1,dt*5);u.uG.value+=Math.min(dist*K.k*(e.type==='guard'?.5:1),K.cap*dt);u.uT.value=now;
+  const sp=dist/Math.max(dt,1e-4);u.uA.value+=(Math.min(1,sp/K.ref)-u.uA.value)*Math.min(1,dt*5);u.uG.value+=Math.min(dist*K.k*(e.type==='guard'?.5:1),K.cap*dt);u.uT.value=now;if(!e.bs)gaitBody(e,dt);
   if(e.kind==='quad'||e.kind==='arma'){if(e.js){const sy=e.m.scale.y;if(e.js==='air'){u.uU.value+=(1-u.uU.value)*Math.min(1,dt*6);u.uC.value*=.8}else{u.uC.value=Math.max(0,(1-sy)/.38);u.uU.value*=.85;p.y=e.y}e.m.scale.set(1,1,1)}else{u.uC.value*=Math.max(0,1-dt*5);u.uU.value*=Math.max(0,1-dt*5)}u.uR.value=Math.max(0,u.uR.value-dt*3);u.uK.value=Math.max(0,u.uK.value-dt*1.5)}
   if(e.kind==='spider'){
     if(e.js){const sy=e.m.scale.y;if(e.js==='air'){u.uU.value+=(1-u.uU.value)*Math.min(1,dt*6);u.uC.value*=.8}else{u.uC.value=Math.max(0,(1-sy)/.38);u.uU.value*=.85;p.y=e.y}e.m.scale.set(1,1,1)}
@@ -3743,7 +3749,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=84;
+const BUILD=85;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4749,7 +4755,7 @@ function update(dt){
       if(d<2.2&&P.y<3){t2.copy(tv).negate();damage(70,t2,p,'Surtlingの自爆',1);explode(p.clone(),.8);scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;continue}}
     else if(e.type==='hound'){
       if(e.tail){e.tail.rotation.y=Math.sin(now*4+e.ph)*.35;e.tail.rotation.x=Math.sin(now*2.3+e.ph)*.12}
-      if(e.ru){const tx=e.pj>0?-.28:Math.sin(e.ru.uG.value*2)*.03*e.ru.uA.value;e.mdl.rotation.x+=(tx-e.mdl.rotation.x)*Math.min(1,dt*10);e.mdl.rotation.z=Math.sin(e.ru.uG.value)*.03*e.ru.uA.value;e.ru.uK.value+=((e.pj>0?1:0)-e.ru.uK.value)*Math.min(1,dt*(e.pj>0?14:6))}
+      if(e.ru){const ua=e.ru.uA.value,ug=e.ru.uG.value,tx=e.pj>0?-.28:Math.sin(ug*2)*.09*ua+.06*ua;e.mdl.rotation.x+=(tx-e.mdl.rotation.x)*Math.min(1,dt*12);e.mdl.rotation.z=Math.sin(ug)*.05*ua;e.mdl.position.y=e.pj>0?0:Math.abs(Math.sin(ug))*.22*ua;e.ru.uK.value+=((e.pj>0?1:0)-e.ru.uK.value)*Math.min(1,dt*(e.pj>0?14:6))}
       else if(e.mdl){const gt=e.wp*1.5;e.mdl.position.y=Math.abs(Math.sin(gt))*.09;e.mdl.rotation.x=e.pj>0?-.35:Math.sin(gt*2)*.05;e.mdl.rotation.z=Math.sin(gt)*.04}
       if(e.pj>0){e.pj-=dt;p.addScaledVector(e.pv,dt);const u=1-e.pj/.55;p.y=e.y+Math.sin(u*Math.PI)*2.4;
         if(!e.bit&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<2.5&&P.y<3.5){e.bit=true;t2.copy(tv).negate();damage(80,t2,p,'Garmの飛びかかり');SFX.clank(true);shake=Math.max(shake,.4)}
