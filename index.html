@@ -102,7 +102,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #ldW p{font:500 clamp(12px,1.6vw,14px)/1.7 "Zen Kaku Gothic New",sans-serif;color:var(--dim);margin:10px 0 6px;max-width:36em}
 #ldW em{font:700 12px "Zen Kaku Gothic New",sans-serif;font-style:normal;color:var(--ink);opacity:.8}
 #ldW .ldB{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:max(4vh,14px);display:flex;align-items:center;gap:12px;font:700 11px "Chakra Petch",sans-serif;letter-spacing:.25em;color:var(--dim)}
-#ldTip{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:calc(max(4vh,14px) + 26px);font:500 13px/1.6 "Zen Kaku Gothic New";color:#d8cfbf}#ldTip b,.otip b{font:700 11px "Chakra Petch";letter-spacing:.2em;color:#0f0a07;background:var(--acc);padding:1px 7px;margin-right:8px}
+#ldTip{position:absolute;left:max(4vw,16px);right:max(4vw,16px);bottom:calc(max(4vh,14px) + 26px);font:500 13px/1.6 "Zen Kaku Gothic New";color:#d8cfbf}#ldTip b{display:inline-block!important;width:auto!important}
+#ldTip b,.otip b{font:700 11px "Chakra Petch";letter-spacing:.2em;color:#0f0a07;background:var(--acc);padding:1px 7px;margin-right:8px}
 #over .otip b{display:inline!important;font:700 11px "Chakra Petch"!important;letter-spacing:.2em!important;color:#0f0a07!important;background:var(--acc);padding:1px 7px!important;margin:0 8px 0 0!important;text-shadow:none!important}
 .otip{display:block;margin:10px 0 2px;padding:8px 10px;background:rgba(255,90,31,.08);border-left:3px solid var(--acc);text-align:left;font:500 13px/1.6 "Zen Kaku Gothic New";color:#d8cfbf}
 #ldW .ldBar{flex:1;height:3px;background:rgba(255,255,255,.1)}#ldW .ldBar i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
@@ -754,7 +755,7 @@ function propEnd(x,z,hw,hd,h,hp,kind){const list=SB;SB=propSB;const g=new THREE.
   props.push({g,ms,x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
 function hitProp(pr,dmg){if(!pr.alive||pr.kind==='bld')return;pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
 function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);
-  if(pr.kind==='gas'){/* the gas tank goes up in a fireball that hurts nearby enemies */const fb=new V(pr.x,pr.h*.5,pr.z);explode(fb,3.4,false);setTimeout(()=>explode(fb.clone().setY(pr.h*.8),2.4,true),120);blast(fb.clone(),12,650);shake=Math.max(shake,1.2)}
+  if(pr.kind==='gas'){/* the gas tank goes up in a fireball that hurts nearby enemies */const fb=new V(pr.x,pr.h*.5,pr.z);explode(fb,3.4,false);setTimeout(()=>explode(fb.clone().setY(pr.h*.8),2.4,true),120);blast(fb.clone(),12,650);shake=Math.max(shake,1.2);/* big enemies caught in the fireball are left reeling */for(const e of enemies.slice())if(e.type==='boss'&&Math.hypot(e.m.position.x-pr.x,e.m.position.z-pr.z)<12+e.r)gasStun(e)}
   if(pr.kind==='pole'){const a=rnd()*TAU;pr.rx=Math.cos(a)*1.45;pr.rz=Math.sin(a)*1.45;play('pipeSnap',sp(c,1,.3));for(let k=0;k<5;k++)spark(tv.set(pr.x,.6,pr.z),2,6);return}
   if(pr.kind==='car'||pr.kind==='tank')explode(c,1.4+R*.15);else{SFX.boom(1.2,c);play('clankL',sp(c,.8,.2))}
   for(let k=0;k<10+R*4;k++)puff(tv.set(pr.x+(rnd()-.5)*R*2.2,.4+rnd()*pr.h*.6,pr.z+(rnd()-.5)*R*2.2),1.2+rnd()*1.4,0x7a6a58,.5+rnd()*.6);
@@ -2337,13 +2338,13 @@ let sqDir=null,sqT=0,sqLast=0,sqN=0,bmN=0,DCQ=null;
 const DC_GATE={N:[-16.5,63.5],NE:[63.5,63.5],E:[63.5,-16.5],SE:[63.5,-56.5],S:[23.5,-56.5],SW:[-56.5,-56.5],W:[-56.5,23.5],NW:[-56.5,63.5]},DC_GO=['N','NE','E','SE','S','SW','W','NW'];
 const DC_T={d:'drone',s:'shooter',f:'flyer',h:'hound',m:'mortar',n:'sniper',g:'guard'};
 const DC_WAVES=[
- [ // STAGE 1（Surtling・Garm・Draugr から。1-2 から Huginn）
-  ['N d6 h1 s2','NE d7 h1 s1','NW d5 h1 s2','E d7 h1 s1','N d6 h1 s2'],
-  ['E d8 h1 s2 f1','S d8 h1 s2','N d8 h1 s2 f1','W d7 h1 s2 f1','NE d9 h1 s2'],
-  ['S d7 h2 s2 f1','SW d7 h1 s2 f1','E d9 h1 s2','N d7 h2 s2 f1','NW d7 h1 s2 f1','NE d9 h1 s2']],
- [ // STAGE 2（Svalinn と Muspel が加わる）
-  ['N d9 h2 s2 f1 g1','E d11 h1 s2 f1','W d9 h2 s2 f1 m1','S d10 h1 s3 f1 g1','NE d10 h2 s2 f1','SW d11 h1 s2 g1','NW d10 h1 s2 f1 m1'],
-  ['E d11 h2 s2 f1 g1','N d11 h2 s3 f1','SE d11 h1 s2 f1 m1 g1','W d10 h2 s3 f1','S d12 h1 s2 f1 g1','NE d11 h2 s3 g1','NW d12 h1 s2 f1 m1'],
+ [ // STAGE 1（Surtling・Draugr から。1-2 から Garm）
+  ['N d7 s2','NE d8 s1','NW d6 s2','E d8 s1','N d7 s2'],
+  ['E d9 h1 s2','S d8 h1 s2','N d9 h1 s2','W d8 h1 s2','NE d9 h1 s2'],
+  ['S d8 h2 s2','SW d8 h1 s2','E d9 h1 s2','N d8 h2 s2','NW d8 h1 s2','NE d9 h1 s2']],
+ [ // STAGE 2（Huginn と Muspel が加わる。2-3 から Svalinn）
+  ['N d10 h2 s2 f1','E d11 h1 s2 f1','W d9 h2 s2 f1 m1','S d11 h1 s3 f1','NE d10 h2 s2 f1','SW d12 h1 s2','NW d10 h1 s2 f1 m1'],
+  ['E d12 h2 s2 f1','N d11 h2 s3 f1','SE d12 h1 s2 f1 m1','W d10 h2 s3 f1','S d13 h1 s2 f1','NE d12 h2 s3','NW d12 h1 s2 f1 m1'],
   ['N d10 h2 s2 f1 g1','NE d11 h2 s3 f1','NW d12 h1 s2 f1 g1','E d9 h2 s2 f1 m1 g1','W d10 h2 s3 f1','S d13 h1 s2 g1','SE d11 h2 s3 f1','N d10 h1 s2 f1 m1 g1']],
  [ // STAGE 3（Ullr の3体チームが加わる）
   ['N d14 h2 s3 f1 g1','E d12 h2 s3 f1 n3','W d11 h2 s3 f2 m1 g1','NE d16 h2 s2 f1','NW d13 h2 s3 f1 m1 g1','S d11 h2 s3 f1 n3','SE d14 h2 s3 f1 g1','SW d15 h1 s3 f1 m1'],
@@ -3607,7 +3608,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=63;
+const BUILD=64;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3630,14 +3631,14 @@ const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP
   boss_quad:WIP.fenrirModel&&!window.HP_TEST?[]:['fenrir'],boss_spider:['spider'],boss_turtle:WIP.desModel&&!window.HP_TEST?[]:['w_sur'],kolga:WIP.harborModel&&!window.HP_TEST?[]:['w_kol'],drifa:WIP.harborModel&&!window.HP_TEST?[]:['w_dri'],mjoll:WIP.harborModel&&!window.HP_TEST?[]:['w_mjo'],boss_hrungnir:WIP.desModel&&!window.HP_TEST?[]:['w_hru'],boss_crab:WIP.harborModel&&!window.HP_TEST?[]:['w_aeg'],boss_whale:WIP.harborModel&&!window.HP_TEST?[]:['w_bal'],boss_naglfar:WIP.harborModel&&!window.HP_TEST?[]:['w_nag'],boss_nidhogg:WIP.nidModel&&!window.HP_TEST?[]:['w_nid'],boss_arma:WIP.armaModel&&!window.HP_TEST?[]:['arma','w_jcu']};
 let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
-const ldDeps=it=>it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
-function ldPick(onlyLoaded){const pool=[...DEXE.filter(x=>(!x.map||mapRel(x.map))&&LD_MODEL[x.k]&&LD_MODEL[x.k].length).map(x=>({t:'e',x,id:x.k})),
+const ldDeps=it=>it.t==='tip'?['w_'+it.id]:it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
+function ldPick(onlyLoaded){if(Math.random()<.25){const tp=TIPS.filter(x=>x.m&&(!onlyLoaded||MD['w_'+x.m]));if(tp.length){const x=tp[Math.floor(Math.random()*tp.length)];return{t:'tip',x,id:x.m}}}const pool=[...DEXE.filter(x=>(!x.map||mapRel(x.map))&&LD_MODEL[x.k]&&LD_MODEL[x.k].length).map(x=>({t:'e',x,id:x.k})),
   ...Object.keys(WP).map(id=>({t:'w',id})),...Object.keys(BODY).map(id=>({t:'b',id})),...Object.keys(LEGS).map(id=>({t:'g',id}))].filter(it=>!onlyLoaded||ldDeps(it).every(id=>MD[id]));
   if(!pool.length)return null;const W={e:.4,w:.25,b:.2,g:.15},cats=[...new Set(pool.map(it=>it.t))];let r=Math.random()*cats.reduce((a,c)=>a+W[c],0),cat=cats[0];for(const c of cats){r-=W[c];if(r<=0){cat=c;break}}
   const sub=pool.filter(it=>it.t===cat);return sub[Math.floor(Math.random()*sub.length)]}
 function ldCfg(it){if(it.t==='w'){const W=WP[it.id];return W.c==='重'?{B:'std',G:'bip',W:[it.id,'mini']}:{B:'lite',G:'bip',W:[it.id,it.id]}}
   if(it.t==='b')return{B:it.id,G:'bip',W:BODY[it.id].slots.map(c=>c==='重'?'gat':'mini')};return{B:'std',G:it.id,W:['gat','mini']}}
-function ldShow(it){let tag='ENEMY FILE',x=null;
+function ldShow(it){let tag='ENEMY FILE',x=null;if(it&&it.t==='tip'){$('ldTag').textContent='TIPS';const N=$('ldN');N.textContent=it.x.n;N.style.fontSize='';$('ldJ').textContent=it.x.j||'';$('ldD').textContent=it.x.t;$('ldA').textContent='';return}
   if(it&&it.t!=='e'){const P=it.t==='w'?WP[it.id]:it.t==='b'?BODY[it.id]:LEGS[it.id];
     tag=it.t==='w'?'WEAPON FILE':it.t==='b'?'FRAME FILE':'DRIVE FILE';
     const j=it.t==='w'?(P.c==='重'?'重武器':'軽武器')+'　'+P.ty:it.t==='b'?'ボディ　'+P.ty:'ドライブ　'+P.ty;
@@ -3645,7 +3646,9 @@ function ldShow(it){let tag='ENEMY FILE',x=null;
     x={n:P.n,j,d:P.d||'',a,k:'',raw:1}}
   else if(it)x=it.x;
   $('ldTag').textContent=tag==='ENEMY FILE'&&x&&x.k.startsWith('boss_')?'BOSS FILE':tag;const nm=x?x.n:'HARD POINT',N=$('ldN');N.textContent=nm;N.style.fontSize=nm.length>9?'clamp(22px,'+(46/nm.length).toFixed(2)+'vw,42px)':'';$('ldJ').textContent=x?x.j:'';$('ldD').textContent=x?x.d:'';$('ldA').textContent=x?(x.raw?x.a:'攻撃：'+x.a):''}
-function ldModel(it){if(!LD||!it)return;if(it.t!=='e'){let g=null;try{const c=ldCfg(it);g=mechFor({B:c.B,G:c.G,A:BODY[c.B].ab,P:cfg.P,W:c.W})}catch(e){}if(!g)return;
+function ldModel(it){if(!LD||!it)return;if(it.t==='tip'){if(!MD['w_'+it.id])return;const g=new THREE.Group(),m=new THREE.Mesh(wpGeo(it.id,'body'),wpMat(it.id));g.add(m);
+    if(LD.q)LD.S.remove(LD.q.root);LD.q={root:g,ru:null};LD.S.add(g);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V()),sz=bb.getSize(new V()),r=Math.max(sz.x,sz.y,sz.z);
+    LD.tgt=c;LD.dist=r*3.1;LD.C.near=r*.05;LD.C.far=r*20;LD.C.updateProjectionMatrix();return}if(it.t!=='e'){let g=null;try{const c=ldCfg(it);g=mechFor({B:c.B,G:c.G,A:BODY[c.B].ab,P:cfg.P,W:c.W})}catch(e){}if(!g)return;
     if(LD.q)LD.S.remove(LD.q.root);LD.q={root:g,ru:null};LD.S.add(g);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V()),sz=bb.getSize(new V()),r=Math.max(sz.x,sz.y,sz.z);
     LD.tgt=c;LD.dist=r*2.1;LD.C.near=r*.05;LD.C.far=r*20;LD.C.updateProjectionMatrix();return}
   const x=it.x,boss=x.k.startsWith('boss_'),kind=boss?x.k.slice(5):x.k,keep=stage;if(boss)BK_OVR=kind;let q=null;try{q=makeQuad(boss?'boss':kind,new THREE.MeshLambertMaterial({color:0x5a2448}))}catch(e){}stage=keep;BK_OVR=null;if(!q)return;
@@ -3654,21 +3657,22 @@ function ldModel(it){if(!LD||!it)return;if(it.t!=='e'){let g=null;try{const c=ld
   LD.tgt=c;LD.dist=r*2.35;LD.C.near=r*.05;LD.C.far=r*20;LD.C.updateProjectionMatrix()}
 // ===== tips: shown on the loading screen and after a defeat (the defeat tip matches what destroyed the mech when there is one) =====
 const TIPS=[
- {t:'ガスタンクは撃つと爆発して、周り約12mの敵をまとめて吹き飛ばす。敵が集まったところを狙おう'},
- {t:'FENRIR の突進や JORMUNGANDR の転がり突進をガスタンクに誘い込むと、激突して数秒間動けなくなる。大チャンス！',k:/FENRIR|JORMUNGANDR/},
+ {t:'ガスタンクは撃つと爆発して、近くの敵に大ダメージを与える。大きな敵は爆発に巻き込まれるとスタンする',m:'gas',n:'ガスタンク',j:'フィールドギミック',k:/FENRIR|JORMUNGANDR/},
  {t:'地面の赤い円や赤い線は攻撃の予告。外へ出れば当たらない',k:/着地|突進|ビーム|砲撃/},
- {t:'NORN QUEEN は身を沈めてから極太ビームを撃つ。赤い射線から横へ逃げよう',k:/NORN QUEEN/},
+ {t:'NORN QUEEN はビームを撃っている間は動けない。撃ち放題のチャンス',k:/NORN QUEEN/},
  {t:'Surtling は近づくと自爆する。群れは近寄られる前に撃ち落とそう',k:/Surtling/},
- {t:'AP弾は遠くても威力が落ちにくくボスに強い。HE弾は群れに強いが、遠くの敵には弱い'},
- {t:'Smelter で熱した敵は、全ての武器から受けるダメージが最大+60%になる'},
- {t:'Swarm（ミサイル）は照準の近くの敵をロックオンしてから一斉発射する'},
- {t:'車・バリケード・街灯は、機体でぶつかるだけで壊して進める'},
+ {t:'Smelter で熱した敵はダメージを受けやすくなる'},
+ {t:'車などの小さな障害物は、ぶつかるだけで壊して進める'},
  {t:'ボスはHPが減ると形態が変わり、攻撃が激しくなる。残りHPのバーの目盛りが目安'},
  {t:'スラスターなどのドライブアビリティで、ボスの突進や予告範囲から一気に抜け出せる'},
- {t:'格納庫の「訓練場で試す」で、組んだ機体をその場で試運転できる。DPS も表示される'},
- {t:'Lancelot の大盾は、構えている間 正面からの攻撃を防ぐ'}];
-function tipFor(by){const m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:TIPS;return esc(L[Math.floor(Math.random()*L.length)].t)}
-function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor();const W=$('ldW');W.classList.remove('hide','out');ldProg();const cv=$('ldCv');
+ {t:'格納庫から入れる訓練場では、組んだ機体をその場で試運転できる。DPS も表示される'}];
+function tipFor(by,noModel){const A=noModel?TIPS.filter(x=>!x.m):TIPS,m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:A;return esc(L[Math.floor(Math.random()*L.length)].t)}
+// a gas-tank blast stuns the bosses that have a stagger (FENRIR, JORMUNGANDR) unless they are mid-air or already reeling
+function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;
+  if(e.kind==='quad'&&e.fs!=='stun'){e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru){e.ru.uA.value=0;e.ru.uU.value=0;e.ru.uP.value=0}}
+  else if(e.kind==='arma'&&e.as!=='stun'){e.as='stun';e.at=0;e.bs='stun';dropFx(e.wl);e.wl=null;if(e.ball)e.ball.visible=false;if(e.bodyG){e.bodyG.visible=true;e.bodyG.scale.setScalar(1)}for(const L of e.legs)L.hip.visible=true}
+  else return;toast(eName(e)+' が爆発に巻き込まれた！ 今がチャンス');bossVoice(e,p,1.4,0,.8);if(SET.slow)slowT=Math.max(slowT,.3)}
+function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,true);const W=$('ldW');W.classList.remove('hide','out');ldProg();const cv=$('ldCv');
   if(!LD){const Rr=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});Rr.setPixelRatio(Math.min(2,devicePixelRatio||1));const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffe8d0,0x302018,1.05));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,3,2.5);S.add(dl);const rl=new THREE.DirectionalLight(0x7fe0ff,.5);rl.position.set(-3,1.5,-2);S.add(rl);
     LD={R:Rr,S,C:new THREE.PerspectiveCamera(32,1,.1,100),q:null,a:.6,t0:performance.now(),run:true}}
   LD.run=true;LD.t0=performance.now();const x=x0||ldPick(onlyLoaded);ldShow(x);
