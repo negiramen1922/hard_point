@@ -1009,14 +1009,14 @@ function buriedBot(x,z,ry,S,kind){const c=Math.cos(ry),sn=Math.sin(ry),P=(u,y,v)
 // SCORCHED DUNES field layout (fixed). T = big flat-topped mesas [x,z,scale], P = rock pillars [x,z,height], F = ribcages [x,z,yaw],
 // W = truck wrecks, B = buried mech parts [x,z,yaw,kind 0 head/1 arm/2 torso/3 foot,size], R = boulders [x,z,r], D = fuel drums [x,z]
 const DS_LAY={
-  T:[[-30,88,8.5],[34,94,9],[-88,38,7.5],[80,-70,8]],
+  T:[[-42,92,20],[8,104,22],[52,84,17],[-14,72,11],[-88,38,7.5],[80,-70,8]],
   P:[[31,27,13],[-34,23,15],[-22,-38,12],[38,-30,16],
-     [4,74,19],[-60,76,14],[64,66,17],
+     [-36,58,10],[30,64,12],[76,60,9],
      [-48,-62,18],[-24,-78,13],[2,-62,16],[22,-88,20],[44,-60,12],[-6,-98,15],[-62,-90,11]],
   F:[[62,18,.4],[82,-14,2.1],[52,-30,1.2]],
   W:[[-62,-6,.5],[-44,52,2.6]],
   B:[[-78,-24,.8,0,2.4],[-52,-32,2.2,1,2.4],[-72,14,4.1,2,2.2],[-40,-14,1.4,3,2.3],[18,-50,3.3,0,2],[-14,52,5.2,3,2]],
-  R:[[18,38,1.6],[-16,34,1.3],[44,6,1.8],[-46,4,1.5],[8,-34,1.4],[-36,-48,2],[70,38,1.7],[92,10,1.4],[68,-40,2.2],[-90,-8,1.6],[-66,40,1.3],[-30,64,1.9],[50,48,1.5],[30,-74,1.6],[-80,-58,2.1],[10,96,1.8],[-100,20,1.5]],
+  R:[[18,38,1.6],[-16,34,1.3],[44,6,1.8],[-46,4,1.5],[8,-34,1.4],[-36,-48,2],[70,38,1.7],[92,10,1.4],[68,-40,2.2],[-90,-8,1.6],[-66,40,1.3],[-30,64,1.9],[50,48,1.5],[30,-74,1.6],[-80,-58,2.1],[-20,90,1.8],[30,86,1.6],[-100,20,1.5]],
   D:[[-56,-20],[-70,0],[-38,40],[48,-8],[70,4],[60,-48],[-12,-56],[28,-42],[14,58]]};
 // stage 1 uses DS_LAY as written; stage 2 turns it 120° and mirrors it, stage 3 turns it 90° (each stage its own fixed map, the drop plaza stays open)
 function dsLay(st){const k=cl(st,1,3);if(k===1)return DS_LAY;const a=k===2?TAU/3:TAU/4,m=k===2?-1:1,c=Math.cos(a),sn=Math.sin(a),tf=(x,z)=>{x*=m;return[x*c+z*sn,-x*sn+z*c]},o={};
@@ -1039,7 +1039,7 @@ function buildDesert(boss,free){const volc=boss&&stage>=3;
   if(!boss){
     for(let i=0;i<34;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,.25+rnd()*.35,rnd()<.5?17:10)}
     /* laid out by hand (same every time, like DEAD CITY). Zones: the drop plaza in the middle is open sand; to the north a ridge of big mesas with
-       gaps between them; west the crash site (a truck and a wrecked mech spread over the sand); east a field of giant ribcages; south a forest of
+       gaps between them (the mesa valley: three huge mesas with canyons 10-14 wide between them and a smaller one at the fork); west the crash site (a truck and a wrecked mech spread over the sand); east a field of giant ribcages; south a forest of
        rock pillars to weave through; a ring of pillars round the plaza gives the first cover. Fuel drums sit where fights happen. */
     const H=(a,b)=>dcH(a*1.7+3,b*2.3+1),L=dsLay(stage);
     for(const [x,z,S] of L.T)if(!dsM('dmt',x,z,H(x,z)*TAU,S,'bld'))mesa(x,z,S*.75,S*1.2,true);
@@ -2643,7 +2643,7 @@ function dcSquad(str){const [g,...parts]=str.split(' '),c={};for(const p of part
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
   /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin');return{gate:g,types:[...ns,...vs,...rest]}}
 function dcWave(st,sb){const T=(MAP==='desert'?DS_WAVES:DC_WAVES)[Math.min(st,3)-1];if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
-function freeSpot(x,z,m,r){r=r||rnd;const v=new V(x,1,z);for(let t=0;t<12;t++){const d=Math.hypot(v.x,v.z);if(d>ARENA-8)v.multiplyScalar((ARENA-8)/d);if(!inBld(v,m))return v;v.x+=(r()-.5)*10;v.z+=(r()-.5)*10}return v}
+function freeSpot(x,z,m,r){r=r||rnd;const v=new V(x,1,z);for(let t=0;t<12;t++){const d=Math.hypot(v.x,v.z);if(d>ARENA-8)v.multiplyScalar((ARENA-8)/d);if(!inBld(v,m))return v;v.x+=(r()-.5)*10*(1+t*.4);v.z+=(r()-.5)*10*(1+t*.4)}return v}
 // each squad's size and entry point come from its own seeded generator (stage / wave / squad number), in world coordinates,
 // so every run sees the same reinforcements from the same places; only when that spot is right next to the player is it mirrored
 function spawnSquad(){
@@ -3916,7 +3916,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=118;
+const BUILD=119;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
