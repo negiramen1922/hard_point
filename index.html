@@ -303,7 +303,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .crate{position:relative;width:60px;height:60px;display:flex;align-items:center;justify-content:center;color:var(--ink);background:linear-gradient(#3a2c20,#251b13);border:2px solid #5a4430;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
 .crate::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,var(--acc) 0 5px,#1a1410 5px 10px);opacity:.85}
 .crate svg{width:34px;height:34px;margin-top:5px}.pc.rare .crate{border-color:#8a6a20;color:#ffd77a}.pc.rare .crate::before{background:repeating-linear-gradient(135deg,#ffcf5a 0 5px,#1a1410 5px 10px)}
-.amt{display:inline-block;font:700 10px "Chakra Petch";padding:0 5px;margin:3px 5px 0 0;border-radius:2px;color:#1a1410}.amt.ap{background:#7fd0ff}.amt.he{background:#ffb04a}
+.amt{display:inline-block;font:700 10px "Chakra Petch";padding:0 5px;margin:3px 5px 0 0;border-radius:2px;color:#1a1410}.amt.ap{background:#7fd0ff}.amt.he{background:#ffb04a}.amt.en{background:#c6a0ff}
 #aimP{position:absolute;left:0;top:0;width:14px;height:14px;margin:-7px;border:2px solid #ffb04a;transform:rotate(45deg);opacity:0;pointer-events:none;transition:opacity .15s}
 .hnav{gap:7px}.hb{min-height:50px}
 #dexList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px}
@@ -574,22 +574,22 @@ const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 
 // ---------- parts ----------
 const WP={
-  gat:{n:'Tempest',s:'Tempest',ty:'ダブルガトリング',c:'重',wt:24,am:'AP',tr:95,kind:'gun',rate:14,rmax:40,heatT:4.5,dmg:9,spin:.9,spread:.055,mag:480,rl:4.5,vel:120,d:'上下2連の重ガトリング。装弾480。回転が上がるまで時間がかかるが、上下交互に撃ち、撃つほど連射が加速する。加速するほど弾がばらけ、遠くの敵に当たりにくくなる'},
+  gat:{n:'Tempest',s:'Tempest',ty:'ダブルガトリング',c:'重',wt:24,am:'AP',tr:95,kind:'gun',rate:14,rmax:40,heatT:4.5,dmg:9.9,spin:.9,spread:.055,mag:480,rl:4.5,vel:120,d:'上下2連の重ガトリング。装弾480。回転が上がるまで時間がかかるが、上下交互に撃ち、撃つほど連射が加速する。加速するほど弾がばらけ、遠くの敵に当たりにくくなる'},
   cannon:{n:'Behemoth',s:'Behemoth',ty:'大砲',c:'重',wt:22,am:'HE',tr:70,kind:'gun',cannon:true,rate:.85,dmg:270,spin:0,spread:.004,mag:6,rl:2.8,vel:85,aoe:6,d:'榴弾砲。着弾地点で大爆発して周囲をまとめて吹き飛ばす。連射は遅い'},
-  beam:{n:'Solar Lance',s:'Lance',ty:'ビーム',c:'重',wt:20,am:'AP',tr:46,kind:'beam',charge:1.5,dps:420,maxT:2.6,cd:2.4,d:'長押しでチャージ、離すとチャージした分だけビームを照射し続ける。敵を貫通。照射中は砲身がほとんど動かないので、機体の向きで薙ぎ払う。撃った後は2.4秒冷却'},
-  melt:{n:'Smelter',s:'Smelter',ty:'レーザー',c:'重',wt:17,am:'AP',tr:92,kind:'laser',dps:120,heatT:12,cool:2.6,range:200,d:'装甲を溶かす熱線。当て続けた敵は赤→白く灼熱し、全ての武器から受けるダメージが最大+60%。撃ちっぱなしはオーバーヒートに注意'},
+  beam:{n:'Solar Lance',s:'Lance',ty:'ビーム',c:'重',wt:20,am:'EN',tr:46,kind:'beam',charge:1.5,dps:420,maxT:2.6,cd:2.4,d:'長押しでチャージ、離すとチャージした分だけビームを照射し続ける。敵を貫通。照射中は砲身がほとんど動かないので、機体の向きで薙ぎ払う。撃った後は2.4秒冷却'},
+  melt:{n:'Smelter',s:'Smelter',ty:'レーザー',c:'重',wt:17,am:'EN',tr:92,kind:'laser',dps:120,heatT:12,cool:2.6,range:200,d:'装甲を溶かす熱線。当て続けた敵は赤→白く灼熱し、全ての武器から受けるダメージが最大+60%。撃ちっぱなしはオーバーヒートに注意'},
   twin:{n:'Gemini',s:'Gemini',ty:'連装砲',c:'重',wt:20,am:'HE',tr:90,kind:'gun',twin:true,rate:3.2,rmax:5.5,heatT:4,dmg:68,spin:0,spread:.016,mag:40,rl:2.6,regen:.2,vel:95,rng:150,aoe:2.4,d:'2本の砲身が交互に後退しながらバンバン撃ち込む連装オートキャノン。撃ち続けると砲身が熱を持って連射が上がる（ヒートドライブ）。着弾で小爆発。弾は撃ち切り式ではなく、撃つのをやめると少しずつ自動で装填される'},
-  burst:{n:'Hammerhead',s:'Hammer',ty:'バーストショットガン',c:'重',wt:21,am:'HE',tr:85,kind:'gun',shot:true,burst:3,bi:.1,pel:9,rate:.95,dmg:15,spin:0,spread:.075,mag:18,rl:2.9,vel:110,rng:80,d:'1回引くと3連射するバースト式の重ショットガン。3つの銃口から散弾を叩き込む。後部のV型エンジンが唸りを上げる'},
+  burst:{n:'Hammerhead',s:'Hammer',ty:'バーストショットガン',c:'重',wt:21,am:'AP',tr:85,kind:'gun',shot:true,burst:3,bi:.1,pel:9,rate:.95,dmg:16.5,spin:0,spread:.075,mag:18,rl:2.9,vel:110,rng:80,d:'1回引くと3連射するバースト式の重ショットガン。3つの銃口から散弾を叩き込む。後部のV型エンジンが唸りを上げる'},
   pod:{n:'Trident',s:'Trident',ty:'ロケットポッド',c:'重',wt:23,am:'HE',tr:80,kind:'gun',rkt:true,rate:5,dmg:80,spin:0,spread:.035,mag:42,rl:6.5,vel:0,rng:100,aoe:3,d:'7連装のロケットポッド3基を三方向に束ねた重武装。誘導しないロケット弾を3基から順番にまっすぐ撃ち出す。装弾42発と多いが、リロードは長い'},
-  shot:{n:'Breacher',s:'Breacher',ty:'ショットガン',c:'軽',wt:9,am:'HE',tr:220,kind:'gun',shot:true,pel:8,rate:1.7,dmg:21,spin:0,spread:.085,mag:6,rl:1.9,vel:110,rng:70,d:'散弾を8発ばらまく。近距離で絶大、遠いと散って弱い。6発撃ち切りで素早くリロード'},
+  shot:{n:'Breacher',s:'Breacher',ty:'ショットガン',c:'軽',wt:9,am:'AP',tr:220,kind:'gun',shot:true,pel:8,rate:1.7,dmg:23,spin:0,spread:.085,mag:6,rl:1.9,vel:110,rng:70,d:'散弾を8発ばらまく。近距離で絶大、遠いと散って弱い。6発撃ち切りで素早くリロード'},
   rkt:{n:'Volley',s:'Volley',ty:'ロケット',c:'軽',wt:9,am:'HE',tr:170,kind:'gun',rkt:true,rate:4,dmg:130,spin:0,spread:.02,mag:8,rl:5,vel:0,aoe:4.2,d:'誘導しないロケット弾を素早く連射する瞬間火力型。着弾で爆発し群れをまとめて吹き飛ばす。8発撃ち切るとリロードは長め'},
-  mini:{n:'Squall',s:'Squall',ty:'ガトリング',c:'軽',wt:8,am:'HE',tr:200,kind:'gun',rate:14,rmax:36,heatT:3,dmg:6,spin:.35,spread:.065,mag:300,rl:3.5,vel:120,d:'軽ガトリング。装弾300。撃つほど赤熱して加速するが、加速するほど弾がばらける'},
+  mini:{n:'Squall',s:'Squall',ty:'ガトリング',c:'軽',wt:8,am:'AP',tr:200,kind:'gun',rate:14,rmax:36,heatT:3,dmg:6.6,spin:.35,spread:.065,mag:300,rl:3.5,vel:120,d:'軽ガトリング。装弾300。撃つほど赤熱して加速するが、加速するほど弾がばらける'},
   msl:{n:'Swarm',s:'Swarm',ty:'ミサイル',c:'軽',wt:9,am:'HE',tr:180,kind:'gun',msl:true,rate:4,dmg:64,spin:0,spread:0,mag:12,rl:3.8,vel:0,d:'照準の近くの敵を同時に複数ロックオン（最大で残弾数まで）。1回押すとロックした敵へ一斉射撃し、マガジンが空になるまで撃ち尽くす。ロックしていないと撃てない'},
   harpoon:{n:'Gungnir',s:'Gungnir',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:150,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。射程50m。銛は敵を貫通し、行きと帰りの両方でダメージを与える。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
   saw:{n:'Grinder',s:'Grinder',ty:'回転ノコ',c:'軽',wt:10,am:'AP',kind:'saw',dps:520,range:8,d:'近接武器。振り回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍、切った敵は怯んで攻撃が止まり弾き飛ばされる'},
-  flame:{n:'Inferno',s:'Inferno',ty:'火炎放射',c:'軽',wt:10,am:'HE',tr:160,kind:'flame',dps:190,rate:16,vel:30,burn:45,range:80,fuelT:8,rl:2.4,d:'炎の塊を連続で撃ち出す。遠くまで届くが弾速がとても遅いので、離れた敵や動く敵には偏差撃ちが必要。当たった敵は数秒間燃え続ける。燃料8秒分で、切れると補給'},
-  tesla:{n:'Arc Chain',s:'Arc',ty:'テスラ',c:'軽',wt:9,am:'HE',tr:220,kind:'tesla',dmg:20,cd:.1,mag:80,rl:2.6,range:50,chain:3,jump:15,d:'押している間ずっと電撃を流し続け、近くの敵へ連鎖する（敵同士の隙間15m以内、最初の1体＋最大3体）。装弾80'}
+  flame:{n:'Inferno',s:'Inferno',ty:'火炎放射',c:'軽',wt:10,am:'EN',tr:160,kind:'flame',dps:190,rate:16,vel:30,burn:45,range:80,fuelT:8,rl:2.4,d:'炎の塊を連続で撃ち出す。遠くまで届くが弾速がとても遅いので、離れた敵や動く敵には偏差撃ちが必要。当たった敵は数秒間燃え続ける。燃料8秒分で、切れると補給'},
+  tesla:{n:'Arc Chain',s:'Arc',ty:'テスラ',c:'軽',wt:9,am:'EN',tr:220,kind:'tesla',dmg:20,cd:.1,mag:80,rl:2.6,range:50,chain:3,jump:15,d:'押している間ずっと電撃を流し続け、近くの敵へ連鎖する（敵同士の隙間15m以内、最初の1体＋最大3体）。装弾80'}
 };
 const BODY={
   std:{n:'Vanguard',ab:'missile',turn:220,ty:'ミディアム',slots:['重','軽'],hp:620,wt:40,d:'重1・軽1。何でもこなす標準フレーム'},
@@ -3296,7 +3296,7 @@ function tutMarker(x,z){const g=new THREE.Group();g.position.set(x,0,z);const mk
   const b=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,14,32,1,true),mk(0x7fe0ff,.13));b.position.y=7;g.add(b);levelG.add(g);return g}
 function tutYaw(fwd){const m=ARENA-12;for(const o of[0,.35,-.35,.7,-.7,1.05,-1.05,1.4,-1.4,1.8,-1.8,2.3,-2.3,Math.PI]){const y=camYaw+o,x=P.pos.x+Math.sin(y)*fwd,z=P.pos.z+Math.cos(y)*fwd;if(Math.hypot(x,z)<m&&!inBld(tv.set(x,1,z),4))return y}return Math.atan2(-P.pos.x,-P.pos.z)}
 function tutFw(side,fwd,y){y=y==null?tutYaw(fwd):y;const fx=Math.sin(y),fz=Math.cos(y);let x=P.pos.x+fx*fwd+fz*side,z=P.pos.z+fz*fwd-fx*side;const d=Math.hypot(x,z),m=ARENA-8;if(d>m){x*=m/d;z*=m/d}return [x,z]}
-function tutDummies(list){const y=tutYaw(26);for(const [sd,fw] of list){const [x,z]=tutFw(sd,fw,y);spawn('shooter',new V(x,0,z));const e=enemies[enemies.length-1];e.dummy=true;e.hp=e.max=260;e.mt.color.setHex(0x8f8676)}}
+function tutDummies(list){const y=tutYaw(26);for(const [sd,fw] of list){const [x,z]=tutFw(sd,fw,y);spawn('shooter',new V(x,0,z));const e=enemies[enemies.length-1];e.dummy=true;e.hp=e.max=260;if(e.mt.color)e.mt.color.setHex(0x8f8676)}}
 const tutLeft=()=>enemies.filter(e=>e.dummy).length;
 function tutEnter(){const S=TSTEPS[TUT.i];TUT.p=0;TUT.done=false;
   if(S.k==='cam'){TUT.yaw=camYaw;TUT.acc=0;$('camNav').querySelector('.tx').textContent=TOUCH?'画面の右側を左右にドラッグ':'マウスを左右に動かす（Q・Eキーでも可）';$('camNav').classList.remove('hide','dim')}else $('camNav').classList.add('hide');
@@ -3433,7 +3433,7 @@ function openSheet(k){
     const kk=k[0]==='w'?'W':k,lk=!isUnl(kk,id),cst=lk?COST[kk][id]:0;
     if(k==='B'||k==='G'||k==='P')return partCard(k,id,cur,lk,cst,tu[id]);
     if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}</b>${WSD[id]||''}${lk?lockH(cst):''}</button>`;
-    return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>遠くでも威力が落ちにくく、装甲に強い':o.am==='HE'?'<br><span class="amt he">HE</span>小爆発で群れに強いが、遠距離と装甲に弱い':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
+    return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、盾を素通りする':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
   $('sheet').classList.remove('hide');menuFocus=k;
 }
 $('menu').addEventListener('click',e=>{const k=e.target.closest('.slot')?.dataset.k;if(k)openSheet(k)});
@@ -3491,7 +3491,7 @@ $('go').addEventListener('click',()=>{closeSheet();openStages('garage')});
 $('goT').addEventListener('click',()=>{closeSheet();TEST={log:[],rt:0};sortie(1)});
 // [side, distance, tough] — normal targets have regular-enemy HP, tough ones boss-like HP
 const TEST_D=[[-6,15,0],[6,15,1],[-10,30,0],[10,30,1],[-9,50,0],[9,50,1],[-9,75,0],[9,75,1]];const TEST_HP=[300,6000];
-function testDummies(only){if(TEST.y==null)TEST.y=tutYaw(30);TEST_D.forEach(([sd,fw,tg],i)=>{if(only!=null&&only!==i)return;const [x,z]=tutFw(sd,fw,TEST.y);spawn('shooter',new V(x,0,z));const e=enemies[enemies.length-1];e.dummy=true;e.slot=i;e.hp=e.max=TEST_HP[tg];e.mt.color.setHex(tg?0x8a3a2a:0x8f8676)})}
+function testDummies(only){if(TEST.y==null)TEST.y=tutYaw(30);TEST_D.forEach(([sd,fw,tg],i)=>{if(only!=null&&only!==i)return;const [x,z]=tutFw(sd,fw,TEST.y);spawn('shooter',new V(x,0,z));const e=enemies[enemies.length-1];e.dummy=true;e.slot=i;e.hp=e.max=TEST_HP[tg];/* sculpted enemies have no plain colour to tint: the tough targets glow red instead */if(e.mt.color)e.mt.color.setHex(tg?0x8a3a2a:0x8f8676);else if(tg&&e.mat3){e.mat3.emissive=new THREE.Color(0xff4020);e.mat3.emissiveIntensity=.9}})}
 function startTest(){arenaBoss=false;stage=1;sub=0;wave=0;phase='train';toSpawn=[];clearField();buildLevel('train');placePlayer(0,-30);MUS.lvl=1;TEST.hp={};
   setTimeout(()=>{if(!TEST)return;banner('TEST DRIVE');toast('灰色＝通常の標的（HP300）　赤＝硬い標的（HP6000）');testDummies()},400);$('dpsH').classList.remove('hide')}
 function testTick(dt){P.hp=P.max;let dmg=0;const seen=new Set();for(const e of enemies){if(!e.dummy)continue;seen.add(e);const prev=TEST.m&&TEST.m.get(e);if(prev!=null&&prev>e.hp)dmg+=prev-e.hp}
@@ -3612,7 +3612,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=65;
+const BUILD=66;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3989,7 +3989,7 @@ const _ap=new V(),_aq=new THREE.Quaternion();
 function aimDir(from,tgt,out,a){if(a&&a.mz){a.mz.getWorldDirection(out);return out}if(tgt){out.copy(tgt.m.position).sub(from);const ty=Math.atan2(out.x,out.z),dy=Math.abs(((ty-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI);if(dy<.2)return out.normalize();const hd=Math.hypot(out.x,out.z),uy=upper.rotation.y;return out.set(Math.sin(uy)*hd,out.y,Math.cos(uy)*hd).normalize()}const uy=upper.rotation.y;t3.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60);return out.copy(t3).sub(from).normalize()}
 function fireBullet(from,dir,spread,vel,dmg,scale){
   dir.x+=(rnd()-.5)*spread*2;dir.y+=(rnd()-.5)*spread;dir.z+=(rnd()-.5)*spread*2;dir.normalize();
-  const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.am=null;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
+  const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.am=null;b.spl=0;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
   b.m.lookAt(from.x+dir.x,from.y+dir.y,from.z+dir.z);b.m.scale.setScalar(scale);return b;
 }
 let curLife=0;function shoot(a,tgt){if(!a.inB)a.lf=now;/* every gun remembers its last shot, so tapping can't beat the fire rate */curLife=a.W.rng&&a.W.vel?a.W.rng/a.W.vel:0;try{shoot0(a,tgt)}finally{curLife=0}}
@@ -4002,9 +4002,9 @@ function shoot0(a,tgt){
     muzL.intensity=3.5;muzL.color.setHex(0xffa040);muzL.position.copy(tv);shake=Math.max(shake,.22);play('gemShot',{v:1.4,rate:.95+rnd()*.06,lim:170});ejectCase(a,true);puff(tv,.6,0x8a8580,.8);return}
   if(W.shot){const dmS=W.dmg*(U.twin&&firingCount>=2?1.35:1)*fpM();if(!a.inB)a.lf=now;
     if(a.bores){a.rk=.3;if(W.burst&&!a.inB){a.bq=W.burst-1;a.bt=W.bi}if(a.inB&&a.bq===0)a.ejT=.14;
-      for(let k=0;k<3;k++){a.bores[k];t3.copy(a.bores[k]);a.w.localToWorld(t3);aimDir(t3,tgt,t2,a);for(let q=0;q<(W.pel+(U.pl[a.t]||0))/3;q++){fireBullet(t3.clone(),t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9).am='HE'}a.fls[k].visible=true;a.fls[k].scale.setScalar(1.3+rnd()*.5)}
+      for(let k=0;k<3;k++){a.bores[k];t3.copy(a.bores[k]);a.w.localToWorld(t3);aimDir(t3,tgt,t2,a);for(let q=0;q<(W.pel+(U.pl[a.t]||0))/3;q++){{const bb=fireBullet(t3.clone(),t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9);bb.am='AP';bb.spl=1}}a.fls[k].visible=true;a.fls[k].scale.setScalar(1.3+rnd()*.5)}
       a.mz.getWorldPosition(tv);muzL.intensity=4.5;muzL.color.setHex(0xffb050);muzL.position.copy(tv);shake=Math.max(shake,.3);a.w.position.z=-.35;play('shotH',{v:1.5,rate:.97+rnd()*.05,lim:170});puff(tv,1,0x8a8580,.8);return}
-    aimDir(tv,tgt,t2,a);for(let q=0;q<W.pel+(U.pl[a.t]||0);q++){fireBullet(tv,t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9).am='HE'}
+    aimDir(tv,tgt,t2,a);for(let q=0;q<W.pel+(U.pl[a.t]||0);q++){{const bb=fireBullet(tv,t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9);bb.am='AP';bb.spl=1}}
     a.fl.visible=true;a.fl.scale.setScalar(1.6+rnd()*.6);muzL.intensity=4;muzL.color.setHex(0xffb050);muzL.position.copy(tv);shake=Math.max(shake,.28);a.w.position.z=-.4;play('shotL',{v:1.5,rate:.98+rnd()*.05,lim:170});if(a.fore)a.pmp=.2;puff(tv,.8,0x8a8580,.8);return}
   if(W.rkt){const m=missiles.find(x=>!x.on);if(!m)return;aimDir(tv,tgt,t2,a);if(a.t==='pod'){t2.x+=(rnd()-.5)*W.spread*2;t2.y+=(rnd()-.5)*W.spread*2;t2.z+=(rnd()-.5)*W.spread*2;t2.normalize()}m.on=true;m.dumb=true;m.cl=a.t==='rkt'&&!!U.vlC;m.lk=0;m.tgt=null;m.delay=0;m.dmg=W.dmg*(U.ae[a.t]?1.2:1)*(U.twin&&firingCount>=2?1.35:1)*fpM();m.aoe=W.aoe*(U.ae[a.t]||1);m.t=0;m.life=W.rng?(W.rng<=43.6?(-36+Math.sqrt(1296+110*W.rng))/55:.764+(W.rng-43.6)/78):3;m.m.position.copy(tv);m.v.copy(t2).multiplyScalar(36);m.m.visible=true;
     SFX.missile();puff(tv,.7,0x8a8580,.6);a.fl.visible=true;a.fl.scale.setScalar(1.2);shake=Math.max(shake,.12);a.w.position.z=-.2;return}
@@ -4178,8 +4178,9 @@ function harpoonArm(a,pr,dt,tgt){const W=a.W;a.cd-=dt;a.mz.getWorldPosition(t3);
     to.multiplyScalar(1/L);a.hpos.addScaledVector(to,st);harpoonHit(a,prev,a.hpos,a.hset2);a.hm.lookAt(a.hpos.clone().sub(to))}
   a.hm.position.copy(a.hpos);if(a.hp==='out')a.hm.lookAt(a.hpos.clone().add(a.hdir));
   const ps=a.cab.geometry.attributes.position;ps.setXYZ(0,t3.x,t3.y,t3.z);ps.setXYZ(1,a.hpos.x,a.hpos.y,a.hpos.z);ps.needsUpdate=true;a.cab.geometry.computeBoundingSphere()}
-function amBoss(am,e){return e.type==='boss'?(am==='AP'?1.15:am==='HE'?.9:1):1}
-function amMul(b,e){if(!b.am)return 1;const d=b.m.position.distanceTo(b.o);let m=b.am==='AP'?(d<60?1:Math.max(.75,1-(d-60)/50*.25)):(d<30?1:Math.max(.55,1-(d-30)/60*.45));return m*amBoss(b.am,e)}
+function amBoss(am,e){return 1}/* ammo classes no longer change damage against bosses */
+// AP (solid rounds) lose damage with range: full up to 40 m, down to 60% at 100 m. HE and EN have no falloff
+function amMul(b,e){if(b.am!=='AP')return 1;const d=b.m.position.distanceTo(b.o);return d<40?1:Math.max(.6,1-(d-40)/60*.4)}
 function hitMul(e){let m=1;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&e.age!=null&&e.age<2)m*=3;return m}
 function aoe(pos,r,dmg,src){propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0)continue;const d=e.m.position.distanceTo(pos);if(d<r+e.r){e.hp-=dmg*(1-.5*d/(r+e.r));e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
@@ -4575,7 +4576,7 @@ function update(dt){
   for(const b of bullets){if(!b.on)continue;b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;
     {const ph=propSeg(b.p.x,b.p.y,b.p.z,b.m.position.x,b.m.position.y,b.m.position.z);if(ph){b.m.position.lerpVectors(b.p,b.m.position,ph.t);hitProp(ph.pr,b.dmg);spark(b.m.position,2,6);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null);b.on=false;b.m.visible=false;continue}}
     if(b.life<=0||b.m.position.y<0||inBld(b.m.position)){if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
-    for(const e of enemies){if(segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){gm=0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:1);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5))}}}e.hp-=b.dmg*hitMul(e)*gm*amMul(b,e);if(b.am==='HE'&&!b.aoe)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
+    for(const e of enemies){if(segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){gm=0;e.shp-=b.dmg*amMul(b,e);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5))}}}e.hp-=b.dmg*hitMul(e)*gm*amMul(b,e);if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
   }
   // enemies
   for(let i=enemies.length-1;i>=0;i--){
