@@ -568,7 +568,7 @@ let MAP='deadcity';// the map being played (also drives the home / hangar backdr
 const SEEDS={deadcity:{ruins:[0,1,2,3],boss:[0,1,2,3]},desert:{ruins:[0,0,0,0],boss:[0,0,0,0]},harbor:{ruins:[0,0,0,0],boss:[0,0,0,0]}};
 const seedOf=(what,n,k)=>hs(`${MAP}:${what}:${n}:${k||0}`);
 const M_SCALE=2.5; // world unit -> displayed metres (mech is about 13m tall, War Robots scale)
-const fmt=n=>Math.max(0,Math.ceil(n*100)).toLocaleString();
+const fmt=n=>Math.max(0,Math.ceil(n*100)).toLocaleString();const dN=n=>Math.round(n*100).toLocaleString();/* damage as shown in game (x100, like HP) */
 const la=(a,b,t)=>{let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,t)};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -3692,7 +3692,7 @@ function spec(k,id){
   if(k==='B'){const B=BODY[id],A=ABIL[B.ab];return rankBar(BODY,id,'hp','HP '+fmt(B.hp))+rankBar(BODY,id,'wt','重量 '+B.wt,1)+rankBar(BODY,id,'turn','旋回 '+B.turn+'°/秒')+`スロット ${B.slots.join('・')}<br>内蔵：${A.n}（${A.ty}）${A.dur?'効果'+A.dur+'秒・':''}リキャスト${A.cd}秒`}
   if(k==='G'){const L=LEGS[id];return rankBar(LEGS,id,'hp','HP '+fmt(L.hp))+rankBar(LEGS,id,'spd','速度 '+L.spd)+rankBar(LEGS,id,'wt','重量 '+L.wt,1)+`${L.ab.n}　${L.ab.dur?'効果'+L.ab.dur+'秒・':''}${L.ab.toggle?'ON/OFF切替・解除後':''}リキャスト${L.ab.cd}秒`}
   if(k==='A')return `重量 ${ABIL[id].wt}　リキャスト ${ABIL[id].cd}秒`;
-  const W=WP[id],wt=`重量 ${W.wt}　${W.am?'弾種 '+W.am+'　':''}${W.fo?'威力減衰 '+W.fo[0]+'m〜'+W.fo[1]+'m（最低'+Math.round(W.fo[2]*100)+'%）　':''}${W.tr?'腕旋回 '+W.tr+'°/秒　':''}`;if(W.kind==='harpoon')return wt+`威力 ${W.dmg}×往復（貫通）　射程${Math.round(W.range*M_SCALE)}m`;if(W.cannon)return wt+`威力 ${W.dmg}（範囲爆発）　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='gun')return wt+`火力 ${Math.round(W.rate*W.dmg)}${W.rmax?'→'+W.rmax*W.dmg:''}/秒　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='beam')return wt+`照射 最大${W.maxT}秒　${W.dps}/秒　貫通`;if(W.kind==='saw')return wt+`${W.dps}/秒　近接（範囲${Math.round(W.range*M_SCALE)}m）`;if(W.kind==='laser')return wt+`${W.dps}/秒　溶解で被ダメ最大+60%　連続${W.heatT}秒`;if(W.kind==='tesla')return wt+`${W.dmg}×最大${W.chain+1}体連鎖　射程${Math.round(W.range*M_SCALE)}m`;return wt+`正面ダメージ ${W.cut*100}%カット`}
+  const W=WP[id],wt=`重量 ${W.wt}　${W.am?'弾種 '+W.am+'　':''}${W.fo?'威力減衰 '+Math.round(W.fo[0]*M_SCALE)+'m〜'+Math.round(W.fo[1]*M_SCALE)+'m（最低'+Math.round(W.fo[2]*100)+'%）　':''}${W.tr?'腕旋回 '+W.tr+'°/秒　':''}`;if(W.kind==='harpoon')return wt+`威力 ${dN(W.dmg)}×往復（貫通）　射程${Math.round(W.range*M_SCALE)}m`;if(W.cannon)return wt+`威力 ${dN(W.dmg)}（範囲爆発）　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='gun')return wt+`火力 ${dN(W.rate*W.dmg*(W.pel||1)*(W.burst||1))}${W.rmax?'→'+dN(W.rmax*W.dmg):''}/秒　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='beam')return wt+`照射 最大${W.maxT}秒　${dN(W.dps)}/秒　貫通`;if(W.kind==='saw')return wt+`${dN(W.dps)}/秒　近接（範囲${Math.round(W.range*M_SCALE)}m）`;if(W.kind==='laser')return wt+`${dN(W.dps)}/秒　溶解で被ダメ最大+60%　連続${W.heatT}秒`;if(W.kind==='flame')return wt+`${dN(W.dps)}/秒＋炎上${dN(W.burn)}/秒　燃料${W.fuelT}秒　射程${Math.round(W.range*M_SCALE)}m`;if(W.kind==='tesla')return wt+`${dN(W.dmg)}×最大${W.chain+1}体連鎖　射程${Math.round(W.range*M_SCALE)}m`;return wt+`正面ダメージ ${W.cut*100}%カット`}
 function rankBar(src,id,key,label,low){const ids=Object.keys(src),vals=ids.map(k=>src[k][key]),v=src[id][key],sorted=[...vals].sort((a,b)=>low?a-b:b-a),r=sorted.indexOf(v)+1,mn=Math.min(...vals),mx=Math.max(...vals);let f=(v-mn)/((mx-mn)||1);if(low)f=1-f;
   return `<span class="rk"><b>${label}</b><i><s style="width:${(12+88*f).toFixed(0)}%"></s></i><u>${r}位</u></span>`}
 function card(k,label,name){return `<button class="slot${k[0]==='w'?' w':''}" data-k="${k}"><small>${label}</small>${name}</button>`}
@@ -3700,9 +3700,9 @@ function renderMenu(){
   fixW();saveCfg();
   $('colL').innerHTML=card('B','ボディ（内蔵アビリティ）',BODY[cfg.B].n+' ／ '+ABIL[BODY[cfg.B].ab].n)+card('G','ドライブ',LEGS[cfg.G].n)+card('P','塗装',(PAINT[cfg.P]||PAINT.bone).n);
   $('colR').innerHTML=BODY[cfg.B].slots.map((c,i)=>card('w'+i,`${sln(i)}<em>${c}</em>`,WP[cfg.W[i]].n)).join('');
-  const dps=t=>{const W=WP[t];if(W.kind==='laser')return W.dps;if(W.kind==='harpoon')return W.dmg*2/(W.range/W.vel+W.range/W.rv+W.cd);return W.kind==='gun'?(W.rmax?(W.rate+W.rmax)/2:W.rate)*W.dmg:W.kind==='beam'?W.dps*W.maxT/(W.charge+W.maxT+W.cd):W.kind==='saw'?W.dps:W.kind==='tesla'?W.dmg*2/W.cd:W.kind==='flame'?W.dps+W.burn:0};
+  const dps=t=>{const W=WP[t];if(W.kind==='laser')return W.dps;if(W.kind==='harpoon')return W.dmg*2/(W.range/W.vel+W.range/W.rv+W.cd);return W.kind==='gun'?(W.rmax?(W.rate+W.rmax)/2:W.rate)*W.dmg*(W.pel||1)*(W.burst||1):W.kind==='beam'?W.dps*W.maxT/(W.charge+W.maxT+W.cd):W.kind==='saw'?W.dps:W.kind==='tesla'?W.dmg*2/W.cd:W.kind==='flame'?W.dps+W.burn:0};
   const tot=BODY[cfg.B].slots.reduce((s,c,i)=>s+dps(cfg.W[i]),0);
-  const sh=[['HP',fmt(BODY[cfg.B].hp+LEGS[cfg.G].hp)],['総火力/秒',Math.round(tot)],['総重量',totWt()],['速度',+(LEGS[cfg.G].spd*wtMul()).toFixed(1)+'（×'+wtMul().toFixed(2)+'）'],['旋回',BODY[cfg.B].turn+'°/秒'],['アビリティ',ABIL[BODY[cfg.B].ab].n+'／'+LEGS[cfg.G].ab.n]].map(x=>`<div class="st">${x[0]}<b>${x[1]}</b></div>`).join('');$('stats').innerHTML=sh;$('shSum').innerHTML=sh;if($('scrapG'))$('scrapG').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');if($('shScrap'))$('shScrap').innerHTML=SCRI+SCRAP.toLocaleString();
+  const sh=[['HP',fmt(BODY[cfg.B].hp+LEGS[cfg.G].hp)],['総火力/秒',dN(tot)],['総重量',totWt()],['速度',+(LEGS[cfg.G].spd*wtMul()).toFixed(1)+'（×'+wtMul().toFixed(2)+'）'],['旋回',BODY[cfg.B].turn+'°/秒'],['アビリティ',ABIL[BODY[cfg.B].ab].n+'／'+LEGS[cfg.G].ab.n]].map(x=>`<div class="st">${x[0]}<b>${x[1]}</b></div>`).join('');$('stats').innerHTML=sh;$('shSum').innerHTML=sh;if($('scrapG'))$('scrapG').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');if($('shScrap'))$('shScrap').innerHTML=SCRI+SCRAP.toLocaleString();
 }
 let shK='B';
 function openSheet(k){
@@ -3895,7 +3895,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=110;
+const BUILD=111;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
