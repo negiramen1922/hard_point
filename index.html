@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
@@ -1641,11 +1641,31 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
 // ===== leg units =====
 function flameAt(p,x,y,z,rx,rz,sc){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.set(rx||0,0,rz||0);g.userData.dn=Math.abs(rz||0)<.01&&Math.abs(rx||0)<.6;p.add(g);const c=new THREE.Mesh(flameCone,flameMat);c.rotation.x=Math.PI;c.position.y=-.6*(sc||1);c.scale.setScalar(sc||1);g.add(c);g.visible=false;flames.push(g);return g}
 const flameCone=new THREE.ConeGeometry(.17,1.2,8);
+// Juggernaut v2: the track loop is the convex hull around its wheels (any layout: oval or triangle), walked by arc length
+let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=0;q<48;q++){const a=q/48*TAU;P.push([z+Math.cos(a)*(r+.05),y+Math.sin(a)*(r+.05)])}
+  P.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
+  for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const H=lo.slice(0,-1).concat(up.slice(0,-1)),cum=[0];for(let i=1;i<=H.length;i++){const a=H[i-1],b=H[i%H.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}return{H,cum,L:cum[H.length]}}
+function trackPosH(u,o){const T=TRKH;u=((u%T.L)+T.L)%T.L;let i=0,j=T.H.length;while(j-i>1){const m=(i+j)>>1;if(T.cum[m]<=u)i=m;else j=m}const a=T.H[i],b=T.H[(i+1)%T.H.length],k=(u-T.cum[i])/((T.cum[i+1]-T.cum[i])||1);
+  o.set(0,a[1]+(b[1]-a[1])*k,a[0]+(b[0]-a[0])*k);return -Math.atan2(b[1]-a[1],b[0]-a[0])}
 function trackPos(u,o){const L=3.1,R=.42,cy=.5,P2=2*L+2*Math.PI*R;u=((u%P2)+P2)%P2;
   if(u<L){o.set(0,cy-R,-L/2+u);return 0}u-=L;if(u<Math.PI*R){const a=u/R;o.set(0,cy-R*Math.cos(a),L/2+R*Math.sin(a));return -a}u-=Math.PI*R;
   if(u<L){o.set(0,cy+R,L/2-u);return -Math.PI}u-=L;const a=u/R;o.set(0,cy+R*Math.cos(a),-L/2-R*Math.sin(a));return -Math.PI-a}
 const TRK_P=2*3.1+2*Math.PI*.42;
 function buildLegs(k,P_,G_,D_){
+  TRKH=null;
+  if(k==='tank'&&!(WIP.jugV2&&!window.HP_TEST)){ // Juggernaut v2 (blockout): heavy armoured tracks, oval or triangular (window.__jv picks the layout while we compare)
+    const tri=(window.__jv||'tri')==='tri',W=tri?[[-.15,1.32,.42],[1.45,.45,.45],[-1.45,.45,.45],[.72,.3,.28],[0,.3,.28],[-.72,.3,.28]]:[[1.6,.55,.42],[-1.6,.55,.42],[1.0,.3,.28],[.33,.3,.28],[-.33,.3,.28],[-1.0,.3,.28]];
+    TRKH=trackHull(W);const nL=Math.round(TRKH.L/.2);
+    for(const s of[-1,1]){const x=s*1.12,side=new THREE.Group();side.position.x=x;legsRoot.add(side);
+      for(const [z,y,r] of W){const big=r>.35;wheelL.push(cyl(r,.6,big?MK.gm:G_,0,y,z,side,'x'));cyl(r*.45,.66,D_,0,y,z,side,'x');if(big)for(let q=0;q<6;q++){const t=box(.66,.08,r*.35,D_,0,y,z,side);t.rotation.x=q/6*Math.PI}}
+      if(tri){const sh=new THREE.Shape();sh.moveTo(-1.15,.7);sh.lineTo(1.15,.7);sh.lineTo(-.1,1.55);sh.closePath();const g=new THREE.ExtrudeGeometry(sh,{depth:.1,bevelEnabled:false});const pl=new THREE.Mesh(g,P_);pl.rotation.y=-s*Math.PI/2;pl.position.x=s*.38;side.add(pl);
+        cbox(.12,.12,2.2,G_,s*.4,.62,0,side,.03);box(.04,.05,1.6,MK.acc,s*.44,.75,0,side)}
+      else{cbox(.12,.5,3.3,P_,s*.4,.72,0,side,.05);box(.04,.06,3.0,MK.acc,s*.47,.88,0,side);for(const z of[-1.1,0,1.1])cyl(.05,.04,MK.dk,s*.47,.6,z,side,'x');cbox(.8,.1,3.6,G_,0,1.08,0,side,.04)}
+      const links=[];for(let q=0;q<nL;q++){const l=new THREE.Group();side.add(l);box(.8,.08,.17,D_,0,0,0,l);box(.8,.05,.05,MK.gm,0,-.06,0,l);links.push(l)}treadL.push(links)}
+    const cy=tri?1.3:1.3;cbox(1.7,.75,2.1,P_,0,cy,0,legsRoot,.12);cbox(1.9,.18,1.4,G_,0,cy+.42,-.1,legsRoot,.05);vents(3,1.0,.05,D_,0,cy,1.06,legsRoot,.14);box(1.2,.06,.05,MK.acc,0,cy+.3,1.06,legsRoot);
+    for(const s of[-1,1]){cyl(.14,.6,D_,s*.55,cy+.2,-1.05,legsRoot,'z');flameAt(legsRoot,s*.55,cy+.2,-1.38,Math.PI/2,0,.8)}
+    trackUpdate(0);return cy+.05}
   if(k==='tank'){ // Juggernaut: twin tracks with moving links and spinning road wheels
     for(const s of[-1,1]){const x=s*1.05,side=new THREE.Group();side.position.x=x;legsRoot.add(side);
       cbox(.6,.72,3.1,D_,0,.5,0,side,.12);
@@ -1718,7 +1738,7 @@ function buildLegs(k,P_,G_,D_){
     legParts.push(leg);
   }
   return 3.15*SC}
-function trackUpdate(du){P.tr=(P.tr||0)+du;for(const links of treadL)links.forEach((l,q)=>{const r=trackPos(P.tr+q*TRK_P/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
+function trackUpdate(du){P.tr=(P.tr||0)+du;const TP=TRKH?TRKH.L:TRK_P,F=TRKH?trackPosH:trackPos;for(const links of treadL)links.forEach((l,q)=>{const r=F(P.tr+q*TP/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
 function sentryPose(L,k){const sm=x=>x<0?0:x>1?1:x*x*(3-2*x),d=sm(k/.2),r=sm((k-.15)/.5),p=sm((k-.6)/.4);for(const [i,g] of L.drs.entries())g.rotation.z=(i?-1:1)*1.9*d;
   const h=(L.y1-L.y0)*r;turretG.position.y=L.y0+h;L.ms.scale.y=Math.max(.05,L.y0+h-.6);L.tp.rotation.x=-Math.PI/2*(1-p)}
 let fortRx=null,hnBcn=null,cerbOv=null;
