@@ -1555,11 +1555,13 @@ function dwTick(dt){if(!DW||cfg.G!=='drone')return;const on=AB.leg.act>0;DW.k+=(
   DW.mt.opacity=.3*DW.k;dwTex.offset.y=(dwTex.offset.y+dt*3.5)%1;DW.dt-=dt;
   const fl=Math.max(0,floorAt(P.pos.x,P.pos.z,P.y,1.4)),h=P.y-fl;if(on&&h<14&&DW.dt<=0){DW.dt=.05;const k=1-h/14;
     for(let q=0;q<3;q++){const a=rnd()*TAU,r=2+rnd()*2.5;puff(tv.set(P.pos.x+Math.cos(a)*r,fl+.3,P.pos.z+Math.sin(a)*r),(.6+rnd()*.6)*(.4+k),0x8a7a68,.15);/* blown outward */smokes[(smi-1+smokes.length)%smokes.length].v.set(Math.cos(a)*(6+rnd()*4)*k,.3,Math.sin(a)*(6+rnd()*4)*k)}}}
-function dflySculpt(){if((WIP.dflyModel&&!window.HP_TEST)||!MD.w_dfly)return;const S=2.7,Y=2.33,M=wpMat('dfly'),fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
+// model scale for the Dragonfly / Chariot drives (the hip height scales with it)
+const DFK=1.2,HRK=1.2;
+function dflySculpt(){if((WIP.dflyModel&&!window.HP_TEST)||!MD.w_dfly)return;const S=2.7*DFK,Y=2.33*DFK,M=wpMat('dfly'),fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});wheelL.length=0;
   const b=new THREE.Mesh(wpGeo('dfly','body'),M);b.scale.setScalar(S);b.position.y=Y;legsRoot.add(b);
   for(let k=0;k<4;k++){const o=MD.w_dfly.parts['r'+k].o,pv=new THREE.Group();pv.position.set(o[0]*S,Y+o[1]*S,o[2]*S);legsRoot.add(pv);const m=new THREE.Mesh(wpGeo('dfly','r'+k),M);m.scale.setScalar(S);pv.add(m);wheelL.push(pv)}}
-function hrsSculpt(){if((WIP.hrsModel&&!window.HP_TEST)||!MD.w_hrs)return;const S=2.3,Y0=.68*S,Z0=-.5,M=wpMat('hrs'),Pt=MD.w_hrs.parts;
+function hrsSculpt(){if((WIP.hrsModel&&!window.HP_TEST)||!MD.w_hrs)return;const S=2.3*HRK,Y0=.68*S,Z0=-.5*HRK,M=wpMat('hrs'),Pt=MD.w_hrs.parts;
   for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh)o.visible=false});
   const b=new THREE.Mesh(wpGeo('hrs','body'),M);b.scale.setScalar(S);b.position.set(0,Y0,Z0);legsRoot.add(b);
   for(const [nm,ka,off] of[['FR',.65,0],['FL',.65,Math.PI],['BR',-.55,Math.PI],['BL',-.55,0]]){const o=Pt['t'+nm].o,ko=Pt['s'+nm].o,leg=new THREE.Group();leg.position.set(o[0]*S,Y0+o[1]*S,Z0+o[2]*S);legsRoot.add(leg);
@@ -1820,14 +1822,14 @@ function buildLegs(k,P_,G_,D_){
       cyl(.2,.4,D_,0,0,0,leg,'x');cbox(.4,1.0,.5,P_,0,-.45,front?.05:-.08,leg,.08);
       const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.17,.36,D_,0,0,0,kn,'x');cbox(.3,1.0,.34,G_,0,-.5,0,kn,.06);cbox(.42,.2,.46,D_,0,-1.08,.04,kn,.05);
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
-    hrsSculpt();return 3.05}
+    if(MD.w_hrs&&!(WIP.hrsModel&&!window.HP_TEST)){legZ*=HRK;hrsSculpt();return 3.05*HRK}return 3.05}
   if(k==='drone'){ // Dragonfly: X-frame with four ducted fans (built 1.5x)
     const DR=new THREE.Group();DR.scale.setScalar(1.5);legsRoot.add(DR);
     cbox(1.0,.5,1.0,G_,0,1.55,0,DR,.1);cbox(.6,.4,.6,D_,0,1.15,0,DR,.08);box(.12,.12,.12,cyMat,0,1.0,.25,DR);
     for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const arm=cbox(1.3,.14,.2,P_,sx*.6,1.55,sz*.6,DR,.04);arm.rotation.y=Math.atan2(sz,sx)*-1;
       const dg=new THREE.Group();dg.position.set(sx*1.2,1.55,sz*1.2);DR.add(dg);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.1,8,24),G_);ring.rotation.x=Math.PI/2;dg.add(ring);box(.08,.25,.08,D_,0,-.12,0,dg);
       const pr=new THREE.Group();dg.add(pr);for(let b=0;b<3;b++){const bl=box(1.05,.03,.14,MK.paint,0,0,0,pr);bl.rotation.y=b*Math.PI/3}cyl(.1,.12,mat.acc,0,0,0,pr);wheelL.push(pr)}
-    dflySculpt();droneWash();return 3.1}
+    dflySculpt();droneWash();return MD.w_dfly&&!(WIP.dflyModel&&!window.HP_TEST)?3.1*DFK:3.1}
   const rev=k==='rev',SC=rev?.96:1.16;
   for(const s of[-1,1]){
     const leg=new THREE.Group();leg.position.set(s*(rev?.5:.52),3.05*SC,0);leg.scale.setScalar(SC);legsRoot.add(leg);
@@ -2962,6 +2964,8 @@ function nidSculpt(seg,head,root){if((WIP.nidModel&&!window.HP_TEST)||!MD.w_nid|
 // feed the current curve (_w0,_w1,_w2, root-local) to the bent model
 function nidCurve(X,show){const N=X.nm;if(!N)return;N.m.visible=show;N.U.wA.value.copy(_w0);N.U.wB.value.copy(_w1);N.U.wC.value.copy(_w2);
   let L=0;bez(_w0,_w1,_w2,0,_wa);for(let k=1;k<=10;k++){bez(_w0,_w1,_w2,k/10,_wb);L+=_wa.distanceTo(_wb);_wa.copy(_wb)}N.U.wN.value=L;N.U.wL.value=N.Ls*NIDS/Math.max(1,L)}
+// the worm bursts up about 18 high: a flying Dragonfly (about 15 up) is still in reach, everyone else must be near the ground
+function wormReach(){return cfg.G==='drone'?22:8}
 function bez(a,b,c,t,o){const u=1-t;return o.set(u*u*a.x+2*u*t*b.x+t*t*c.x,u*u*a.y+2*u*t*b.y+t*t*c.y,u*u*a.z+2*u*t*b.z+t*t*c.z)}
 function bezT(a,b,c,t,o){return o.set(2*(1-t)*(b.x-a.x)+2*t*(c.x-b.x),2*(1-t)*(b.y-a.y)+2*t*(c.y-b.y),2*(1-t)*(b.z-a.z)+2*t*(c.z-b.z)).normalize()}
 function wormPose(e,ext,lean,hg){const X=e.ex,cy=e.y,H=18*ext*(hg==null?1:hg);
@@ -2995,7 +2999,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
     const T=ph>=2?1.1:1.3,W=e.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-e.wt/T));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(10+e.wt*14)));if(rnd()<.7)puff(t3.set(p.x+(rnd()-.5)*12,.4,p.z+(rnd()-.5)*12),1.4,0x9a7048,1.4);
     if(e.wt>=T){dropWarn(e.warn);e.warn=null;e.ws='burst';e.wt=0;e.hid=false;X.mound.visible=false;if(e.bm)e.bm.visible=false;const c=new V(p.x,1,p.z);explode(c,4,true);for(let k=0;k<26;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);
       SFX.bossLand(c);shake=Math.max(shake,1.5);propsAoe(c,10,9999);e.nA++;
-      const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<8){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(400*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの奇襲',1);P.vel.addScaledVector(t2,-16);P.vy=Math.max(P.vy,15)}
+      const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(400*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの奇襲',1);P.vel.addScaledVector(t2,-16);P.vy=Math.max(P.vy,15)}
 }}
   else if(e.ws==='burst'){e.ext=Math.min(1,e.wt/.3);lean=2;if(e.wt>=.55){if(e.nA<(ph>=2?3:ph>=1?2:1)){e.ws='dive';e.wt=0;e.quick=1}else{e.ws='emerged';e.wt=0;e.vT=.5}}}
   else if(e.ws==='emerged'&&!e.wm){const o=ph>=1?['spit','vortex']:['spit'];e.wm=o[(e.wmi=(e.wmi==null?-1:e.wmi)+1)%o.length];e.wt=0;e.hid=false;
@@ -3029,9 +3033,9 @@ function nidLeap(e,p,d,dt,ph){const X=e.ex,A=e.lA,B=e.lB,dist=A.distanceTo(B),ar
   const T=ph>=2?1.6:1.9,u=e.wt/T*(1+Lf);e.hid=false;
   const hu=Math.min(1,u);tv.set(A.x+(B.x-A.x)*hu,0,A.z+(B.z-A.z)*hu);p.set(tv.x,e.y,tv.z);const O=p.clone().setY(0);
   {const Q=v=>t3.set(A.x+(B.x-A.x)*v-O.x,4*e.lH*v*(1-v)-e.y,A.z+(B.z-A.z)*v-O.z);Q(u-Lf);_w0.copy(t3);Q(u);_w2.copy(t3);Q(u-Lf/2);_w1.set(2*t3.x-(_w0.x+_w2.x)/2,2*t3.y-(_w0.y+_w2.y)/2,2*t3.z-(_w0.z+_w2.z)/2);wormApply(e,true);e.cpose=1}
-  if(!e.lHit&&u<1.05){const hx=A.x+(B.x-A.x)*Math.min(u,1),hz=A.z+(B.z-A.z)*Math.min(u,1),hy=4*e.lH*u*(1-u);if(Math.hypot(P.pos.x-hx,P.pos.z-hz,(P.y+2)-hy)<7){e.lHit=true;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(ph>=2?300:260,t2,P.pos.clone().setY(2),'NIDHOGGの跳び移り',1);P.vel.addScaledVector(t2,-18);P.vy=Math.max(P.vy,12)}}
+  if(!e.lHit&&u<1.05){const hx=A.x+(B.x-A.x)*Math.min(u,1),hz=A.z+(B.z-A.z)*Math.min(u,1),hy=4*e.lH*u*(1-u);if(Math.hypot(P.pos.x-hx,P.pos.z-hz,((P.y+2)-hy)*(P.y+2>hy?.5:1))<7){e.lHit=true;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(ph>=2?300:260,t2,P.pos.clone().setY(2),'NIDHOGGの跳び移り',1);P.vel.addScaledVector(t2,-18);P.vy=Math.max(P.vy,12)}}
   if(!e.lLand&&u>=1){e.lLand=true;dropWarn(e.warn);e.warn=null;const c=B.clone().setY(1);explode(c,3.6,true);for(let k=0;k<22;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);SFX.bossLand(c);shake=Math.max(shake,1.4);propsAoe(c,10,9999);
-    const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<8){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}}
+    const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}}
   if(u>=1+Lf){p.set(B.x,e.y,B.z);e.lpc=(e.lpc||0)+1;if(ph>=2&&e.lpc<2&&d>8){nidLeapStart(e,p)}else{e.ws='under';e.wt=0;e.ext=0;e.lpd=true;e.hid=true}}}
 // ===== breakable shields / claws: shatter into flying shards with a crack =====
 const SHARDS=[],shardG=new THREE.BoxGeometry(1,1,1);
@@ -3907,7 +3911,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=115;
+const BUILD=116;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
