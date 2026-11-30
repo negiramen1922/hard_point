@@ -633,7 +633,7 @@ const DEF_UNL={W:['gat','mini','msl'],B:['std'],G:['bip'],P:['bone']};
 const UNLOCK_COST=300;// 全パーツ共通の解禁コスト
 const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#ffcf8a" stroke="#7a4a18" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 2.5l8.2 4.75L12 12 3.8 7.25z" fill="#ffe7bf" opacity=".55"/><circle cx="12" cy="12" r="3.6" fill="#1a1410" stroke="#7a4a18" stroke-width="1.2"/></svg>';
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
-function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
+function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
 const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,hrsModel:true,dflyModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.qkModel&&window.HP_TEST)LEGS.rev.n='Quake';
@@ -1176,7 +1176,16 @@ const TPG={};let TPD;
 function tpGeo(k,sd){const key=k+(sd||'');if(TPG[key])return TPG[key];if(!TPD)TPD=MD.tempest||null;if(!TPD)return null;
   const q=TPD.parts[k],ix=q.i||q[sd==='P'?'iP':'iN'],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(q.p)),3));
   g.setAttribute('color',new THREE.BufferAttribute(new Uint8Array(b(q.c)),3,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(ix)),1));g.computeVertexNormals();return TPG[key]=g}
-const tpMat=new THREE.MeshLambertMaterial({vertexColors:true});
+// paint on the Meshy mech / weapon models: their colours are baked into the texture (bone white, gunmetal, orange accents), so the paint is
+// applied in the shader — light neutral areas take the paint colour, dark neutral ones the gunmetal colour, orange ones the accent colour,
+// keeping the texture's shading. Off for the default Bone paint (the texture as made).
+const PNT={uP:{value:new THREE.Color()},uG:{value:new THREE.Color()},uA:{value:new THREE.Color()},uOn:{value:0}};
+const PAINT_IDS=new Set(['vang','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
+function paintMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,PNT);sh.fragmentShader='uniform vec3 uP,uG,uA;uniform float uOn;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+  if(uOn>.5){vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/(mx+.001);
+    float neu=1.-smoothstep(.16,.34,sa),wL=neu*smoothstep(.3,.5,l),wD=neu*(1.-smoothstep(.22,.4,l)),wA=smoothstep(.45,.65,sa)*step(c.b*1.5,c.r)*step(c.g,c.r);
+    c=mix(c,uP*(l/.76),wL);c=mix(c,uG*(l/.245),wD);c=mix(c,uA*(l/.49),wA);diffuseColor.rgb=c;}`)};m.customProgramCacheKey=()=>'paint';return m}
+const tpMat=paintMat(new THREE.MeshLambertMaterial({vertexColors:true}));
 // single=true: the light version (Squall) is one gun of the pair — top body, barrel cluster and ammo can — smaller and centred on its barrel axis
 function tempestModel(a,w,single){if((WIP.tempestModel&&!window.HP_TEST)||!tpGeo('bodyT'))return false;const k=single?.78:1,G=new THREE.Group();G.scale.setScalar(k);w.add(G);
   if(single){G.position.set(0,-TPD.axT[1]*k,2.55-2.7*k)}
@@ -1212,7 +1221,7 @@ function mtBuild(g,MT,s){g.position.set(MT.p[0],MT.p[1],MT.p[2]);
 // separate parts: 'cyl' (Behemoth's cylinder cap, turns with the revolver) and 'eng' (Hammerhead's V-engine, shakes) =====
 const WSC={msl:.85},WPM={shot:1,melt:1,beam:1,cannon:1,burst:1,rkt:1,msl:1,tesla:1,flame:1,twin:1,pod:1},WPT={};
 function wpMat(t){if(WPT[t])return WPT[t];const d=MD['w_'+t],tl=src=>{const pre=src===d.tex?d._t:src===d.em?d._e:null;let x;if(pre){x=new THREE.Texture(pre);x.needsUpdate=true}else x=new THREE.TextureLoader().load(src);x.flipY=false;return x};
-  return WPT[t]=new THREE.MeshLambertMaterial(d.em?{map:tl(d.tex),emissive:0xffffff,emissiveMap:tl(d.em),emissiveIntensity:1}:{map:tl(d.tex)})}
+  const m=new THREE.MeshLambertMaterial(d.em?{map:tl(d.tex),emissive:0xffffff,emissiveMap:tl(d.em),emissiveIntensity:1}:{map:tl(d.tex)});return WPT[t]=PAINT_IDS.has(t)?paintMat(m):m}
 const WGC={};function wpGeo(t,nm){if(WGC[t+'|'+nm])return WGC[t+'|'+nm];return WGC[t+'|'+nm]=wpGeo0(t,nm)}
 function wpGeo0(t,nm){const q=MD['w_'+t].parts[nm],b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer,g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(q.p)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b(q.u)),2));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(q.i)),1));g.computeVertexNormals();return g}
@@ -1222,7 +1231,7 @@ function wpSculpt(a,w,t){if(!WPM[t]||(WIP.wpModels&&!window.HP_TEST)||!MD['w_'+t
   w.traverse(o=>{if(o.isMesh&&o.visible&&o!==a.orb){o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));bb.union(tb)}});if(bb.isEmpty())return;
   for(const c of w.children)if(c!==a.mz&&c!==a.orb)c.visible=false;
   const G=new THREE.Group();G.scale.setScalar((bb.max.z-bb.min.z)*(WSC[t]||1));G.rotation.z=a.roll||0;G.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z);w.add(G);
-  let M=wpMat(t);if(t==='melt'||t==='tesla'){M=M.clone();a.smat=M}
+  let M=wpMat(t);if(t==='melt'||t==='tesla'){M=paintMat(M.clone());a.smat=M}
   for(const nm in MD['w_'+t].parts){const pt=MD['w_'+t].parts[nm],o=pt.o,ms=new THREE.Mesh(wpGeo(t,nm),M);
     if(nm==='body'){G.add(ms);continue}
     /* Behemoth's rounds (rd0..rd5) sit in the cylinder and turn with it; each can be hidden on its own */if(/^rd\d$/.test(nm)&&a.scyl){a.scyl.add(ms);(a.srd=a.srd||[])[+nm[2]]=ms;continue}
@@ -3898,7 +3907,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=113;
+const BUILD=114;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
