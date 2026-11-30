@@ -636,8 +636,9 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.qkModel&&window.HP_TEST)LEGS.rev.n='Quake';
+if(WIP.tarModel&&window.HP_TEST)LEGS.spider.ty='5脚';
 if(WIP.tkShield&&window.HP_TEST)LEGS.tank.d='鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を止める（爆発は半分が回り込む）';
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
@@ -1485,6 +1486,15 @@ function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.
   t3.set(0,CG.y+CG.core[1]*CG.s,CG.hz*CG.s);upper.localToWorld(t3);spark(t3,10,10);return true}
 // Quake legs (made in Meshy) on the Grasshopper frame: thigh / shin / foot hang on the hip, knee and ankle joints, which move to the model's joint
 // positions (the knee forward, the ankle back: the same reverse-joint layout), so the existing hop/stride animation drives them
+// Tarantula (made in Meshy): a pentagonal hull on five spiked legs (two at the front corners). The procedural six legs are dropped; each model leg
+// hangs on its own hip group so the existing spider gait (swing about the hip, lift, anchor drop) drives it.
+function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const S=2,Y0=.66*S,M=wpMat('tar'),keep=new Set();if(anchorG)anchorG.traverse(o=>keep.add(o));
+  for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh&&!keep.has(o))o.visible=false});
+  const b=new THREE.Mesh(wpGeo('tar','body'),M);b.scale.setScalar(S);b.position.y=Y0;legsRoot.add(b);
+  for(let q=0;q<5;q++){const o=MD.w_tar.parts['l'+q].o,yw=Math.atan2(o[0],o[2]),L=new THREE.Group();L.position.set(o[0]*S,Y0+o[1]*S,o[2]*S);L.rotation.y=yw;legsRoot.add(L);
+    const fm=new THREE.Group();L.add(fm);const c=new THREE.Group();c.rotation.x=.43;fm.add(c);const un=new THREE.Group();un.rotation.y=-yw;c.add(un);
+    const m=new THREE.Mesh(wpGeo('tar','l'+q),M);m.scale.setScalar(S);un.add(m);
+    L.userData={quad:true,yaw:yw,aYaw:yw,y:L.position.y,off:q*TAU*2/5,fm};legParts.push(L)}}
 function qkLeg(leg,knee,ank,s){if((WIP.qkModel&&!window.HP_TEST)||!MD.w_qk)return;const fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   leg.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const S=1.59,M=wpMat('qk'),sd=s>0?'R':'L',Pt=MD.w_qk.parts,o=n=>Pt[n+sd].o;
   knee.position.set(0,(o('k')[1]-o('t')[1])*S,(o('k')[2]-o('t')[2])*S);ank.position.set(0,(o('a')[1]-o('k')[1])*S,(o('a')[2]-o('k')[2])*S);
@@ -1711,7 +1721,7 @@ function buildLegs(k,P_,G_,D_){
       cbox(.56,2.0,.58,P_,0,-1.0,0,tb,.12);cbox(.4,1.0,.44,G_,0,-2.4,0,tb,.08);cbox(.16,1.6,.36,G_,.32,-1.0,0,tb,.04);cyl(.08,1.6,D_,-.2,-1.2,-.1,tb);cbox(.6,.18,.6,G_,0,-2.98,0,tb,.06);
       const aYaw=sz>0?sx*.28:sz<0?Math.PI-sx*.28:sx*Math.PI/2;
       L.userData={quad:true,yaw:yw,aYaw,y:1.75,off:(q%2===0)===(q<2||q>3)?0:Math.PI,fm};legParts.push(L)});
-    return 2.35}
+    tarSculpt();return 2.35}
   if(k==='horse'){ // Centaur: armoured horse barrel with four jointed legs; humanoid torso rides at the front
     legZ=.6;cbox(1.15,1.0,2.7,P_,0,2.45,-.55,legsRoot,.2);cbox(1.25,.36,2.2,G_,0,2.0,-.55,legsRoot,.1);cbox(1.0,.8,.7,G_,0,2.55,.75,legsRoot,.12);box(1.18,.07,2.4,MK.acc,0,2.97,-.6,legsRoot);
     cbox(1.1,.7,.6,P_,0,2.6,-1.95,legsRoot,.12);for(let q=0;q<4;q++){const tl=cbox(.24-q*.03,.22,.5,D_,0,2.45-q*.22,-2.35-q*.28,legsRoot,.04);tl.rotation.x=.7+q*.15}
@@ -3758,7 +3768,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=87;
+const BUILD=88;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3768,8 +3778,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(window.HP_TEST&&WIP.lancModel&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
