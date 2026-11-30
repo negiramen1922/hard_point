@@ -636,7 +636,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';if(UNL.includes('B:spec')){UNL=UNL.filter(x=>x!=='B:spec');SCRAP+=UNLOCK_COST;refundMsg='機体 Specter は廃止になりました。<br>解禁に使った '+UNLOCK_COST+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
@@ -1407,6 +1407,20 @@ function lancSculpt(n){if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
 // when it ends the two back panels swing open like double doors and the heat vents out (the 1.5 s overheat stun), then they close.
 const CG={s:1.8,y:1.25,m:[[.77,.725,.05],[0,.897,0],[-.77,.725,.05]],stk:[[.37,.64,-.05],[-.37,.64,-.05]],core:[0,.04,-.22],hinge:.31,hz:-.45};
 let cerbD=null;
+// Legion upper body (made in Meshy): faceted chest with a sensor strip on the collar, gun rails on both shoulders fed by ammo belts,
+// and a tall silo on the back. Light weapons: slots 0/1 hug the outside of the pauldrons, slots 2/3 sit on top of the shoulder rails.
+// The Sentry gatling is stowed inside the silo and rises out of its top while the ability runs.
+const LEG={s:1.5,y:1.2,arm:[.95,.3,-.15],rail:[.66,.923,-.12],silo:[0,1.0,-.29]};
+function legSculpt(n){if((WIP.legModel&&!window.HP_TEST)||!MD.w_legion)return;
+  for(let i=0;i<n;i++)upper.children[i].visible=false;
+  const G=new THREE.Group();G.scale.setScalar(LEG.s);G.position.y=LEG.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('legion','body'),wpMat('legion')));
+  const at=q=>new V(q[0]*LEG.s,LEG.y+q[1]*LEG.s,q[2]*LEG.s);
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
+    const B=visBox(a.g,upper),sd=a.s;
+    if(i<2){const t=at(LEG.arm);a.g.position.set(sd>0?t.x-B.min.x:-t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)}
+    else{const t=at(LEG.rail);a.g.position.set(sd*t.x-(B.min.x+B.max.x)/2,t.y-B.min.y-.02,t.z-B.min.z)}});
+  if(turretG){const t=at(LEG.silo);turretG.position.copy(t);turretG.userData.leg={y:t.y,up:0}}
+  upper.userData.legion=G}
 function cerbSculpt(n){cerbD=null;if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cerb)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(CG.s);G.position.y=CG.y;upper.add(G);const M=wpMat('cerb');G.add(new THREE.Mesh(wpGeo('cerb','body'),M));
@@ -1720,7 +1734,7 @@ function buildMech(){
   cyl(.3,.5,D_,0,.42,0,upper);}
   buildTorso(cfg.B,cw,P_,G_,D_);const torsoN=upper.children.length;
   arms=BODY[cfg.B].slots.map((c,i)=>buildMount(i,cfg.W[i]));if(hn2)for(const a of arms)a.g.position.y-=.22;
-  buildModule();if(cfg.B==='std')vangSculpt(torsoN);if(cfg.B==='fort')fortSculpt(torsoN);if(cfg.B==='lite')phanSculpt(torsoN);if(cfg.B==='lanc')lancSculpt(torsoN);if(cfg.B==='cerb')cerbSculpt(torsoN);
+  buildModule();if(cfg.B==='std')vangSculpt(torsoN);if(cfg.B==='fort')fortSculpt(torsoN);if(cfg.B==='lite')phanSculpt(torsoN);if(cfg.B==='lanc')lancSculpt(torsoN);if(cfg.B==='cerb')cerbSculpt(torsoN);if(cfg.B==='quad')legSculpt(torsoN);
   bubble=new THREE.Group();bubble.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.7,1),bubMat));bubble.add(new THREE.Mesh(new THREE.IcosahedronGeometry(3.72,1),bubWire));
   bubble.position.y=3;bubble.visible=false;
   if(upper.userData.fort){/* Bastion model: grow the barrier so it also covers the reactor ring on the back */mech.updateMatrixWorld(true);const bb=new THREE.Box3();
@@ -3634,7 +3648,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=71;
+const BUILD=72;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3644,8 +3658,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(window.HP_TEST&&WIP.lancModel&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={lancModel:['w_lanc','w_lsh'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={lancModel:['w_lanc','w_lsh'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
@@ -4584,8 +4598,9 @@ function update(dt){
   // back turret
   if(turretG){
     const on=AB.body.act>0;turretBar.rotation.z+=(on?40:0)*dt;
+    {const L=turretG.userData.leg;if(L){/* Legion: rises out of the back silo while active, sinks back in after */L.up=la(L.up,on?1:0,dt*(on?5:3));turretG.position.y=L.y-.8+L.up*1.35;turretG.visible=L.up>.02}}
     if(on){const tg=nearest(P.pos,55);if(tg){const ty=Math.atan2(tg.m.position.x-P.pos.x,tg.m.position.z-P.pos.z),dd=((ty-upper.rotation.y-turretG.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;turretG.rotation.y+=Math.max(-2.6*dt,Math.min(2.6*dt,dd));
-      if(Math.abs(dd)<.22)turretG.userData.acc=(turretG.userData.acc||0)+16*(1+U.abTur*.5)*dt;while(turretG.userData.acc>=1){turretG.userData.acc--;turretMz.getWorldPosition(tv);{const yw=upper.rotation.y+turretG.rotation.y,h=Math.hypot(tg.m.position.x-tv.x,tg.m.position.z-tv.z),pt=Math.atan2(tg.m.position.y-tv.y,h);t2.set(Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt))}fireBullet(tv,t2,.05,120,9,.8);muzL.intensity=2.5;muzL.position.copy(tv);if(now-(turretG.userData.ls||0)>.055){SFX.gun('turret');turretG.userData.ls=now}}}}
+      if(Math.abs(dd)<.22&&(!turretG.userData.leg||turretG.userData.leg.up>.8))turretG.userData.acc=(turretG.userData.acc||0)+16*(1+U.abTur*.5)*dt;while(turretG.userData.acc>=1){turretG.userData.acc--;turretMz.getWorldPosition(tv);{const yw=upper.rotation.y+turretG.rotation.y,h=Math.hypot(tg.m.position.x-tv.x,tg.m.position.z-tv.z),pt=Math.atan2(tg.m.position.y-tv.y,h);t2.set(Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt))}fireBullet(tv,t2,.05,120,9,.8);muzL.intensity=2.5;muzL.position.copy(tv);if(now-(turretG.userData.ls||0)>.055){SFX.gun('turret');turretG.userData.ls=now}}}}
     else turretG.rotation.y=la(turretG.rotation.y,0,dt*4);
   }
   // barrier
