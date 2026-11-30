@@ -688,7 +688,14 @@ const M=c=>new THREE.MeshLambertMaterial({color:c});
 const mat={body:M(0xd9d2c2),dark:M(0x2a2a2f),acc:M(0xff5a1f),gun:M(0x5a5e64),mag:M(0x6b5a3a),ground:M(0x3b2e23),rock:M(0x5a4636)};
 const cyMat=new THREE.MeshBasicMaterial({color:0x7fe0ff});
 let ARENA=120;
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600),mat.ground);ground.rotation.x=-Math.PI/2;scene.add(ground);
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(600,600,150,150),mat.ground);ground.rotation.x=-Math.PI/2;scene.add(ground);
+// relief outside the play area (the field itself stays flat: movement and collision assume y=0). Desert: rolling dunes with wind crests
+let reliefK=null;function setRelief(kind){if(reliefK===kind+'|'+ARENA)return;reliefK=kind+'|'+ARENA;const P=ground.geometry.attributes.position,r0=ARENA+6,r1=ARENA+46;
+  for(let i=0;i<P.count;i++){const x=P.getX(i),z=-P.getY(i),r=Math.hypot(x,z);let h=0;
+    if(kind==='desert'&&r>r0){const k=Math.min(1,(r-r0)/(r1-r0)),kk=k*k*(3-2*k),n=.5+.25*Math.sin(x*.021+1.3)*Math.cos(z*.017-.4)+.15*Math.sin(x*.047-z*.039+2)+.1*Math.sin(z*.083+x*.011),
+      w=x*.8+z*.6+18*Math.sin(z*.013+x*.009),cr=Math.abs(Math.sin(w*.045)),rd=Math.pow(1-cr,2.2)*(.5+n);h=kk*(1.5+7*n+5*rd)}
+    P.setZ(i,h)}
+  P.needsUpdate=true;ground.geometry.computeVertexNormals();ground.geometry.computeBoundingSphere()}
 const grid=new THREE.GridHelper(600,150,0x4a3a2a,0x3d2f22);grid.position.y=.01;scene.add(grid);
 function box(w,h,d,m,x,y,z,p){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);p.add(o);return o}
 
@@ -953,7 +960,7 @@ mat.ground.customProgramCacheKey=()=>'gworld';
 const DRESS={deadcity:{n:[0x7a3418,0x2a1410,0x0c0810],b:[0x8a2a10,0x2a0e08,0x0c0608],sd:[-.55,.1,-.83],sc:0xff6a2a,g:()=>dcGround(),gt:[0xffffff,0xa89080],mk:'city',mkk:.7},
   desert:{n:[0xe6c899,0xc0a27c,0x6d8aa6],b:[0x8a4a2a,0x4a2418,0x1a0c0a],sd:[.4,.55,-.73],sc:0xfff0c0,sbc:0xff7a3a,g:()=>GROUND.sand(),gb:()=>GROUND.basalt(),gt:[0xffffff,0xffffff],mk:'sand',mkk:1},
   harbor:{n:[0xc4d0da,0x9eacba,0x5a6c80],b:[0x7a8a9a,0x4a5866,0x1e2630],sd:[.6,.18,-.78],sc:0xe8f0ff,g:()=>GROUND.snow(),gt:[0xffffff,0xc8d4e0],mk:'snow',mkk:1}};
-function mapDress(id,boss){const D=DRESS[id],sky=D?dcSky():DC.sky;if(sky)sky.visible=!!D;for(const k in DC.lines)for(const c of DC.lines[k])c.visible=false;
+function mapDress(id,boss){setRelief(id);const D=DRESS[id],sky=D?dcSky():DC.sky;if(sky)sky.visible=!!D;for(const k in DC.lines)for(const c of DC.lines[k])c.visible=false;
   if(!D){mat.ground.map=null;GMK.value=0;mat.ground.needsUpdate=true;return}for(const c of skyLines(id))c.visible=true;
   const U=DC.sky.material.uniforms,C=boss?D.b:D.n;U.hor.value.setHex(C[0]);U.mid.value.setHex(C[1]);U.top.value.setHex(C[2]);U.sd.value.set(D.sd[0],D.sd[1],D.sd[2]).normalize();U.sc.value.setHex(boss&&D.sbc||D.sc);
   mat.ground.map=boss&&D.gb?D.gb():D.g();GREP.value=mat.ground.map.repeat.x;{const mk=boss&&D.gb?'basalt':D.mk;GMAC.value=GROUND.macro(mk);GMK.value=D.mkk}mat.ground.color.setHex(boss?D.gt[1]:D.gt[0]);mat.ground.needsUpdate=true}
@@ -1016,7 +1023,7 @@ function dsM(k,x,z,ry,S,mode,hp,kind,bas){if(!dsOK(k))return null;const d=MD['w_
 function buildDesert(boss,free){const volc=boss&&stage>=3;
   for(let i=0;i<34;i++){const a=rnd()*TAU,rr=ARENA+14+rnd()*90,x=Math.cos(a)*rr,z=Math.sin(a)*rr,h=boss?8+rnd()*16:10+rnd()*28,ry=rnd()*TAU;
     if(volc||!(i%3?dsM('dmp',x,z,ry,h/1.9,'deco'):dsM('dmt',x,z,ry,(h*.8)/1.2,'deco')))mesa(x,z,6+rnd()*12,h,false,volc)}
-  for(let i=0;i<40;i++){const a=rnd()*TAU,rr=ARENA+6+rnd()*120;dune(Math.cos(a)*rr,Math.sin(a)*rr,14+rnd()*26,2+rnd()*6,volc?15:rnd()<.5?17:10)}
+  /* the rolling ground outside the field (setRelief) replaces the old ring of round dunes */
   let tries=0;
   if(!boss){
     for(let i=0;i<34;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,.25+rnd()*.35,rnd()<.5?17:10)}
@@ -1057,10 +1064,17 @@ const DS_BOSS={
      pool:[[26,10,2.6],[-22,36,3.2],[-36,-20,2.4],[40,-40,3],[2,-46,2.2],[-52,16,2.8],[54,46,2.4]]}};
 // ===== FROST HARBOR: container yards, gantry cranes, warehouses, light towers, snow drifts and ice; the boss arenas are a frozen pier =====
 const CONT=[21,22,23,24,21,22];
+// snow lying on a flat top: a pillow that is thickest in the middle and thins to nothing at the rim (no hard white slab)
+function snowCap(w,d,t,x,y,z,ry){const nx=Math.max(2,Math.round(w/.4)),nz=Math.max(2,Math.round(d/.4)),g=new THREE.PlaneGeometry(w,d,nx,nz),P=g.attributes.position,m=Math.min(.5,Math.min(w,d)*.28),sd=x*1.3+z*.7;
+  for(let i=0;i<P.count;i++){const u=P.getX(i),v=P.getY(i),e=Math.min(w/2-Math.abs(u),d/2-Math.abs(v)),f=Math.min(1,Math.max(0,e/m)),s=f*f*(3-2*f);P.setZ(i,t*Math.pow(s,.7)*(.85+.15*Math.sin(u*3.1+sd)*Math.cos(v*2.3-sd)))}
+  g.computeVertexNormals();g.rotateX(-Math.PI/2);sgeo(g,30,x,y,z,0,ry,0)}
+// a drift of snow piled against a wall along one side (lies along the wall, long and low)
+function snowDrift(x,z,len,wid,h,ry){const g=new THREE.SphereGeometry(1,14,5,0,TAU,0,Math.PI/2);g.scale(wid,h,len/2);const N=g.attributes.normal;for(let i=0;i<N.count;i++){tv.set(N.getX(i),N.getY(i)+3,N.getZ(i)).normalize();N.setXYZ(i,tv.x,tv.y,tv.z)}sgeo(g,30,x,-.02,z,0,ry,0)}
 function container(x,z,alongX,lv,col){const L=4.8,W=2.0,H=2.1,ry=alongX?Math.PI/2:0;let top=0;
   for(let k=0;k<lv;k++){const mi=CONT[Math.floor(rnd()*CONT.length)],y=k*H+H/2,ox=(rnd()-.5)*.25,oz=(rnd()-.5)*.25;sbox(W,H,L,mi,x+ox,y,z+oz,0,ry+(rnd()-.5)*.04,0);
     for(let r=0;r<4;r++)sbox(W+.04,.08,.08,25,x+ox,y-H/2+.35+r*.45,z+oz+(alongX?0:(r%2?1:-1)*.01),0,ry,0);sbox(W*.96,.05,L*.98,25,x+ox,y+H/2,z+oz,0,ry,0);top=(k+1)*H}
-  sbox(W*.9,.18,L*.92,19,x,top+.09,z,0,ry,0);if(col)blds.push({x,z,hw:alongX?L/2:W/2,hd:alongX?W/2:L/2,h:top})}
+  snowCap(W*.98,L*.99,.28,x,top+.03,z,ry);/* wind from +x: snow piles against the stack's +x side */if(rnd()<.7){const s=alongX?[0,W/2+.15]:[W/2+.15,0];snowDrift(x+s[0],z+s[1],L*1.05,1.3+rnd()*.6,.3+.15*lv,ry)}
+  if(col)blds.push({x,z,hw:alongX?L/2:W/2,hd:alongX?W/2:L/2,h:top})}
 function yard(x,z,alongX,nx,nz,col){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const lv=1+Math.floor(rnd()*3);if(rnd()<.15)continue;const dx=alongX?j*5.1:i*2.15,dz=alongX?i*2.15:j*5.1;container(x+dx-(alongX?(nz-1)*2.55:(nx-1)*1.07),z+dz-(alongX?(nx-1)*1.07:(nz-1)*2.55),alongX,lv,col)}}
 function crane(x,z,alongX,col){const H=16+rnd()*4,S=9,ry=alongX?Math.PI/2:0,c=Math.cos(ry),sn=Math.sin(ry),at=(u,v)=>[x+c*u+sn*v,z-sn*u+c*v];
   for(const u of[-S/2,S/2])for(const v of[-2.4,2.4]){const [lx,lz]=at(u,v);sbox(.7,H,.7,27,lx,H/2,lz);for(let k=1;k<4;k++)sbox(.75,.12,.75,25,lx,k*H/4,lz);if(col)blds.push({x:lx,z:lz,hw:.5,hd:.5,h:H})}
@@ -1069,7 +1083,7 @@ function crane(x,z,alongX,col){const H=16+rnd()*4,S=9,ry=alongX?Math.PI/2:0,c=Ma
   const [ex,ez]=at(0,-8);sbox(1.2,.9,16,27,ex,H+1.6,ez,0,ry,0);for(let k=0;k<3;k++){const [wx,wz]=at(0,-3-k*5);sbox(.08,H*.5,.08,25,wx,H*.75,wz)}
   const [hx,hz]=at(0,-13);sbox(1.6,1.2,1.6,24,hx,H*.45,hz)}
 function warehouse(x,z,w,d,h,col){sbox(w,h,d,28,x,h/2,z);for(let k=0;k<Math.floor(d/1.2);k++)sbox(w+.1,.1,.12,25,x,h-.3,z-d/2+.6+k*1.2);
-  const rf=new THREE.CylinderGeometry(w*.62,w*.62,d,10,1,false,-Math.PI/2*.62,Math.PI*.62);sgeo(rf,26,x,h-w*.3,z,Math.PI/2,0,0);sbox(w*1.02,.3,d*1.02,19,x,h+w*.3,z);
+  const rf=new THREE.CylinderGeometry(w*.62,w*.62,d,10,1,false,-Math.PI/2*.62,Math.PI*.62);sgeo(rf,26,x,h-w*.3,z,Math.PI/2,0,0);sgeo(new THREE.CylinderGeometry(w*.635,w*.635,d*1.005,10,1,true,-Math.PI/2*.42,Math.PI*.42),30,x,h-w*.3,z,Math.PI/2,0,0);
   for(let k=0;k<2;k++)sbox(w*.3,h*.6,.12,25,x+(k?1:-1)*w*.22,h*.3,z+d/2+.02);if(col)blds.push({x,z,hw:w/2,hd:d/2,h})}
 function lightTower(x,z){const H=12+rnd()*3;sbox(.4,H,.4,26,x,H/2,z);sbox(2.2,.5,1.0,26,x,H,z);for(let k=0;k<3;k++)sbox(.5,.35,.12,20,x-.7+k*.7,H-.1,z+.52)}
 const SHORE=36,naglStage=()=>MAP==='harbor'&&arenaBoss&&stage>=3;
@@ -1090,10 +1104,9 @@ function buildHarbor(boss,free){harborShip(levelG);
     let yards=0;while(yards<40&&tries++<8000){const a=rnd()*TAU,rr=26+rnd()*(ARENA-28),x=Math.cos(a)*rr,z=Math.sin(a)*rr,ax=rnd()<.5,nx=2+Math.floor(rnd()*4),nz=1+Math.floor(rnd()*3),hw=ax?nz*2.6:nx*1.1,hd=ax?nx*1.1:nz*2.6;if(free(x,z,hw,hd,8)){yard(x,z,ax,nx,nz,true);yards++}}
     for(let i=0;i<8;i++){const a=rnd()*TAU,rr=20+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,1.2,1.2,6))lightTower(x,z)}
     for(let i=0;i<30;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,4+rnd()*9,.25+rnd()*.35,19)}
-    for(let i=0;i<14;i++){const a=rnd()*TAU,rr=8+rnd()*(ARENA-12);sgeo(new THREE.CircleGeometry(2+rnd()*4,14),20,Math.cos(a)*rr,.03,Math.sin(a)*rr,-Math.PI/2,0,0)}
     for(let i=0,t=0;i<12&&t<500;t++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-22),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,4))continue;propBegin();
-      for(let k=0;k<3;k++)sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?21:26,x+(k-1)*1.15,.75,z+(k%2)*.8);sbox(3.2,.12,1.4,19,x,1.56,z+.3);propEnd(x,z,1.9,1.4,1.6,240,'tank');i++}
-    for(let i=0;i<14;i++){const a=rnd()*TAU,rr=14+rnd()*(ARENA-18),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=1+rnd()*.8;if(!free(x,z,R+.6,R+.6,3))continue;propBegin();sbox(R*2,R*1.4,R*2,24,x,R*.7,z,0,rnd(),0);sbox(R*2.05,.2,R*2.05,19,x,R*1.45,z,0,rnd()*.1,0);propEnd(x,z,R,R,R*1.5,220+R*80,'ruin')}
+      for(let k=0;k<3;k++)sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?21:26,x+(k-1)*1.15,.75,z+(k%2)*.8);snowCap(2.9,1.3,.16,x,1.5,z+.3,0);propEnd(x,z,1.9,1.4,1.6,240,'tank');i++}
+    for(let i=0;i<14;i++){const a=rnd()*TAU,rr=14+rnd()*(ARENA-18),x=Math.cos(a)*rr,z=Math.sin(a)*rr,R=1+rnd()*.8;if(!free(x,z,R+.6,R+.6,3))continue;propBegin();sbox(R*2,R*1.4,R*2,24,x,R*.7,z,0,rnd(),0);snowCap(R*2,R*2,.2,x,R*1.4+.01,z,0);propEnd(x,z,R,R,R*1.5,220+R*80,'ruin')}
   }else if(stage>=3){// NAGLFAR: a pier facing the open sea; the player stays on the pier (z<SHORE), the wreck floats offshore
     sgeo(new THREE.PlaneGeometry(700,300),29,0,.05,SHORE+150,-Math.PI/2,0,0);sbox(2*ARENA+40,.6,1.2,26,0,.3,SHORE+.6);for(let x=-ARENA;x<=ARENA;x+=9)sgeo(new THREE.CylinderGeometry(.45,.55,1.1,8),25,x,.55,SHORE-.8);
     for(let i=0;i<26;i++){const x=(rnd()-.5)*260,z=SHORE+8+rnd()*150;dune(x,z,2+rnd()*7,.3+rnd()*.4,19)}
@@ -3898,7 +3911,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=121;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=122;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
