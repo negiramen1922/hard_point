@@ -1488,13 +1488,27 @@ function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.
 // positions (the knee forward, the ankle back: the same reverse-joint layout), so the existing hop/stride animation drives them
 // Tarantula (made in Meshy): a pentagonal hull on five spiked legs (two at the front corners). The procedural six legs are dropped; each model leg
 // hangs on its own hip group so the existing spider gait (swing about the hip, lift, anchor drop) drives it.
-function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const S=2,Y0=.66*S,M=wpMat('tar'),keep=new Set();if(anchorG)anchorG.traverse(o=>keep.add(o));
+function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const S=2,Y0=.66*S,M=wpMat('tar'),Pt=MD.w_tar.parts,keep=new Set();if(anchorG)anchorG.traverse(o=>keep.add(o));
   for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh&&!keep.has(o))o.visible=false});
   const b=new THREE.Mesh(wpGeo('tar','body'),M);b.scale.setScalar(S);b.position.y=Y0;legsRoot.add(b);
-  for(let q=0;q<5;q++){const o=MD.w_tar.parts['l'+q].o,yw=Math.atan2(o[0],o[2]),L=new THREE.Group();L.position.set(o[0]*S,Y0+o[1]*S,o[2]*S);L.rotation.y=yw;legsRoot.add(L);
-    const fm=new THREE.Group();L.add(fm);const c=new THREE.Group();c.rotation.x=.43;fm.add(c);const un=new THREE.Group();un.rotation.y=-yw;c.add(un);
-    const m=new THREE.Mesh(wpGeo('tar','l'+q),M);m.scale.setScalar(S);un.add(m);
-    L.userData={quad:true,yaw:yw,aYaw:yw,y:L.position.y,off:q*TAU*2/5,fm};legParts.push(L)}}
+  const part=(nm,par,yw)=>{const un=new THREE.Group();un.rotation.y=-yw;par.add(un);const m=new THREE.Mesh(wpGeo('tar',nm),M);m.scale.setScalar(S);un.add(m)};
+  for(let q=0;q<5;q++){const o=Pt['f'+q].o,ko=Pt['s'+q].o,tp=Pt['s'+q].tip,yw=Math.atan2(o[0],o[2]),L=new THREE.Group();L.position.set(o[0]*S,Y0+o[1]*S,o[2]*S);L.rotation.y=yw;legsRoot.add(L);
+    /* hip (fm) and knee (kn) pitch about the leg's sideways axis; meshes keep model orientation inside an un-yawed group */
+    const fm=new THREE.Group();L.add(fm);part('f'+q,fm,yw);
+    const kn=new THREE.Group();kn.position.set(0,(ko[1]-o[1])*S,Math.hypot(ko[0],ko[2])*S-Math.hypot(o[0],o[2])*S);fm.add(kn);part('s'+q,kn,yw);
+    const tip=new THREE.Object3D();tip.position.set(0,tp[1]*S,(tp[0]*Math.sin(yw)+tp[2]*Math.cos(yw))*S);kn.add(tip);
+    L.userData={tar:true,yaw:yw,y:L.position.y,off:q*TAU*2/5,fm,kn,tip,lean:Math.atan2(tp[0]*Math.sin(yw)+tp[2]*Math.cos(yw),-tp[1])};legParts.push(L)}}
+// Tarantula model anchor: 1) the legs straighten out — each hip lifts and the knee swings the shin plumb down (a right angle), tips off the ground;
+// 2) the body drives down and the spiked tips stab into the ground. Release runs it backwards.
+const TAR_A=.55,TAR_LIFT=.8,TAR_STAB=.35;let tarH=0;
+function tarPose(dt,mv){const ak=P.ancK||0,k1=Math.min(1,ak/TAR_A),k2=Math.max(0,(ak-TAR_A)/(1-TAR_A)),e1=k1*k1*(3-2*k1),e2=k2*k2*(3-2*k2),w=Math.min(1,mv/4)*(1-Math.min(1,ak*3));
+  for(const l of legParts){const ud=l.userData;if(!ud.tar)continue;const ph=P.ph+ud.off;
+    l.rotation.y=ud.yaw+Math.sin(ph)*.32*w;ud.fm.rotation.x=-TAR_LIFT*e1;ud.kn.rotation.x=(TAR_LIFT+ud.lean)*e1;
+    l.position.y+=((ud.y+Math.max(0,Math.cos(ph))*.4*w)-l.position.y)*Math.min(1,dt*14)}
+  /* body drop: how far the tips rose in step 1, plus the stab depth, applied during step 2 */
+  if(!tarH&&legParts[0]&&legParts[0].userData.tar){let sum=0;for(const l of legParts){const ud=l.userData,sv=[ud.fm.rotation.x,ud.kn.rotation.x];ud.fm.rotation.x=0;ud.kn.rotation.x=0;l0w(ud);const y0=_tv.y;ud.fm.rotation.x=-TAR_LIFT;ud.kn.rotation.x=TAR_LIFT+ud.lean;l0w(ud);sum+=_tv.y-y0;ud.fm.rotation.x=sv[0];ud.kn.rotation.x=sv[1]}tarH=sum/legParts.length}
+  const dr=e2*(tarH+TAR_STAB);legsRoot.position.y=-dr;return dr}
+const _tv=new V();function l0w(ud){legsRoot.updateMatrixWorld(true);ud.tip.getWorldPosition(_tv);legsRoot.worldToLocal(_tv)}
 function qkLeg(leg,knee,ank,s){if((WIP.qkModel&&!window.HP_TEST)||!MD.w_qk)return;const fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   leg.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const S=1.59,M=wpMat('qk'),sd=s>0?'R':'L',Pt=MD.w_qk.parts,o=n=>Pt[n+sd].o;
   knee.position.set(0,(o('k')[1]-o('t')[1])*S,(o('k')[2]-o('t')[2])*S);ank.position.set(0,(o('a')[1]-o('k')[1])*S,(o('a')[2]-o('k')[2])*S);
@@ -1824,7 +1838,7 @@ function buildMech(){
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
-  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;jugStk=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
+  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;tarH=0;jugStk=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
   upper=new THREE.Group();upper.position.set(0,hipY,legZ);mech.add(upper);
   const cw=fort?1.7:cfg.B==='lite'?1.0:cfg.B==='quad'?1.4:cfg.B==='rapt'?1.2:1.32;
   // pelvis + skirt armour (not on tracked chassis)
@@ -3763,7 +3777,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=89;
+const BUILD=90;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4688,7 +4702,7 @@ function update(dt){
   if(!(P.dash>0||P.hov>.25))P.ph+=mv*dt*(cfg.G==='rev'?.7:cfg.G==='spider'?.9:cfg.G==='horse'?(AB.leg.act>0?.62:.5):.75);
   if(treadL.length){const fwd=P.vel.x*Math.sin(P.legA)+P.vel.z*Math.cos(P.legA);trackUpdate(-fwd*dt)}
   {const wd=P.dash>0||P.vy>3||P.hov>.25?1:0;P.wd=(P.wd||0)+(wd-(P.wd||0))*Math.min(1,dt*(wd?14:4));for(const w of wingL){const k=w.userData.k;w.rotation.set(-1.45+1.0*P.wd*k,-w.userData.s*1.2*P.wd*k,0)}}
-  if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
+  if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});for(const l of legParts)if(l.userData.tip){l.userData.tip.getWorldPosition(tv);tv.y=.2;spark(tv,6,8);puff(tv,.9,0x6a5a48,.4);puff(tv,.7,0x6a5a48,.3)}shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
     else if(P.anc===3){P.ancT+=dt;P.ancK=Math.max(0,1-P.ancT/.8);if(P.ancT>=.8){P.anc=0;P.ancK=0;AB.leg.cd=LEGS.spider.ab.cd}}else P.ancK=P.anc===2?1:0;
     if(anchorG){anchorG.visible=P.ancK>.02;const sk=P.ancK<.5?.01:Math.min(1,(P.ancK-.5)*2);anchorG.scale.y=Math.max(.01,sk)}}
   if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;for(const w of wheelL){if(cfg.G==='drone')w.rotation.y+=sp2*dt;else{w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0)}}
@@ -4707,14 +4721,16 @@ function update(dt){
     legsRoot.rotation.x=(gal?Math.sin(P.ph*1+.6)*.07:Math.sin(P.ph*2)*.015)*Math.min(1,mv/5)}
   else legsRoot.rotation.x=0;
   P.jcK=qkCrouch(dt);
+  P.tarD=cfg.G==='spider'&&legParts[0]&&legParts[0].userData.tar?tarPose(dt,mv):null;
   legParts.forEach((l,i)=>{const ud=l.userData;if(cfg.G==='horse'&&legParts.length===4)return;
+    if(ud.tar)return;
     if(ud.quad){const w=Math.min(1,mv/4)*(1-(P.ancK||0)),ph=P.ph+ud.off,ak=P.ancK||0,dy=((ud.aYaw-ud.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;l.rotation.y=ud.yaw+dy*ak+Math.sin(ph)*.32*w;ud.fm.rotation.x=-.43+.3*ak;l.position.y+=((ud.y+Math.max(0,Math.cos(ph))*.4*w-ak*.35)-l.position.y)*Math.min(1,dt*14);return}
     if(ud.ank){ud.ank.rotation.x+=((air||boostPose?0:-(l.rotation.x+ud.knee.rotation.x)*.85)-ud.ank.rotation.x)*Math.min(1,dt*18)}
     if(ud.knee){const kt=P.jcK>0?ud.ka*0-.1+1.25*P.jcK:boostPose?(cfg.G==='rev'?-.15:.75):air?(cfg.G==='rev'?-.2:ud.ka*.9):Math.max(0,-Math.cos(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0))))*ud.ka*1.3*Math.min(1,mv/6);ud.knee.rotation.x+=(kt-ud.knee.rotation.x)*Math.min(1,dt*18)}
     const tgt=P.jcK>0?-.95*P.jcK:boostPose?(cfg.G==='rev'?.12+(i?.06:0):.55+(i?.1:0)):air?(cfg.G==='rev'?.1+(i?.12:0):-.5+(i?.3:0)):Math.sin(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0)))*(cfg.G==='rev'?.36:cfg.G==='horse'?.55:.5)*Math.min(1,mv/6);l.rotation.x+=(tgt-l.rotation.x)*Math.min(1,dt*(boostPose?12:20))});
   if(cfg.G==='rev'){const dr=(P.jcK||0)*QK_DROP;legsRoot.position.y=-dr;mech.userData.jd=dr}
   if(legZ){const ly=legsRoot.rotation.y;upper.position.x=Math.sin(ly)*legZ;upper.position.z=Math.cos(ly)*legZ}// 上半身は常に脚（馬体）の前側に乗せる
-  upper.position.y=hipY+(cfg.G==='horse'?Math.abs(Math.sin(P.ph))*(AB.leg.act>0?.32:.12)*Math.min(1,mv/5):cfg.G==='tank'||air||P.hov>.25?0:cfg.G==='spider'?Math.abs(Math.sin(P.ph*2))*.05-(P.ancK||0)*.35:(cfg.G==='rev'?Math.pow(Math.abs(Math.sin(P.ph)),.45)*.2*Math.min(1,mv/6):Math.abs(Math.sin(P.ph))*.1));if(cfg.G==='rev'&&P.jcK>0)upper.position.y-=P.jcK*QK_DROP;
+  upper.position.y=hipY+(cfg.G==='horse'?Math.abs(Math.sin(P.ph))*(AB.leg.act>0?.32:.12)*Math.min(1,mv/5):cfg.G==='tank'||air||P.hov>.25?0:cfg.G==='spider'?Math.abs(Math.sin(P.ph*2))*.05*(1-(P.ancK||0))-(P.tarD!=null?P.tarD:(P.ancK||0)*.35):(cfg.G==='rev'?Math.pow(Math.abs(Math.sin(P.ph)),.45)*.2*Math.min(1,mv/6):Math.abs(Math.sin(P.ph))*.1));if(cfg.G==='rev'&&P.jcK>0)upper.position.y-=P.jcK*QK_DROP;
   // lock-on
   const inView=e=>{const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz);return d<120?(dx*fw.x+dz*fw.z)/(d||1):-1};
   // threat-weighted lock: nearer & in-front wins, close-in enemies win even off-centre, walls penalise
