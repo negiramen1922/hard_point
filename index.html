@@ -3895,7 +3895,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=111;
+const BUILD=112;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4349,7 +4349,7 @@ function bolt(A,B){const n=7,d=B.clone().sub(A),L=d.length(),j=Math.min(1.2,L*.0
 function updateZaps(dt){for(const o of zSegs){if(o&&o.t>0){o.t-=dt;if(o.t<=0)o.m.visible=false}}}
 // line of sight for arcs: buildings (and their roof blocks) stop lightning
 function arcLOS(a,b){for(const k of blds)if(segBox(a.x,a.y,a.z,b.x,b.y,b.z,k)<1)return false;return true}
-// Arc Chain only arcs to enemies in front of the mech (within ~60 degrees of where the upper body faces); chain jumps obey the same cone, so nothing off to the side gets hit
+// Arc Chain only arcs to enemies in front of the mech (within ~60 degrees of where the upper body faces); chain jumps after the first hit may go anywhere (within the 10 m gap)
 const arcFront=e=>{const fx=Math.sin(upper.rotation.y),fz=Math.cos(upper.rotation.y),dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz)||1;return (dx*fx+dz*fz)/d>.5};
 function zap(a,tgt){const W=a.W;a.mz.getWorldPosition(tv);const from=tv.clone(),R=W.range;
   let f=tgt&&enemies.includes(tgt)&&!(tgt.mat>0)&&tgt.m.position.distanceTo(P.pos)<R+tgt.r&&arcFront(tgt)&&arcLOS(from,tgt.m.position)?tgt:null;
@@ -4357,7 +4357,7 @@ function zap(a,tgt){const W=a.W;a.mz.getWorldPosition(tv);const from=tv.clone(),
   muzL.intensity=3;muzL.color.setHex(0x9fdcff);muzL.position.copy(from);
   if(!f){t2.set(Math.sin(upper.rotation.y),0,Math.cos(upper.rotation.y));bolt(from,from.clone().addScaledVector(t2,4+rnd()*3).add(new V((rnd()-.5)*2,(rnd()-.5)*2,(rnd()-.5)*2)));if(rnd()<.2)play('zap',{v:.25,rate:1.3});return}
   const hit=[f];let cur=f,n=W.chain+U.tC;
-  while(n-->0){let nb=null,bd=W.jump;for(const e of enemies){if(e.mat>0||hit.includes(e))continue;const d=e.m.position.distanceTo(cur.m.position)-e.r-cur.r;if(d<bd&&arcFront(e)&&arcLOS(cur.m.position,e.m.position)){bd=d;nb=e}}if(!nb)break;hit.push(nb);cur=nb}
+  while(n-->0){let nb=null,bd=W.jump;for(const e of enemies){if(e.mat>0||hit.includes(e))continue;const d=e.m.position.distanceTo(cur.m.position)-e.r-cur.r;if(d<bd&&arcLOS(cur.m.position,e.m.position)){bd=d;nb=e}}if(!nb)break;hit.push(nb);cur=nb}
   let pv=from,dm=W.dmg*(U.twin&&firingCount>=2?1.35:1)*fpM();
   for(const e of hit){const p=e.m.position.clone();bolt(pv,p);{const q_=dm*hitMul(e)*amBoss('HE',e);gTag(e,'EN',q_);e.hp-=q_};e.flash=.08;spark(p,4,12);dm*=.85;pv=p}
   for(const e of hit)if(e.hp<=0&&enemies.includes(e))kill(e);
