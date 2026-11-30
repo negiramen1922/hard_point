@@ -71,20 +71,20 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #cross::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--ink);border-radius:50%}
 #lock{position:absolute;width:40px;height:40px;margin:-20px;opacity:0}
 #locks{position:absolute;inset:0;pointer-events:none;overflow:hidden}.lkm{position:absolute;width:0;height:0}
-.lkm i{position:absolute;left:-6px;top:-12px;width:12px;text-align:center;font:700 18px 'Chakra Petch',sans-serif;font-style:normal;color:rgba(239,232,218,.7);text-shadow:0 0 2px #000;transition:color .12s}
-.lkm b{position:absolute;left:-34px;top:-30px;width:68px;text-align:center;font:700 10px 'Chakra Petch',sans-serif;color:rgba(255,80,60,.9);letter-spacing:.18em;opacity:0;text-shadow:0 0 2px #000}
-.lkm.on i{color:rgba(255,80,60,.9);text-shadow:0 0 2px #000}.lkm.on::after{content:'';position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:50%;background:rgba(255,70,50,.85);box-shadow:0 0 3px rgba(255,50,30,.6)}
+.lkm i{position:absolute;left:-6px;top:-12px;width:12px;text-align:center;font:700 18px 'Chakra Petch',sans-serif;font-style:normal;color:#efe8da;text-shadow:0 0 2px #000;transition:color .12s}
+.lkm b{position:absolute;left:-34px;top:-30px;width:68px;text-align:center;font:700 10px 'Chakra Petch',sans-serif;color:#ff3b2a;letter-spacing:.18em;opacity:0;text-shadow:0 0 2px #000}
+.lkm.on i{color:#ff3b2a;text-shadow:0 0 2px #000}.lkm.on::after{content:'';position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ff3b2a;box-shadow:0 0 4px rgba(255,50,30,.7)}
 .lkm.fl b{animation:lkf .65s ease-out}@keyframes lkf{0%{opacity:0;transform:scale(1.7)}20%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
-#lock::before{content:"";position:absolute;inset:0;border:1.5px dashed rgba(255,70,50,.75);border-radius:50%;animation:spin 2s linear infinite}
-#lock b{position:absolute;left:44px;top:-4px;font:700 11px "Chakra Petch";color:rgba(255,120,100,.85);white-space:nowrap;text-shadow:0 1px 2px #000}
+#lock::before{content:"";position:absolute;inset:0;border:2px dashed #ff3b2a;border-radius:50%;animation:spin 2s linear infinite}
+#lock b{position:absolute;left:44px;top:-4px;font:700 11px "Chakra Petch";color:#ff6a5a;white-space:nowrap;text-shadow:0 1px 2px #000}
 @keyframes spin{to{transform:rotate(360deg)}}
 .ind{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px}
 .ind::before{content:"";position:absolute;left:0;top:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #ff2a1a;filter:drop-shadow(0 0 4px rgba(255,40,20,.9))}
 .ind.near::before{animation:blink .3s steps(2) infinite}
 .ind.big::before{border-left-width:14px;border-right-width:14px;border-bottom-width:24px;margin:-4px 0 0 -5px}
 @keyframes blink{50%{opacity:.25}}
-.eh{position:absolute;left:0;top:0;height:3px;background:rgba(0,0,0,.35)}
-.eh i{display:block;height:100%;background:rgba(255,70,50,.8)}
+.eh{position:absolute;left:0;top:0;height:3px;background:rgba(0,0,0,.5);opacity:.75}
+.eh i{display:block;height:100%;background:#ff3b2a}
 #banner{position:absolute;top:30%;left:0;right:0;text-align:center;font:700 clamp(32px,7vw,56px)/1 "Chakra Petch";text-shadow:0 0 18px rgba(255,90,31,.7);opacity:0}
 #banner.go{animation:ban 1.8s ease-out}
 @keyframes ban{0%{opacity:0;transform:scale(1.4)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
@@ -4098,7 +4098,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=129;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=130;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4805,7 +4805,7 @@ function lockTick(dt){if(state!=='play'&&state!=='demo'){locks.length=0;return}c
 function lockHud(W,H){const box=$('locks');if(!box)return;let i=0;
   for(const l of locks){let el=lkEls[i];if(!el){el=document.createElement('div');el.className='lkm';el.innerHTML='<i>&lt;</i><i>&gt;</i><b>LOCK</b>';box.appendChild(el);lkEls.push(el)}
     tv.copy(l.e.m.position);tv.y+=l.e.r*.4;tv.project(cam);if(tv.z>1){el.style.display='none';i++;continue}el.style.display='block';el.style.left=((tv.x+1)/2*W)+'px';el.style.top=((1-tv.y)/2*H)+'px';
-    const base=l.e.type==='boss'?30:Math.min(26,8+l.e.r*4),g=base+(1-l.p)*(1-l.p)*60;el.children[0].style.transform=`translateX(${-g}px)`;el.children[1].style.transform=`translateX(${g}px)`;el.style.opacity=l.lost?.4:1;
+    const base=l.e.type==='boss'?30:Math.min(26,8+l.e.r*4),g=base+(1-l.p)*(1-l.p)*60;el.children[0].style.transform=`translateX(${-g}px)`;el.children[1].style.transform=`translateX(${g}px)`;el.style.opacity=l.lost?.3:.75;
     el.classList.toggle('on',!!l.done);el.classList.toggle('fl',!!l.done&&now-l.ft<.65);i++}
   for(;i<lkEls.length;i++)lkEls[i].style.display='none'}
 function pickTargets(n){
@@ -5291,7 +5291,7 @@ function hudUpdate(){
   {const ap=$('aimP'),uy=upper.rotation.y,dl=lockT&&enemies.includes(lockT)?Math.max(10,Math.hypot(lockT.m.position.x-P.pos.x,lockT.m.position.z-P.pos.z)):40;tv.set(P.pos.x+Math.sin(uy)*dl,lockT&&enemies.includes(lockT)?lockT.m.position.y:2.8+P.y,P.pos.z+Math.cos(uy)*dl).project(cam);
    if(tv.z<1&&Math.abs(tv.x)<1.1&&Math.abs(tv.y)<1.1){ap.style.opacity=.9;ap.style.left=((tv.x+1)/2*W)+'px';ap.style.top=((1-tv.y)/2*H)+'px'}else ap.style.opacity=0}
   lockHud(W,H);const lk=$('lock');
-  if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=1;lk.style.transform=`scale(${lockT.type==='boss'?1.5:1})`;$('lockD').textContent=Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m'}else lk.style.opacity=0}else lk.style.opacity=0;
+  if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=.72;lk.style.transform=`scale(${lockT.type==='boss'?1.5:1})`;$('lockD').textContent=Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m'}else lk.style.opacity=0}else lk.style.opacity=0;
   arms.forEach((a,i)=>{const r=ringRefs[i];if(!r)return;const Wp=a.W;let f,t;
     if(Wp.kind==='gun'){f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo}
     else if(Wp.kind==='beam'){f=a.fireT>0?a.fireT/(Wp.maxT*U.bL):a.cd>0?0:a.ch;t=a.fireT>0?'FIRING':a.cd>0?'COOL':a.ch>=1?'FULL':a.ch>0?Math.round(a.ch*100)+'%':'READY'}
