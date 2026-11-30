@@ -1463,7 +1463,15 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     /* bolted-on panel armour over both shoulders: a top plate and two overlapping side panels with an orange edge */for(const sd of[-1,1]){const x=sd*.98;
       const tp=cbox(.78,.1,.95,P_,x+sd*.12,1.66,0,U_,.03);tp.rotation.z=-sd*.18;const p1=cbox(.09,.55,.9,P_,x+sd*.47,1.38,0,U_,.03);p1.rotation.z=-sd*.22;const p2=cbox(.09,.42,.8,G_,x+sd*.55,.98,0,U_,.03);p2.rotation.z=-sd*.12;
       box(.03,.05,.82,MK.acc,x+sd*.53,1.12,0,U_).rotation.z=-sd*.22;for(const z of[-.3,.3])for(const y of[1.55,1.22])cyl(.035,.03,MK.dk,x+sd*(.47+(1.55-y)*.18)+sd*.05,y,z,U_,'x')}
-    /* L-shaped brackets growing out from under the chest on both sides: down, then out sideways, ending in a small armour plate */for(const sd of[-1,1]){cbox(.16,.5,.22,G_,sd*.56,.36,.1,U_,.03);cbox(.5,.14,.22,G_,sd*.78,.12,.1,U_,.03);const pl=cbox(.08,.4,.5,P_,sd*1.04,.16,.1,U_,.03);pl.rotation.z=-sd*.15;box(.03,.04,.42,MK.acc,sd*1.08,.3,.1,U_).rotation.z=-sd*.15;cyl(.06,.24,MK.dk,sd*.56,.12,.1,U_,'z')}
+    /* external frame: square tubes caging the chest like an exoskeleton (corner posts, top and bottom rings, hoops up over the shoulders),
+       and L-shaped struts dropping from under the chest that turn forward and end in small armour plates */
+    {const fr=(a,b,t)=>{const A=new V(...a),B=new V(...b),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.BoxGeometry(t,t,1),MK.gm);m.position.copy(A).addScaledVector(d,.5);m.scale.z=d.length()+t;m.quaternion.setFromUnitVectors(new V(0,0,1),d.normalize());U_.add(m);return m},T=.09;
+     const X=.8,Zf=.62,Zb=-.62,Y0=.5,Y1=1.55;
+     for(const sd of[-1,1]){fr([sd*X,Y0,Zf],[sd*X,Y1,Zf],T);fr([sd*X,Y0,Zb],[sd*X,Y1,Zb],T);fr([sd*X,Y1,Zf],[sd*X,Y1,Zb],T);fr([sd*X,Y0,Zf],[sd*X,Y0,Zb],T);
+       fr([sd*X,Y1,Zf],[sd*1.15,1.92,.25],T);fr([sd*X,Y1,Zb],[sd*1.15,1.92,-.25],T);fr([sd*1.15,1.92,.25],[sd*1.15,1.92,-.25],T);
+       for(const [y,z] of[[Y1,Zf],[Y0,Zf],[Y1,Zb]])cbox(.14,.14,.14,MK.dk,sd*X,y,z,U_,.03);
+       fr([sd*.42,Y0,.2],[sd*.42,.08,.2],.14);fr([sd*.42,.08,.2],[sd*.42,.08,.68],.14);const pl=cbox(.4,.34,.08,P_,sd*.42,.12,.74,U_,.03);pl.rotation.x=.12;box(.34,.04,.03,MK.acc,sd*.42,.26,.79,U_);cyl(.07,.2,MK.dk,sd*.42,.08,.2,U_,'x')}
+     fr([-X,Y1,Zf],[X,Y1,Zf],T);fr([-X,Y0,Zf],[X,Y0,Zf],T);fr([-X,Y1,Zb],[X,Y1,Zb],T)}
     /* no head: the collar closes over a domed hatch, and a cyan sensor slit runs across the top of the chest */cbox(.7,.14,.6,G_,0,1.6,-.02,U_,.06);cbox(.4,.1,.36,P_,0,1.7,-.04,U_,.05);cbox(.62,.1,.1,D_,0,1.47,.52,U_,.02);box(.52,.04,.03,cyMat,0,1.47,.58,U_);
     cbox(1.05,.7,.45,D_,0,1.0,-.62,U_,.05);for(let q=0;q<3;q++)box(.85,.04,.04,MK.gm,0,.82+q*.16,-.85,U_);cbox(.4,.36,.3,G_,0,.82,-.86,U_,.04);
     {/* right-shoulder slide rail: a long beam from behind the back to over the shoulder, two guide rails, end stops and a support strut */const x=-.7,y=1.8;
