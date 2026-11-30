@@ -1415,7 +1415,7 @@ const LEG={s:1.5,y:1.2,arm:[.95,.3,-.15],rail:[.66,.923,-.12],silo:[0,1.0,-.29]}
 // Dragoon upper body (made in Meshy): chest with a tilted upper plate and recessed grille, camera head in a hooded collar socket,
 // big white shoulder blocks, and a long rail along the right shoulder that runs far behind the back.
 // Light weapons hug the outside of the shoulder blocks; the heavy rides on top of the rail: slid back while stowed, run forward by Unfold.
-const DRG={s:1.6,y:1.25,cz:.44,arm:[.9,.28,.3],rail:[-.18,.8],front:.12,rear:-1.0};
+const DRG={s:1.6,y:1.25,cz:.44,arm:[.9,.28,.3],rail:[-.18,.8],front:.12,rear:-.3,back:[-.62,-.15,-.02]};
 function dragSculpt(n){if((WIP.dragModel&&!window.HP_TEST)||!MD.w_drag||BODY.chim.n!=='Dragoon')return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(DRG.s);G.position.set(0,DRG.y,-DRG.cz*DRG.s);upper.add(G);G.add(new THREE.Mesh(wpGeo('drag','body'),wpMat('drag')));
@@ -1423,7 +1423,10 @@ function dragSculpt(n){if((WIP.dragModel&&!window.HP_TEST)||!MD.w_drag||BODY.chi
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
     const B=visBox(a.g,upper);
     if(a.W.c!=='重'){const sd=a.s,x=X(DRG.arm[0]);a.g.position.set(sd>0?x-B.min.x:-x-B.max.x,Y(DRG.arm[1])-(B.min.y+B.max.y)/2,Z(DRG.arm[2])-B.min.z)}
-    else{const x=X(DRG.rail[0])-(B.min.x+B.max.x)/2,y=Y(DRG.rail[1])-B.min.y-.02;a.dp=new V(x,y,Z(DRG.front)-B.min.z);a.sp=new V(x,y,Z(DRG.rear)-B.min.z);a.slide=true;a.g.position.copy(a.sp)}
+    else{/* stowed standing upright on the back (muzzle up) at the rear end of the rail; Unfold tips it 90 degrees forward onto the rail, then runs it forward.
+       It pivots on its back-bottom edge (fq, in the weapon's own frame) */
+      const y=Y(DRG.rail[1])-.02;a.fq=new V((B.min.x+B.max.x)/2,B.min.y,B.min.z);a.fb=new V(X(DRG.back[0]),Y(DRG.back[1]),Z(DRG.back[2]));a.fr=new V(X(DRG.rail[0]),y,Z(DRG.rear));a.ff=new V(X(DRG.rail[0]),y,Z(DRG.front));
+      a.sp=a.fb;a.dp=a.ff;a.fold=true;poseFold(a,0)}
     if(a.W.c!=='重')a.dp=a.g.position.clone()});
   upper.userData.drag=G}
 function legSculpt(n){if((WIP.legModel&&!window.HP_TEST)||!MD.w_legion)return;
@@ -3693,7 +3696,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=74;
+const BUILD=75;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4382,7 +4385,12 @@ const cloakMat=new THREE.MeshLambertMaterial({color:0x9cc4d4,transparent:true,op
 function cloakSet(on){P.clk=on;if(!mech)return;mech.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om&&!o.material.transparent){o.userData.om=o.material;o.material=cloakMat}}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}});
   upper.getWorldPosition(tv);for(let q=0;q<10;q++)spark(tv.set(P.pos.x+(rnd()-.5)*2.4,P.y+1+rnd()*3.4,P.pos.z+(rnd()-.5)*2.4),1,4);play('bup',{v:.5,rate:on?1.5:.8})}
 function poseShield(u){if(!lancSh)return;const e=u*u*(3-2*u);lancSh.position.set(1.8-1.55*e,.15*Math.sin(Math.PI*e),.1+1.45*e);lancSh.rotation.set(0,Math.PI/2*(1-e)-.06*e,0);if(lancArm)lancArm.rotation.set(-1.15*e,-.55*e,0)}
-function poseDeploy(u){const e=u*u*(3-2*u);for(const a of arms){if(!a.sp)continue;a.g.position.lerpVectors(a.sp,a.dp,e);if(a.slide)continue;a.g.position.y+=Math.sin(e*Math.PI)*.9;a.g.rotation.x=-2.55*(1-e)}}
+const _fq=new V();
+function poseFold(a,u){const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},r=sm(u/.6),th=-Math.PI/2*(1-r),k=sm((u-.6)/.4);
+  a.g.rotation.set(th,0,0);_fq.copy(a.fq).applyAxisAngle(_ax,th);
+  if(u<.6){a.g.position.lerpVectors(a.fb,a.fr,r);a.g.position.y+=Math.sin(r*Math.PI)*.5}else a.g.position.lerpVectors(a.fr,a.ff,k);a.g.position.sub(_fq)}
+const _ax=new V(1,0,0);
+function poseDeploy(u){const e=u*u*(3-2*u);for(const a of arms){if(a.fold){poseFold(a,u);continue}if(!a.sp)continue;a.g.position.lerpVectors(a.sp,a.dp,e);if(a.slide)continue;a.g.position.y+=Math.sin(e*Math.PI)*.9;a.g.rotation.x=-2.55*(1-e)}}
 function hailTick(){if(cfg.A!=='missile'||!podL.length)return;const N=podL.length,st=AB.body,tot=ABIL.missile.cd*U.cd;
   if(HS&&HS.n<HS.tot){const gone=Math.min(N,HS.n);podL.forEach((o,q)=>o.userData.head.visible=q>=gone);return}HS=null;
   const n=st.cd>0?Math.min(N,Math.floor((1-st.cd/tot)*N*1.08)):N;if(n>hsLoad){if(state==='play')play('tube',{v:.45,rate:1.1+rnd()*.15});hsLoad=n}podL.forEach((o,q)=>o.userData.head.visible=q<n)}
