@@ -1434,7 +1434,7 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
       cyl(.5,.07,ovMat,sd*1.72,1.92,.1,U_);{const pg=new THREE.Group();pg.position.set(sd*2.15,1.62,.05);U_.add(pg);cbox(.08,.8,.98,P_,0,-.4,0,pg,.03);box(.03,.06,.8,MK.acc,sd*.04,-.7,0,pg);pans.push(pg)}
       cbox(.3,.5,.3,D_,sd*1.72,.62,.05,U_,.05);const br=cbox(.16,.9,.16,G_,sd*1.25,1.15,-.3,U_,.03);br.rotation.z=sd*.6}
     // centre gun spine mount
-    cbox(.7,.5,.8,G_,0,1.95,.1,U_,.06);cbox(.5,.16,.6,D_,0,2.22,.12,U_,.04);cyl(.36,.07,ovMat,0,2.32,.22,U_);box(.46,.06,.03,ovMat,0,2.0,.51,U_);
+    /* centre gun: a plain turret base, no face */cyl(.42,.5,G_,0,1.98,.18,U_);cyl(.47,.08,D_,0,1.76,.18,U_);cyl(.36,.07,ovMat,0,2.26,.2,U_);
     // back: radiator fan + twin stacks
     cbox(1.5,.95,.6,G_,0,1.08,-.82,U_,.06);for(let q=0;q<7;q++)box(.08,.8,.06,ovMat,-.48+q*.16,1.08,-1.12,U_);box(1.2,.06,.08,D_,0,.66,-1.12,U_);box(1.2,.06,.08,D_,0,1.5,-1.12,U_);
     const doors=[];for(const sd of[-1,1]){const dg=new THREE.Group();dg.position.set(sd*.64,1.08,-1.17);U_.add(dg);cbox(.64,.92,.1,P_,-sd*.32,0,0,dg,.03);box(.05,.7,.03,MK.acc,-sd*.52,0,-.06,dg);for(const y of[-.3,.3])cyl(.05,.12,D_,0,y,0,dg);doors.push(dg)}
