@@ -1768,8 +1768,8 @@ function buildLegs(k,P_,G_,D_){
       for(const q of[-1,1]){const ag=cyl(.26,.08,G_,q*.45,-.32,.05,ank,'x');cyl(.14,.1,MK.dk,q*.47,-.32,.05,ank,'x');box(.04,.34,.05,MK.acc,q*.46,-.52,.5,ank)}
       cbox(.7,.25,.4,G_,0,-.08,.15,ank,.06);box(.72,.05,.05,MK.acc,0,-.18,.5,ank);
       /* pile driver: a housing on the back of the heel with a ram that drives down through the ground plate */
-      const ph=cbox(.4,.62,.4,G_,0,-.4,-.38,ank,.05);box(.42,.05,.42,MK.acc,0,-.1,-.38,ank);const pile=new THREE.Group();pile.position.set(0,-.02,-.38);ank.add(pile);
-      cyl(.11,.6,MK.gm,0,-.15,0,pile);const tip=new THREE.Mesh(new THREE.ConeGeometry(.15,.28,8),MK.dk);tip.rotation.x=Math.PI;tip.position.y=-.55;pile.add(tip);cyl(.17,.08,MK.dk,0,-.38,0,pile);
+      const ph=cbox(.66,.7,.62,G_,0,-.38,-.55,ank,.07);box(.68,.06,.64,MK.acc,0,-.06,-.55,ank);for(const q of[-1,1])cyl(.07,.6,MK.gm,q*.36,-.38,-.55,ank);const pile=new THREE.Group();pile.position.set(0,-.02,-.55);ank.add(pile);
+      cyl(.24,.5,MK.gm,0,-.24,0,pile);cyl(.28,.1,MK.dk,0,-.42,0,pile);const tip=new THREE.Mesh(new THREE.CylinderGeometry(.27,.18,.22,10),MK.dk);tip.position.y=-.58;pile.add(tip);
       flameAt(legsRoot,s*.72,.55,-.1,.35,0,1.1);
       leg.userData={knee,ank,kb:0,ka:-.4,pile,pk:0};
     }else{ // Grasshopper: big reverse-joint legs, long hopping stride
