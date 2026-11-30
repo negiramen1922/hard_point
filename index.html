@@ -311,8 +311,10 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .ac{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;background:rgba(255,255,255,.03);border:1px solid var(--line);opacity:.62}.ac.got{opacity:1;border-color:rgba(255,190,80,.5);background:rgba(255,170,60,.07)}
 .ac>svg{width:26px;height:26px;flex:none;color:#6a625a}.ac.got>svg{color:#ffc04a}.ac b{font:700 14px 'Zen Kaku Gothic New';color:var(--ink)}.ac p{margin:2px 0 0;font-size:12px;color:var(--dim)}
 .ac em,#achT em{display:flex;gap:6px;align-items:center;margin-top:4px;font:700 11px 'Zen Kaku Gothic New';color:#ffc04a;font-style:normal}.ac .pt i,#achT .pt i{display:inline-block;width:10px;height:12px;margin-right:2px}.ac time{display:block;margin-top:3px;font:600 10px 'Chakra Petch';color:var(--dim)}
-#achT{position:fixed;left:50%;top:10px;z-index:30;display:flex;gap:10px;align-items:center;padding:9px 16px 9px 12px;background:rgba(20,14,10,.94);border:1px solid rgba(255,190,80,.6);border-left:4px solid #ffc04a;transform:translate(-50%,-160%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2);pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.5)}
-#achT.on{transform:translate(-50%,0)}#achT>svg{width:30px;height:30px;color:#ffc04a}#achT small{display:block;font:700 10px 'Chakra Petch';letter-spacing:.2em;color:#ffc04a}#achT b{font:700 15px 'Zen Kaku Gothic New';color:var(--ink)}
+#achT{position:fixed;left:50%;top:10px;z-index:30;display:flex;flex-direction:column;align-items:center;gap:6px;transform:translateX(-50%);pointer-events:none}
+#achT .ap{display:flex;gap:10px;align-items:center;min-width:240px;padding:8px 16px 8px 12px;background:rgba(20,14,10,.95);border:1px solid rgba(255,190,80,.6);border-left:4px solid #ffc04a;box-shadow:0 6px 20px rgba(0,0,0,.5);opacity:0;transform:translateY(-14px) scale(.8);transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .2s}
+#achT .ap.on{opacity:1;transform:none}#achT .ap.out{opacity:0;transform:translateY(-8px);transition:opacity .45s,transform .45s}
+#achT svg{width:28px;height:28px;flex:none;color:#ffc04a}#achT small{display:block;font:700 10px 'Chakra Petch';letter-spacing:.2em;color:#ffc04a}#achT b{font:700 15px 'Zen Kaku Gothic New';color:var(--ink)}
 #dexList{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:9px}
 .dx{display:grid;grid-template-columns:110px 1fr;gap:10px;background:linear-gradient(160deg,#2c2119,#1a130e);border:1px solid var(--line);border-left:4px solid #7fb8e0;padding:8px;font-size:12px;color:var(--dim);line-height:1.45}
 .dx.bs{border-left-color:var(--acc)}.dx img{width:110px;height:82px;object-fit:cover;background:radial-gradient(#3a2e24,#140f0b);border:1px solid var(--line)}
@@ -642,8 +644,8 @@ let SCRAP=0,UNL=[],ADMIN=false;try{SCRAP=+localStorage.getItem('rg_scrap')||0;UN
 const DEF_UNL={W:['gat','mini','msl'],B:['std'],G:['bip'],P:['bone']};
 const UNLOCK_COST=300;// 全パーツ共通の解禁コスト
 const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#ffcf8a" stroke="#7a4a18" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 2.5l8.2 4.75L12 12 3.8 7.25z" fill="#ffe7bf" opacity=".55"/><circle cx="12" cy="12" r="3.6" fill="#1a1410" stroke="#7a4a18" stroke-width="1.2"/></svg>';
-const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]},
-  /* achievement rewards (ach = the achievement that gives it; not for sale) */
+const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e],ach:'clr_desert'},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0],ach:'clr_harbor'},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232],ach:'train'},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040],ach:'clr_deadcity'},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a],ach:'close'},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff],ach:'fast'},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a],ach:'nohit'},
+  /* every paint but Bone is an achievement reward (ach = the achievement that gives it); paints are not sold for scrap */
   fenrir:{n:'Fenrir',c:[0x6e7076,0x26282c,0xff3a2a],ach:'boss_quad'},queen:{n:'Queen',c:[0x5a3a6e,0x221a2a,0x9aff4a],ach:'boss_spider'},serpent:{n:'Serpent',c:[0x3e6a4a,0x1c2a22,0xe0d040],ach:'boss_arma'},
   giant:{n:'Giant',c:[0x8a7a68,0x3a322a,0x40c8ff],ach:'boss_hrungnir'},sandworm:{n:'Sandworm',c:[0xb08a58,0x4a3622,0xff6a1a],ach:'boss_nidhogg'},magma:{n:'Magma',c:[0x2e2624,0x120e0c,0xff5010],ach:'boss_turtle'},
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
@@ -656,8 +658,10 @@ if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
 if(!(WIP.tkShield&&!window.HP_TEST))LEGS.tank.d='鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を止める（爆発は半分が回り込む）';
 if(!(WIP.chimV2&&!window.HP_TEST)){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
-let refundMsg='';{const RF=[['B:spec','機体 Specter'],['G:hover','ドライブ Glider']],got=RF.filter(([k])=>UNL.includes(k));/* removed parts: refund each unlock once */
-  if(got.length){UNL=UNL.filter(x=>!got.some(([k])=>k===x));SCRAP+=UNLOCK_COST*got.length;refundMsg=got.map(([,n])=>n).join('と')+' は廃止になりました。<br>解禁に使った '+UNLOCK_COST*got.length+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
+let refundMsg='';{const pb=UNL.filter(x=>x.startsWith('P:')&&PAINT[x.slice(2)]);/* paints used to be bought: refund each once, they now come from achievements */
+  if(pb.length){UNL=UNL.filter(x=>!pb.includes(x));SCRAP+=UNLOCK_COST*pb.length;refundMsg='塗装は実績の報酬で手に入るようになりました。<br>購入済みの塗装（'+pb.map(x=>PAINT[x.slice(2)].n).join('・')+'）の '+UNLOCK_COST*pb.length+' スクラップを払い戻しました。<br>実績を達成すると、また使えるようになります。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
+{const RF=[['B:spec','機体 Specter'],['G:hover','ドライブ Glider']],got=RF.filter(([k])=>UNL.includes(k));/* removed parts: refund each unlock once */
+  if(got.length){UNL=UNL.filter(x=>!got.some(([k])=>k===x));SCRAP+=UNLOCK_COST*got.length;refundMsg=(refundMsg?refundMsg+'<br><br>':'')+got.map(([,n])=>n).join('と')+' は廃止になりました。<br>解禁に使った '+UNLOCK_COST*got.length+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 // achievements (test site only while WIP.achv): ACHG = {id: time earned}, ACHX = progress kept between runs (KOLGA/DRIFA/MJOLL beaten)
 const ACH_ON=!(WIP.achv&&!window.HP_TEST);if(!ACH_ON)for(const k in PAINT)if(PAINT[k].ach)delete PAINT[k];
@@ -3555,12 +3559,17 @@ function achList(){const L=[],rw=id=>{for(const k in PAINT)if(PAINT[k].ach===id)
   for(const k in BODY)add('機体','b_'+k,BODY[k].n+' 乗り','ボディ '+BODY[k].n+' でボスを倒す');
   for(const k in LEGS)add('機体','g_'+k,LEGS[k].n+' 乗り','ドライブ '+LEGS[k].n+' でボスを倒す');
   return L}
-const achQ=[];let achBusy=false;
+const achQ=[];let achHold=false;
 function achGet(id){if(!ACH_ON||ACHG[id]||TEST||TUT&&id!=='train')return;const a=achList().find(x=>x.id===id);if(!a)return;
-  ACHG[id]=Date.now();try{localStorage.setItem('rg_ach',JSON.stringify(ACHG))}catch(e){}achQ.push(a);if(!achBusy)achShow()}
-function achShow(){const a=achQ.shift(),el=$('achT');if(!a){achBusy=false;return}achBusy=true;
-  const P=a.rw&&PAINT[a.rw];el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg><div><small>実績解除</small><b>${esc(a.n)}</b>${P?`<em>報酬：塗装「${esc(P.n)}」<span class="pt">${P.c.map(x=>`<i style="background:${hex(x)}"></i>`).join('')}</span></em>`:''}</div>`;
-  el.classList.add('on');play('ui',{v:.8});setTimeout(()=>{el.classList.remove('on');setTimeout(achShow,450)},P?3600:2800)}
+  ACHG[id]=Date.now();try{localStorage.setItem('rg_ach',JSON.stringify(ACHG))}catch(e){}achQ.push(a);if(!achHold)achFlush()}
+// pop the waiting achievements onto the top of the screen one per second (pop, pop, pop); at most 3 on screen, the oldest leaves when a 4th arrives;
+// each stays 4.5 s. During a mission they wait (achHold) and come out when the player is back home.
+let achSlot=0;
+function achFlush(){const W=$('achT');while(achQ.length){const a=achQ.shift(),P=a.rw&&PAINT[a.rw],el=document.createElement('div');el.className='ap';
+    el.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg><div><small>実績解除</small><b>${esc(a.n)}</b>${P?`<em>報酬：塗装「${esc(P.n)}」<span class="pt">${P.c.map(x=>`<i style="background:${hex(x)}"></i>`).join('')}</span></em>`:''}</div>`;
+    const t=performance.now(),at=Math.max(t,achSlot);achSlot=at+1000;
+    setTimeout(()=>{const on=W.querySelectorAll('.ap:not(.out)');if(on.length>=3)achOut(on[0]);W.appendChild(el);requestAnimationFrame(()=>el.classList.add('on'));play('ui',{v:.85});el._t=setTimeout(()=>achOut(el),4500)},at-t)}}
+function achOut(el){if(el.classList.contains('out'))return;clearTimeout(el._t);el.classList.remove('on');el.classList.add('out');setTimeout(()=>el.remove(),500)}
 const TROPHY='<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 5M17 6h3a3 3 0 0 1-3 5"/>';
 // a boss went down: boss, challenge and loadout achievements
 function achBoss(e){if(!ACH_ON)return;achGet('boss_'+e.kind);if(!RUN.bHit)achGet('nohit');if(RUN.bT!=null&&RUN.t-RUN.bT<=60)achGet('fast');if(P.hp>0&&P.hp<=P.max*.05)achGet('close');
@@ -3710,7 +3719,7 @@ function sortie(n){if(!modelsOK){ldOpen(true);modelsP.then(()=>{ldClose();sortie
   fixW();buildMech();clearField();
   const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
-  resetU();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];if(TUT)startTraining();else if(TEST)startTest();else{startStage(n);achGet('first')}
+  resetU();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
   buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('fan'));else if(cfg.G==='hover')motors.push(P.eng=motor('eng'));else P.eng=null;
   if(state!=='drop')state='play';$('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
 }
@@ -3802,7 +3811,7 @@ function partCard(k,id,cur,lk,cst,th){let vis,body;
   if(k==='P'){const c=PAINT[id].c.map(x=>'#'+x.toString(16).padStart(6,'0'));vis=`<span class="th sw"><i style="background:${c[0]}"></i><i style="background:${c[1]}"></i><i style="background:${c[2]}"></i></span>`;body=''}
   else if(k==='B'){const B=BODY[id],A=ABIL[B.ab];vis=`<img class="th" src="${th||''}" alt="">`;body=stRow([['hp',fmt(B.hp)],['wt',B.wt],['turn',B.turn],['slot',B.slots]])+`<span class="abl">${abI(A.ic)}${A.n}</span>`}
   else{const L=LEGS[id];vis=`<img class="th" src="${th||''}" alt="">`;body=stRow([['hp',fmt(L.hp)],['spd',L.spd],['wt',L.wt]])+`<span class="abl">${abI(L.ab.ic)}${L.ab.n}</span>`}
-  const ar=k==='P'&&lk&&PAINT[id].ach&&achList().find(a=>a.id===PAINT[id].ach);if(ar)return `<button class="op pc2 lk" data-v="${id}" disabled>${vis}<b>${PAINT[id].n}</b><span class="lkc ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg>実績「${esc(ar.n)}」</span></button>`;
+  if(k==='P'&&lk&&PAINT[id].ach){const ar=achList().find(a=>a.id===PAINT[id].ach);return `<button class="op pc2 lk" data-v="${id}" disabled>${vis}<b>${PAINT[id].n}</b><span class="lkc ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg>${ar?`実績「${esc(ar.n)}」`:'今後のマップの実績'}</span></button>`}
   return `<button class="op pc2${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${k}"`:''}>${vis}<b>${(k==='P'?PAINT:k==='B'?BODY:LEGS)[id].n}</b>${body}${lk?lockH(cst):''}</button>`}
 function showDet(k,id){const d=$('shDet');if(!d)return;if(k!=='B'&&k!=='G'){d.classList.add('hide');return}d.classList.remove('hide');
   if(k==='B'){const A=ABIL[BODY[id].ab];d.innerHTML=`${abI(A.ic)}<div><b>${A.n}<i>リキャスト ${A.cd}秒</i></b>${A.d}</div>`}
@@ -3959,7 +3968,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=124;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=126;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4035,7 +4044,7 @@ function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,tr
     if(LD.q){LD.a+=dt*.7;/* one full turn about every 9 s; the camera also drifts up and down so the top shows too */const c=LD.tgt,D=LD.dist,el=.18+.22*(.5+.5*Math.sin(LD.a*.6));LD.C.position.set(c.x+Math.sin(LD.a)*D*Math.cos(el),c.y+D*Math.sin(el),c.z+Math.cos(LD.a)*D*Math.cos(el));LD.C.lookAt(c.x,c.y,c.z);const u=LD.q.ru;if(u){u.uT.value=t/1000;u.uA.value=.7;u.uG.value+=dt*3.2}}
     LD.R.render(LD.S,LD.C)})(last)}
 function ldClose(){if(!LD)return;const W=$('ldW');W.classList.add('out');if(refundMsg){const m=refundMsg;refundMsg='';setTimeout(()=>{$('rfT').innerHTML=m;$('rfW').classList.remove('hide');$('rfOk').onclick=()=>{$('rfW').classList.add('hide');play('ui',{v:.7})}},900)}setTimeout(()=>{if(!W.classList.contains('out'))return;W.classList.add('hide');if(LD){LD.run=false;if(LD.q)LD.S.remove(LD.q.root);LD.q=null}},520)}
-function goHome(){TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
+function goHome(){if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
 function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');$('hCur').innerHTML=`現在の機体<b>${BODY[c.B].n} ／ ${LEGS[c.G].n}</b>${BODY[c.B].slots.map((x,i)=>WP[c.W[i]].n).join('・')} ／ ${ABIL[c.A].n}`}
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
