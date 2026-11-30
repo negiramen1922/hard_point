@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,revV2:true,spdV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,chimV2:true,jugV2:true,hovV2:true,drnV2:true,revV2:true,spdV2:true,hrsV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 if(WIP.revV2&&window.HP_TEST)LEGS.rev.n='Quake';/* Grasshopper v2: armoured stomping legs, renamed */
 if(WIP.chimV2&&window.HP_TEST){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:40,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'軽2・重1。普段は両腕の軽武器で戦い、Unfoldで右肩に背負った重武器がレールで前へせり出し、3門で撃つ',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間3門すべてで撃てる'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
@@ -1704,6 +1704,20 @@ function buildLegs(k,P_,G_,D_){
       const aYaw=sz>0?sx*.28:sz<0?Math.PI-sx*.28:sx*Math.PI/2;
       L.userData={quad:true,yaw:yw,aYaw,y:1.75,off:(q%2===0)===(q<2||q>3)?0:Math.PI,fm};legParts.push(L)});
     return 2.35}
+  if(k==='horse'&&!(WIP.hrsV2&&!window.HP_TEST)){ // Centaur v2 (blockout): a war-horse body in barding — a deep armoured chest, a long ribbed barrel with a saddle cloth of plates,
+    // muscular armoured legs (upper leg plates, knee cops, slim cannons, big round armoured hooves) and an armoured tail of segments
+    legZ=.6;cbox(1.2,1.15,1.2,P_,0,2.45,.55,legsRoot,.22);{const br=cbox(1.25,.7,.25,P_,0,2.2,1.12,legsRoot,.08);br.rotation.x=.25;box(.9,.06,.05,MK.acc,0,2.42,1.22,legsRoot).rotation.x=.25}
+    cbox(1.15,.95,2.2,G_,0,2.48,-.75,legsRoot,.2);for(let q=0;q<4;q++){box(1.2,.06,.08,D_,0,2.15,-.1-q*.45,legsRoot)}
+    for(const sx of[-1,1]){const sc=cbox(.1,.7,2.6,P_,sx*.62,2.42,-.55,legsRoot,.04);box(.04,.06,2.4,MK.acc,sx*.68,2.72,-.55,legsRoot);for(let q=0;q<4;q++)cyl(.05,.04,MK.dk,sx*.68,2.25,.4-q*.6,legsRoot,'x')}
+    cbox(1.0,.25,1.4,P_,0,3.02,-.7,legsRoot,.08);cbox(1.1,.85,.8,P_,0,2.55,-1.85,legsRoot,.18);
+    for(let q=0;q<5;q++){const tl=cbox(.28-q*.03,.24,.42,q%2?MK.gm:P_,0,2.65-q*.25,-2.3-q*.26,legsRoot,.05);tl.rotation.x=.7+q*.15}
+    [[1,.55,0],[-1,.55,Math.PI],[1,-1.75,Math.PI],[-1,-1.75,0]].forEach(([sx,z,off],q)=>{const front=z>0,leg=new THREE.Group();leg.position.set(sx*.45,2.15,z);legsRoot.add(leg);
+      cyl(.26,.5,D_,0,0,0,leg,'x');cbox(.5,1.1,.66,P_,0,-.45,front?.05:-.08,leg,.12);box(.05,.8,.06,MK.acc,sx*.26,-.45,front?.05:-.08,leg);
+      const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.21,.42,D_,0,0,0,kn,'x');{const kc=new THREE.Mesh(new THREE.SphereGeometry(.24,10,8),P_);kc.scale.set(1,1,.7);kc.position.z=front?.15:-.15;kn.add(kc)}
+      cbox(.28,.95,.3,G_,0,-.5,0,kn,.06);cyl(.06,.8,D_,0,-.5,front?-.18:.18,kn);
+      const hf=new THREE.Mesh(new THREE.CylinderGeometry(.24,.32,.3,10),P_);hf.position.set(0,-1.08,.04);kn.add(hf);cyl(.33,.06,MK.dk,0,-1.22,.04,kn);box(.4,.05,.05,MK.acc,0,-.98,.28,kn);
+      leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
+    return 3.05}
   if(k==='horse'){ // Centaur: armoured horse barrel with four jointed legs; humanoid torso rides at the front
     legZ=.6;cbox(1.15,1.0,2.7,P_,0,2.45,-.55,legsRoot,.2);cbox(1.25,.36,2.2,G_,0,2.0,-.55,legsRoot,.1);cbox(1.0,.8,.7,G_,0,2.55,.75,legsRoot,.12);box(1.18,.07,2.4,MK.acc,0,2.97,-.6,legsRoot);
     cbox(1.1,.7,.6,P_,0,2.6,-1.95,legsRoot,.12);for(let q=0;q<4;q++){const tl=cbox(.24-q*.03,.22,.5,D_,0,2.45-q*.22,-2.35-q*.28,legsRoot,.04);tl.rotation.x=.7+q*.15}
