@@ -635,7 +635,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,hrsModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.qkModel&&window.HP_TEST)LEGS.rev.n='Quake';
 if(WIP.tarModel&&window.HP_TEST)LEGS.spider.ty='5脚';
 if(WIP.tkShield&&window.HP_TEST)LEGS.tank.d='鈍重だが硬い。3秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を止める（爆発は半分が回り込む）';
@@ -760,7 +760,7 @@ function propEnd(x,z,hw,hd,h,hp,kind){const list=SB;SB=propSB;const g=new THREE.
 function hitProp(pr,dmg){if(!pr.alive||pr.kind==='bld')return;pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
 function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);
   if(pr.kind==='gas'){/* the gas tank goes up in a fireball that hurts nearby enemies */const fb=new V(pr.x,pr.h*.5,pr.z);explode(fb,3.4,false);setTimeout(()=>explode(fb.clone().setY(pr.h*.8),2.4,true),120);blast(fb.clone(),12,650);shake=Math.max(shake,1.2);/* big enemies caught in the fireball are left reeling */for(const e of enemies.slice())if(e.type==='boss'&&Math.hypot(e.m.position.x-pr.x,e.m.position.z-pr.z)<12+e.r)gasStun(e)}
-  if(pr.kind==='pole'){const a=rnd()*TAU;pr.rx=Math.cos(a)*1.45;pr.rz=Math.sin(a)*1.45;play('pipeSnap',sp(c,1,.3));for(let k=0;k<5;k++)spark(tv.set(pr.x,.6,pr.z),2,6);return}
+  if(pr.kind==='pole'){const a=rnd()*TAU;pr.rx=Math.cos(a)*1.45;pr.rz=Math.sin(a)*1.45;play('poleBreak',sp(c,1,.3));for(let k=0;k<5;k++)spark(tv.set(pr.x,.6,pr.z),2,6);return}
   if(pr.kind==='car'||pr.kind==='tank')explode(c,1.4+R*.15);else{SFX.boom(1.2,c);play('clankL',sp(c,.8,.2))}
   for(let k=0;k<10+R*4;k++)puff(tv.set(pr.x+(rnd()-.5)*R*2.2,.4+rnd()*pr.h*.6,pr.z+(rnd()-.5)*R*2.2),1.2+rnd()*1.4,0x7a6a58,.5+rnd()*.6);
   for(let k=0;k<8+R*3;k++){const d=debris[dbi++%debris.length];d.m.position.set(pr.x+(rnd()-.5)*R,.5+rnd()*pr.h*.7,pr.z+(rnd()-.5)*R);d.v.set((rnd()-.5)*10,3+rnd()*7,(rnd()-.5)*10);d.av.set(rnd()*10,rnd()*10,rnd()*10);d.life=2.5+rnd();d.m.scale.set(.2+rnd()*.5,.15+rnd()*.35,.2+rnd()*.5);d.m.visible=true}
@@ -768,7 +768,7 @@ function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5
   shake=Math.max(shake,.25*Math.min(1,att(c)*2))}
 function updateProps(dt){for(const pr of props){if(pr.fl>0){pr.fl-=dt;pr.g.position.x=pr.x+(pr.fl>0?(rnd()-.5)*.12:0)}
   if(!pr.alive&&pr.t<1){const pole=pr.kind==='pole',bl=pr.kind==='bld';pr.t=Math.min(1,pr.t+dt*(pole?1.6:bl?.9:1.8));const k=pole?pr.t*pr.t:1-Math.pow(1-pr.t,3);if(!pole)for(const m of pr.ms){const s0=m.userData.sy0||(m.userData.sy0=m.scale.y);m.scale.y=s0*(1-(bl?.85:.74)*k)}pr.g.rotation.x=pr.rx*k;pr.g.rotation.z=pr.rz*k;
-    if(pole&&pr.t>=1&&!pr.dk){pr.dk=1;SFX.boom(.5,new V(pr.x,.5,pr.z))}if(!pole&&pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
+    if(pole&&pr.t>=1&&!pr.dk){pr.dk=1;const lp=new V(pr.x+Math.sin(pr.rz||0)*3,.5,pr.z);play('poleLand',sp(lp,.9,.25));shake=Math.max(shake,.12*att(lp));puff(lp,1,0x7a6a58,.4)}if(!pole&&pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
 function propSeg(ax,ay,az,bx,by,bz){let best=null,bt=1;for(const pr of props){if(!pr.alive)continue;if(Math.abs(bx-pr.x)>pr.hw+4&&Math.abs(ax-pr.x)>pr.hw+4)continue;if(Math.abs(bz-pr.z)>pr.hd+4&&Math.abs(az-pr.z)>pr.hd+4)continue;const t=segBox(ax,ay,az,bx,by,bz,pr);if(t<bt){bt=t;best=pr}}return best?{pr:best,t:bt}:null}
 function propsAoe(pos,r,dmg){for(const pr of props){if(!pr.alive)continue;const dx=Math.max(0,Math.abs(pos.x-pr.x)-pr.hw),dz=Math.max(0,Math.abs(pos.z-pr.z)-pr.hd);if(Math.hypot(dx,dz)<r)hitProp(pr,dmg)}}
 // ===== map themes: sky / fog / ground / light per map =====
@@ -1488,6 +1488,14 @@ function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.
 // positions (the knee forward, the ankle back: the same reverse-joint layout), so the existing hop/stride animation drives them
 // Tarantula (made in Meshy): a pentagonal hull on five spiked legs (two at the front corners). The procedural six legs are dropped; each model leg
 // hangs on its own hip group so the existing spider gait (swing about the hip, lift, anchor drop) drives it.
+// Centaur drive (made in Meshy): armoured horse body with a segmented tail; each leg is thigh + shin on hip and knee joints, driven by the horse gait.
+// The model is shifted back so the humanoid upper body (legZ ahead of centre) rides on its chest.
+function hrsSculpt(){if((WIP.hrsModel&&!window.HP_TEST)||!MD.w_hrs)return;const S=2.3,Y0=.68*S,Z0=-.5,M=wpMat('hrs'),Pt=MD.w_hrs.parts;
+  for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh)o.visible=false});
+  const b=new THREE.Mesh(wpGeo('hrs','body'),M);b.scale.setScalar(S);b.position.set(0,Y0,Z0);legsRoot.add(b);
+  for(const [nm,ka,off] of[['FR',.65,0],['FL',.65,Math.PI],['BR',-.55,Math.PI],['BL',-.55,0]]){const o=Pt['t'+nm].o,ko=Pt['s'+nm].o,leg=new THREE.Group();leg.position.set(o[0]*S,Y0+o[1]*S,Z0+o[2]*S);legsRoot.add(leg);
+    const t=new THREE.Mesh(wpGeo('hrs','t'+nm),M);t.scale.setScalar(S);leg.add(t);const kn=new THREE.Group();kn.position.set((ko[0]-o[0])*S,(ko[1]-o[1])*S,(ko[2]-o[2])*S);leg.add(kn);
+    const sm=new THREE.Mesh(wpGeo('hrs','s'+nm),M);sm.scale.setScalar(S);kn.add(sm);leg.userData={knee:kn,ka,off};legParts.push(leg)}}
 function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const S=2,Y0=.66*S,M=wpMat('tar'),Pt=MD.w_tar.parts,keep=new Set();if(anchorG)anchorG.traverse(o=>keep.add(o));
   for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh&&!keep.has(o))o.visible=false});
   const b=new THREE.Mesh(wpGeo('tar','body'),M);b.scale.setScalar(S);b.position.y=Y0;legsRoot.add(b);
@@ -1500,7 +1508,7 @@ function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const 
     L.userData={tar:true,yaw:yw,y:L.position.y,off:q*TAU*2/5,fm,kn,tip,lean:Math.atan2(tp[0]*Math.sin(yw)+tp[2]*Math.cos(yw),-tp[1])};legParts.push(L)}}
 // Tarantula model anchor: 1) the legs straighten out — each hip lifts and the knee swings the shin plumb down (a right angle), tips off the ground;
 // 2) the body drives down and the spiked tips stab into the ground. Release runs it backwards.
-const TAR_A=.55,TAR_LIFT=.8,TAR_STAB=.35;let tarH=0;
+const TAR_A=.55,TAR_LIFT=.8,TAR_STAB=.7;let tarH=0;
 function tarPose(dt,mv){const ak=P.ancK||0,k1=Math.min(1,ak/TAR_A),k2=Math.max(0,(ak-TAR_A)/(1-TAR_A)),e1=k1*k1*(3-2*k1),e2=k2*k2*(3-2*k2),w=Math.min(1,mv/4)*(1-Math.min(1,ak*3));
   for(const l of legParts){const ud=l.userData;if(!ud.tar)continue;const ph=P.ph+ud.off;
     l.rotation.y=ud.yaw+Math.sin(ph)*.32*w;ud.fm.rotation.x=-TAR_LIFT*e1;ud.kn.rotation.x=(TAR_LIFT+ud.lean)*e1;
@@ -1743,7 +1751,7 @@ function buildLegs(k,P_,G_,D_){
       cyl(.2,.4,D_,0,0,0,leg,'x');cbox(.4,1.0,.5,P_,0,-.45,front?.05:-.08,leg,.08);
       const kn=new THREE.Group();kn.position.set(0,-1.0,front?.05:-.12);leg.add(kn);cyl(.17,.36,D_,0,0,0,kn,'x');cbox(.3,1.0,.34,G_,0,-.5,0,kn,.06);cbox(.42,.2,.46,D_,0,-1.08,.04,kn,.05);
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
-    return 3.05}
+    hrsSculpt();return 3.05}
   if(k==='drone'){ // Dragonfly: X-frame with four ducted fans (built 1.5x)
     const DR=new THREE.Group();DR.scale.setScalar(1.5);legsRoot.add(DR);
     cbox(1.0,.5,1.0,G_,0,1.55,0,DR,.1);cbox(.6,.4,.6,D_,0,1.15,0,DR,.08);box(.12,.12,.12,cyMat,0,1.0,.25,DR);
@@ -2127,6 +2135,12 @@ const DEF=[
    const am=c.createGain();am.gain.value=.6;am.connect(lp);const lf=c.createOscillator();lf.frequency.value=6;const lg=c.createGain();lg.gain.value=.35;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+4.5);const sb=c.createOscillator();sb.frequency.setValueAtTime(24,t);sb.frequency.linearRampToValueAtTime(31,t+2);const sg=c.createGain();sg.gain.setValueAtTime(0,t);sg.gain.linearRampToValueAtTime(.7,t+1.2);sg.gain.setTargetAtTime(0,t+2.8,.5);sb.connect(sg);sg.connect(b);sb.start(t);sb.stop(t+4.5);
    eN(c,am,t,{buf:bB,type:'lowpass',f:200,f1:700,fd:1.5,v:.9,a:1,h:.9,d:1});eN(c,b,t+.2,{f:300,f1:1800,fd:1.6,q:3,v:.25,a:1.2,h:.4,d:.6});eO(c,b,t+1.25,{f:60,f1:30,v:.7,d:.6})},2],
  // a steel pole snapping: a bright metallic "paKIN" (inharmonic ring) over a sharp crack, then a short groan as it bends
+ // street lamp: the post cracks at its base with a low metal groan and the lamp glass shatters; then a heavy hollow clang + thud when it lands
+ ['poleBreak',2,1.2,(c,o)=>{const b=chain(c,o,1.4,1,.22,6000),t=.004;eN(c,b,t,{type:'lowpass',f:500,v:.9,d:.06});modal(c,b,t,330*vr(.08),.32,.25,[1,2.3,3.9]);
+   eO(c,b,t+.02,{type:'sawtooth',f:95*vr(.1),f1:62,fd:.4,v:.12,a:.03,d:.4});
+   for(let k=0;k<7;k++)eN(c,b,t+.03+k*.018+Math.random()*.02,{type:'highpass',f:5000+Math.random()*3000,v:.35-k*.03,d:.015+Math.random()*.02})}],
+ ['poleLand',2,1.4,(c,o)=>{const b=chain(c,o,1.5,1.2,.3,4000),t=.004;eN(c,b,t,{type:'lowpass',f:220,v:1.1,d:.18});modal(c,b,t,190*vr(.08),.5,.55,[1,2.41,4.2,6.3]);
+   modal(c,b,t+.16,240*vr(.1),.18,.25,[1,2.6]);eN(c,b,t+.15,{type:'lowpass',f:300,v:.35,d:.08});eN(c,b,t,{f:1800,q:1,v:.25,d:.05})}],
  ['pipeSnap',3,1.1,(c,o)=>{const b=chain(c,o,1.5,.9,.25,9000),t=.004;eN(c,b,t,{type:'highpass',f:2600,v:1,d:.012});eN(c,b,t,{f:4200,q:2,v:.5,d:.03});modal(c,b,t,1900*vr(.08),.55,.5,[1,2.76,5.4,8.9]);modal(c,b,t+.008,700*vr(.08),.3,.35,[1,1.71,2.6]);
    eO(c,b,t+.06,{type:'sawtooth',f:240*vr(.1),f1:120,fd:.45,v:.1,a:.04,d:.35})}],
  // FENRIR roar "GUOOOO": a rough growl (31 Hz roughness) on a low saw stack through an "o" vowel formant that opens then closes
@@ -3777,7 +3791,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=91;
+const BUILD=92;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3787,8 +3801,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(window.HP_TEST&&WIP.lancModel&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
@@ -4123,13 +4137,29 @@ function gaugeUpdate(){if(!gRefs.length)return;arms.forEach((a,i)=>{const r=gRef
   else{f=a.guard;col='#7fe0ff'}
   const el=$('gf'+i);f=Math.max(0,Math.min(1,f));el.setAttribute('d',f>.01?gArc(r.r,r.a0,r.a0+(r.a1-r.a0)*f):'');el.style.stroke=col;el.style.opacity=op;
   const tx=$('gt'+i);if(tx.textContent!==t)tx.textContent=t;tx.style.fill=col})}
+// fire-button silhouettes per weapon (24x24, white): gatlings = three rounds side by side, cannon = one big shell, missiles = a missile, ...
+const B3=x=>`<path d="M${x} 21V10.5c0-3 1.5-6 2.25-7.5.75 1.5 2.25 4.5 2.25 7.5V21z"/><rect x="${x-.3}" y="21" width="5.1" height="1.6" rx=".4"/>`;
+const WSIL={
+  bullets:B3(3.2)+B3(9.75)+B3(16.3),
+  shell:'<path d="M7.5 21V10c0-4 2.5-7.5 4.5-8.5 2 1 4.5 4.5 4.5 8.5v11z"/><rect x="6.8" y="21" width="10.4" height="2" rx=".5"/><rect x="7.5" y="15" width="9" height="1.4" fill="#0006"/>',
+  shell2:'<path d="M2.8 21V11c0-3.5 2-6.5 3.7-7.5 1.7 1 3.7 4 3.7 7.5v10z"/><path d="M13.6 21V11c0-3.5 2-6.5 3.7-7.5 1.7 1 3.7 4 3.7 7.5v10z"/><rect x="2.2" y="21" width="8.8" height="1.8" rx=".4"/><rect x="13" y="21" width="8.8" height="1.8" rx=".4"/>',
+  shotshell:'<rect x="7" y="3" width="10" height="13" rx="1.2"/><rect x="6.2" y="16" width="11.6" height="6" rx="1" fill="#ffcf6a"/><rect x="7" y="18" width="10" height="1" fill="#0005"/><circle cx="12" cy="6.5" r="1.2" fill="#0005"/><circle cx="9.7" cy="9.5" r="1.2" fill="#0005"/><circle cx="14.3" cy="9.5" r="1.2" fill="#0005"/>',
+  rocket:'<path d="M12 1.5c2.2 2 3.2 4.8 3.2 7.5v8.5H8.8V9c0-2.7 1-5.5 3.2-7.5z"/><path d="M8.8 13l-3 3.5v3l3-1.5zM15.2 13l3 3.5v3l-3-1.5z"/><path d="M10 18h4l-.6 3.5h-2.8z" fill="#ffb040"/>',
+  missile:'<path d="M12 1c1.6 1.4 2.4 3.4 2.4 5.4V17H9.6V6.4C9.6 4.4 10.4 2.4 12 1z"/><path d="M9.6 8.5l-2.4 2.2v2.2l2.4-1zM14.4 8.5l2.4 2.2v2.2l-2.4-1zM9.6 15l-3.4 3.6v2.4l3.4-1.6zM14.4 15l3.4 3.6v2.4l-3.4-1.6z"/><path d="M10.6 18h2.8l-.5 4.5h-1.8z" fill="#ffb040"/>',
+  beam:'<rect x="1.5" y="10" width="21" height="4" rx="2"/><rect x="1.5" y="7.5" width="21" height="9" rx="4.5" opacity=".35"/><circle cx="4" cy="12" r="3.6"/>',
+  laser:'<rect x="1.5" y="11" width="21" height="2" rx="1"/><circle cx="4" cy="12" r="3"/><path d="M20 8l2.5 4-2.5 4" fill="none" stroke="#fff" stroke-width="1.6"/>',
+  bolt:'<path d="M14 1.5L5 13.5h5.5L8.5 22.5l10-13h-5.6z"/>',
+  flame:'<path d="M12 22c-4.2 0-7-2.8-7-6.6 0-3.6 2.6-5.6 3.6-9 1.6 1.4 2 3 2 4.6 1.2-1.8 1.6-4.6.8-8.5 4.6 2.4 7.6 7.2 7.6 12 0 4.4-2.8 7.5-7 7.5z"/><path d="M12 21c-1.8 0-3-1.2-3-2.9 0-1.7 1.3-2.6 1.8-4.1 1.1 1 2 1.6 2.2 3 .4-.6.7-1.4.7-2.3 1.2 1 1.3 2.4 1.3 3.4 0 1.7-1.2 2.9-3 2.9z" fill="#ffb040"/>',
+  spear:'<path d="M12 1l3 6h-2v15h-2V7H9z"/><path d="M9 9l-2.5 2.5M15 9l2.5 2.5" stroke="#fff" stroke-width="1.6"/>',
+  shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>'};
+const WSIL_OF={gat:'bullets',mini:'bullets',ar:'bullets',cannon:'shell',twin:'shell2',shot:'shotshell',burst:'shotshell',rkt:'rocket',pod:'rocket',msl:'missile',beam:'beam',melt:'laser',tesla:'bolt',flame:'flame',harpoon:'spear',shield:'shield',saw:'bolt'};
 function buildButtons(){
   inp.all=false;inp.w.fill(false);
   const n=arms.length,span=(n===4?40:56)*Math.PI/180;
   let svg=`<svg viewBox="0 0 240 240"><defs><radialGradient id="rg" cx=".4" cy=".35"><stop offset="0" stop-color="#ff7a5a"/><stop offset=".8" stop-color="#c41a0c"/></radialGradient></defs>`;
   ringRefs=[];buildGauge();
   arms.forEach((a,i)=>{const am=(BODY[cfg.B].lay||LAY[n])[i]*Math.PI/180,a0=am-span/2,a1=am+span/2,rm=(R1+R2)/2,tx=(RC+rm*Math.cos(am)).toFixed(1),ty=RC+rm*Math.sin(am);
-    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+20).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+29.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><text class="lab k" x="${tx}" y="${(ty-13).toFixed(1)}">${sln(i)}</text><text class="lab" x="${tx}" y="${(ty).toFixed(1)}">${a.W.s}</text><text class="lab n" id="tx${i}" x="${tx}" y="${(ty+14).toFixed(1)}"></text>`;
+    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+20).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+29.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><text class="lab k" x="${tx}" y="${(ty-14).toFixed(1)}">${sln(i)}</text><g transform="translate(${(+tx-10).toFixed(1)} ${(ty-10).toFixed(1)}) scale(.83)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g><text class="lab n" id="tx${i}" x="${tx}" y="${(ty+19).toFixed(1)}"></text>`;
     ringRefs.push({a0,a1})});
   svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><text class="lab n" x="${RC}" y="${RC+6}" style="font-size:17px">FIRE</text><rect class="kbt kbr" x="${RC-32}" y="${RC+16}" width="64" height="13" rx="3"/><text class="kbt" x="${RC}" y="${RC+25.5}">左クリック / ${keyName(KB.fire[0])}</text>`;
   const hasGun=arms.some(a=>a.W.kind==='gun');
