@@ -3617,7 +3617,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=68;
+const BUILD=69;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4215,13 +4215,16 @@ const RLS={
 function startReload(a){if(a.W.regen)return;if(a.W.kind==='tesla'&&!(a.rl>0)&&a.ammo<magOf(a)){a.rlT=a.W.rl*U.rl;a.rl=a.rlT;a.rq=0;a.dropped=a.clicked=false;return}if(a.W.kind==='flame'&&!(a.rf>0)&&a.fuel<.98){a.rf=a.W.rl*U.rl*(1-a.fuel);return}if(a.W.kind!=='gun'||a.rl>0||a.ammo===magOf(a))return;a.rlT=a.W.rl*U.rl*(a.W.cannon?U.cR:1);a.rl=a.rlT;a.rq=0;a.dropped=false;a.clicked=false;a.spin=0}
 function dropMag(a){const m=a.mag.clone();a.mag.getWorldPosition(m.position);a.mag.getWorldQuaternion(m.quaternion);a.mag.getWorldScale(m.scale);scene.add(m);drops.push({m,v:new V((rnd()-.5)*2+P.vel.x*.4,.5,(rnd()-.5)*2+P.vel.z*.4),av:new V(rnd()*5,rnd()*3,rnd()*5),life:9,h:(a.t==='gat'?(TPD?.72:.38):a.t==='mini'?(TPD?.3:.28):.16)*m.scale.x,b:0});if(drops.length>16){scene.remove(drops[0].m);drops.shift()}}
 function guardCut(dir){let cut=0;for(const a of arms){if(a.W.kind==='shield'&&a.guard>.7){t3.set(Math.sin(upper.rotation.y),0,Math.cos(upper.rotation.y));if(t3.dot(dir)>.35)cut=U.sCut?.95:a.W.cut}}return cut}
+// attack attribute of an enemy attack, read from its name: EN = beams / light shots, HE = blasts / shells / self-destructs, else physical (KN)
+const ATK_EN=/光弾|狙撃|ビーム|光線|歌|主砲|目の弾/,ATK_HE=/自爆|迫撃|砲撃|着地|肩砲|重砲弾|溶岩|地割れ|叩きつけ|岩石弾|爆撃|爆弾|潮吹き|艦砲|ミサイル/;
+const atkOf=by=>!by?'KN':ATK_EN.test(by)?'EN':ATK_HE.test(by)?'HE':'KN';
 function damage(d,dir,at,by,ex){if(TUT||TEST)return;
-  if(by)P.hb=by;
+  if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
-  if(!ex&&lancSh&&((P.blk||0)>.7||(P.blk||0)<.25)){const yw=upper.rotation.y,br=(P.blk||0)>.7;if(br)t3.set(Math.sin(yw),0,Math.cos(yw));else t3.set(Math.cos(yw),0,-Math.sin(yw));if(t3.dot(dir)>(br?.3:.5)){if(lancSh){lancSh.getWorldPosition(tv);spark(tv.set(tv.x+dir.x*.8,at.y||tv.y,tv.z+dir.z*.8),5,10)}if(now-(P.bks||0)>.12){SFX.block();P.bks=now}shake=Math.max(shake,.12);return}}
+  if(!ex&&lancSh&&((P.blk||0)>.7||(P.blk||0)<.25)){const yw=upper.rotation.y,br=(P.blk||0)>.7;if(br)t3.set(Math.sin(yw),0,Math.cos(yw));else t3.set(Math.cos(yw),0,-Math.sin(yw));if(t3.dot(dir)>(br?.3:.5)){if(lancSh){lancSh.getWorldPosition(tv);spark(tv.set(tv.x+dir.x*.8,at.y||tv.y,tv.z+dir.z*.8),5,10)}if(now-(P.bks||0)>.12){SFX.block();P.bks=now}shake=Math.max(shake,.12);if(atk!=='HE')return;d*=.5/* a blast wraps round the shield: half gets through */}}
   if(anchOn())d*=.5*(1-.15*(U.anc||0));
   const c=guardCut(dir);if(c){d*=1-c;spark(at,6,10);if(now-(P.bks||0)>.15){SFX.block();P.bks=now}shake=Math.max(shake,.15)}
-  if(P.bar>0&&d>0){const ab=Math.min(P.bhp,d);P.bhp-=ab;d-=ab;spark(at,4,8);SFX.barrierHit();if(P.bhp<=0){P.bar=0;AB.body.act=0;SFX.barrierDown()}}
+  if(P.bar>0&&d>0&&atk!=='EN'){const ab=Math.min(P.bhp,d);P.bhp-=ab;d-=ab;spark(at,4,8);SFX.barrierHit();if(P.bhp<=0){P.bar=0;AB.body.act=0;SFX.barrierDown()}}
   d*=U.taken*(odOn()?.7:1)*(U.unfC&&cfg.A==='deploy'&&AB.body.act>0?.7:1);
   if(d>0){hurtT=.3;shake=Math.max(shake,.4);if(now-(P.hs||0)>.18){SFX.hurt();P.hs=now;if(SET.vib&&TOUCH&&navigator.vibrate)try{navigator.vibrate(Math.min(120,25+d*.25))}catch(e){}}P.hp-=d}
 }
