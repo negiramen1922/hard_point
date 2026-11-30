@@ -1409,15 +1409,17 @@ let cerbD=null;
 function cerbSculpt(n){cerbD=null;if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cerb)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(CG.s);G.position.y=CG.y;upper.add(G);const M=wpMat('cerb');G.add(new THREE.Mesh(wpGeo('cerb','body'),M));
-  /* reactor core: dark housing with a glowing heart (reuses the overload heat material, so it heats up exactly like before) */
+  /* reactor core: an orange gyro — hot core sphere, a glow, three tilted rings and orbiting sparks (the barrier reactor's look, in orange) */
   const core=new THREE.Group();core.position.set(...CG.core);G.add(core);
-  const hs=new THREE.Mesh(new THREE.BoxGeometry(.5,.46,.22),new THREE.MeshLambertMaterial({color:0x1a1512}));core.add(hs);
-  const cm=ovMat||new THREE.MeshLambertMaterial({color:0x3a1a10});const heart=new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),cm);heart.position.z=-.08;core.add(heart);
-  for(let k=0;k<4;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.44,.025,.05),cm);f.position.set(0,-.16+k*.105,-.1);core.add(f)}
-  /* heat leaking out of the seam between the closed back doors */const seam=new THREE.Mesh(new THREE.BoxGeometry(.03,.46,.02),cm);seam.position.set(0,0,CG.hz-CG.core[2]-.055);core.add(seam);
+  {const hb=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.08,8),new THREE.MeshLambertMaterial({color:0x1a1512}));hb.rotation.x=Math.PI/2;hb.position.z=.06;core.add(hb)}
+  const ringM=new THREE.MeshBasicMaterial({color:0x8a3a10}),rings=[];for(const [rx,ry] of[[.4,0],[1.2,.6],[-.3,1.1]]){const r=new THREE.Mesh(new THREE.TorusGeometry(.17,.011,6,32),ringM);r.rotation.set(rx,ry,0);core.add(r);rings.push(r)}
+  const heartM=new THREE.MeshBasicMaterial({color:0x5a2a10}),heart=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),heartM);core.add(heart);
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('255,140,40'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));glow.scale.setScalar(.55);core.add(glow);
+  const sparks=[];for(let q=0;q<5;q++){const m=new THREE.Mesh(new THREE.SphereGeometry(.024,8,6),new THREE.MeshBasicMaterial({color:0xffc070}));core.add(m);sparks.push({m,ph:q*TAU/5,tl:q*.7})}
+  /* heat leaking out of the seam between the closed back doors */const seamM=new THREE.MeshBasicMaterial({color:0xff8a30,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});const seam=new THREE.Mesh(new THREE.BoxGeometry(.03,.46,.02),seamM);seam.position.set(0,0,CG.hz-CG.core[2]-.055);core.add(seam);
   const lt=new THREE.PointLight(0xff6a20,0,7);lt.position.set(0,0,-.45);core.add(lt);
   const doors=[];for(const [nm,s] of [['dL',1],['dR',-1]]){const h=new THREE.Group();h.position.set(s*CG.hinge,0,CG.hz);G.add(h);const m=new THREE.Mesh(wpGeo('cerb',nm),M);m.position.set(-s*CG.hinge,0,-CG.hz);h.add(m);doors.push({h,s})}
-  cerbD={doors,heart,lt,open:0};
+  cerbD={doors,heart,heartM,ringM,rings,glow,sparks,seamM,lt,open:0,t:0};
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
     const B=visBox(a.g,upper),m=CG.m[i]||CG.m[1];
     a.g.position.set(m[0]*CG.s-(B.min.x+B.max.x)/2,CG.y+(m[1]-.14)*CG.s-B.min.y,m[2]*CG.s-.55-B.min.z)});
@@ -1426,7 +1428,13 @@ function cerbSculpt(n){cerbD=null;if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cer
 // door / core animation, called every frame from the overload ability update
 function cerbTick(dt,h){const D=cerbD;if(!D)return;const want=P.stun>0&&cfg.A==='overload'?1:0;
   D.open+=(want-D.open)*Math.min(1,dt*(want?14:4));const e=D.open*D.open*(3-2*D.open);for(const d of D.doors)d.h.rotation.y=-d.s*1.75*e;
-  D.lt.intensity=h*2.2+D.open*1.5;D.heart.rotation.y+=dt*(1+h*8);D.heart.scale.setScalar(1+h*.25+Math.sin(now*(8+h*20))*.05*h)}
+  /* heat h 0..1: dull embers when cold, white-hot and spinning fast at full overload */
+  const sp=.6+h*9;D.t+=dt*sp;D.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});
+  const pul=1+Math.sin(now*(5+h*18))*(.05+.12*h);D.heart.scale.setScalar((1+h*.5)*pul);
+  D.heartM.color.setRGB(.35+.65*h,.16+.7*h*h,.06+.6*h*h*h);D.ringM.color.setRGB(.55+.45*h,.22+.45*h,.06+.1*h);
+  D.glow.material.opacity=.25+.7*h;D.glow.scale.setScalar((.4+.6*h)*pul);
+  for(const q of D.sparks){const a=D.t*1.9+q.ph,R=.14;q.m.position.set(Math.cos(a)*R*Math.cos(q.tl),Math.sin(a)*R,Math.cos(a)*R*Math.sin(q.tl));q.m.visible=h>.05}
+  D.seamM.opacity=h*.9*(1-D.open);D.lt.intensity=h*2.2+D.open*1.5}
 function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.5)*.5*CG.s,CG.y+(CG.core[1]+(rnd()-.5)*.4)*CG.s,(CG.hz-.05)*CG.s);upper.localToWorld(t3);puff(t3,1.2+rnd(),0xd8d2c8,2.5+rnd()*3)}
   t3.set(0,CG.y+CG.core[1]*CG.s,CG.hz*CG.s);upper.localToWorld(t3);spark(t3,10,10);return true}
 function vangLeg(leg,knee,s){if((WIP.vangModel&&!window.HP_TEST)||!MD.w_vlegs)return;const fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
@@ -1678,8 +1686,17 @@ function buildLegs(k,P_,G_,D_){
   return 3.15*SC}
 function trackUpdate(du){P.tr=(P.tr||0)+du;for(const links of treadL)links.forEach((l,q)=>{const r=trackPos(P.tr+q*TRK_P/links.length,l.position);l.rotation.x=r});for(const w of wheelL)w.rotation.x=-P.tr/.3}
 let fortRx=null,hnBcn=null;
-function fortRxTick(dt,on){const X=fortRx;if(!X)return;const sp=on?3.4:1;X.t+=dt*sp;const R=.48;for(const o of X.orbs){const a=X.t*1.9+o.ph;o.m.position.set((o.u.x*Math.cos(a)+o.v.x*Math.sin(a))*R,(o.u.y*Math.cos(a)+o.v.y*Math.sin(a))*R,(o.u.z*Math.cos(a)+o.v.z*Math.sin(a))*R)}
-  X.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});const k=1+Math.sin(now*(on?14:5))*(on?.14:.06);X.core.scale.setScalar(k);X.glow.material.opacity=on?.95:.7;X.glow.scale.setScalar((on?2.1:1.5)*k)}
+// barrier reactor: idle = calm blue core; barrier up = spins faster and faster; barrier over = core shrinks and dims while the
+// ability recharges, slowly growing back with the charge; recharge complete = it flares back to full size with a pulse
+function fortRxTick(dt,on){const X=fortRx;if(!X)return;const bar=cfg.A==='barrier',T=ABIL.barrier.cd*(U.cd||1);
+  const chg=bar&&!on&&AB.body.cd>0?Math.max(0,1-AB.body.cd/T):1;/* 0 just after the barrier, 1 = ready */
+  if(X.sp==null)X.sp=1;X.sp=on?Math.min(9,X.sp+dt*1.6):X.sp+((.4+.6*chg)-X.sp)*Math.min(1,dt*2);
+  if(X.wasChg!=null&&X.wasChg<1&&chg>=1&&!on){X.pop=1;play('ready',{v:.6,rate:1.2});spark(X.core.getWorldPosition(new V()),8,8)}X.wasChg=chg;X.pop=Math.max(0,(X.pop||0)-dt*2.2);
+  X.t+=dt*X.sp;const R=.48*(.5+.5*chg);for(const o of X.orbs){const a=X.t*1.9+o.ph;o.m.position.set((o.u.x*Math.cos(a)+o.v.x*Math.sin(a))*R,(o.u.y*Math.cos(a)+o.v.y*Math.sin(a))*R,(o.u.z*Math.cos(a)+o.v.z*Math.sin(a))*R);o.m.visible=chg>.15||on;o.m.scale.setScalar(.4+.6*chg)}
+  X.rings.forEach((r,i)=>{r.rotation.y+=dt*X.sp*(.5+i*.25);r.rotation.x+=dt*X.sp*.2*(i-1)});
+  const lv=on?1:chg,k=(1+Math.sin(now*(on?8+X.sp*1.6:5))*(on?.14:.06))*(1+X.pop*.6);X.core.scale.setScalar((.25+.75*lv)*k);
+  X.core.material.color.setRGB(.1+.46*lv+X.pop*.4,.25+.69*lv+X.pop*.1,.35+.65*lv);
+  X.glow.material.opacity=on?.95:(.08+.62*chg)+X.pop*.3;X.glow.scale.setScalar((on?1.5+X.sp*.12:.6+.9*chg)*k)}
 let lancSh=null,lancArm=null,ovMat=null,ovStk=null,HS=null,hsLoad=12,rapEye=null,rapEyeM=null,rapTail=null,rapBm=null;const rapDir=new V(0,0,1);
 function buildMech(){
   applyPaint();fortRx=null;hnBcn=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
@@ -3590,7 +3607,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=61;
+const BUILD=62;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
