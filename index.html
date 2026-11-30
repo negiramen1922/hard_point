@@ -1419,7 +1419,12 @@ function legSculpt(n){if((WIP.legModel&&!window.HP_TEST)||!MD.w_legion)return;
     const B=visBox(a.g,upper),sd=a.s;
     if(i<2){const t=at(LEG.arm);a.g.position.set(sd>0?t.x-B.min.x:-t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)}
     else{const t=at(LEG.rail);a.g.position.set(sd*t.x-(B.min.x+B.max.x)/2,t.y-B.min.y-.02,t.z-B.min.z)}});
-  if(turretG){const t=at(LEG.silo);turretG.position.copy(t);turretG.userData.leg={y:t.y,up:0}}
+  if(turretG){const t=at(LEG.silo);turretG.position.copy(t);turretG.userData.leg={y:t.y,up:0};
+    /* the Sentry gun is a Squall light gatling on a short swivel post that rises out of the silo */
+    const w=new THREE.Group(),fa={s:1,mz:new THREE.Object3D()};w.add(fa.mz);
+    if(tempestModel(fa,w,true)){for(const c of turretG.children)c.visible=false;turretG.add(w);w.position.set(0,.25,-.55);
+      cyl(.2,.7,MK.dk,0,-.3,0,turretG);cyl(.28,.12,MK.gm,0,.02,0,turretG);cbox(.36,.2,.5,MK.gm,0,.12,-.05,turretG,.04);
+      turretBar=fa.bar;turretMz=fa.mz}}
   upper.userData.legion=G}
 function cerbSculpt(n){cerbD=null;if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cerb)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
@@ -3648,7 +3653,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=72;
+const BUILD=73;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
