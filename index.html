@@ -632,7 +632,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],fortV2:true,fortModel:true,hornetV2:true,lancV2:true,cerbV2:true,quadV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.cerbV2&&window.HP_TEST)BODY.cerb.mt=[{k:'top',p:[1.72,2.02,.1],neck:.34,s:1},{k:'top',p:[0,2.42,.22],neck:.5,s:1},{k:'top',p:[-1.72,2.02,.1],neck:.34,s:-1}];/* Cerberus v2: guns spread wide on a shoulder yoke */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';if(UNL.includes('B:spec')){UNL=UNL.filter(x=>x!=='B:spec');SCRAP+=UNLOCK_COST;refundMsg='機体 Specter は廃止になりました。<br>解禁に使った '+UNLOCK_COST+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
@@ -1402,6 +1402,9 @@ function buildModule(){
     box(.7,.08,.08,cyMat,0,1.35,-1.05,abMod);box(.7,.08,.08,cyMat,0,.8,-1.05,abMod);box(.24,.24,.16,cyMat,0,1.05,-1.08,abMod);
   }else if(cfg.A==='turret'){
     turretG=new THREE.Group();turretG.position.set(0,1.95,-.5);abMod.add(turretG);
+    if(cfg.B==='quad'&&!(WIP.quadV2&&!window.HP_TEST)){/* Legion v2: the gatling sits folded low on the back and rises on a telescopic mast when Sentry fires */
+      const ms=new THREE.Group();ms.position.set(0,1.45,-.86);ms.scale.y=.05;abMod.add(ms);cyl(.1,1,MK.gm,0,.5,0,ms);
+      turretG.position.set(0,1.62,-.86);turretG.userData.lift={y0:1.62,y1:2.75,ms,k:0}}
     box(.55,.28,.55,mat.dark,0,-.12,0,turretG);box(.38,.36,.5,mat.gun,0,.1,0,turretG);
     turretBar=gatModel(null,.045,1.1,.1,turretG);turretBar.position.set(0,.1,.2);
     turretMz=new THREE.Object3D();turretMz.position.set(0,.1,1.45);turretG.add(turretMz);
@@ -1534,6 +1537,15 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     const h=new THREE.Group();h.position.set(0,1.62,.12);t.add(h);
     cbox(.28,.2,.56,G_,0,0,.04,h,.06);const nose=cbox(.16,.12,.24,P_,0,-.02,.36,h,.04);nose.rotation.x=.15;
     for(const s of[-1,1]){box(.07,.05,.05,cyMat,s*.09,.04,.3,h);const an=box(.025,.025,.7,P_,s*.08,.14,-.18,h);an.rotation.set(-.35,s*.2,0)}
+  }else if(k==='quad'&&!(WIP.quadV2&&!window.HP_TEST)){ // Legion v2 (blockout): no heads — a broad faceted armoured chest with a sensor strip built into the collar,
+    // gun rails on both shoulders for the shoulder weapons, ammo drums with feed belts on the back, and the Sentry gatling folded down on a telescopic mast (rises on use)
+    cbox(1.55,.95,1.05,G_,0,1.0,-.02,U_,.14);
+    for(const sd of[-1,1]){const pl=cbox(.82,.8,.18,P_,sd*.4,1.02,.52,U_,.05);pl.rotation.set(-.12,-sd*.32,0);box(.05,.6,.04,MK.acc,sd*.72,1.0,.46,U_).rotation.y=-sd*.32;const sp=cbox(.18,.7,.9,P_,sd*.82,1.0,0,U_,.05);sp.rotation.z=sd*.12}
+    box(.1,.8,.12,MK.gm,0,1.0,.66,U_);vents(3,.5,.05,D_,0,.62,.6,U_,.08);
+    cbox(1.2,.24,.8,P_,0,1.58,0,U_,.06);{const vz=cbox(.9,.14,.1,D_,0,1.5,.42,U_,.03);vz.rotation.x=-.3;for(let q=0;q<5;q++)box(.08,.05,.03,cyMat,-.32+q*.16,1.5,.47,U_)}
+    for(const sd of[-1,1]){cbox(.56,.12,.9,G_,sd*1.02,1.74,-.3,U_,.03);for(const z of[-.6,0])box(.6,.05,.05,MK.acc,sd*1.02,1.81,z,U_)}
+    cbox(1.1,.8,.5,G_,0,1.0,-.72,U_,.06);for(const sd of[-1,1]){const dr=cyl(.26,.5,mat.mag,sd*.5,.95,-.95,U_,'x');const bl=box(.1,.5,.06,MK.gm,sd*.6,1.35,-.7,U_);bl.rotation.x=.4}
+    cbox(.5,.3,.4,D_,0,1.4,-.86,U_,.04);
   }else if(k==='quad'){ // Hydra: squat hexagonal gun deck with three sensor heads on necks + shoulder gantry
     const hx=new THREE.Mesh(new THREE.CylinderGeometry(.95,1.12,.78,6),P_);hx.position.y=.95;hx.rotation.y=Math.PI/6;U_.add(hx);
     const hx2=new THREE.Mesh(new THREE.CylinderGeometry(.8,.95,.16,6),G_);hx2.position.y=1.42;hx2.rotation.y=Math.PI/6;U_.add(hx2);
@@ -4470,6 +4482,7 @@ function update(dt){
   // back turret
   if(turretG){
     const on=AB.body.act>0;turretBar.rotation.z+=(on?40:0)*dt;
+    {const L=turretG.userData.lift;if(L){L.k+=((on?1:0)-L.k)*Math.min(1,dt*(on?5:2.5));const h=(L.y1-L.y0)*L.k*L.k*(3-2*L.k);turretG.position.y=L.y0+h;L.ms.scale.y=Math.max(.05,L.y0+h-1.71)}}
     if(on){const tg=nearest(P.pos,55);if(tg){const ty=Math.atan2(tg.m.position.x-P.pos.x,tg.m.position.z-P.pos.z),dd=((ty-upper.rotation.y-turretG.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;turretG.rotation.y+=Math.max(-2.6*dt,Math.min(2.6*dt,dd));
       if(Math.abs(dd)<.22)turretG.userData.acc=(turretG.userData.acc||0)+16*(1+U.abTur*.5)*dt;while(turretG.userData.acc>=1){turretG.userData.acc--;turretMz.getWorldPosition(tv);{const yw=upper.rotation.y+turretG.rotation.y,h=Math.hypot(tg.m.position.x-tv.x,tg.m.position.z-tv.z),pt=Math.atan2(tg.m.position.y-tv.y,h);t2.set(Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt))}fireBullet(tv,t2,.05,120,9,.8);muzL.intensity=2.5;muzL.position.copy(tv);if(now-(turretG.userData.ls||0)>.055){SFX.gun('turret');turretG.userData.ls=now}}}}
     else turretG.rotation.y=la(turretG.rotation.y,0,dt*4);
