@@ -697,7 +697,7 @@ const blds=[];let levelG=null;
 const LM=[M(0x6a6258),M(0x56524c),M(0x76675a),M(0x221e1b),M(0x5e5246),M(0x7a3a1e),M(0x9a5030),M(0x4a3426),M(0x7e7262),M(0x8a2a12),
   /*10- desert*/M(0xc29563),M(0xb07e4c),M(0x7e5838),M(0xe0d4b8),M(0x48423b),M(0x3a2c26),new THREE.MeshBasicMaterial({color:0xff6a1a}),M(0xb98a58),M(0x9a6c42),
   /*19- harbor*/M(0xe9eff3),M(0xa8d2e4),M(0xa8402e),M(0x2e5c8c),M(0xcfa232),M(0x3e6e52),M(0x505860),M(0x9aa2a8),M(0xd8a224),M(0x6e7880),
-  /*29 sea*/M(0x1a3244)];
+  /*29 sea*/M(0x1a3244),/*30 the ground's own material (dunes)*/mat.ground];
 const _m4=new THREE.Matrix4(),_eu=new THREE.Euler(),_q=new THREE.Quaternion(),_sc=new V(1,1,1),_ps=new V();let SB=null;
 function sgeo(g,mi,x,y,z,rx,ry,rz){g=g.index?g.toNonIndexed():g;_eu.set(rx||0,ry||0,rz||0);_q.setFromEuler(_eu);_m4.compose(_ps.set(x,y,z),_q,_sc);g.applyMatrix4(_m4);SB[mi].push(g)}
 function sbox(w,h,d,mi,x,y,z,rx,ry,rz){sgeo(new THREE.BoxGeometry(w,h,d),mi,x,y,z,rx,ry,rz)}
@@ -951,32 +951,64 @@ function dcLandmark(parent){const g=new THREE.Group();g.position.set(118,0,-140)
 function dcTick(dt){if(!DC.lmk||DC.lmk.parent!==levelG||MAP!=="deadcity")return;if(DC.bea){const on=Math.sin(now*2.6)>.2;DC.bea.bea.visible=on;DC.bea.glo.material.opacity=on?.9:0}
   DC.st=(DC.st||0)-dt;if(DC.st<=0){DC.st=.35;DC.lmk.updateMatrixWorld();tv.set(0,80,0).applyMatrix4(DC.lmk.matrixWorld);puff(tv.set(tv.x+(rnd()-.5)*8,tv.y,tv.z+(rnd()-.5)*8),6+rnd()*5,0x2a2220,2.5+rnd()*2)}}
 function texOf(key,N,rep,paint){if(DC.gt[key])return DC.gt[key];const [cv,x]=dcCanvas(N,N);paint(x,N,mkRng(N+key.length*7));const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return DC.gt[key]=t}
+// ---- ground textures: a seamless detail tile (repeats every 600/rep m) + one large colour map over the whole 600 m field (no repeat),
+// so the tile's pattern does not read as a grid. Both are drawn per pixel from tileable value noise.
+// P must be a power of two (the lattice wraps with a bit mask)
+function tNoise(P,rn){const g=new Float32Array(P*P),M=P-1;for(let i=0;i<P*P;i++)g[i]=rn();
+  return(u,v)=>{const x=u*P,y=v*P,xi=x|0,yi=y|0,fx=x-xi,fy=y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),x0=xi&M,y0=yi&M,x1=(x0+1)&M,y1=(y0+1)&M;
+    const a=g[y0*P+x0],b=g[y0*P+x1],c=g[y1*P+x0],d=g[y1*P+x1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy}}
+function tFbm(P,oct,rn){const L=[];for(let k=0;k<oct;k++)L.push(tNoise(P<<k,rn));return(u,v)=>{let s=0,w=.5,t=0;for(const f of L){s+=f(u,v)*w;t+=w;w*=.5}return s/t}}
+// paint(u,v)->[r,g,b] per pixel, then deco(ctx,N,rn,wrap) for small marks; wrap(fn) draws fn at the 9 tile offsets so marks cross the edges seamlessly
+function texPix(key,N,rep,paint,deco){if(DC.gt[key])return DC.gt[key];const [cv,x]=dcCanvas(N,N),rn=mkRng(N+key.length*13),id=x.createImageData(N,N),d=id.data,pf=paint(rn);
+  let h=12345;for(let j=0;j<N;j++)for(let i=0;i<N;i++){h=Math.imul(h^h>>>13,0x5bd1e995)+i|0;HN=(h>>>8)/16777216;const c=pf(i/N,j/N),o=(j*N+i)*4;d[o]=c[0];d[o+1]=c[1];d[o+2]=c[2];d[o+3]=255}
+  x.putImageData(id,0,0);if(deco)deco(x,N,rn,fn=>{for(const ox of[-N,0,N])for(const oy of[-N,0,N]){x.save();x.translate(ox,oy);fn();x.restore()}});
+  const t=new THREE.CanvasTexture(cv);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=4;return DC.gt[key]=t}
+const cl8=v=>v<0?0:v>255?255:v;let HN=0;// HN: per-pixel hash noise 0..1 for grain
+// pebbles: a dark stone with a light top edge and a soft shadow
+function pebbles(x,N,rn,wrap,n,c0,c1,s0,s1){for(let k=0;k<n;k++){const px=rn()*N,py=rn()*N,r=s0+rn()*rn()*s1,a=rn()*3,e=.6+rn()*.5,dk=rn();
+  wrap(()=>{x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.ellipse(px+r*.35,py+r*.4,r*1.1,r*e*1.1,a,0,7);x.fill();x.fillStyle=dk<.5?c0:c1;x.beginPath();x.ellipse(px,py,r,r*e,a,0,7);x.fill();
+    x.fillStyle='rgba(255,240,215,.28)';x.beginPath();x.ellipse(px-r*.25,py-r*.3,r*.5,r*e*.4,a,0,7);x.fill()})}}
 const GROUND={
-  sand:()=>texOf('sand',1024,10,(x,N,rn)=>{x.fillStyle='#c79c66';x.fillRect(0,0,N,N);
-    for(let k=0;k<9000;k++){x.fillStyle=rn()<.5?'rgba(120,80,40,.14)':'rgba(255,235,200,.14)';x.fillRect(rn()*N,rn()*N,1+rn()*2,1+rn()*2)}
-    for(let k=0;k<70;k++){const y0=rn()*N,a=rn()*.3-.15;x.strokeStyle=rn()<.5?'rgba(140,96,56,.35)':'rgba(240,215,170,.35)';x.lineWidth=1.5+rn()*2;x.beginPath();for(let px=0;px<=N;px+=16){const yy=y0+px*a+Math.sin(px*.03+k)*10;px?x.lineTo(px,yy):x.moveTo(px,yy)}x.stroke()}
-    for(let k=0;k<6;k++){const cx=rn()*N,cz=rn()*N,R=60+rn()*110;x.save();x.beginPath();x.arc(cx,cz,R,0,7);x.clip();x.fillStyle='rgba(176,130,88,.55)';x.fillRect(cx-R,cz-R,R*2,R*2);x.strokeStyle='rgba(90,60,36,.6)';x.lineWidth=1.5;
-      for(let j=0;j<30;j++){let px=cx+(rn()-.5)*R*2,pz=cz+(rn()-.5)*R*2,a=rn()*7;x.beginPath();x.moveTo(px,pz);for(let q=0;q<5;q++){a+=(rn()-.5)*1.4;px+=Math.cos(a)*18;pz+=Math.sin(a)*18;x.lineTo(px,pz)}x.stroke()}x.restore()}
-    for(let k=0;k<40;k++){const cx=rn()*N,cz=rn()*N,R=8+rn()*24,g=x.createRadialGradient(cx,cz,1,cx,cz,R);g.addColorStop(0,'rgba(80,56,38,.5)');g.addColorStop(1,'rgba(80,56,38,0)');x.fillStyle=g;x.fillRect(cx-R,cz-R,R*2,R*2)}
-    x.fillStyle='rgba(110,76,46,.35)';for(let t=0;t<2;t++){let px=0,pz=rn()*N,a=(rn()-.5)*.4;for(let q=0;q<140;q++){a+=(rn()-.5)*.06;px+=Math.cos(a)*8;pz+=Math.sin(a)*8;for(const o of[-14,14])x.fillRect(px,pz+o,5,4)}}}),
-  basalt:()=>texOf('basalt',1024,10,(x,N,rn)=>{x.fillStyle='#2e2622';x.fillRect(0,0,N,N);
-    for(let k=0;k<8000;k++){x.fillStyle=rn()<.5?'rgba(0,0,0,.25)':'rgba(110,90,80,.18)';x.fillRect(rn()*N,rn()*N,1+rn()*3,1+rn()*3)}
-    for(let k=0;k<26;k++){let px=rn()*N,pz=rn()*N,a=rn()*7;x.lineWidth=2+rn()*3;x.strokeStyle='rgba(255,'+(70+rn()*60|0)+',20,.85)';x.shadowColor='#ff5010';x.shadowBlur=8;x.beginPath();x.moveTo(px,pz);for(let j=0;j<8+rn()*10;j++){a+=(rn()-.5)*1.2;px+=Math.cos(a)*14;pz+=Math.sin(a)*14;x.lineTo(px,pz)}x.stroke()}x.shadowBlur=0}),
-  snow:()=>texOf('snow',1024,12,(x,N,rn)=>{x.fillStyle='#dde5ec';x.fillRect(0,0,N,N);
-    x.strokeStyle='rgba(120,130,140,.35)';x.lineWidth=3;for(let k=0;k<=N;k+=128){x.beginPath();x.moveTo(k,0);x.lineTo(k,N);x.stroke();x.beginPath();x.moveTo(0,k);x.lineTo(N,k);x.stroke()}
-    for(let k=0;k<30;k++){const cx=rn()*N,cz=rn()*N,R=40+rn()*120,g=x.createRadialGradient(cx,cz,2,cx,cz,R);g.addColorStop(0,rn()<.5?'rgba(255,255,255,.75)':'rgba(170,185,200,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(cx-R,cz-R,R*2,R*2)}
-    for(let k=0;k<5;k++){const cx=rn()*N,cz=rn()*N,R=30+rn()*70;x.fillStyle='rgba(150,200,225,.5)';x.beginPath();x.ellipse(cx,cz,R,R*.6,rn()*3,0,7);x.fill();x.strokeStyle='rgba(255,255,255,.7)';x.lineWidth=1;for(let j=0;j<4;j++){x.beginPath();x.moveTo(cx-R*.6+rn()*R*.3,cz+(rn()-.5)*R*.5);x.lineTo(cx+R*.6,cz+(rn()-.5)*R*.5);x.stroke()}}
-    x.fillStyle='rgba(225,180,40,.65)';x.fillRect(0,N*.5-6,N,12);for(let k=0;k<N;k+=60)x.fillRect(k,N*.5+20,30,8);
-    x.fillStyle='rgba(110,120,130,.3)';for(let t=0;t<3;t++){let px=rn()*N,pz=0,a=Math.PI/2+(rn()-.5)*.3;for(let q=0;q<150;q++){a+=(rn()-.5)*.05;px+=Math.cos(a)*8;pz+=Math.sin(a)*8;for(const o of[-12,12])x.fillRect(px+o,pz,5,5)}}
-    for(let k=0;k<5000;k++){x.fillStyle=rn()<.6?'rgba(255,255,255,.5)':'rgba(130,140,150,.15)';x.fillRect(rn()*N,rn()*N,1+rn()*2,1+rn()*2)}})};
+  // wind ripples (about 0.6 m apart) that wander and fade, fine grain, scattered pebbles
+  sand:()=>texPix('sand2',1024,16,rn=>{const w=tFbm(8,3,rn),m=tFbm(4,2,rn),gr=tNoise(64,rn),P=60;return(u,v)=>{
+      const k=m(u,v),ph=(v+(w(u,v)-.5)*.09)*P*6.2832,rp=Math.sin(ph)+.38*Math.sin(2*ph+.6),amp=Math.max(0,k-.32)*1.9,g=(gr(u,v)-.5)*26+(HN-.5)*16,
+        s=rp*13*amp+g+(k-.5)*18;return[cl8(203+s),cl8(160+s*.9),cl8(106+s*.75)]}},
+    (x,N,rn,wrap)=>pebbles(x,N,rn,wrap,420,'#8a5c3a','#6e4a32',1.2,3.4)),
+  basalt:()=>texPix('basalt2',1024,12,rn=>{const m=tFbm(8,3,rn),c=tNoise(32,rn);return(u,v)=>{const k=m(u,v),s=(k-.5)*44+(c(u,v)-.5)*20+(HN-.5)*24;
+      return[cl8(48+s),cl8(40+s*.9),cl8(36+s*.85)]}},
+    (x,N,rn,wrap)=>{pebbles(x,N,rn,wrap,260,'#1c1614','#3a302a',1.5,4);
+      for(let k=0;k<26;k++){const pts=[];let px=rn()*N,pz=rn()*N,a=rn()*7;pts.push([px,pz]);for(let j=0;j<8+rn()*10;j++){a+=(rn()-.5)*1.2;px+=Math.cos(a)*14;pz+=Math.sin(a)*14;pts.push([px,pz])}
+        const lw=2+rn()*3,col='rgba(255,'+(70+rn()*60|0)+',20,.85)';wrap(()=>{x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.lineCap=x.lineJoin='round';x.lineWidth=lw*4;x.strokeStyle='rgba(255,80,16,.16)';x.stroke();x.lineWidth=lw*2;x.strokeStyle='rgba(255,90,16,.3)';x.stroke();x.lineWidth=lw;x.strokeStyle=col;x.stroke()})}}),
+  // packed snow over the quay slabs: faint slab joints, wind-packed streaks, glints, a few icy patches
+  snow:()=>texPix('snow2',1024,12,rn=>{const m=tFbm(8,3,rn),st=tFbm(8,2,rn);return(u,v)=>{const k=m(u,v),j=Math.min(Math.abs(((u*8)%1)-.5),Math.abs(((v*8)%1)-.5)),jn=j>.485?(k-.35)*-60:0,
+      s=(k-.5)*26+(st(u*.5,v*4)-.5)*14+(HN-.5)*10+Math.min(0,jn);return[cl8(222+s),cl8(229+s),cl8(236+s*.9)]}},
+    (x,N,rn,wrap)=>{for(let k=0;k<6;k++){const cx=rn()*N,cz=rn()*N,R=30+rn()*60,a=rn()*3;wrap(()=>{const g=x.createRadialGradient(cx,cz,2,cx,cz,R);g.addColorStop(0,'rgba(160,205,228,.45)');g.addColorStop(1,'rgba(160,205,228,0)');x.fillStyle=g;x.beginPath();x.ellipse(cx,cz,R,R*.6,a,0,7);x.fill()})}
+      for(let k=0;k<1400;k++){const px=rn()*N,py=rn()*N;x.fillStyle='rgba(255,255,255,.8)';x.fillRect(px,py,1+rn()*1.5,1+rn()*1.5)}
+      pebbles(x,N,rn,wrap,60,'#6e747a','#8a9096',1,2.4)}),
+  // large colour maps over the whole field (grey 128 = no change): sand flats vs reddish crust vs pale drift; ash vs scorched basalt; drifts vs grey slush; city grime
+  macro:key=>texPix('mac_'+key,256,1,rn=>{const a=tFbm(4,5,rn),b=tFbm(8,4,rn),c=tFbm(4,2,rn);return(u,v)=>{const p=a(u,v),q=b(u,v),r=c(u,v);
+      if(key==='sand'){const red=Math.max(0,q-.52)*3.2,pale=Math.max(0,.46-p)*2.6,dk=Math.max(0,p-.6)*1.6;return[cl8(128+pale*40-red*14-dk*26+(r-.5)*20),cl8(128+pale*36-red*30-dk*28+(r-.5)*16),cl8(128+pale*30-red*40-dk*28+(r-.5)*12)]}
+      if(key==='basalt'){const ash=Math.max(0,.45-p)*2.4,s=(q-.5)*40;return[cl8(128+ash*60+s),cl8(128+ash*56+s),cl8(128+ash*52+s)]}
+      if(key==='snow'){const sl=Math.max(0,q-.55)*2.6,s=(p-.5)*24;return[cl8(128+s-sl*30),cl8(128+s-sl*26),cl8(128+s-sl*18)]}
+      const s=(p-.5)*50+(q-.5)*20;return[cl8(128+s+(r-.5)*14),cl8(128+s),cl8(128+s-(r-.5)*10)]}}),
+};
+// the ground (and the dunes, which share its material) look up both textures from the world x/z, so a dune shows the same sand as the floor
+// it sits on. The mapping equals the 600 m ground plane's own UVs, so the hand-made DEAD CITY street tile stays where it was.
+const GMAC={value:null},GMK={value:0},GREP={value:1};
+mat.ground.onBeforeCompile=sh=>{sh.uniforms.gMac=GMAC;sh.uniforms.gMk=GMK;sh.uniforms.gRep=GREP;
+  sh.vertexShader='varying vec2 vGW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xz;');
+  sh.fragmentShader='varying vec2 vGW;uniform sampler2D gMac;uniform float gMk,gRep;\n'+sh.fragmentShader.replace('#include <map_fragment>',
+    '#ifdef USE_MAP\nvec2 gUv=vec2((vGW.x+300.)/600.,(300.-vGW.y)/600.)*gRep;vec4 texelColor=mapTexelToLinear(texture2D(map,gUv));diffuseColor*=texelColor;\n'+
+    'if(gMk>0.){vec3 mc=texture2D(gMac,vec2((vGW.x+300.)/600.,(300.-vGW.y)/600.)).rgb*2.;diffuseColor.rgb*=mix(vec3(1.),mc,gMk);}\n#endif')};
+mat.ground.customProgramCacheKey=()=>'gworld';
 // per-map dress: sky colours (horizon / middle / top / sun direction + colour), skyline bands, ground texture + tint
-const DRESS={deadcity:{n:[0x7a3418,0x2a1410,0x0c0810],b:[0x8a2a10,0x2a0e08,0x0c0608],sd:[-.55,.1,-.83],sc:0xff6a2a,g:()=>dcGround(),gt:[0xffffff,0xa89080]},
-  desert:{n:[0xe6c899,0xc0a27c,0x6d8aa6],b:[0x8a4a2a,0x4a2418,0x1a0c0a],sd:[.4,.55,-.73],sc:0xfff0c0,sbc:0xff7a3a,g:()=>GROUND.sand(),gb:()=>GROUND.basalt(),gt:[0xffffff,0xffffff]},
-  harbor:{n:[0xc4d0da,0x9eacba,0x5a6c80],b:[0x7a8a9a,0x4a5866,0x1e2630],sd:[.6,.18,-.78],sc:0xe8f0ff,g:()=>GROUND.snow(),gt:[0xffffff,0xc8d4e0]}};
+const DRESS={deadcity:{n:[0x7a3418,0x2a1410,0x0c0810],b:[0x8a2a10,0x2a0e08,0x0c0608],sd:[-.55,.1,-.83],sc:0xff6a2a,g:()=>dcGround(),gt:[0xffffff,0xa89080],mk:'city',mkk:.7},
+  desert:{n:[0xe6c899,0xc0a27c,0x6d8aa6],b:[0x8a4a2a,0x4a2418,0x1a0c0a],sd:[.4,.55,-.73],sc:0xfff0c0,sbc:0xff7a3a,g:()=>GROUND.sand(),gb:()=>GROUND.basalt(),gt:[0xffffff,0xffffff],mk:'sand',mkk:1},
+  harbor:{n:[0xc4d0da,0x9eacba,0x5a6c80],b:[0x7a8a9a,0x4a5866,0x1e2630],sd:[.6,.18,-.78],sc:0xe8f0ff,g:()=>GROUND.snow(),gt:[0xffffff,0xc8d4e0],mk:'snow',mkk:1}};
 function mapDress(id,boss){const D=DRESS[id],sky=D?dcSky():DC.sky;if(sky)sky.visible=!!D;for(const k in DC.lines)for(const c of DC.lines[k])c.visible=false;
-  if(!D){mat.ground.map=null;mat.ground.needsUpdate=true;return}for(const c of skyLines(id))c.visible=true;
+  if(!D){mat.ground.map=null;GMK.value=0;mat.ground.needsUpdate=true;return}for(const c of skyLines(id))c.visible=true;
   const U=DC.sky.material.uniforms,C=boss?D.b:D.n;U.hor.value.setHex(C[0]);U.mid.value.setHex(C[1]);U.top.value.setHex(C[2]);U.sd.value.set(D.sd[0],D.sd[1],D.sd[2]).normalize();U.sc.value.setHex(boss&&D.sbc||D.sc);
-  mat.ground.map=boss&&D.gb?D.gb():D.g();mat.ground.color.setHex(boss?D.gt[1]:D.gt[0]);mat.ground.needsUpdate=true}
+  mat.ground.map=boss&&D.gb?D.gb():D.g();GREP.value=mat.ground.map.repeat.x;{const mk=boss&&D.gb?'basalt':D.mk;GMAC.value=GROUND.macro(mk);GMK.value=D.mkk}mat.ground.color.setHex(boss?D.gt[1]:D.gt[0]);mat.ground.needsUpdate=true}
 function applyTheme(id,boss){const T=THEME[id]||THEME.deadcity,f=boss&&T.fogB||T.fog,h=boss&&T.hemiB||T.hemi,su=boss&&T.sunB||T.sun,bg=boss?T.bgB:T.bg;
   scene.fog.color.setHex(bg);scene.background.setHex(bg);scene.fog.near=f[0];scene.fog.far=f[1];WXF=f[1];mat.ground.color.setHex(boss?T.grB:T.gr);grid.visible=T.grid;
   hemi.color.setHex(h[0]);hemi.groundColor.setHex(h[1]);hemi.intensity=h[2];sun.color.setHex(su[0]);sun.intensity=su[1];
@@ -996,7 +1028,9 @@ function fossil(x,z,ry,n,S){const c=Math.cos(ry),sn=Math.sin(ry),at=(u,v)=>[x+sn
 function wreck(x,z,alongX,S){const ry=alongX?Math.PI/2:0;sbox(S*1.3,S*1.1,S*3.4,14,x,S*.42,z,.16,ry,.12);sbox(S*.9,S*.3,S*1.4,14,x,S*1.05,z,.5,ry+.25,.1);sbox(S*2.6,S*.18,S*.8,14,x,S*.25,z,0,ry+1.2,.25);
   for(let k=0;k<8;k++){const q=.5+rnd()*1.4;sbox(q,q*.4,q*1.3,k%3?14:12,x+(rnd()-.5)*S*4,q*.2,z+(rnd()-.5)*S*4,rnd(),rnd()*3,rnd())}
   blds.push({x,z,hw:alongX?S*1.6:S*.75,hd:alongX?S*.75:S*1.6,h:S*.95})}
-function dune(x,z,R,h,mi){const g=new THREE.SphereGeometry(1,16,6,0,TAU,0,Math.PI/2);g.scale(R,h,R*(.45+rnd()*.4));sgeo(g,mi,x,-.02,z,0,rnd()*3,0)}
+function dune(x,z,R,h,mi){const g=new THREE.SphereGeometry(1,16,6,0,TAU,0,Math.PI/2);g.scale(R,h,R*(.45+rnd()*.4));
+  /* light the mound as if its edge were flatter, so it fades into the ground instead of drawing a dark rim line */{const N=g.attributes.normal,k=h<1.5?6:1.5;for(let i=0;i<N.count;i++){tv.set(N.getX(i),N.getY(i)+k,N.getZ(i)).normalize();N.setXYZ(i,tv.x,tv.y,tv.z)}}
+  sgeo(g,30,x,-.02,z,0,rnd()*3,0)}
 // half-buried robot remains (stand-ins until Meshy models): 0 head, 1 raised arm, 2 torso, 3 foot; solid cover with a sand mound
 function buriedBot(x,z,ry,S,kind){const c=Math.cos(ry),sn=Math.sin(ry),P=(u,y,v)=>[x+c*u+sn*v,y,z-sn*u+c*v],M=25,L=26,K=3,E=16;dune(x,z,S*3.2,S*.9,17);
   if(kind===0){let [a,b,d]=P(0,S*1.1,0);sbox(S*2.6,S*2.2,S*2.4,L,a,b,d,.25,ry,.35);[a,b,d]=P(0,S*1.6,S*1.15);sbox(S*2.1,S*.5,S*.3,K,a,b,d,.25,ry,.35);[a,b,d]=P(-S*.5,S*1.62,S*1.32);sbox(S*.35,S*.22,S*.08,E,a,b,d,.25,ry,.35);
@@ -3916,7 +3950,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=119;
+const BUILD=120;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
