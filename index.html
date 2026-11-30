@@ -2095,9 +2095,9 @@ const DEF=[
  // Strider: a heavy armoured foot plants — a low boom with no pitch slide, ground crunch, and a dull muffled metal knock
  ['stepStr',4,.7,(c,o)=>{const b=chain(c,o,1.8,.9,.16,1800),t=.02;eO(c,b,t,{f:46*vr(.05),f1:40,v:1,a:.004,d:.16});eN(c,b,t,{buf:bB,type:'lowpass',f:180*vr(.1),v:1.4,d:.2});
    eN(c,b,t,{f:900*vr(.15),q:.7,v:.35,d:.06});eN(c,b,t+.008,{buf:bB,type:'bandpass',f:420,q:1.2,v:.5,d:.08});eN(c,b,t+.03,{f:2500,q:.8,v:.08,a:.01,d:.12})}],
- // Quake: a jumper built to hit — a big heavy landing (deep boom, ground crunch) and a low hydraulic blow-off from the reverse knee
- ['stepQk',4,.8,(c,o)=>{const b=chain(c,o,1.9,1,.18,1600),t=.02;eO(c,b,t,{f:42*vr(.05),f1:36,v:1.1,a:.004,d:.2});eN(c,b,t,{buf:bB,type:'lowpass',f:160*vr(.1),v:1.6,d:.24});
-   eN(c,b,t+.005,{buf:bB,type:'bandpass',f:380,q:1,v:.6,d:.1});eN(c,b,t,{f:800,q:.7,v:.3,d:.05});eN(c,b,t+.06,{f:1500*vr(.1),f1:700,fd:.25,q:.9,v:.28,a:.02,d:.28})}],
+ // Quake: a firm heavy landing (a touch weightier than Strider) with a short hydraulic hiss from the reverse knee
+ ['stepQk',4,.6,(c,o)=>{const b=chain(c,o,1.6,.7,.1,1800),t=.02;eO(c,b,t,{f:48*vr(.05),f1:42,v:.95,a:.004,d:.14});eN(c,b,t,{buf:bB,type:'lowpass',f:200*vr(.1),v:1.1,d:.15});
+   eN(c,b,t+.005,{buf:bB,type:'bandpass',f:420,q:1.2,v:.4,d:.07});eN(c,b,t,{f:900,q:.8,v:.25,d:.04});eN(c,b,t+.05,{f:2200*vr(.1),q:1.6,v:.12,a:.015,d:.09})}],
  // Tarantula: hard spikes punch into the ground — a short dry stab (crunch of grit), a little thump, no ringing
  ['stepTar',6,.3,(c,o)=>{const b=chain(c,o,1.6,.6,.08,4000),t=.004;eN(c,b,t,{type:'highpass',f:1500,v:.5,d:.012});eN(c,b,t+.004,{f:2200*vr(.15),q:1.2,v:.45,d:.035});
    eN(c,b,t,{buf:bB,type:'lowpass',f:220,v:.9,d:.07});eO(c,b,t,{f:58*vr(.06),f1:50,v:.45,a:.003,d:.06})}],
@@ -3838,7 +3838,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=101;
+const BUILD=102;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
