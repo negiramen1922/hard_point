@@ -1720,8 +1720,8 @@ function buildLegs(k,P_,G_,D_){
       /* lower leg: the shin flares straight down into a skirt-shaped hoof — four tapered armour panels, each with an arched opening where it meets the ground */
       cbox(.26,.55,.28,G_,0,-.32,0,kn,.06);cyl(.06,.5,D_,0,-.3,front?-.17:.17,kn);
       {const H=.85,wt=.3,wb=.72,r=.2,base=-1.39,sh=new THREE.Shape();sh.moveTo(-wb/2,0);sh.lineTo(-r,0);sh.absarc(0,0,r,Math.PI,0,true);sh.lineTo(wb/2,0);sh.lineTo(wt/2,H);sh.lineTo(-wt/2,H);sh.closePath();
-       const g=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});g.translate(0,0,-.03);const tilt=Math.atan2((wb-wt)/2,H);
-       for(let k=0;k<4;k++){const pg=new THREE.Group();pg.position.set(0,base,0);pg.rotation.y=k*Math.PI/2;kn.add(pg);const pm=new THREE.Mesh(g,P_);pm.position.z=wb/2;pm.rotation.x=-tilt;pg.add(pm)}
+       const g=new THREE.ExtrudeGeometry(sh,{depth:.06,bevelEnabled:false});g.translate(0,0,-.03);const tilt=Math.atan2((wb-wt)/2,H);const sh2=new THREE.Shape();sh2.moveTo(-wb/2,0);sh2.lineTo(wb/2,0);sh2.lineTo(wt/2,H);sh2.lineTo(-wt/2,H);sh2.closePath();const g2=new THREE.ExtrudeGeometry(sh2,{depth:.06,bevelEnabled:false});g2.translate(0,0,-.03);
+       for(let k=0;k<4;k++){const pg=new THREE.Group();pg.position.set(0,base,0);pg.rotation.y=k*Math.PI/2;kn.add(pg);const pm=new THREE.Mesh(k%2?g:g2,P_);pm.position.z=wb/2;/* arches only on the outer and inner sides, front and back are closed */pm.rotation.x=-tilt;pg.add(pm)}
        const rim=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.08,4),MK.acc);rim.rotation.y=Math.PI/4;rim.position.y=base+H-.06;kn.add(rim);
        const sole=new THREE.Mesh(new THREE.CylinderGeometry(.53,.53,.05,4,1,true),MK.dk);sole.rotation.y=Math.PI/4;sole.position.y=base+.03;sole.material=new THREE.MeshLambertMaterial({color:0x1c1d22,side:THREE.DoubleSide});kn.add(sole)}
       leg.userData={knee:kn,ka:front?.65:-.55,off};legParts.push(leg)});
