@@ -1401,16 +1401,34 @@ function lancSculpt(n){if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
   if(lancSh&&MD.w_lsh){const sg=lancSh.children[0];if(sg){for(const c of sg.children)c.visible=false;const H=hipY+2.5,m=new THREE.Mesh(wpGeo('lsh','body'),wpMat('lsh'));m.scale.setScalar(H/2);sg.add(m)}}
   upper.userData.lanc=G}
 // Cerberus upper body (made in Meshy): broad armoured hull with two gun pods on the shoulders and a turret head in the middle;
-// the three heavy weapons sit on top of those mounts (slot 0 = left pod, 1 = centre turret, 2 = right pod); overload smoke comes out of the model's stacks
-const CG={s:1.8,y:1.25,m:[[.77,.725,.05],[0,.897,0],[-.77,.725,.05]],stk:[[.37,.64,-.05],[-.37,.64,-.05]]};
-function cerbSculpt(n){if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cerb)return;
+// the three heavy weapons sit on top of those mounts (slot 0 = left pod, 1 = centre turret, 2 = right pod).
+// Overload: a reactor core sits inside the hull and glows hotter through the overload (seen through the gaps and as light on the mech);
+// when it ends the two back panels swing open like double doors and the heat vents out (the 1.5 s overheat stun), then they close.
+const CG={s:1.8,y:1.25,m:[[.77,.725,.05],[0,.897,0],[-.77,.725,.05]],stk:[[.37,.64,-.05],[-.37,.64,-.05]],core:[0,.04,-.22],hinge:.31,hz:-.45};
+let cerbD=null;
+function cerbSculpt(n){cerbD=null;if((WIP.cerbModel&&!window.HP_TEST)||!MD.w_cerb)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
-  const G=new THREE.Group();G.scale.setScalar(CG.s);G.position.y=CG.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('cerb','body'),wpMat('cerb')));
+  const G=new THREE.Group();G.scale.setScalar(CG.s);G.position.y=CG.y;upper.add(G);const M=wpMat('cerb');G.add(new THREE.Mesh(wpGeo('cerb','body'),M));
+  /* reactor core: dark housing with a glowing heart (reuses the overload heat material, so it heats up exactly like before) */
+  const core=new THREE.Group();core.position.set(...CG.core);G.add(core);
+  const hs=new THREE.Mesh(new THREE.BoxGeometry(.5,.46,.22),new THREE.MeshLambertMaterial({color:0x1a1512}));core.add(hs);
+  const cm=ovMat||new THREE.MeshLambertMaterial({color:0x3a1a10});const heart=new THREE.Mesh(new THREE.IcosahedronGeometry(.15,1),cm);heart.position.z=-.08;core.add(heart);
+  for(let k=0;k<4;k++){const f=new THREE.Mesh(new THREE.BoxGeometry(.44,.025,.05),cm);f.position.set(0,-.16+k*.105,-.1);core.add(f)}
+  /* heat leaking out of the seam between the closed back doors */const seam=new THREE.Mesh(new THREE.BoxGeometry(.03,.46,.02),cm);seam.position.set(0,0,CG.hz-CG.core[2]-.055);core.add(seam);
+  const lt=new THREE.PointLight(0xff6a20,0,7);lt.position.set(0,0,-.45);core.add(lt);
+  const doors=[];for(const [nm,s] of [['dL',1],['dR',-1]]){const h=new THREE.Group();h.position.set(s*CG.hinge,0,CG.hz);G.add(h);const m=new THREE.Mesh(wpGeo('cerb',nm),M);m.position.set(-s*CG.hinge,0,-CG.hz);h.add(m);doors.push({h,s})}
+  cerbD={doors,heart,lt,open:0};
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
     const B=visBox(a.g,upper),m=CG.m[i]||CG.m[1];
     a.g.position.set(m[0]*CG.s-(B.min.x+B.max.x)/2,CG.y+(m[1]-.14)*CG.s-B.min.y,m[2]*CG.s-.55-B.min.z)});
-  if(ovStk)ovStk=[...CG.stk.map(q=>new V(q[0]*CG.s,CG.y+q[1]*CG.s,q[2]*CG.s)),new V(0,CG.y+.5*CG.s,-.45*CG.s)];
+  if(ovStk)ovStk=CG.stk.map(q=>new V(q[0]*CG.s,CG.y+q[1]*CG.s,q[2]*CG.s));
   upper.userData.cerb=G}
+// door / core animation, called every frame from the overload ability update
+function cerbTick(dt,h){const D=cerbD;if(!D)return;const want=P.stun>0&&cfg.A==='overload'?1:0;
+  D.open+=(want-D.open)*Math.min(1,dt*(want?14:4));const e=D.open*D.open*(3-2*D.open);for(const d of D.doors)d.h.rotation.y=-d.s*1.75*e;
+  D.lt.intensity=h*2.2+D.open*1.5;D.heart.rotation.y+=dt*(1+h*8);D.heart.scale.setScalar(1+h*.25+Math.sin(now*(8+h*20))*.05*h)}
+function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.5)*.5*CG.s,CG.y+(CG.core[1]+(rnd()-.5)*.4)*CG.s,(CG.hz-.05)*CG.s);upper.localToWorld(t3);puff(t3,1.2+rnd(),0xd8d2c8,2.5+rnd()*3)}
+  t3.set(0,CG.y+CG.core[1]*CG.s,CG.hz*CG.s);upper.localToWorld(t3);spark(t3,10,10);return true}
 function vangLeg(leg,knee,s){if((WIP.vangModel&&!window.HP_TEST)||!MD.w_vlegs)return;const fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   leg.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const S=1.87,M=wpMat('vlegs'),sd=s>0?'R':'L';
   for(const [nm,par] of[['t'+sd,leg],['k'+sd,knee]]){const m=new THREE.Mesh(wpGeo('vlegs',nm),M);m.scale.setScalar(S);par.add(m)}}
@@ -3572,7 +3590,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=60;
+const BUILD=61;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4284,11 +4302,11 @@ function bodyTick(dt){const act=AB.body.act>0;hailTick();
   if(cfg.A==='overload'){const u=act?1-AB.body.act/(ABIL.overload.dur+(U.abX.overload||0)):0;
     if(act){P.ovW=true;P.ovH=Math.max(P.ovH||0,u)}
     else if(P.ovW){P.ovW=false;P.stun=1.5;P.ovH=1;play('vent',{v:1});SFX.clank(true);shake=Math.max(shake,.4);
-      if(ovStk)for(const sk of ovStk)for(let k=0;k<8;k++){t3.copy(sk);upper.localToWorld(t3);t3.x+=(rnd()-.5)*.6;t3.z+=(rnd()-.5)*.6;puff(t3,1.4+rnd(),0xd8d2c8,3+rnd()*3)}}
+      if(!cerbVent()&&ovStk)for(const sk of ovStk)for(let k=0;k<8;k++){t3.copy(sk);upper.localToWorld(t3);t3.x+=(rnd()-.5)*.6;t3.z+=(rnd()-.5)*.6;puff(t3,1.4+rnd(),0xd8d2c8,3+rnd()*3)}}
     else P.ovH=Math.max(0,(P.ovH||0)-dt*(P.stun>0?.4:.6));
-    const h=P.ovH||0;if(ovMat){const fl=act?.9+Math.sin(now*(10+u*20))*.1:1;ovMat.emissive.setRGB(Math.min(1,h*1.3)*fl,h*h*.75*fl,h*h*h*h*.6*fl);ovMat.color.setRGB(.23+h*.5,.1+h*h*.3,.06+h*h*h*.3)}
+    const h=P.ovH||0;cerbTick(dt,h);if(ovMat){const fl=act?.9+Math.sin(now*(10+u*20))*.1:1;ovMat.emissive.setRGB(Math.min(1,h*1.3)*fl,h*h*.75*fl,h*h*h*h*.6*fl);ovMat.color.setRGB(.23+h*.5,.1+h*h*.3,.06+h*h*h*.3)}
     if(act&&ovStk){P.ovP=(P.ovP||0)-dt;if(P.ovP<=0){P.ovP=.7-.55*u;for(const sk of ovStk){t3.copy(sk);upper.localToWorld(t3);puff(t3,.7+u*.9,u>.6?0x1e1a16:0x3a3430,2.5+u*2)}play('puffb',{v:.3+u*.45,rate:1.15-u*.3});if(u>.5){t3.copy(ovStk[0]);upper.localToWorld(t3);spark(t3,2+Math.round(u*4),6)}}}
-    if(P.stun>0&&ovStk&&rnd()<dt*30){const sk=ovStk[Math.floor(rnd()*ovStk.length)];t3.copy(sk);upper.localToWorld(t3);puff(t3,1+rnd()*.6,0xd8d2c8,3+rnd()*2)}}
+    if(P.stun>0&&rnd()<dt*30){if(cerbD){t3.set((rnd()-.5)*.6*CG.s,CG.y+(CG.core[1]+(rnd()-.5)*.35)*CG.s,(CG.hz-.08)*CG.s);upper.localToWorld(t3);puff(t3,1+rnd()*.7,0xd8d2c8,3+rnd()*2)}else if(ovStk){const sk=ovStk[Math.floor(rnd()*ovStk.length)];t3.copy(sk);upper.localToWorld(t3);puff(t3,1+rnd()*.6,0xd8d2c8,3+rnd()*2)}}}
   if(P.stun>0)P.stun-=dt;if(P.amb>0)P.amb-=dt;
   if(cfg.A==='deploy'){const g=act?1:0,pd=P.dep||0;if(g>pd&&pd===0)play('clankH',{v:.6,rate:1.2});P.dep=pd+Math.sign(g-pd)*Math.min(Math.abs(g-pd),dt*2.4);poseDeploy(P.dep)}
   if(cfg.A==='cloak'){if(P.clk&&!act)cloakSet(false);if(P.clk){const mv=Math.hypot(P.vel.x,P.vel.z);cloakMat.opacity=.06+Math.min(.14,mv*.012)+Math.sin(now*9)*.02}}
