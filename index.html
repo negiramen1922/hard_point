@@ -635,7 +635,7 @@ const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e]},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0]},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232]},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040]},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a]},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff]},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a]}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,hrsModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
+const WIP={B:['rapt'],W:['harpoon'],lancModel:true,cerbModel:true,legModel:true,chimV2:true,dragModel:true,skoModel:true,ranModel:true,jugModel:true,tkShield:true,qkModel:true,tarModel:true,hrsModel:true,dflyModel:true,fortV2:true,fortModel:true,hornetV2:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k]}
 if(WIP.qkModel&&window.HP_TEST)LEGS.rev.n='Quake';
 if(WIP.tarModel&&window.HP_TEST)LEGS.spider.ty='5脚';
 if(WIP.hrsModel&&window.HP_TEST)LEGS.horse.n='Chariot';
@@ -1491,6 +1491,11 @@ function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.
 // hangs on its own hip group so the existing spider gait (swing about the hip, lift, anchor drop) drives it.
 // Centaur drive (made in Meshy): armoured horse body with a segmented tail; each leg is thigh + shin on hip and knee joints, driven by the horse gait.
 // The model is shifted back so the humanoid upper body (legZ ahead of centre) rides on its chest.
+// Dragonfly (made in Meshy): octagonal hub on four arms with a ducted fan at each end; the rotors inside the ducts are separate parts and spin
+function dflySculpt(){if((WIP.dflyModel&&!window.HP_TEST)||!MD.w_dfly)return;const S=2.7,Y=2.33,M=wpMat('dfly'),fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
+  legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});wheelL.length=0;
+  const b=new THREE.Mesh(wpGeo('dfly','body'),M);b.scale.setScalar(S);b.position.y=Y;legsRoot.add(b);
+  for(let k=0;k<4;k++){const o=MD.w_dfly.parts['r'+k].o,pv=new THREE.Group();pv.position.set(o[0]*S,Y+o[1]*S,o[2]*S);legsRoot.add(pv);const m=new THREE.Mesh(wpGeo('dfly','r'+k),M);m.scale.setScalar(S);pv.add(m);wheelL.push(pv)}}
 function hrsSculpt(){if((WIP.hrsModel&&!window.HP_TEST)||!MD.w_hrs)return;const S=2.3,Y0=.68*S,Z0=-.5,M=wpMat('hrs'),Pt=MD.w_hrs.parts;
   for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh)o.visible=false});
   const b=new THREE.Mesh(wpGeo('hrs','body'),M);b.scale.setScalar(S);b.position.set(0,Y0,Z0);legsRoot.add(b);
@@ -1759,7 +1764,7 @@ function buildLegs(k,P_,G_,D_){
     for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const arm=cbox(1.3,.14,.2,P_,sx*.6,1.55,sz*.6,DR,.04);arm.rotation.y=Math.atan2(sz,sx)*-1;
       const dg=new THREE.Group();dg.position.set(sx*1.2,1.55,sz*1.2);DR.add(dg);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.1,8,24),G_);ring.rotation.x=Math.PI/2;dg.add(ring);box(.08,.25,.08,D_,0,-.12,0,dg);
       const pr=new THREE.Group();dg.add(pr);for(let b=0;b<3;b++){const bl=box(1.05,.03,.14,MK.paint,0,0,0,pr);bl.rotation.y=b*Math.PI/3}cyl(.1,.12,mat.acc,0,0,0,pr);wheelL.push(pr)}
-    return 3.1}
+    dflySculpt();return 3.1}
   const rev=k==='rev',SC=rev?.96:1.16;
   for(const s of[-1,1]){
     const leg=new THREE.Group();leg.position.set(s*(rev?.5:.52),3.05*SC,0);leg.scale.setScalar(SC);legsRoot.add(leg);
@@ -3796,7 +3801,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=97;
+const BUILD=98;
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -3806,8 +3811,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(window.HP_TEST&&WIP.lancModel&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
