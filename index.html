@@ -2547,6 +2547,19 @@ bug:`float w=rig.x,c=uG+rig.y*6.2832,ab=rig.z,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.y+=b*(abs(sin(uG*2.))*.025*uA+sin(uT*2.2)*.01);
  transformed+=(position-vec3(0.,-.1,-.55))*ab*(.035*sin(uT*2.6)+.04*uK);
  transformed.z-=cn*.16*uR;transformed.y+=cn*.03*uR;`,
+/* Logi: diagonal lizard walk with a sideways S-wave down the spine (strongest in the tail);
+   uK = charging a spit (head and neck rise, throat swells), uR = the spit (head snaps forward) */
+lizard:`float w=rig.x,c=uG+rig.y*6.2832,b=1.-w,sw=max(0.,sin(c)),zz=position.z,tl=clamp(-zz-.2,0.,1.),hd=clamp((zz-.4)*2.,0.,1.),th=clamp(-position.y*3.,0.,1.);
+ transformed.z-=cos(c)*.2*uA*w;transformed.y+=sw*.2*uA*w*w;transformed.x+=w*sign(position.x)*sw*.04*uA;
+ transformed.x+=b*(sin(uG*.5-zz*3.)*.06*uA*(1.-hd)+sin(uT*2.4-zz*4.)*.06*tl*(1.-.5*uA));
+ transformed.y+=b*abs(sin(uG))*.018*uA+b*sin(uT*1.8)*.006;
+ transformed.y+=hd*(uK*.22+uR*.04);transformed.z+=hd*(uR*.2-uK*.07);transformed.x*=1.+hd*th*uK*.6;`,
+/* Dvalin: a heavy, rolling mole walk; uR = a forward scoop of the front claws, uK = digging (front claws churning) */
+mole:`float w=rig.x,c=uG+rig.y*6.2832,b=1.-w,sw=max(0.,sin(c)),fr=smoothstep(0.,.35,position.z),hd=clamp((position.z-.5)*2.,0.,1.);
+ transformed.z-=cos(c)*.16*uA*w;transformed.y+=sw*.16*uA*w*w;
+ transformed.y+=b*abs(sin(uG))*.035*uA;transformed.x+=b*sin(uG)*.025*uA;
+ transformed.z+=w*fr*(uR*.42+sin(uT*32.+rig.y*6.2832)*.09*uK);transformed.y+=w*fr*(uR*.16+max(0.,sin(uT*32.+rig.y*6.2832))*.05*uK);
+ transformed.y+=hd*uR*.05;transformed.z+=hd*uR*.07;`,
 drone:`float w=rig.x,c=uG+rig.y*6.2832,sac=rig.z,b=1.-w;vec2 r=position.xz,tg=vec2(-r.y,r.x)/max(.2,length(r));
  transformed.xz+=tg*cos(c)*.17*uA*w;transformed.y+=max(0.,sin(c))*.16*uA*w+sin(uT*9.+rig.y*20.)*.012*w*(1.-uA);
  transformed+=objectNormal*sac*(.012+.06*uK)*(.5+.5*sin(uT*(5.+11.*uK)));transformed.y+=b*abs(sin(uG))*.025*uA;`};
@@ -2619,9 +2632,9 @@ function makeShieldSculpt(){const q=makeSculpt('shld',8,'bug',0);if(!q)return nu
   let nb=null;const gN=meshData('shldN');if(gN){const m2=sculptMat(gN,'bug',q.ru);q.mat3.userData.tw=m2;nb=new THREE.Mesh(gN,m2);const bS=meshData('shld').userData.bmin,bN=gN.userData.bmin,k=1.05;nb.scale.setScalar(q.sc*k);nb.position.y=bS[1]*q.sc-bN[1]*q.sc*k;nb.visible=false;q.mdl.add(nb)}
   q.ex={shd:sh,shc:0x8a5a3a,nb,body:q.mdl.children[0]};q.s=1.6;return q}
 // Logi (LogiDesertLizard) and Dvalin (DvalinBurrowingBeast), made in Meshy, facing +Z; both walk with the bug rig (diagonal gait)
-function makeLogiSculpt(){const q=makeSculpt('logi',7,'bug',0);if(!q)return null;const s=q.sc,M=MD.logi.muz;q.s=1;
+function makeLogiSculpt(){const q=makeSculpt('logi',7,'lizard',0);if(!q)return null;const s=q.sc,M=MD.logi.muz;q.s=1;
   const muz=new THREE.Object3D();muz.position.set(M[0]*s,M[1]*s,M[2]*s);q.mdl.add(muz);q.muz=muz;return q}
-function makeDvalSculpt(){const q=makeSculpt('dval',7,'bug',0);if(!q)return null;q.s=1;
+function makeDvalSculpt(){const q=makeSculpt('dval',7,'mole',0);if(!q)return null;q.s=1;
   const mound=ell(q.root,sandM,2.3,.9,2.6,0,6,0);mound.visible=false;const bm=MD.dval;q.ex={mound,g:q.mdl,h:(bm.bmax[1]-bm.bmin[1])*q.sc};return q}
 function makeFenrirSculpt(){const q=makeSculpt('fenrir',11,'quad',0);if(!q)return null;const s=q.sc,M=MD.fenrir.muz;q.s=4.2;
   const mz=M.map(m=>{const o=new THREE.Object3D();o.position.set(m[0]*s,m[1]*s,(m[2]+.04)*s);q.mdl.add(o);return o});q.ex={mz};q.muz=mz[0];return q}
@@ -3597,7 +3610,7 @@ function bossPhase(e,p,dt){const f=e.fin0?0:e.hp/e.max,ea=difNow().early?.15:0,t
   if(e.ptr>0){e.ptr-=dt;if(rnd()<.5)spark(tv.set(p.x+(rnd()-.5)*5,p.y+2,p.z+(rnd()-.5)*5),2,8);return true}return false}
 function bossBarrage(e,c,n,spd){curVol=++eVol;for(let j=0;j<n;j++){const q=j/n*TAU+now;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),spd,70,'mag',2.2,new V(c.x,2,c.z))}curVol=0}
 // gait for the rigged sculpts: phase advances with real ground distance (no foot sliding), turns are rate-limited
-const RIG_K={jelly:{k:1,cap:6,ref:6,tr:3,R:1},snip:{k:2.2,cap:14,ref:4.5,tr:3,R:2},arma:{k:1.4,cap:8,ref:4,tr:1.4,R:5},quad:{k:1.6,cap:9,ref:4,tr:1.6,R:4},bug:{k:3.2,cap:30,ref:6,tr:4,R:1.5},spider:{k:1.75,cap:8,ref:3.4,tr:1.5,R:5},hound:{k:1.15,cap:46,ref:11,tr:7,R:2},drone:{k:2.9,cap:90,ref:7,tr:9,R:.6}};
+const RIG_K={jelly:{k:1,cap:6,ref:6,tr:3,R:1},snip:{k:2.2,cap:14,ref:4.5,tr:3,R:2},arma:{k:1.4,cap:8,ref:4,tr:1.4,R:5},quad:{k:1.6,cap:9,ref:4,tr:1.6,R:4},bug:{k:3.2,cap:30,ref:6,tr:4,R:1.5},spider:{k:1.75,cap:8,ref:3.4,tr:1.5,R:5},hound:{k:1.15,cap:46,ref:11,tr:7,R:2},drone:{k:2.9,cap:90,ref:7,tr:9,R:.6},lizard:{k:2.4,cap:22,ref:5,tr:4,R:1.5},mole:{k:2.2,cap:18,ref:4.5,tr:3.5,R:1.5}};
 // body motion on top of the leg cycle: bob on each footfall, roll from side to side, lean into the run (per enemy type)
 const GB={drone:{b:.14,r:.14,p:.18,f:2},shooter:{b:.09,r:.08,p:.08,f:2},mortar:{b:.13,r:.06,p:.04,f:2},guard:{b:.16,r:.06,p:.05,f:2},sniper:{b:.2,r:.07,p:.06,f:2}};
 function gaitBody(e,dt){const u=e.ru,m=e.mdl;if(!u||!m)return;
@@ -4154,7 +4167,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=144;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=145;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5253,8 +5266,9 @@ function update(dt){
         else if(d<2.8&&P.y<3.5){e.bc=(e.bc||0)-dt;if(e.bc<=0){e.bc=1;e.stg=.35;t2.copy(tv).negate();damage(35,t2,p,'Skollの毒針');SFX.clank(false)}}}}
     else if(e.type==='logi'){const want=d>46?1:d<30?-1:0,sd=e.ph>3?1:-1;p.x+=(md.x*want-tv.z*sd*.5)*e.spd*dt;p.z+=(md.z*want+tv.x*sd*.5)*e.spd*dt;if(e.tail)e.tail.rotation.y=Math.sin(now*3+e.ph)*.3;e.cd-=dt;
       /* spits its lava in a quick string of blobs (one after another, each aimed at where the player is then), unlike Muspel's single volley */
-      if(e.cd<=0&&d<70&&!(e.lq>0)){e.cd=4.2+rnd()*1.2;e.lq=stage>=3?4:stage>=2?3:2;e.lt=0}
-      if(e.lq>0){e.lt-=dt;if(e.lt<=0){e.lt=.32;e.lq--;e.muz.getWorldPosition(t3);const to=new V(P.pos.x+P.vel.x*1.2+(rnd()-.5)*5,0,P.pos.z+P.vel.z*1.2+(rnd()-.5)*5);lobShell(t3.clone(),to,'Logiの溶岩弾',{lava:1,T:1.3,R:3.6,dmg:95,h:12,sz:2.2});play('bshot',sp(p,1,.2));puff(t3,.8,0xff6a20,.6)}}}
+      if(e.cd<=0&&d<70&&!(e.lq>0)&&!(e.lch>0)){e.cd=4.2+rnd()*1.2;e.lch=.6;cry(e,.8)}
+      /* rears up and swells its throat, then spits */if(e.lch>0){e.lch-=dt;if(e.ru)e.ru.uK.value=Math.min(1,1-e.lch/.6);if(e.lch<=0){e.lq=stage>=3?4:stage>=2?3:2;e.lt=0}}else if(e.ru)e.ru.uK.value=Math.max(e.lq>0?.45:0,e.ru.uK.value-dt*3);if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*5);
+      if(e.lq>0){e.lt-=dt;if(e.lt<=0){e.lt=.32;e.lq--;if(e.ru)e.ru.uR.value=1;e.muz.getWorldPosition(t3);const to=new V(P.pos.x+P.vel.x*1.2+(rnd()-.5)*5,0,P.pos.z+P.vel.z*1.2+(rnd()-.5)*5);lobShell(t3.clone(),to,'Logiの溶岩弾',{lava:1,T:1.3,R:3.6,dmg:95,h:12,sz:2.2});play('bshot',sp(p,1,.2));puff(t3,.8,0xff6a20,.6)}}}
     else if(e.type==='dvalin'){const X=e.ex;if(e.mst==null){e.mst='up';e.mt2=.9}e.mt2-=dt;
       if(!X.bumps){X.bumps=[];for(let k=0;k<7;k++){const b=ell(e.m,sandM,1,1,1,0,0,0);b.visible=false;X.bumps.push({m:b,t:9,w:new V()})}X.bi=0;X.bT=0}
       e.m.updateMatrixWorld();for(const b of X.bumps){b.t+=dt;const u=b.t/.75;if(u>=1){b.m.visible=false;continue}const h=Math.sin(u*Math.PI);b.m.visible=true;b.m.position.copy(e.m.worldToLocal(t3.copy(b.w)));b.m.scale.set(.75+.35*h,.08+.55*h,.75+.35*h)}
@@ -5263,10 +5277,10 @@ function update(dt){
         X.bT-=dt;if(X.bT<=0){X.bT=.11;const b=X.bumps[X.bi++%X.bumps.length];b.t=0;b.w.set(p.x+(rnd()-.5)*1.6,0,p.z+(rnd()-.5)*1.6);if(rnd()<.5)puff(t3.set(b.w.x,.4,b.w.z),.8+rnd()*.6,0x8a6038,2.5)}
         if(rnd()<dt*8)spark(t3.set(p.x,.3,p.z),1,5);
         if((!e.ret&&d<20&&e.ut>.4)||(e.mt2<=0&&d<40)){e.mst='rise';e.ret=false;e.mt2=.75;e.warn=makeWarn(p,4.5,WARN_DIG);cry(e,1)}}
-      else if(e.mst==='rise'){X.mound.scale.y=.7+Math.sin(now*30)*.3;if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*4,.3,p.z+(rnd()-.5)*4),1.2,0x9a7048,1);
+      else if(e.mst==='rise'){X.mound.scale.y=.7+Math.sin(now*30)*.3;if(e.ru)e.ru.uK.value=1;if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*4,.3,p.z+(rnd()-.5)*4),1.2,0x9a7048,1);
         if(e.mt2<=0){dropWarn(e.warn);e.warn=null;e.mst='up';e.mt2=3.4;e.hid=false;X.g.visible=true;X.g.position.y=0;X.mound.visible=false;explode(p.clone().setY(1),1.3,true);for(let k=0;k<10;k++)puff(t3.set(p.x+(rnd()-.5)*5,.5,p.z+(rnd()-.5)*5),1.6,0x9a7048,2);
           if(d<4.5&&P.y<3.5){t2.copy(tv).negate();damage(90,t2,p,'Dvalinの奇襲');P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,6);shake=Math.max(shake,.5)}}}
-      else{e.hid=false;if(d>3)p.addScaledVector(md,e.spd*.75*dt);if(d<3.2&&P.y<3.5){e.bc=(e.bc||0)-dt;if(e.bc<=0){e.bc=.9;t2.copy(tv).negate();damage(35,t2,p,'Dvalinの爪');SFX.clank(false)}}
+      else{e.hid=false;if(e.ru){e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);e.ru.uK.value=Math.max(0,e.ru.uK.value-dt*2)}if(d>3)p.addScaledVector(md,e.spd*.75*dt);if(d<3.2&&P.y<3.5){e.bc=(e.bc||0)-dt;if(e.bc<=0){e.bc=.9;if(e.ru)e.ru.uR.value=1;t2.copy(tv).negate();damage(35,t2,p,'Dvalinの爪');SFX.clank(false)}}
         if(e.mt2<=0||d>40/* 100 m away: dive and come back */){e.mst='under';e.mt2=6+rnd()*1.5;e.ut=0;e.ret=d<20;for(let k=0;k<8;k++)puff(t3.set(p.x+(rnd()-.5)*4,.4,p.z+(rnd()-.5)*4),1.4,0x9a7048,1.5);SFX.clank(false)}}}
     else if(e.type==='shooter'){const want=d>24?1:d<16?-1:0;const sw=Math.sin(now*.7+e.ph);p.addScaledVector(want>0?md:tv,want*e.spd*dt);p.x+=-tv.z*sw*e.spd*.6*dt;p.z+=tv.x*sw*e.spd*.6*dt;
       if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
@@ -5278,7 +5292,10 @@ function update(dt){
       if(e.stk>=2){e.ph=e.ph>3?1:5;e.stk=0}}
     const ox=p.x,oz=p.z,air=e.type==='flyer'||e.type==='manta'||e.type==='drifa'||e.kind==='whale',brk=!air&&(e.type==='boss'||e.type==='guard'||e.type==='dvalin'||e.type==='tentacle'||e.type==='gmsl');/* Svalinn, Dvalin and the bosses crash through small obstacles; the others are blocked by them and steer round */
     pushOut(p,e.type==='guard'?e.r*.6:e.r,air?p.y:0,brk||air||e.hid);{const R0=Math.hypot(p.x,p.z),lim=ARENA-3;if(R0>lim){p.x*=lim/R0;p.z*=lim/R0}}if(brk)for(const pr of props){if(pr.alive&&Math.abs(p.x-pr.x)<pr.hw+e.r*.7&&Math.abs(p.z-pr.z)<pr.hd+e.r*.7)hitProp(pr,(e.type==='boss'?4000:500)*dt)}if(Math.abs(p.x-ox)+Math.abs(p.z-oz)>.001){const sd=e.ph>3?1:-1;p.x+=-tv.z*e.spd*.7*dt*sd;p.z+=tv.x*e.spd*.7*dt*sd}
-    if(!(e.pj>0))p.y=(e.hid?-(e.r+6):e.y)+(e.type==='flyer'||e.type==='manta'||(e.type==='drifa'&&!e.dv)?Math.sin(now*1.5+e.ph)*.8:0);}e.wp+=dt*e.spd*.9;if(e.type==='boss'){const si=Math.floor(e.wp/Math.PI);if(si!==e.ls){e.ls=si;SFX.bossStep(p);const dd=p.distanceTo(P.pos);if(dd<45)shake=Math.max(shake,.25*(1-dd/45));puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.5,0x5a4a3a,.4)}}if(e.type==='hound'){for(const L of e.legs)L.hip.rotation.x=e.pj>0?(L.hip.position.z>0?-.9:.9):Math.sin(e.wp*1.5+L.ph)*.85}else for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35);L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)}
+    if(!(e.pj>0))p.y=(e.hid?-(e.r+6):e.y)+(e.type==='flyer'||e.type==='manta'||(e.type==='drifa'&&!e.dv)?Math.sin(now*1.5+e.ph)*.8:0);}e.wp+=dt*e.spd*.9;if(e.type==='boss'){const si=Math.floor(e.wp/Math.PI);if(si!==e.ls){e.ls=si;SFX.bossStep(p);const dd=p.distanceTo(P.pos);if(dd<45)shake=Math.max(shake,.25*(1-dd/45));puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.5,0x5a4a3a,.4)}}if(e.type==='hound'){for(const L of e.legs)L.hip.rotation.x=e.pj>0?(L.hip.position.z>0?-.9:.9):Math.sin(e.wp*1.5+L.ph)*.85}else if(e.type==='skoll'){const mv=e.slx==null?0:Math.hypot(p.x-e.slx,p.z-e.slz);e.slx=p.x;e.slz=p.z;const sp=mv/Math.max(dt,1e-4);e.sa=(e.sa||0)+((Math.min(1,sp/6))-(e.sa||0))*Math.min(1,dt*6);e.gph=(e.gph||0)+Math.min(mv*1.9,dt*28);
+      for(const L of e.legs){const c=e.gph+L.ph,sx=Math.sign(L.hip.position.x)||1;L.hip.rotation.y=Math.cos(c)*.34*e.sa;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.42*e.sa;L.hip.position.y=L.by}
+      const B=e.mdl||null;if(e.ex&&e.ex.claws){const fl=e.dsh>0?1:0;e.cfl=(e.cfl||0)+(fl-(e.cfl||0))*Math.min(1,dt*10);e.ex.claws.forEach((a,i)=>{const sd=i?1:-1;a.rotation.y=sd*(.12*Math.sin(now*2.2+e.ph+i)+.55*e.cfl);a.rotation.x=-.25*e.cfl})}}
+    else for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35);L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)}
     if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.tlt){/* stunned bosses: tilt on top of the facing set above */e.m.rotation.x+=e.tlt.x;e.m.rotation.y+=e.tlt.y;e.m.rotation.z+=e.tlt.z}
     e.flash-=dt;if(e.flash>0)e.mt.emissive.setHex(0x999999);else if(e.melt>.03){const m=e.melt;e.mt.emissive.setRGB(.25+.75*m,.05+.85*m*m,.7*m*m*m)}else if(e.phs)e.mt.emissive.setRGB(e.phs*.22*(.55+.45*Math.sin(now*(e.phs>1?9:5))),.02,0);else if(e.elite){e.mt.emissive.setRGB(.38+.14*Math.sin(now*7+e.wp),.03,0);eliteTick(e,dt)}else e.mt.emissive.setHex(0);
   }
