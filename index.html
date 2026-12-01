@@ -2692,6 +2692,11 @@ function spawn(type,pos){
   enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,shooter:2.1,hound:2.7,flyer:1.5,mortar:2.5,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
 }
+// NIGHTMARE elite: twice the HP, faster, wrapped in a flickering red aura; worth triple score and a sure, triple scrap drop
+let auraTex=null;function auraTexture(){if(auraTex)return auraTex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,4,32,32,32);g.addColorStop(0,'rgba(255,60,30,.0)');g.addColorStop(.45,'rgba(255,40,20,.55)');g.addColorStop(1,'rgba(255,20,10,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return auraTex=new THREE.CanvasTexture(c)}
+function makeElite(e){if(!e)return;e.elite=1;e.hp*=2;e.max*=2;if(e.shp)e.shp*=2;e.spd*=1.25;const a=new THREE.Sprite(new THREE.SpriteMaterial({map:auraTexture(),color:0xff3020,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));a.scale.setScalar(e.r*3.4);a.renderOrder=2;e.m.add(a);e.aura=a}
+function eliteTick(e,dt){const a=e.aura;if(!a)return;const f=.75+.25*Math.sin(now*9+e.wp)+(rnd()-.5)*.15;a.material.opacity=f;a.scale.setScalar(e.r*(3.1+.4*f));
+  if(rnd()<dt*14)spark(tv.set(e.m.position.x+(rnd()-.5)*e.r*1.6,e.m.position.y+(rnd()-.3)*e.r,e.m.position.z+(rnd()-.5)*e.r*1.6),1,3)}
 const portals=[];const ptCore=new THREE.MeshBasicMaterial({color:0x05000c});
 function openPortal(pos,types){
   const boss=types[0]==='boss',big=boss?3:1.2;
@@ -2755,9 +2760,11 @@ const DC_WAVES_H=[
   ['N d18 h4 s4 f1 g3','NE f6 s2','NW d18 h3 s4 m1 g3','E d20 h3 s4 f1 n3','W d16 h4 s5 m1 g3','S d16 h3 s4 f2 n3','SE d18 h3 s5 f1 g3','SW d19 h3 s4 m1 n3']]];
 let sqK=1;
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
-function dcSquad(str){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
+const NM=()=>difNow().id==='night',ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'];
+function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
-  /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin');return{gate:g,types:[...ns,...vs,...rest]}}
+  /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin'),types=[...ns,...vs,...rest];
+  /* NIGHTMARE: every third squad brings one red elite, always the toughest type in it (fixed, so each run meets the same ones) */if(NM()&&si%3===2){let b=-1;for(const t of ELITE_PR){b=types.indexOf(t);if(b>=0)break}if(b>=0)types[b]+='!'}return{gate:g,types}}
 function dcWave(st,sb){const H=MAP==='deadcity'&&DIF>0&&!demo,T=(MAP==='desert'?DS_WAVES:H?DC_WAVES_H:DC_WAVES)[Math.min(st+difNow().sh,3)-1];sqK=H?1:difNow().cnt;if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
 function freeSpot(x,z,m,r){r=r||rnd;const v=new V(x,1,z);for(let t=0;t<12;t++){const d=Math.hypot(v.x,v.z);if(d>ARENA-8)v.multiplyScalar((ARENA-8)/d);if(!inBld(v,m))return v;v.x+=(r()-.5)*10*(1+t*.4);v.z+=(r()-.5)*10*(1+t*.4)}return v}
 // each squad's size and entry point come from its own seeded generator (stage / wave / squad number), in world coordinates,
@@ -2847,7 +2854,7 @@ function updatePortals(dt){
     const open=Math.min(1,q.t/.9),shut=q.cl>0?Math.max(0,1-q.cl/.45):1,sc=q.big*open*shut*(1+Math.sin(q.t*9)*.06);
     q.g.scale.setScalar(Math.max(.001,sc));q.g.lookAt(cam.position);q.r1.rotation.x+=dt*3;q.r1.rotation.y+=dt*1.3;q.r2.rotation.y-=dt*4;q.r2.rotation.z+=dt*2;q.halo.rotation.z+=dt*1.5;q.L.intensity=3.5*open*shut;
     if(rnd()<.5)spark(tv.set(q.g.position.x+(rnd()-.5)*3*q.big,q.g.position.y+(rnd()-.5)*3*q.big,q.g.position.z+(rnd()-.5)*3*q.big),1,2);
-    if(q.types.length&&q.t>=q.next){spawn(q.types.shift(),q.g.position);q.next=q.t+.65;SFX.emerge(q.g.position)}
+    if(q.types.length&&q.t>=q.next){const t=q.types.shift(),el=t.endsWith('!');spawn(el?t.slice(0,-1):t,q.g.position);if(el)makeElite(enemies[enemies.length-1]);q.next=q.t+.65;SFX.emerge(q.g.position)}
     if(!q.types.length&&q.t>q.next){q.cl+=dt;if(q.cl>.45){scene.remove(q.g);q.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material!==ptCore)o.material.dispose()});portals.splice(i,1)}}
   }
 }
@@ -2900,9 +2907,10 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     if(gt){hitProp(gt,1e9);e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;const dm=e.max*.05;e.hp-=dm;e.flash=.2;if(e.hp<=0){kill(e);return true}
       toast('FENRIR がガスタンクに激突！ 今がチャンス');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);if(u){u.uA.value=0;u.uU.value=0;u.uP.value=0}return true}
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(e.wl){e.wl.position.set(p.x,.1,p.z)}
-    if(bossSmash(t3.set(p.x+e.fd.x*(e.r+1.5),0,p.z+e.fd.z*(e.r+1.5)),1)){/* rams a building: it comes down and the charge ends there (no stun) */e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru)e.ru.uU.value=.6;e.fn=9;return true}
+    if(bossSmash(t3.set(p.x+e.fd.x*(e.r+1.5),0,p.z+e.fd.z*(e.r+1.5)),1)){/* rams a building: it comes down and the charge ends there (no stun) */if(NM())bossBarrage(e,p,ph>=2?26:20,12);e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru)e.ru.uU.value=.6;e.fn=9;return true}
     if(!e.hitP&&d<e.r+2.5&&P.y<5){e.hitP=true;t2.copy(e.fd).negate();damage(ph>=2?340:280,t2,P.pos.clone().setY(2),'FENRIRの角突進',1);P.vel.addScaledVector(e.fd,30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2)}
     const out=Math.hypot(p.x,p.z)>R;if(out||e.ft>1.6){if(out){const k=R/Math.hypot(p.x,p.z);p.x*=k;p.z*=k;explode(p.clone().setY(2),2,true);SFX.bossLand(p);shake=Math.max(shake,1)}
+      if(NM()){/* NIGHTMARE: every charge ends in a ring of shots */bossBarrage(e,p,ph>=2?26:20,12);const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=3;g.m.visible=true}
       e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null}}
   else if(e.fs==='stun'){const T=ph>=2?3:4,k=Math.min(1,e.ft/T);/* staggers, head lolling, smoke and sparks around the horns; recovers with a shake */
     e.tlt={x:Math.sin(e.ft*3.1)*.07*(1-k)+.12*(1-k),y:Math.sin(e.ft*2.3)*.18*(1-k),z:Math.sin(e.ft*5.3)*.1*(1-k)};stunStars(e,e.fd);e.m.rotation.set(e.tlt.x,e.yaw+e.tlt.y,e.tlt.z);if(u){u.uA.value*=.8;u.uK.value=0}
@@ -2934,7 +2942,8 @@ function bossJump(e,p,d,dt){if(e.kind==='quad'||!e.kind)return false;
       for(let k=0;k<22;k++)puff(tv.set(c.x+(rnd()-.5)*16,.6,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x5a4a3a,.6+rnd());
       SFX.bossLand(c);shake=Math.max(shake,1.5);propsAoe(c,14,9999);bossCrush(c,14);
       if(e.kind!=='arma'&&e.kind!=='spider'&&(e.phs||0)>=1){bossBarrage(e,c,(e.phs>=2?30:22),13);setTimeout(()=>{if(!enemies.includes(e))return;const g=rings[rgi++%rings.length];g.m.position.set(c.x,.08,c.z);g.t=0;g.s=4;g.m.visible=true;bossBarrage(e,c,(e.phs>=2?30:22),9);SFX.boom(2.5,c)},280)}
-      if(e.kind==='arma'&&(e.phs||0)>=2)bossBarrage(e,c,18,12);
+      if(e.kind==='arma'&&(NM()||(e.phs||0)>=2))bossBarrage(e,c,NM()?24:18,12);
+      if(e.kind==='spider'&&NM()){/* NIGHTMARE: NORN QUEEN's landing throws a ring of shots (from her second phase, two in a row) */bossBarrage(e,c,22,12);if((e.phs||0)>=1)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;const g=rings[rgi++%rings.length];g.m.position.set(c.x,.08,c.z);g.t=0;g.s=4;g.m.visible=true;bossBarrage(e,c,22,9);SFX.boom(2.5,c)},320)}
       if(e.hp<=1.5){e.js=null;e.m.scale.set(1,1,1);kill(e);return true}
       const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<14&&P.y<6){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(420*(e.kind?1:.78)*(1-dd/18),t2,P.pos.clone().setY(2),eName(e)+'の着地衝撃',1);P.vel.addScaledVector(t2,-22);P.vy=Math.max(P.vy,7)}}}
   else{const k=Math.min(1,e.jt/.8);e.m.scale.set(1+.16*(1-k),1-.38*(1-k),1+.16*(1-k));p.y=e.y*(1-.38*(1-k));if(e.jt>=.8){e.js=null;e.m.scale.set(1,1,1);p.y=e.y;if((e.phs||0)>=2&&e.kind!=='arma'&&(e.jc||0)<2){e.jc=(e.jc||0)+1;e.jcd=.15}else{e.jc=0;e.jcd=(e.phs?4.5:7)+rnd()*(e.phs?2.5:4)+(e.kind?0:1.5)}e.cd=Math.max(e.cd,1.6)}}
@@ -2989,8 +2998,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;
     /* rolls into a gas tank: the blast knocks it out of the ball and it lies on its side, dazed (stunned) */
     const gt=props.find(pr=>pr.alive&&pr.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1.5);
-    if(gt&&DIF>0){hitProp(gt,1e9);/* HARD+: the blast doesn't stop the ball; it bounces off instead (if it still can) */if((e.bn||0)<1){const nx=(p.x-gt.x),nz=(p.z-gt.z),l=Math.hypot(nx,nz)||1;const dp=e.bdir.x*nx/l+e.bdir.z*nz/l;e.bdir.x-=2*dp*nx/l;e.bdir.z-=2*dp*nz/l;e.bdir.normalize();e.bn=1;bossBarrage(e,p,DIF>=2?24:16,12)}}
-    else if(gt){hitProp(gt,1e9);e.as='stun';e.at=0;e.bs='stun';e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;
+    if(gt){hitProp(gt,1e9);e.as='stun';e.at=0;e.bs='stun';e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;
       const dm=e.max*.05;e.hp-=dm;e.flash=.2;if(e.hp<=0){kill(e);return true}
       toast('JORMUNGANDR がガスタンクに激突！ 今がチャンス');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);return true}
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);
@@ -2998,7 +3006,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+1.8&&P.y<5&&now-(e.rh||0)>.9){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(380,t2,P.pos.clone().setY(2),'JORMUNGANDRのローリング突進');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,8);shake=Math.max(shake,1.1);SFX.bossLand(P.pos);
       if(DIF>0&&(e.bn||0)<1){const dp=e.bdir.x*t2.x+e.bdir.z*t2.z;e.bdir.x-=2*dp*t2.x;e.bdir.z-=2*dp*t2.z;e.bdir.normalize();e.bn=1;bossBarrage(e,p,DIF>=2?24:16,12)}}
     if(e.at>((e.phs||0)>=1?4.4:3.4)){e.as='uncurl';e.at=0}}
-  else if(e.as==='stun'){const T=(e.phs||0)>=2?3:4,k=Math.min(1,e.at/T),tip=k<.85?1:1-(k-.85)/.15;/* tipped on its side, legs kicking, smoke and sparks */
+  else if(e.as==='stun'){const T=NM()?2:(e.phs||0)>=2?3:4,k=Math.min(1,e.at/T),tip=k<.85?1:1-(k-.85)/.15;/* tipped on its side, legs kicking, smoke and sparks */
     e.tlt={x:Math.sin(e.at*3.1)*.05*tip,y:0,z:(.55+Math.sin(e.at*4.2)*.06)*tip};stunStars(e,e.bdir);p.y=e.y*(1-.12*tip);for(const L of e.legs)L.hip.rotation.y=Math.sin(e.at*14+L.ph)*.6*tip;
     if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*6,e.y+2+rnd()*2,p.z+(rnd()-.5)*6),1.8,0x3a3430,.9);if(rnd()<.25)spark(tv.set(p.x+(rnd()-.5)*5,e.y+1.5,p.z+(rnd()-.5)*5),2,5);
     if(e.at>=T){e.tlt=null;stunStarsOff(e);e.m.rotation.x=e.m.rotation.z=0;p.y=e.y;e.as=null;e.bs=null;e.rcd=((e.phs||0)>=2?3:7)+rnd()*3;e.cd=1;e.jcd=Math.max(e.jcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
@@ -3651,7 +3659,7 @@ function kill(e){const i=enemies.indexOf(e);if(i<0)return;stunStarsOff(e);if(e.t
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);if(dd>.5&&state==='play'&&(e===lockT||e.type==='boss'))popE(e,dd,now-(e.crt||-9)<.5?'crit':'big');e.dacc=0}
   if(e.type==='boss'){dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;dropFx(e.bm);dropFx(e.bc);if(e.glow)e.glow.visible=false;e.bs=null;megaLoop(false);e.js=null;e.m.scale.set(1,1,1);enemies.splice(i,1);if(lockT===e)lockT=null;score+=5000;dying.push({e,t:0,next:0});toSpawn=[];for(const q of portals)scene.remove(q.g);portals.length=0;for(const b of eb){b.on=false;b.m.visible=false}const rest=enemies.slice();rest.forEach(o=>o.wipe=1);rest.forEach((o,k)=>setTimeout(()=>{if(enemies.includes(o))kill(o)},300+k*90));return}
   if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)toast('大型ミサイルを撃墜！')}
-  explode(e.m.position,{gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15);if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+={gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type];if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,0x2a5a40,.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;
+  explode(e.m.position,{gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15);if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+={gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type]*(e.elite?3:1);if(e.elite&&!e.wipe)toast('強化個体を撃破！');if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,0x2a5a40,.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;
 }
 let eVol=0,curVol=0;const volHit=new Map();
 function eShoot(e,dir,spd,dmg,col,size,from3){const b=eb[ei++%eb.length];b.vol=curVol||++eVol;b.by=e?eName(e)+'の'+({shooter:'酸弾',flyer:'光弾',sniper:'狙撃',guard:'三連射',mortar:'砲撃',boss:'砲撃'}[e.type]||'攻撃'):'';if(from3){b.m.position.copy(from3);b.v.copy(dir).normalize().multiplyScalar(spd)}else{b.m.position.set(e.m.position.x,2.6,e.m.position.z);b.v.copy(dir).setY(0).normalize().multiplyScalar(spd)}if(P.clk)b.v.applyAxisAngle(up,(rnd()<.5?-1:1)*(.25+rnd()*.5));b.col=col||'red';b.sk=null;b.m.material=ebMats[b.col];b.m.scale.setScalar(size||1.5);b.life=7;b.dmg=dmg;b.on=true;b.m.visible=true}
@@ -3768,7 +3776,7 @@ function updateSupply(dt){repairTick(dt);const q=supply;if(!q)return;q.t+=dt;con
 
 const SCR_DROP={drone:[.3,1],shooter:[.5,3],hound:[.5,2],flyer:[.55,3],mortar:[.7,5],sniper:[.6,4],guard:[.75,6],boss:[1,60]};
 const scraps=[],scrM=new THREE.MeshLambertMaterial({color:0x9a8a78,emissive:0x2a1a08}),scrG=glowTex('255,190,110');
-function dropScrap(e){const d=SCR_DROP[e.type];if(!d||rnd()>d[0])return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr;const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
+function dropScrap(e){const d=SCR_DROP[e.type];if(!d||(!e.elite&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
   let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=80)return;const g=new THREE.Group();box(.35,.2,.28,scrM,0,0,0,g);box(.18,.32,.14,mat.acc,.12,.08,.05,g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false};scraps.push(o)}
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
 function updateScraps(dt){for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
@@ -4133,7 +4141,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=139;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=140;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4195,9 +4203,9 @@ const TIPS=[
  {t:'Lancelot の大盾はビームも止めるが、爆発は半分が盾を回り込んで当たる',k:/自爆|迫撃|砲撃|着地|爆/}];
 function tipFor(by,noModel){const A=noModel?TIPS.filter(x=>!x.m):TIPS,m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:A;return esc(L[Math.floor(Math.random()*L.length)].t)}
 // a gas-tank blast stuns FENRIR, JORMUNGANDR and NORN QUEEN unless they are mid-air or already reeling
-function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;if(DIF>0&&e.kind==='arma'&&(e.as==='roll'||e.as==='curl'))return;/* HARD+: a rolling JORMUNGANDR shrugs off the blast */
+function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;
   if(e.kind==='quad'&&e.fs!=='stun'){achGet('gasfen');e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru){e.ru.uA.value=0;e.ru.uU.value=0;e.ru.uP.value=0}}
-  else if(e.kind==='arma'&&e.as!=='stun'){e.as='stun';e.at=0;e.bs='stun';dropFx(e.wl);e.wl=null;if(e.ball)e.ball.visible=false;if(e.bodyG){e.bodyG.visible=true;e.bodyG.scale.setScalar(1)}for(const L of e.legs)L.hip.visible=true}
+  else if(e.kind==='arma'&&e.as!=='stun'){e.as='stun';e.at=0;e.bs='stun';if(!e.bdir)e.bdir=new V(Math.sin(e.m.rotation.y),0,Math.cos(e.m.rotation.y));dropFx(e.wl);e.wl=null;if(e.ball)e.ball.visible=false;if(e.bodyG){e.bodyG.visible=true;e.bodyG.scale.setScalar(1)}for(const L of e.legs)L.hip.visible=true}
   else if(e.kind==='spider'&&!(e.sst>0)){e.sst=(e.phs||0)>=2?2.5:3.5;if(e.bs){e.bs=null;if(e.bm)e.bm.visible=e.bc.visible=false;if(e.glow)e.glow.visible=false;dropFx(e.wl);e.wl=null;megaLoop(false)}}
   else return;toast(eName(e)+' が爆発に巻き込まれた！ 今がチャンス');bossVoice(e,p,1.4,0,.8);if(SET.slow)slowT=Math.max(slowT,.3)}
 function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,true);const W=$('ldW');W.classList.remove('hide','out');ldProg();const cv=$('ldCv');
@@ -5246,7 +5254,7 @@ function update(dt){
     const ox=p.x,oz=p.z;pushOut(p,e.r,e.type==='flyer'||e.type==='manta'||e.type==='drifa'||e.kind==='whale'?p.y:0,true);if(e.type!=='flyer'&&e.type!=='manta'&&e.type!=='drifa'&&e.kind!=='whale')for(const pr of props){if(pr.alive&&Math.abs(p.x-pr.x)<pr.hw+e.r*.7&&Math.abs(p.z-pr.z)<pr.hd+e.r*.7)hitProp(pr,(e.type==='boss'?4000:500)*dt)}if(Math.abs(p.x-ox)+Math.abs(p.z-oz)>.001){const sd=e.ph>3?1:-1;p.x+=-tv.z*e.spd*.7*dt*sd;p.z+=tv.x*e.spd*.7*dt*sd}
     if(!(e.pj>0))p.y=(e.hid?-(e.r+6):e.y)+(e.type==='flyer'||e.type==='manta'||(e.type==='drifa'&&!e.dv)?Math.sin(now*1.5+e.ph)*.8:0);}e.wp+=dt*e.spd*.9;if(e.type==='boss'){const si=Math.floor(e.wp/Math.PI);if(si!==e.ls){e.ls=si;SFX.bossStep(p);const dd=p.distanceTo(P.pos);if(dd<45)shake=Math.max(shake,.25*(1-dd/45));puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.5,0x5a4a3a,.4)}}if(e.type==='hound'){for(const L of e.legs)L.hip.rotation.x=e.pj>0?(L.hip.position.z>0?-.9:.9):Math.sin(e.wp*1.5+L.ph)*.85}else for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35);L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)}
     if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.tlt){/* stunned bosses: tilt on top of the facing set above */e.m.rotation.x+=e.tlt.x;e.m.rotation.y+=e.tlt.y;e.m.rotation.z+=e.tlt.z}
-    e.flash-=dt;if(e.flash>0)e.mt.emissive.setHex(0x999999);else if(e.melt>.03){const m=e.melt;e.mt.emissive.setRGB(.25+.75*m,.05+.85*m*m,.7*m*m*m)}else if(e.phs)e.mt.emissive.setRGB(e.phs*.22*(.55+.45*Math.sin(now*(e.phs>1?9:5))),.02,0);else e.mt.emissive.setHex(0);
+    e.flash-=dt;if(e.flash>0)e.mt.emissive.setHex(0x999999);else if(e.melt>.03){const m=e.melt;e.mt.emissive.setRGB(.25+.75*m,.05+.85*m*m,.7*m*m*m)}else if(e.phs)e.mt.emissive.setRGB(e.phs*.22*(.55+.45*Math.sin(now*(e.phs>1?9:5))),.02,0);else if(e.elite){e.mt.emissive.setRGB(.38+.14*Math.sin(now*7+e.wp),.03,0);eliteTick(e,dt)}else e.mt.emissive.setHex(0);
   }
   ebSpin=(ebSpin+dt*6)%TAU;for(const k in ebHE)ebHE[k].rotation=ebSpin;
   for(const b of eb){if(!b.on){if(b.tl&&b.tl.visible)b.tl.visible=false;continue}if(b.sk!==b.by)ebLook(b);b.m.position.addScaledVector(b.v,dt);b.life-=dt;ebTail(b);
