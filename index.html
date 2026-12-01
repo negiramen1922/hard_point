@@ -67,7 +67,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #bossW .hpb{height:9px}#bossW .hpb i{background:#e53a2a;transition:width .1s}#bossW .tk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe3c8;box-shadow:0 0 4px #000}
 #bossW.fin .tk:first-of-type{opacity:.35}#bossW.fin .hpb{box-shadow:0 0 0 1px #ff3a20,0 0 14px rgba(255,40,20,.7);animation:finp .5s infinite alternate}#bossW.fin .hpb i{background:linear-gradient(#ff7a4a,#c8100a)}#bossW.fin #bossN{color:#ff4a2a}
 @keyframes finp{to{box-shadow:0 0 0 1px #ff3a20,0 0 22px rgba(255,60,20,1)}}
-#gauge{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;pointer-events:none;overflow:visible}#gauge .tk{fill:none;stroke:rgba(239,232,218,.12);stroke-width:3;stroke-linecap:round}#gauge .fl{fill:none;stroke-width:3;stroke-linecap:round;opacity:.8}#gauge text{font:700 10.5px 'Chakra Petch',sans-serif;fill:#efe8da;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:2.5px}
+#gauge{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;pointer-events:none;overflow:visible}#gauge .tk{fill:none;stroke:rgba(239,232,218,.12);stroke-width:3;stroke-linecap:round}#gauge .fl{fill:none;stroke-width:3;stroke-linecap:round;opacity:.8}#ctl .sgn,svg .sgn{font:700 14px 'Chakra Petch',sans-serif;fill:#fff;text-anchor:middle;paint-order:stroke;stroke:#000b;stroke-width:2.5px;pointer-events:none}
+#gauge text{font:700 10.5px 'Chakra Petch',sans-serif;fill:#efe8da;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:2.5px}
 #cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:1px solid rgba(239,232,218,.5);border-radius:50%}
 #cross::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--ink);border-radius:50%}
 #lock{position:absolute;width:40px;height:40px;margin:-20px;opacity:0}
@@ -1931,7 +1932,8 @@ function buildLegs(k,P_,G_,D_){
       cbox(.1,.9,.3,MK.acc,s*.24,-.6,-.4,knee,.03).rotation.x=.55;
       cyl(.17,.44,D_,0,-1.2,-.86,knee,'x');const ank=new THREE.Group();ank.position.set(0,-1.2,-.86);knee.add(ank);const f=cbox(.3,.8,.3,G_,0,-.3,.06,ank);f.rotation.x=-.25;
       cbox(.62,.2,1.3,G_,0,-.65,.48,ank);cbox(.52,.16,.36,P_,0,-.6,1.08,ank);cbox(.3,.14,.3,P_,0,-.62,-.14,ank);
-      if(rex){/* Rex: three forward talons, a raised sickle claw on the inside of the foot */for(const x of[-.2,0,.2]){const c=cbox(.09,.09,.5,MK.dk,x,-.7,1.42,ank,.02);c.rotation.x=.45}const sk=cbox(.08,.5,.14,MK.dk,-s*.3,-.32,.82,ank,.02);sk.rotation.x=-.7;box(.06,.06,.2,MK.acc,-s*.3,-.08,.68,ank)}
+      if(rex){/* Rex: three big forward talons curling down, a large raised sickle claw on the inside of the foot */for(const x of[-.24,0,.24]){const c=cbox(.15,.15,.75,MK.dk,x,-.66,1.55,ank,.04);c.rotation.x=.35;const tp=cbox(.12,.12,.36,MK.dk,x,-.86,1.95,ank,.03);tp.rotation.x=1.0}
+        const sk=cbox(.14,.85,.2,MK.dk,-s*.34,-.2,.78,ank,.04);sk.rotation.x=-.55;const st=cbox(.12,.12,.4,MK.dk,-s*.34,.2,1.0,ank,.03);st.rotation.x=.6;box(.08,.08,.3,MK.acc,-s*.34,-.15,.62,ank)}
       else flameAt(legsRoot,s*.72,.55,-.1,.35,0,1.1);
       leg.userData={knee,ank,kb:0,ka:-.4};if(!rex)qkLeg(leg,knee,ank,s);
     }
@@ -4295,7 +4297,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=174;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=175;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4632,7 +4634,7 @@ function buildGauge(){const g=$('gauge');if(!g)return;gRefs=[];let h='';const cn
   g.innerHTML=h}
 function gaugeUpdate(){if(!gRefs.length)return;arms.forEach((a,i)=>{const r=gRefs[i];if(!r)return;const W=a.W;let f=0,col='#efe8da',t='',op=.85;
   if(a.sp&&(P.dep||0)<.95){f=0;t='';op=.3}
-  else if(W.gauss){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else{const lv=gaussLv(a);f=a.ammo/magOf(a);col=lv>=5?'#5fe0ff':`rgb(${Math.round(239-lv*30)},${Math.round(232-lv*10)},${Math.round(218+lv*7)})`;t=a.ammo+(lv>=5?' MAX':lv?' CHG'+lv:'')}}
+  else if(W.gauss){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else{/* the reticle arc is the charge; the rounds left are on the fire button */const lv=gaussLv(a),fr=Math.min(1,(now-(a.lgs==null?-99:a.lgs))/4.5);f=fr;col=lv>=5?'#5fe0ff':`rgb(${Math.round(200-lv*28)},${Math.round(215-lv*6)},255)`;t=lv>=5?'MAX':'CHG'+lv}}
   else if(W.kind==='gun'){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else if(W.rmax){t=String(a.ammo);f=a.heat;col=`rgb(255,${Math.round(220-a.heat*170)},${Math.round(90-a.heat*80)})`;if(a.heat<.03){f=a.ammo/magOf(a);col='rgba(239,232,218,.55)'}}else{f=a.ammo/magOf(a);t=String(a.ammo)}}
   else if(W.kind==='beam'){if(a.fireT>0){f=a.fireT/(W.maxT*U.bL);col='#ffffff';t='FIRE'}else if(a.cd>0){f=0;t=''}else{f=a.ch;col='#5fe0ff';if(a.ch>=1)t='MAX'}}
   else if(W.kind==='laser'){f=a.heat;col=a.oh?(Math.sin(now*20)>0?'#ff3020':'#7a1a10'):`rgb(255,${Math.round(150-a.heat*110)},40)`;if(a.oh)t='HEAT'}
@@ -4670,7 +4672,7 @@ function buildButtons(){
   let svg=`<svg viewBox="0 0 240 240"><defs><radialGradient id="rg" cx=".4" cy=".35"><stop offset="0" stop-color="#ff7a5a"/><stop offset=".8" stop-color="#c41a0c"/></radialGradient></defs>`;
   ringRefs=[];buildGauge();
   arms.forEach((a,i)=>{const am=slotA[i],a0=am-span/2,a1=am+span/2,rm=(R1+R2)/2,tx=(RC+rm*Math.cos(am)).toFixed(1),ty=RC+rm*Math.sin(am);
-    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+13).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+22.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><g id="si${i}" transform="translate(${(+tx-11).toFixed(1)} ${(ty-11).toFixed(1)}) scale(.92)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g>`;
+    svg+=`<rect class="kbt kbr" x="${(+tx-9).toFixed(1)}" y="${(ty+13).toFixed(1)}" width="18" height="12" rx="3"/><text class="kbt" x="${tx}" y="${(ty+22.5).toFixed(1)}">${keyName(KB['w'+(i+1)][0])}</text>`;svg+=`<path class="sg hit" id="sg${i}" d="${arcP(R1,R2,a0,a1)}"/><path class="pg" id="pg${i}"/><g id="si${i}" transform="translate(${(+tx-11).toFixed(1)} ${(ty-11).toFixed(1)}) scale(.92)" fill="#fff" style="pointer-events:none">${WSIL[WSIL_OF[a.t]||'bullets']}</g><text class="sgn" id="sn${i}" x="${tx}" y="${(ty-13).toFixed(1)}"></text>`;
     ringRefs.push({a0,a1})});
   svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><g class="kbt" transform="translate(${RC-22} ${RC+12})"><rect x="0" y="0" width="13" height="19" rx="6.5" fill="#efe8da" stroke="#2a2a2a" stroke-width="1"/><path d="M.5 7.5V6.5A6 6 0 0 1 6.5 .5V7.5Z" fill="#ffd23a" stroke="#2a2a2a" stroke-width=".8"/><line x1="6.5" y1="7.5" x2="6.5" y2="1" stroke="#2a2a2a" stroke-width=".8"/><line x1=".5" y1="7.5" x2="12.5" y2="7.5" stroke="#2a2a2a" stroke-width=".8"/></g><text class="kbt" x="${RC-2}" y="${RC+25}" style="text-anchor:start;fill:#fff;font-size:11px">/</text><rect class="kbt kbr" x="${RC+6}" y="${RC+15}" width="16" height="13" rx="3"/><text class="kbt" x="${RC+14}" y="${RC+24.5}">${keyName(KB.fire[0])}</text>`;
   const hasGun=arms.some(a=>a.W.kind==='gun');
@@ -4969,6 +4971,14 @@ function slamImpact(fl,k){k=k||1;P.slI=now+.6;const c=new V(P.pos.x,fl,P.pos.z),
   spark(tv.set(c.x,fl+.3,c.z),26,14);play('stake',{v:1,rate:1.15});SFX.boom(3,c);play('land',{v:1})}
 // Rumble: the frame has a heading (P.rh) that turns slowly (about 57 deg/s, 23 deg/s at full throttle) and it only rolls along it, forwards or
 // backwards; speed builds and drops slowly. Full Throttle: forward only at 2.3x. Rolling over small enemies crushes them (harder the faster).
+// Rex: deep digitigrade crouch even at rest; Prowl drops the knees much further. A proper stride (thigh swing + knee lift), the foot kept
+// level, and the whole leg set lowered so the planted foot stays on the ground (so a deeper bend really lowers the mech)
+function rexPose(dt,mv,air){const c=P.rxK||0,C=.45+.55*c,amp=air?0:Math.min(1,mv/5)*(.5+.25*c),k=Math.min(1,dt*16);
+  legParts.forEach((l,i)=>{const ud=l.userData,ph=P.ph+(i?Math.PI:0),sw=Math.sin(ph)*amp,lift=Math.max(0,-Math.cos(ph))*amp;
+    const th=-.55*C+sw*.9,kn=1.15*C+lift*1.2;l.rotation.x+=(th-l.rotation.x)*k;ud.knee.rotation.x+=(kn-ud.knee.rotation.x)*k;
+    if(ud.ank)ud.ank.rotation.x=-(l.rotation.x+ud.knee.rotation.x)*.95});
+  legsRoot.position.y=0;mech.updateMatrixWorld(true);let mn=1e9;for(const l of legParts){if(!l.userData.ank)continue;l.userData.ank.getWorldPosition(tv);mn=Math.min(mn,tv.y-mech.position.y)}
+  if(mn<1e8){const drop=mn-.8;P.rxD=(P.rxD==null?drop:P.rxD+(drop-P.rxD)*Math.min(1,dt*20));legsRoot.position.y=-P.rxD}}
 function rollMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=camYaw;const ad=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},cl2=(v,m)=>Math.max(-m,Math.min(m,v)),fs=AB.leg.act>0;let ts=0;
   if(fs){if(il>.15)P.rh+=cl2(ad(Math.atan2(mvx,mvz),P.rh),.4*dt);ts=spd*2.3}
   else if(il>.15){const w=Math.atan2(mvx,mvz),d=ad(w,P.rh);if(Math.abs(d)>2.1){const db=ad(w+Math.PI,P.rh);P.rh+=cl2(db,dt);ts=-spd*.6*il*Math.max(0,Math.cos(db))}else{P.rh+=cl2(d,dt);ts=spd*il*Math.max(0,Math.cos(d))}}
@@ -5265,7 +5275,7 @@ function update(dt){
   const mv=Math.hypot(P.vel.x,P.vel.z);
   if(cfg.G==='roll'){P.legA=P.rh??P.legA;legsRoot.rotation.y=P.legA;for(const w of wheelL)w.rotation.x+=(P.rsp||0)*dt/(w.userData.r||1);if(Math.abs(P.rsp||0)>4&&rnd()<dt*8)puff(tv.set(P.pos.x-Math.sin(P.rh)*2.6*Math.sign(P.rsp),.3,P.pos.z-Math.cos(P.rh)*2.6*Math.sign(P.rsp)),1,0x7a6a58,.5)}
   else if(mv>.6){P.legA=la(P.legA,Math.atan2(P.vel.x,P.vel.z),dt*10);legsRoot.rotation.y=P.legA}
-  if(cfg.G==='rex'){P.rxK=(P.rxK||0)+((AB.leg.act>0?1:0)-(P.rxK||0))*Math.min(1,dt*8);legsRoot.scale.y=1-.28*P.rxK}
+  if(cfg.G==='rex')P.rxK=(P.rxK||0)+((AB.leg.act>0?1:0)-(P.rxK||0))*Math.min(1,dt*7);
   if(!(P.dash>0||P.hov>.25))P.ph+=mv*dt*(cfg.G==='rev'?.7:cfg.G==='spider'?.9:cfg.G==='horse'?(AB.leg.act>0?.62:.5):.75);
   if(treadL.length){const fwd=P.vel.x*Math.sin(P.legA)+P.vel.z*Math.cos(P.legA);trackUpdate(-fwd*dt)}
   {const wd=P.dash>0||P.vy>3||P.hov>.25?1:0;P.wd=(P.wd||0)+(wd-(P.wd||0))*Math.min(1,dt*(wd?14:4));for(const w of wingL){const k=w.userData.k;w.rotation.set(-1.45+1.0*P.wd*k,-w.userData.s*1.2*P.wd*k,0)}}
@@ -5280,7 +5290,7 @@ function update(dt){
   /* Juggernaut: one clack per tread link passing (by distance travelled) */if(cfg.G==='tank'&&state==='play'){P.tkD=(P.tkD||0)+mv*dt;if(P.tkD>.55){P.tkD=0;play('trackClk',{v:.32+Math.min(.3,mv/40),rate:.9+rnd()*.2,lim:60})}}
   for(const a of arms){if(!a.motor)continue;a.motor.fire=a.bar&&now-(a.gf||0)<.12;motorSet(a.motor,a.bar?a.spin*(1+a.heat*.6):a.W.kind==='saw'?a.spin*1.5:a.W.kind==='tesla'?(a.zon?1:0):a.W.kind==='laser'?(a.lon?1+a.heat:0):a.W.kind==='flame'?(a.fon?1:0):a.fireT>0?2:a.ch)}
   if(turretG&&turretG.userData.motor)motorSet(turretG.userData.motor,AB.body.act>0?1:0);
-  const boostPose=P.dash>0||P.hov>.25||(AB.leg.act>0&&cfg.G!=='tank'&&cfg.G!=='spider'&&cfg.G!=='horse');
+  const boostPose=P.dash>0||P.hov>.25||(AB.leg.act>0&&cfg.G!=='tank'&&cfg.G!=='spider'&&cfg.G!=='horse'&&cfg.G!=='rex');
   if(cfg.G==='horse'&&legParts.length===4){const gal=AB.leg.act>0,amp=Math.min(1,mv/5)*(gal?1:.75),OFF=gal?[0,.5,3.3,3.9]:[0,Math.PI,Math.PI,0];
     legParts.forEach((l,i)=>{const ud=l.userData,ph=P.ph+OFF[i],front=i<2,A=(gal?.95:.6)*amp,sw=Math.cos(ph);
       const hip=Math.sin(ph)*A+(gal?(front?-.12:.1):0);l.rotation.x+=(hip-l.rotation.x)*Math.min(1,dt*22);
@@ -5291,7 +5301,8 @@ function update(dt){
   else legsRoot.rotation.x=0;
   P.jcK=qkCrouch(dt);
   P.tarD=cfg.G==='spider'&&legParts[0]&&legParts[0].userData.tar?tarPose(dt,mv):null;
-  legParts.forEach((l,i)=>{const ud=l.userData;if(cfg.G==='horse'&&legParts.length===4)return;
+  if(cfg.G==='rex')rexPose(dt,mv,air);
+  legParts.forEach((l,i)=>{const ud=l.userData;if(cfg.G==='horse'&&legParts.length===4)return;if(cfg.G==='rex')return;
     if(ud.tar)return;
     if(ud.quad){const w=Math.min(1,mv/4)*(1-(P.ancK||0)),ph=P.ph+ud.off,ak=P.ancK||0,dy=((ud.aYaw-ud.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;l.rotation.y=ud.yaw+dy*ak+Math.sin(ph)*.32*w;ud.fm.rotation.x=-.43+.3*ak;l.position.y+=((ud.y+Math.max(0,Math.cos(ph))*.4*w-ak*.35)-l.position.y)*Math.min(1,dt*14);return}
     if(ud.ank){ud.ank.rotation.x+=((air||boostPose?0:-(l.rotation.x+ud.knee.rotation.x)*.85)-ud.ank.rotation.x)*Math.min(1,dt*18)}
@@ -5299,7 +5310,7 @@ function update(dt){
     const tgt=P.jcK>0?-.95*P.jcK:boostPose?(cfg.G==='rev'?.12+(i?.06:0):.55+(i?.1:0)):air?(cfg.G==='rev'?.1+(i?.12:0):-.5+(i?.3:0)):Math.sin(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0)))*(cfg.G==='rev'?.36:cfg.G==='horse'?.55:.5)*Math.min(1,mv/6);l.rotation.x+=(tgt-l.rotation.x)*Math.min(1,dt*(boostPose?12:20))});
   if(cfg.G==='rev'){const dr=(P.jcK||0)*QK_DROP;legsRoot.position.y=-dr;mech.userData.jd=dr}
   if(legZ){const ly=legsRoot.rotation.y;upper.position.x=Math.sin(ly)*legZ;upper.position.z=Math.cos(ly)*legZ}// 上半身は常に脚（馬体）の前側に乗せる
-  upper.position.y=(cfg.G==='rex'?-hipY*.28*(P.rxK||0):0)+hipY+(cfg.G==='horse'?Math.abs(Math.sin(P.ph))*(AB.leg.act>0?.32:.12)*Math.min(1,mv/5):cfg.G==='tank'||air||P.hov>.25?0:cfg.G==='spider'?Math.abs(Math.sin(P.ph*2))*.05*(1-(P.ancK||0))-(P.tarD!=null?P.tarD:(P.ancK||0)*.35):(cfg.G==='rev'?Math.pow(Math.abs(Math.sin(P.ph)),.45)*.2*Math.min(1,mv/6):Math.abs(Math.sin(P.ph))*.1));if(cfg.G==='rev'&&P.jcK>0)upper.position.y-=P.jcK*QK_DROP;
+  upper.position.y=(cfg.G==='rex'?legsRoot.position.y:0)+hipY+(cfg.G==='horse'?Math.abs(Math.sin(P.ph))*(AB.leg.act>0?.32:.12)*Math.min(1,mv/5):cfg.G==='tank'||air||P.hov>.25?0:cfg.G==='spider'?Math.abs(Math.sin(P.ph*2))*.05*(1-(P.ancK||0))-(P.tarD!=null?P.tarD:(P.ancK||0)*.35):(cfg.G==='rev'?Math.pow(Math.abs(Math.sin(P.ph)),.45)*.2*Math.min(1,mv/6):Math.abs(Math.sin(P.ph))*.1));if(cfg.G==='rev'&&P.jcK>0)upper.position.y-=P.jcK*QK_DROP;
   // lock-on
   const inView=e=>{const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz);return d<120?(dx*fw.x+dz*fw.z)/(d||1):-1};
   // threat-weighted lock: nearer & in-front wins, close-in enemies win even off-centre, walls penalise
@@ -5541,7 +5552,8 @@ function hudUpdate(){
   lockHud(W,H);const lk=$('lock');
   if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=.72;{const sc=Math.max(.45,Math.min(lockT.type==='boss'?2.2:1,scrR(lockT,H)*2.5/40));lk.style.transform=`scale(${sc})`;/* keep the distance text readable */$('lockD').style.transform=`scale(${1/sc})`};$('lockD').textContent=Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m'}else lk.style.opacity=0}else lk.style.opacity=0;
   arms.forEach((a,i)=>{const r=ringRefs[i];if(!r)return;const Wp=a.W;let f,t;
-    if(Wp.gauss){const lv=gaussLv(a);f=a.rl>0?1-a.rl/a.rlT:lv/5;t=a.rl>0?'RELOAD':lv>=5?'MAX '+a.ammo:'CHG'+lv+' '+a.ammo;if(a.gmat)a.gmat.emissive.setRGB(.05*lv,.25*lv/5+.05*lv,.9*lv/5)}
+    {const sn=$('sn'+i);if(sn){const v=Wp.gauss&&!(a.rl>0)?String(a.ammo):'';if(sn.textContent!==v)sn.textContent=v}}
+    if(Wp.gauss){const lv=gaussLv(a);f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo;if(a.gmat)a.gmat.emissive.setRGB(.05*lv,.25*lv/5+.05*lv,.9*lv/5)}
     else if(Wp.kind==='gun'){f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo}
     else if(Wp.kind==='beam'){f=a.fireT>0?a.fireT/(Wp.maxT*U.bL):a.cd>0?0:a.ch;t=a.fireT>0?'FIRING':a.cd>0?'COOL':a.ch>=1?'FULL':a.ch>0?Math.round(a.ch*100)+'%':'READY'}
     else if(Wp.kind==='laser'){f=1-a.heat;t=a.oh?'OVERHEAT':a.lon?'MELT':'READY'}
