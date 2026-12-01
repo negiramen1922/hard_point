@@ -67,7 +67,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #bossW .hpb{height:9px}#bossW .hpb i{background:#e53a2a;transition:width .1s}#bossW .tk{position:absolute;top:-3px;bottom:-3px;width:2px;background:#ffe3c8;box-shadow:0 0 4px #000}
 #bossW.fin .tk:first-of-type{opacity:.35}#bossW.fin .hpb{box-shadow:0 0 0 1px #ff3a20,0 0 14px rgba(255,40,20,.7);animation:finp .5s infinite alternate}#bossW.fin .hpb i{background:linear-gradient(#ff7a4a,#c8100a)}#bossW.fin #bossN{color:#ff4a2a}
 @keyframes finp{to{box-shadow:0 0 0 1px #ff3a20,0 0 22px rgba(255,60,20,1)}}
-#gauge{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;pointer-events:none;overflow:visible}#gauge .tk{fill:none;stroke:rgba(239,232,218,.12);stroke-width:3;stroke-linecap:round}#gauge .fl{fill:none;stroke-width:3;stroke-linecap:round;opacity:.8}#gauge text{font:700 9px 'Chakra Petch',sans-serif;fill:#efe8da;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:2.5px}
+#gauge{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px;pointer-events:none;overflow:visible}#gauge .tk{fill:none;stroke:rgba(239,232,218,.12);stroke-width:3;stroke-linecap:round}#gauge .fl{fill:none;stroke-width:3;stroke-linecap:round;opacity:.8}#gauge text{font:700 10.5px 'Chakra Petch',sans-serif;fill:#efe8da;text-anchor:middle;paint-order:stroke;stroke:#000a;stroke-width:2.5px}
 #cross{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border:1px solid rgba(239,232,218,.5);border-radius:50%}
 #cross::after{content:"";position:absolute;left:50%;top:50%;width:3px;height:3px;margin:-1.5px;background:var(--ink);border-radius:50%}
 #lock{position:absolute;width:40px;height:40px;margin:-20px;opacity:0}
@@ -609,7 +609,7 @@ const WP={
   rkt:{n:'Volley',s:'Volley',ty:'ロケット',c:'軽',wt:9,am:'HE',tr:170,kind:'gun',rkt:true,rate:4,dmg:130,spin:0,spread:.02,mag:8,rl:5,vel:0,aoe:4.2,d:'直進するジェットロケット弾を素早く連射する。着弾で爆発し、群れをまとめて吹き飛ばす。撃ち切るとリロードは長め'},
   mini:{n:'Squall',s:'Squall',ty:'ガトリング',c:'軽',wt:8,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',rate:14,rmax:36,heatT:3,dmg:6.6,spin:.35,spread:.065,mag:300,rl:3.5,vel:120,d:'軽ガトリング。撃ち始めは遅いが、撃ち続けるほど連射が上がる。速くなるほど弾がばらけるので、遠くの敵には当たりにくい'},
   msl:{n:'Swarm',s:'Swarm',ty:'ミサイル',c:'軽',wt:9,am:'HE',tr:180,kind:'gun',msl:true,rate:4,dmg:64,spin:0,spread:0,mag:12,rl:3.8,vel:0,d:'照準の近くの敵を複数同時にロックオンし、1回押すとロックした敵へ一斉に撃ち尽くす誘導ミサイル。ロックしていないと撃てない'},
-  gauss:{n:'Gauss',s:'Gauss',ty:'レールガン',c:'軽',wt:11,am:'EN',tr:150,kind:'gun',gauss:true,rate:1,dmg:80,spin:0,spread:.003,mag:6,rl:2.4,vel:320,rng:150,aoe:2,d:'電磁加速で弾を撃ち出すレールガン。撃たずにいるあいだ砲身にチャージがたまり（5段階・約2.8秒で最大）、チャージが多いほど弾の威力と着弾地点の青い爆発が大きくなる。最大チャージで威力6倍'},
+  gauss:{n:'Gauss',s:'Gauss',ty:'レールガン',c:'軽',wt:11,am:'EN',tr:150,kind:'gun',gauss:true,rate:1,dmg:120,spin:0,spread:.003,mag:6,rl:2.4,vel:320,rng:150,aoe:2,d:'電磁加速で弾を撃ち出すレールガン。撃たずにいるあいだ砲身にチャージがたまり（5段階・約4.5秒で最大）、チャージが多いほど弾の威力と着弾地点の青い爆発が大きくなる。最大チャージで威力6倍'},
   harpoon:{n:'Gungnir',s:'Gungnir',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:220,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。銛は敵を貫通し、行きと帰りの両方で当たる。帰りは少し威力が落ちる。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
   saw:{n:'Grinder',s:'Grinder',ty:'回転ノコ',c:'軽',wt:10,am:'AP',kind:'saw',dps:520,range:8,d:'近接武器。振り回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍、切った敵は怯んで攻撃が止まり弾き飛ばされる'},
@@ -4295,7 +4295,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=173;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=174;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4632,12 +4632,13 @@ function buildGauge(){const g=$('gauge');if(!g)return;gRefs=[];let h='';const cn
   g.innerHTML=h}
 function gaugeUpdate(){if(!gRefs.length)return;arms.forEach((a,i)=>{const r=gRefs[i];if(!r)return;const W=a.W;let f=0,col='#efe8da',t='',op=.85;
   if(a.sp&&(P.dep||0)<.95){f=0;t='';op=.3}
-  else if(W.kind==='gun'){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else if(W.rmax){f=a.heat;col=`rgb(255,${Math.round(220-a.heat*170)},${Math.round(90-a.heat*80)})`;if(a.heat<.03){f=a.ammo/magOf(a);col='rgba(239,232,218,.55)'}}else{f=a.ammo/magOf(a)}}
+  else if(W.gauss){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else{const lv=gaussLv(a);f=a.ammo/magOf(a);col=lv>=5?'#5fe0ff':`rgb(${Math.round(239-lv*30)},${Math.round(232-lv*10)},${Math.round(218+lv*7)})`;t=a.ammo+(lv>=5?' MAX':lv?' CHG'+lv:'')}}
+  else if(W.kind==='gun'){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else if(W.rmax){t=String(a.ammo);f=a.heat;col=`rgb(255,${Math.round(220-a.heat*170)},${Math.round(90-a.heat*80)})`;if(a.heat<.03){f=a.ammo/magOf(a);col='rgba(239,232,218,.55)'}}else{f=a.ammo/magOf(a);t=String(a.ammo)}}
   else if(W.kind==='beam'){if(a.fireT>0){f=a.fireT/(W.maxT*U.bL);col='#ffffff';t='FIRE'}else if(a.cd>0){f=0;t=''}else{f=a.ch;col='#5fe0ff';if(a.ch>=1)t='MAX'}}
   else if(W.kind==='laser'){f=a.heat;col=a.oh?(Math.sin(now*20)>0?'#ff3020':'#7a1a10'):`rgb(255,${Math.round(150-a.heat*110)},40)`;if(a.oh)t='HEAT'}
   else if(W.kind==='flame'){if(a.rf>0){f=a.fuel;col='#ffd23a';t='FUEL'}else{f=a.fuel;col='#ff8a2a'}}
   else if(W.kind==='saw'){f=a.spin;col=(a.hot||0)>.05?'#ff6a2a':'#efe8da'}
-  else if(W.kind==='tesla'){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else{f=a.ammo/magOf(a);col='#5fe0ff'}}
+  else if(W.kind==='tesla'){if(a.rl>0){f=1-a.rl/a.rlT;col='#ffd23a';t='RELOAD'}else{f=a.ammo/magOf(a);col='#5fe0ff';t=String(a.ammo)}}
   else if(W.kind==='harpoon'){if(a.hp){f=a.hp==='out'?1-a.hd/W.range:.15;col='#ffd23a';t=a.hp==='out'?'':'RETURN'}else{f=a.cd>0?1-a.cd/W.cd:1}}
   else{f=a.guard;col='#7fe0ff'}
   const el=$('gf'+i);f=Math.max(0,Math.min(1,f));el.setAttribute('d',f>.01?gArc(r.r,r.a0,r.a0+(r.a1-r.a0)*f):'');el.style.stroke=col;el.style.opacity=op;
@@ -4699,8 +4700,8 @@ function fireBullet(from,dir,spread,vel,dmg,scale){
   const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.blu=0;b.am=null;b.spl=0;b.fo=curFo;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
   b.m.lookAt(from.x+dir.x,from.y+dir.y,from.z+dir.z);b.m.scale.setScalar(scale);return b;
 }
-const GAUSSM=[1,1.6,2.4,3.4,4.6,6];// damage by charge level: grows faster than the wait, so a full charge beats tapping
-const gaussLv=a=>Math.min(5,Math.floor((now-(a.lgs==null?-99:a.lgs))/.55));// Gauss charge level from the time since its last shot
+const GAUSSM=[1,1.4,2.1,3,4.2,6];// damage by charge level: grows faster than the wait, so a full charge beats tapping
+const gaussLv=a=>Math.min(5,Math.floor((now-(a.lgs==null?-99:a.lgs))/.9));// Gauss charge level from the time since its last shot
 let curLife=0,curFo=null;function shoot(a,tgt){curFo=a.W.fo||null;if(!a.inB)a.lf=now;/* every gun remembers its last shot, so tapping can't beat the fire rate */curLife=a.W.rng&&a.W.vel?a.W.rng/a.W.vel:0;try{shoot0(a,tgt)}finally{curLife=0;curFo=null}}
 function shoot0(a,tgt){
   const W=a.W;if(a.mzp){a.mzi=((a.mzi||0)+1)%a.mzp.length;a.mz.position.copy(a.mzp[a.mzi]);if(a.fl)a.fl.position.copy(a.mz.position)}a.mz.getWorldPosition(tv);
