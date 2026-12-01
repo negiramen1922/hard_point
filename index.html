@@ -1209,7 +1209,10 @@ function buildLevel0(kind){
 function pushOut(p,r,y,np){const L=np?blds:blds.concat(props.filter(q=>q.alive));for(const b of L){if(y>=b.h-.3)continue;const dx=p.x-b.x,dz=p.z-b.z,ox=dx-cl(dx,-b.hw,b.hw),oz=dz-cl(dz,-b.hd,b.hd),d2=ox*ox+oz*oz;
   if(d2<r*r){if(d2>1e-6){const d=Math.sqrt(d2);p.x+=ox/d*(r-d);p.z+=oz/d*(r-d)}else{const px=b.hw-Math.abs(dx)+r,pz=b.hd-Math.abs(dz)+r;if(px<pz)p.x+=Math.sign(dx||1)*px;else p.z+=Math.sign(dz||1)*pz}}}}
 function inBld(p,m){m=m||0;for(const b of blds){if(p.y<b.h&&Math.abs(p.x-b.x)<b.hw+m&&Math.abs(p.z-b.z)<b.hd+m)return true}return false}
-function floorAt(x,z,y,r){let f=0;for(const b of blds.concat(props.filter(q=>q.alive))){if(y>=b.h-.6&&Math.abs(x-b.x)<b.hw+r*.5&&Math.abs(z-b.z)<b.hd+r*.5)f=Math.max(f,b.h)}return f}
+/* NIDHOGG's quicksand really sinks the ground: a smooth funnel around its centre (the mech walks down into it) */
+const SINK={x:0,z:0,R:24,D:0,on:false};function sinkAt(x,z){if(!SINK.D)return 0;const r=Math.hypot(x-SINK.x,z-SINK.z);if(r>=SINK.R)return 0;const u=1-r/SINK.R;return SINK.D*u*u*(3-2*u)}
+function groundSink(){const P=ground.geometry.attributes.position;if(!SINK.D&&!SINK.on)return;let any=false;for(let i=0;i<P.count;i++){const x=P.getX(i),z=-P.getY(i);if(Math.abs(x-SINK.x)>SINK.R+5||Math.abs(z-SINK.z)>SINK.R+5){continue}if(Math.hypot(x,z)>ARENA+4)continue;P.setZ(i,-sinkAt(x,z));any=true}if(any){P.needsUpdate=true;ground.geometry.computeVertexNormals()}SINK.on=SINK.D>0}
+function floorAt(x,z,y,r){let f=-sinkAt(x,z);for(const b of blds.concat(props.filter(q=>q.alive))){if(y>=b.h-.6&&Math.abs(x-b.x)<b.hw+r*.5&&Math.abs(z-b.z)<b.hd+r*.5)f=Math.max(f,b.h)}return f}
 function segBox(ax,ay,az,bx,by,bz,b){let t0=0,t1=1;const sl=(a,d,mn,mx)=>{if(Math.abs(d)<1e-9)return a>=mn&&a<=mx;let u=(mn-a)/d,v=(mx-a)/d;if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);return t0<=t1};
   if(!sl(ax,bx-ax,b.x-b.hw,b.x+b.hw)||!sl(ay,by-ay,0,b.h)||!sl(az,bz-az,b.z-b.hd,b.z+b.hd))return 1;return t0}
 
@@ -3104,8 +3107,10 @@ function makeMole(mt,s){const lh=.7*s,cy=lh+.55*s,root=new THREE.Group(),g=new T
 // HRUNGNIR: charges are its main attack (more in a row each phase), pincer sweep up close, venom shots from the tail
 function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.phs||0,C=e.ex.claws;
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;
-  if(e.tst>0)e.tst-=dt;if(e.tail)e.tail.rotation.x=e.tsl>0?(e.tsl>.18?-.45*Math.min(1,(1.1-e.tsl)/.4):.75):Math.sin(now*2.2)*.06-(e.tst>0?.55*Math.sin((1-e.tst/.5)*Math.PI):0);
-  C.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(e.hs==='aim'?-.55:e.sw>0?.7*Math.sin((1-e.sw/.4)*Math.PI):Math.sin(now*3+i)*.1)});if(e.sw>0)e.sw-=dt;
+  if(e.tst>0)e.tst-=dt;{let tx=Math.sin(now*2.2)*.06-(e.tst>0?.55*Math.sin((1-e.tst/.5)*Math.PI):0),bp=0;
+   if(e.tsl>0){const t=1.1-e.tsl;if(t<.55){const k=t/.55,kk=k*k*(3-2*k);tx=-.75*kk;bp=-.1*kk}else if(t<.75){const k=(t-.55)/.2;tx=-.75+1.7*k;bp=-.1+.26*k}else{const k=Math.min(1,(t-.75)/.35);tx=.95*(1-k);bp=.16*(1-k)}}
+   /* sand scoop: claws dig in and down, then fling up as the sand flies */let cx=0;if(e.sw>0){const u=1-e.sw/.6;if(u<.4){cx=.65*(u/.4);bp+=.1*(u/.4)}else{const k=(u-.4)/.6;cx=.65-1.6*Math.sin(Math.min(1,k*1.6)*Math.PI*.5)*(1-k*.5);bp+=.1-.22*Math.sin(k*Math.PI)}}
+   if(e.tail)e.tail.rotation.x=tx;C.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(e.hs==='aim'?-.55:e.sw>0?.35:Math.sin(now*3+i)*.1);a.rotation.x=cx});e.tlt=Math.abs(bp)>.005?{x:bp,y:0,z:0}:null}if(e.sw>0)e.sw-=dt;
   if(e.hs){e.ht+=dt;
     if(e.hs==='aim'){t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(t2,Math.min(1,dt*4)).normalize();e.tyaw=Math.atan2(e.bdir.x,e.bdir.z);const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=e.tyaw;W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));
       if(rnd()<.5)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),1.4,0x9a7048,.5);
@@ -3117,7 +3122,7 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
       const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<5&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?340:300,t2,P.pos.clone().setY(2),'HRUNGNIRの突撃');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,7);shake=Math.max(shake,1);SFX.bossLand(P.pos)}
       if(stop){e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8)}}}
     return true}
-  e.tyaw=la(e.tyaw,ty,dt*2.4);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
+  e.tyaw=la(e.tyaw,ty,dt*1.5);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
   p.x+=(ux*want-uz*sd*.8)*e.spd*1.5*dt;p.z+=(uz*want+ux*sd*.8)*e.spd*1.5*dt;
   if(e.rcd==null)e.rcd=2.5;e.rcd-=dt;
   if(e.rcd<=0&&d>12&&!(e.tsl>0)&&!e.hsp){e.hs='aim';e.ht=0;e.hk=ph>=2?3:ph>=1?2:1;e.bdir=new V(ux,0,uz);e.wl=makeLine(7);toast(e.hk>1?'HRUNGNIR 連続突撃！ 赤い線から離れろ':'HRUNGNIR 突撃！ 赤い線から離れろ');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);return true}
@@ -3129,13 +3134,13 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
     if(k>=1){e.hsp=null;e.cd=Math.max(e.cd,1)}return true}
   e.hspc=(e.hspc==null?3:e.hspc)-dt;if(e.hspc<=0&&d<12&&!(e.tsl>0)){e.hspc=ph>=2?5:ph>=1?6.5:8;e.hsp={t:0,y0:e.tyaw,dr:rnd()<.5?1:-1};dropWarn(e.warn);e.warn=makeWarn(p,11);toast('HRUNGNIR 尾の回転！ 跳ぶか離れろ');bossVoice(e,p,1,.4);return true}
   // tail slam: warning ring at the player's spot, stinger stabs down, leaves a venom pool
-  if(e.tsl>0){e.tsl-=dt;const W=e.tw&&e.tw.userData;if(W){W.inner.scale.setScalar(Math.max(.02,e.tsl/1.1));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*16))}
+  if(e.tsl>0){const was=e.tsl;e.tsl-=dt;if(was>.47&&e.tsl<=.47&&e.tp){e.muz.getWorldPosition(t3);lobShell(t3.clone(),e.tp.clone(),'HRUNGNIRの尾撃',{T:.29,R:.2,dmg:0,h:9,sz:2.4});SFX.thrust(false)}const W=e.tw&&e.tw.userData;if(W){W.inner.scale.setScalar(Math.max(.02,e.tsl/1.1));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*16))}
     if(e.tsl<=.18&&!e.tdone){e.tdone=1;dropWarn(e.tw);e.tw=null;const c=e.tp;explode(c.clone().setY(1),1.8,true);SFX.bossLand(c);shake=Math.max(shake,.7);addPool(c.x,c.z,5.5,ph>=2?8:6,60,'HRUNGNIRの毒だまり');
       const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<5.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(200*(1-dd/8),t2,P.pos.clone().setY(2),'HRUNGNIRの尾撃',1)}}}
   e.tcd=(e.tcd==null?5:e.tcd)-dt;if(e.tcd<=0&&!(e.tsl>0)&&d>9&&d<34){e.tcd=(ph>=2?5.5:ph>=1?7:8.5)+rnd()*1.5;e.tsl=1.1;e.tdone=0;const tx=P.pos.x+P.vel.x*.8,tz=P.pos.z+P.vel.z*.8;e.tp=new V(tx,0,tz);e.tw=makeWarn(e.tp,5.5);toast('HRUNGNIR 尾の毒針！ 赤い円から離れろ');play('screech',sp(p,.5,.4))}
   // sand spray: scoop sand with the claws, shotgun cone
-  e.ssc=(e.ssc==null?3:e.ssc)-dt;if(e.ssc<=0&&d<24&&d>e.r+3&&!(e.tsl>0)){e.ssc=(ph>=1?4.6:5.8)+rnd();e.sw=.4;const a0=Math.atan2(ux,uz),n=ph>=2?9:7;curVol=++eVol;for(let q=0;q<n;q++){const a=a0+(q/(n-1)-.5)*1.0;eShoot(e,t2.set(Math.sin(a),0,Math.cos(a)),17+rnd()*4,40,'yel',1.5,new V(p.x+ux*4,1.6,p.z+uz*4))}curVol=0;
-    for(let k=0;k<8;k++)puff(t3.set(p.x+ux*5+(rnd()-.5)*4,.6,p.z+uz*5+(rnd()-.5)*4),1.6,0x9a7048,1.2);SFX.clank(false)}
+  e.ssc=(e.ssc==null?3:e.ssc)-dt;if(e.ssc<=0&&d<24&&d>e.r+3&&!(e.tsl>0)){e.ssc=(ph>=1?4.6:5.8)+rnd();e.sw=.6;for(let k=0;k<5;k++)puff(t3.set(p.x+ux*5+(rnd()-.5)*4,.4,p.z+uz*5+(rnd()-.5)*4),1.2,0x9a7048,.3);setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;const ux2=Math.sin(e.tyaw),uz2=Math.cos(e.tyaw),a0=Math.atan2(ux2,uz2),n=ph>=2?9:7;curVol=++eVol;for(let q=0;q<n;q++){const a=a0+(q/(n-1)-.5)*1.0;eShoot(e,t2.set(Math.sin(a),.08,Math.cos(a)).normalize(),17+rnd()*4,40,'yel',1.5,new V(p.x+ux2*4,2.4,p.z+uz2*4))}curVol=0;
+    for(let k=0;k<10;k++)puff(t3.set(p.x+ux2*5+(rnd()-.5)*4,1.2+rnd()*2,p.z+uz2*5+(rnd()-.5)*4),1.7,0x9a7048,2.2);SFX.clank(false)},260)}
   e.scd=(e.scd==null?1:e.scd)-dt;if(d<e.r+5&&e.scd<=0){e.scd=1.7;e.sw=.4;SFX.clank(true);shake=Math.max(shake,.4);for(let k=0;k<5;k++)puff(t3.set(p.x+ux*5+(rnd()-.5)*4,.5,p.z+uz*5+(rnd()-.5)*4),1.4,0x9a7048,.6);
     if(d<e.r+4.5&&P.y<4){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(170,t2,P.pos.clone().setY(2),'HRUNGNIRの鋏');P.vel.addScaledVector(t2,-16)}}
   e.cd-=dt;if(e.cd<=0&&d>14&&d<80&&!e.hsp){e.cd=ph>=2?2.4:3.2;e.tst=.5;setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;e.muz.getWorldPosition(t3);tv.set(P.pos.x-t3.x,P.y+2.4-t3.y,P.pos.z-t3.z).normalize();const a0=Math.atan2(tv.x,tv.z),n=ph>=2?7:ph>=1?5:3;curVol=++eVol;
@@ -3161,10 +3166,10 @@ function nidSculpt(seg,head,root){if((WIP.nidModel&&!window.HP_TEST)||!MD.w_nid|
   for(const sg of seg)sg.g.traverse(o=>{if(o.isMesh)o.visible=false});head.traverse(o=>{if(o.isMesh)o.visible=false});
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(b(d.p)),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(b(d.u)),2));
   g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(b(d.n)),3));g.setAttribute('wrm',new THREE.BufferAttribute(new Float32Array(b(d.w)),4));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b(d.i)),1));
-  const M=wpMat('nid').clone(),U={wA:{value:new V()},wB:{value:new V()},wC:{value:new V()},wS:{value:NIDS},wL:{value:1},wN:{value:30}};
-  M.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute vec4 wrm;uniform vec3 wA,wB,wC;uniform float wS,wL,wN;\n'+sh.vertexShader
+  const M=wpMat('nid').clone(),U={wA:{value:new V()},wB:{value:new V()},wC:{value:new V()},wS:{value:NIDS},wL:{value:1},wN:{value:30},wO:{value:0}};
+  M.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute vec4 wrm;uniform vec3 wA,wB,wC;uniform float wS,wL,wN,wO;\n'+sh.vertexShader
     .replace('#include <beginnormal_vertex>','float wt=1.-(1.-wrm.x)*wL,tc=clamp(wt,0.,1.),wu=1.-tc;vec3 wT=normalize(2.*wu*(wB-wA)+2.*tc*(wC-wB));vec3 wX=normalize(vec3(1.,0.,0.)-wT*wT.x);vec3 wZ=cross(wX,wT);/* the head is placed rigidly off the curve end: near t=1 the curve slows down, which squashed the round mouth */float wD=(1.-wrm.x)*wL*wN,wH=1.-smoothstep(3.,7.,wD);vec3 cT=normalize(wC-wB),cX=normalize(vec3(1.,0.,0.)-cT*cT.x),cZ=cross(cX,cT);vec3 objectNormal=normalize(mix(wX*normal.x+wT*normal.y+wZ*normal.z,cX*normal.x+cT*normal.y+cZ*normal.z,wH));')
-    .replace('#include <begin_vertex>','vec3 transformed=mix(wu*wu*wA+2.*wu*tc*wB+tc*tc*wC+wT*(wt-tc)*wN+(wX*wrm.y+wT*wrm.z+wZ*wrm.w)*wS,wC-cT*wD+(cX*wrm.y+cT*wrm.z+cZ*wrm.w)*wS,wH);')};
+    .replace('#include <begin_vertex>','/* mouth: the front ring of the head flares open (wO) */float mF=1.-smoothstep(0.,2.6,wD),fl=1.+wO*mF*.38;vec3 transformed=mix(wu*wu*wA+2.*wu*tc*wB+tc*tc*wC+wT*(wt-tc)*wN+(wX*wrm.y+wT*wrm.z+wZ*wrm.w)*wS,wC-cT*wD+(cX*wrm.y*fl+cT*wrm.z+cZ*wrm.w*fl)*wS,wH);')};
   M.customProgramCacheKey=()=>'nidbend';const m=new THREE.Mesh(g,M);m.frustumCulled=false;root.add(m);return{m,U,Ls:d.Ls}}
 // feed the current curve (_w0,_w1,_w2, root-local) to the bent model
 function nidCurve(X,show){const N=X.nm;if(!N)return;N.m.visible=show;N.U.wA.value.copy(_w0);N.U.wB.value.copy(_w1);N.U.wC.value.copy(_w2);
@@ -3173,8 +3178,8 @@ function nidCurve(X,show){const N=X.nm;if(!N)return;N.m.visible=show;N.U.wA.valu
 function wormReach(){return cfg.G==='drone'?22:8}
 function bez(a,b,c,t,o){const u=1-t;return o.set(u*u*a.x+2*u*t*b.x+t*t*c.x,u*u*a.y+2*u*t*b.y+t*t*c.y,u*u*a.z+2*u*t*b.z+t*t*c.z)}
 function bezT(a,b,c,t,o){return o.set(2*(1-t)*(b.x-a.x)+2*t*(c.x-b.x),2*(1-t)*(b.y-a.y)+2*t*(c.y-b.y),2*(1-t)*(b.z-a.z)+2*t*(c.z-b.z)).normalize()}
-function wormPose(e,ext,lean,hg){const X=e.ex,cy=e.y,H=18*ext*(hg==null?1:hg);
-  _w0.set(0,-cy-9,0);_w1.set(0,-cy+H*.8,-lean*.25*ext);_w2.set(Math.sin(now*1.3)*1.3*ext,-cy+H,lean*ext);
+function wormPose(e,ext,lean,hg){const X=e.ex,cy=e.y,H=18*ext*(hg==null?1:hg),fw=e.ws==='emerged'?1:0;
+  _w0.set(0,-cy-9,0);_w1.set(0,-cy+H*(.8+.3*fw),-lean*.25*ext*(1-fw));_w2.set(Math.sin(now*1.3)*1.3*ext*(1-.6*fw),-cy+H*(1-.2*fw),lean*ext*(1+fw));
   wormApply(e,ext>.04)}
 // lay the segments/head (and the bent model) along the current _w0.._w2 curve
 function wormApply(e,show){const X=e.ex,cy=e.m.position.y,N=X.seg.length;for(let k=0;k<N;k++){const t=(k+1)/(N+1),sg=X.seg[k];bez(_w0,_w1,_w2,t,_wa);bezT(_w0,_w1,_w2,t,_wb);sg.g.position.copy(_wa);sg.g.quaternion.setFromUnitVectors(up,_wb);sg.g.visible=show&&_wa.y>-cy-sg.r*.7}
@@ -3210,12 +3215,12 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
   else if(e.ws==='emerged'&&!e.wm){const o=ph>=1?['spit','vortex']:['spit'];e.wm=o[(e.wmi=(e.wmi==null?-1:e.wmi)+1)%o.length];e.wt=0;e.hid=false;
     if(e.wm==='vortex'){nidRing(e);e.bm.visible=true;e.vT=1;toast('NIDHOGG 流砂！ 引き込まれるな');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
   else if(e.ws==='emerged'&&e.wm==='vortex'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw+=dt*1.2;lean=3;const B=e.bm,dur=ph>=2?5:4.2,f=Math.min(1,e.wt/.6)*Math.min(1,(dur-e.wt)/.4);
-    B.position.set(p.x,.08,p.z);B.rotation.z+=dt*2.5;B.material.opacity=.5*Math.max(0,f);B.scale.setScalar(.6+.4*Math.max(0,f));
-    if(rnd()<dt*40){const a=rnd()*TAU,r=4+rnd()*14;puff(t3.set(p.x+Math.cos(a)*r,.4,p.z+Math.sin(a)*r),1.4,0x9a7048,.4)}
-    if(d<19&&d>e.r+1.5&&P.y<3&&f>0){const pull=(ph>=2?7.5:6.5)*f*(1-d/24);P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
+    B.visible=false;SINK.x=p.x;SINK.z=p.z;SINK.R=26;SINK.D=7*Math.max(0,f);groundSink();
+    /* sand streams spiral down the funnel */if(rnd()<dt*60){const a=rnd()*TAU,r=5+rnd()*20;e.vsp=e.vsp||[];puff(t3.set(p.x+Math.cos(a)*r,-sinkAt(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)+.4,p.z+Math.sin(a)*r),1.6+rnd(),0x9a7048,.2)}if(rnd()<dt*10)spark(t3.set(p.x+(rnd()-.5)*6,-SINK.D+1,p.z+(rnd()-.5)*6),2,6);
+    if(d<25&&d>e.r+1.5&&P.y<3&&f>0){const pull=(ph>=2?7.5:6.5)*f*(1-d/30);P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
     if(d<e.r+3&&P.y<4){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(160*dt,t2,P.pos.clone().setY(2),'NIDHOGGの流砂',1)}
     e.vT-=dt;if(e.vT<=0){e.vT=ph>=2?1:1.3;e.spit=.18;e.muz.getWorldPosition(t3);lobShell(t3.clone(),new V(P.pos.x+P.vel.x*1.2,0,P.pos.z+P.vel.z*1.2),'NIDHOGGの岩石弾',{rock:1,T:1.5,R:5,dmg:170,h:16,sz:1.5});SFX.bossShot(p)}
-    if(e.wt>dur){B.visible=false;e.ws='dive';e.wt=0;e.quick=0;e.wm=null}}
+    if(e.wt>dur){B.visible=false;SINK.D=0;groundSink();e.ws='dive';e.wt=0;e.quick=0;e.wm=null}}
   else if(e.ws==='emerged'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw=la(e.tyaw,ty,dt*1.6);
     e.vT-=dt;if(e.vT<=0){e.vT=ph>=2?.6:ph>=1?.75:.9;e.spit=.18;e.muz.getWorldPosition(t3);const n=2;
       for(let k=0;k<n;k++){let tx,tz;if(k===0){tx=P.pos.x+P.vel.x*1.4;tz=P.pos.z+P.vel.z*1.4}else{const a=rnd()*TAU,rr=5+rnd()*16;tx=P.pos.x+Math.cos(a)*rr;tz=P.pos.z+Math.sin(a)*rr}const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}
@@ -3224,7 +3229,8 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
   else if(e.ws==='dive'){lean=3;e.ext=Math.max(0,1-e.wt/(e.quick?.35:.8));if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),2,0x9a7048,1.5);
     if(e.ext<=0){e.ws='under';e.wt=0;if(!e.quick)e.nA=0;e.hid=true;for(let k=0;k<12;k++)puff(t3.set(p.x+(rnd()-.5)*8,.5,p.z+(rnd()-.5)*8),2.2,0x9a7048,2);SFX.boom(1.6,p)}}
   if(!e.hid)X.mound.visible=false;
-  if(e.spit>0&&!(e.ws==='emerged'&&e.wm==='spit'))e.spit-=dt;if(!e.cpose)wormPose(e,e.ext*(e.spit>0?.95:1),lean);X.mouth.material.color.setRGB(1,.42+(e.spit>0?.35:0),.16);
+  if(e.spit>0&&!(e.ws==='emerged'&&e.wm==='spit'))e.spit-=dt;
+  {let wo=.12,hg=1;if(e.ws==='emerged'&&e.wm==='spit'){const k=e.vT<.45?Math.max(0,(.45-e.vT)/.45):0,sp=e.spit>0?e.spit/.18:0;lean=6-2.2*k+3*sp;hg=1+.07*k-.05*sp;wo=Math.max(k*.9,sp)+.1}else if(e.ws==='burst'||e.ws==='warn')wo=.8;if(X.nm)X.nm.U.wO.value+=(wo-X.nm.U.wO.value)*Math.min(1,dt*14);if(!e.cpose)wormPose(e,e.ext*(e.spit>0?.97:1),lean,hg)}X.mouth.material.color.setRGB(1,.42+(e.spit>0?.35:0),.16);
   return true}
 // NIDHOGG PHASE 2+: LEAP — the head bursts out of the ground at the mound, the whole worm arcs through the air over the player
 // and dives into a marked spot beyond; PHASE 3 chains two. The root rides under the head so hits land on the visible worm.
@@ -3745,7 +3751,7 @@ function kill(e){const i=enemies.indexOf(e);if(i<0)return;stunStarsOff(e);if(e.t
   if(e.type==='boss'&&e.js==='air'){e.hp=Math.max(e.hp,1);return}
   if(state==='play'&&!TUT&&!TEST&&!e.wipe){dexAdd(e);dropScrap(e);xsDrop(e)}else if(state==='play'&&!TUT&&!TEST){dexAdd(e);dropScrap(e)}
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);if(dd>.5&&state==='play'&&(e===lockT||e.type==='boss'))popE(e,dd,now-(e.crt||-9)<.5?'crit':'big');e.dacc=0}
-  if(e.type==='boss'){dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;dropFx(e.bm);dropFx(e.bc);dropFx(e.gsh);if(e.glow)e.glow.visible=false;e.bs=null;megaLoop(false);e.js=null;e.m.scale.set(1,1,1);enemies.splice(i,1);if(lockT===e)lockT=null;score+=5000;dying.push({e,t:0,next:0});toSpawn=[];for(const q of portals)scene.remove(q.g);portals.length=0;for(const b of eb){b.on=false;b.m.visible=false}const rest=enemies.slice();rest.forEach(o=>o.wipe=1);rest.forEach((o,k)=>setTimeout(()=>{if(enemies.includes(o))kill(o)},300+k*90));return}
+  if(e.type==='boss'){if(e.kind==='nidhogg'&&SINK.D){SINK.D=0;groundSink()}dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;dropFx(e.bm);dropFx(e.bc);dropFx(e.gsh);if(e.glow)e.glow.visible=false;e.bs=null;megaLoop(false);e.js=null;e.m.scale.set(1,1,1);enemies.splice(i,1);if(lockT===e)lockT=null;score+=5000;dying.push({e,t:0,next:0});toSpawn=[];for(const q of portals)scene.remove(q.g);portals.length=0;for(const b of eb){b.on=false;b.m.visible=false}const rest=enemies.slice();rest.forEach(o=>o.wipe=1);rest.forEach((o,k)=>setTimeout(()=>{if(enemies.includes(o))kill(o)},300+k*90));return}
   if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)toast('大型ミサイルを撃墜！')}
   explode(e.m.position,{gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15);if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+={gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type]*(e.elite?3:1);if(e.elite&&!e.wipe)toast('強化個体を撃破！');if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,0x2a5a40,.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;
 }
@@ -3878,7 +3884,7 @@ function updateScraps(dt){for(const o of scraps){if(!o.on)continue;const p=o.g.p
   if(d<2.4&&Math.abs(dy)<4){o.on=false;o.g.visible=false;SCRAP+=o.val;P.runScrap=(P.runScrap||0)+o.val;saveScrap();play('ui',{v:.25,rate:1.7});spark(p,3,4)}}}
 function clearScraps(){for(const o of scraps){o.on=false;o.g.visible=false}}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
-function clearField(){DCQ=null;if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals)scene.remove(q.g);portals.length=0;for(const e of enemies){scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
+function clearField(){DCQ=null;if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals)scene.remove(q.g);portals.length=0;for(const e of enemies){scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null;const TOUCH=matchMedia('(pointer:coarse)').matches;
 const TSTEPS=[
@@ -4268,7 +4274,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=163;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=164;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5410,6 +5416,8 @@ function update(dt){
     if(!(e.pj>0))p.y=(e.hid?-(e.r+6):e.y)+(e.type==='flyer'||e.type==='manta'||(e.type==='drifa'&&!e.dv)?Math.sin(now*1.5+e.ph)*.8:0);}{const mv=e.wlx==null?0:Math.hypot(p.x-e.wlx,p.z-e.wlz);e.wlx=p.x;e.wlz=p.z;e.wa=(e.wa||0)+((Math.min(1,mv/Math.max(dt,1e-4)/Math.max(2,e.spd*.6)))-(e.wa||0))*Math.min(1,dt*5);e.wp+=Math.min(mv*3.2/Math.max(1,e.r*.45),dt*e.spd*1.6)}if(e.type==='boss'){const si=Math.floor(e.wp/Math.PI);if(si!==e.ls){e.ls=si;SFX.bossStep(p);const dd=p.distanceTo(P.pos);if(dd<45)shake=Math.max(shake,.25*(1-dd/45));puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.5,0x5a4a3a,.4)}}if(e.type==='hound'){for(const L of e.legs)L.hip.rotation.x=e.pj>0?(L.hip.position.z>0?-.9:.9):Math.sin(e.wp*1.5+L.ph)*.85}else if(e.type==='skoll'){const mv=e.slx==null?0:Math.hypot(p.x-e.slx,p.z-e.slz);e.slx=p.x;e.slz=p.z;const sp=mv/Math.max(dt,1e-4);e.sa=(e.sa||0)+((Math.min(1,sp/6))-(e.sa||0))*Math.min(1,dt*6);e.gph=(e.gph||0)+Math.min(mv*1.9,dt*28);
       for(const L of e.legs){const c=e.gph+L.ph,sx=Math.sign(L.hip.position.x)||1;L.hip.rotation.y=Math.cos(c)*.34*e.sa;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.42*e.sa;L.hip.position.y=L.by}
       const B=e.mdl||null;if(e.ex&&e.ex.claws){const fl=e.dsh>0?1:0;e.cfl=(e.cfl||0)+(fl-(e.cfl||0))*Math.min(1,dt*10);e.ex.claws.forEach((a,i)=>{const sd=i?1:-1;a.rotation.y=sd*(.12*Math.sin(now*2.2+e.ph+i)+.55*e.cfl);a.rotation.x=-.25*e.cfl})}}
+    else if(e.kind==='hrungnir'){const yw=e.tyaw||0,dy=Math.abs(((yw-(e.lyw==null?yw:e.lyw))%TAU+TAU*1.5)%TAU-Math.PI);e.lyw=yw;e.wp+=dy*2.4;e.wa=Math.max(e.wa||0,Math.min(1,dy/Math.max(dt,1e-4)/1.1));const wa=e.wa;
+      for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.15+L.ph;L.hip.rotation.y=Math.cos(c)*.3*wa;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.36*wa;L.hip.position.y=L.by}}
     else if(e.kind==='crab'){const wa=e.wa==null?1:e.wa;for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.3+L.ph;L.hip.rotation.z=sx*(Math.max(0,Math.sin(c))*.42*wa+.05*Math.sin(now*2+L.ph));L.hip.rotation.y=Math.cos(c)*.22*wa;L.hip.position.y=L.by}}
     else{const wa=e.wa==null?1:e.wa;for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35)*wa;L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)*wa}}
     if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.tlt){/* stunned bosses: tilt on top of the facing set above */e.m.rotation.x+=e.tlt.x;e.m.rotation.y+=e.tlt.y;e.m.rotation.z+=e.tlt.z}
