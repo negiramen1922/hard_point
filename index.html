@@ -612,8 +612,8 @@ const WP={
   mini:{n:'Squall',s:'Squall',ty:'ガトリング',c:'軽',wt:8,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',rate:14,rmax:36,heatT:3,dmg:6.6,spin:.35,spread:.065,mag:300,rl:3.5,vel:120,d:'軽ガトリング。撃ち始めは遅いが、撃ち続けるほど連射が上がる。速くなるほど弾がばらけるので、遠くの敵には当たりにくい'},
   msl:{n:'Swarm',s:'Swarm',ty:'ミサイル',c:'軽',wt:9,am:'HE',tr:180,kind:'gun',msl:true,rate:4,dmg:64,spin:0,spread:0,mag:12,rl:3.8,vel:0,d:'照準の近くの敵を複数同時にロックオンし、1回押すとロックした敵へ一斉に撃ち尽くす誘導ミサイル。ロックしていないと撃てない'},
   gauss:{n:'Gauss',s:'Gauss',ty:'レールガン',c:'軽',wt:11,am:'EN',tr:150,kind:'gun',gauss:true,rate:1,dmg:120,spin:0,spread:.003,mag:6,rl:2.4,vel:320,rng:150,aoe:2,d:'電磁加速で弾を撃ち出すレールガン。撃たずにいるあいだ砲身にチャージがたまり（5段階・約4.5秒で最大）、チャージが多いほど弾の威力と着弾地点の青い爆発が大きくなる。最大チャージで威力6倍'},
-  ion:{n:'Ion',s:'Ion',ty:'プラズマキャノン',c:'軽',wt:10,am:'EN',tr:170,kind:'gun',plasma:true,burst:3,bi:.09,rate:.9,dmg:75,spin:0,spread:.012,mag:18,rl:2.6,vel:75,rng:120,aoe:2,d:'青い電撃の弾を3点バーストで撃つプラズマキャノン。撃つたびに反動で砲身が下がる。弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった青い液体のボトルがマガジンで、撃つほど液が減っていく'},
-  nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:1.4,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
+  ion:{n:'Ion',s:'Ion',ty:'プラズマキャノン',c:'軽',wt:10,am:'EN',tr:170,kind:'gun',plasma:true,burst:3,bi:.09,rate:.9,dmg:75,spin:0,spread:.012,mag:18,rl:2.6,vel:75,rng:120,aoe:1.2,d:'青い電撃の弾を3点バーストで撃つプラズマキャノン。撃つたびに反動で砲身が下がる。弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった青い液体のボトルがマガジンで、撃つほど液が減っていく'},
+  nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:.8,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
   harpoon:{n:'Gungnir',s:'Gungnir',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:220,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。銛は敵を貫通し、行きと帰りの両方で当たる。帰りは少し威力が落ちる。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
   saw:{n:'Grinder',s:'Grinder',ty:'回転ノコ',c:'軽',wt:10,am:'AP',kind:'saw',dps:520,range:8,d:'近接武器。振り回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍、切った敵は怯んで攻撃が止まり弾き飛ばされる'},
@@ -4331,7 +4331,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=180;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=181;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4747,7 +4747,7 @@ function shoot0(a,tgt){
     const b=fireBullet(tv,t2,sp,W.vel,dm,W.burst?1.5:1.25);b.aoe=W.aoe;b.am='EN';b.blu=1;b.pl=W.burst?1.25:1;b.m.visible=false;b.vis=plasmaVis();b.vis.position.copy(b.m.position);b.life=curLife||1.5;spark(tv,3,8);
     muzL.intensity=W.burst?4:2.5;muzL.color.setHex(0x60b8ff);muzL.position.copy(tv);shake=Math.max(shake,W.burst?.14:.06);a.w.position.z=W.burst?-.38:-.12;
     if(a.bar)a.gf=now;if(W.burst||now-(a.ls||0)>.07){play('ar',{v:W.burst?.75:.5,rate:W.burst?1.7:2.1,lim:170});play('beamFire',{v:W.burst?.18:.08,rate:2.2,lim:170});a.ls=now}return}
-  if(W.gauss){const lv=gaussLv(a);a.lgs=now;const dm=W.dmg*GAUSSM[lv]*twM()*fpM(),R=W.aoe+lv;aimDir(tv,tgt,t2,a);
+  if(W.gauss){const lv=gaussLv(a);a.lgs=now;const dm=W.dmg*GAUSSM[lv]*twM()*fpM(),R=W.aoe+1.5*lv;aimDir(tv,tgt,t2,a);
     const b=fireBullet(tv,t2,W.spread,W.vel,dm,1.4+lv*.3);b.aoe=R;b.am='EN';b.blu=1;b.m.material=gsMat;b.life=curLife||.5;
     muzL.intensity=3+lv;muzL.color.setHex(0x60c8ff);muzL.position.copy(tv);shake=Math.max(shake,.12+lv*.06);a.w.position.z=-.2-lv*.06;spark(tv,4+lv*3,10+lv*3);
     play('ar',{v:.9+lv*.08,rate:.62-lv*.03});if(lv>=3)play('beamFire',{v:.35+lv*.08});P.vel.x-=t2.x*lv*.8;P.vel.z-=t2.z*lv*.8;return}
