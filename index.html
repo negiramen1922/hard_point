@@ -3971,7 +3971,7 @@ function openSheet(k){
   $('opts').innerHTML=Object.keys(src).filter(id=>!sc||src[id].c===sc).map(id=>{const o=src[id],dis=false;
     const kk=k[0]==='w'?'W':k,lk=!isUnl(kk,id),cst=lk?COST[kk][id]:0;
     if(k==='B'||k==='G'||k==='P')return partCard(k,id,cur,lk,cst,tu[id]);
-    if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}</b>${WSD[id]||''}${lk?lockH(cst):''}</button>`;
+    if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}</b>${lk?lockH(cst):''}</button>`;
     return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、盾を素通りする':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
   $('sheet').classList.remove('hide');menuFocus=k;
 }
@@ -4167,7 +4167,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=145;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=146;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
