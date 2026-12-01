@@ -3459,12 +3459,29 @@ function gmslAI(e,p,dt){const X=e.ex;if(e.ms==null){e.ms='wait';e.mT=e.dl||0;e.m
   return false}
 function makeFan(B,L,a0,a1){const g=new THREE.Group();g.position.set(B.x,.09,B.z);const lo=Math.min(a0,a1)-Math.PI/2,ln=Math.abs(a1-a0),mk=o=>new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:o,depthWrite:false,side:THREE.DoubleSide});
   const fill=new THREE.Mesh(new THREE.CircleGeometry(L,40,lo,ln),mk(.2)),edge=new THREE.Mesh(new THREE.RingGeometry(L-.8,L,40,1,lo,ln),mk(.9));for(const m of[fill,edge]){m.rotation.x=-Math.PI/2;g.add(m)}g.userData={fill};onTop(g);scene.add(g);bossFx.push(g);return g}
-function makeTentacle(mt){const root=new THREE.Group(),segs=[],N=22,flesh=new THREE.MeshLambertMaterial({color:0x4a2c6e,emissive:0x1a0828});
-  for(let k=0;k<N;k++){const r=2.5-k*.085,m=ell(root,k%2?flesh:mt,r,r,r*1.35,0,0,0);segs.push(m);if(k%3===1)for(const sd of[-1,1])ell(m,glowM,.12,.12,.12,sd*.75,.55,0)}const tip=new THREE.Group();root.add(tip);cone(tip,legMat,.95,2.8,0,0,1.4,Math.PI/2);ell(tip,glowM,.55,.55,.55,0,0,0);
-  return{root,legs:[],cy:2,s:2,kind:'tentacle',ex:{segs,tip}}}
+/* NAGLFAR's tentacle, styled after the ones on the ship model: one smooth tapering purple limb (a tube bent along the arc every frame)
+   with a row of glowing cyan suckers down its inner side and a pointed tip */
+const TEN_N=24,TEN_R=12;
+function makeTentacle(mt){const root=new THREE.Group(),segs=[];mt.color.setHex(0xffffff);mt.vertexColors=true;mt.needsUpdate=true;
+  const pos=new Float32Array(TEN_N*(TEN_R+1)*3),uv=new Float32Array(TEN_N*(TEN_R+1)*2),idx=[];
+  for(let j=0;j<TEN_N;j++)for(let k=0;k<=TEN_R;k++){const v=j*(TEN_R+1)+k;uv[v*2]=k/TEN_R;uv[v*2+1]=j/(TEN_N-1);if(j<TEN_N-1&&k<TEN_R){const a=v,b=v+TEN_R+1;idx.push(a,b,a+1,b,b+1,a+1)}}
+  const col=new Float32Array(TEN_N*(TEN_R+1)*3);for(let j=0;j<TEN_N;j++){const t=j/(TEN_N-1),band=j%3===0?.72:1;for(let k=0;k<=TEN_R;k++){const v=(j*(TEN_R+1)+k)*3,und=Math.max(0,-Math.sin(k/TEN_R*TAU));/* deep violet, lighter toward the tip, a paler belly, dark rings every few segments */col[v]=(.26+.2*t+.12*und)*band;col[v+1]=(.08+.06*t+.08*und)*band;col[v+2]=(.36+.2*t+.12*und)*band}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setAttribute('color',new THREE.BufferAttribute(col,3));g.setIndex(idx);
+  const tube=new THREE.Mesh(g,mt);tube.frustumCulled=false;root.add(tube);
+  for(let k=0;k<TEN_N;k++){const o=new THREE.Object3D();root.add(o);segs.push(o)}
+  const suck=[];for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),glowM);root.add(m);suck.push(m)}
+  const tip=new THREE.Group();root.add(tip);
+  return{root,legs:[],cy:2,s:2,kind:'tentacle',ex:{segs,tip,tube,suck}}}
+const _tn=new V(),_tbn=new V(),_tt=new V(),_tw=new V(0,1,0);
+function tentacleTube(X){const P=X.tube.geometry.attributes.position,A=P.array,N=TEN_N;
+  for(let j=0;j<N;j++){const t=j/(N-1),c=X.segs[j].position,nx=X.segs[Math.min(N-1,j+1)].position,pv=X.segs[Math.max(0,j-1)].position;_tt.copy(nx).sub(pv).normalize();
+    _tn.crossVectors(_tt,_tw);if(_tn.lengthSq()<1e-4)_tn.set(1,0,0);_tn.normalize();_tbn.crossVectors(_tn,_tt).normalize();X.fr=X.fr||[];X.fr[j]=[_tn.clone(),_tbn.clone()];
+    const r=2.6*Math.pow(1-t,.75)+.06;for(let k=0;k<=TEN_R;k++){const a=k/TEN_R*TAU,ca=Math.cos(a),sa=Math.sin(a),v=(j*(TEN_R+1)+k)*3;A[v]=c.x+(_tn.x*ca+_tbn.x*sa)*r;A[v+1]=c.y+(_tn.y*ca+_tbn.y*sa)*r;A[v+2]=c.z+(_tn.z*ca+_tbn.z*sa)*r}}
+  P.needsUpdate=true;X.tube.geometry.computeVertexNormals();
+  /* suckers on the underside of the curl */X.suck.forEach((m,q)=>{const j=Math.min(N-3,2+q*2),t=j/(N-1),r=2.6*Math.pow(1-t,.75)+.06,c=X.segs[j].position,b=X.fr[j][1];m.position.copy(c).addScaledVector(b,-r*.92);m.scale.setScalar(r*.28)})}
 const _ta=new V(),_tb=new V(),_tc=new V(),_td=new V();
 function tentaclePose(e){const X=e.ex,B=e.base,T=e.tipP,H=e.arc;_tc.set((B.x+T.x)/2,Math.max(B.y,T.y)+H,(B.z+T.z)/2);const mid=bez(B,_tc,T,.55,_td);e.m.position.copy(mid);e.y=mid.y;e.m.rotation.set(0,0,0);e.m.updateMatrixWorld();
-  const N=X.segs.length;for(let k=0;k<N;k++){const t=k/(N-1)*.96;bez(B,_tc,T,t,_ta);X.segs[k].position.copy(e.m.worldToLocal(_ta.clone()))}bez(B,_tc,T,1,_ta);bezT(B,_tc,T,1,_tb);X.tip.position.copy(e.m.worldToLocal(_ta.clone()));X.tip.quaternion.setFromUnitVectors(_wz,_tb)}
+  const N=X.segs.length;for(let k=0;k<N;k++){const t=k/(N-1)*(X.tube?1:.96);bez(B,_tc,T,t,_ta);X.segs[k].position.copy(e.m.worldToLocal(_ta.clone()))}bez(B,_tc,T,1,_ta);bezT(B,_tc,T,1,_tb);X.tip.position.copy(e.m.worldToLocal(_ta.clone()));X.tip.quaternion.setFromUnitVectors(_wz,_tb);if(X.tube)tentacleTube(X)}
 function tentacleAI(e,p,d,dt){if(!e.base){e.base=p.clone().setY(-1);e.tipP=e.base.clone();e.arc=0;e.ts='rise';e.tt=0;e.slams=0}
   const par=e.par&&enemies.includes(e.par)?e.par:null;if(e.lhp==null)e.lhp=e.hp;const dmg=e.lhp-e.hp;if(dmg>0&&par){par.hp-=dmg*.8;par.flash=.05;if(par.hp<=0)kill(par)}e.lhp=e.hp;
   e.tt+=dt;const B=e.base;
@@ -4197,7 +4214,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=158;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=159;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
