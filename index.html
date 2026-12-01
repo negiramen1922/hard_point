@@ -348,7 +348,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #shDet{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;margin:0 0 10px;padding:8px 10px;background:rgba(127,224,255,.07);border:1px solid rgba(127,224,255,.3);font-size:12px;color:var(--dim);line-height:1.5}
 #shDet svg{width:40px;height:40px;color:var(--cy)}#shDet b{display:block;font-size:15px;color:var(--ink)}#shDet b i{font-style:normal;font:700 11px "Chakra Petch","Zen Kaku Gothic New";color:var(--cy);margin-left:8px}
 #ssList{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding-bottom:8px;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-#ssList .sc.mapc{flex:0 0 min(62vw,340px);scroll-snap-align:start}#stsel .win{touch-action:pan-x pan-y}
+#ssList .sc.mapc{flex:0 0 min(62vw,340px);scroll-snap-align:start}#ssDif{display:flex;gap:8px;margin:0 0 10px}#ssDif button{flex:1;min-height:40px;font:700 14px "Chakra Petch";letter-spacing:.06em;background:rgba(20,14,10,.6);color:var(--dim);border:1px solid #5a4636;border-radius:4px}#ssDif button.on{color:#fff;border-color:var(--acc);background:rgba(255,90,31,.25)}#ssDif button.d2.on{border-color:#c03cff;background:rgba(150,40,220,.3)}#ssDif small{display:block;font:400 10px sans-serif;color:var(--dim);letter-spacing:0}#stsel .win{touch-action:pan-x pan-y}
 .sc.mapc{padding:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}.mapc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#2a2019}
 .mapc .mn{font:700 24px "Chakra Petch";padding:8px 12px 12px;letter-spacing:.04em}.mapc .best{position:absolute;right:10px;bottom:14px;font:700 12px "Chakra Petch";color:var(--cy)}
 #tut{position:fixed;left:50%;top:max(10vh,70px);transform:translateX(-50%);width:min(520px,90vw);z-index:20;background:rgba(14,10,8,.9);border:1px solid var(--line);border-left:4px solid #7fe0ff;padding:9px 14px 10px;font-family:"Zen Kaku Gothic New";pointer-events:auto}
@@ -500,7 +500,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   </nav>
   <div id="ver"></div><div id="hCur"></div><div id="hScrap" class="scrapTop"></div><button id="newsB" aria-label="お知らせ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><b id="newsN" class="hide">0</b></button><div id="a2B" class="hide"><button id="a2BGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>ホーム画面に追加して遊ぼう</button><button id="a2BX" aria-label="閉じる">×</button></div>
 </div>
-<div id="stsel" class="ovl hide"><div class="win"><h3><button class="bk" id="ssBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span>マップ選択</span></h3><div id="ssList"></div></div></div>
+<div id="stsel" class="ovl hide"><div class="win"><h3><button class="bk" id="ssBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span>マップ選択</span></h3><div id="ssDif"></div><div id="ssList"></div></div></div>
 <div id="achW" class="ovl hide"><div class="win"><h3><button class="bk" id="achBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span>実績</span><em id="achCnt" style="font:700 12px Chakra Petch;color:var(--dim);font-style:normal"></em></h3><div id="achList"></div></div></div>
 <div id="achT"></div>
 <div id="dexW" class="ovl hide"><div class="win"><h3><button class="bk" id="dexBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span>図鑑 ― 敵性生命体の記録</span><em id="dexCnt" style="font:700 12px Chakra Petch;color:var(--dim);font-style:normal"></em></h3><div id="dexList"></div></div></div>
@@ -2682,7 +2682,7 @@ function spawn(type,pos){
   let x=0,z=0;for(let t=0;t<15;t++){const a=rnd()*TAU,rr=55+rnd()*30;x=P.pos.x+Math.cos(a)*rr;z=P.pos.z+Math.sin(a)*rr;const d=Math.hypot(x,z);if(d>ARENA-4){x*=(ARENA-4)/d;z*=(ARENA-4)/d}if(!inBld(tv.set(x,1,z),q.s*2.5))break}
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
-  const sc=1+wave*.09,hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:450,manta:900,tentacle:1500,gmsl:650,kolga:240,drifa:45,mjoll:130,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.1,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc);
+  const sc=(1+wave*.09)*difNow().hp,hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:450,manta:900,tentacle:1500,gmsl:650,kolga:240,drifa:45,mjoll:130,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.1,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc);
   enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.2,shooter:1.6,hound:2.7,flyer:1.5,mortar:2.5,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
 }
@@ -2735,10 +2735,10 @@ const DS_WAVES=[
   ['SE k11 l4 v5 g2','N k10 l3 n6','W k11 l4 v4 m1 g3','E k11 l4 n3 g2 f1','NE k11 l3 v5 g2','S k11 l4 n6','SW k11 l4 v4 m1 g3'],
   ['N k12 l4 v5 g3','E k11 l4 n6 f1','SW k12 l4 v5 m1 g2','W k12 l4 n3 g3','NE k12 l4 v6','SE k12 l4 n6 g2','NW k12 l5 v5 m1 g3','S k12 l4 n3 v4 g3']]];
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
-function dcSquad(str){const [g,...parts]=str.split(' '),c={};for(const p of parts)c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(+p.slice(1));
+function dcSquad(str){const [g,...parts]=str.split(' '),c={},k=difNow().cnt;for(const p of parts){const n=+p.slice(1);c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
   /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin');return{gate:g,types:[...ns,...vs,...rest]}}
-function dcWave(st,sb){const T=(MAP==='desert'?DS_WAVES:DC_WAVES)[Math.min(st,3)-1];if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
+function dcWave(st,sb){const T=(MAP==='desert'?DS_WAVES:DC_WAVES)[Math.min(st+difNow().sh,3)-1];if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
 function freeSpot(x,z,m,r){r=r||rnd;const v=new V(x,1,z);for(let t=0;t<12;t++){const d=Math.hypot(v.x,v.z);if(d>ARENA-8)v.multiplyScalar((ARENA-8)/d);if(!inBld(v,m))return v;v.x+=(r()-.5)*10*(1+t*.4);v.z+=(r()-.5)*10*(1+t*.4)}return v}
 // each squad's size and entry point come from its own seeded generator (stage / wave / squad number), in world coordinates,
 // so every run sees the same reinforcements from the same places; only when that spot is right next to the player is it mirrored
@@ -3524,7 +3524,7 @@ let megaSrc=null;
 function megaLoop(on){if(!AC)return;if(on&&!megaSrc&&SBK.beamLoop&&!muted){const s=AC.createBufferSource();s.buffer=SBK.beamLoop[0];s.loop=true;s.playbackRate.value=.42;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=AC.createGain();g.gain.value=1.1;s.connect(f);f.connect(g);g.connect(sfxG);s.start();megaSrc={s,g}}
   if(!on&&megaSrc){try{megaSrc.g.gain.setTargetAtTime(0,AC.currentTime,.08);megaSrc.s.stop(AC.currentTime+.5)}catch(e){}megaSrc=null}}
 
-function bossPhase(e,p,dt){const f=e.fin0?0:e.hp/e.max,tg=e.fin0?2:f<.2?2:f<.6?1:0;
+function bossPhase(e,p,dt){const f=e.fin0?0:e.hp/e.max,ea=difNow().early?.15:0,tg=e.fin0?2:f<.2+ea?2:f<.6+ea?1:0;
   if(tg>(e.phs||0)&&!e.js&&!e.bs&&!e.as&&!e.ts&&!e.hs){e.phs=tg;e.ptr=1.3;banner(tg===2?'FINAL PHASE':'PHASE 2');bossVoice(e,null,1.5,0,tg===2?.85:.95);shake=Math.max(shake,1.2);if(SET.slow)slowT=Math.max(slowT,.45);
     const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=3;g.m.visible=true;for(let k=0;k<16;k++)puff(tv.set(p.x+(rnd()-.5)*10,.6,p.z+(rnd()-.5)*10),2,0x5a3a30,1);
     e.spd*=1.2;
@@ -3630,6 +3630,7 @@ const SIS=['kolga','drifa','mjoll'];
 function achList(){const L=[],rw=id=>{for(const k in PAINT)if(PAINT[k].ach===id)return k;return null},add=(c,id,n,d)=>L.push({c,id,n,d,rw:rw(id)});
   add('進行','first','初出撃','初めてミッションに出撃する');add('進行','train','訓練修了','訓練施設を最後までやり遂げる');
   for(const m of MAPS)if(mapRel(m.id))add('進行','clr_'+m.id,m.n+' 制圧',m.n+' を最終ステージのボスまでクリアする');
+  for(const m of MAPS)if(mapRel(m.id)){add('高難度','clr_'+m.id+'_hard',m.n+' HARD 制圧',m.n+' を HARD でクリアする');add('高難度','clr_'+m.id+'_night',m.n+' NIGHTMARE 制圧',m.n+' を NIGHTMARE でクリアする')}
   if(mapRel('harbor'))add('進行','sisters','三姉妹','FROST HARBOR の Kólga・Drífa・Mjöll をそれぞれ1体以上倒す');
   for(const m of MAPS)if(mapRel(m.id))for(const k of (BOSSES[m.id]||[]).slice(1))add('ボス撃破','boss_'+k,BOSS_ACH[k]||BNAME[k],BNAME[k]+' を倒す');
   add('ボスへの挑戦','gasfen','爆破解体','ガスタンクの爆発で FENRIR を気絶させる');add('ボスへの挑戦','nohit','無傷の勝利','ボス戦で一度もダメージを受けずにボスを倒す');
@@ -3667,7 +3668,7 @@ function openAch(){const L=achList(),got=L.filter(a=>ACHG[a.id]).length;$('achCn
     h+=`<div class="ac${g?' got':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg><div><b>${esc(a.n)}</b><p>${esc(a.d)}</p>${P?`<em>報酬：塗装「${esc(P.n)}」<span class="pt">${P.c.map(x=>`<i style="background:${hex(x)}"></i>`).join('')}</span></em>`:''}${a.id==='sisters'&&!g?`<em>${ACHX.sis.length} / 3</em>`:''}${g?`<time>${new Date(g).toLocaleDateString('ja-JP')}</time>`:''}</div></div>`}
   $('achList').innerHTML=h;$('achW').classList.remove('hide');play('ui',{v:.4})}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastT=1.2}
-function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';return !arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`}
+function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`)}
 function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
@@ -3725,7 +3726,7 @@ function updateSupply(dt){repairTick(dt);const q=supply;if(!q)return;q.t+=dt;con
 
 const SCR_DROP={drone:[.3,1],shooter:[.5,3],hound:[.5,2],flyer:[.55,3],mortar:[.7,5],sniper:[.6,4],guard:[.75,6],boss:[1,60]};
 const scraps=[],scrM=new THREE.MeshLambertMaterial({color:0x9a8a78,emissive:0x2a1a08}),scrG=glowTex('255,190,110');
-function dropScrap(e){const d=SCR_DROP[e.type];if(!d||rnd()>d[0])return;let v=e.type==='boss'?50*Math.max(1,stage):d[1];const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
+function dropScrap(e){const d=SCR_DROP[e.type];if(!d||rnd()>d[0])return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr;const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
   let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=80)return;const g=new THREE.Group();box(.35,.2,.28,scrM,0,0,0,g);box(.18,.32,.14,mat.acc,.12,.08,.05,g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false};scraps.push(o)}
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
 function updateScraps(dt){for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
@@ -3835,10 +3836,10 @@ function clrList(){try{return JSON.parse(localStorage.getItem('rg_clr')||'[]')}c
 // ===== run timer: counts only while actually playing (pause / upgrade pick / drop excluded) =====
 const RUN={t:0,s0:1,sp:[]};
 function fmtT(t,cs){const m=Math.floor(t/60),x=t-m*60;return String(m).padStart(2,'0')+':'+(cs?x.toFixed(2).padStart(5,'0'):x.toFixed(1).padStart(4,'0'))}
-const btKey=()=>MAP==='deadcity'?'rg_bt_fx':'rg_bt_fx_'+MAP;// fixed layouts started a new record table (old random-layout best stays in rg_bt)
+const btKey=()=>(MAP==='deadcity'?'rg_bt_fx':'rg_bt_fx_'+MAP)+(DIF?'_'+DIFS[DIF].id:'');// fixed layouts started a new record table (old random-layout best stays in rg_bt)
 function bestTime(){try{return +localStorage.getItem(btKey())||0}catch(e){return 0}}
 function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;SCRAP+=o.val;P.runScrap=(P.runScrap||0)+o.val}saveScrap();
-  const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c))}catch(e){}achGet('clr_'+MAP);
+  const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(MAP)<DIF+1)localStorage.setItem(difKey(MAP),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T)}catch(e){}
   const ov=$('over');ov.classList.add('win');ov.querySelector('h2').innerHTML='<span class="mc">MISSION</span><span class="mc2">COMPLETE!!</span>';
@@ -4048,14 +4049,29 @@ const STG=[{n:'外縁区画',d:'崩れたビル群の外周。小型の群れが
 let best=1;try{best=Math.max(1,+localStorage.getItem('rg_best')||1)}catch(e){}
 let ssFrom='home';
 const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'deadcity',rel:false},{id:'harbor',n:'FROST HARBOR',need:'desert',rel:false}];// rel:false = not released yet: production shows a COMING SOON card, the test site plays it
+// ===== difficulty (per map): NORMAL -> HARD (after clearing NORMAL on that map) -> NIGHTMARE (after HARD).
+// hp/dm multiply enemy HP and the damage they deal; sh = how many stages earlier the stronger squads arrive (fixed wave tables);
+// cnt multiplies squad sizes; scr multiplies scrap; early = boss phase changes come sooner
+const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.6,dm:1.3,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:2.5,dm:1.6,sh:1,cnt:1,scr:2.5,early:1}];
+let DIF=0;try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}
+const difNow=()=>(TUT||TEST||demo)?DIFS[0]:DIFS[DIF];
+const difKey=id=>'rg_difc_'+id;// highest difficulty cleared on a map (0 none, 1 NORMAL, 2 HARD, 3 NIGHTMARE)
+function difClr(id){let v=0;try{v=+localStorage.getItem(difKey(id))||0}catch(e){}if(!v&&clrList().includes(id))v=1;return v}
+const difOpen=(id,d)=>d===0||difClr(id)>=d||ADMIN;
 const mapRel=id=>{const M=MAPS.find(m=>m.id===id);return !!M&&(M.rel!==false||!!window.HP_TEST)};const MAPIMG={};
 const mapName=id=>(MAPS.find(m=>m.id===id)||MAPS[0]).n;
 const bestKey=id=>id==='deadcity'?'rg_best':'rg_best_'+id,bestOf=id=>{try{return Math.max(1,+localStorage.getItem(bestKey(id))||1)}catch(e){return 1}};
 function mapShot(){if(MAPS.every(M=>MAPIMG[M.id]||!mapRel(M.id)))return;const keepM=MAP,keepS=stage,p=cam.position.clone(),q=cam.quaternion.clone();
   try{for(const M of MAPS){if(MAPIMG[M.id]||!mapRel(M.id))continue;MAP=M.id;stage=1;buildLevel('ruins');cam.position.set(62,40,78);cam.lookAt(0,6,0);R.render(scene,cam);MAPIMG[M.id]=R.domElement.toDataURL('image/jpeg',.82)}}catch(e){}
   MAP=keepM;stage=keepS;buildLevel('ruins');cam.position.copy(p);cam.quaternion.copy(q)}
-function openStages(from){ssFrom=from;mapShot();const cl=clrList();let soon=0;const L=MAPS.map(M=>{if(!mapRel(M.id)){if(soon++)return '';return `<button class="sc mapc soon" disabled><div class="soonI"><b>?</b></div><span class="mn">COMING SOON</span><span class="best">次のマップ 準備中</span></button>`}const lk=M.need&&!cl.includes(M.need)&&!ADMIN&&!window.HP_TEST;return `<button class="sc mapc${lk?' mlk':''}" data-n="1" data-map="${M.id}"${lk?' disabled':''}><img src="${MAPIMG[M.id]||''}" alt=""><span class="mn">${M.n}</span><span class="best">${lk?mapName(M.need)+' を制圧で解放':cl.includes(M.id)?'CLEAR':'最高到達 STAGE '+Math.min(bestOf(M.id),MAXST)}</span></button>`});
+function openStages(from){ssFrom=from;mapShot();const cl=clrList();let soon=0;
+  $('ssDif').innerHTML=DIFS.map((D,k)=>`<button class="d${k}${k===DIF?' on':''}" data-d="${k}">${D.n}<small>${k===0?'標準':k===1?'敵 HP×1.6・攻撃×1.3・報酬×1.5':'敵 HP×2.5・攻撃×1.6・報酬×2.5'}</small></button>`).join('');
+  const L=MAPS.map(M=>{if(!mapRel(M.id)){if(soon++)return '';return `<button class="sc mapc soon" disabled><div class="soonI"><b>?</b></div><span class="mn">COMING SOON</span><span class="best">次のマップ 準備中</span></button>`}
+    const lkM=M.need&&!cl.includes(M.need)&&!ADMIN&&!window.HP_TEST,lkD=!difOpen(M.id,DIF),lk=lkM||lkD,dc=difClr(M.id);
+    const info=lkM?mapName(M.need)+' を制圧で解放':lkD?DIFS[DIF-1].n+' を制圧で解放':dc>DIF?DIFS[DIF].n+' CLEAR':DIF===0?'最高到達 STAGE '+Math.min(bestOf(M.id),MAXST):DIFS[DIF].n+' 未制圧';
+    return `<button class="sc mapc${lk?' mlk':''}" data-n="1" data-map="${M.id}"${lk?' disabled':''}><img src="${MAPIMG[M.id]||''}" alt=""><span class="mn">${M.n}</span><span class="best">${info}</span></button>`});
   $('ssList').innerHTML=L.join('');$('stsel').classList.remove('hide')}
+$('ssDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIF=+b.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(_){}play('ui',{v:.5});openStages(ssFrom)});
 $('ssList').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||b.disabled)return;launch(+b.dataset.n,b.dataset.map)});
 $('ssBack').addEventListener('click',()=>{$('stsel').classList.add('hide')});
 function launch(n,map){if(map&&!mapRel(map))return;endDemo();if(map)MAP=map;hideAll();sortie(n)}
@@ -4075,7 +4091,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=135;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=136;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4702,7 +4718,7 @@ function barrierRipple(dir){let r=RIPS.find(x=>x.t>=1);if(!r){if(RIPS.length>8)r
 function rippleTick(dt){for(const r of RIPS){if(r.t>=1)continue;r.t=Math.min(1,r.t+dt/.45);const R=3.7*(bubble&&bubble.scale.x||1);
   r.m.position.set(P.pos.x+r.d.x*R,P.y+3,P.pos.z+r.d.z*R);r.m.lookAt(P.pos.x+r.d.x*(R+5),P.y+3,P.pos.z+r.d.z*(R+5));r.m.scale.setScalar(1+r.t*2.2);r.m.material.opacity=(1-r.t)*.9;if(r.t>=1)r.m.visible=false}}
 function shieldWrap(dir){if(!lancSh)return;lancSh.getWorldPosition(tv);const sx=-dir.z,sz=dir.x;for(const s of[-1,1])for(let k=0;k<3;k++){t3.set(tv.x+sx*s*(1.4+rnd()*.5)+dir.x*.4,tv.y-1+rnd()*2.5,tv.z+sz*s*(1.4+rnd()*.5)+dir.z*.4);puff(t3,.8+rnd()*.5,k?0x5a4a40:0xff8a30,.6);if(!k)spark(t3,3,8)}}
-function damage(d,dir,at,by,ex){if(TUT||TEST)return;
+function damage(d,dir,at,by,ex){if(TUT||TEST)return;d*=difNow().dm;
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
