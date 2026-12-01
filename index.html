@@ -2039,6 +2039,19 @@ const bullets=[],eb=[],sparks=[],booms=[],beams=[],drops=[],missiles=[];
 const bGeo=new THREE.BoxGeometry(.12,.12,1.5),bMat=new THREE.MeshBasicMaterial({color:0xffe08a});
 // plasma shots are glowing blue balls (Ion / Nova), Gauss slugs a blue streak
 const plGeo=new THREE.IcosahedronGeometry(.45,1),plMat=new THREE.MeshBasicMaterial({color:0x8fd8ff}),gsMat=new THREE.MeshBasicMaterial({color:0x9fe4ff});
+const PLV=[];let plvI=0;
+function plasmaVis(){let g=PLV[plvI++%40];if(!g){g=new THREE.Group();const AB=THREE.AdditiveBlending;
+    g.userData.core=new THREE.Mesh(new THREE.IcosahedronGeometry(.2,1),new THREE.MeshBasicMaterial({color:0xeaf8ff}));g.add(g.userData.core);
+    g.userData.sh=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.42+i*.16,1),new THREE.MeshBasicMaterial({color:i?0x2a7cff:0x6cc8ff,transparent:true,opacity:i?.28:.45,blending:AB,depthWrite:false}));g.add(m);return m});
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.BufferAttribute(new Float32Array(18*3),3));g.userData.arc=new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0xd8f4ff,transparent:true,opacity:.95,blending:AB}));g.add(g.userData.arc);
+    g.visible=false;scene.add(g);PLV[(plvI-1)%40]=g}
+  g.userData.t=rnd()*10;g.visible=true;return g}
+// one frame of the crackle: the glow shells wobble out of round, the arcs jump to new zig-zags
+function plasmaTick(g,dt,k){const u=g.userData;u.t+=dt;const t=u.t;g.scale.setScalar(k);
+  u.sh.forEach((m,i)=>{m.scale.set(1+.22*Math.sin(t*23+i*2),1+.22*Math.sin(t*29+1+i),1+.22*Math.sin(t*17+2+i*3));m.rotation.set(t*(3+i),t*(4-i),0)});
+  const a=u.arc.geometry.attributes.position.array;for(let s=0;s<3;s++){let x=0,y=0,z=0;const th=rnd()*6.283,ph=rnd()*3.14,dx=Math.sin(ph)*Math.cos(th),dy=Math.cos(ph),dz=Math.sin(ph)*Math.sin(th);
+    for(let q=0;q<3;q++){const o=(s*3+q)*6,r=(q+1)*.27;a[o]=x;a[o+1]=y;a[o+2]=z;x=dx*r+(rnd()-.5)*.22;y=dy*r+(rnd()-.5)*.22;z=dz*r+(rnd()-.5)*.22;a[o+3]=x;a[o+4]=y;a[o+5]=z}}
+  u.arc.geometry.attributes.position.needsUpdate=true}
 for(let i=0;i<360;i++){const m=new THREE.Mesh(bGeo,bMat);m.visible=false;scene.add(m);bullets.push({m,v:new V(),p:new V(),life:0,dmg:0,on:false})}
 function glowTex(rgb){const cv=document.createElement('canvas');cv.width=cv.height=64;const g=cv.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
   gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.3,'rgba(255,255,255,1)');gr.addColorStop(.42,`rgba(${rgb},1)`);gr.addColorStop(.66,`rgba(${rgb},.5)`);gr.addColorStop(1,`rgba(${rgb},0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(cv)}
@@ -4318,7 +4331,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=179;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=180;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4720,7 +4733,7 @@ const _ap=new V(),_aq=new THREE.Quaternion();
 function aimDir(from,tgt,out,a){if(a&&a.mz){a.mz.getWorldDirection(out);return out}if(tgt){out.copy(tgt.m.position).sub(from);const ty=Math.atan2(out.x,out.z),dy=Math.abs(((ty-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI);if(dy<.2)return out.normalize();const hd=Math.hypot(out.x,out.z),uy=upper.rotation.y;return out.set(Math.sin(uy)*hd,out.y,Math.cos(uy)*hd).normalize()}const uy=upper.rotation.y;t3.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60);return out.copy(t3).sub(from).normalize()}
 function fireBullet(from,dir,spread,vel,dmg,scale){
   dir.x+=(rnd()-.5)*spread*2;dir.y+=(rnd()-.5)*spread;dir.z+=(rnd()-.5)*spread*2;dir.normalize();
-  const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.blu=0;b.pl=0;b.m.material=bMat;b.m.geometry=bGeo;b.am=null;b.spl=0;b.fo=curFo;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
+  const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.blu=0;b.pl=0;if(b.vis){b.vis.visible=false;b.vis=null}b.m.material=bMat;b.m.geometry=bGeo;b.am=null;b.spl=0;b.fo=curFo;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
   b.m.lookAt(from.x+dir.x,from.y+dir.y,from.z+dir.z);b.m.scale.setScalar(scale);return b;
 }
 const GAUSSM=[1,1.4,2.1,3,4.2,6];// damage by charge level: grows faster than the wait, so a full charge beats tapping
@@ -4731,10 +4744,10 @@ function shoot0(a,tgt){
   if(W.msl){const LT=lockTargets();if(!LT.length)return;a.mk=(a.mk||0)+1;const lt0=LT[a.mk%LT.length];for(let q=0;q<U.mS;q++)setTimeout(()=>{const m2=missiles.find(x=>!x.on);if(!m2||state!=='play')return;a.mz.getWorldPosition(m2.m.position);m2.on=true;m2.lk=1;m2.delay=0;m2.dmg=W.dmg;m2.t=0;m2.life=4;const L2=lockTargets();m2.it=null;mslSet(m2,L2.length?mslPick(L2):lt0);m2.v.set(Math.sin(upper.rotation.y)*26+(rnd()-.5)*8,7+rnd()*3,Math.cos(upper.rotation.y)*26+(rnd()-.5)*8);m2.m.visible=true},(q+1)*70);
   const m=missiles.find(x=>!x.on);if(!m)return;aimDir(tv,tgt,t2,a);m.on=true;m.lk=1;m.delay=0;m.dmg=W.dmg;m.t=0;m.life=4;m.it=null;mslSet(m,mslPick(LT)||lt0);m.m.position.copy(tv);m.v.copy(t2).multiplyScalar(26);m.v.y+=6+rnd()*3;m.v.x+=(rnd()-.5)*5;m.v.z+=(rnd()-.5)*5;m.m.visible=true;if(a.rear){const rp=a.rear.clone();a.w.localToWorld(rp);a.w.getWorldDirection(t3);backblast(rp,t3.negate(),false)}play('mfire',{v:.65,rate:1.05+rnd()*.15,lim:200});puff(tv,.5,0x8a8580,.5);a.w.position.z=-.15;return}
   if(W.plasma){if(W.burst&&!a.inB){a.bq=W.burst-1;a.bt=W.bi}const dm=W.dmg*twM()*fpM();aimDir(tv,tgt,t2,a);const sp=W.spread*(a.bar?1+(a.heat||0)*.7:1);
-    const b=fireBullet(tv,t2,sp,W.vel,dm,W.burst?1.5:1.25);b.aoe=W.aoe;b.am='EN';b.blu=1;b.pl=1;b.m.material=plMat;b.m.geometry=plGeo;b.life=curLife||1.5;spark(tv,3,8);
+    const b=fireBullet(tv,t2,sp,W.vel,dm,W.burst?1.5:1.25);b.aoe=W.aoe;b.am='EN';b.blu=1;b.pl=W.burst?1.25:1;b.m.visible=false;b.vis=plasmaVis();b.vis.position.copy(b.m.position);b.life=curLife||1.5;spark(tv,3,8);
     muzL.intensity=W.burst?4:2.5;muzL.color.setHex(0x60b8ff);muzL.position.copy(tv);shake=Math.max(shake,W.burst?.14:.06);a.w.position.z=W.burst?-.38:-.12;
     if(a.bar)a.gf=now;if(W.burst||now-(a.ls||0)>.07){play('ar',{v:W.burst?.75:.5,rate:W.burst?1.7:2.1,lim:170});play('beamFire',{v:W.burst?.18:.08,rate:2.2,lim:170});a.ls=now}return}
-  if(W.gauss){const lv=gaussLv(a);a.lgs=now;const dm=W.dmg*GAUSSM[lv]*twM()*fpM(),R=W.aoe+1.5*lv;aimDir(tv,tgt,t2,a);
+  if(W.gauss){const lv=gaussLv(a);a.lgs=now;const dm=W.dmg*GAUSSM[lv]*twM()*fpM(),R=W.aoe+lv;aimDir(tv,tgt,t2,a);
     const b=fireBullet(tv,t2,W.spread,W.vel,dm,1.4+lv*.3);b.aoe=R;b.am='EN';b.blu=1;b.m.material=gsMat;b.life=curLife||.5;
     muzL.intensity=3+lv;muzL.color.setHex(0x60c8ff);muzL.position.copy(tv);shake=Math.max(shake,.12+lv*.06);a.w.position.z=-.2-lv*.06;spark(tv,4+lv*3,10+lv*3);
     play('ar',{v:.9+lv*.08,rate:.62-lv*.03});if(lv>=3)play('beamFire',{v:.35+lv*.08});P.vel.x-=t2.x*lv*.8;P.vel.z-=t2.z*lv*.8;return}
@@ -5379,7 +5392,7 @@ function update(dt){
     if(hit||m.life<=0||m.m.position.y<0||(m.t>.4&&inBld(m.m.position))){if(m.dumb){if(!hit)aoe(m.m.position,m.aoe,m.dmg*.7,null);explode(m.m.position.clone(),1.3);if(m.cl)cluster(m.m.position.clone(),m.dmg);m.dumb=false;m.cl=false}else explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false}
   }
   // bullets
-  for(const b of bullets){if(!b.on)continue;b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.pl){b.m.rotation.x+=dt*20;b.m.rotation.y+=dt*17;if(rnd()<dt*30)spark(b.m.position,1,5)}
+  for(const b of bullets){if(!b.on){if(b.vis){b.vis.visible=false;b.vis=null}continue}b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.vis){b.vis.position.copy(b.m.position);plasmaTick(b.vis,dt,b.pl);if(rnd()<dt*14)spark(b.m.position,1,4)}
     {const ph=propSeg(b.p.x,b.p.y,b.p.z,b.m.position.x,b.m.position.y,b.m.position.z);if(ph){b.m.position.lerpVectors(b.p,b.m.position,ph.t);hitProp(ph.pr,b.dmg);spark(b.m.position,2,6);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);b.on=false;b.m.visible=false;continue}}
     if(b.life<=0||b.m.position.y<0||inBld(b.m.position)){if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
     for(const e of enemies){if(segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){gm=b.am==='HE'?1:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:1);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5))}}}{const q_=b.dmg*hitMul(e)*gm*amMul(b,e);gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
