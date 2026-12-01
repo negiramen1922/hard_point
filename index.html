@@ -80,6 +80,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 @keyframes spin{to{transform:rotate(360deg)}}
 .ind{position:absolute;left:0;top:0;width:18px;height:18px;margin:-9px}
 .ind::before{content:"";position:absolute;left:0;top:0;border-left:9px solid transparent;border-right:9px solid transparent;border-bottom:16px solid #ff2a1a;filter:drop-shadow(0 0 4px rgba(255,40,20,.9))}
+.em{position:absolute;left:0;top:0;width:0;height:0;margin:-7px 0 0 -4px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid #ff3b2a;opacity:.85;filter:drop-shadow(0 0 1px #000)}
+.ind.far{opacity:.5}
 .ind.near::before{animation:blink .3s steps(2) infinite}
 .ind.big::before{border-left-width:14px;border-right-width:14px;border-bottom-width:24px;margin:-4px 0 0 -5px}
 @keyframes blink{50%{opacity:.25}}
@@ -4092,7 +4094,7 @@ const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'
 // ===== difficulty (per map): NORMAL -> HARD (after clearing NORMAL on that map) -> NIGHTMARE (after HARD).
 // hp/dm multiply enemy HP and the damage they deal; sh = how many stages earlier the stronger squads arrive (fixed wave tables);
 // cnt multiplies squad sizes; scr multiplies scrap; early = boss phase changes come sooner
-const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.3,hpB:1.6,dm:1.3,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:2,hpB:2.5,dm:1.6,sh:1,cnt:1,scr:2.5,early:1}];
+const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.6,hpB:1.6,dm:1.3,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:2.5,hpB:2.5,dm:1.6,sh:1,cnt:1,scr:2.5,early:1}];
 let DIF=0;try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}
 const difNow=()=>(TUT||TEST||demo)?DIFS[0]:DIFS[DIF];
 const difKey=id=>'rg_difc_'+id;// highest difficulty cleared on a map (0 none, 1 NORMAL, 2 HARD, 3 NIGHTMARE)
@@ -4105,7 +4107,7 @@ function mapShot(){if(MAPS.every(M=>MAPIMG[M.id]||!mapRel(M.id)))return;const ke
   try{for(const M of MAPS){if(MAPIMG[M.id]||!mapRel(M.id))continue;MAP=M.id;stage=1;buildLevel('ruins');cam.position.set(62,40,78);cam.lookAt(0,6,0);R.render(scene,cam);MAPIMG[M.id]=R.domElement.toDataURL('image/jpeg',.82)}}catch(e){}
   MAP=keepM;stage=keepS;buildLevel('ruins');cam.position.copy(p);cam.quaternion.copy(q)}
 function openStages(from){ssFrom=from;mapShot();const cl=clrList();let soon=0;
-  $('ssDif').innerHTML=DIFS.map((D,k)=>`<button class="d${k}${k===DIF?' on':''}" data-d="${k}">${D.n}<small>${k===0?'標準':k===1?'敵 HP×1.3（ボス×1.6）・攻撃×1.3・報酬×1.5':'敵 HP×2（ボス×2.5）・攻撃×1.6・報酬×2.5'}</small></button>`).join('');
+  $('ssDif').innerHTML=DIFS.map((D,k)=>`<button class="d${k}${k===DIF?' on':''}" data-d="${k}">${D.n}<small>${k===0?'標準':k===1?'敵 HP×1.6・攻撃×1.3・報酬×1.5':'敵 HP×2.5・攻撃×1.6・報酬×2.5'}</small></button>`).join('');
   const L=MAPS.map(M=>{if(!mapRel(M.id)){if(soon++)return '';return `<button class="sc mapc soon" disabled><div class="soonI"><b>?</b></div><span class="mn">COMING SOON</span><span class="best">次のマップ 準備中</span></button>`}
     const lkM=M.need&&!cl.includes(M.need)&&!ADMIN&&!window.HP_TEST,lkD=!difOpen(M.id,DIF),lk=lkM||lkD,dc=difClr(M.id);
     const info=lkM?mapName(M.need)+' を制圧で解放':lkD?DIFS[DIF-1].n+' を制圧で解放':dc>DIF?DIFS[DIF].n+' CLEAR':DIF===0?'最高到達 STAGE '+Math.min(bestOf(M.id),MAXST):DIFS[DIF].n+' 未制圧';
@@ -4131,7 +4133,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=138;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=139;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5278,7 +5280,7 @@ function update(dt){
 }
 
 // ---------- HUD ----------
-let hurtT=0,pipS='';const marks=$('marks'),indP=[],ehP=[];
+let hurtT=0,pipS='';const marks=$('marks'),indP=[],ehP=[],emP=[];
 function mk(arr,cls,html){const el=document.createElement('div');el.className=cls;if(html)el.innerHTML=html;marks.appendChild(el);arr.push(el);return el}
 const dnP=[];let dni=0,hudLast=0;
 function popE(e,v,cls){if(!SET.dmgN)return;const o=e._dn;if(o&&o.on&&o.e===e&&now-o.t0<.9){o.v+=v;o.t0=now;o.el.textContent=fmt(o.v);if(cls)o.el.className='dn '+cls;return}
@@ -5302,20 +5304,21 @@ function hudUpdate(){
   const left=enemies.length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0),ps='残り '+left;if(ps!==pipS){$('pips').textContent=ps;pipS=ps}
   const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?.2*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
   $('hurt').style.opacity=hurtT>0&&SET.hurt?.8:0;
-  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2;let ii=0,hi=0;
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2;let ii=0,hi=0,mi=0;
   for(const e of enemies){if(e.hid)continue;
     const d=e.m.position.distanceTo(P.pos);
     tv.copy(e.m.position);tv.y+=e.r+.8;tv.project(cam);
     if(tv.z<1&&Math.abs(tv.x)<.98&&Math.abs(tv.y)<.98){
       if(d<110&&(e.hp<e.max||e.type==='boss'||e===lockT)){const el=ehP[hi]||mk(ehP,'eh','<i></i>');hi++;const w=e.type==='boss'?80:Math.round(Math.max(14,Math.min(30,scrR(e,H)*2)));el.style.display='block';el.style.width=w+'px';el.style.transform=`translate(${(tv.x+1)/2*W-w/2}px,${(1-tv.y)/2*H}px)`;el.firstChild.style.width=((e.fin0?.2*e.hp/e.fin0:e.hp/e.max)*100)+'%'}
-    }else{
+      else if(!(e.mat>0)){const el=emP[mi]||mk(emP,'em');mi++;el.style.display='block';el.style.transform=`translate(${((tv.x+1)/2*W).toFixed(0)}px,${((1-tv.y)/2*H).toFixed(0)}px)`}
+    }else if(!(e.mat>0)){
       t2.copy(e.m.position).applyMatrix4(cam.matrixWorldInverse);let x=t2.x,y=t2.y*.4;if(t2.z>0)y=-Math.max(Math.abs(y),t2.z*.6);
       const a=Math.atan2(-y,x),c=Math.cos(a),sn=Math.sin(a),k=Math.min((cx-24)/Math.max(.001,Math.abs(c)),(cy-24)/Math.max(.001,Math.abs(sn)));
-      const el=indP[ii]||mk(indP,'ind');ii++;el.style.display='block';el.className='ind'+(d<24?' near':'')+(e.type==='boss'?' big':'');
+      const el=indP[ii]||mk(indP,'ind');ii++;el.style.display='block';el.className='ind'+(d<24?' near':'')+(e.type==='boss'?' big':'')+(d>70&&e.type!=='boss'?' far':'');
       el.style.transform=`translate(${cx+c*k}px,${cy+sn*k}px) rotate(${a*180/Math.PI+90}deg)`;
     }
   }
-  for(;hi<ehP.length;hi++)ehP[hi].style.display='none';for(;ii<indP.length;ii++)indP[ii].style.display='none';
+  for(;hi<ehP.length;hi++)ehP[hi].style.display='none';for(;mi<emP.length;mi++)emP[mi].style.display='none';for(;ii<indP.length;ii++)indP[ii].style.display='none';
   {const ap=$('aimP'),uy=upper.rotation.y,dl=lockT&&enemies.includes(lockT)?Math.max(10,Math.hypot(lockT.m.position.x-P.pos.x,lockT.m.position.z-P.pos.z)):40;tv.set(P.pos.x+Math.sin(uy)*dl,lockT&&enemies.includes(lockT)?lockT.m.position.y:2.8+P.y,P.pos.z+Math.cos(uy)*dl).project(cam);
    if(tv.z<1&&Math.abs(tv.x)<1.1&&Math.abs(tv.y)<1.1){ap.style.opacity=.9;ap.style.left=((tv.x+1)/2*W)+'px';ap.style.top=((1-tv.y)/2*H)+'px'}else ap.style.opacity=0}
   lockHud(W,H);const lk=$('lock');
