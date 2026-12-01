@@ -190,7 +190,7 @@ header p{margin:3px 0 0;color:var(--dim);font-weight:700;font-size:13px}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #sheet{position:fixed;top:0;right:0;bottom:0;width:min(460px,50vw);z-index:5}
 .sh{background:rgba(26,20,15,.94);border-left:3px solid var(--acc);height:100%;box-sizing:border-box;overflow:auto;padding:10px 12px;touch-action:pan-y}
-.op{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:10px;align-items:start}.op .th{grid-row:1/span 3;width:84px;height:63px;object-fit:cover;background:radial-gradient(#4a3c30,#1c1510);border:1px solid var(--line)}.op.sel{border-color:var(--acc);background:#3a2a1e;box-shadow:inset 0 0 0 1px var(--acc)}
+.op{display:grid!important;grid-template-columns:84px minmax(0,1fr);column-gap:10px;align-items:start}.op .th{grid-row:1/span 3;width:84px;height:63px;object-fit:contain;background:none;border:0;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55))}.op.sel{border-color:var(--acc);background:#3a2a1e;box-shadow:inset 0 0 0 1px var(--acc)}
 #shHint{font:500 11px 'Zen Kaku Gothic New';color:var(--dim);margin:-6px 0 8px}
 #mdrag{position:fixed;left:50%;bottom:62px;transform:translateX(-50%);font:500 11px 'Zen Kaku Gothic New';color:var(--dim);pointer-events:none;text-shadow:0 1px 2px #000}
 .sh h3{margin:-10px -12px 10px;padding:10px 12px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-10px;z-index:3;background:rgba(26,20,15,.98);border-bottom:1px solid var(--line)}
@@ -4010,8 +4010,8 @@ function shown(o){for(;o;o=o.parent)if(!o.visible)return false;return true}
 function visBox(obj){obj.updateMatrixWorld(true);const bb=new THREE.Box3(),t=new THREE.Box3();obj.traverse(o=>{if(o.isMesh&&shown(o)){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);bb.union(t)}});return bb.isEmpty()?new THREE.Box3().setFromObject(obj):bb}
 function thShot(obj,dir,mg){const bb=visBox(obj),c=bb.getCenter(new V()),r=bb.getSize(new V()).length()*.5;thC.position.copy(c).addScaledVector(dir.clone().normalize(),r/Math.tan(14*Math.PI/180)*(mg||1));thC.lookAt(c);thR.render(thS,thC);return thR.domElement.toDataURL('image/png')}
 function genThumbs(k,ids){const need=ids.filter(id=>!TH[k+id]);if(need.length){if(!thR)thInit();
-  if(k==='w'){for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
-      thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.05);thS.remove(upper);upper=keepU}}
+  if(k==='w'){/* weapons are shot on a plain Vanguard arm mount, whatever body is fitted, so every icon is framed the same way */const keepB=cfg.B;cfg.B='std';for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
+      thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.05);thS.remove(upper);upper=keepU}cfg.B=keepB}
   else{const keep=JSON.stringify(cfg);
     for(const id of need){if(k==='B'){cfg.B=id;cfg.G='bip';cfg.A=BODY[id].ab;cfg.W=BODY[id].slots.map(c=>c==='重'?'gat':'mini')}else if(k==='G'){Object.assign(cfg,{B:'std',G:id,A:'missile',W:['gat','mini']})}else{Object.assign(cfg,{B:'std',G:'bip',A:id,W:['gat','mini']})}
       buildMech();scene.remove(mech);thS.add(mech);mech.position.set(0,0,0);mech.rotation.set(0,0,0);for(const f of flames)f.visible=false;
@@ -4167,7 +4167,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=146;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=147;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4205,7 +4205,6 @@ function ldShow(it){let tag='ENEMY FILE',x=null;if(it&&it.t==='tip'){$('ldTag').
     x={n:P.n,j,d:P.d||'',a,k:'',raw:1}}
   else if(it)x=it.x;
   $('ldTag').textContent=tag==='ENEMY FILE'&&x&&x.k.startsWith('boss_')?'BOSS FILE':tag;const nm=x?x.n:'HARD POINT',N=$('ldN');N.textContent=nm;N.style.fontSize=nm.length>9?'clamp(22px,'+(46/nm.length).toFixed(2)+'vw,42px)':'';$('ldJ').textContent=x?x.j:'';$('ldD').textContent=x?x.d:'';$('ldA').textContent=x?(x.raw?x.a:'攻撃：'+x.a):''}
-function visBox(g){const bb=new THREE.Box3();g.traverse(m=>{if(!m.isMesh&&!m.isSprite)return;for(let q=m;q;q=q.parent)if(!q.visible)return;if(m.isSprite)return;m.geometry.computeBoundingBox();bb.union(m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld))});return bb.isEmpty()?new THREE.Box3().setFromObject(g):bb}
 function ldModel(it){if(!LD||!it)return;if(it.t==='tip'){if(!MD['w_'+it.id])return;const g=new THREE.Group(),m=new THREE.Mesh(wpGeo(it.id,'body'),wpMat(it.id));g.add(m);
     if(LD.q)LD.S.remove(LD.q.root);LD.q={root:g,ru:null};LD.S.add(g);g.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(g),c=bb.getCenter(new V()),sz=bb.getSize(new V()),r=Math.max(sz.x,sz.y,sz.z);
     LD.tgt=c;LD.dist=r*3.1;LD.C.near=r*.05;LD.C.far=r*20;LD.C.updateProjectionMatrix();return}if(it.t!=='e'){let g=null;try{const c=ldCfg(it);g=mechFor({B:c.B,G:c.G,A:BODY[c.B].ab,P:cfg.P,W:c.W})}catch(e){}if(!g)return;
