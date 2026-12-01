@@ -686,8 +686,8 @@ applyLv();
 /* one upgrade at a time: pay, then it takes real time (10 min for Lv2 ... 16 h for Lv10); the level is applied once the timer runs out */
 function saveLv(){try{localStorage.setItem('rg_lv',JSON.stringify(LV));localStorage.setItem('rg_lvq',JSON.stringify(LVQ))}catch(e){}}
 function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};saveLv();saveScrap();saveXS();return true}
-function lvTick(){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LV[q.k+':'+q.id]=lvOf(q.k,q.id)+1;LVQ=null;saveLv();applyLv();const T=q.k==='W'?WP:q.k==='B'?BODY:LEGS;if(T[q.id])toast(`${T[q.id].n} が Lv.${lvOf(q.k,q.id)} になった`);return true}
-lvTick();
+function lvTick(quiet){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LV[q.k+':'+q.id]=lvOf(q.k,q.id)+1;LVQ=null;saveLv();applyLv();const T=q.k==='W'?WP:q.k==='B'?BODY:LEGS;if(T[q.id]&&!quiet)toast(`${T[q.id].n} が Lv.${lvOf(q.k,q.id)} になった`);return true}
+/* an upgrade that finished while the game was closed is applied at start-up, before the rest of the game exists (so no message yet) */lvTick(true);
 // achievements (test site only while WIP.achv): ACHG = {id: time earned}, ACHX = progress kept between runs (KOLGA/DRIFA/MJOLL beaten)
 const ACH_ON=!(WIP.achv&&!window.HP_TEST);if(!ACH_ON)for(const k in PAINT)if(PAINT[k].ach)delete PAINT[k];
 let ACHG={},ACHX={sis:[]};try{ACHG=JSON.parse(localStorage.getItem('rg_ach')||'{}')||{};ACHX=Object.assign({sis:[]},JSON.parse(localStorage.getItem('rg_achx')||'{}'))}catch(e){}
