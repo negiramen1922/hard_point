@@ -196,7 +196,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .sh h3{margin:-10px -12px 10px;padding:10px 12px;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-10px;z-index:3;background:rgba(26,20,15,.98);border-bottom:1px solid var(--line)}
 #opts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .op{text-align:left;padding:8px 12px;background:#2a2019;border:1px solid var(--line);color:var(--dim);cursor:pointer;font:500 13px/1.4 "Zen Kaku Gothic New";min-height:44px}
-.op b{display:block;font-size:16px;color:var(--ink);margin-bottom:2px}
+.op b{display:block;font-size:19px;color:var(--ink);margin-bottom:4px;letter-spacing:.02em}
+.op .wi{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font:700 13px "Chakra Petch","Zen Kaku Gothic New";color:var(--ink)}.op .wi>span{display:inline-flex;align-items:center;gap:4px}.op .wi svg{width:15px;height:15px;color:var(--dim)}
+.op .wi .lv{padding:0 6px;border:1px solid var(--line);color:var(--dim);font-size:12px}.op .wi .am.AP svg{color:#ffd27a}.op .wi .am.HE svg{color:#ff8a4a}.op .wi .am.EN svg{color:#7fe0ff}
 .op b i{font-style:normal;font-size:11px;padding:1px 6px;margin-left:6px;border:1px solid currentColor;color:var(--acc);vertical-align:2px}
 .op em{display:block;font:700 12px "Chakra Petch";color:var(--acc);margin-top:4px;font-style:normal}
 .op.sel{border-color:var(--ink);background:#3a2c20}
@@ -3971,7 +3973,7 @@ function openSheet(k){
   $('opts').innerHTML=Object.keys(src).filter(id=>!sc||src[id].c===sc).map(id=>{const o=src[id],dis=false;
     const kk=k[0]==='w'?'W':k,lk=!isUnl(kk,id),cst=lk?COST[kk][id]:0;
     if(k==='B'||k==='G'||k==='P')return partCard(k,id,cur,lk,cst,tu[id]);
-    if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}</b>${lk?lockH(cst):''}</button>`;
+    if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}</b>${wInfo(id)}${lk?lockH(cst):''}</button>`;
     return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、盾を素通りする':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
   $('sheet').classList.remove('hide');menuFocus=k;
 }
@@ -3997,6 +3999,11 @@ function partCard(k,id,cur,lk,cst,th){let vis,body;
   else{const L=LEGS[id];vis=`<img class="th" src="${th||''}" alt="">`;body=stRow([['hp',fmt(L.hp)],['spd',L.spd],['wt',L.wt]])+`<span class="abl">${abI(L.ab.ic)}${L.ab.n}</span>`}
   if(k==='P'&&lk&&PAINT[id].ach){const ar=achList().find(a=>a.id===PAINT[id].ach);return `<button class="op pc2 lk" data-v="${id}" disabled>${vis}<b>${PAINT[id].n}</b><span class="lkc ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg>${ar?`実績「${esc(ar.n)}」`:'今後のマップの実績'}</span></button>`}
   return `<button class="op pc2${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${k}"`:''}>${vis}<b>${(k==='P'?PAINT:k==='B'?BODY:LEGS)[id].n}</b>${body}${lk?lockH(cst):''}</button>`}
+/* weapon basics under the name in the hangar list: level (fixed at 1 until levels arrive), effective range in m, ammo type */
+const WRNG={gat:145,mini:122,cannon:300,twin:375,beam:250,melt:500,burst:108,shot:95,pod:250,rkt:550,msl:300,harpoon:50,flame:200,tesla:75};
+const AMI={AP:'<path d="M9 21V9c0-3 1.4-5.6 3-7 1.6 1.4 3 4 3 7v12z"/><rect x="8" y="19" width="8" height="3" rx=".6"/>',HE:'<path d="M12 1.5l2.2 5.3 5.6-1.9-2.5 5.3 5.2 2.6-5.6 1.4.9 5.8-4.9-3.3-3.5 4.8-.6-5.9-5.8.4 4-4.3L2.4 7.6l5.8.4z"/>',EN:'<path d="M14 1.5L5 13.5h5.5L8.5 22.5l10-13h-5.6z"/>'};
+const RNGI='<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6"/>';
+function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am;return `<span class="wi"><span class="lv">Lv.1</span>${r?`<span><svg viewBox="0 0 24 24" fill="currentColor">${RNGI}</svg>${r}m</span>`:''}${am?`<span class="am ${am}"><svg viewBox="0 0 24 24" fill="currentColor">${AMI[am]||''}</svg>${am}</span>`:''}</span>`}
 function showDet(k,id){const d=$('shDet');if(!d)return;if(k[0]==='w'&&WP[id]){/* weapons: the full description of the one selected */const W=WP[id];d.classList.remove('hide');d.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor">${WSIL[WSIL_OF[id]]||''}</svg><div><b>${W.n}<i>${W.c}武器　${W.ty}</i></b>${W.d}</div>`;return}if(k!=='B'&&k!=='G'){d.classList.add('hide');return}d.classList.remove('hide');
   if(k==='B'){const A=ABIL[BODY[id].ab];d.innerHTML=`${abI(A.ic)}<div><b>${A.n}<i>リキャスト ${A.cd}秒</i></b>${A.d}</div>`}
   else{const L=LEGS[id];d.innerHTML=`${abI(L.ab.ic)}<div><b>${L.ab.n}<i>リキャスト ${L.ab.cd}秒</i></b>${L.d}</div>`}}
@@ -4011,7 +4018,7 @@ function visBox(obj){obj.updateMatrixWorld(true);const bb=new THREE.Box3(),t=new
 function thShot(obj,dir,mg){const bb=visBox(obj),c=bb.getCenter(new V()),r=bb.getSize(new V()).length()*.5;thC.position.copy(c).addScaledVector(dir.clone().normalize(),r/Math.tan(14*Math.PI/180)*(mg||1));thC.lookAt(c);thR.render(thS,thC);return thR.domElement.toDataURL('image/png')}
 function genThumbs(k,ids){const need=ids.filter(id=>!TH[k+id]);if(need.length){if(!thR)thInit();
   if(k==='w'){/* weapons are shot on a plain Vanguard arm mount, whatever body is fitted, so every icon is framed the same way */const keepB=cfg.B;cfg.B='std';for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
-      thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.05);thS.remove(upper);upper=keepU}cfg.B=keepB}
+      thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.28);thS.remove(upper);upper=keepU}cfg.B=keepB}
   else{const keep=JSON.stringify(cfg);
     for(const id of need){if(k==='B'){cfg.B=id;cfg.G='bip';cfg.A=BODY[id].ab;cfg.W=BODY[id].slots.map(c=>c==='重'?'gat':'mini')}else if(k==='G'){Object.assign(cfg,{B:'std',G:id,A:'missile',W:['gat','mini']})}else{Object.assign(cfg,{B:'std',G:'bip',A:id,W:['gat','mini']})}
       buildMech();scene.remove(mech);thS.add(mech);mech.position.set(0,0,0);mech.rotation.set(0,0,0);for(const f of flames)f.visible=false;
@@ -4167,7 +4174,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=147;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=148;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
