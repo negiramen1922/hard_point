@@ -676,13 +676,18 @@ const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',
 const XN={n:'ゼノシャード'},XNI='<svg class="si" viewBox="0 0 24 24"><path d="M12 1.8l5.2 7.6-5.2 12.8-5.2-12.8z" fill="#b48cff" stroke="#4a2a8a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 1.8l5.2 7.6H6.8z" fill="#e8dcff" opacity=".7"/><path d="M12 9.4v12.8" stroke="#7fe0ff" stroke-width="1"/></svg>';
 let XSH=0;try{XSH=+localStorage.getItem('rg_xs')||0}catch(e){}
 function saveXS(){try{localStorage.setItem('rg_xs',XSH)}catch(e){}}
-const LVMAX=10,LVC=[0,150,250,350,500,650,800,1000,1200,1500],LVX=[0,0,0,0,0,1,2,3,4,5];// index n = cost to go from Lv n to n+1
+const LVMAX=10,LVC=[0,200,300,500,750,1000,1300,1700,2200,2800],LVX=[0,0,0,0,0,0,3,5,8,12],LVT=[0,10,30,60,120,180,300,480,720,960];// index n = scrap / shards / minutes to go from Lv n to n+1
+let LVQ=null;try{LVQ=JSON.parse(localStorage.getItem('rg_lvq')||'null')}catch(e){}
 let LV={};try{LV=JSON.parse(localStorage.getItem('rg_lv')||'{}')||{}}catch(e){}
 const lvOf=(k,id)=>Math.max(1,Math.min(LVMAX,LV[k+':'+id]||1)),lvMul=(k,id)=>1+(k==='W'?.04:.03)*(lvOf(k,id)-1);
 const LVB={W:{},B:{},G:{}};for(const id in WP)LVB.W[id]={dmg:WP[id].dmg,dps:WP[id].dps,burn:WP[id].burn};for(const id in BODY)LVB.B[id]=BODY[id].hp;for(const id in LEGS)LVB.G[id]=LEGS[id].hp;
 function applyLv(){for(const id in WP){const b=LVB.W[id],m=lvMul('W',id);for(const f of['dmg','dps','burn'])if(b&&b[f]!=null)WP[id][f]=b[f]*m}for(const id in BODY)BODY[id].hp=Math.round(LVB.B[id]*lvMul('B',id));for(const id in LEGS)LEGS[id].hp=Math.round(LVB.G[id]*lvMul('G',id))}
 applyLv();
-function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LV[k+':'+id]=l+1;try{localStorage.setItem('rg_lv',JSON.stringify(LV))}catch(e){}saveScrap();saveXS();applyLv();return true}
+/* one upgrade at a time: pay, then it takes real time (10 min for Lv2 ... 16 h for Lv10); the level is applied once the timer runs out */
+function saveLv(){try{localStorage.setItem('rg_lv',JSON.stringify(LV));localStorage.setItem('rg_lvq',JSON.stringify(LVQ))}catch(e){}}
+function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};saveLv();saveScrap();saveXS();return true}
+function lvTick(){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LV[q.k+':'+q.id]=lvOf(q.k,q.id)+1;LVQ=null;saveLv();applyLv();const T=q.k==='W'?WP:q.k==='B'?BODY:LEGS;if(T[q.id])toast(`${T[q.id].n} が Lv.${lvOf(q.k,q.id)} になった`);return true}
+lvTick();
 // achievements (test site only while WIP.achv): ACHG = {id: time earned}, ACHX = progress kept between runs (KOLGA/DRIFA/MJOLL beaten)
 const ACH_ON=!(WIP.achv&&!window.HP_TEST);if(!ACH_ON)for(const k in PAINT)if(PAINT[k].ach)delete PAINT[k];
 let ACHG={},ACHX={sis:[]};try{ACHG=JSON.parse(localStorage.getItem('rg_ach')||'{}')||{};ACHX=Object.assign({sis:[]},JSON.parse(localStorage.getItem('rg_achx')||'{}'))}catch(e){}
@@ -3855,7 +3860,8 @@ function updateSupply(dt){repairTick(dt);const q=supply;if(!q)return;q.t+=dt;con
 const SCR_DROP={drone:[.3,1],shooter:[.5,3],hound:[.5,2],flyer:[.55,3],mortar:[.7,5],sniper:[.6,4],guard:[.75,6],skoll:[.5,2],logi:[.6,3],dvalin:[.7,5],drifa:[.35,1],mjoll:[.5,3],kolga:[.8,8],manta:[.8,8],boss:[1,60]};
 const scraps=[],scrM=new THREE.MeshLambertMaterial({color:0x9a8a78,emissive:0x2a1a08}),scrG=glowTex('255,190,110');
 /* alien shards: every boss leaves some (more on HARD / NIGHTMARE), red elites one, any other alien a rare one */
-function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle')return;const n=e.type==='boss'?1+DIF:e.elite?1:rnd()<.004?1:0;if(!n)return;XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
+function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DIF<1)return;const n=e.elite?(rnd()<.35?1:0):rnd()<.002?1:0;if(!n)return;xsGain(n)}
+function xsGain(n){XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
 function dropScrap(e){const d=SCR_DROP[e.type];if(!d||(!e.elite&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
   let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=80)return;const g=new THREE.Group();box(.35,.2,.28,scrM,0,0,0,g);box(.18,.32,.14,mat.acc,.12,.08,.05,g);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false};scraps.push(o)}
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
@@ -3969,6 +3975,7 @@ function fmtT(t,cs){const m=Math.floor(t/60),x=t-m*60;return String(m).padStart(
 const btKey=()=>(MAP==='deadcity'?'rg_bt_fx':'rg_bt_fx_'+MAP)+(DIF?'_'+DIFS[DIF].id:'');// fixed layouts started a new record table (old random-layout best stays in rg_bt)
 function bestTime(){try{return +localStorage.getItem(btKey())||0}catch(e){return 0}}
 function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;SCRAP+=o.val;P.runScrap=(P.runScrap||0)+o.val}saveScrap();
+  if(DIF>=1&&!TUT&&!TEST)xsGain(DIF>=2?8:3);/* clearing a whole map on HARD / NIGHTMARE pays shards */
   const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(MAP)<DIF+1)localStorage.setItem(difKey(MAP),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T)}catch(e){}
@@ -4059,9 +4066,18 @@ const WRNG={gat:145,mini:122,cannon:300,twin:375,beam:250,melt:500,burst:108,sho
 const AMI={AP:'<path d="M9 21V9c0-3 1.4-5.6 3-7 1.6 1.4 3 4 3 7v12z"/><rect x="8" y="19" width="8" height="3" rx=".6"/>',HE:'<path d="M12 1.5l2.2 5.3 5.6-1.9-2.5 5.3 5.2 2.6-5.6 1.4.9 5.8-4.9-3.3-3.5 4.8-.6-5.9-5.8.4 4-4.3L2.4 7.6l5.8.4z"/>',EN:'<path d="M14 1.5L5 13.5h5.5L8.5 22.5l10-13h-5.6z"/>'};
 const RNGI='<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6"/>';
 function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am;return `<span class="wi">${r?`<span><svg viewBox="0 0 24 24" fill="currentColor">${RNGI}</svg>${r}m</span>`:''}${am?`<span class="am ${am}"><svg viewBox="0 0 24 24" fill="currentColor">${AMI[am]||''}</svg>${am}</span>`:''}</span>`}
-function lvBox(k,id){if(!isUnl(k,id))return'';const l=lvOf(k,id),W=k==='W',pc=l2=>Math.round((W?4:3)*(l2-1)),eff=W?'威力':'HP';
-  if(l>=LVMAX)return `<div class="lvb"><span class="lvn">Lv.${l}</span><span>${eff} +${pc(l)}%</span><em>最大レベル</em></div>`;
-  const c=LVC[l],x=LVX[l],ok=SCRAP>=c&&XSH>=x;return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${eff} +${pc(l)}% → +${pc(l+1)}%</span><button class="lvu${ok?'':' ng'}" data-k="${k}" data-id="${id}">${SCRI}${c.toLocaleString()}${x?` ${XNI}${x}`:''}　レベルアップ</button></div>`}
+/* the stat a level changes, in the units the hangar shows: HP for bodies/drives, damage per hit (or per second for beams, lasers, flamers) for weapons */
+function lvStat(k,id,l){const m=1+(k==='W'?.04:.03)*(l-1);if(k!=='W')return {n:'HP',v:fmt(LVB[k][id]*m)};const b=LVB.W[id],W=WP[id],ps=W.kind==='beam'||W.kind==='laser'||W.kind==='flame'||W.kind==='saw';return {n:ps?'威力/秒':'威力',v:dN((ps?b.dps:b.dmg)*m)}}
+const fmtLeft=ms=>{const s2=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s2/3600),m=Math.floor(s2%3600/60),sc=s2%60;return h?`${h}時間${String(m).padStart(2,'0')}分`:`${m}分${String(sc).padStart(2,'0')}秒`};
+const lvMin=n=>n>=60?(n%60?`${Math.floor(n/60)}時間${n%60}分`:`${n/60}時間`):`${n}分`;
+function lvBox(k,id){if(!isUnl(k,id))return'';const l=lvOf(k,id),a=lvStat(k,id,l);
+  if(l>=LVMAX)return `<div class="lvb"><span class="lvn">Lv.${l}</span><span>${a.n} ${a.v}</span><em>最大レベル</em></div>`;
+  const b=lvStat(k,id,l+1);
+  if(LVQ&&LVQ.k===k&&LVQ.id===id)return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${a.n} ${a.v} → ${b.v}</span><em class="lvt" data-end="${LVQ.end}">強化中　残り ${fmtLeft(LVQ.end-Date.now())}</em></div>`;
+  const c=LVC[l],x=LVX[l];
+  if(LVQ){const T=LVQ.k==='W'?WP:LVQ.k==='B'?BODY:LEGS;return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${a.n} ${a.v} → ${b.v}</span><em>${T[LVQ.id]?T[LVQ.id].n:''} を強化中（残り ${fmtLeft(LVQ.end-Date.now())}）</em></div>`}
+  const ok=SCRAP>=c&&XSH>=x;return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${a.n} ${a.v} → ${b.v}</span><button class="lvu${ok?'':' ng'}" data-k="${k}" data-id="${id}">${SCRI}${c.toLocaleString()}${x?` ${XNI}${x}`:''}　強化（${lvMin(LVT[l])}）</button></div>`}
+setInterval(()=>{if(lvTick()){if(typeof renderMenu==='function'&&state==='menu'){renderMenu();const d=$('shDet');if(d&&!d.classList.contains('hide')&&d.dataset.k)showDet(d.dataset.k,d.dataset.id)}}const t=document.querySelector('#shDet .lvt');if(t)t.textContent='強化中　残り '+fmtLeft(+t.dataset.end-Date.now())},1000);
 function showDet(k,id){const d=$('shDet');if(!d)return;d.dataset.k=k;d.dataset.id=id;if(k[0]==='w'&&WP[id]){/* weapons: the full description of the one selected */const W=WP[id];d.classList.remove('hide');d.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor">${WSIL[WSIL_OF[id]]||''}</svg><div><b>${W.n}<i>${W.c}武器　${W.ty}</i></b>${W.d}${lvBox('W',id)}</div>`;return}if(k!=='B'&&k!=='G'){d.classList.add('hide');return}d.classList.remove('hide');
   if(k==='B'){const A=ABIL[BODY[id].ab];d.innerHTML=`${abI(A.ic)}<div><b>${A.n}<i>リキャスト ${A.cd}秒</i></b>${A.d}${lvBox('B',id)}</div>`}
   else{const L=LEGS[id];d.innerHTML=`${abI(L.ab.ic)}<div><b>${L.ab.n}<i>リキャスト ${L.ab.cd}秒</i></b>${L.d}${lvBox('G',id)}</div>`}}
@@ -4233,7 +4249,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=160;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=161;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
