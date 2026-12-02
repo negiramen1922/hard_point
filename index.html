@@ -362,6 +362,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #ssList{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding-bottom:8px;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 #ssList .sc.mapc{flex:0 0 min(62vw,340px);scroll-snap-align:start}#ssDif{display:flex;gap:8px;margin:0 0 10px}#ssDif button{flex:1;min-height:40px;font:700 14px "Chakra Petch";letter-spacing:.06em;background:rgba(20,14,10,.6);color:var(--dim);border:1px solid #5a4636;border-radius:4px}#ssDif button.on{color:#fff;border-color:var(--acc);background:rgba(255,90,31,.25)}#ssDif button.d2.on{border-color:#c03cff;background:rgba(150,40,220,.3)}#ssDif small{display:block;font:400 10px sans-serif;color:var(--dim);letter-spacing:0}#stsel .win{touch-action:pan-x pan-y}
 .sc.mapc{padding:0;min-height:0;overflow:hidden;display:flex;flex-direction:column}.mapc img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#2a2019}
+.mapc .rec{position:absolute;left:8px;top:8px;font:700 12px "Chakra Petch";color:#e8f6ff;background:rgba(10,7,5,.72);padding:3px 8px;border-radius:3px;display:flex;gap:8px;align-items:baseline}.mapc .rec i{font-style:normal;font-weight:600;font-size:11px;color:var(--dim)}.mapc .rec.lo{color:#ff6a5a}.mapc .rec.lo i{color:#ff9a8a}
 .mapc .mn{font:700 24px "Chakra Petch";padding:8px 12px 12px;letter-spacing:.04em}.mapc .best{position:absolute;right:10px;bottom:14px;font:700 12px "Chakra Petch";color:var(--cy)}
 #tut{position:fixed;left:50%;top:max(10vh,70px);transform:translateX(-50%);width:min(520px,90vw);z-index:20;background:rgba(14,10,8,.9);border:1px solid var(--line);border-left:4px solid #7fe0ff;padding:9px 14px 10px;font-family:"Zen Kaku Gothic New";pointer-events:auto}
 #tut.gar{top:auto;bottom:max(12vh,80px);left:max(3vw,14px);transform:none;width:min(420px,46vw)}
@@ -683,7 +684,7 @@ let refundMsg='';{const pb=UNL.filter(x=>x.startsWith('P:')&&PAINT[x.slice(2)]);
   if(got.length){UNL=UNL.filter(x=>!got.some(([k])=>k===x));SCRAP+=UNLOCK_COST*got.length;refundMsg=(refundMsg?refundMsg+'<br><br>':'')+got.map(([,n])=>n).join('と')+' は廃止になりました。<br>解禁に使った '+UNLOCK_COST*got.length+' スクラップを払い戻しました。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
 const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',WP],['P',PAINT]])for(const id in T)COST[k][id]=UNLOCK_COST;
 /* ===== part levels (1-10), bought in the hangar with scrap (and, from Lv6, alien shards).
-   Each level: HP (body/drive) or damage (weapon) +5%, and the part's ability +5% too. The level is applied to the shared stat tables (from a saved base copy),
+   Each level: HP (body/drive) or damage (weapon) +10%, and the part's ability +10% too. The level is applied to the shared stat tables (from a saved base copy),
    so every screen and every damage path sees it. ===== */
 const XN={n:'ゼノシャード'},XNI='<svg class="si" viewBox="0 0 24 24"><path d="M12 1.8l5.2 7.6-5.2 12.8-5.2-12.8z" fill="#b48cff" stroke="#4a2a8a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 1.8l5.2 7.6H6.8z" fill="#e8dcff" opacity=".7"/><path d="M12 9.4v12.8" stroke="#7fe0ff" stroke-width="1"/></svg>';
 let XSH=0;try{XSH=+localStorage.getItem('rg_xs')||0}catch(e){}
@@ -691,7 +692,7 @@ function saveXS(){try{localStorage.setItem('rg_xs',XSH)}catch(e){}}
 const LVMAX=10,LVC=[0,200,300,500,750,1000,1300,1700,2200,2800],LVX=[0,0,0,0,0,0,10,20,40,100],LVT=[0,10,30,60,120,180,300,480,720,960];// index n = scrap / shards / minutes to go from Lv n to n+1
 let LVQ=null;try{LVQ=JSON.parse(localStorage.getItem('rg_lvq')||'null')}catch(e){}
 let LV={};try{LV=JSON.parse(localStorage.getItem('rg_lv')||'{}')||{}}catch(e){}
-const lvOf=(k,id)=>Math.max(1,Math.min(LVMAX,LV[k+':'+id]||1)),lvMul=(k,id)=>1+.05*(lvOf(k,id)-1);// every part: +5% per level (Lv10 +45%)
+const lvOf=(k,id)=>Math.max(1,Math.min(LVMAX,LV[k+':'+id]||1)),lvMul=(k,id)=>1+.1*(lvOf(k,id)-1);// every part: +10% per level (Lv10 +90%)
 const LVB={W:{},B:{},G:{}};for(const id in WP)LVB.W[id]={dmg:WP[id].dmg,dps:WP[id].dps,burn:WP[id].burn};for(const id in BODY)LVB.B[id]=BODY[id].hp;for(const id in LEGS)LVB.G[id]=LEGS[id].hp;
 let WPX=1;// extra weapon damage factor (Rex's Prowl)
 function applyLv(){for(const id in WP){const b=LVB.W[id],m=lvMul('W',id)*WPX;for(const f of['dmg','dps','burn'])if(b&&b[f]!=null)WP[id][f]=b[f]*m}for(const id in BODY)BODY[id].hp=Math.round(LVB.B[id]*lvMul('B',id));for(const id in LEGS)LEGS[id].hp=Math.round(LVB.G[id]*lvMul('G',id))}
@@ -2790,7 +2791,7 @@ function spawn(type,pos){
   let x=0,z=0;for(let t=0;t<15;t++){const a=rnd()*TAU,rr=55+rnd()*30;x=P.pos.x+Math.cos(a)*rr;z=P.pos.z+Math.sin(a)*rr;const d=Math.hypot(x,z);if(d>ARENA-4){x*=(ARENA-4)/d;z*=(ARENA-4)/d}if(!inBld(tv.set(x,1,z),q.s*2.5))break}
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
-  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:650,kolga:620,drifa:70,mjoll:230,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.1,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc);
+  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:650,kolga:620,drifa:70,mjoll:230,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.1,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc)*mapK();
   enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,shooter:2.5,hound:2.7,flyer:1.5,mortar:2.9,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(q.rk)enemies[enemies.length-1].r*=q.rk;
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
@@ -4169,13 +4170,13 @@ const RNGI='<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stro
 /* damage: a round flying sideways with speed lines (the upright round is the AP ammo mark) */const DMGI='<path d="M8 8.5h8.5c3 0 5.5 1.6 6 3.5-.5 1.9-3 3.5-6 3.5H8z"/><rect x="5.2" y="8" width="2.2" height="8" rx=".4"/><path d="M1 10h3M.5 12h3.5M1 14h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>';
 function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am,dm=lvStat('W',id,lvOf('W',id));return `<span class="wi"><span title="${dm.n}"><svg viewBox="0 0 24 24" fill="currentColor">${DMGI}</svg>${dm.v}${dm.n==='威力/秒'?'/s':''}</span>${r?`<span><svg viewBox="0 0 24 24" fill="currentColor">${RNGI}</svg>${r}m</span>`:''}${am?`<span class="am ${am}"><svg viewBox="0 0 24 24" fill="currentColor">${AMI[am]||''}</svg>${am}</span>`:''}</span>`}
 /* the stat a level changes, in the units the hangar shows: HP for bodies/drives, damage per hit (or per second for beams, lasers, flamers) for weapons */
-// abilities grow with their part's level: +5% per level (Lv10 x1.45) on one number each. base = the Lv1 value used in play
-const abLv=l=>1+.05*(l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
+// abilities grow with their part's level: +10% per level (Lv10 x1.9) on one number each. base = the Lv1 value used in play
+const abLv=l=>1+.1*(l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
 const ABL={missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],overload:['威力アップ',40,'p'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['構え時間',6,'s'],
   bip:['リキャスト',4,'c'],rev:['踏みつけ威力',420,'d'],tank:['体当たり威力',260,'d'],spider:['被ダメージカット',50,'a'],horse:['体当たり威力',260,'d'],drone:['飛行時間',5,'s'],rex:['攻撃力アップ',35,'p'],roll:['ひき潰し威力（全速）',14*25,'d']};
 function abStat(k,id,l){const key=k==='B'?BODY[id]&&BODY[id].ab:id,t=ABL[key];if(!t)return null;const m=abLv(l),[n,b,f]=t,A=k==='B'?ABIL[key]:LEGS[id].ab;
   const v=f==='d'?dN(b*m):f==='h'?fmt(b*m):f==='s'?(b*m).toFixed(1)+'秒':f==='c'?(b/m).toFixed(1)+'秒':f==='p'?'+'+Math.round(b*m)+'%':Math.round(100*(1-.5/m))+'%';return {n:A.n+' '+n,v}}
-function lvStat(k,id,l){const m=1+.05*(l-1);if(k!=='W')return {n:'HP',v:fmt(LVB[k][id]*m)};const b=LVB.W[id],W=WP[id],ps=W.kind==='beam'||W.kind==='laser'||W.kind==='flame'||W.kind==='saw';return {n:ps?'威力/秒':'威力',v:dN((ps?b.dps:b.dmg)*m)}}
+function lvStat(k,id,l){const m=1+.1*(l-1);if(k!=='W')return {n:'HP',v:fmt(LVB[k][id]*m)};const b=LVB.W[id],W=WP[id],ps=W.kind==='beam'||W.kind==='laser'||W.kind==='flame'||W.kind==='saw';return {n:ps?'威力/秒':'威力',v:dN((ps?b.dps:b.dmg)*m)}}
 const fmtLeft=ms=>{const s2=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s2/3600),m=Math.floor(s2%3600/60),sc=s2%60;return h?`${h}時間${String(m).padStart(2,'0')}分`:`${m}分${String(sc).padStart(2,'0')}秒`};
 const lvMin=n=>n>=60?(n%60?`${Math.floor(n/60)}時間${n%60}分`:`${n/60}時間`):`${n}分`;
 const rushN=()=>LVQ?Math.max(1,Math.ceil((LVQ.end-Date.now())/900000)):0;
@@ -4335,6 +4336,12 @@ const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'
 // ===== difficulty (per map): NORMAL -> HARD (after clearing NORMAL on that map) -> NIGHTMARE (after HARD).
 // hp/dm multiply enemy HP and the damage they deal; sh = how many stages earlier the stronger squads arrive (fixed wave tables);
 // cnt multiplies squad sizes; scr multiplies scrap; early = boss phase changes come sooner
+/* each map is one recommended level up: its enemies hit 10% harder and have 10% more HP per map */
+const MAPK={deadcity:1,desert:1.1,harbor:1.2},mapK=()=>(TUT||TEST||demo)?1:MAPK[MAP]||1;
+/* recommended machine level per map (row, MAPS order) and difficulty (NORMAL/HARD/NIGHTMARE) */
+const RECLV={deadcity:[1,2,4],desert:[2,3,5],harbor:[3,4,6]};
+/* machine level = average level of the equipped body, drive and weapons */
+function mechLv(){const L=[lvOf('B',cfg.B),lvOf('G',cfg.G),...BODY[cfg.B].slots.map((c,i)=>lvOf('W',cfg.W[i]))];return L.reduce((a,b)=>a+b,0)/L.length}
 const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.6,hpB:1.6,dm:1.3,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:2.5,hpB:2.5,dm:1.6,sh:1,cnt:1,scr:2.5,early:1}];
 let DIF=0;try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}
 const difNow=()=>(TUT||TEST||demo)?DIFS[0]:DIFS[DIF];
@@ -4352,7 +4359,8 @@ function openStages(from){ssFrom=from;mapShot();const cl=clrList();let soon=0;
   const L=MAPS.map(M=>{if(!mapRel(M.id)){if(soon++)return '';return `<button class="sc mapc soon" disabled><div class="soonI"><b>?</b></div><span class="mn">COMING SOON</span><span class="best">次のマップ 準備中</span></button>`}
     const lkM=M.need&&!cl.includes(M.need)&&!ADMIN&&!window.HP_TEST,lkD=!difOpen(M.id,DIF),lk=lkM||lkD,dc=difClr(M.id);
     const info=lkM?mapName(M.need)+' を制圧で解放':lkD?DIFS[DIF-1].n+' を制圧で解放':dc>DIF?DIFS[DIF].n+' CLEAR':DIF===0?'最高到達 STAGE '+Math.min(bestOf(M.id),MAXST):DIFS[DIF].n+' 未制圧';
-    return `<button class="sc mapc${lk?' mlk':''}" data-n="1" data-map="${M.id}"${lk?' disabled':''}><img src="${MAPIMG[M.id]||''}" alt=""><span class="mn">${M.n}</span><span class="best">${info}</span></button>`});
+    const rl=(RECLV[M.id]||[1,1,1])[DIF],ml=mechLv(),lo=ml<rl-.01;
+    return `<button class="sc mapc${lk?' mlk':''}" data-n="1" data-map="${M.id}"${lk?' disabled':''}><img src="${MAPIMG[M.id]||''}" alt=""><span class="mn">${M.n}</span><span class="best">${info}</span><span class="rec${lo?' lo':''}">推奨 Lv${rl}<i>機体 Lv${(Math.round(ml*10)/10)}</i></span></button>`});
   $('ssList').innerHTML=L.join('');$('stsel').classList.remove('hide')}
 $('ssDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DIF=+b.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(_){}play('ui',{v:.5});openStages(ssFrom)});
 $('ssList').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||b.disabled)return;launch(+b.dataset.n,b.dataset.map)});
@@ -4374,7 +4382,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=189;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=190;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5013,7 +5021,7 @@ function barrierRipple(dir){let r=RIPS.find(x=>x.t>=1);if(!r){if(RIPS.length>8)r
 function rippleTick(dt){for(const r of RIPS){if(r.t>=1)continue;r.t=Math.min(1,r.t+dt/.45);const R=3.7*(bubble&&bubble.scale.x||1);
   r.m.position.set(P.pos.x+r.d.x*R,P.y+3,P.pos.z+r.d.z*R);r.m.lookAt(P.pos.x+r.d.x*(R+5),P.y+3,P.pos.z+r.d.z*(R+5));r.m.scale.setScalar(1+r.t*2.2);r.m.material.opacity=(1-r.t)*.9;if(r.t>=1)r.m.visible=false}}
 function shieldWrap(dir){if(!lancSh)return;lancSh.getWorldPosition(tv);const sx=-dir.z,sz=dir.x;for(const s of[-1,1])for(let k=0;k<3;k++){t3.set(tv.x+sx*s*(1.4+rnd()*.5)+dir.x*.4,tv.y-1+rnd()*2.5,tv.z+sz*s*(1.4+rnd()*.5)+dir.z*.4);puff(t3,.8+rnd()*.5,k?0x5a4a40:0xff8a30,.6);if(!k)spark(t3,3,8)}}
-function damage(d,dir,at,by,ex){if(TUT||TEST)return;d*=difNow().dm;
+function damage(d,dir,at,by,ex){if(TUT||TEST)return;d*=difNow().dm*mapK();
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
