@@ -525,6 +525,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div class="ck"><input type="checkbox" id="fqEnv" checked><label for="fqEnv" style="margin:0">端末・ブラウザの情報を添える（バグ調査用）</label></div>
 <div class="ft"><a class="sup" href="#" id="fqSend">送信する</a><em id="fqMsg"></em></div></div></div>
 <div id="uiPvW" class="hide"><div class="pv"><span>ボタンの大きさ</span><input type="range" min="70" max="140" step="5" data-uk="ui"><em data-uv="ui"></em></div><div class="pv"><span>ボタンの濃さ</span><input type="range" min="30" max="100" step="5" data-uk="uiA"><em data-uv="uiA"></em></div><div class="row"><button class="kbb" id="uiPvR">元に戻す</button><button class="pbtn main sm" id="uiPvOk" style="min-height:36px;margin:0;padding:0 22px">決定</button></div></div>
+<div id="ntfW" class="ovl hide" style="z-index:15"><div class="card buy"><h2>強化が終わったら<br>通知を受け取りますか？</h2><p class="rq">ゲームを閉じていても、強化が完了したときにお知らせします。</p><div class="row"><button class="pbtn main" id="ntfY">受け取る</button><button class="pbtn" id="ntfN">受け取らない</button></div></div></div>
 <div id="rushW" class="ovl hide" style="z-index:13"><div class="card buy"><h2 id="rushT"></h2><div class="bth" id="rushI"></div><p class="rq" id="rushC"></p><div class="bhave" id="rushH"></div><div class="row"><button class="pbtn main" id="rushY">完了させる</button><button class="pbtn" id="rushN">やめる</button></div></div></div>
 <div id="lvW" class="ovl hide" style="z-index:14"><div class="card buy lvc"><div class="lvTag">LEVEL UP</div><div class="bth" id="lvI"></div><h2 id="lvN"></h2><div class="lvL" id="lvL"></div><div class="lvS" id="lvS"></div><div class="row"><button class="pbtn main" id="lvOk">OK</button></div></div></div>
 <div id="buyW" class="ovl hide" style="z-index:12"><div class="card buy"><h2 id="buyT"></h2><div class="bth" id="buyI"></div><div class="bcost" id="buyC"></div><div class="bhave" id="buyH"></div><div class="row"><button class="pbtn main" id="buyY">はい</button><button class="pbtn" id="buyN">いいえ</button></div></div></div>
@@ -700,7 +701,20 @@ function applyLv(){for(const id in WP){const b=LVB.W[id],m=lvMul('W',id)*WPX;for
 applyLv();
 /* one upgrade at a time: pay, then it takes real time (10 min for Lv2 ... 16 h for Lv10); the level is applied once the timer runs out */
 function saveLv(){try{localStorage.setItem('rg_lv',JSON.stringify(LV));localStorage.setItem('rg_lvq',JSON.stringify(LVQ))}catch(e){}}
-function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};saveLv();saveScrap();saveXS();return true}
+/* ===== upgrade-finished notifications: the game books a push with the notification server (Cloudflare Worker); the service worker shows it.
+   Nothing about the player is sent: only a random device id, the finish time and the browser's push address. ===== */
+const NTF={url:'https://hardpoint-notify.negiramen23.workers.dev',key:'BP8hTNdPJ2hs5ujrTSsEjSOLSQqTvsNNqR9sBusFaHUD9ik1ZCNLxAxJpgwWT2Y5zG2LxIMFB6MW1rJYmxCE8JU'};
+let NID='';try{NID=localStorage.getItem('rg_nid')||'';if(!NID){NID='d'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('rg_nid',NID)}}catch(e){}
+const ntfOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window&&window.isSecureContext;
+const ntfPref=()=>{try{return localStorage.getItem('rg_ntf')||''}catch(e){return''}},ntfSet=v=>{try{localStorage.setItem('rg_ntf',v)}catch(e){}};
+const b64u8=s2=>{const b=atob(s2.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s2.length+3)%4));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function ntfSchedule(q){if(!q||!ntfOK()||ntfPref()!=='on'||Notification.permission!=='granted')return;try{const reg=await navigator.serviceWorker.ready;let sb=await reg.pushManager.getSubscription();if(!sb)sb=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u8(NTF.key)});
+  const T=q.k==='W'?WP:q.k==='B'?BODY:LEGS,c=await caches.open('hpn@'+new URL(reg.scope).pathname);await c.put('lvq',new Response(JSON.stringify({name:T[q.id]?T[q.id].n:'',lv:lvOf(q.k,q.id)+1})));
+  await fetch(NTF.url+'/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:NID+'-lv',at:q.end,sub:sb.toJSON()})})}catch(e){}}
+function ntfCancel(){if(ntfPref()!=='on')return;fetch(NTF.url+'/notify?id='+encodeURIComponent(NID+'-lv'),{method:'DELETE'}).catch(()=>{})}
+/* asked once, right after the first upgrade is started */
+function ntfAsk(){if(!ntfOK()||ntfPref()||Notification.permission==='denied')return;$('ntfW').classList.remove('hide')}
+function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};saveLv();saveScrap();saveXS();if(ntfPref()==='on')ntfSchedule(LVQ);else setTimeout(ntfAsk,600);return true}
 let LVD=[];try{LVD=JSON.parse(localStorage.getItem('rg_lvd')||'[]')||[]}catch(e){}
 function lvDone(q){const l=lvOf(q.k,q.id);LV[q.k+':'+q.id]=l+1;LVD.push({k:q.k,id:q.id,from:l});try{localStorage.setItem('rg_lvd',JSON.stringify(LVD))}catch(e){}saveLv();applyLv()}
 function lvTick(quiet){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LVQ=null;lvDone(q);if(!quiet&&typeof state!=='undefined'&&state==='menu')setTimeout(lvPop,300);return true}
@@ -4227,8 +4241,10 @@ function lvPop(){if(!LVD.length||!$('lvW').classList.contains('hide'))return;con
 $('lvOk').addEventListener('click',()=>{$('lvW').classList.add('hide');setTimeout(lvPop,250)});
 function rushAsk(){if(!LVQ)return;const T=lvT(LVQ.k),nm=T[LVQ.id]?T[LVQ.id].n:'',n=rushN(),th=genThumbs(LVQ.k==='W'?'w':LVQ.k,[LVQ.id])[LVQ.id];
   $('rushT').innerHTML=`<b>${nm}</b> が強化中です<br><small>残り ${fmtLeft(LVQ.end-Date.now())}</small>`;$('rushI').innerHTML=th?`<img src="${th}" alt="">`:'';$('rushC').innerHTML=`${XNI}${n}　で <b>${nm}</b> の強化を完了させますか？`;$('rushH').innerHTML=`所持 ${XNI}<b>${XSH}</b>`;$('rushY').disabled=XSH<n;$('rushW').classList.remove('hide');play('ui',{v:.4})}
-function rushDo(){if(!LVQ)return;const n=rushN();if(XSH<n)return;XSH-=n;saveXS();const q=LVQ;LVQ=null;lvDone(q);$('rushW').classList.add('hide');renderMenu();buildMech();const sc=$('opts').parentElement.scrollTop;openSheet(shK);$('opts').parentElement.scrollTop=sc;lvPop()}
-$('rushY').addEventListener('click',rushDo);$('rushN').addEventListener('click',()=>$('rushW').classList.add('hide'));
+function rushDo(){if(!LVQ)return;const n=rushN();if(XSH<n)return;XSH-=n;saveXS();const q=LVQ;LVQ=null;ntfCancel();lvDone(q);$('rushW').classList.add('hide');renderMenu();buildMech();const sc=$('opts').parentElement.scrollTop;openSheet(shK);$('opts').parentElement.scrollTop=sc;lvPop()}
+$('rushY').addEventListener('click',rushDo);
+$('ntfN').addEventListener('click',()=>{ntfSet('off');$('ntfW').classList.add('hide')});
+$('ntfY').addEventListener('click',()=>{$('ntfW').classList.add('hide');Notification.requestPermission().then(p=>{ntfSet(p==='granted'?'on':'off');if(p==='granted'){ntfSchedule(LVQ);toast('強化の完了を通知します')}}).catch(()=>{})});$('rushN').addEventListener('click',()=>$('rushW').classList.add('hide'));
 $('shDet').addEventListener('click',ev=>{const dg=window.HP_TEST&&ev.target.closest('.lvdbg button');if(dg){const w=dg.parentElement,k=w.dataset.k,id=w.dataset.id;lvSet(dg.dataset.op,k,id);play('ui',{v:.5});renderMenu();buildMech();const sc=$('opts').parentElement.scrollTop;openSheet(shK);showDet(k==='W'?shK:k,id);$('opts').parentElement.scrollTop=sc;return}if(ev.target.closest('.lvr')){rushAsk();return}const b=ev.target.closest('.lvu');if(!b)return;const k=b.dataset.k,id=b.dataset.id;if(LVQ){rushAsk();return}if(!lvUp(k,id)){b.classList.remove('ng');void b.offsetWidth;b.classList.add('ng');play('clankL',{v:.4});return}play('ui',{v:.7});SFX.clank(true);renderMenu();buildMech();const sc=$('opts').parentElement.scrollTop;openSheet(shK);showDet(k==='W'?shK:k,id);$('opts').parentElement.scrollTop=sc})
 function closeSheet(){$('sheet').classList.add('hide');menuFocus=null}
 $('shClose').addEventListener('click',closeSheet);
@@ -4404,7 +4420,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=195;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=196;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
