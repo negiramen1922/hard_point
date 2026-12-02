@@ -1921,6 +1921,26 @@ function buildLegs(k,P_,G_,D_){
       for(let q=0;q<8;q++){const a=q/8*TAU;box(2.5,.05,.12,D_,0,Math.cos(a)*.9,Math.sin(a)*.9,dr).rotation.x=-a}cyl(.22,2.7,D_,0,0,0,dr,'x');dr.userData.r=.9;wheelL.push(dr);
       cbox(1.2,.12,.4,P_,0,1.84,z+(z>0?.55:-.55),legsRoot,.04)}
     flameAt(legsRoot,.4,2.25,-1.95,.3,0,.7);return 2.5}
+  if(k==='skate'){ // Slider: inverted-trapezoid crotch with a cross pipe; legs hang from the pipe ends. Thick armoured thighs, a two-stage shin
+    // (zig-zag folded for walking, unfolds straight for the wheels), a wheel on the front of each knee and one under each heel
+    const H=3.3,sh=new THREE.Shape();sh.moveTo(-.78,.36);sh.lineTo(.78,.36);sh.lineTo(.34,-.4);sh.lineTo(-.34,-.4);sh.closePath();
+    const cr=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.9,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:1}),P_);cr.position.set(0,H,-.45);legsRoot.add(cr);
+    box(1.2,.08,.95,MK.acc,0,H+.3,0,legsRoot);cbox(.5,.3,.5,D_,0,H-.42,0,legsRoot,.06);
+    cyl(.15,2.1,D_,0,H,0,legsRoot,'x');for(const sd of[-1,1]){cyl(.24,.16,G_,sd*.62,H,0,legsRoot,'x');cyl(.2,.1,MK.acc,sd*1.07,H,0,legsRoot,'x')}
+    const wh=(par,x,y,z,r,w)=>{const g=new THREE.Group();g.position.set(x,y,z);par.add(g);cyl(r,w,MK.dk,0,0,0,g,'x');cyl(r*.62,w+.04,G_,0,0,0,g,'x');cyl(r*.25,w+.08,MK.acc,0,0,0,g,'x');for(let q=0;q<6;q++){const a=q/6*TAU;box(w+.02,.05,.07,D_,0,Math.cos(a)*r*.96,Math.sin(a)*r*.96,g).rotation.x=-a}g.userData.r=r;wheelL.push(g);return g};
+    for(const s of[-1,1]){const leg=new THREE.Group();leg.position.set(s*.85,H,0);legsRoot.add(leg);
+      cyl(.26,.4,D_,0,0,0,leg,'x');
+      /* thick thigh with a big front plate: when it kneels the plate faces forward like a shield */cbox(.62,1.3,.78,G_,0,-.62,0,leg,.08);const ar=cbox(.78,1.2,.2,P_,0,-.6,.46,leg,.06);ar.rotation.x=.06;box(.06,.9,.05,MK.acc,s*.3,-.6,.57,leg);cbox(.2,.9,.6,P_,s*.4,-.65,0,leg,.05);
+      const knee=new THREE.Group();knee.position.set(0,-1.3,0);leg.add(knee);cyl(.25,.5,D_,0,0,0,knee,'x');
+      const kw=wh(knee,0,0,.5,.34,.42);cbox(.5,.22,.3,P_,0,.28,.42,knee,.05);
+      cbox(.42,1.0,.46,P_,0,-.5,-.04,knee,.06);box(.05,.7,.05,MK.acc,s*.22,-.5,.16,knee);cyl(.06,.8,D_,-s*.16,-.5,-.3,knee);
+      const mid=new THREE.Group();mid.position.set(0,-1.0,0);knee.add(mid);cyl(.2,.46,D_,0,0,0,mid,'x');
+      cbox(.34,1.0,.38,G_,0,-.5,0,mid,.05);cbox(.38,.5,.42,P_,0,-.3,.02,mid,.05);
+      const foot=new THREE.Group();foot.position.set(0,-1.0,0);mid.add(foot);cyl(.17,.4,D_,0,0,0,foot,'x');
+      cbox(.52,.24,.95,G_,0,-.06,.18,foot,.05);const toe=cbox(.46,.18,.3,P_,0,-.04,.72,foot,.04);toe.rotation.x=.2;const tw=wh(foot,0,.12,-.5,.28,.38);
+      const sF=new THREE.Object3D();sF.position.set(0,-.18,.62);foot.add(sF);const sB=new THREE.Object3D();sB.position.set(0,-.18,-.3);foot.add(sB);
+      leg.userData={knee,mid,foot,kw,tw,sF,sB,s};legParts.push(leg)}
+    return H}
   const rex=k==='rex',rev=k==='rev'||rex,SC=rex?1.05:rev?.96:1.16;
   for(const s of[-1,1]){
     const leg=new THREE.Group();leg.position.set(s*(rev?.5:.52),3.05*SC,0);leg.scale.setScalar(SC);legsRoot.add(leg);
@@ -1939,8 +1959,6 @@ function buildLegs(k,P_,G_,D_){
       flameAt(knee,0,-1.75,-.25,0,0,1);flameAt(knee,0,-1.75,.45,0,0,.8);flameAt(knee,s*.42,-.7,-.08,0,s*1.15,.75);flameAt(knee,s*.42,-.4,-.08,0,s*1.15,.6);
       for(const [y,ln,dz,ht] of[[-.12,1.3,-.2,.4],[-.18,1.0,.05,.3]]){const wp=new THREE.Group();wp.position.set(s*(.4+(ht<.35?.05:0)),y,dz);knee.add(wp);cbox(.05,ht,ln,P_,0,0,-ln/2+.15,wp,.02);box(.06,.06,ln*.85,MK.acc,0,ht/2-.03,-ln/2+.15,wp);box(.06,ht*.6,.08,MK.dk,0,0,-ln+.22,wp);wp.userData={s,k:ht<.35?.75:1};wp.rotation.x=-1.45;wingL.push(wp)}
       leg.userData={knee,kb:0,ka:.7};vangLeg(leg,knee,s);
-      if(k==='skate'){/* Slider: a wheel on the front of each knee and one at each toe; kneeling puts both on the ground */const wh=(par,x,y,z,r,w)=>{const g=new THREE.Group();g.position.set(x,y,z);par.add(g);cyl(r,w,MK.dk,0,0,0,g,'x');cyl(r*.62,w+.04,G_,0,0,0,g,'x');cyl(r*.25,w+.08,MK.acc,0,0,0,g,'x');for(let q=0;q<6;q++){const a=q/6*TAU;box(w+.02,.05,.07,D_,0,Math.cos(a)*r*.96,Math.sin(a)*r*.96,g).rotation.x=-a}g.userData.r=r;wheelL.push(g);return g};
-        leg.userData.kw=wh(knee,0,-.05,.5,.34,.4);leg.userData.tw=wh(knee,0,-1.62,1.02,.27,.36)}
     }else{ // Grasshopper: big reverse-joint legs, long hopping stride
       const t=cbox(.5,1.25,.6,P_,0,-.55,.3,leg);t.rotation.x=-.45;cbox(.08,.85,.42,G_,s*.27,-.55,.3,leg).rotation.x=-.45;box(.05,.4,.05,MK.acc,s*.27,-.45,.62,leg);
       knee=new THREE.Group();knee.position.set(0,-1.1,.58);leg.add(knee);
@@ -3906,7 +3924,7 @@ function openAch(){const L=achList(),got=L.filter(a=>ACHG[a.id]).length;$('achCn
   $('achList').innerHTML=h;$('achW').classList.remove('hide');play('ui',{v:.4})}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastT=1.2}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`)}
-function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
+function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
@@ -4386,7 +4404,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=193;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=194;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5075,11 +5093,17 @@ function rexPose(dt,mv,air){const c=P.rxK||0,C=.45+.55*c,amp=air?0:Math.min(1,mv
 // Slider: Kneel Drive drops onto the knees (thigh upright, shin laid back along the ground) so the knee and toe wheels carry it; walking is the plain Strider gait
 function skatePose(dt,mv,air){const on=!!P.skO,K0=P.skK||0;P.skK=Math.max(0,Math.min(1,K0+(on?1:-1)*dt/.45));const K=P.skK;
   if(K0<1&&K>=1){play('clankH',{v:.6,rate:.8});shake=Math.max(shake,.25);for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw])if(w){w.getWorldPosition(tv);tv.y=.2;spark(tv,4,7);puff(tv,.6,0x6a5a48,.3)}}
-  if(K<=.01){legsRoot.position.y=0;return}const k=Math.min(1,dt*14);
-  legParts.forEach((l,i)=>{const ud=l.userData;l.rotation.x+=(-.72*K-l.rotation.x)*k;ud.knee.rotation.x+=(2.55*K-ud.knee.rotation.x)*k});
-  legsRoot.position.y=0;mech.updateMatrixWorld(true);let mn=1e9;for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw]){if(!w)continue;w.getWorldPosition(tv);mn=Math.min(mn,tv.y-w.userData.r-mech.position.y)}
-  if(mn<1e8)legsRoot.position.y=-mn*K;
-  /* wheels roll with the ground speed; dust and the odd spark when going fast */const v=Math.hypot(P.vel.x,P.vel.z);for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw])if(w)w.rotation.x+=v*dt/w.userData.r*(K>.6?1:0);
+  const k=Math.min(1,dt*14),W=1-K,amp=air?0:Math.min(1,mv/6)*W;
+  /* walking: thigh forward, shin zig-zags (knee back, middle joint forward) so the foot lands under the hip.
+     wheels: thigh leans well forward, the two shin stages unfold into one long straight shin laid back along the ground, heel tipped down */
+  legParts.forEach((l,i)=>{const ud=l.userData,ph=P.ph+(i?Math.PI:0),lift=Math.max(0,-Math.cos(ph))*amp;
+    const th=(-.35+Math.sin(ph)*.42*amp)*W-.75*K,kn=(.9+lift*.7)*W+2.1*K,md=(-1.0-lift*.45)*W;
+    l.rotation.x+=(th-l.rotation.x)*k;ud.knee.rotation.x+=(kn-ud.knee.rotation.x)*k;ud.mid.rotation.x+=(md-ud.mid.rotation.x)*k;
+    ud.foot.rotation.x=-(l.rotation.x+ud.knee.rotation.x+ud.mid.rotation.x)-.4*K});
+  /* keep the lowest point (sole, knee wheel or heel wheel) on the ground */
+  legsRoot.position.y=0;mech.updateMatrixWorld(true);let mn=1e9;for(const l of legParts){const ud=l.userData;for(const w of[ud.kw,ud.tw]){w.getWorldPosition(tv);mn=Math.min(mn,tv.y-w.userData.r-mech.position.y)}for(const o of[ud.sF,ud.sB]){o.getWorldPosition(tv);mn=Math.min(mn,tv.y-mech.position.y)}}
+  if(mn<1e8){P.skD=P.skD==null?mn:P.skD+(mn-P.skD)*Math.min(1,dt*20);legsRoot.position.y=-P.skD}
+  /* wheels roll with the ground speed; dust and the odd spark when going fast */const v=Math.hypot(P.vel.x,P.vel.z);for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw])w.rotation.x+=v*dt/w.userData.r*(K>.6?1:0);
   if(K>.9&&!air&&v>8&&rnd()<dt*10){const l=legParts[(rnd()*legParts.length)|0],w=l&&l.userData.kw;if(w){w.getWorldPosition(tv);tv.y=.25;puff(tv,.5+rnd()*.3,0x7a6a58,.35);if(rnd()<.25)spark(tv,1,5)}}}
 const angD=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},clp=(v,m)=>Math.max(-m,Math.min(m,v));
 /* Juggernaut: a tracked hull. It only drives along its heading; to change direction it first stops and pivots on the spot
@@ -5423,7 +5447,7 @@ function update(dt){
   P.tarD=cfg.G==='spider'&&legParts[0]&&legParts[0].userData.tar?tarPose(dt,mv):null;
   if(cfg.G==='rex')rexPose(dt,mv,air);
   if(cfg.G==='skate')skatePose(dt,mv,air);
-  legParts.forEach((l,i)=>{const ud=l.userData;if(cfg.G==='horse'&&legParts.length===4)return;if(cfg.G==='rex')return;if(cfg.G==='skate'&&(P.skK||0)>.01)return;
+  legParts.forEach((l,i)=>{const ud=l.userData;if(cfg.G==='horse'&&legParts.length===4)return;if(cfg.G==='rex')return;if(cfg.G==='skate')return;
     if(ud.tar)return;
     if(ud.quad){const w=Math.min(1,mv/4)*(1-(P.ancK||0)),ph=P.ph+ud.off,ak=P.ancK||0,dy=((ud.aYaw-ud.yaw+Math.PI)%TAU+TAU)%TAU-Math.PI;l.rotation.y=ud.yaw+dy*ak+Math.sin(ph)*.32*w;ud.fm.rotation.x=-.43+.3*ak;l.position.y+=((ud.y+Math.max(0,Math.cos(ph))*.4*w-ak*.35)-l.position.y)*Math.min(1,dt*14);return}
     if(ud.ank){ud.ank.rotation.x+=((air||boostPose?0:-(l.rotation.x+ud.knee.rotation.x)*.85)-ud.ank.rotation.x)*Math.min(1,dt*18)}
@@ -5431,7 +5455,7 @@ function update(dt){
     const tgt=P.jcK>0?-.95*P.jcK:boostPose?(cfg.G==='rev'?.12+(i?.06:0):.55+(i?.1:0)):air?(cfg.G==='rev'?.1+(i?.12:0):-.5+(i?.3:0)):Math.sin(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0)))*(cfg.G==='rev'?.36:cfg.G==='horse'?.55:.5)*Math.min(1,mv/6);l.rotation.x+=(tgt-l.rotation.x)*Math.min(1,dt*(boostPose?12:20))});
   if(cfg.G==='rev'){const dr=(P.jcK||0)*QK_DROP;legsRoot.position.y=-dr;mech.userData.jd=dr}
   if(legZ){const ly=legsRoot.rotation.y;upper.position.x=Math.sin(ly)*legZ;upper.position.z=Math.cos(ly)*legZ}
-  else if(cfg.G==='skate'){/* kneeling: the body sits back over the middle of the knee and toe wheels */const ly=legsRoot.rotation.y,z=-.15*(P.skK||0);upper.position.x=Math.sin(ly)*z;upper.position.z=Math.cos(ly)*z}// 上半身は常に脚（馬体）の前側に乗せる
+  else if(cfg.G==='skate'){/* kneeling: the body sits back over the middle of the knee and toe wheels */const ly=legsRoot.rotation.y,z=0;upper.position.x=Math.sin(ly)*z;upper.position.z=Math.cos(ly)*z}// 上半身は常に脚（馬体）の前側に乗せる
   upper.position.y=(cfg.G==='rex'||cfg.G==='skate'?legsRoot.position.y:0)+hipY+(cfg.G==='horse'?Math.abs(Math.sin(P.ph))*(AB.leg.act>0?.32:.12)*Math.min(1,mv/5):cfg.G==='tank'||air||P.hov>.25?0:cfg.G==='spider'?Math.abs(Math.sin(P.ph*2))*.05*(1-(P.ancK||0))-(P.tarD!=null?P.tarD:(P.ancK||0)*.35):(cfg.G==='rev'?Math.pow(Math.abs(Math.sin(P.ph)),.45)*.2*Math.min(1,mv/6):Math.abs(Math.sin(P.ph))*.1));if(cfg.G==='rev'&&P.jcK>0)upper.position.y-=P.jcK*QK_DROP;
   // lock-on
   const inView=e=>{const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz);return d<120?(dx*fw.x+dz*fw.z)/(d||1):-1};
