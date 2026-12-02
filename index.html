@@ -2964,6 +2964,10 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   if(rr>0){shake=Math.max(shake,1.1*rr);if(rnd()<.5*rr)puff(tv.set(p.x+(rnd()-.5)*16,.5,p.z+(rnd()-.5)*16),2.4,0x5a4a3a,1.2)}
   if(e.ru)e.ru.uM.value=rr;if(e.mdl&&rr>0)e.mdl.rotation.x=-.2*rr;if(e.ilt)e.ilt.intensity=2.2*rr;if(e.img){e.img.material.opacity=.6*rr;e.img.scale.setScalar(.6+.5*rr+Math.sin(now*40)*.05*rr)}
   if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar'&&rr>0){e.bodyG.rotation.x=-.18*rr}
+  /* HRUNGNIR: rears its head up, claws raised and spread, tail cocked high, snapping its claws at the end of the roar */
+  if(e.kind==='hrungnir'&&e.ex&&e.ex.body){const B=e.ex.body,y0=B.userData.y0??(B.userData.y0=B.position.y),k=rr*rr*(3-2*rr);B.rotation.x=-.4*k;B.position.y=y0+1.1*k;
+    const sn=t4>5.4&&t4<6.3?((t4-5.4)/.18)%1<.4:false;if(sn&&!I.csn)play('clack',{...sp(p,1.8,.6),rate:.6+rnd()*.08});I.csn=sn;
+    e.ex.claws.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(sn?.2:-.6)*k;a.rotation.x=-.75*k+Math.sin(now*9+i)*.04*k});if(e.tail)e.tail.rotation.x=-.45*k+Math.sin(now*6)*.05*k}
   if(t>=7.6)bossIntroEnd()}
 // camera for the entrance: from behind the mech looking up at the gate, then a low close-up on the roaring boss, then back
 function introCam(dt){const I=intro,t=I.t,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},e=I.e,p=e.m.position,u=I.u,sd=new V(u.z,0,-u.x);
@@ -3157,7 +3161,7 @@ function makeScorp(mt,s,boss){const lh=(boss?.85:.95)*s,cy=lh+.25*s,root=new THR
   const legs=[];[.5,.1,-.3,-.7].forEach((zz,i)=>{for(const x of[-1,1])sLeg(g,x,zz*s,lh,s,mt,(i+(x>0?1:0))%2?Math.PI:0,legs,1.0,.45,1.9,(zz-.1)*.6)});
   let hl=null;if(boss){const o=hbSculpt('hru',root,body,7.5,[0,-cy+.76*7.5,.3],{clawR:{g:claws[1]},clawL:{g:claws[0]},tail:{g:tail}},[muz]);if(o)hl=hruLegs(o,body,7.5,[0,-cy+.76*7.5,.3])}
   else hbSculpt('sko',root,body,3.1*s/.9,[0,-cy+.768*3.1*s/.9,0],{clawR:{g:claws[1]},clawL:{g:claws[0]},tail:{g:tail}},[muz]);
-  return{root,legs,cy,s,muz,tail,kind:boss?'hrungnir':undefined,ex:{claws,hl}}}
+  return{root,legs,cy,s,muz,tail,kind:boss?'hrungnir':undefined,ex:{claws,hl,body}}}
 /* the HRUNGNIR model has its legs baked into the body (and partly into the claw meshes): cut them out into 4 pieces (middle and back leg on each side) that swing at the hip */
 const HRU_LEG=[[.09,-.03,.22],[-.12,-.45,-.03]],HRU_SPLIT={};
 function hruSplit(nm){if(HRU_SPLIT[nm])return HRU_SPLIT[nm];const g=wpGeo('hru',nm),P=g.attributes.position.array,I=g.index.array,keep=[],legs=[[],[],[],[]];
@@ -4370,7 +4374,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=188;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=189;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
