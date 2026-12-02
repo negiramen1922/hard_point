@@ -690,7 +690,8 @@ const COST={B:{},G:{},W:{},P:{}};for(const [k,T] of [['B',BODY],['G',LEGS],['W',
    so every screen and every damage path sees it. ===== */
 const XN={n:'ゼノシャード'},XNI='<svg class="si" viewBox="0 0 24 24"><path d="M12 1.8l5.2 7.6-5.2 12.8-5.2-12.8z" fill="#b48cff" stroke="#4a2a8a" stroke-width="1.2" stroke-linejoin="round"/><path d="M12 1.8l5.2 7.6H6.8z" fill="#e8dcff" opacity=".7"/><path d="M12 9.4v12.8" stroke="#7fe0ff" stroke-width="1"/></svg>';
 let XSH=0;try{XSH=+localStorage.getItem('rg_xs')||0}catch(e){}
-function saveXS(){try{localStorage.setItem('rg_xs',XSH)}catch(e){}}
+/* test site: shards never run out (topped back up after every spend) */const XS_TEST=99999;if(window.HP_TEST)XSH=Math.max(XSH,XS_TEST);
+function saveXS(){if(window.HP_TEST)XSH=Math.max(XSH,XS_TEST);try{localStorage.setItem('rg_xs',XSH)}catch(e){}}
 const LVMAX=10,LVC=[0,200,300,500,750,1000,1300,1700,2200,2800],LVX=[0,0,0,0,0,0,10,20,40,100],LVT=[0,10,30,60,120,180,300,480,720,960];// index n = scrap / shards / minutes to go from Lv n to n+1
 let LVQ=null;try{LVQ=JSON.parse(localStorage.getItem('rg_lvq')||'null')}catch(e){}
 let LV={};try{LV=JSON.parse(localStorage.getItem('rg_lv')||'{}')||{}}catch(e){}
@@ -4420,7 +4421,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=196;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=197;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
