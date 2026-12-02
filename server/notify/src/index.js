@@ -45,6 +45,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors(req) });
     if (url.pathname === '/health') return json(req, { ok: true });
+    if (url.pathname === '/tick') return json(req, await runDue(env));
     // POST /notify {id, at, sub}: schedule (replaces an earlier one with the same id)
     if (url.pathname === '/notify' && req.method === 'POST') {
       let b; try { b = await req.json(); } catch { return json(req, { error: 'bad json' }, 400); }
@@ -64,14 +65,18 @@ export default {
     return json(req, { error: 'not found' }, 404);
   },
 
-  async scheduled(event, env) {
-    const now = Date.now();
+  async scheduled(event, env) { await runDue(env); },
+};
+
+// send every due notification (also callable as GET /tick to check the job by hand)
+async function runDue(env) {
+    const now = Date.now(), out = { sent: 0, errors: [] };
     const { results } = await env.DB.prepare('SELECT id, sub FROM notif WHERE at <= ?1 LIMIT 200').bind(now).all();
     for (const r of results || []) {
-      try { await sendPush(env, JSON.parse(r.sub)); } catch (e) { /* a dead subscription: drop it */ }
+      try { const st = await sendPush(env, JSON.parse(r.sub)); out.sent++; out.last = st; } catch (e) { out.errors.push(String(e).slice(0, 200)); }
       await env.DB.prepare('DELETE FROM notif WHERE id = ?1').bind(r.id).run();
     }
     // anything stuck for more than a day is dropped
     await env.DB.prepare('DELETE FROM notif WHERE at < ?1').bind(now - 24 * 3600 * 1000).run();
-  },
-};
+    return out;
+}
