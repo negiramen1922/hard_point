@@ -2898,7 +2898,11 @@ function bossIntroStart(pos){const g=new THREE.Group();g.position.set(pos.x,0,po
   spawn('boss',new V(pos.x,0,pos.z+6));const e=enemies[enemies.length-1];e.mat=0;e.m.scale.setScalar(.6);e.m.visible=false;e.intro=1;
   const u=new V(pos.x-P.pos.x,0,pos.z-P.pos.z).normalize(),flying=e.kind==='whale',R=flying?20:Math.max(9,e.r*1.7);
   const mode=e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':'gate';if(mode!=='gate'){disc.visible=false;e.m.scale.setScalar(1)}
-  intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone(),mode,keep:mode==='worm',fog0:scene.fog?[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]:null};
+  intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,G0:flying?14:Math.max(8,Math.min(14,e.r*2)),H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone(),mode,keep:mode==='worm',fog0:scene.fog?[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]:null};
+  if(mode==='gate'){/* the boss is cut off at the gate's surface: only what has already come through is drawn */const I=intro;I.clip=new THREE.Plane();I.cm=[];R.localClippingEnabled=true;
+    e.m.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(!I.cm.includes(m)){I.cm.push(m);m.clippingPlanes=[I.clip];m.needsUpdate=true}});
+    /* where it pushes through, the gate's skin bulges: a ring of light and a glowing film around the body */I.bulge=new THREE.Group();g.add(I.bulge);
+    I.bulgeR=new THREE.Mesh(new THREE.TorusGeometry(1,.07,8,48),mk(0xd8b0ff,.95));I.bulgeF=new THREE.Mesh(new THREE.CircleGeometry(1,40),mk(0x9a6aff,.35));I.bulgeO=new THREE.Mesh(new THREE.TorusGeometry(1.25,.04,6,48),mk(0x7fe0ff,.7));I.bulge.add(I.bulgeR,I.bulgeF,I.bulgeO);I.bulge.visible=false}
   state='intro';quietMotors();$('hud').classList.add('hide');$('ctl').classList.add('hide');if(mode==='gate'){play('gateOpen',{v:1.25,pv:0});SFX.warp(pos)}}
 // NIDHOGG: the ground bubbles and swells (boko boko boko...), then bursts open and the worm shoots up
 function wormIntro(I,dt){const t=I.t,e=I.e,p=e.m.position,X=e.ex,B=3.4,yaw=Math.atan2(-I.u.x,-I.u.z);p.x=I.pos.x;p.z=I.pos.z;e.m.visible=true;e.m.rotation.set(0,yaw,0);e.tyaw=yaw;
@@ -2915,12 +2919,12 @@ function fogIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,F=scene.fog,f0=I.fog
   if(t<5.5&&rnd()<dt*26){const a=rnd()*TAU,r=10+rnd()*30;puff(tv.set(p.x+Math.cos(a)*r,1+rnd()*6,p.z+Math.sin(a)*r),4+rnd()*4,0xd8e0e6,.4)}
   if(t>1&&!I.h1){I.h1=1;bossVoice(e,p,.7,.35)}if(t>3.1&&!I.h2){I.h2=1;bossVoice(e,p,.8,.3);SFX.emerge(p)}shake=Math.max(shake,.1+.2*k)}
 const _fogW=new THREE.Color(0xc8d2d8);
-function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.fog0&&scene.fog){scene.fog.near=I.fog0[0];scene.fog.far=I.fog0[1];scene.fog.color.setHex(I.fog0[2])}scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.cm&&!I.clipOff){I.clipOff=1;for(const m of I.cm){m.clippingPlanes=null;m.needsUpdate=true}}if(I.fog0&&scene.fog){scene.fog.near=I.fog0[0];scene.fog.far=I.fog0[1];scene.fog.color.setHex(I.fog0[2])}scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
   if(enemies.includes(e)){e.intro=0;e.m.visible=true;e.m.scale.setScalar(1);const p=e.m.position,ex=I.pos.x-I.u.x*(I.keep?0:I.R*.9),ez=I.pos.z-I.u.z*(I.keep?0:I.R*.9);p.x=ex;p.z=ez;if(e.ru){e.ru.uM.value=0;e.ru.uA.value=0}if(e.mdl)e.mdl.rotation.x=0;if(e.glow&&!e.bs)e.glow.visible=false;if(e.ilt){e.m.remove(e.ilt);e.ilt=null}if(e.img){e.m.remove(e.img);e.img=null}}
   intro=null;state='play';$('hud').classList.remove('hide');$('ctl').classList.remove('hide');camPos.copy(cam.position);spawnT=Math.max(spawnT,3);banner('BATTLE START')}
 function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=I.t,e=I.e,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   // gate: grows huge and stands upright facing the player, swirling
-  const open=sm(t/1.8),shut=t>7?Math.max(0,1-(t-7)/.6):1,G=14*open*shut*(1+Math.sin(t*7)*.02);
+  const open=sm(t/1.8),shut=t>7?Math.max(0,1-(t-7)/.6):1,G=(I.G0||14)*open*shut*(1+Math.sin(t*7)*.02);
   I.disc.scale.setScalar(Math.max(.001,G));I.disc.position.y=Math.max(.5,G)*.95+(e.kind==='whale'?14:0);I.disc.rotation.y=Math.atan2(-I.u.x,-I.u.z);
   I.rings.forEach((r,k)=>{r.rotation.z+=dt*(k%2?-1.6:2.2);r.rotation.x=Math.sin(t*1.3+k)*.12});I.halo.rotation.z+=dt*.8;I.sw.rotation.z-=dt*3;I.sw.material.opacity=.25+.15*Math.sin(t*9);I.L.intensity=6*open*shut;
   if(t<7&&rnd()<.8){const a=rnd()*TAU;spark(tv.set(I.pos.x+Math.cos(a)*G*.9*Math.abs(I.u.z),I.disc.position.y+Math.sin(a)*G*.9,I.pos.z+Math.cos(a)*G*.9*Math.abs(I.u.x)),1,3)}
@@ -2928,9 +2932,21 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   const p=e.m.position;if(I.mode==='worm')wormIntro(I,dt);else if(I.mode==='fog')fogIntro(I,dt,sm);else{
   // boss steps out of the gate toward the player
   /* full size from the start: it begins behind the gate's dark disc and walks out through it, legs stepping with the distance covered (no growing out of the ground) */
-  const k=Math.max(0,Math.min(1,(t-1.9)/2.3)),kk=k*(2-k);if(t>1.9&&!e.m.visible){e.m.visible=true;SFX.emerge(I.pos)}
+  if(I.clip)I.clip.setFromNormalAndCoplanarPoint(t3.set(-I.u.x,0,-I.u.z),tv.set(I.pos.x,0,I.pos.z));
+  const k=Math.max(0,Math.min(1,(t-1.7)/2.5)),kk=k<.55?.62*Math.pow(k/.55,1.6):.62+.38*(1-Math.pow(1-(k-.55)/.45,2));if(t>1.7&&!e.m.visible){e.m.visible=true;SFX.emerge(I.pos);play('gateOpen',{v:.6,rate:.7})}
   const d0=-e.r*2.2,d1=I.R*.9;const along=d0+(d1-d0)*kk;const ox=p.x,oz=p.z;p.x=I.pos.x-I.u.x*along;p.z=I.pos.z-I.u.z*along;e.m.scale.setScalar(1);const mv=Math.hypot(p.x-ox,p.z-oz);
-  const yaw=Math.atan2(-I.u.x,-I.u.z);e.m.rotation.set(0,yaw,0);const walking=t>1.9&&k<1;
+  const yaw=Math.atan2(-I.u.x,-I.u.z);e.m.rotation.set(0,yaw,0);const walking=t>1.7&&k<1;
+  {/* how far through the gate it is (0 = touching the skin, 1 = all the way out) */const R0=e.r*1.3,thr=Math.max(0,Math.min(1,(along+R0)/(2*R0))),cross=t>1.7&&thr>0&&thr<1,bz=I.bulge;
+    if(bz){bz.visible=cross;if(cross){const gy=I.disc.position.y,hy=Math.max(1.5,(e.cy||e.r)*.9),rad=e.r*(.9+.5*Math.sin(Math.PI*thr))*(1+Math.sin(t*22)*.04);bz.position.set(0,Math.min(gy*1.4,hy),0);bz.rotation.y=I.disc.rotation.y;
+      bz.scale.setScalar(rad*1.15);I.bulgeR.material.opacity=Math.min(1,1.3*Math.sin(Math.PI*thr));I.bulgeF.material.opacity=.35*Math.sin(Math.PI*thr)*(.7+.3*Math.sin(t*30));I.bulgeO.scale.setScalar(1+.25*Math.sin(t*9));I.bulgeO.material.opacity=.6*Math.sin(Math.PI*thr);
+      I.rp=(I.rp||0)-dt;if(I.rp<=0){I.rp=.32;const g2=rings[rgi++%rings.length];g2.m.position.set(I.pos.x,.08,I.pos.z);g2.t=0;g2.s=1.6;g2.m.visible=true;shake=Math.max(shake,.4)}
+      for(let q=0;q<3;q++){const a=rnd()*TAU;spark(tv.set(I.pos.x+Math.cos(a)*rad*Math.abs(I.u.z),bz.position.y+Math.sin(a)*rad,I.pos.z+Math.cos(a)*rad*Math.abs(I.u.x)),1,6)}
+      /* what spills out of the breach: sand for HRUNGNIR, lava smoke and bursts for SURTR, violet haze for the rest */const pc=e.kind==='hrungnir'?0xc8a070:e.kind==='turtle'?0x2e221c:0x6a4a9a;
+      if(rnd()<(e.kind==='hrungnir'||e.kind==='turtle'?.8:.4))puff(tv.set(I.pos.x+(rnd()-.5)*rad*2*Math.abs(I.u.z),Math.max(.6,bz.position.y+(rnd()-.6)*rad),I.pos.z+(rnd()-.5)*rad*2*Math.abs(I.u.x)),1.6+rnd()*1.4,pc,1.2);
+      if(e.kind==='turtle'&&rnd()<.18)explode(tv.set(I.pos.x+(rnd()-.5)*rad*1.6*Math.abs(I.u.z),bz.position.y+(rnd()-.5)*rad,I.pos.z+(rnd()-.5)*rad*1.6*Math.abs(I.u.x)).clone(),.8,true)}}
+    /* leans in while pushing through, straightens once out */const ln=cross?.22*Math.sin(Math.PI*thr):0;I.lean=(I.lean||0)+(ln-(I.lean||0))*Math.min(1,dt*6);
+    if(e.mdl)e.mdl.rotation.x=I.lean;else if(e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar')e.bodyG.rotation.x=I.lean;
+    if(I.cm&&t>1.7&&thr>=1&&!I.clipOff){I.clipOff=1;for(const m of I.cm){m.clippingPlanes=null;m.needsUpdate=true}}}
   if(e.ru){const K=RIG_K[e.kind]||RIG_K.quad;e.ru.uA.value+=((walking?1:0)-e.ru.uA.value)*Math.min(1,dt*(walking?8:3));e.ru.uG.value+=Math.min(mv*K.k,K.cap*dt);e.ru.uT.value=now}
   if(e.legs){I.lg=(I.lg||0)+mv*.55;const a=walking?1:Math.max(0,1-(t-4.2)*3);for(const L of e.legs){L.hip.rotation.y=Math.sin(I.lg+L.ph)*.3*a;L.hip.position.y=L.by+Math.max(0,Math.sin(I.lg+L.ph))*.3*a*(e.y/2)}}
   if(walking&&Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI))!==I.st){I.st=Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI));SFX.bossStep(p);shake=Math.max(shake,.35);puff(tv.set(p.x+(rnd()-.5)*e.r*1.5,.5,p.z+(rnd()-.5)*e.r*1.5),2,0x5a4a3a,.6)}}
@@ -2941,15 +2957,16 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
     if(e.kind==='spider'&&e.mdl){const sc=e.mdl.children[0].scale.x,lt=new THREE.PointLight(0xff7a3a,0,sc*.9);lt.position.set(0,.2*sc,.5*sc);e.m.add(lt);e.ilt=lt;
       const gm=new THREE.Mesh(new THREE.SphereGeometry(.045*sc,12,10),new THREE.MeshBasicMaterial({color:0xff6a3a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));gm.position.set(0,.19*sc,.27*sc);e.m.add(gm);e.img=gm}}
   if(rr>0){shake=Math.max(shake,1.1*rr);if(rnd()<.5*rr)puff(tv.set(p.x+(rnd()-.5)*16,.5,p.z+(rnd()-.5)*16),2.4,0x5a4a3a,1.2)}
-  if(e.ru)e.ru.uM.value=rr;if(e.mdl)e.mdl.rotation.x=-.2*rr;if(e.ilt)e.ilt.intensity=2.2*rr;if(e.img){e.img.material.opacity=.6*rr;e.img.scale.setScalar(.6+.5*rr+Math.sin(now*40)*.05*rr)}
-  if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar'){e.bodyG.rotation.x=-.18*rr}
+  if(e.ru)e.ru.uM.value=rr;if(e.mdl&&rr>0)e.mdl.rotation.x=-.2*rr;if(e.ilt)e.ilt.intensity=2.2*rr;if(e.img){e.img.material.opacity=.6*rr;e.img.scale.setScalar(.6+.5*rr+Math.sin(now*40)*.05*rr)}
+  if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar'&&rr>0){e.bodyG.rotation.x=-.18*rr}
   if(t>=7.6)bossIntroEnd()}
 // camera for the entrance: from behind the mech looking up at the gate, then a low close-up on the roaring boss, then back
 function introCam(dt){const I=intro,t=I.t,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},e=I.e,p=e.m.position,u=I.u,sd=new V(u.z,0,-u.x);
   const A=new V(P.pos.x-u.x*7+sd.x*5,6,P.pos.z-u.z*7+sd.z*5),LA=new V(I.pos.x,I.mode==='worm'?(I.t<3.4?2:12):I.mode==='fog'?7:I.H*.9+(e.kind==='whale'?10:0),I.pos.z);
   const qn=e.kind==='spider',B=new V(p.x-u.x*(I.R*(qn?1.45:1.9))+sd.x*I.R*(qn?.45:.7),qn?5.5:Math.max(2.5,I.H*.35)+(e.kind==='whale'?18:0),p.z-u.z*(I.R*(qn?1.45:1.9))+sd.z*I.R*(qn?.45:.7)),LB=new V(p.x-u.x*(qn?3:0),qn?7.5:I.mode==='worm'?(t<3.4?2:13):Math.max(3,I.H*.55)+(e.kind==='whale'?20:0),p.z-u.z*(qn?3:0));
   const C=new V(P.pos.x-u.x*10.5+sd.x*2.9,6,P.pos.z-u.z*10.5+sd.z*2.9),LC=new V(P.pos.x+u.x*12,4,P.pos.z+u.z*12);
-  const kb=I.mode==='worm'?sm((t-.6)/1.6):sm((t-3.6)/1.2),kc=sm((t-6.6)/1);tv.copy(A).lerp(B,kb).lerp(C,kc);t2.copy(LA).lerp(LB,kb).lerp(LC,kc);
+  const gm=I.mode==='gate',fl=e.kind==='whale'?14:0,ke=gm?sm((t-1.1)/1.1):0,E=new V(I.pos.x-u.x*I.R*2.5+sd.x*I.R*.85,Math.max(3,I.H*.38)+fl,I.pos.z-u.z*I.R*2.5+sd.z*I.R*.85),LE=new V(I.pos.x,Math.max(3,I.H*.42)+fl,I.pos.z);
+  const kb=I.mode==='worm'?sm((t-.6)/1.6):gm?sm((t-4)/1):sm((t-3.6)/1.2),kc=sm((t-6.6)/1);tv.copy(A).lerp(E,ke).lerp(B,kb).lerp(C,kc);t2.copy(LA).lerp(LE,ke).lerp(LB,kb).lerp(LC,kc);
   cam.position.copy(tv);I.look.lerp(t2,Math.min(1,dt*5));cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(I.look);shake=Math.max(0,shake-dt*2.5)}
 addEventListener('pointerdown',()=>{if(state==='intro'&&intro&&intro.t>1)bossIntroEnd()},true);addEventListener('keydown',()=>{if(state==='intro'&&intro&&intro.t>1)bossIntroEnd()},true);
 function updatePortals(dt){
@@ -4331,7 +4348,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=182;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=184;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
