@@ -4404,7 +4404,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=194;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=195;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5108,21 +5108,20 @@ function skatePose(dt,mv,air){const on=!!P.skO,K0=P.skK||0;P.skK=Math.max(0,Math
 const angD=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},clp=(v,m)=>Math.max(-m,Math.min(m,v));
 /* Juggernaut: a tracked hull. It only drives along its heading; to change direction it first stops and pivots on the spot
    (tracks counter-rotating), then sets off. Input pointing behind it reverses instead. While ramming (Tackle) it only steers a little. */
-function tankMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=P.legA||camYaw;const ram=AB.leg.act>0,TR=ram?.45:1.6;let ts=0,tw=0;
+function tankMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=P.legA||camYaw;const ram=AB.leg.act>0,TR=ram?.6:2.2;let ts=0,tw=0;
   if(ram){if(il>.15)tw=clp(angD(Math.atan2(mvx,mvz),P.rh),TR*dt)/dt;ts=spd}
-  else if(il>.15){const w=Math.atan2(mvx,mvz),d=angD(w,P.rh),back=Math.abs(d)>2.3,dd=back?angD(w+Math.PI,P.rh):d;
-    if(Math.abs(dd)>.3&&Math.abs(P.tsp||0)<2.5){tw=clp(dd,TR*dt)/dt}/* stopped: pivot on the spot */
-    else if(Math.abs(dd)>.3){ts=0}/* still rolling: brake before pivoting */
-    else{tw=clp(dd,.6*dt)/dt;ts=(back?-.6:1)*spd*il}}
-  P.rh+=tw*dt;P.tw=tw;P.tsp=(P.tsp||0)+(ts-(P.tsp||0))*Math.min(1,dt*(ts===0?6:3));P.vel.x=Math.sin(P.rh)*P.tsp;P.vel.z=Math.cos(P.rh)*P.tsp}
+  else if(il>.15){const w=Math.atan2(mvx,mvz),d=angD(w,P.rh),back=Math.abs(d)>2.4,dd=back?angD(w+Math.PI,P.rh):d;
+    if(Math.abs(dd)>1.0){tw=clp(dd,TR*dt)/dt;ts=0}/* big turn: brake and pivot on the spot (the tracks counter-rotate) */
+    else{tw=clp(dd,1.3*dt)/dt;ts=(back?-.6:1)*spd*il*(.55+.45*Math.cos(dd))}}/* small turns: steer while driving */
+  P.rh+=tw*dt;P.tw=tw;P.tsp=(P.tsp||0)+(ts-(P.tsp||0))*Math.min(1,dt*(ts===0?7:4));P.vel.x=Math.sin(P.rh)*P.tsp;P.vel.z=Math.cos(P.rh)*P.tsp}
 /* Slider on its wheels: like Rumble, it rolls along its heading and turns slowly; pulling back brakes and then reverses slowly */
 function skateMove(dt,mvx,mvz,il,spd){if(P.rh==null){P.rh=P.legA||camYaw;P.rsp=P.vel.x*Math.sin(P.rh)+P.vel.z*Math.cos(P.rh)}let ts=0;
   if(il>.15){const w=Math.atan2(mvx,mvz),d=angD(w,P.rh);if(Math.abs(d)>2.1){const db=angD(w+Math.PI,P.rh);P.rh+=clp(db,.9*dt);ts=-spd*.35*il*Math.max(0,Math.cos(db))}else{P.rh+=clp(d,1.0*dt);ts=spd*il*Math.max(0,Math.cos(d))}}
   P.rsp=(P.rsp||0)+(ts-(P.rsp||0))*Math.min(1,dt*1.5);P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp}
 function rollMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=camYaw;const ad=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},cl2=(v,m)=>Math.max(-m,Math.min(m,v)),fs=AB.leg.act>0;let ts=0;
-  if(fs){if(il>.15)P.rh+=cl2(ad(Math.atan2(mvx,mvz),P.rh),.4*dt);ts=spd*2.3}
-  else if(il>.15){const w=Math.atan2(mvx,mvz),d=ad(w,P.rh);if(Math.abs(d)>2.1){const db=ad(w+Math.PI,P.rh);P.rh+=cl2(db,dt);ts=-spd*.6*il*Math.max(0,Math.cos(db))}else{P.rh+=cl2(d,dt);ts=spd*il*Math.max(0,Math.cos(d))}}
-  P.rsp=(P.rsp||0)+(ts-(P.rsp||0))*Math.min(1,dt*(fs?2.4:1.3));P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp;
+  if(fs){if(il>.15)P.rh+=cl2(ad(Math.atan2(mvx,mvz),P.rh),.7*dt);ts=spd*2.3}
+  else if(il>.15){const w=Math.atan2(mvx,mvz),d=ad(w,P.rh);if(Math.abs(d)>2.1){const db=ad(w+Math.PI,P.rh);P.rh+=cl2(db,1.5*dt);ts=-spd*.6*il*Math.max(0,Math.cos(db))}else{P.rh+=cl2(d,1.7*dt);ts=spd*il*(.35+.65*Math.max(0,Math.cos(d)))}}
+  P.rsp=(P.rsp||0)+(ts-(P.rsp||0))*Math.min(1,dt*(fs?2.4:ts===0?3:2));P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp;
   const v=Math.abs(P.rsp);if(v>3)for(const e of enemies){if(e.hid||e.js==='air'||e.m.position.y>4)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,dd=Math.hypot(dx,dz);if(dd>e.r+2.4||(e.crT||0)>now)continue;
     e.crT=now+.45;if(e.type==='boss'){if(fs){P.rsp*=-.3;shake=Math.max(shake,.5);const q=60*hitMul(e);e.hp-=q;e.flash=.08;if(e.hp<=0)kill(e)}continue}
     const q=v*(fs?14:4)*abLG()*hitMul(e);e.hp-=q;e.flash=.08;spark(e.m.position,6,9);puff(tv.copy(e.m.position).setY(.5),1,0x6a5a48,.6);if(fs){e.m.position.x+=dx/(dd||1)*3;e.m.position.z+=dz/(dd||1)*3}shake=Math.max(shake,.18);play('clankL',{v:.5,rate:.8});if(e.hp<=0)kill(e)}}
