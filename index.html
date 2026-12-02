@@ -638,12 +638,12 @@ const BODY={
 const LEGS={
   bip:{n:'Strider',ty:'ミディアム二脚',spd:12.5,hp:520,wt:30,ab:{n:'Thruster',sn:'Thruster',cd:4,ic:'dash'},d:'バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する'},
   rev:{n:'Grasshopper',ty:'逆関節ライト',spd:14.5,hp:340,wt:20,ab:{n:'Jump',sn:'Jump',cd:9,ic:'jump'},d:'軽快だが打たれ弱い。アビリティ：Jumpで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる'},
-  tank:{n:'Juggernaut',ty:'キャタピラ',spd:9,hp:1300,wt:48,ab:{n:'Tackle',sn:'Tackle',cd:10,dur:4,ic:'boost'},d:'鈍重だが硬い。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ'},
+  tank:{n:'Juggernaut',ty:'キャタピラ',spd:9,hp:1300,wt:48,ab:{n:'Tackle',sn:'Tackle',cd:10,dur:4,ic:'boost'},d:'鈍重だが硬い。キャタピラなので、向きを変えるときはいったん止まってその場で旋回してから進む（真後ろへはそのまま後退できる）。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ'},
   spider:{n:'Tarantula',ty:'6脚',spd:10.5,hp:1050,wt:42,ab:{n:'Anchor',sn:'Anchor',cd:2.5,ic:'anchor',toggle:1},d:'安定した多脚。アビリティ：Anchorで変形すると脚を開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
   horse:{n:'Centaur',ty:'4脚（馬型）',spd:14,hp:560,wt:38,ab:{n:'Gallop',sn:'Gallop',cd:9,dur:3.5,ic:'gallop'},d:'馬の体を模したドライブパーツ。4つの脚により高い安定感と移動能力を有する。アビリティ：Gallopで3.5秒間疾走し、ぶつかった敵を蹴散らす'},
   rex:{n:'Rex',ty:'恐竜脚',spd:14,hp:420,wt:24,ab:{n:'Prowl',sn:'Prowl',cd:10,dur:5,ic:'dash'},d:'恐竜の脚と鉤爪を持つ俊足の二脚。Raptor と組むためのドライブパーツ。アビリティ：Prowlで5秒間姿勢を低くして駆け、速度が1.6倍・武器の攻撃力が35%アップ'},
   roll:{n:'Rumble',ty:'ロードローラー',spd:11,hp:1150,wt:52,ab:{n:'Full Throttle',sn:'Throttle',cd:12,dur:4,ic:'boost'},d:'前後に巨大なローラーを持つ重量級。曲がるのが苦手で止まるのにも時間がかかるが、まっすぐは速い。転がりながら小さな敵を轢きつぶす。アビリティ：Full Throttleで4秒間、前にしか進めない代わりに一気に加速し、轢いた敵をまとめてひき潰す'},
-  skate:{n:'Slider',ty:'ホイール二脚',spd:12,hp:560,wt:32,ab:{n:'Kneel Drive',sn:'Kneel',cd:1.5,ic:'boost',toggle:1},d:'膝と足先にホイールを持つ二脚。ふだんは脚で歩く。アビリティ：Kneel Driveで膝立ちになり、膝と足先のホイールで高速走行に切り替わる（速度1.8倍。止まる・曲がるのに少し時間がかかる）。もう一度押すと歩行に戻る'},
+  skate:{n:'Slider',ty:'ホイール二脚',spd:12,hp:560,wt:32,ab:{n:'Kneel Drive',sn:'Kneel',cd:1.5,ic:'boost',toggle:1},d:'膝と足先にホイールを持つ二脚。ふだんは脚で歩く。アビリティ：Kneel Driveで膝立ちになり、膝と足先のホイールで高速走行に切り替わる（速度1.8倍。ロードローラーのように曲がるのが苦手で、止まるのにも時間がかかる）。もう一度押すと歩行に戻る'},
   drone:{n:'Dragonfly',ty:'ドローン',spd:13,hp:300,wt:18,ab:{n:'Flight',sn:'Flight',cd:12,dur:5,ic:'fly'},d:'4基のダクトファンで浮遊。アビリティ：Flightで5秒間高く上昇し高所から一方的に攻撃できる。装甲はかなり軽量'}
 };
 const ABIL={
@@ -1993,7 +1993,8 @@ let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=
   const H=lo.slice(0,-1).concat(up.slice(0,-1)),cum=[0];for(let i=1;i<=H.length;i++){const a=H[i-1],b=H[i%H.length];cum.push(cum[i-1]+Math.hypot(b[0]-a[0],b[1]-a[1]))}return{H,cum,L:cum[H.length]}}
 function trackPosH(u,o){const T=TRKH;u=((u%T.L)+T.L)%T.L;let i=0,j=T.H.length;while(j-i>1){const m=(i+j)>>1;if(T.cum[m]<=u)i=m;else j=m}const a=T.H[i],b=T.H[(i+1)%T.H.length],k=(u-T.cum[i])/((T.cum[i+1]-T.cum[i])||1);
   o.set(0,a[1]+(b[1]-a[1])*k,a[0]+(b[0]-a[0])*k);return -Math.atan2(b[1]-a[1],b[0]-a[0])}
-function trackUpdate(du){P.tr=(P.tr||0)+du;const TP=TRKH?TRKH.L:TRK_P,F=TRKH?trackPosH:trackPos;for(const links of treadL)links.forEach((l,q)=>{const r=F(P.tr+q*TP/links.length,l.position);l.rotation.x=r;});for(const w of wheelL)w.rotation.x=-P.tr/.3}
+/* each side runs on its own: equal when driving straight, opposite when the tank pivots on the spot (left = treadL[0]) */
+function trackUpdate(du,duR){if(duR==null)duR=du;const T=P.trs||(P.trs=[0,0]);T[0]+=du;T[1]+=duR;P.tr=(T[0]+T[1])/2;const TP=TRKH?TRKH.L:TRK_P,F=TRKH?trackPosH:trackPos;treadL.forEach((links,si)=>links.forEach((l,q)=>{const r=F(T[si]+q*TP/links.length,l.position);l.rotation.x=r}));for(const w of wheelL){const sd=Math.sign(w.position.x||(w.parent&&w.parent.position.x)||1);w.rotation.x=-T[sd<0?0:1]/.3}}
 let fortRx=null,hnBcn=null;
 // barrier reactor: idle = calm blue core; barrier up = spins faster and faster; barrier over = core shrinks and dims while the
 // ability recharges, slowly growing back with the charge; recharge complete = it flares back to full size with a pulse
@@ -3905,7 +3906,7 @@ function openAch(){const L=achList(),got=L.filter(a=>ACHG[a.id]).length;$('achCn
   $('achList').innerHTML=h;$('achW').classList.remove('hide');play('ui',{v:.4})}
 function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastT=1.2}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`)}
-function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
+function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
@@ -4385,7 +4386,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=192;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=193;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5075,11 +5076,25 @@ function rexPose(dt,mv,air){const c=P.rxK||0,C=.45+.55*c,amp=air?0:Math.min(1,mv
 function skatePose(dt,mv,air){const on=!!P.skO,K0=P.skK||0;P.skK=Math.max(0,Math.min(1,K0+(on?1:-1)*dt/.45));const K=P.skK;
   if(K0<1&&K>=1){play('clankH',{v:.6,rate:.8});shake=Math.max(shake,.25);for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw])if(w){w.getWorldPosition(tv);tv.y=.2;spark(tv,4,7);puff(tv,.6,0x6a5a48,.3)}}
   if(K<=.01){legsRoot.position.y=0;return}const k=Math.min(1,dt*14);
-  legParts.forEach((l,i)=>{const ud=l.userData;l.rotation.x+=(-.22*K-l.rotation.x)*k;ud.knee.rotation.x+=(2.05*K-ud.knee.rotation.x)*k});
+  legParts.forEach((l,i)=>{const ud=l.userData;l.rotation.x+=(-.72*K-l.rotation.x)*k;ud.knee.rotation.x+=(2.55*K-ud.knee.rotation.x)*k});
   legsRoot.position.y=0;mech.updateMatrixWorld(true);let mn=1e9;for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw]){if(!w)continue;w.getWorldPosition(tv);mn=Math.min(mn,tv.y-w.userData.r-mech.position.y)}
   if(mn<1e8)legsRoot.position.y=-mn*K;
   /* wheels roll with the ground speed; dust and the odd spark when going fast */const v=Math.hypot(P.vel.x,P.vel.z);for(const l of legParts)for(const w of[l.userData.kw,l.userData.tw])if(w)w.rotation.x+=v*dt/w.userData.r*(K>.6?1:0);
   if(K>.9&&!air&&v>8&&rnd()<dt*10){const l=legParts[(rnd()*legParts.length)|0],w=l&&l.userData.kw;if(w){w.getWorldPosition(tv);tv.y=.25;puff(tv,.5+rnd()*.3,0x7a6a58,.35);if(rnd()<.25)spark(tv,1,5)}}}
+const angD=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},clp=(v,m)=>Math.max(-m,Math.min(m,v));
+/* Juggernaut: a tracked hull. It only drives along its heading; to change direction it first stops and pivots on the spot
+   (tracks counter-rotating), then sets off. Input pointing behind it reverses instead. While ramming (Tackle) it only steers a little. */
+function tankMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=P.legA||camYaw;const ram=AB.leg.act>0,TR=ram?.45:1.6;let ts=0,tw=0;
+  if(ram){if(il>.15)tw=clp(angD(Math.atan2(mvx,mvz),P.rh),TR*dt)/dt;ts=spd}
+  else if(il>.15){const w=Math.atan2(mvx,mvz),d=angD(w,P.rh),back=Math.abs(d)>2.3,dd=back?angD(w+Math.PI,P.rh):d;
+    if(Math.abs(dd)>.3&&Math.abs(P.tsp||0)<2.5){tw=clp(dd,TR*dt)/dt}/* stopped: pivot on the spot */
+    else if(Math.abs(dd)>.3){ts=0}/* still rolling: brake before pivoting */
+    else{tw=clp(dd,.6*dt)/dt;ts=(back?-.6:1)*spd*il}}
+  P.rh+=tw*dt;P.tw=tw;P.tsp=(P.tsp||0)+(ts-(P.tsp||0))*Math.min(1,dt*(ts===0?6:3));P.vel.x=Math.sin(P.rh)*P.tsp;P.vel.z=Math.cos(P.rh)*P.tsp}
+/* Slider on its wheels: like Rumble, it rolls along its heading and turns slowly; pulling back brakes and then reverses slowly */
+function skateMove(dt,mvx,mvz,il,spd){if(P.rh==null){P.rh=P.legA||camYaw;P.rsp=P.vel.x*Math.sin(P.rh)+P.vel.z*Math.cos(P.rh)}let ts=0;
+  if(il>.15){const w=Math.atan2(mvx,mvz),d=angD(w,P.rh);if(Math.abs(d)>2.1){const db=angD(w+Math.PI,P.rh);P.rh+=clp(db,.9*dt);ts=-spd*.35*il*Math.max(0,Math.cos(db))}else{P.rh+=clp(d,1.0*dt);ts=spd*il*Math.max(0,Math.cos(d))}}
+  P.rsp=(P.rsp||0)+(ts-(P.rsp||0))*Math.min(1,dt*1.5);P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp}
 function rollMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=camYaw;const ad=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},cl2=(v,m)=>Math.max(-m,Math.min(m,v)),fs=AB.leg.act>0;let ts=0;
   if(fs){if(il>.15)P.rh+=cl2(ad(Math.atan2(mvx,mvz),P.rh),.4*dt);ts=spd*2.3}
   else if(il>.15){const w=Math.atan2(mvx,mvz),d=ad(w,P.rh);if(Math.abs(d)>2.1){const db=ad(w+Math.PI,P.rh);P.rh+=cl2(db,dt);ts=-spd*.6*il*Math.max(0,Math.cos(db))}else{P.rh+=cl2(d,dt);ts=spd*il*Math.max(0,Math.cos(d))}}
@@ -5351,7 +5366,9 @@ function update(dt){
   const spd=L.spd*P.wm*U.spd*(cfg.G==='skate'?((P.skK||0)>.95?1.8:1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hover'||cfg.G==='rex')?(cfg.G==='hover'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
   if(P.dash>0){P.dash-=dt;P.vel.copy(P.dashDir).multiplyScalar(L.spd*3.4)}
   else if(cfg.G==='roll')rollMove(dt,mvx,mvz,il,spd);
-  else{const k=Math.min(1,dt*(air?3:cfg.G==='skate'&&(P.skK||0)>.5?2.6:cfg.G==='hover'?2.2:cfg.G==='rex'&&AB.leg.act>0?14:8));P.vel.x+=(mvx*spd-P.vel.x)*k;P.vel.z+=(mvz*spd-P.vel.z)*k}
+  else if(cfg.G==='tank')tankMove(dt,mvx,mvz,il,spd);
+  else if(cfg.G==='skate'&&(P.skK||0)>.5)skateMove(dt,mvx,mvz,il,spd);
+  else{if(cfg.G==='skate')P.rh=null;const k=Math.min(1,dt*(air?3:cfg.G==='hover'?2.2:cfg.G==='rex'&&AB.leg.act>0?14:8));P.vel.x+=(mvx*spd-P.vel.x)*k;P.vel.z+=(mvz*spd-P.vel.z)*k}
   P.vel.y=0;P.pos.addScaledVector(P.vel,dt);P.pos.y=0;
   const pr=Math.hypot(P.pos.x,P.pos.z);if(pr>ARENA){P.pos.x*=ARENA/pr;P.pos.z*=ARENA/pr}if(naglStage()&&P.pos.z>SHORE-2){P.pos.z=SHORE-2;if(P.vel.z>0)P.vel.z=0}
   /* walking into small street props (cars, buses, barricades, street lamps, traffic lights) tramples them — no need to aim at them. Rubble, cover walls and tanks stay */
@@ -5376,10 +5393,11 @@ function update(dt){
    const sp=$('speed'),so=P.dash>0?1:AB.leg.act>0&&cfg.G==='tank'?.5:0;P.so=(P.so||0)+(so-(P.so||0))*Math.min(1,dt*10);sp.style.opacity=SET.lines?P.so.toFixed(2):0;if(P.so>.02)sp.style.transform=`rotate(${(rnd()*6).toFixed(1)}deg) scale(${(1+rnd()*.05).toFixed(3)})`}
   const mv=Math.hypot(P.vel.x,P.vel.z);
   if(cfg.G==='roll'){P.legA=P.rh??P.legA;legsRoot.rotation.y=P.legA;for(const w of wheelL)w.rotation.x+=(P.rsp||0)*dt/(w.userData.r||1);if(Math.abs(P.rsp||0)>4&&rnd()<dt*8)puff(tv.set(P.pos.x-Math.sin(P.rh)*2.6*Math.sign(P.rsp),.3,P.pos.z-Math.cos(P.rh)*2.6*Math.sign(P.rsp)),1,0x7a6a58,.5)}
+  else if(cfg.G==='tank'||(cfg.G==='skate'&&P.rh!=null)){if(P.rh!=null)P.legA=P.rh;legsRoot.rotation.y=P.legA}
   else if(mv>.6){P.legA=la(P.legA,Math.atan2(P.vel.x,P.vel.z),dt*10);legsRoot.rotation.y=P.legA}
   if(cfg.G==='rex'){P.rxK=(P.rxK||0)+((AB.leg.act>0?1:0)-(P.rxK||0))*Math.min(1,dt*7);/* Prowl: weapons hit 35% harder while it lasts */const on=AB.leg.act>0;if(on!==!!P.rxOn){P.rxOn=on;WPX=on?1.35:1;applyLv()}}
   if(!(P.dash>0||P.hov>.25))P.ph+=mv*dt*(cfg.G==='rev'?.7:cfg.G==='spider'?.9:cfg.G==='horse'?(AB.leg.act>0?.62:.5):.75);
-  if(treadL.length){const fwd=P.vel.x*Math.sin(P.legA)+P.vel.z*Math.cos(P.legA);trackUpdate(-fwd*dt)}
+  if(treadL.length){const fwd=P.vel.x*Math.sin(P.legA)+P.vel.z*Math.cos(P.legA),hw=1.05*(P.tw||0);trackUpdate(-(fwd+hw)*dt,-(fwd-hw)*dt)}
   {const wd=P.dash>0||P.vy>3||P.hov>.25?1:0;P.wd=(P.wd||0)+(wd-(P.wd||0))*Math.min(1,dt*(wd?14:4));for(const w of wingL){const k=w.userData.k;w.rotation.set(-1.45+1.0*P.wd*k,-w.userData.s*1.2*P.wd*k,0)}}
   if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});for(const l of legParts)if(l.userData.tip){l.userData.tip.getWorldPosition(tv);tv.y=.2;spark(tv,6,8);puff(tv,.9,0x6a5a48,.4);puff(tv,.7,0x6a5a48,.3)}shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
     else if(P.anc===3){P.ancT+=dt;P.ancK=Math.max(0,1-P.ancT/.8);if(P.ancT>=.8){P.anc=0;P.ancK=0;AB.leg.cd=LEGS.spider.ab.cd}}else P.ancK=P.anc===2?1:0;
@@ -5412,7 +5430,8 @@ function update(dt){
     if(ud.knee){const kt=P.jcK>0?ud.ka*0-.1+1.25*P.jcK:boostPose?(cfg.G==='rev'?-.15:.75):air?(cfg.G==='rev'?-.2:ud.ka*.9):Math.max(0,-Math.cos(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0))))*ud.ka*1.3*Math.min(1,mv/6);ud.knee.rotation.x+=(kt-ud.knee.rotation.x)*Math.min(1,dt*18)}
     const tgt=P.jcK>0?-.95*P.jcK:boostPose?(cfg.G==='rev'?.12+(i?.06:0):.55+(i?.1:0)):air?(cfg.G==='rev'?.1+(i?.12:0):-.5+(i?.3:0)):Math.sin(P.ph+(ud.off!=null?ud.off:(i?Math.PI:0)))*(cfg.G==='rev'?.36:cfg.G==='horse'?.55:.5)*Math.min(1,mv/6);l.rotation.x+=(tgt-l.rotation.x)*Math.min(1,dt*(boostPose?12:20))});
   if(cfg.G==='rev'){const dr=(P.jcK||0)*QK_DROP;legsRoot.position.y=-dr;mech.userData.jd=dr}
-  if(legZ){const ly=legsRoot.rotation.y;upper.position.x=Math.sin(ly)*legZ;upper.position.z=Math.cos(ly)*legZ}// 上半身は常に脚（馬体）の前側に乗せる
+  if(legZ){const ly=legsRoot.rotation.y;upper.position.x=Math.sin(ly)*legZ;upper.position.z=Math.cos(ly)*legZ}
+  else if(cfg.G==='skate'){/* kneeling: the body sits back over the middle of the knee and toe wheels */const ly=legsRoot.rotation.y,z=-.15*(P.skK||0);upper.position.x=Math.sin(ly)*z;upper.position.z=Math.cos(ly)*z}// 上半身は常に脚（馬体）の前側に乗せる
   upper.position.y=(cfg.G==='rex'||cfg.G==='skate'?legsRoot.position.y:0)+hipY+(cfg.G==='horse'?Math.abs(Math.sin(P.ph))*(AB.leg.act>0?.32:.12)*Math.min(1,mv/5):cfg.G==='tank'||air||P.hov>.25?0:cfg.G==='spider'?Math.abs(Math.sin(P.ph*2))*.05*(1-(P.ancK||0))-(P.tarD!=null?P.tarD:(P.ancK||0)*.35):(cfg.G==='rev'?Math.pow(Math.abs(Math.sin(P.ph)),.45)*.2*Math.min(1,mv/6):Math.abs(Math.sin(P.ph))*.1));if(cfg.G==='rev'&&P.jcK>0)upper.position.y-=P.jcK*QK_DROP;
   // lock-on
   const inView=e=>{const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz);return d<120?(dx*fw.x+dz*fw.z)/(d||1):-1};
