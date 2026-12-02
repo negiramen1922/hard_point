@@ -1063,14 +1063,14 @@ function buriedBot(x,z,ry,S,kind){const c=Math.cos(ry),sn=Math.sin(ry),P=(u,y,v)
 // SCORCHED DUNES field layout (fixed). T = big flat-topped mesas [x,z,scale], P = rock pillars [x,z,height], F = ribcages [x,z,yaw],
 // W = truck wrecks, B = buried mech parts [x,z,yaw,kind 0 head/1 arm/2 torso/3 foot,size], R = boulders [x,z,r], D = fuel drums [x,z]
 const DS_LAY={
-  T:[[-42,92,20],[8,104,22],[52,84,17],[-14,72,11],[-88,38,7.5],[80,-70,8]],
+  T:[[-42,92,20],[8,104,22],[52,84,17],[-88,38,7.5],[80,-70,8]],
   P:[[31,27,13],[-34,23,15],[-22,-38,12],[38,-30,16],
      [-36,58,10],[30,64,12],[76,60,9],
      [-48,-62,18],[-24,-78,13],[2,-62,16],[22,-88,20],[44,-60,12],[-6,-98,15],[-62,-90,11]],
   F:[[62,18,.4],[82,-14,2.1],[52,-30,1.2]],
   W:[[-62,-6,.5],[-44,52,2.6]],
   B:[[-78,-24,.8,0,2.4],[-52,-32,2.2,1,2.4],[-72,14,4.1,2,2.2],[-40,-14,1.4,3,2.3],[18,-50,3.3,0,2],[-14,52,5.2,3,2]],
-  R:[[18,38,1.6],[-16,34,1.3],[44,6,1.8],[-46,4,1.5],[8,-34,1.4],[-36,-48,2],[70,38,1.7],[92,10,1.4],[68,-40,2.2],[-90,-8,1.6],[-66,40,1.3],[-30,64,1.9],[50,48,1.5],[30,-74,1.6],[-80,-58,2.1],[-20,90,1.8],[30,86,1.6],[-100,20,1.5]],
+  R:[[18,38,1.6],[-16,34,1.3],[44,6,1.8],[-46,4,1.5],[8,-34,1.4],[-36,-48,2],[70,38,1.7],[92,10,1.4],[68,-40,2.2],[-90,-8,1.6],[-66,40,1.3],[50,48,1.5],[30,-74,1.6],[-80,-58,2.1],[-100,20,1.5]],
   D:[[-56,-20],[-70,0],[-38,40],[48,-8],[70,4],[60,-48],[-12,-56],[28,-42],[14,58]]};
 // stage 1 uses DS_LAY as written; stage 2 turns it 120° and mirrors it, stage 3 turns it 90° (each stage its own fixed map, the drop plaza stays open)
 function dsLay(st){const k=cl(st,1,3);if(k===1)return DS_LAY;const a=k===2?TAU/3:TAU/4,m=k===2?-1:1,c=Math.cos(a),sn=Math.sin(a),tf=(x,z)=>{x*=m;return[x*c+z*sn,-x*sn+z*c]},o={};
@@ -1093,7 +1093,7 @@ function buildDesert(boss,free){const volc=boss&&stage>=3;
   if(!boss){
     for(let i=0;i<34;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,6+rnd()*12,.25+rnd()*.35,rnd()<.5?17:10)}
     /* laid out by hand (same every time, like DEAD CITY). Zones: the drop plaza in the middle is open sand; to the north a ridge of big mesas with
-       gaps between them (the mesa valley: three huge mesas with canyons 10-14 wide between them and a smaller one at the fork); west the crash site (a truck and a wrecked mech spread over the sand); east a field of giant ribcages; south a forest of
+       gaps between them (the mesa valley: three huge mesas with open canyons 10-14 wide between them (no mesa at the fork: with one there enemies got trapped in the pocket behind it)); west the crash site (a truck and a wrecked mech spread over the sand); east a field of giant ribcages; south a forest of
        rock pillars to weave through; a ring of pillars round the plaza gives the first cover. Fuel drums sit where fights happen. */
     const H=(a,b)=>dcH(a*1.7+3,b*2.3+1),L=dsLay(stage);
     for(const [x,z,S] of L.T)if(!dsM('dmt',x,z,H(x,z)*TAU,S,'bld'))mesa(x,z,S*.75,S*1.2,true);
@@ -4352,7 +4352,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=185;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=186;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5425,7 +5425,7 @@ function update(dt){
     e.age=(e.age||0)+dt;if(e.type==='drone'&&e.mat3){const nr=e.m.position.distanceTo(P.pos)<15;e.mat3.emissiveIntensity=1.3+Math.sin(now*(nr?16:5)+e.ph)*(nr?1:.5);if(e.ru){e.ru.uK.value+=((nr?1:0)-e.ru.uK.value)*Math.min(1,dt*4);e.mdl.rotation.z=Math.sin(now*7+e.ph)*.03}else{e.mdl.position.y=Math.abs(Math.sin(now*9+e.ph))*.08;e.mdl.rotation.z=Math.sin(now*9+e.ph)*.05}}if(e.m.userData.sac){const k=1+Math.sin(now*(e.m.position.distanceTo(P.pos)<15?16:5)+e.ph)*.12;e.m.userData.sac.scale.set(.75*.55*k,.6*.55*k,.8*.55*k)}if(e.mat>0){e.mat-=dt;const k=1-Math.max(0,e.mat)/.7;e.m.scale.setScalar(.05+.95*k*k);e.mt.emissive.setRGB(.5*(1-k),.2*(1-k),.9*(1-k));e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.mat<=0){e.m.scale.setScalar(1);e.mt.emissive.setHex(0);if(e.type==='boss')bossVoice(e,null,1.2)}continue}
     if(e.dummy){e.flash-=dt;e.mt.emissive.setHex(e.flash>0?0x999999:0);e.m.lookAt(P.pos.x,p.y,P.pos.z);continue}
     tv.set(P.pos.x-p.x,0,P.pos.z-p.z);const d=tv.length();tv.normalize();
-    e.sc=(e.sc||0)-dt;if(e.sc<=0){e.sc=.3;e.st=null;for(const b of blds){if(segBox(p.x,1.5,p.z,P.pos.x,1.5,P.pos.z,b)<1){let sx=-(p.z-b.z),sz=p.x-b.x;const l=Math.hypot(sx,sz)||1;sx/=l;sz/=l;if(sx*tv.x+sz*tv.z<0){sx=-sx;sz=-sz}e.st=[sx,sz];break}}}
+    e.sc=(e.sc||0)-dt;if(e.sc<=0){e.sc=.3;e.st=null;let nb=null,nt=1;for(const b of blds){const t=segBox(p.x,1.5,p.z,P.pos.x,1.5,P.pos.z,b);if(t<nt){nt=t;nb=b}}{const b=nb;if(b){let sx=-(p.z-b.z),sz=p.x-b.x;const l=Math.hypot(sx,sz)||1;sx/=l;sz/=l;if(sx*tv.x+sz*tv.z<0){sx=-sx;sz=-sz}e.st=[sx,sz]}}}
     const md=e.md||(e.md=new V());if(e.st)md.set(e.st[0]*.9+tv.x*.35,0,e.st[1]*.9+tv.z*.35).normalize();else md.copy(tv);
     if(e.type==='drone'){p.addScaledVector(md,e.spd*dt);
       if(d<2.2&&P.y<3){t2.copy(tv).negate();damage(70,t2,p,'Surtlingの自爆',1);explode(p.clone(),.8);scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;continue}}
@@ -5493,10 +5493,12 @@ function update(dt){
         e.fc=(e.fc==null?2:e.fc)-dt;if(e.fc<=0&&d<60){e.fc=2.6;const from=p.clone().setY(p.y-.6),aim=_pv.set(P.pos.x,P.y+2.4,P.pos.z).sub(from).normalize(),a0=Math.atan2(aim.x,aim.z);for(let k=-2;k<=2;k++){t2.set(Math.sin(a0+k*.12),aim.y,Math.cos(a0+k*.12));eShoot(e,t2,15,45,'cyan',1.6,from)}SFX.enemyShot(p)}}}
     else if(e.type==='skoll'){if(e.stg>0)e.stg-=dt;if(e.tail)e.tail.rotation.x=Math.sin(now*5+e.ph)*.08-(e.stg>0?.6*Math.sin((1-e.stg/.35)*Math.PI):0);
       if(e.dsh>0){e.dsh-=dt;p.addScaledVector(e.pv,dt);if(!e.bit&&d<2.6&&P.y<3){e.bit=true;t2.copy(tv).negate();damage(55,t2,p,'Skollの突進');SFX.clank(true)}if(e.dsh<=0)e.cd=1.6+rnd()}
+      else if(e.esc>0){e.esc-=dt;p.addScaledVector(e.escD,e.spd*.9*dt);e.cd-=dt}
       else{const wv=Math.sin(now*4+e.ph)*(d>10?.8:.3);p.x+=(md.x-md.z*wv)*e.spd*dt;p.z+=(md.z+md.x*wv)*e.spd*dt;e.cd-=dt;
         if(d<10&&d>3.5&&e.cd<=0){e.dsh=.32;e.bit=false;e.pv=new V(tv.x,0,tv.z).multiplyScalar(Math.min(32,d/.32));cry(e,1.4)}
         else if(d<2.8&&P.y<3.5){e.bc=(e.bc||0)-dt;if(e.bc<=0){e.bc=1;e.stg=.35;t2.copy(tv).negate();damage(35,t2,p,'Skollの毒針');SFX.clank(false)}}}}
-    else if(e.type==='logi'){const want=d>46?1:d<30?-1:0,sd=e.ph>3?1:-1;p.x+=(md.x*want-tv.z*sd*.5)*e.spd*dt;p.z+=(md.z*want+tv.x*sd*.5)*e.spd*dt;if(e.tail)e.tail.rotation.y=Math.sin(now*3+e.ph)*.3;e.cd-=dt;
+    else if(e.type==='logi'){e.lsT=(e.lsT||0)-dt;if(e.lsT<=0){e.lsT=.5;e.blk=false;for(const b of blds)if(segBox(p.x,2.5,p.z,P.pos.x,P.y+2.5,P.pos.z,b)<1){e.blk=true;break}}
+      const want=e.blk?1:d>46?1:d<30?-1:0,sd=e.ph>3?1:-1;if(e.esc>0){e.esc-=dt;p.addScaledVector(e.escD,e.spd*.9*dt)}else{p.x+=(md.x*want-tv.z*sd*.5)*e.spd*dt;p.z+=(md.z*want+tv.x*sd*.5)*e.spd*dt}if(e.tail)e.tail.rotation.y=Math.sin(now*3+e.ph)*.3;e.cd-=dt;
       /* spits its lava in a quick string of blobs (one after another, each aimed at where the player is then), unlike Muspel's single volley */
       if(e.cd<=0&&d<70&&!(e.lq>0)&&!(e.lch>0)){e.cd=4.2+rnd()*1.2;e.lch=.6;cry(e,.8)}
       /* rears up and swells its throat, then spits */if(e.lch>0){e.lch-=dt;if(e.ru)e.ru.uK.value=Math.min(1,1-e.lch/.6);if(e.lch<=0){e.lq=stage>=3?4:stage>=2?3:2;e.lt=0}}else if(e.ru)e.ru.uK.value=Math.max(e.lq>0?.45:0,e.ru.uK.value-dt*3);if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*5);
@@ -5521,7 +5523,8 @@ function update(dt){
     else if(!bossBeam(e,p,d,dt)&&!bossArma(e,p,d,dt)&&!bossTurtle(e,p,d,dt)&&!bossHrungnir(e,p,d,dt)&&!bossNidhogg(e,p,d,dt)&&!bossCrab(e,p,d,dt)&&!bossWhale(e,p,d,dt)&&!bossNaglfar(e,p,d,dt)&&!bossFenrir(e,p,d,dt)&&!bossJump(e,p,d,dt)){if(d>18)p.addScaledVector(md,e.spd*dt);
       e.cd-=dt;if(e.cd<=0){e.k++;SFX.bossShot(p);if(e.k%2){const nr=Math.min(20,8+stage*4);if(e.ru&&e.kind==='quad')e.ru.uK.value=1;curVol=++eVol;for(let j=0;j<nr;j++){const q=j/nr*TAU+now;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),12,80,'mag',2.2)}curVol=0;e.cd=1.5*(1-.22*(e.phs||0))}else{curVol=++eVol;let fm=null,dy=0;if(e.ex&&e.ex.mz){const m=e.ex.mz[(e.mzi=(e.mzi||0)+1)%e.ex.mz.length];m.getWorldPosition(t3);fm=t3.clone();dy=(P.y+2.2-fm.y)/Math.max(8,d);spark(fm,6,10);if(e.ru)e.ru.uR.value=1}for(let j=-2;j<=2;j++){const q=Math.atan2(tv.x,tv.z)+j*.12;eShoot(e,t2.set(Math.sin(q),dy,Math.cos(q)).normalize(),19,80,'org',2.4,fm&&fm.clone())}curVol=0;e.cd=1.2*(1-.22*(e.phs||0))}}}
     if(!e.js){for(const o of enemies){if(o===e)continue;const dx=p.x-o.m.position.x,dz=p.z-o.m.position.z,dd=Math.hypot(dx,dz),mn=e.r+o.r;if(dd<mn&&dd>.01){p.x+=dx/dd*(mn-dd)*.5;p.z+=dz/dd*(mn-dd)*.5}}
-    e.ck=(e.ck||0)+dt;if(e.ck>1.5){if(e.type==='guard'){const mv=Math.hypot(p.x-(e.lpx??p.x+9),p.z-(e.lpz??p.z));e.lpx=p.x;e.lpz=p.z;if(mv<2&&d>9){/* wedged between buildings: back off to one side, then try again */e.gsd=-(e.gsd||1);e.esc=1.3;e.escD=new V(-tv.x*.6-tv.z*e.gsd,0,-tv.z*.6+tv.x*e.gsd).normalize()}}if(e.type==='boss'){if(d>35&&(e.pd||1e9)-d<1.5&&now-(e.lastJ||-99)>10){e.jcd=Math.min(e.jcd,0);if(e.kind==='quad'||!e.kind)e.fcd=Math.min(e.fcd||0,0)}}else if(e.type!=='shooter'&&d>6&&(e.pd||1e9)-d<1.5){e.stk=(e.stk||0)+1;e.ph=6-e.ph}else e.stk=0;e.pd=d;e.ck=0;
+    e.ck=(e.ck||0)+dt;if(e.ck>1.5){if(e.type==='logi'||e.type==='skoll'){const mv=Math.hypot(p.x-(e.lpx??p.x+9),p.z-(e.lpz??p.z));e.lpx=p.x;e.lpz=p.z;if(mv<1.5&&d>9&&!(e.dsh>0)&&(e.type!=='logi'||e.blk||d>46||d<30)){e.gsd=-(e.gsd||1);e.esc=1.4;e.escD=new V(tv.x*.55-tv.z*e.gsd,0,tv.z*.55+tv.x*e.gsd).normalize()}}
+      if(e.type==='guard'){const mv=Math.hypot(p.x-(e.lpx??p.x+9),p.z-(e.lpz??p.z));e.lpx=p.x;e.lpz=p.z;if(mv<2&&d>9){/* wedged between buildings: back off to one side, then try again */e.gsd=-(e.gsd||1);e.esc=1.3;e.escD=new V(-tv.x*.6-tv.z*e.gsd,0,-tv.z*.6+tv.x*e.gsd).normalize()}}if(e.type==='boss'){if(d>35&&(e.pd||1e9)-d<1.5&&now-(e.lastJ||-99)>10){e.jcd=Math.min(e.jcd,0);if(e.kind==='quad'||!e.kind)e.fcd=Math.min(e.fcd||0,0)}}else if(e.type!=='shooter'&&d>6&&(e.pd||1e9)-d<1.5){e.stk=(e.stk||0)+1;e.ph=6-e.ph}else e.stk=0;e.pd=d;e.ck=0;
       if(e.stk>=2){e.ph=e.ph>3?1:5;e.stk=0}}
     const ox=p.x,oz=p.z,air=e.type==='flyer'||e.type==='manta'||e.type==='drifa'||e.type==='kolga'||e.kind==='whale',brk=!air&&(e.type==='boss'||e.type==='guard'||e.type==='dvalin'||e.type==='tentacle'||e.type==='gmsl');/* Svalinn, Dvalin and the bosses crash through small obstacles; the others are blocked by them and steer round */
     pushOut(p,e.type==='guard'?e.r*.6:e.r,air?p.y:0,brk||air||e.hid);{const R0=Math.hypot(p.x,p.z),lim=ARENA-3;if(R0>lim){p.x*=lim/R0;p.z*=lim/R0}}if(brk)for(const pr of props){if(pr.alive&&Math.abs(p.x-pr.x)<pr.hw+e.r*.7&&Math.abs(p.z-pr.z)<pr.hd+e.r*.7)hitProp(pr,(e.type==='boss'?4000:500)*dt)}if(Math.abs(p.x-ox)+Math.abs(p.z-oz)>.001){const sd=e.ph>3?1:-1;p.x+=-tv.z*e.spd*.7*dt*sd;p.z+=tv.x*e.spd*.7*dt*sd}
