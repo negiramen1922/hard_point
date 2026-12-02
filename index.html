@@ -2950,7 +2950,7 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   if(e.ru){const K=RIG_K[e.kind]||RIG_K.quad;e.ru.uA.value+=((walking?1:0)-e.ru.uA.value)*Math.min(1,dt*(walking?8:3));e.ru.uG.value+=Math.min(mv*K.k,K.cap*dt);e.ru.uT.value=now}
   /* the same leg cycle as in battle, driven by the ground actually covered, so the feet don't skate */
   if(e.legs&&e.legs.length){e.wp=(e.wp||0)+mv*3.2/Math.max(1,e.r*.45);I.lg=e.wp;const a=walking?1:Math.max(0,1-(t-4.8)*3);
-    if(e.kind==='hrungnir'){for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.15+L.ph;L.hip.rotation.y=Math.cos(c)*.3*a;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.36*a;L.hip.position.y=L.by}}
+    if(e.kind==='hrungnir')hruGait(e,e.wp*1.15,a);
     else for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*.35*a;L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)*a}
     /* heavy body: dips a little on every footfall */if(e.body&&!e.ru)e.body.position.y=(e.body.userData.y0??(e.body.userData.y0=e.body.position.y))-Math.abs(Math.sin(e.wp))*.12*a*(e.r/5)}
   if(walking&&Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI))!==I.st){I.st=Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI));SFX.bossStep(p);shake=Math.max(shake,.35);puff(tv.set(p.x+(rnd()-.5)*e.r*1.5,.5,p.z+(rnd()-.5)*e.r*1.5),2,0x5a4a3a,.6)}}
@@ -3154,9 +3154,25 @@ function makeScorp(mt,s,boss){const lh=(boss?.85:.95)*s,cy=lh+.25*s,root=new THR
   const TR=1.05*s,N=11;let ty=0,tz=0;for(let k=0;k<N;k++){const th=-Math.PI/2+k/(N-1)*Math.PI*1.22;ty=TR+TR*Math.sin(th);tz=-TR*Math.cos(th);const r=(.34-k*.014)*s;ell(tail,k%2?plate:mt,r,r*.92,r*1.25,0,ty,tz)}
   ell(tail,boss?acidM:sacM,.3*s,.27*s,.34*s,0,ty-.05*s,tz+.25*s);cone(tail,legMat,.1*s,.6*s,0,ty-.35*s,tz+.6*s,2.2);const muz=new THREE.Object3D();muz.position.set(0,ty-.5*s,tz+.8*s);tail.add(muz);
   const legs=[];[.5,.1,-.3,-.7].forEach((zz,i)=>{for(const x of[-1,1])sLeg(g,x,zz*s,lh,s,mt,(i+(x>0?1:0))%2?Math.PI:0,legs,1.0,.45,1.9,(zz-.1)*.6)});
-  if(boss)hbSculpt('hru',root,body,7.5,[0,-cy+.76*7.5,.3],{clawR:{g:claws[1]},clawL:{g:claws[0]},tail:{g:tail}},[muz]);
+  let hl=null;if(boss){const o=hbSculpt('hru',root,body,7.5,[0,-cy+.76*7.5,.3],{clawR:{g:claws[1]},clawL:{g:claws[0]},tail:{g:tail}},[muz]);if(o)hl=hruLegs(o,body,7.5,[0,-cy+.76*7.5,.3])}
   else hbSculpt('sko',root,body,3.1*s/.9,[0,-cy+.768*3.1*s/.9,0],{clawR:{g:claws[1]},clawL:{g:claws[0]},tail:{g:tail}},[muz]);
-  return{root,legs,cy,s,muz,tail,kind:boss?'hrungnir':undefined,ex:{claws}}}
+  return{root,legs,cy,s,muz,tail,kind:boss?'hrungnir':undefined,ex:{claws,hl}}}
+/* the HRUNGNIR model has its legs baked into the body (and partly into the claw meshes): cut them out into 4 pieces (middle and back leg on each side) that swing at the hip */
+const HRU_LEG=[[.09,-.03,.22],[-.12,-.45,-.03]],HRU_SPLIT={};
+function hruSplit(nm){if(HRU_SPLIT[nm])return HRU_SPLIT[nm];const g=wpGeo('hru',nm),P=g.attributes.position.array,I=g.index.array,keep=[],legs=[[],[],[],[]];
+  for(let t=0;t<I.length;t+=3){let x=0,z=0;for(let k=0;k<3;k++){x+=P[I[t+k]*3];z+=P[I[t+k]*3+2]}x/=3;z/=3;let li=-1;
+    if(Math.abs(x)>.3)for(let j=0;j<2;j++)if(z<=HRU_LEG[j][2]&&z>HRU_LEG[j][1])li=j*2+(x>0?1:0);
+    (li<0?keep:legs[li]).push(I[t],I[t+1],I[t+2])}
+  const mk=ix=>{const q=new THREE.BufferGeometry();q.setAttribute('position',g.attributes.position);q.setAttribute('uv',g.attributes.uv);q.setAttribute('normal',g.attributes.normal);q.setIndex(new THREE.BufferAttribute(new Uint16Array(ix),1));return q};
+  return HRU_SPLIT[nm]={keep:mk(keep),legs:legs.map(ix=>ix.length?mk(ix):null)}}
+function hruLegs(o,host,S,off){const piv=[];for(let li=0;li<4;li++){const j=li>>1,sx=li&1?1:-1,hx=.3*sx,hy=-.08,hz=j?-.1:.09,G=new THREE.Group();G.position.set(off[0]+hx*S,off[1]+hy*S,off[2]+hz*S);host.add(G);
+    /* tetrapod gait: right-middle steps with left-back, left-middle with right-back */piv.push({g:G,sx,ph:(sx>0)===(j===0)?0:Math.PI})}
+  for(const nm of['body','clawR','clawL']){const m=o[nm];if(!m)continue;const sp=hruSplit(nm);m.geometry=sp.keep;
+    sp.legs.forEach((q,li)=>{if(!q)return;const L=piv[li],G=L.g,mm=new THREE.Mesh(q,m.material);mm.scale.setScalar(S);mm.position.set(-(li&1?.3:-.3)*S,.08*S,-((li>>1)?-.1:.09)*S);G.add(mm)})}
+  return piv}
+/* one leg cycle for both the procedural legs and the cut-out model legs */
+function hruGait(e,c0,a){for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=c0+L.ph;L.hip.rotation.y=Math.cos(c)*.3*a;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.36*a;L.hip.position.y=L.by}
+  if(e.ex&&e.ex.hl)for(const L of e.ex.hl){const c=c0+L.ph;L.g.rotation.y=Math.cos(c)*.32*a;L.g.rotation.z=L.sx*Math.max(0,Math.sin(c))*.3*a}}
 function makeLizard(mt,s){const lh=.7*s,cy=lh+.25*s,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);const body=new THREE.Group();body.position.y=cy;g.add(body);
   ell(body,mt,.62*s,.4*s,1.45*s,0,0,0);ell(body,lavaGlow,.4*s,.3*s,.55*s,0,-.12*s,1.15*s);for(let k=0;k<5;k++)cone(body,legMat,.12*s,.45*s,0,.42*s,(1-k*.5)*s);
   const hd=new THREE.Group();hd.position.set(0,.18*s,1.75*s);body.add(hd);ell(hd,mt,.42*s,.3*s,.62*s,0,0,.2*s);for(const x of[-.22,.22])ell(hd,eyeMat,.08*s,.07*s,.06*s,x*s,.17*s,.5*s);
@@ -4352,7 +4368,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=186;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=187;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5532,7 +5548,7 @@ function update(dt){
       for(const L of e.legs){const c=e.gph+L.ph,sx=Math.sign(L.hip.position.x)||1;L.hip.rotation.y=Math.cos(c)*.34*e.sa;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.42*e.sa;L.hip.position.y=L.by}
       const B=e.mdl||null;if(e.ex&&e.ex.claws){const fl=e.dsh>0?1:0;e.cfl=(e.cfl||0)+(fl-(e.cfl||0))*Math.min(1,dt*10);e.ex.claws.forEach((a,i)=>{const sd=i?1:-1;a.rotation.y=sd*(.12*Math.sin(now*2.2+e.ph+i)+.55*e.cfl);a.rotation.x=-.25*e.cfl})}}
     else if(e.kind==='hrungnir'){const yw=e.tyaw||0,dy=Math.abs(((yw-(e.lyw==null?yw:e.lyw))%TAU+TAU*1.5)%TAU-Math.PI);e.lyw=yw;e.wp+=dy*2.4;e.wa=Math.max(e.wa||0,Math.min(1,dy/Math.max(dt,1e-4)/1.1));const wa=e.wa;
-      for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.15+L.ph;L.hip.rotation.y=Math.cos(c)*.3*wa;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.36*wa;L.hip.position.y=L.by}}
+      hruGait(e,e.wp*1.15,wa)}
     else if(e.kind==='crab'){const wa=e.wa==null?1:e.wa;for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.3+L.ph;L.hip.rotation.z=sx*(Math.max(0,Math.sin(c))*.42*wa+.05*Math.sin(now*2+L.ph));L.hip.rotation.y=Math.cos(c)*.22*wa;L.hip.position.y=L.by}}
     else{const wa=e.wa==null?1:e.wa;for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35)*wa;L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)*wa}}
     if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.tlt){/* stunned bosses: tilt on top of the facing set above */e.m.rotation.x+=e.tlt.x;e.m.rotation.y+=e.tlt.y;e.m.rotation.z+=e.tlt.z}
