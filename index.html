@@ -4224,7 +4224,7 @@ function clearField(){DCQ=null;if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD)
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null;const TOUCH=matchMedia('(pointer:coarse)').matches;
 const TSTEPS=[
- {k:'intro',t:'HPフレーム',d:()=>'これが君の機体、HPフレームだ。「HardPoint」という世界共通の接続規格によって、どの企業のパーツとも連結できる',hi:()=>null},
+ {k:'intro',t:'ハードフレーム',d:()=>'これが君の機体、ハードフレームだ。「HardPoint」という世界共通の接続規格によって、どの企業のパーツとも連結できる',hi:()=>null},
  {k:'cam',t:'カメラ操作',d:()=>TOUCH?'まずは周囲を見渡せ。画面の右半分をドラッグして、視点をぐるっと一周させろ':'まずは周囲を見渡せ。画面をクリックしてから、マウスを動かして視点をぐるっと一周させろ（右ドラッグ、Q・Eキーでも回せる）',hi:()=>null},
  {k:'move',t:'移動',d:()=>TOUCH?'よし、次は移動だ。左下のスティックで、光っているマーカーまで移動しろ':'よし、次は移動だ。W・A・S・Dキーで、光っているマーカーまで移動しろ',hi:()=>TOUCH?'#joy':null},
  {k:'fire',t:'攻撃',d:()=>TOUCH?'標的を用意した。右下の大きな赤いボタンで全部の武器をまとめて撃てる。周りの武器ボタンで1つずつ撃つこともできる。標的を全て破壊しろ':'標的を用意した。左クリック（またはFキー）で全部の武器を発射。1・2キーで武器を1つずつ撃てる。照準は近くの敵へ自動で合う。標的を全て破壊しろ',hi:()=>'#ring'},
@@ -4733,7 +4733,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=219;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=220;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
