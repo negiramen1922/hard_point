@@ -391,9 +391,14 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 @media (max-height:500px){#stPic{width:60px;height:60px}#stT{font-size:14px;line-height:1.6;min-height:3.2em}#stBox{padding:9px 12px 11px}}
 #tut .tcm{display:flex;align-items:center;gap:7px;margin:4px 0 2px;font-size:12px;font-weight:700;color:#ffb04a}#tut .tcm .tp{width:26px;height:26px;border:1px solid #ffb04a}
 #bmChip{position:fixed;left:50%;transform:translateX(-50%);bottom:max(46px,calc(env(safe-area-inset-bottom) + 40px));z-index:6;display:flex;align-items:center;gap:9px;padding:5px 14px 5px 5px;background:rgba(10,20,24,.88);border:1px solid #2c5a66;border-left:3px solid var(--cy);color:var(--ink);cursor:pointer;font-family:"Zen Kaku Gothic New";max-width:min(440px,80vw)}
-#bmChip.old{left:auto;right:16px;transform:none;bottom:auto;top:66px}#bmChip .tp{width:34px;height:34px}#bmChip .tx{display:flex;flex-direction:column;align-items:flex-start;min-width:0}#bmChip b{font-size:10px;color:var(--cy);letter-spacing:.06em}#bmChip i{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#bmChip.old{left:calc(50% + 16px);transform:none;bottom:max(12px,env(safe-area-inset-bottom))}#bmChip .tp{width:34px;height:34px}#bmChip .tx{display:flex;flex-direction:column;align-items:flex-start;min-width:0}#bmChip b{font-size:10px;color:var(--cy);letter-spacing:.06em}#bmChip i{font-style:normal;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 #bmChip.rdy{border-left-color:var(--acc);animation:bmP 1.4s infinite}@keyframes bmP{50%{box-shadow:0 0 14px rgba(255,90,31,.55)}}
 .bmAi{display:flex;gap:10px;align-items:center;padding:8px 10px;margin-bottom:8px;border:1px solid #2c5a66;background:rgba(10,20,24,.6)}.bmAi .tp{width:40px;height:40px}.bmAi p{margin:0;font-size:13px;line-height:1.5}.bmAi b{display:block;color:var(--cy);font-size:11px}
+#navHi{position:fixed;z-index:60;pointer-events:none;border:3px solid var(--cy);box-shadow:0 0 0 4px rgba(127,224,255,.25),0 0 22px rgba(127,224,255,.8);animation:navP 1s ease-in-out infinite}
+@keyframes navP{50%{box-shadow:0 0 0 9px rgba(127,224,255,.08),0 0 30px rgba(127,224,255,1)}}
+#navTip{position:fixed;z-index:61;display:flex;align-items:center;gap:8px;max-width:min(320px,80vw);padding:6px 10px 6px 6px;background:rgba(8,20,26,.95);border:1px solid var(--cy);color:var(--ink);font:700 13px "Zen Kaku Gothic New";cursor:pointer}
+#navTip .tp{width:28px;height:28px}#navTip p{margin:0;line-height:1.45}#navTip i{font-style:normal;color:var(--dim);font-size:11px;margin-left:4px}
+#dlyList .dq button.go{background:#0c2a33;border-color:var(--cy);color:var(--cy)}
 #tut{position:fixed;left:50%;top:max(10vh,70px);transform:translateX(-50%);width:min(520px,90vw);z-index:20;background:rgba(14,10,8,.9);border:1px solid var(--line);border-left:4px solid #7fe0ff;padding:9px 14px 10px;font-family:"Zen Kaku Gothic New";pointer-events:auto}
 #tut.gar{top:auto;bottom:max(12vh,80px);left:max(3vw,14px);transform:none;width:min(420px,46vw)}
 #tut .st{font:700 11px "Chakra Petch";color:#7fe0ff;letter-spacing:.16em}
@@ -553,8 +558,9 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 </div>
 <div id="tut" class="hide"></div><div id="camNav" class="hide"><span class="ar l">◀</span><span class="hd"><i class="tc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0v5.8c0 3.7-2.6 6.2-6 6.2h-1c-2 0-3.3-.8-4.4-2.2L4.4 14.8a1.5 1.5 0 0 1 2.3-1.9L9 15.2z"/></svg></i><i class="ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/></svg></i></span><span class="ar r">▶</span><b class="tx"></b></div><div id="tutHi" class="hide"></div>
 <div id="rfW" class="ovl hide" style="z-index:13"><div class="card tw"><h2>お知らせ</h2><p id="rfT"></p><button class="pbtn main" id="rfOk">OK</button></div></div>
+<div id="navHi" class="hide"></div><div id="navTip" class="hide"><span class="tp"></span><p></p><i>✕</i></div>
 <div id="stW" class="hide"><div id="stBox"><div id="stPic" class="tp"></div><div class="stR"><div id="stN"></div><p id="stT"></p><div id="stX"></div><span id="stNx" class="hide">▼</span></div></div></div>
-<button id="bmChip" class="hide"><span class="tp"></span><span class="tx"><b>ミミル｜初心者ミッション</b><i></i></span></button>
+<button id="bmChip" class="hide"><span class="tp"></span><span class="tx"><b>ミミルのおすすめ</b><i></i></span></button>
 <div id="tutW" class="ovl hide" style="z-index:12"><div class="card tw"><h2>WELCOME</h2><p>HARD POINT へようこそ。<br>まずは訓練施設で、基本の操作を覚えよう。</p><button class="pbtn main" id="twGo">訓練を開始</button><button class="pbtn" id="twSkip">スキップ</button></div></div>
 <div id="ctl" class="hide">
   <div id="look"></div>
@@ -925,8 +931,8 @@ const props=[];let propSB=null;
 function mergeInto(list,mtl,parent,ox,oz){let n=0;for(const g of list)n+=g.attributes.position.count;const pos=new Float32Array(n*3),nor=new Float32Array(n*3);let o=0;
   for(const g of list){g.translate(-ox,0,-oz);pos.set(g.attributes.position.array,o*3);nor.set(g.attributes.normal.array,o*3);o+=g.attributes.position.count;g.dispose()}
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(pos,3));G.setAttribute('normal',new THREE.BufferAttribute(nor,3));const m=new THREE.Mesh(G,mtl);parent.add(m);return m}
-function propBegin(){propSB=SB;SB=LM.map(()=>[])}
-function propEnd(x,z,hw,hd,h,hp,kind){const list=SB;SB=propSB;const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const ms=[];list.forEach((L,i)=>{if(L.length)ms.push(mergeInto(L,LM[i],g,x,z))});
+let PROPON=0;function propBegin(){PROPON=1;propSB=SB;SB=LM.map(()=>[])}
+function propEnd(x,z,hw,hd,h,hp,kind){PROPON=0;const list=SB;SB=propSB;const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const ms=[];list.forEach((L,i)=>{if(L.length)ms.push(mergeInto(L,LM[i],g,x,z))});
   props.push({g,ms,x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
 function hitProp(pr,dmg){if(!pr.alive||pr.kind==='bld')return;pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
 function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);
@@ -1237,19 +1243,29 @@ function snowCap(w,d,t,x,y,z,ry){const nx=Math.max(2,Math.round(w/.4)),nz=Math.m
   g.computeVertexNormals();g.rotateX(-Math.PI/2);sgeo(g,30,x,y,z,0,ry,0)}
 // a drift of snow piled against a wall along one side (lies along the wall, long and low)
 function snowDrift(x,z,len,wid,h,ry){const g=new THREE.SphereGeometry(1,14,5,0,TAU,0,Math.PI/2);g.scale(wid,h,len/2);const N=g.attributes.normal;for(let i=0;i<N.count;i++){tv.set(N.getX(i),N.getY(i)+3,N.getZ(i)).normalize();N.setXYZ(i,tv.x,tv.y,tv.z)}sgeo(g,30,x,-.02,z,0,ry,0)}
+/* FROST HARBOR models (crane, warehouse, container, ice pillar, forklift); the boxes below stay as the fallback (and for breakable container walls) */
+const _hzG=new THREE.Color(0x8c8c8c),hzOK=k=>!!MD['w_'+k]&&!(WIP.harborModel&&!window.HP_TEST);let HCI=null;
+function hzFlush(){if(!HCI)return;const L=HCI;HCI=null;const by={};for(const c of L)(by[c.mi]=by[c.mi]||[]).push(c);const q=new THREE.Quaternion(),e=new THREE.Euler(),mt=new THREE.Matrix4(),sc=new THREE.Vector3();
+  for(const mi in by){const a=by[mi],M=wpMat('hcon').clone();M.color.copy(LM[mi].color).lerp(_hzG,.35).multiplyScalar(1.6);const im=new THREE.InstancedMesh(wpGeo('hcon','body'),M,a.length);
+    a.forEach((c,i)=>{e.set(0,c.ry,0);q.setFromEuler(e);sc.setScalar(c.S);mt.compose(tv.set(c.x,c.y,c.z),q,sc);im.setMatrixAt(i,mt)});im.instanceMatrix.needsUpdate=true;levelG.add(im)}}
 function container(x,z,alongX,lv,col){const L=4.8,W=2.0,H=2.1,ry=alongX?Math.PI/2:0;let top=0;
+  if(!PROPON&&hzOK('hcon')){HCI=HCI||[];const S=L/1.9,r0=alongX?0:Math.PI/2;for(let k=0;k<lv;k++){HCI.push({x:x+(rnd()-.5)*.25,y:k*H,z:z+(rnd()-.5)*.25,ry:r0+(rnd()<.5?Math.PI:0)+(rnd()-.5)*.04,S,mi:CONT[Math.floor(rnd()*CONT.length)]});top=(k+1)*H}
+    snowCap(W*.9,L*.97,.22,x,top+.03,z,ry);if(rnd()<.7){const s=alongX?[0,W/2+.15]:[W/2+.15,0];snowDrift(x+s[0],z+s[1],L*1.05,1.3+rnd()*.6,.3+.15*lv,ry)}
+    if(col)blds.push({x,z,hw:alongX?L/2:W/2,hd:alongX?W/2:L/2,h:top});return}
   for(let k=0;k<lv;k++){const mi=CONT[Math.floor(rnd()*CONT.length)],y=k*H+H/2,ox=(rnd()-.5)*.25,oz=(rnd()-.5)*.25;sbox(W,H,L,mi,x+ox,y,z+oz,0,ry+(rnd()-.5)*.04,0);
     for(let r=0;r<4;r++)sbox(W+.04,.08,.08,25,x+ox,y-H/2+.35+r*.45,z+oz+(alongX?0:(r%2?1:-1)*.01),0,ry,0);sbox(W*.96,.05,L*.98,25,x+ox,y+H/2,z+oz,0,ry,0);top=(k+1)*H}
   snowCap(W*.98,L*.99,.28,x,top+.03,z,ry);/* wind from +x: snow piles against the stack's +x side */if(rnd()<.7){const s=alongX?[0,W/2+.15]:[W/2+.15,0];snowDrift(x+s[0],z+s[1],L*1.05,1.3+rnd()*.6,.3+.15*lv,ry)}
   if(col)blds.push({x,z,hw:alongX?L/2:W/2,hd:alongX?W/2:L/2,h:top})}
 function yard(x,z,alongX,nx,nz,col){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const lv=1+Math.floor(rnd()*3);if(rnd()<.15)continue;const dx=alongX?j*5.1:i*2.15,dz=alongX?i*2.15:j*5.1;container(x+dx-(alongX?(nz-1)*2.55:(nx-1)*1.07),z+dz-(alongX?(nx-1)*1.07:(nz-1)*2.55),alongX,lv,col)}}
-function crane(x,z,alongX,col){const H=16+rnd()*4,S=9,ry=alongX?Math.PI/2:0,c=Math.cos(ry),sn=Math.sin(ry),at=(u,v)=>[x+c*u+sn*v,z-sn*u+c*v];
+function crane(x,z,alongX,col){if(hzOK('hcrn')){const S=11.5+rnd()*2,ry=(alongX?Math.PI/2:0)+(rnd()<.5?Math.PI:0),c=Math.cos(ry),sn=Math.sin(ry);dsM('hcrn',x,z,ry,S,'deco');
+    /* the two leg frames (measured off the model's feet): mechs walk under the gantry, not through the legs */if(col)for(const [u,v,a,b] of[[.05,0,.08,.46],[.77,-.12,.08,.16]]){const lx=x+(u*c+v*sn)*S,lz=z+(-u*sn+v*c)*S,sw=Math.abs(sn)>.5;blds.push({x:lx,z:lz,hw:(sw?b:a)*S,hd:(sw?a:b)*S,h:S*1.5})}return}
+  const H=16+rnd()*4,S=9,ry=alongX?Math.PI/2:0,c=Math.cos(ry),sn=Math.sin(ry),at=(u,v)=>[x+c*u+sn*v,z-sn*u+c*v];
   for(const u of[-S/2,S/2])for(const v of[-2.4,2.4]){const [lx,lz]=at(u,v);sbox(.7,H,.7,27,lx,H/2,lz);for(let k=1;k<4;k++)sbox(.75,.12,.75,25,lx,k*H/4,lz);if(col)blds.push({x:lx,z:lz,hw:.5,hd:.5,h:H})}
   for(const v of[-2.4,2.4]){const [bx,bz]=at(0,v);sbox(S+1.4,1.1,1.0,27,bx,H+.5,bz,0,ry,0)}const [mx,mz]=at(0,0);sbox(S+1.4,.6,5.6,27,mx,H+1.2,mz,0,ry,0);
   const [cx,cz]=at(0,4.5);sbox(2.4,2,2.2,26,cx,H+2.4,cz,0,ry,0);sbox(1.6,.6,.1,20,cx+sn*1.12,H+2.6,cz+c*1.12,0,ry,0);
   const [ex,ez]=at(0,-8);sbox(1.2,.9,16,27,ex,H+1.6,ez,0,ry,0);for(let k=0;k<3;k++){const [wx,wz]=at(0,-3-k*5);sbox(.08,H*.5,.08,25,wx,H*.75,wz)}
   const [hx,hz]=at(0,-13);sbox(1.6,1.2,1.6,24,hx,H*.45,hz)}
-function warehouse(x,z,w,d,h,col){sbox(w,h,d,28,x,h/2,z);for(let k=0;k<Math.floor(d/1.2);k++)sbox(w+.1,.1,.12,25,x,h-.3,z-d/2+.6+k*1.2);
+function warehouse(x,z,w,d,h,col){if(hzOK('hwh')){dsM('hwh',x,z,Math.PI/2+(rnd()<.5?Math.PI:0),d/1.9,col?'bld':'deco');return}sbox(w,h,d,28,x,h/2,z);for(let k=0;k<Math.floor(d/1.2);k++)sbox(w+.1,.1,.12,25,x,h-.3,z-d/2+.6+k*1.2);
   const rf=new THREE.CylinderGeometry(w*.62,w*.62,d,10,1,false,-Math.PI/2*.62,Math.PI*.62);sgeo(rf,26,x,h-w*.3,z,Math.PI/2,0,0);sgeo(new THREE.CylinderGeometry(w*.635,w*.635,d*1.005,10,1,true,-Math.PI/2*.42,Math.PI*.42),30,x,h-w*.3,z,Math.PI/2,0,0);
   for(let k=0;k<2;k++)sbox(w*.3,h*.6,.12,25,x+(k?1:-1)*w*.22,h*.3,z+d/2+.02);if(col)blds.push({x,z,hw:w/2,hd:d/2,h})}
 function lightTower(x,z){const H=12+rnd()*3;sbox(.4,H,.4,26,x,H/2,z);sbox(2.2,.5,1.0,26,x,H,z);for(let k=0;k<3;k++)sbox(.5,.35,.12,20,x-.7+k*.7,H-.1,z+.52)}
@@ -1270,6 +1286,8 @@ function buildHarbor(boss,free){harborShip(levelG);
     for(let i=0;i<2;i++)for(let t=0;t<300;t++){const a=rnd()*TAU,rr=40+rnd()*(ARENA-55),x=Math.cos(a)*rr,z=Math.sin(a)*rr,w=8+rnd()*4,d=12+rnd()*6;if(free(x,z,w/2,d/2,12)){warehouse(x,z,w,d,6+rnd()*3,true);break}}
     let yards=0;while(yards<40&&tries++<8000){const a=rnd()*TAU,rr=26+rnd()*(ARENA-28),x=Math.cos(a)*rr,z=Math.sin(a)*rr,ax=rnd()<.5,nx=2+Math.floor(rnd()*4),nz=1+Math.floor(rnd()*3),hw=ax?nz*2.6:nx*1.1,hd=ax?nx*1.1:nz*2.6;if(free(x,z,hw,hd,8)){yard(x,z,ax,nx,nz,true);yards++}}
     for(let i=0;i<8;i++){const a=rnd()*TAU,rr=20+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,1.2,1.2,6))lightTower(x,z)}
+    if(hzOK('hfk'))for(let i=0,t=0;i<7&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-24),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,1.8,1.8,3))continue;dsM('hfk',x,z,rnd()*TAU,1.65,'prop',260,'car');i++}
+    if(hzOK('hice'))for(let i=0,t=0;i<6&&t<400;t++){const a=rnd()*TAU,rr=24+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,5))continue;dsM('hice',x,z,rnd()*TAU,2.6+rnd()*2,'prop',420,'pillar');i++}
     for(let i=0;i<30;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,4+rnd()*9,.25+rnd()*.35,19)}
     for(let i=0,t=0;i<12&&t<500;t++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-22),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,4))continue;propBegin();
       for(let k=0;k<3;k++)sgeo(new THREE.CylinderGeometry(.55,.55,1.5,10),k===1?21:26,x+(k-1)*1.15,.75,z+(k%2)*.8);snowCap(2.9,1.3,.16,x,1.5,z+.3,0);propEnd(x,z,1.9,1.4,1.6,240,'tank');i++}
@@ -1283,7 +1301,7 @@ function buildHarbor(boss,free){harborShip(levelG);
   }else{
     sgeo(new THREE.CircleGeometry(ARENA-2,48),20,0,.02,0,-Math.PI/2,0,0);
     for(let i=0;i<14;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,5+rnd()*9,.3+rnd()*.3,19)}
-    for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;propBegin();for(let k=0;k<3;k++){const h=3+rnd()*4.5,ox=(rnd()-.5)*2.2,oz=(rnd()-.5)*2.2;sgeo(new THREE.CylinderGeometry(.2,.95,h,5),20,x+ox,h/2,z+oz,(rnd()-.5)*.2,rnd(),(rnd()-.5)*.2)}propEnd(x,z,1.8,1.8,5,480,'pillar')}
+    for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(hzOK('hice')){dsM('hice',x,z,rnd()*TAU,3+rnd()*2.4,'prop',480,'pillar');continue}propBegin();for(let k=0;k<3;k++){const h=3+rnd()*4.5,ox=(rnd()-.5)*2.2,oz=(rnd()-.5)*2.2;sgeo(new THREE.CylinderGeometry(.2,.95,h,5),20,x+ox,h/2,z+oz,(rnd()-.5)*.2,rnd(),(rnd()-.5)*.2)}propEnd(x,z,1.8,1.8,5,480,'pillar')}
     for(let i=0;i<8;i++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-26),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.6,1.2,6))continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
   }
 }
@@ -1296,7 +1314,7 @@ function buildLevel0(kind){
   const free=(x,z,hw,hd,gap)=>!(MAP==='deadcity'&&!boss&&(dcRoad(x,hw)||dcRoad(z,hd)))&&Math.hypot(x,z)>(boss?0:28)+Math.max(hw,hd)&&Math.hypot(x,z)<ARENA-6-Math.max(hw,hd)&&blds.every(b=>Math.abs(x-b.x)>hw+b.hw+gap||Math.abs(z-b.z)>hd+b.hd+gap);
   if(MAP==='deadcity')dcLandmark(levelG);
   if(MAP==='desert'){buildDesert(boss,free);flushSB();return}
-  if(MAP==='harbor'){buildHarbor(boss,free);flushSB();return}
+  if(MAP==='harbor'){HCI=null;buildHarbor(boss,free);hzFlush();flushSB();return}
   if(MAP==='deadcity'&&!(WIP.dcLayout&&!window.HP_TEST)){buildDeadCity(boss);flushSB();return}
   for(let i=0;i<70;i++){const a=rnd()*TAU,rr=ARENA+10+rnd()*80,w=3+rnd()*7,d=3+rnd()*7,h=6+rnd()*(boss?18:30);ruin(Math.cos(a)*rr,Math.sin(a)*rr,w,d,h,false)}
   let tries=0;
@@ -4120,7 +4138,7 @@ function openDaily(){dqCheck();dwCheck();if(DTAB==='b'&&!bmOn())DTAB='d';$('dtB'
   $('dlyW').classList.remove('hide');play('ui',{v:.4})}
 $('dtD').addEventListener('click',()=>{DTAB='d';openDaily()});$('dtB').addEventListener('click',()=>{DTAB='b';openDaily()});$('dtW').addEventListener('click',()=>{DTAB='w';openDaily()});
 $('hDaily').addEventListener('click',openDaily);$('hhNavR').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)$(b.dataset.to).click()});$('hhNav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b&&b.dataset.to)$(b.dataset.to).click()});$('dlyBack').addEventListener('click',()=>{$('dlyW').classList.add('hide');dqDot();if(BM&&!BM.a2){BM.a2=1;bmSave();setTimeout(a2Open,350)}});
-$('dlyList').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(DTAB==='b'){bmClaim(+b.dataset.i);return}const q=(DTAB==='w'?WKQ:DQ).q[+b.dataset.i];if(!q||q.c||q.p<q.n)return;q.c=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();dqSave();dwSave();bmEv('dclaim');play('ui',{v:.7});SFX.clank(true);renderMenu();openDaily();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`)});
+$('dlyList').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;if(DTAB==='b'){if(b.dataset.go!=null)bmGo(+b.dataset.go);else bmClaim(+b.dataset.i);return}const q=(DTAB==='w'?WKQ:DQ).q[+b.dataset.i];if(!q||q.c||q.p<q.n)return;q.c=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();dqSave();dwSave();bmEv('dclaim');play('ui',{v:.7});SFX.clank(true);renderMenu();openDaily();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`)});
 /* ===== login bonus: once per calendar day, a 7-day ladder that counts days played (missing a day doesn't reset it); day 7 pays shards ===== */
 const LB=[{sc:100},{sc:150},{sc:200},{sc:250},{sc:300},{sc:400},{sc:300,xs:3}];
 let LBS={n:0,d:''};try{LBS=JSON.parse(localStorage.getItem('rg_lb')||'null')||LBS}catch(e){}
@@ -4297,13 +4315,30 @@ const bmOn=()=>!!BM&&BM.c.some(c=>!c),bmReady=()=>!!BM&&BMQ.some((q,i)=>BM.p[i]>
 function bmEv(k,n){if(!BM||!k)return;let ch=false;BMQ.forEach((q,i)=>{if(q.k===k&&BM.p[i]<q.n){BM.p[i]=Math.min(q.n,BM.p[i]+(n||1));ch=true;if(BM.p[i]>=q.n)toast('初心者ミッション達成：'+q.t)}});if(ch){bmSave();if(typeof dqDot==='function')dqDot()}}
 function bmList(){$('dtD').classList.remove('on');$('dtW').classList.remove('on');$('dlyLeft').textContent='';
   const nx=BMQ.findIndex((q,i)=>!BM.c[i]&&BM.p[i]<q.n);
-  $('dlyList').innerHTML=`<div class="bmAi"><span class="tp">${STC.ai.svg}</span><p><b>ミミル</b>${nx<0?'すべて達成しました。報酬を受け取ってください。':`次のおすすめは「${BMQ[nx].t}」です。`}</p></div>`+BMQ.map((q,i)=>{const p=BM.p[i],done=p>=q.n,c=BM.c[i];return `<div class="dq d0${done?' done':''}${c?' got':''}"><b>${q.t}</b><div class="dg"><i style="width:${(p/q.n*100).toFixed(1)}%"></i></div><div class="dm"><span class="dqn">${p} / ${q.n}</span><span class="rw">報酬 ${SCRI}${q.sc}${q.xs?` ${XNI}${q.xs}`:''}</span></div><button data-i="${i}"${done&&!c?'':' disabled'}>${c?'受取済み':done?'受け取る':'未達成'}</button></div>`}).join('');
+  $('dlyList').innerHTML=`<div class="bmAi"><span class="tp">${STC.ai.svg}</span><p><b>ミミル</b>${nx<0?'すべて達成しました。報酬を受け取ってください。':`次のおすすめは「${BMQ[nx].t}」です。`}</p></div>`+BMQ.map((q,i)=>{const p=BM.p[i],done=p>=q.n,c=BM.c[i];return `<div class="dq d0${done?' done':''}${c?' got':''}"><b>${q.t}</b><div class="dg"><i style="width:${(p/q.n*100).toFixed(1)}%"></i></div><div class="dm"><span class="dqn">${p} / ${q.n}</span><span class="rw">報酬 ${SCRI}${q.sc}${q.xs?` ${XNI}${q.xs}`:''}</span></div>${c||done?`<button data-i="${i}"${done&&!c?'':' disabled'}>${c?'受取済み':'受け取る'}</button>`:`<button class="go" data-go="${i}">移動 ▶</button>`}</div>`}).join('');
   $('dlyW').classList.remove('hide');play('ui',{v:.4})}
 function bmClaim(i){const q=BMQ[i];if(!q||BM.c[i]||BM.p[i]<q.n)return;BM.c[i]=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();bmSave();play('ui',{v:.7});SFX.clank(true);renderMenu();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`);if(!bmOn()){toast('ミミル：初心者ミッションはすべて完了です。お見事です、パイロット');DTAB='d'}openDaily()}
 function bmChip(){const c=$('bmChip');if(!c)return;const on=bmOn()&&!STQ&&typeof onHome==='function'&&onHome()&&$('dlyW').classList.contains('hide');c.classList.toggle('hide',!on);if(!on)return;c.classList.toggle('old',!HH());
   const nx=BMQ.findIndex((q,i)=>!BM.c[i]&&BM.p[i]<q.n),t=bmReady()?'報酬を受け取れます':nx<0?'':BMQ[nx].t;if(c.dataset.t!==t){c.dataset.t=t;c.querySelector('i').textContent=t}c.classList.toggle('rdy',bmReady())}
 setInterval(bmChip,700);
-$('bmChip').querySelector('.tp').innerHTML=STC.ai.svg;$('bmChip').addEventListener('click',e=>{e.stopPropagation();DTAB='b';openDaily()});
+$('bmChip').querySelector('.tp').innerHTML=STC.ai.svg;$('navTip').querySelector('.tp').innerHTML=STC.ai.svg;$('bmChip').addEventListener('click',e=>{e.stopPropagation();DTAB='b';openDaily()});
+// ===== MIMIR's guide: a glowing ring on the next thing to press, with a hint; advances as the player presses each one =====
+let NAV=null;
+function navStart(steps){NAV={s:steps,i:0,t0:Date.now()};navTick()}
+function navStop(){NAV=null;$('navHi').classList.add('hide');$('navTip').classList.add('hide')}
+function navEl(){const S=NAV&&NAV.s[NAV.i];if(!S)return null;for(const q of[].concat(S.sel)){for(const el of document.querySelectorAll(q)){const r=el.getBoundingClientRect();if(r.width&&r.height&&!el.closest('.hide')&&!el.disabled)return el}}return null}
+function navTick(){if(!NAV)return;if(state==='play'||state==='drop'){navStop();return}const el=navEl(),h=$('navHi'),tp=$('navTip');if(!el){h.classList.add('hide');tp.classList.add('hide');if(Date.now()-NAV.t0>60000)navStop();return}
+  const r=el.getBoundingClientRect(),pd=5;h.classList.remove('hide');Object.assign(h.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:r.height+pd*2+'px'});
+  const S=NAV.s[NAV.i],tt=typeof S.t==='function'?S.t():S.t;if(tp.dataset.t!==tt){tp.dataset.t=tt;tp.querySelector('p').textContent=tt}tp.classList.remove('hide');
+  const tw=tp.offsetWidth,th=tp.offsetHeight,below=r.bottom+th+14<innerHeight;let x=Math.min(innerWidth-tw-8,Math.max(8,r.left+r.width/2-tw/2));
+  tp.style.left=x+'px';tp.style.top=(below?r.bottom+10:Math.max(8,r.top-th-10))+'px'}
+setInterval(navTick,120);
+document.addEventListener('click',e=>{if(!NAV)return;if(e.target.closest('#navTip')){navStop();return}const el=navEl();if(el&&(e.target===el||el.contains(e.target))){const S=NAV.s[NAV.i];if(S.ok){/* only move on once the press actually did it (e.g. the upgrade really started) */const N=NAV;setTimeout(()=>{if(NAV===N&&N.s[N.i]===S&&S.ok()){navStop();if(S.end)toast(S.end)}},150);return}NAV.i++;NAV.t0=Date.now();if(NAV.i>=NAV.s.length){navStop();if(S.end)setTimeout(()=>toast(S.end),400)}else setTimeout(navTick,60)}},true);
+function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
+  if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミル：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミル：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミル：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミル：準備ができたら「出撃」！'}]));
+  else if(q.k==='lv'){openGarage();setTimeout(()=>navStart([{sel:'.slot[data-k="w0"]',t:'ミミル：装備している1番目の武器を開きます'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミル：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミル：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミル：強化を開始しました。武器が強くなります'}]),300)}
+  else if(q.k==='part'){openGarage();setTimeout(()=>navStart([{sel:'.slot[data-k="B"]',t:'ミミル：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミル：別のパーツをタップすると付け替えられます',end:'ミミル：付け替え完了です。「決定」で閉じましょう'}]),300)}
+  else if(q.k==='dclaim'){DTAB='d';openDaily();toast('ミミル：デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
 let a2Evt=null;const a2Std=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const a2iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -4685,7 +4720,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=215;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=216;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4695,8 +4730,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(!(WIP.lancModel&&!window.HP_TEST)&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
