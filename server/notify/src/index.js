@@ -51,7 +51,7 @@ const cleanIcon = (i) => (/^(mk|bs):[a-z_]{2,24}$/.test(i || '') ? i : 'mk:atlas
 function cleanCfg(c) {
   try {
     const o = typeof c === 'string' ? JSON.parse(c) : c, t = (v) => String(v || '').replace(/[^a-z0-9_]/gi, '').slice(0, 16);
-    return JSON.stringify({ B: t(o.B), G: t(o.G), P: t(o.P), W: (o.W || []).slice(0, 6).map(t), L: (o.L || []).slice(0, 8).map((x) => Math.max(1, Math.min(10, x | 0))) });
+    return JSON.stringify({ B: t(o.B), G: t(o.G), A: t(o.A), P: t(o.P), W: (o.W || []).slice(0, 6).map(t), L: (o.L || []).slice(0, 8).map((x) => Math.max(1, Math.min(10, x | 0))) });
   } catch { return '{}'; }
 }
 async function body(req) { try { return await req.json(); } catch { return null; } }
