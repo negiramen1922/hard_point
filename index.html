@@ -1266,15 +1266,17 @@ const _hzG=new THREE.Color(0x8c8c8c),hzOK=k=>!!MD['w_'+k]&&!(WIP.harborModel&&!w
 function hzFlush(){if(!HCI)return;const L=HCI;HCI=null;const by={};for(const c of L)(by[c.mi]=by[c.mi]||[]).push(c);const q=new THREE.Quaternion(),e=new THREE.Euler(),mt=new THREE.Matrix4(),sc=new THREE.Vector3();
   for(const mi in by){const a=by[mi],M=wpMat('hcon').clone();M.color.copy(LM[mi].color).lerp(_hzG,.35).multiplyScalar(1.6);const im=new THREE.InstancedMesh(wpGeo('hcon','body'),M,a.length);
     a.forEach((c,i)=>{e.set(0,c.ry,0);q.setFromEuler(e);sc.setScalar(c.S);mt.compose(tv.set(c.x,c.y,c.z),q,sc);im.setMatrixAt(i,mt)});im.instanceMatrix.needsUpdate=true;levelG.add(im)}}
-function container(x,z,alongX,lv,col){const L=4.8,W=2.0,H=2.1,ry=alongX?Math.PI/2:0;let top=0;
+// containers are scaled up (CK) so they stand at about half the mech's height: 9.6m x 4m x 4.2m per box
+const CK=2;
+function container(x,z,alongX,lv,col){const L=4.8*CK,W=2.0*CK,H=2.1*CK,ry=alongX?Math.PI/2:0;let top=0;
   if(!PROPON&&hzOK('hcon')){HCI=HCI||[];const S=L/1.9,r0=alongX?0:Math.PI/2;for(let k=0;k<lv;k++){HCI.push({x:x+(rnd()-.5)*.25,y:k*H,z:z+(rnd()-.5)*.25,ry:r0+(rnd()<.5?Math.PI:0)+(rnd()-.5)*.04,S,mi:CONT[Math.floor(rnd()*CONT.length)]});top=(k+1)*H}
     snowCap(W*.9,L*.97,.22,x,top+.03,z,ry);if(rnd()<.7){const s=alongX?[0,W/2+.15]:[W/2+.15,0];snowDrift(x+s[0],z+s[1],L*1.05,1.3+rnd()*.6,.3+.15*lv,ry)}
     if(col)blds.push({x,z,hw:alongX?L/2:W/2,hd:alongX?W/2:L/2,h:top});return}
   for(let k=0;k<lv;k++){const mi=CONT[Math.floor(rnd()*CONT.length)],y=k*H+H/2,ox=(rnd()-.5)*.25,oz=(rnd()-.5)*.25;sbox(W,H,L,mi,x+ox,y,z+oz,0,ry+(rnd()-.5)*.04,0);
-    for(let r=0;r<4;r++)sbox(W+.04,.08,.08,25,x+ox,y-H/2+.35+r*.45,z+oz+(alongX?0:(r%2?1:-1)*.01),0,ry,0);sbox(W*.96,.05,L*.98,25,x+ox,y+H/2,z+oz,0,ry,0);top=(k+1)*H}
+    for(let r=0;r<4;r++)sbox(W+.04,.08*CK,.08*CK,25,x+ox,y-H/2+(.35+r*.45)*CK,z+oz+(alongX?0:(r%2?1:-1)*.01),0,ry,0);sbox(W*.96,.05,L*.98,25,x+ox,y+H/2,z+oz,0,ry,0);top=(k+1)*H}
   snowCap(W*.98,L*.99,.28,x,top+.03,z,ry);/* wind from +x: snow piles against the stack's +x side */if(rnd()<.7){const s=alongX?[0,W/2+.15]:[W/2+.15,0];snowDrift(x+s[0],z+s[1],L*1.05,1.3+rnd()*.6,.3+.15*lv,ry)}
   if(col)blds.push({x,z,hw:alongX?L/2:W/2,hd:alongX?W/2:L/2,h:top})}
-function yard(x,z,alongX,nx,nz,col){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const lv=1+Math.floor(rnd()*3);if(rnd()<.15)continue;const dx=alongX?j*5.1:i*2.15,dz=alongX?i*2.15:j*5.1;container(x+dx-(alongX?(nz-1)*2.55:(nx-1)*1.07),z+dz-(alongX?(nx-1)*1.07:(nz-1)*2.55),alongX,lv,col)}}
+function yard(x,z,alongX,nx,nz,col){for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const lv=1+Math.floor(rnd()*3);if(rnd()<.15)continue;const dx=(alongX?j*5.1:i*2.15)*CK,dz=(alongX?i*2.15:j*5.1)*CK;container(x+dx-(alongX?(nz-1)*2.55:(nx-1)*1.07)*CK,z+dz-(alongX?(nx-1)*1.07:(nz-1)*2.55)*CK,alongX,lv,col)}}
 function crane(x,z,alongX,col){if(hzOK('hcrn')){const S=11.5+rnd()*2,ry=(alongX?Math.PI/2:0)+(rnd()<.5?Math.PI:0),c=Math.cos(ry),sn=Math.sin(ry);dsM('hcrn',x,z,ry,S,'deco');
     /* the two leg frames (measured off the model's feet): mechs walk under the gantry, not through the legs */if(col)for(const [u,v,a,b] of[[.05,0,.08,.46],[.77,-.12,.08,.16]]){const lx=x+(u*c+v*sn)*S,lz=z+(-u*sn+v*c)*S,sw=Math.abs(sn)>.5;blds.push({x:lx,z:lz,hw:(sw?b:a)*S,hd:(sw?a:b)*S,h:S*1.5})}return}
   const H=16+rnd()*4,S=9,ry=alongX?Math.PI/2:0,c=Math.cos(ry),sn=Math.sin(ry),at=(u,v)=>[x+c*u+sn*v,z-sn*u+c*v];
@@ -1302,7 +1304,7 @@ function buildHarbor(boss,free){harborShip(levelG);
   if(!boss){
     for(let i=0;i<2;i++)for(let t=0;t<300;t++){const a=rnd()*TAU,rr=45+rnd()*(ARENA-65),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,9,9,10)){crane(x,z,rnd()<.5,true);break}}
     for(let i=0;i<2;i++)for(let t=0;t<300;t++){const a=rnd()*TAU,rr=40+rnd()*(ARENA-55),x=Math.cos(a)*rr,z=Math.sin(a)*rr,w=8+rnd()*4,d=12+rnd()*6;if(free(x,z,w/2,d/2,12)){warehouse(x,z,w,d,6+rnd()*3,true);break}}
-    let yards=0;while(yards<40&&tries++<8000){const a=rnd()*TAU,rr=26+rnd()*(ARENA-28),x=Math.cos(a)*rr,z=Math.sin(a)*rr,ax=rnd()<.5,nx=2+Math.floor(rnd()*4),nz=1+Math.floor(rnd()*3),hw=ax?nz*2.6:nx*1.1,hd=ax?nx*1.1:nz*2.6;if(free(x,z,hw,hd,8)){yard(x,z,ax,nx,nz,true);yards++}}
+    let yards=0;while(yards<40&&tries++<8000){const a=rnd()*TAU,rr=26+rnd()*(ARENA-28),x=Math.cos(a)*rr,z=Math.sin(a)*rr,ax=rnd()<.5,nx=2+Math.floor(rnd()*4),nz=1+Math.floor(rnd()*3),hw=(ax?nz*2.6:nx*1.1)*CK,hd=(ax?nx*1.1:nz*2.6)*CK;if(free(x,z,hw,hd,8)){yard(x,z,ax,nx,nz,true);yards++}}
     for(let i=0;i<8;i++){const a=rnd()*TAU,rr=20+rnd()*(ARENA-25),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(free(x,z,1.2,1.2,6))lightTower(x,z)}
     if(hzOK('hfk'))for(let i=0,t=0;i<7&&t<400;t++){const a=rnd()*TAU,rr=18+rnd()*(ARENA-24),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,1.8,1.8,3))continue;dsM('hfk',x,z,rnd()*TAU,1.65,'prop',260,'car');i++}
     if(hzOK('hice'))for(let i=0,t=0;i<6&&t<400;t++){const a=rnd()*TAU,rr=24+rnd()*(ARENA-30),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.4,2.4,5))continue;dsM('hice',x,z,rnd()*TAU,2.6+rnd()*2,'prop',420,'pillar');i++}
@@ -1314,13 +1316,13 @@ function buildHarbor(boss,free){harborShip(levelG);
     sgeo(new THREE.PlaneGeometry(700,300),29,0,.05,SHORE+150,-Math.PI/2,0,0);sbox(2*ARENA+40,.6,1.2,26,0,.3,SHORE+.6);for(let x=-ARENA;x<=ARENA;x+=9)sgeo(new THREE.CylinderGeometry(.45,.55,1.1,8),25,x,.55,SHORE-.8);
     for(let i=0;i<26;i++){const x=(rnd()-.5)*260,z=SHORE+8+rnd()*150;dune(x,z,2+rnd()*7,.3+rnd()*.4,19)}
     for(let i=0;i<10;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-8);const x=Math.cos(a)*rr,z=Math.min(SHORE-4,Math.sin(a)*rr);dune(x,z,4+rnd()*8,.25+rnd()*.3,19)}
-    for(let i=0;i<9;i++){const x=(rnd()-.5)*(ARENA*1.5),z=-10-rnd()*(ARENA-30);if(!free(x,z,2.6,2.6,7)||Math.hypot(x,z+50)<16)continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
+    for(let i=0;i<9;i++){const x=(rnd()-.5)*(ARENA*1.5),z=-10-rnd()*(ARENA-30);if(!free(x,z,5.2,5.2,7)||Math.hypot(x,z+50)<18)continue;const ax=rnd()<.5;propBegin();container(x,z,ax,1,false);propEnd(x,z,ax?2.4*CK:1*CK,ax?1*CK:2.4*CK,2.1*CK,900,'wall')}
     for(const sd of[-1,1])crane(sd*(ARENA*.72),SHORE-6,false,false);
   }else{
     sgeo(new THREE.CircleGeometry(ARENA-2,48),20,0,.02,0,-Math.PI/2,0,0);
     for(let i=0;i<14;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,5+rnd()*9,.3+rnd()*.3,19)}
     for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(Math.hypot(x,z-30)<16)continue;if(hzOK('hice')){dsM('hice',x,z,rnd()*TAU,3+rnd()*2.4,'prop',480,'pillar');continue}propBegin();for(let k=0;k<3;k++){const h=3+rnd()*4.5,ox=(rnd()-.5)*2.2,oz=(rnd()-.5)*2.2;sgeo(new THREE.CylinderGeometry(.2,.95,h,5),20,x+ox,h/2,z+oz,(rnd()-.5)*.2,rnd(),(rnd()-.5)*.2)}propEnd(x,z,1.8,1.8,5,480,'pillar')}
-    for(let i=0;i<8;i++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-26),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.6,1.2,6)||Math.hypot(x,z+50)<16||Math.hypot(x,z-30)<14)continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
+    for(let i=0;i<8;i++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-26),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,5.2,5.2,6)||Math.hypot(x,z+50)<18||Math.hypot(x,z-30)<16)continue;const ax=rnd()<.5;propBegin();container(x,z,ax,1,false);propEnd(x,z,ax?2.4*CK:1*CK,ax?1*CK:2.4*CK,2.1*CK,900,'wall')}
   }
 }
 function buildLevel(kind){const keep=RNG;RNG=mkRng(seedOf(kind,cl(stage,1,3),((SEEDS[MAP]||SEEDS.deadcity)[kind]||[])[cl(stage,1,3)]||0));try{buildLevel0(kind)}finally{RNG=keep}}
@@ -4838,7 +4840,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=227;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=228;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
