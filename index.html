@@ -1226,7 +1226,7 @@ function buildDesert(boss,free){const volc=boss&&stage>=3;
 // desert boss arenas (fixed). dune [x,z,R,h], pil [x,z,height], rock [x,z,R], crack [x,z,heading], pool [x,z,R]
 const DS_BOSS={
   1:{dune:[[20,30,12,.45],[-32,18,10,.4],[38,-20,14,.5],[-18,-40,11,.4],[0,52,15,.55],[-54,-6,12,.45],[56,24,10,.35]],
-     pil:[[34,34,8],[-38,30,9],[44,-30,7],[-30,-42,8]],
+     pil:[[34,34,8],[-38,30,9],[44,-30,7],[-30,-42,8],[-6,30,8],[28,-4,7],[-44,-4,8]],
      rock:[[16,-14,2],[-20,8,1.6],[60,0,2.2],[-58,24,1.8],[8,44,1.5],[-10,-60,2.4],[48,48,1.7]]},
   2:{dune:[[0,0,14,.4],[30,-30,12,.45],[-34,26,13,.5],[42,32,10,.35],[-40,-34,11,.4]],
      pil:[[0,52,9],[37,37,8],[52,0,9],[37,-37,7],[-37,-37,9],[-52,0,8],[-37,37,7]],
@@ -1344,7 +1344,9 @@ const SINK={x:0,z:0,R:24,D:0,on:false};function sinkAt(x,z){if(!SINK.D)return 0;
 function groundSink(){GSK.value.set(SINK.x,SINK.z,SINK.R,SINK.D);SINK.on=SINK.D>0}
 // the funnel itself: a sand skin laid over the sunk ground, darkening toward the throat, with sand streaks spiralling down and a churned rim
 let SFUN=null;
-function sinkFx(dt){if(!SINK.D){if(SFUN)SFUN.visible=false;return}
+/* desert models standing inside the funnel sink with the floor (all but the huge flat-topped mesas) */
+let SKOB=false;function sinkObjs(){const on=SINK.D>0;if(!on&&!SKOB)return;SKOB=on;for(const g of levelG.children){if(!g.userData.ds||g.userData.ds==='dmt')continue;const u=g.userData;if(u.y0==null)u.y0=g.position.y;g.position.y=on?u.y0-sinkAt(g.position.x,g.position.z):u.y0}}
+function sinkFx(dt){sinkObjs();if(!SINK.D){if(SFUN)SFUN.visible=false;return}
   if(!SFUN){const g=new THREE.RingGeometry(.01,1,72,16);g.rotateX(-Math.PI/2);const b=Float32Array.from(g.attributes.position.array);
     const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-8,uniforms:{t:{value:0},R:{value:1},k:{value:0}},
       vertexShader:'varying vec2 vL;uniform float R;void main(){vL=position.xz/R;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -3419,12 +3421,16 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
    /* sand scoop: claws dig in and down, then fling up as the sand flies */let cx=0;if(e.sw>0){const u=1-e.sw/.6;if(u<.4){cx=.65*(u/.4);bp+=.1*(u/.4)}else{const k=(u-.4)/.6;cx=.65-1.6*Math.sin(Math.min(1,k*1.6)*Math.PI*.5)*(1-k*.5);bp+=.1-.22*Math.sin(k*Math.PI)}}
    /* before each charge: rear up, raise the claws and snap them open/shut (clack, clack) */let ck=0;if(e.hs==='aim'){const f=(e.ht/.2)%1,sh=f<.38;if(sh&&!e.csh)play('clack',{...sp(p,1.7,.45),rate:.62+rnd()*.08});e.csh=sh;e.cop=(e.cop||0)+((sh?1:0)-(e.cop||0))*Math.min(1,dt*40);ck=Math.min(1,e.ht/.15);bp+=(-.07+Math.sin(e.ht/.2*TAU)*.015)*ck;tx-=.25*ck}else e.csh=false;
    if(e.tail)e.tail.rotation.x=tx;C.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(e.hs==='aim'?-.55+.75*(e.cop||0):e.sw>0?.35:Math.sin(now*3+i)*.1);a.rotation.x=cx-.4*ck});e.tlt=Math.abs(bp)>.005?{x:bp,y:0,z:0}:null}if(e.sw>0)e.sw-=dt;
+  if(e.stn>0){e.stn-=dt;/* dazed after hitting a pillar: sways on the spot with stars over its head */e.tlt={x:.12*Math.sin(now*9),y:0,z:.1*Math.sin(now*6.5)};stunStars(e,e.bdir);if(e.stn<=0){stunStarsOff(e);e.tlt=null}return true}
   if(e.hs){e.ht+=dt;
     if(e.hs==='aim'){t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(t2,Math.min(1,dt*4)).normalize();e.tyaw=Math.atan2(e.bdir.x,e.bdir.z);const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=e.tyaw;W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));
       if(rnd()<.5)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),1.4,0x9a7048,.5);
       if(e.ht>=(e.hk>0?.6:1.0)){e.hs='dash';e.ht=0;dropFx(e.wl);e.wl=null;SFX.thrust(true);shake=Math.max(shake,.5);play('screech',sp(p,.6,.4))}}
     else{const spd=ph>=2?44:ph>=1?41:37;t3.set(p.x+e.bdir.x*(spd*dt+e.r*.9),1.5,p.z+e.bdir.z*(spd*dt+e.r*.9));let stop=e.ht>1.35;
-      if(inBld(t3,1)||Math.hypot(t3.x,t3.z)>ARENA-3){stop=true;explode(t3.clone().setY(2),2);shake=Math.max(shake,.9);SFX.bossLand(t3)}else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
+      /* a tall pillar in the way: it shatters, the charge ends there and HRUNGNIR reels — lure it into one */
+      let pil=null;for(const pr of props){if(!pr.alive||pr.kind!=='pillar')continue;if(Math.hypot(Math.max(0,Math.abs(t3.x-pr.x)-pr.hw),Math.max(0,Math.abs(t3.z-pr.z)-pr.hd))<2.2){pil=pr;break}}
+      if(pil){hitProp(pil,1e6);stop=true;e.hk=0;e.stn=DIF>=2?1.6:2.2;explode(t3.clone().setY(3),3.2);shake=Math.max(shake,1.3);SFX.bossLand(t3);bossVoice(e,p,.8,.5);toast('HRUNGNIR が柱に激突！ 今がチャンスだ');for(let k=0;k<10;k++)puff(t3.set(pil.x+(rnd()-.5)*5,1+rnd()*6,pil.z+(rnd()-.5)*5),2+rnd()*2,0x9a7048,.8)}
+      else if(inBld(t3,1)||Math.hypot(t3.x,t3.z)>ARENA-3){stop=true;explode(t3.clone().setY(2),2);shake=Math.max(shake,.9);SFX.bossLand(t3)}else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
       propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*4,.4,p.z-e.bdir.z*4+(rnd()-.5)*4),1.8,0x9a7048,.6);
       if(ph>=2||DIF>=1){/* HARD+: venom trail from the first form */e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
       const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<5&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?340:300,t2,P.pos.clone().setY(2),'HRUNGNIRの突撃');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,7);shake=Math.max(shake,1);SFX.bossLand(P.pos)}
@@ -4778,7 +4784,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=222;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=223;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}

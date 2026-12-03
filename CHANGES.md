@@ -7,6 +7,8 @@
 
 ## 未公開（テスト版にのみ反映）
 
+- （テスト版のみ）HRUNGNIR のボス戦：突進が岩の柱にぶつかると、柱が砕けて突進が止まり、HRUNGNIR が約2秒ふらつく（NIGHTMARE は約1.6秒）。柱を背にして突進を誘うと反撃のチャンス。ボスアリーナの柱を 4本→7本に
+- （テスト版のみ）NIDHOGG の流砂：中にある岩・ドラム缶・残骸なども地面と一緒に沈むように（大きなメサはそのまま）
 - SCORCHED DUNES の HARD・NIGHTMARE：敵の出方を専用の表に（敵の数は NORMAL の約1.25倍。Dvalin の群れが 1-2 から、Ullr の3体チームが 2-2 から出る。NIGHTMARE で1ステージ先の構成になるのをやめた）
 - SCORCHED DUNES の NIGHTMARE：1分ほどおきに砂嵐が来て、約17秒間 視界が大きく狭まる（遠くの敵が砂に隠れる）
 - SCORCHED DUNES の赤いオーラの強化個体：NIGHTMARE だけに出て、砂漠の敵（Logi・Skoll・Dvalin）からだけ選ばれる
