@@ -1122,9 +1122,10 @@ const GTX={};function gTex(n,rep){if(GTX[n])return GTX[n];const t=new THREE.Text
 const GROUND={sand:()=>gTex('ground_sand',16),basalt:()=>gTex('ground_basalt',12),snow:()=>gTex('ground_snow',12),macro:k=>gTex('macro_'+k,1)};
 // the ground (and the dunes, which share its material) look up both textures from the world x/z, so a dune shows the same sand as the floor
 // it sits on. The mapping equals the 600 m ground plane's own UVs, so the hand-made DEAD CITY street tile stays where it was.
-const GMAC={value:null},GMK={value:0},GREP={value:1};
-mat.ground.onBeforeCompile=sh=>{sh.uniforms.gMac=GMAC;sh.uniforms.gMk=GMK;sh.uniforms.gRep=GREP;
-  sh.vertexShader='varying vec2 vGW;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvGW=(modelMatrix*vec4(transformed,1.0)).xz;');
+const GMAC={value:null},GMK={value:0},GREP={value:1},GSK={value:new THREE.Vector4(0,0,1,0)};
+mat.ground.onBeforeCompile=sh=>{sh.uniforms.gMac=GMAC;sh.uniforms.gMk=GMK;sh.uniforms.gRep=GREP;sh.uniforms.gSk=GSK;
+  /* NIDHOGG's quicksand funnel (gSk = centre x, z, radius, depth) is sunk here, so the dunes sharing this material sink and flatten into it with the floor */
+  sh.vertexShader='varying vec2 vGW;uniform vec4 gSk;\n'+sh.vertexShader.replace('#include <project_vertex>','vec4 gw=modelMatrix*vec4(transformed,1.0);if(gSk.w>0.){float r=length(gw.xz-gSk.xy);if(r<gSk.z){float u=1.-r/gSk.z,sk=gSk.w*u*u*(3.-2.*u);gw.y=gw.y*(1.-min(1.,sk/1.2))-sk;}}\nvec4 mvPosition=viewMatrix*gw;gl_Position=projectionMatrix*mvPosition;\nvGW=gw.xz;');
   sh.fragmentShader='varying vec2 vGW;uniform sampler2D gMac;uniform float gMk,gRep;\n'+sh.fragmentShader.replace('#include <map_fragment>',
     '#ifdef USE_MAP\nvec2 gUv=vec2((vGW.x+300.)/600.,(300.-vGW.y)/600.)*gRep;vec4 texelColor=mapTexelToLinear(texture2D(map,gUv));diffuseColor*=texelColor;\n'+
     'if(gMk>0.){vec3 mc=texture2D(gMac,vec2((vGW.x+300.)/600.,(300.-vGW.y)/600.)).rgb*2.;diffuseColor.rgb*=mix(vec3(1.),mc,gMk);}\n#endif')};
@@ -1340,7 +1341,23 @@ function pushOut(p,r,y,np){const L=np?blds:blds.concat(props.filter(q=>q.alive))
 function inBld(p,m){m=m||0;for(const b of blds){if(p.y<b.h&&Math.abs(p.x-b.x)<b.hw+m&&Math.abs(p.z-b.z)<b.hd+m)return true}return false}
 /* NIDHOGG's quicksand really sinks the ground: a smooth funnel around its centre (the mech walks down into it) */
 const SINK={x:0,z:0,R:24,D:0,on:false};function sinkAt(x,z){if(!SINK.D)return 0;const r=Math.hypot(x-SINK.x,z-SINK.z);if(r>=SINK.R)return 0;const u=1-r/SINK.R;return SINK.D*u*u*(3-2*u)}
-function groundSink(){const P=ground.geometry.attributes.position;if(!SINK.D&&!SINK.on)return;let any=false;for(let i=0;i<P.count;i++){const x=P.getX(i),z=-P.getY(i);if(Math.abs(x-SINK.x)>SINK.R+5||Math.abs(z-SINK.z)>SINK.R+5){continue}if(Math.hypot(x,z)>ARENA+4)continue;P.setZ(i,-sinkAt(x,z));any=true}if(any){P.needsUpdate=true;ground.geometry.computeVertexNormals()}SINK.on=SINK.D>0}
+function groundSink(){GSK.value.set(SINK.x,SINK.z,SINK.R,SINK.D);SINK.on=SINK.D>0}
+// the funnel itself: a sand skin laid over the sunk ground, darkening toward the throat, with sand streaks spiralling down and a churned rim
+let SFUN=null;
+function sinkFx(dt){if(!SINK.D){if(SFUN)SFUN.visible=false;return}
+  if(!SFUN){const g=new THREE.RingGeometry(.01,1,72,16);g.rotateX(-Math.PI/2);const b=Float32Array.from(g.attributes.position.array);
+    const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-8,uniforms:{t:{value:0},R:{value:1},k:{value:0}},
+      vertexShader:'varying vec2 vL;uniform float R;void main(){vL=position.xz/R;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'varying vec2 vL;uniform float t,k;void main(){float r=length(vL),a=atan(vL.y,vL.x);float s=fract(a/6.2832*6.+log(r+.03)*1.6+t*.55);float s2=fract(a/6.2832*11.-log(r+.03)*.9+t*.9);'+
+        'float band=smoothstep(0.,.12,s)*smoothstep(.5,.25,s);float fine=smoothstep(.0,.08,s2)*smoothstep(.3,.15,s2);'+
+        'vec3 sand=vec3(.84,.6,.36),dark=vec3(.13,.07,.03);vec3 c=mix(dark,sand,smoothstep(.02,.85,r));c*=.78+.3*band+.12*fine;'+
+        'float rim=smoothstep(.78,.9,r)*smoothstep(1.,.92,r);c=mix(c,vec3(.95,.74,.48),rim*.6);'+
+        'float al=k*smoothstep(1.,.86,r)*(.62+.25*band+.18*(1.-r));gl_FragColor=vec4(c,al);}'});
+    SFUN=new THREE.Mesh(g,m);SFUN.userData.b=b;SFUN.renderOrder=1;SFUN.frustumCulled=false;scene.add(SFUN)}
+  const g=SFUN.geometry.attributes.position,A=g.array,b=SFUN.userData.b,Rr=SINK.R;for(let i=0;i<A.length;i+=3){const x=b[i]*Rr,z=b[i+2]*Rr;A[i]=x;A[i+2]=z;{const k=sinkAt(SINK.x+x,SINK.z+z);/* rides a little above the floor, which is sunk on its coarse 4 m grid */A[i+1]=-k+.35+k*.1}}g.needsUpdate=true;
+  SFUN.position.set(SINK.x,0,SINK.z);SFUN.visible=true;const U=SFUN.material.uniforms;U.t.value+=dt;U.R.value=Rr;U.k.value=Math.min(1,SINK.D/2.5);
+  /* dust kicked off the rim, sand sliding down the slope */if(rnd()<dt*24){const a=rnd()*TAU,r=Rr*(.85+rnd()*.15);puff(t3.set(SINK.x+Math.cos(a)*r,.4,SINK.z+Math.sin(a)*r),1.4+rnd(),0xc8a070,.6)}
+  if(rnd()<dt*20){const a=rnd()*TAU,r=Rr*(.2+rnd()*.6);puff(t3.set(SINK.x+Math.cos(a)*r,-sinkAt(SINK.x+Math.cos(a)*r,SINK.z+Math.sin(a)*r)+.4,SINK.z+Math.sin(a)*r),1+rnd(),0x9a7048,.1)}}
 function floorAt(x,z,y,r){let f=-sinkAt(x,z);for(const b of blds.concat(props.filter(q=>q.alive))){if(y>=b.h-.6&&Math.abs(x-b.x)<b.hw+r*.5&&Math.abs(z-b.z)<b.hd+r*.5)f=Math.max(f,b.h)}return f}
 function segBox(ax,ay,az,bx,by,bz,b){let t0=0,t1=1;const sl=(a,d,mn,mx)=>{if(Math.abs(d)<1e-9)return a>=mn&&a<=mx;let u=(mn-a)/d,v=(mx-a)/d;if(u>v){const q=u;u=v;v=q}t0=Math.max(t0,u);t1=Math.min(t1,v);return t0<=t1};
   if(!sl(ax,bx-ax,b.x-b.hw,b.x+b.hw)||!sl(ay,by-ay,0,b.h)||!sl(az,bz-az,b.z-b.hd,b.z+b.hd))return 1;return t0}
@@ -3039,6 +3056,17 @@ const DS_WAVES=[
   ['N k10 l3 v4 g2','E k9 l3 n3 g2','W k10 l4 v4 m1','NE k10 l3 n3 f1 g2','S k10 l3 v5','SW k10 l4 n3 m1 g2','NW k11 l3 v4 g3'],
   ['SE k11 l4 v5 g2','N k10 l3 n6','W k11 l4 v4 m1 g3','E k11 l4 n3 g2 f1','NE k11 l3 v5 g2','S k11 l4 n6','SW k11 l4 v4 m1 g3'],
   ['N k12 l4 v5 g3','E k11 l4 n6 f1','SW k12 l4 v5 m1 g2','W k12 l4 n3 g3','NE k12 l4 v6','SE k12 l4 n6 g2','NW k12 l5 v5 m1 g3','S k12 l4 n3 v4 g3']]];
+// SCORCHED DUNES on HARD / NIGHTMARE (no stage shift): about 1.25x the enemies, Dvalin packs from 1-2, Ullr teams from 2-2
+const DS_WAVES_H=[
+ [['N k8 d2 s1','E k9 d2','W k8 d2 s1','S k9 d2','NE k9 d2 s1'],
+  ['SE k9 l2 d2','NW k8 v3 s1','E k10 l2','SW k8 l2 v3 s1','N k10 l2 d2'],
+  ['W k10 l2 g1','NE k9 l2 v3','S k10 l3 g1','E k11 l2 s1','NW k10 l3 v3 g1','SE k11 l2 v3']],
+ [['N k10 l3 v4','E k10 l4 f1 g1','SW k9 l3 v4','W k10 l4 m1 g1','NE k11 l3 v4 f1','S k10 l4 g2'],
+  ['SE k11 l4 v4 f1','N k8 l2 n3','W k10 l4 v5 m1','E k11 l4 f1 g2','NW k9 l3 v4 n3','S k11 l4 m1 g2','NE k11 l4 v4'],
+  ['E k12 l4 v5 f1','SW k9 l3 n3 g2','N k12 l4 v5 m1','W k11 l5 g2 f1','SE k10 l3 v4 n3','NW k11 l5 m1 g2','S k12 l4 v5 f1']],
+ [['N k12 l4 v5 g2','E k11 l4 n3 g2','W k12 l5 v5 m1','NE k12 l4 n3 f1 g2','S k12 l4 v6','SW k12 l5 n3 m1 g2','NW k14 l4 v5 g3'],
+  ['SE k14 l5 v6 g2','N k12 l4 n6','W k14 l5 v5 m1 g3','E k14 l5 n3 g2 f1','NE k14 l4 v6 g2','S k14 l5 n6','SW k14 l5 v5 m1 g3'],
+  ['N k15 l5 v6 g3','E k14 l5 n6 f1','SW k15 l5 v6 m1 g2','W k15 l5 n3 g3','NE k15 l5 v8','SE k15 l5 n6 g2','NW k15 l6 v6 m1 g3','S k15 l5 n3 v5 g3']]];
 // DEAD CITY on HARD / NIGHTMARE: about 1.25x the enemies, stronger types a stage early (Garm from 1-1, Huginn/Muspel from 1-2, Svalinn from 2-1
 // two per squad then three in stage 3, Ullr teams from 2-2), plus themed squads: a Garm pack, two Ullr teams from opposite sides, a Svalinn battery,
 // a ten-strong Garm horde, Svalinn shielding Ullr, a Huginn air wing
@@ -3054,12 +3082,12 @@ const DC_WAVES_H=[
   ['N d18 h4 s4 f1 g3','NE f6 s2','NW d18 h3 s4 m1 g3','E d20 h3 s4 f1 n3','W d16 h4 s5 m1 g3','S d16 h3 s4 f2 n3','SE d18 h3 s5 f1 g3','SW d19 h3 s4 m1 n3']]];
 let sqK=1;
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
-const NM=()=>difNow().id==='night',ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'];
+const NM=()=>difNow().id==='night',ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'],ELITE_DS=['logi','dvalin','skoll'];/* the desert's red elites are only its own creatures */
 function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
   /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin'),types=[...ns,...vs,...rest];
-  /* NIGHTMARE: every third squad brings one red elite, always the toughest type in it (fixed, so each run meets the same ones) */if(NM()&&si%3===2){let b=-1;for(const t of ELITE_PR){b=types.indexOf(t);if(b>=0)break}if(b>=0)types[b]+='!'}return{gate:g,types}}
-function dcWave(st,sb){const H=MAP==='deadcity'&&DIF>0&&!demo,T=(MAP==='desert'?DS_WAVES:H?DC_WAVES_H:DC_WAVES)[Math.min(st+difNow().sh,3)-1];sqK=H?1:difNow().cnt;if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
+  /* NIGHTMARE: every third squad brings one red elite, always the toughest type in it (fixed, so each run meets the same ones) */if(NM()&&si%3===2){let b=-1;const pr=MAP==='desert'?/* rotate which desert creature leads, so the elites vary */ELITE_DS.map((t,j,A)=>A[(j+Math.floor(si/3))%A.length]):ELITE_PR;for(const t of pr){b=types.indexOf(t);if(b>=0)break}if(b>=0)types[b]+='!'}return{gate:g,types}}
+function dcWave(st,sb){const H=MAP==='deadcity'&&DIF>0&&!demo,DH=MAP==='desert'&&DIF>0&&!demo,T=(MAP==='desert'?(DH?DS_WAVES_H:DS_WAVES):H?DC_WAVES_H:DC_WAVES)[Math.min(st+(DH?0:difNow().sh),3)-1];sqK=H||DH?1:difNow().cnt;if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
 function freeSpot(x,z,m,r){r=r||rnd;const v=new V(x,1,z);for(let t=0;t<12;t++){const d=Math.hypot(v.x,v.z);if(d>ARENA-8)v.multiplyScalar((ARENA-8)/d);if(!inBld(v,m))return v;v.x+=(r()-.5)*10*(1+t*.4);v.z+=(r()-.5)*10*(1+t*.4)}return v}
 // each squad's size and entry point come from its own seeded generator (stage / wave / squad number), in world coordinates,
 // so every run sees the same reinforcements from the same places; only when that spot is right next to the player is it mirrored
@@ -3398,9 +3426,9 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
     else{const spd=ph>=2?44:ph>=1?41:37;t3.set(p.x+e.bdir.x*(spd*dt+e.r*.9),1.5,p.z+e.bdir.z*(spd*dt+e.r*.9));let stop=e.ht>1.35;
       if(inBld(t3,1)||Math.hypot(t3.x,t3.z)>ARENA-3){stop=true;explode(t3.clone().setY(2),2);shake=Math.max(shake,.9);SFX.bossLand(t3)}else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
       propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*4,.4,p.z-e.bdir.z*4+(rnd()-.5)*4),1.8,0x9a7048,.6);
-      if(ph>=2){e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
+      if(ph>=2||DIF>=1){/* HARD+: venom trail from the first form */e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
       const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<5&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?340:300,t2,P.pos.clone().setY(2),'HRUNGNIRの突撃');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,7);shake=Math.max(shake,1);SFX.bossLand(P.pos)}
-      if(stop){e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8)}}}
+      if(stop){if(DIF>=2){/* NIGHTMARE: every charge ends in a venom ring all round */bossRing(e,p,ph>=2?26:20,15,'grn',2.4,70,2.2);bossVoice(e,p,.9,.3)}e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8)}}}
     return true}
   e.tyaw=la(e.tyaw,ty,dt*1.5);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
   p.x+=(ux*want-uz*sd*.8)*e.spd*1.5*dt;p.z+=(uz*want+ux*sd*.8)*e.spd*1.5*dt;
@@ -3469,6 +3497,9 @@ function wormArch(e,h,a,len){/* relative to the ground wherever the root sits (i
 // a leap along a parabola from A to B (world), head at parameter u, body trailing behind; root sits at A with no rotation
 function wormLeap(e,A,B,Hh,u,Lf){const P0=v=>tv.set(A.x+(B.x-A.x)*v,4*Hh*v*(1-v),A.z+(B.z-A.z)*v),cy=e.y;
   P0(u-Lf);_w0.set(tv.x-A.x,tv.y-cy,tv.z-A.z);P0(u);_w2.set(tv.x-A.x,tv.y-cy,tv.z-A.z);P0(u-Lf/2);_w1.set(2*(tv.x-A.x)-(_w0.x+_w2.x)/2,2*(tv.y-cy)-(_w0.y+_w2.y)/2,2*(tv.z-A.z)-(_w0.z+_w2.z)/2);wormApply(e,true)}
+/* HARD and NIGHTMARE: the quicksand is twice the size */const nidQS=()=>DIF>=1?2:1;
+/* a spat rock; on NIGHTMARE about one in three is a lava bomb that leaves a burning pool where it lands */
+function nidShell(from,to,T,sz){if(DIF>=2&&rnd()<.35)lobShell(from,to,'NIDHOGGの溶岩弾',{lava:1,T,R:5,dmg:170,h:16,sz:sz*2.2,pool:[4.5,6,55,'NIDHOGGの溶岩だまり']});else lobShell(from,to,'NIDHOGGの岩石弾',{rock:1,T,R:5,dmg:170,h:16,sz})}
 function nidRing(e){if(!e.bm){e.bm=new THREE.Mesh(new THREE.RingGeometry(3,18,40,1),new THREE.MeshBasicMaterial({color:0x6a4a2a,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));e.bm.rotation.x=-Math.PI/2;onTop(e.bm);scene.add(e.bm);bossFx.push(e.bm)}return e.bm}
 function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs||0,X=e.ex;e.cpose=0;
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;if(!e.ws){e.ws='emerged';e.wt=0;e.ext=1;e.nA=0;e.vT=1.2}
@@ -3477,17 +3508,17 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
     X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=.85+Math.sin(now*9)*.15;if(rnd()<dt*30)puff(t3.set(p.x+(rnd()-.5)*7,.4,p.z+(rnd()-.5)*7),1.6+rnd(),0x9a7048,1);shake=Math.max(shake,.12*Math.max(0,1-d/40));
     // surfaces where the mound is, once the mound has crept within ~10 m of the player (or after a long chase)
     /* its back breaks the surface as it swims (like the intro) */wormArch(e,1.7+.7*Math.abs(Math.sin(now*2.6+e.ph)),0,9);e.cpose=1;
-    if(ph>=1&&!e.lpd&&e.wt>1&&d>13&&d<46){e.lpc=0;nidLeapStart(e,p)}
+    if((ph>=1||DIF>=1)&&!e.lpd&&e.wt>1&&d>13&&d<46){/* HARD+: leaps from the first form */e.lpc=0;nidLeapStart(e,p)}
     else if(d<10||e.wt>9){e.ws='warn';e.wt=0;e.warn=makeWarn(p,9,WARN_DIG);e.lpd=false;nidRing(e).visible=true;
       toast('NIDHOGG 流砂！ 引き込まれる前に赤い円から離れろ');bossVoice(e,p,.55,.6);SFX.bossCrouch(p);SFX.boom(1.2,p)}}
   else if(e.ws==='lprep'||e.ws==='leap'){nidLeap(e,p,d,dt,ph)}
   else if(e.ws==='warn'){e.hid=true;if(d>2)p.addScaledVector(t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),(ph>=2?5:4)*dt);e.warn.position.set(p.x,.07,p.z);X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=1+Math.sin(now*14)*.25;shake=Math.max(shake,.3);
-    {const B=e.bm,f=Math.min(1,e.wt/.4);B.position.set(p.x,.08,p.z);B.rotation.z+=dt*3;B.material.opacity=.55*f;B.scale.setScalar(.5+.25*f);
-     if(d<17&&d>2&&P.y<3){const pull=(ph>=2?7.5:6)*f*(1-d/19);P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
+    {const B=e.bm,f=Math.min(1,e.wt/.4),Q=nidQS();B.position.set(p.x,.08,p.z);B.rotation.z+=dt*3;B.material.opacity=.55*f;B.scale.setScalar((.5+.25*f)*Q);SINK.x=p.x;SINK.z=p.z;SINK.R=17*Q;SINK.D=3.5*f*Q;groundSink();
+     if(d<17*Q&&d>2&&P.y<3){const pull=(ph>=2?7.5:6)*f*(1-d/(19*Q));P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
      if(rnd()<dt*30){const a=rnd()*TAU,rr=3+rnd()*10;puff(t3.set(p.x+Math.cos(a)*rr,.3,p.z+Math.sin(a)*rr),1.2,0x8a6038,.3)}
      wormArch(e,.6+.7*Math.abs(Math.sin(now*4)),now*1.5,7);e.cpose=1}
     const T=ph>=2?1.1:1.3,W=e.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-e.wt/T));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(10+e.wt*14)));if(rnd()<.7)puff(t3.set(p.x+(rnd()-.5)*12,.4,p.z+(rnd()-.5)*12),1.4,0x9a7048,1.4);
-    if(e.wt>=T){dropWarn(e.warn);e.warn=null;e.ws='burst';e.wt=0;e.hid=false;X.mound.visible=false;if(e.bm)e.bm.visible=false;const c=new V(p.x,1,p.z);explode(c,4,true);for(let k=0;k<26;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);
+    if(e.wt>=T){dropWarn(e.warn);e.warn=null;e.ws='burst';e.wt=0;e.hid=false;SINK.D=0;groundSink();X.mound.visible=false;if(e.bm)e.bm.visible=false;const c=new V(p.x,1,p.z);explode(c,4,true);for(let k=0;k<26;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);
       SFX.bossLand(c);shake=Math.max(shake,1.5);propsAoe(c,10,9999);bossCrush(c,10);e.nA++;
       const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(400*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの奇襲',1);P.vel.addScaledVector(t2,-16);P.vy=Math.max(P.vy,15)}
 }}
@@ -3495,16 +3526,16 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
   else if(e.ws==='emerged'&&!e.wm){const o=ph>=1?['spit','vortex']:['spit'];e.wm=o[(e.wmi=(e.wmi==null?-1:e.wmi)+1)%o.length];e.wt=0;e.hid=false;
     if(e.wm==='vortex'){nidRing(e);e.bm.visible=true;e.vT=1;toast('NIDHOGG 流砂！ 引き込まれるな');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
   else if(e.ws==='emerged'&&e.wm==='vortex'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw+=dt*1.2;lean=3;const B=e.bm,dur=ph>=2?5:4.2,f=Math.min(1,e.wt/.6)*Math.min(1,(dur-e.wt)/.4);
-    B.visible=false;SINK.x=p.x;SINK.z=p.z;SINK.R=26;SINK.D=7*Math.max(0,f);groundSink();
-    /* sand streams spiral down the funnel */if(rnd()<dt*60){const a=rnd()*TAU,r=5+rnd()*20;e.vsp=e.vsp||[];puff(t3.set(p.x+Math.cos(a)*r,-sinkAt(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)+.4,p.z+Math.sin(a)*r),1.6+rnd(),0x9a7048,.2)}if(rnd()<dt*10)spark(t3.set(p.x+(rnd()-.5)*6,-SINK.D+1,p.z+(rnd()-.5)*6),2,6);
-    if(d<25&&d>e.r+1.5&&P.y<3&&f>0){const pull=(ph>=2?7.5:6.5)*f*(1-d/30);P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
+    B.visible=false;const Q=nidQS();SINK.x=p.x;SINK.z=p.z;SINK.R=26*Q;SINK.D=(Q>1?11:7)*Math.max(0,f);groundSink();
+    /* sand streams spiral down the funnel */if(rnd()<dt*60*Q){const a=rnd()*TAU,r=5+rnd()*20*Q;e.vsp=e.vsp||[];puff(t3.set(p.x+Math.cos(a)*r,-sinkAt(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)+.4,p.z+Math.sin(a)*r),1.6+rnd(),0x9a7048,.2)}if(rnd()<dt*10)spark(t3.set(p.x+(rnd()-.5)*6,-SINK.D+1,p.z+(rnd()-.5)*6),2,6);
+    if(d<25*Q&&d>e.r+1.5&&P.y<3&&f>0){const pull=(ph>=2?7.5:6.5)*f*(1-d/(30*Q));P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
     if(d<e.r+3&&P.y<4){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(160*dt,t2,P.pos.clone().setY(2),'NIDHOGGの流砂',1)}
-    e.vT-=dt;if(e.vT<=0){e.vT=ph>=2?1:1.3;e.spit=.18;e.muz.getWorldPosition(t3);lobShell(t3.clone(),new V(P.pos.x+P.vel.x*1.2,0,P.pos.z+P.vel.z*1.2),'NIDHOGGの岩石弾',{rock:1,T:1.5,R:5,dmg:170,h:16,sz:1.5});SFX.bossShot(p)}
+    e.vT-=dt;if(e.vT<=0){e.vT=ph>=2?1:1.3;e.spit=.18;e.muz.getWorldPosition(t3);nidShell(t3.clone(),new V(P.pos.x+P.vel.x*1.2,0,P.pos.z+P.vel.z*1.2),1.5,1.5);SFX.bossShot(p)}
     if(e.wt>dur){B.visible=false;SINK.D=0;groundSink();e.ws='dive';e.wt=0;e.quick=0;e.wm=null}}
   else if(e.ws==='emerged'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw=la(e.tyaw,ty,dt*1.6);
     e.vT-=dt;if(e.vT<=0){e.vT=ph>=2?.6:ph>=1?.75:.9;e.spit=.18;e.muz.getWorldPosition(t3);const n=2;
       for(let k=0;k<n;k++){let tx,tz;if(k===0){tx=P.pos.x+P.vel.x*1.4;tz=P.pos.z+P.vel.z*1.4}else{const a=rnd()*TAU,rr=5+rnd()*16;tx=P.pos.x+Math.cos(a)*rr;tz=P.pos.z+Math.sin(a)*rr}const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}
-        lobShell(t3.clone(),new V(tx,0,tz),'NIDHOGGの岩石弾',{rock:1,T:1.5+rnd()*.4,R:5,dmg:170,h:16,sz:1.2+rnd()*.5})}SFX.bossShot(p);puff(t3,2,0x9a7048,2)}
+        nidShell(t3.clone(),new V(tx,0,tz),1.5+rnd()*.4,1.2+rnd()*.5)}SFX.bossShot(p);puff(t3,2,0x9a7048,2)}
     if(e.spit>0)e.spit-=dt;if(e.wt>(ph>=1?4.2:3.6)){e.ws='dive';e.wt=0;e.quick=0;e.wm=null}}
   else if(e.ws==='dive'){lean=3;e.ext=Math.max(0,1-e.wt/(e.quick?.35:.8));if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),2,0x9a7048,1.5);
     if(e.ext<=0){e.ws='under';e.wt=0;if(!e.quick)e.nA=0;e.hid=true;for(let k=0;k<12;k++)puff(t3.set(p.x+(rnd()-.5)*8,.5,p.z+(rnd()-.5)*8),2.2,0x9a7048,2);SFX.boom(1.6,p)}}
@@ -3526,7 +3557,8 @@ function nidLeap(e,p,d,dt,ph){const X=e.ex,A=e.lA,B=e.lB,dist=A.distanceTo(B),ar
   {e.m.rotation.set(0,e.tyaw,0);const Q=v=>t3.set(0,4*e.lH*v*(1-v)-e.y,dist*(v-hu));Q(u-Lf);_w0.copy(t3);Q(u);_w2.copy(t3);Q(u-Lf/2);_w1.set(2*t3.x-(_w0.x+_w2.x)/2,2*t3.y-(_w0.y+_w2.y)/2,2*t3.z-(_w0.z+_w2.z)/2);wormApply(e,true);e.cpose=1}
   if(!e.lHit&&u<1.05){const hx=A.x+(B.x-A.x)*Math.min(u,1),hz=A.z+(B.z-A.z)*Math.min(u,1),hy=4*e.lH*u*(1-u);if(Math.hypot(P.pos.x-hx,P.pos.z-hz,((P.y+2)-hy)*(P.y+2>hy?.5:1))<7){e.lHit=true;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(ph>=2?300:260,t2,P.pos.clone().setY(2),'NIDHOGGの跳び移り',1);P.vel.addScaledVector(t2,-18);P.vy=Math.max(P.vy,12)}}
   if(!e.lLand&&u>=1){e.lLand=true;dropWarn(e.warn);e.warn=null;const c=B.clone().setY(1);explode(c,3.6,true);for(let k=0;k<22;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);SFX.bossLand(c);shake=Math.max(shake,1.4);propsAoe(c,10,9999);bossCrush(c,10);
-    const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}}
+    const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}
+    if(DIF>=2){/* NIGHTMARE: diving in throws up a great ring barrage (two rings, the second offset into the gaps of the first) */bossRing(e,c,32,13,'org',2.6,75,2.2);setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossRing(e,c,32,10,'org',2.6,75,2.2)},280);toast('NIDHOGG 全方位弾幕！ すき間を抜けろ')}}
   if(u>=1+Lf){p.set(B.x,e.y,B.z);e.lpc=(e.lpc||0)+1;if(ph>=2&&e.lpc<2&&d>8){nidLeapStart(e,p)}else{e.ws='under';e.wt=0;e.ext=0;e.lpd=true;e.hid=true}}}
 // ===== breakable shields / claws: shatter into flying shards with a crack =====
 const SHARDS=[],shardG=new THREE.BoxGeometry(1,1,1);
@@ -3883,7 +3915,18 @@ function makeTurtle(mt){const cy=3.4,root=new THREE.Group(),g=new THREE.Group();
 function turtlePhase(e,tg){const X=e.ex;X.crater.getWorldPosition(t3);
   if(tg===1){explode(t3.clone(),3.5);for(let k=0;k<10;k++)spark(t3,4,18);X.vol.scale.setScalar(1.18);X.vol.position.y+=.25;e.rcd=2.5;toast('SURTR 火口が吹き飛んだ！')}
   if(tg===2){const pl=X.plates.filter((q,i)=>i%5!==0&&q.visible);let n=0;for(const q of pl){if(rnd()<.55){q.visible=false;q.getWorldPosition(t3);if(n++<12)setTimeout(()=>explode(t3.clone(),1.4,true),n*60);puff(t3,2,0x2a2220,3)}}
-    X.vol.scale.setScalar(1.3);e.rcd=1.5;toast('SURTR 甲羅が砕けた！ 溶岩が噴き出す')}}
+    X.vol.scale.setScalar(1.3);e.rcd=1.5;toast('SURTR 甲羅が砕けた！ 溶岩が噴き出す');if(DIF>=2)e.mega={t:0,v:0}}}
+// NIGHTMARE, on entering the final form: GREAT ERUPTION. It braces and charges (the crater glows white-hot, the ground shakes), then
+// three volleys of lava shells rain over the whole arena; every shell marks its landing spot with a red circle, the safe ground is outside them
+function surtrMega(e,p,dt,X){const M=e.mega;M.t+=dt;X.crater.getWorldPosition(t3);const CH=3.2;
+  if(M.t<CH){const k=M.t/CH;if(!M.an){M.an=1;banner('大噴火');toast('SURTR 大噴火の予兆！ 降ってくる溶岩弾の赤い円の外へ逃げろ');bossVoice(e,p,.6,.7);SFX.bossCrouch(p)}
+    shake=Math.max(shake,.2+k*.5);e.bodyG.position.y=e.y+Math.sin(now*50)*.08*k;X.vol.scale.setScalar(1.3*(1+Math.sin(now*34)*.03*k));X.vlight.intensity=6+k*14;X.lava.color.setRGB(1,.4+k*.5,.15+k*.6);
+    if(rnd()<dt*40)puff(tv.set(t3.x+(rnd()-.5)*2,t3.y+.5,t3.z+(rnd()-.5)*2),2+rnd()*2,0x2e2420,6+k*6);if(rnd()<dt*12)spark(t3,3,10+k*14);return}
+  e.bodyG.position.y=e.y;X.lava.color.setRGB(1,.55,.2);
+  const vt=[0,1.7,3.4];if(M.v<vt.length&&M.t-CH>=vt[M.v]){M.v++;SFX.boom(2.2,t3);shake=Math.max(shake,1.2);explode(t3.clone().setY(t3.y+1),3,true);for(let k=0;k<10;k++)spark(t3,4,20);
+    const pts=[new V(P.pos.x+P.vel.x*1.4,0,P.pos.z+P.vel.z*1.4)],lim=ARENA-6;for(let tr=0;tr<600&&pts.length<26;tr++){const a=rnd()*TAU,r=Math.sqrt(rnd())*lim,q=new V(Math.cos(a)*r,0,Math.sin(a)*r);if(pts.every(o=>Math.hypot(o.x-q.x,o.z-q.z)>11.5))pts.push(q)}
+    for(const q of pts){const R=Math.hypot(q.x,q.z);if(R>lim)q.multiplyScalar(lim/R);lobShell(t3.clone(),q,'SURTRの大噴火',{lava:1,T:2.3+rnd()*.5,R:7,dmg:260,h:55,sz:4})}}
+  if(M.v>=vt.length&&M.t-CH>vt[vt.length-1]+3){e.mega=null;e.ecd=4;e.cd=2;e.rcd=Math.max(e.rcd||0,4);X.vol.scale.setScalar(1.3)}}
 // shell spin charge (PHASE 2+): tuck head / legs / tail in, telegraph a line, spin like a top and ram, bounce off rocks and the arena edge
 function turtleTuck(e,X,k){X.head.position.z=7.1-2.6*k;X.head.scale.setScalar(1-.75*k);X.tail.scale.setScalar(1-.8*k);for(const L of e.legs){L.hip.scale.set(1,1-.7*k,1);L.hip.visible=k<.95}e.bodyG.position.y=e.y-1.3*k}
 function turtleSpin(e,p,d,dt,ph,X){
@@ -3895,7 +3938,7 @@ function turtleSpin(e,p,d,dt,ph,X){
     if(e.tt>=1.2){e.ts='spin';e.tt=0;dropFx(e.wl);e.wl=null;SFX.thrust(true);shake=Math.max(shake,.6)}}
   else if(e.ts==='spin'){const spd=fin?38:31;e.spin+=dt*16;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.6*dt,Math.min(.6*dt,Math.asin(cl(-cr,-1,1)))),c=Math.cos(tr),sn=Math.sin(tr);e.bdir.set(e.bdir.x*c+e.bdir.z*sn,0,-e.bdir.x*sn+e.bdir.z*c).normalize();
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
-    if(inBld(t3,1)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.9;e.bdir.normalize();explode(t3.clone().setY(2),2.2);shake=Math.max(shake,1);SFX.bossLand(t3)}
+    if(inBld(t3,1)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.9;e.bdir.normalize();explode(t3.clone().setY(2),2.2);shake=Math.max(shake,1);SFX.bossLand(t3);if(DIF>=2&&now-(e.rbc||0)>.3){/* NIGHTMARE: every ricochet sprays a lava ring */e.rbc=now;bossRing(e,p,22,14,'org',2.6,75,2)}}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(tv.set(p.x-e.bdir.x*5+(rnd()-.5)*5,.4,p.z-e.bdir.z*5+(rnd()-.5)*5),2+rnd(),0x6a5038,.6);if(rnd()<.7)spark(tv.set(p.x+(rnd()-.5)*8,.5,p.z+(rnd()-.5)*8),2,10);
     X.crater.getWorldPosition(t3);if(rnd()<.4)spark(t3,2,16);
@@ -3910,6 +3953,7 @@ function turtleFissure(e,p,d,ph){e.fsc=(e.fsc==null?4:e.fsc);if(e.fsc>0||e.es||d
   for(const da of lines)for(let k=0;k<n;k++){const r=8+k*5;eruptAt(p.x+Math.sin(a0+da)*r,p.z+Math.cos(a0+da)*r,3.2,.8+k*.12,{lava:1,dmg:190,pool:3.5,dps:60,by:'SURTRの地割れ'})}
   SFX.bossLand(p);shake=Math.max(shake,.9);explode(p.clone().setY(1),2.4);for(let k=0;k<12;k++)puff(tv.set(p.x+(rnd()-.5)*12,.5,p.z+(rnd()-.5)*12),2,0x6a5038,.9);toast('SURTR 地割れ！ 溶岩の列から離れろ')}
 function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||0,X=e.ex;
+  if(e.mega&&!e.ts){surtrMega(e,p,dt,X);return true}
   if(turtleSpin(e,p,d,dt,ph,X))return true;
   e.fsc=(e.fsc==null?4:e.fsc)-dt;turtleFissure(e,p,d,ph);
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;e.tyaw=la(e.tyaw,ty,dt*(.45+ph*.15));
@@ -3923,7 +3967,7 @@ function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||
     else{e.vT-=dt;const nV=ph>=2?8:ph>=1?6:5;
       if(e.vT<=0&&e.vn<nV){e.vn++;e.vT=ph>=2?.3:.42;SFX.boom(1.5,t3);shake=Math.max(shake,.45);explode(t3.clone().setY(t3.y+.8),1.4,true);for(let k=0;k<4;k++)spark(t3,3,14);
         const nb=ph>=2?3:2;for(let k=0;k<nb;k++){let tx,tz;if(k===0){tx=P.pos.x+P.vel.x*1.7;tz=P.pos.z+P.vel.z*1.7}else{const a=rnd()*TAU,rr=6+rnd()*(ph>=1?26:20);tx=P.pos.x+Math.cos(a)*rr;tz=P.pos.z+Math.sin(a)*rr}
-          const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}lobShell(t3.clone(),new V(tx,0,tz),'SURTRの溶岩弾',{lava:1,T:1.9+rnd()*.5,R:6,dmg:230,h:34})}}
+          const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}lobShell(t3.clone(),new V(tx,0,tz),'SURTRの溶岩弾',{lava:1,T:1.9+rnd()*.5,R:6,dmg:230,h:34,pool:DIF>=1&&rnd()<.35?[5,5,60,'SURTRの溶岩だまり']:null})}}
       if(e.vn>=nV&&e.vT<=-.6){e.es=null;e.ecd=(ph>=2?3.2:ph>=1?4.6:6)+rnd()*1.5}}}
   if(e.scd==null)e.scd=3;e.scd-=dt;
   if(d<e.r+13&&e.scd<=0&&e.es!=='erupt'){e.scd=ph>=1?3.6:5;SFX.bossLand(p);shake=Math.max(shake,.9);explode(p.clone().setY(1),3);const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=3.2;g.m.visible=true;
@@ -3956,6 +4000,7 @@ function bossPhase(e,p,dt){const f=e.fin0?0:e.hp/e.max,ea=difNow().early?.15:0,t
     if(e.kind==='turtle')turtlePhase(e,tg);
     if(tg===2){e.fin0=e.hp*2;e.hp=e.fin0;e.php=e.hp}}
   if(e.ptr>0){e.ptr-=dt;if(rnd()<.5)spark(tv.set(p.x+(rnd()-.5)*5,p.y+2,p.z+(rnd()-.5)*5),2,8);return true}return false}
+function bossRing(e,c,n,spd,col,sz,dmg,y){curVol=++eVol;const o=rnd()*TAU;for(let j=0;j<n;j++){const q=o+j/n*TAU;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),spd,dmg||70,col||'mag',sz||2.2,new V(c.x,y||2,c.z))}curVol=0}
 function bossBarrage(e,c,n,spd){curVol=++eVol;for(let j=0;j<n;j++){const q=j/n*TAU+now;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),spd,70,'mag',2.2,new V(c.x,2,c.z))}curVol=0}
 // gait for the rigged sculpts: phase advances with real ground distance (no foot sliding), turns are rate-limited
 const RIG_K={jelly:{k:1,cap:6,ref:6,tr:3,R:1},snip:{k:2.2,cap:14,ref:4.5,tr:3,R:2},arma:{k:1.4,cap:8,ref:4,tr:1.4,R:5},quad:{k:1.6,cap:9,ref:4,tr:1.6,R:4},bug:{k:3.2,cap:30,ref:6,tr:4,R:1.5},spider:{k:1.75,cap:8,ref:3.4,tr:1.5,R:5},hound:{k:1.15,cap:46,ref:11,tr:7,R:2},drone:{k:2.9,cap:90,ref:7,tr:9,R:.6},lizard:{k:2.4,cap:22,ref:5,tr:4,R:1.5},mole:{k:2.2,cap:18,ref:4.5,tr:3.5,R:1.5}};
@@ -4014,10 +4059,10 @@ function bossBeam(e,p,d,dt){
 const _pv2=new V();
 const shells=[];
 const rockG=new THREE.DodecahedronGeometry(1,0),rockMt=new THREE.MeshLambertMaterial({color:0x6e4e34});
-function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava?'org':o.ice?'cyan':'grn']);m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,ice:o.ice,warn:makeWarn(to,o.R||5)})}
+function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava?'org':o.ice?'cyan':'grn']);m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,ice:o.ice,pool:o.pool,warn:makeWarn(to,o.R||5)})}
 function updateShells(dt){for(let i=shells.length-1;i>=0;i--){const q=shells[i];q.t+=dt;const u=Math.min(1,q.t/q.T);q.m.position.set(q.from.x+(q.to.x-q.from.x)*u,q.from.y*(1-u)+4*q.h*u*(1-u),q.from.z+(q.to.z-q.from.z)*u);
   if(q.rock){q.m.rotation.x+=dt*6;q.m.rotation.y+=dt*4}if(rnd()<(q.lava?.9:.5))puff(q.m.position,q.lava||q.rock?1:.5,q.lava?0x2a2220:q.rock?0x9a7048:0x5a4a3a,.2);const W=q.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-u));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(8+u*14)));
-  if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);const c=new V(q.to.x,.8,q.to.z);explode(c,q.lava?3:q.rock?2.6:2.2,false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
+  if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);const c=new V(q.to.x,.8,q.to.z);explode(c,q.lava?3:q.rock?2.6:2.2,false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);if(q.pool)addPool(c.x,c.z,q.pool[0],q.pool[1],q.pool[2],q.pool[3],0xff6a1a);propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
 // stunned bosses: a ring of little stars circling over the head (the classic "seeing stars")
 let starTex=null;function starTexture(){if(starTex)return starTex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);
   const g=x.createRadialGradient(0,0,2,0,0,31);g.addColorStop(0,'rgba(255,236,140,.85)');g.addColorStop(1,'rgba(255,190,50,0)');x.fillStyle=g;x.fillRect(-32,-32,64,64);
@@ -5628,7 +5673,22 @@ function hlTick(){const k=state==='menu'?menuFocus:null;
   if(HL.list.length)hlMat.opacity=.65+.3*Math.sin(now*4)}
 // ===== FROST HARBOR weather: constant snowfall around the camera, and a blizzard every so often that pulls the fog in =====
 let SNOW=null;const WX={t:25,on:0,k:0};
-function weatherTick(dt){dcTick(dt);harborTick(dt);const act=MAP==='harbor'&&!TUT&&(state==='play'||state==='demo'||state==='menu'||state==='trans'||state==='drop');
+// ===== SCORCHED DUNES on NIGHTMARE: a sandstorm sweeps in every minute or so and pulls the fog in hard (distant enemies vanish into it) =====
+let DUST=null,DSHELL=null;const DSW={t:45,on:0,k:0,b:null};
+function dswReset(){if(DSW.b&&!arenaBoss&&MAP==='desert'){scene.fog.near=DSW.b[0];scene.fog.far=DSW.b[1];scene.fog.color.setHex(DSW.b[2])}DSW.b=null;DSW.on=0;DSW.k=0;DSW.t=45;if(DUST)DUST.visible=false;if(DSHELL)DSHELL.visible=false}
+const _dsc=new THREE.Color(),_dsc0=new THREE.Color(),_dsS=new THREE.Color(0xc89a62);
+function dustTick(dt){if(state==='pause')return;const act=MAP==='desert'&&DIF>=2&&!TUT&&!demo&&!arenaBoss&&(state==='play'||state==='drop'||state==='trans');
+  if(!act){if(DSW.b||DSW.k||DSW.on)dswReset();else DSW.t=45;return}
+  if(state==='play'){DSW.t-=dt;if(!DSW.on&&DSW.t<=0){DSW.on=1;DSW.t=17;banner('SANDSTORM');toast('砂嵐が来る！ 視界が悪くなる')}else if(DSW.on&&DSW.t<=0){DSW.on=0;DSW.t=60+rnd()*25}}
+  DSW.k+=((DSW.on?1:0)-DSW.k)*Math.min(1,dt*.6);if(DSW.k<.002&&!DSW.on){if(DSW.b)dswReset();return}
+  if(!DSW.b)DSW.b=[scene.fog.near,scene.fog.far,scene.fog.color.getHex()];const k=DSW.k,B=DSW.b;
+  scene.fog.far=B[1]-(B[1]-48)*k;scene.fog.near=B[0]*(1-k)+3*k;_dsc0.setHex(B[2]);_dsc.copy(_dsc0).lerp(_dsS,k);scene.fog.color.copy(_dsc);
+  if(!DUST){const n=1600,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(rnd()-.5)*110;a[i*3+1]=rnd()*24;a[i*3+2]=(rnd()-.5)*110}g.setAttribute('position',new THREE.BufferAttribute(a,3));
+    DUST=new THREE.Points(g,new THREE.PointsMaterial({color:0xd8b078,size:.45,transparent:true,opacity:.8,depthWrite:false}));DUST.frustumCulled=false;scene.add(DUST);
+    DSHELL=new THREE.Mesh(new THREE.SphereGeometry(85,24,12),new THREE.MeshBasicMaterial({color:0xc89a62,side:THREE.BackSide,transparent:true,opacity:0,depthWrite:false,fog:false}));DSHELL.renderOrder=-1;DSHELL.frustumCulled=false;scene.add(DSHELL)}
+  DUST.visible=DSHELL.visible=true;DUST.position.set(cam.position.x,0,cam.position.z);DSHELL.position.copy(cam.position);DSHELL.material.opacity=.93*k;DUST.material.opacity=.85*k;
+  const ps=DUST.geometry.attributes.position,A=ps.array,w=30+20*k;for(let i=0;i<A.length;i+=3){A[i]+=dt*w*(.7+(i%5)*.12);A[i+2]+=dt*w*.35;A[i+1]+=dt*(Math.sin(i+now*2)*1.5-.6);if(A[i]>55){A[i]-=110;A[i+1]=rnd()*24}if(A[i+2]>55)A[i+2]-=110;if(A[i+1]<0)A[i+1]=24}ps.needsUpdate=true}
+function weatherTick(dt){dustTick(dt);sinkFx(dt);dcTick(dt);harborTick(dt);const act=MAP==='harbor'&&!TUT&&(state==='play'||state==='demo'||state==='menu'||state==='trans'||state==='drop');
   if(!act){if(SNOW)SNOW.visible=false;WX.k=0;return}
   if(!SNOW){const n=1400,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(rnd()-.5)*90;a[i*3+1]=rnd()*40;a[i*3+2]=(rnd()-.5)*90}g.setAttribute('position',new THREE.BufferAttribute(a,3));
     SNOW=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.85,depthWrite:false}));SNOW.frustumCulled=false;scene.add(SNOW)}
