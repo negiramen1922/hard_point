@@ -90,27 +90,27 @@ export default {
       await env.DB.prepare('INSERT OR REPLACE INTO players (pid, name, icon, at) VALUES (?1, ?2, ?3, ?4)').bind(b.pid, name, cleanIcon(b.icon), Date.now()).run();
       return json(req, { ok: true, name });
     }
-    if (url.pathname === '/time' && req.method === 'POST') {
+    if (url.pathname === '/run' && req.method === 'POST') {
       const b = await body(req); if (!b || !okPid(b.pid)) return json(req, { error: 'bad request' }, 400);
-      const map = String(b.map), stage = b.stage | 0, dif = b.dif | 0, ms = Math.round(+b.ms);
-      if (!MAPS.includes(map) || stage < 1 || stage > 3 || dif < 0 || dif > 2) return json(req, { error: 'bad request' }, 400);
-      if (!(ms >= 40000 && ms <= 3600000)) return json(req, { error: 'rejected' }, 400); // a stage can't be cleared in under 40 s
-      const E = envOf(b.env), old = await env.DB.prepare('SELECT ms FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4 AND pid=?5').bind(E, map, stage, dif, b.pid).first();
-      if (old && old.ms <= ms) return json(req, { ok: true, best: old.ms, updated: false });
-      await env.DB.prepare('INSERT OR REPLACE INTO times (env, map, stage, dif, pid, ms, cfg, at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)').bind(E, map, stage, dif, b.pid, ms, cleanCfg(b.cfg), Date.now()).run();
-      return json(req, { ok: true, best: ms, updated: true });
+      const map = String(b.map), prog = b.prog | 0, dif = b.dif | 0, ms = Math.round(+b.ms);
+      if (!MAPS.includes(map) || prog < 1 || prog > 3 || dif < 0 || dif > 2) return json(req, { error: 'bad request' }, 400);
+      if (!(ms >= 40000 * prog && ms <= 7200000)) return json(req, { error: 'rejected' }, 400); // no stage can be cleared in under 40 s
+      const E = envOf(b.env), old = await env.DB.prepare('SELECT prog, ms FROM runs WHERE env=?1 AND map=?2 AND dif=?3 AND pid=?4').bind(E, map, dif, b.pid).first();
+      if (old && (old.prog > prog || (old.prog === prog && old.ms <= ms))) return json(req, { ok: true, updated: false });
+      await env.DB.prepare('INSERT OR REPLACE INTO runs (env, map, dif, pid, prog, ms, cfg, at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)').bind(E, map, dif, b.pid, prog, ms, cleanCfg(b.cfg), Date.now()).run();
+      return json(req, { ok: true, updated: true });
     }
     if (url.pathname === '/rank' && req.method === 'GET') {
-      const E = envOf(url.searchParams.get('env')), map = url.searchParams.get('map'), stage = +url.searchParams.get('stage') | 0, dif = +url.searchParams.get('dif') | 0, pid = url.searchParams.get('pid') || '';
+      const E = envOf(url.searchParams.get('env')), map = url.searchParams.get('map'), dif = +url.searchParams.get('dif') | 0, pid = url.searchParams.get('pid') || '';
       if (!MAPS.includes(map)) return json(req, { error: 'bad request' }, 400);
-      const { results } = await env.DB.prepare('SELECT t.ms, t.cfg, t.pid, p.name, p.icon FROM times t LEFT JOIN players p ON p.pid = t.pid WHERE t.env=?1 AND t.map=?2 AND t.stage=?3 AND t.dif=?4 ORDER BY t.ms ASC LIMIT 50').bind(E, map, stage, dif).all();
-      const list = (results || []).map((r, i) => ({ rank: i + 1, ms: r.ms, cfg: JSON.parse(r.cfg || '{}'), name: r.name || '名もなき傭兵', icon: r.icon || 'mk:atlas', me: r.pid === pid }));
+      const { results } = await env.DB.prepare('SELECT r.prog, r.ms, r.cfg, r.pid, p.name, p.icon FROM runs r LEFT JOIN players p ON p.pid = r.pid WHERE r.env=?1 AND r.map=?2 AND r.dif=?3 ORDER BY r.prog DESC, r.ms ASC LIMIT 50').bind(E, map, dif).all();
+      const list = (results || []).map((r, i) => ({ rank: i + 1, prog: r.prog, ms: r.ms, cfg: JSON.parse(r.cfg || '{}'), name: r.name || '名もなき傭兵', icon: r.icon || 'mk:atlas', me: r.pid === pid }));
       let mine = null;
-      if (okPid(pid) && !list.some((r) => r.me)) {
-        const m = await env.DB.prepare('SELECT ms, cfg FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4 AND pid=?5').bind(E, map, stage, dif, pid).first();
-        if (m) { const c = await env.DB.prepare('SELECT count(*) AS n FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4 AND ms < ?5').bind(E, map, stage, dif, m.ms).first(); mine = { rank: c.n + 1, ms: m.ms, cfg: JSON.parse(m.cfg || '{}') }; }
+      if (okPid(pid)) {
+        const m = await env.DB.prepare('SELECT prog, ms, cfg FROM runs WHERE env=?1 AND map=?2 AND dif=?3 AND pid=?4').bind(E, map, dif, pid).first();
+        if (m) { const c = await env.DB.prepare('SELECT count(*) AS n FROM runs WHERE env=?1 AND map=?2 AND dif=?3 AND (prog > ?4 OR (prog = ?4 AND ms < ?5))').bind(E, map, dif, m.prog, m.ms).first(); mine = { rank: c.n + 1, prog: m.prog, ms: m.ms, cfg: JSON.parse(m.cfg || '{}') }; }
       }
-      const tot = await env.DB.prepare('SELECT count(*) AS n FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4').bind(E, map, stage, dif).first();
+      const tot = await env.DB.prepare('SELECT count(*) AS n FROM runs WHERE env=?1 AND map=?2 AND dif=?3').bind(E, map, dif).first();
       return json(req, { list, mine, total: tot ? tot.n : 0 });
     }
     if (url.pathname === '/kills' && req.method === 'POST') {
