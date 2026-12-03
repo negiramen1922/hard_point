@@ -1457,10 +1457,12 @@ function buildMount(i,t){
     /* the tank: clear shell, cap/collar and the liquid (pivot at its base so it can drain) */const R=nova?.27:.13,Hh=nova?.85:.55,tk=new THREE.Group();tk.position.set(0,nova?.38:.22,nova?-.25:-.12);tk.rotation.x=-.75;w.add(tk);
     const sh=new THREE.Mesh(new THREE.CylinderGeometry(R,R,Hh,14),GL);sh.position.y=Hh/2+.08;tk.add(sh);cyl(R*.55,.12,D_,0,.04,0,tk);cyl(R*1.02,.05,D_,0,Hh+.08,0,tk);
     const lg=new THREE.CylinderGeometry(R*.9,R*.9,Hh*.95,14);lg.translate(0,Hh*.95/2,0);a.liq=new THREE.Mesh(lg,LQ);a.liq.position.y=.1;tk.add(a.liq);a.mag=tk;
-  }else if(t==='gauss'){ // Gauss: two flat rails with the projectile between them, coil rings and a capacitor pack that glow blue as it charges
-    cbox(.42,.46,1.0,G_,0,0,.4,w,.07);box(.44,.06,.8,MK.acc,0,.25,.4,w);for(const y of[.14,-.14])cbox(.12,.08,2.1,G_,0,y,1.75,w,.02);cbox(.08,.06,1.9,D_,0,0,1.8,w,.02);
-    a.gmat=new THREE.MeshLambertMaterial({color:0x2a3440,emissive:0x000000});for(let q=0;q<4;q++){const r=new THREE.Mesh(new THREE.TorusGeometry(.2,.045,6,14),a.gmat);r.position.set(0,0,1.0+q*.42);w.add(r)}
-    a.mag=cbox(.22,.34,.7,mat.mag,s*.32,-.04,.45,w,.04);for(let q=0;q<3;q++)box(.05,.22,.08,a.gmat,s*.44,-.04,.25+q*.2,w);cbox(.3,.3,.22,D_,0,0,2.85,w,.04);a.mz.position.set(0,0,3.0);
+  }else if(t==='gauss'){ // Gauss: a rifle whose barrel is two thin plates with a slit between them; the slit fills with blue light as it charges, and the plates close together while it reloads
+    cbox(.34,.4,1.0,G_,0,0,.35,w,.06);cbox(.26,.32,.62,D_,0,-.03,-.4,w,.05);box(.36,.05,.8,MK.acc,0,.22,.35,w);cbox(.2,.12,.5,D_,0,.27,.55,w,.03);
+    a.gmat=new THREE.MeshLambertMaterial({color:0x2a3440,emissive:0x000000});a.gpl=[];
+    for(const sd of[1,-1]){const g=new THREE.Group();g.position.set(0,sd*.13,0);w.add(g);cbox(.3,.05,2.5,G_,0,0,2.1,g,.015);box(.31,.02,2.4,a.gmat,0,-sd*.03,2.1,g);cbox(.22,.09,.18,D_,0,sd*.04,3.3,g,.02);a.gpl.push({g,sd})}
+    a.gslit=new THREE.Mesh(new THREE.BoxGeometry(.22,1,2.35),new THREE.MeshBasicMaterial({color:0x4ab8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));a.gslit.position.set(0,0,2.1);a.gslit.scale.y=.2;w.add(a.gslit);
+    a.mag=cbox(.2,.3,.46,mat.mag,0,-.32,.32,w,.04);for(let q=0;q<3;q++)box(.21,.04,.06,a.gmat,0,-.24,.16+q*.14,w);a.mz.position.set(0,0,3.45);
   }else if(t==='shot'){ // Breacher: stacked double barrel, pump, shell carrier
     cbox(.36,.42,1.1,G_,0,0,.55,w,.06);cyl(.09,1.5,mat.gun,0,.08,1.7,w,'z');cyl(.09,1.5,mat.gun,0,-.1,1.7,w,'z');a.fore=cbox(.26,.24,.5,D_,0,-.12,1.25,w,.05);box(.38,.06,.7,MK.acc,0,.24,.5,w);
     a.mag=cbox(.12,.3,.6,mat.mag,s*.25,-.02,.55,w,.03);for(let q=0;q<3;q++)cyl(.05,.12,MKB,s*.32,.08-q*.1,.55,w,'x');a.mz.position.set(0,0,2.5);a.ej=new V(s*.25,.15,.6);
@@ -4505,7 +4507,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=205;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=206;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5834,7 +5836,8 @@ function hudUpdate(){
   arms.forEach((a,i)=>{const r=ringRefs[i];if(!r)return;const Wp=a.W;let f,t;
     if(a.liq){const fr=a.rl>0?Math.min(1,1-a.rl/a.rlT):a.ammo/magOf(a);a.liq.scale.y=Math.max(.03,fr)}
     {const sn=$('sn'+i);if(sn){const v=Wp.gauss&&!(a.rl>0)?String(a.ammo):'';if(sn.textContent!==v)sn.textContent=v}}
-    if(Wp.gauss){const lv=gaussLv(a);f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo;if(a.gmat)a.gmat.emissive.setRGB(.05*lv,.25*lv/5+.05*lv,.9*lv/5)}
+    if(Wp.gauss){const lv=gaussLv(a);f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo;if(a.gmat)a.gmat.emissive.setRGB(.05*lv,.25*lv/5+.05*lv,.9*lv/5);
+     if(a.gpl){/* reload: the plates slide together and shut the slit, then part again; charging: blue light builds up in the slit */const u=a.rl>0?1-a.rl/a.rlT:1,gp=a.rl>0?(u<.18?1-u/.18:u>.82?(u-.82)/.18:0):1;for(const P of a.gpl)P.g.position.y=P.sd*(.04+.09*gp);const k=a.rl>0?0:lv/5;a.gslit.scale.y=Math.max(.01,.17*gp);a.gslit.material.opacity=gp*(k>0?.25+.75*k*(.85+.15*Math.sin(now*(20+30*k))):.08);a.gslit.material.color.setRGB(.25+.6*k*k,.6+.35*k,1)}}
     else if(Wp.kind==='gun'){f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo}
     else if(Wp.kind==='beam'){f=a.fireT>0?a.fireT/(Wp.maxT*U.bL):a.cd>0?0:a.ch;t=a.fireT>0?'FIRING':a.cd>0?'COOL':a.ch>=1?'FULL':a.ch>0?Math.round(a.ch*100)+'%':'READY'}
     else if(Wp.kind==='laser'){f=1-a.heat;t=a.oh?'OVERHEAT':a.lon?'MELT':'READY'}
