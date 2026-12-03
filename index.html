@@ -389,7 +389,8 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 .card.tw .pbtn{width:100%;justify-content:center;margin:6px 0 0}
 @media (max-height:460px){.hnav .hb{min-height:44px;padding-top:3px;padding-bottom:3px}.hnav{gap:5px}}
 @media (max-height:460px){#tut{top:8px;width:min(460px,62vw);padding:6px 10px 8px}#tut h4{font-size:15px}#tut p{font-size:12px}#tut.gar{bottom:auto;top:8px;left:50%;transform:translateX(-50%);width:min(440px,60vw)}}
-@media (max-height:500px){header h1{font-size:30px}header p{font-size:11px}#gBack{top:62px;min-height:34px}#colL{top:104px;gap:4px}#colR{top:52px;gap:4px}
+@media (max-height:500px){header h1{font-size:30px}header p{font-size:11px}#gBack{top:62px;min-height:34px}
+#menu.hh #gBack{display:none}#hhNav .nn{position:absolute;right:-6px;top:-8px;min-width:18px;padding:0 4px;border-radius:9px;background:#e8332a;color:#fff;font:700 11px/18px "Chakra Petch";text-align:center}#menu.hh header h1{font:800 30px/1 "Chakra Petch";letter-spacing:.04em}#menu.hh header h1 span{color:var(--acc)}#hhNav{position:absolute;left:18px;top:62px;display:flex;gap:6px;flex-wrap:wrap;z-index:3;pointer-events:auto}#hhNav button{position:relative;padding:6px 12px;min-height:34px;background:rgba(20,16,12,.7);border:1px solid var(--line);border-bottom:2px solid var(--acc);color:var(--ink);font:700 13px "Zen Kaku Gothic New";cursor:pointer}#hhNav .dot{position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#ff3b2a;box-shadow:0 0 6px #ff3b2a}#colL{top:104px;gap:4px}#colR{top:52px;gap:4px}
   .slot{min-height:40px;padding:2px 48px 2px 10px;font-size:13px}.slot small{font-size:10px}
   #stats{gap:10px;max-width:calc(100vw - 420px)!important;flex-wrap:wrap}#stats .st{font-size:10px}#stats .st b{font-size:13px}#mdrag{display:none}
   #go,#goT{min-height:44px}#go{min-width:130px}#goT{right:158px}}
@@ -551,6 +552,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   <button class="snd" id="sndM" aria-label="サウンド切替"></button>
   <button class="snd" id="helpM" aria-label="操作方法"><b>?</b></button>
   <button class="snd hide" id="fsM" aria-label="全画面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <nav id="hhNav" class="hide"><button data-to="hDaily">依頼<i class="dot hide" id="hhDot"></i></button><button data-to="hHist">戦歴</button><button data-to="hDex">図鑑</button><button data-to="hAch">実績</button><button data-to="hSet">設定</button><button data-to="newsB">お知らせ<i class="nn hide" id="hhNN"></i></button></nav>
   <div class="col" id="colL"></div>
   <div class="col" id="colR"></div>
   <p class="hint">PCで遊ぶ場合：左上の <b>?</b> ボタン か Hキー で操作方法を確認できます</p>
@@ -677,7 +679,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={B:['rapt'],W:['harpoon','gauss','ion','nova'],G:['rex','roll','skate'],skoModel:true,ranModel:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={hangarHome:true,B:['rapt'],W:['harpoon','gauss','ion','nova'],G:['rex','roll','skate'],skoModel:true,ranModel:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -722,7 +724,7 @@ function ntfAsk(){if(!ntfOK()||ntfPref()||Notification.permission==='denied')ret
 function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};dqEv('lv',k);saveLv();saveScrap();saveXS();if(ntfPref()==='on')ntfSchedule(LVQ);else setTimeout(ntfAsk,600);return true}
 let LVD=[];try{LVD=JSON.parse(localStorage.getItem('rg_lvd')||'[]')||[]}catch(e){}
 function lvDone(q){const l=lvOf(q.k,q.id);LV[q.k+':'+q.id]=l+1;LVD.push({k:q.k,id:q.id,from:l});try{localStorage.setItem('rg_lvd',JSON.stringify(LVD))}catch(e){}saveLv();applyLv()}
-function lvTick(quiet){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LVQ=null;lvDone(q);if(!quiet&&$('home')&&!$('home').classList.contains('hide'))setTimeout(lvPop,300);return true}
+function lvTick(quiet){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LVQ=null;lvDone(q);if(!quiet&&typeof onHome==='function'&&onHome())setTimeout(lvPop,300);return true}
 /* an upgrade that finished while the game was closed is applied at start-up, before the rest of the game exists (so no message yet) */lvTick(true);
 // achievements (test site only while WIP.achv): ACHG = {id: time earned}, ACHX = progress kept between runs (KOLGA/DRIFA/MJOLL beaten)
 const ACH_ON=!(WIP.achv&&!window.HP_TEST);if(!ACH_ON)for(const k in PAINT)if(PAINT[k].ach)delete PAINT[k];
@@ -3969,11 +3971,11 @@ function dqEv(ev,a){if(TUT||TEST||demo)return;dqCheck();let ch=false;for(const q
     else if(ev==='stage'&&q.k==='stage'&&q.m===a.map&&a.stage>=q.n)add=1;else if(ev==='mclr'&&q.k==='mclr'&&q.m===a&&DIF>=1)add=1;
     if(add){q.p=Math.min(q.n,q.p+add);ch=true;if(q.p>=q.n)toast('依頼達成：'+DQ_T[q.k](q))}}
   if(ch)dqSave()}
-function dqDot(){dqCheck();const on=DQ.q.some(q=>q.p>=q.n&&!q.c);if($('dlyDot'))$('dlyDot').classList.toggle('hide',!on)}
+function dqDot(){dqCheck();const on=DQ.q.some(q=>q.p>=q.n&&!q.c);if($('dlyDot'))$('dlyDot').classList.toggle('hide',!on);if($('hhDot'))$('hhDot').classList.toggle('hide',!on)}
 function openDaily(){dqCheck();const left=()=>{const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1)-n;return 'あと '+Math.floor(m/3600000)+'時間'+String(Math.floor(m%3600000/60000)).padStart(2,'0')+'分で更新'};$('dlyLeft').textContent=left();
   $('dlyList').innerHTML=DQ.q.map((q,i)=>{const done=q.p>=q.n;return `<div class="dq d${q.lv}${done?' done':''}${q.c?' got':''}"><b>${DQ_T[q.k](q)}</b><div class="dg"><i style="width:${(q.p/q.n*100).toFixed(1)}%"></i></div><div class="dm"><span class="dqn">${Math.floor(q.p).toLocaleString()} / ${q.n.toLocaleString()}</span><span class="rw">報酬 ${SCRI}${q.sc}${q.xs?` ${XNI}${q.xs}`:''}</span></div><button data-i="${i}"${done&&!q.c?'':' disabled'}>${q.c?'受取済み':done?'受け取る':'未達成'}</button></div>`}).join('');
   $('dlyW').classList.remove('hide');play('ui',{v:.4})}
-$('hDaily').addEventListener('click',openDaily);$('dlyBack').addEventListener('click',()=>{$('dlyW').classList.add('hide');dqDot()});
+$('hDaily').addEventListener('click',openDaily);$('hhNav').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)$(b.dataset.to).click()});$('dlyBack').addEventListener('click',()=>{$('dlyW').classList.add('hide');dqDot()});
 $('dlyList').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||b.disabled)return;const q=DQ.q[+b.dataset.i];if(!q||q.c||q.p<q.n)return;q.c=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();dqSave();play('ui',{v:.7});SFX.clank(true);renderMenu();openDaily();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`)});
 /* ===== login bonus: once per calendar day, a 7-day ladder that counts days played (missing a day doesn't reset it); day 7 pays shards ===== */
 const LB=[{sc:100},{sc:150},{sc:200},{sc:250},{sc:300},{sc:400},{sc:300,xs:3}];
@@ -4469,7 +4471,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=201;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=202;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4546,7 +4548,9 @@ function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,tr
     if(LD.q){LD.a+=dt*.7;/* one full turn about every 9 s; the camera also drifts up and down so the top shows too */const c=LD.tgt,D=LD.dist,el=.18+.22*(.5+.5*Math.sin(LD.a*.6));LD.C.position.set(c.x+Math.sin(LD.a)*D*Math.cos(el),c.y+D*Math.sin(el),c.z+Math.cos(LD.a)*D*Math.cos(el));LD.C.lookAt(c.x,c.y,c.z);const u=LD.q.ru;if(u){u.uT.value=t/1000;u.uA.value=.7;u.uG.value+=dt*3.2}}
     LD.R.render(LD.S,LD.C)})(last)}
 function ldClose(){if(!LD)return;const W=$('ldW');W.classList.add('out');if(refundMsg){const m=refundMsg;refundMsg='';setTimeout(()=>{$('rfT').innerHTML=m;$('rfW').classList.remove('hide');$('rfOk').onclick=()=>{$('rfW').classList.add('hide');play('ui',{v:.7})}},900)}setTimeout(()=>{if(!W.classList.contains('out'))return;W.classList.add('hide');if(LD){LD.run=false;if(LD.q)LD.S.remove(LD.q.root);LD.q=null}},520)}
-function goHome(){/* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(!$('home').classList.contains('hide')){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
+const HH=()=>!(WIP.hangarHome&&!window.HP_TEST)&&WIP.hangarHome;/* test site: the hangar is the home screen (no demo battle) */
+const onHome=()=>!$('home').classList.contains('hide')||($('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'));
+function goHome(){/* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');$('hhNN').textContent=$('newsN').textContent;$('hhNN').classList.toggle('hide',!$('newsN').textContent||$('newsN').classList.contains('hide'))}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
 function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');$('hCur').innerHTML=`現在の機体<b>${BODY[c.B].n} ／ ${LEGS[c.G].n}</b>${BODY[c.B].slots.map((x,i)=>WP[c.W[i]].n).join('・')} ／ ${ABIL[c.A].n}`}
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
@@ -4572,7 +4576,7 @@ function demoCam(dt){const d=demo;d.sw-=dt;if(d.sw<=0){d.sw=6+rnd()*3;d.shot=(d.
   t2.set(P.pos.x,P.y+2.8,P.pos.z);if(lockT&&enemies.includes(lockT)&&d.shot!==1)t2.lerp(lockT.m.position,.3);
   if(!d.look||d.cut)d.look=t2.clone();else d.look.lerp(t2,Math.min(1,dt*4));d.cut=false;cam.lookAt(d.look);
   cam.fov=50;cam.updateProjectionMatrix();cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.15,0,innerWidth,innerHeight);shake=Math.max(0,shake-dt*2.5)}
-function openGarage(){TEST=null;$('dpsH').classList.add('hide');endDemo();hideAll();clearField();buildLevel('ruins');placePlayer(0,0);state='menu';MUS.lvl=0;renderMenu();buildMech();$('menu').classList.remove('hide')}
+function openGarage(){TEST=null;$('menu').classList.remove('hh');$('hhNav').classList.add('hide');$('menu').querySelector('header h1').innerHTML='格納庫 <span>HANGAR</span>';$('dpsH').classList.add('hide');endDemo();hideAll();clearField();buildLevel('ruins');placePlayer(0,0);state='menu';MUS.lvl=0;renderMenu();buildMech();$('menu').classList.remove('hide')}
 
 // ===== mission history, result mech viewer & SNS share =====
 const SITE_URL='https://negiramen1922.github.io/hard_point/';
