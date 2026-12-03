@@ -664,6 +664,7 @@ const WP={
   nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:.8,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
   harpoon:{n:'Gungnir',s:'Gungnir',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:220,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。銛は敵を貫通し、行きと帰りの両方で当たる。帰りは少し威力が落ちる。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
+  csaw:{n:'Chainsaw',s:'Chainsaw',ty:'チェンソー',c:'固',fx:1,wt:0,am:'AP',kind:'saw',dps:560,range:9,d:'Gawain の左腕に固定されたチェンソー。外せない。押している間、刃を回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍'},
   saw:{n:'Grinder',s:'Grinder',ty:'回転ノコ',c:'軽',wt:10,am:'AP',kind:'saw',dps:520,range:8,d:'近接武器。振り回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍、切った敵は怯んで攻撃が止まり弾き飛ばされる'},
   flame:{n:'Inferno',s:'Inferno',ty:'火炎放射',c:'軽',wt:10,am:'EN',tr:160,kind:'flame',dps:190,rate:16,vel:30,burn:45,range:80,fuelT:8,rl:2.4,d:'炎を連続で撃ち出す。弾速がとても遅いので、離れた敵や動く敵には先を読んで撃つ必要がある。当たった敵は数秒間燃焼する'},
   tesla:{n:'Arc Chain',s:'Arc',ty:'テスラ',c:'軽',wt:9,am:'EN',tr:220,kind:'tesla',dmg:20,cd:.1,mag:80,rl:2.6,range:30,chain:3,jump:4,d:'押している間、電撃を流し続ける。電撃は近くの敵へ次々と連鎖し、群れをまとめて削る'}
@@ -680,7 +681,11 @@ const BODY={
   lanc:{n:'Lancelot',ab:'bulwark',turn:210,ty:'ナイト',slots:['重','軽'],sn:['右腕','右肩'],hp:680,wt:46,d:'右側に武装を集め、左腕に大盾を持つ騎士。盾を構えると正面からの弾やビームを止める　スロット：重1・軽1',
     mt:[{k:'arm',p:[-1.02,1.25,0],s:-1},{k:'top',p:[-1.02,2.08,-.28],s:-1}]},
   rapt:{n:'Raptor',ab:'glare',turn:280,ty:'強襲',slots:['軽','軽','軽'],sn:['左前脚','右前脚','背部'],hp:470,wt:28,sp:1.12,d:'前傾姿勢の速い強襲型。頭の赤い単眼から熱線を放つ　スロット：軽3',
-    mt:[{k:'arm',p:[.8,1.0,.78],s:1},{k:'arm',p:[-.8,1.0,.78],s:-1},{k:'top',p:[0,2.02,-.45],s:1}]}
+    mt:[{k:'arm',p:[.8,1.0,.78],s:1},{k:'arm',p:[-.8,1.0,.78],s:-1},{k:'top',p:[0,2.02,-.45],s:1}]},
+  turr:{n:'Ironside',ab:'maingun',turn:150,ty:'戦車砲塔',slots:['軽','軽'],sn:['左上部','右上部'],hp:880,wt:54,d:'Atlas重工製。現代戦車の砲塔をそのまま載せたボディ。主砲（HE弾）は射撃ボタンを押すと武器と一緒に撃つ。1発ごとに3秒の装填　スロット：軽2',
+    mt:[{k:'top',p:[1.15,1.62,-.7],s:1},{k:'top',p:[-1.15,1.62,-.7],s:-1}]},
+  kngt:{n:'Gawain',ab:'reap',turn:120,ty:'大型ナイト',slots:['軽','重','固'],sn:['左肩','右腕','左腕'],fx:'csaw',hp:1050,wt:74,d:'Knightworks製。胸に兜の顔を持つ巨大な騎士。肩を覆う大きなドームの装甲が特徴。左腕は固有武器のチェンソー。アビリティ：Reaper Chargeで正面へ突進し、チェンソーで敵をまとめて切り裂く　スロット：軽1・重1・固有1',
+    mt:[{k:'top',p:[1.12,3.05,-.3],s:1},{k:'arm',p:[-1.78,1.55,.05],s:-1,sc:1.25},{k:'arm',p:[1.78,1.55,.05],s:1,sc:1.25}]}
 };
 const LEGS={
   bip:{n:'Strider',ty:'ミディアム二脚',spd:12.5,hp:520,wt:30,ab:{n:'Thruster',sn:'Thruster',cd:4,ic:'dash'},d:'バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する'},
@@ -701,6 +706,8 @@ const ABIL={
   overload:{n:'Overload',ty:'リミッター解除',sn:'Overload',cd:26,dur:6,wt:8,ic:'overload',d:'6秒間リミッターを外し、全武器の連射と威力が上がる。終わると1.5秒間オーバーヒートして動けず撃てない'},
   deploy:{n:'Unfold',ty:'武装展開',sn:'Unfold',cd:12,dur:10,wt:8,ic:'deploy',d:'背中に格納した左肩の軽武器と頭部の重武器を展開し、10秒間4門すべてで撃てる'},
   glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。ロック中（なければ正面）の敵へ向けて薙ぎ払い、貫通して当たった敵を焼く'},
+  maingun:{n:'Main Gun',ty:'主砲（HE）',sn:'Main Gun',cd:3,wt:8,ic:'maingun',d:'砲塔の主砲。射撃ボタンを押している間、装填が終わるたびに武器と一緒に自動で撃つ（アビリティボタンでも撃てる）。着弾で大爆発するHE弾。1発ごとに3秒の装填'},
+  reap:{n:'Reaper Charge',ty:'突進',sn:'Charge',cd:10,dur:1.4,x:2.5,wt:8,ic:'reap',d:'1.4秒間、向いている方へ一気に突進する。突進中は左腕のチェンソーが全開で回り、触れた敵を2.5倍の威力で切り裂いて弾き飛ばす'},
   bulwark:{n:'Bulwark',ty:'物理シールド',sn:'Bulwark',cd:14,dur:6,wt:8,ic:'bulwark',d:'6秒間、左腕の大盾を正面に構え、前方からの弾やビームを止める。爆発は半分が盾を貫通する。横・背後からの攻撃は防げない。構え中は移動が遅くなる'}
 };
 const WSD={harpoon:'撃ち出した銛を巻き戻す。行きも帰りも貫通ダメージ',gat:'上下2連。最高回転で凄まじい連射',cannon:'着弾で大爆発する榴弾砲。連射は遅い',beam:'溜めて放つ、敵を貫通するビーム',melt:'当て続けた敵の装甲を溶かす熱線',twin:'交互に撃ち込む連装砲。弾は時間で自動装填',shot:'近距離で絶大な威力の散弾',burst:'3連射のバースト式重ショットガン',pod:'3基のポッドからロケットを連射する',rkt:'群れをまとめて吹き飛ばすロケット弾',mini:'撃ち続けるほど連射が加速する',msl:'ロック中の敵を追う誘導ミサイル',shield:'正面からの攻撃を85%カット',saw:'周りの敵を切り刻む近接武器',tesla:'電撃を流し続け、敵から敵へ連鎖する',flame:'炎の塊を連射し、燃え続けさせる'};
@@ -709,7 +716,7 @@ const cfg={B:'std',G:'bip',A:'missile',W:['gat','mini','mini','mini']};
 
 // ===== scrap & unlocks =====
 let SCRAP=0,UNL=[],ADMIN=false;try{SCRAP=+localStorage.getItem('rg_scrap')||0;UNL=JSON.parse(localStorage.getItem('rg_unl')||'[]');ADMIN=localStorage.getItem('rg_admin')==='1'}catch(e){}
-const DEF_UNL={W:['gat','mini','msl'],B:['std'],G:['bip'],P:['bone']};
+const DEF_UNL={W:['gat','mini','msl','csaw'],B:['std'],G:['bip'],P:['bone']};
 const UNLOCK_COST=200;// 全パーツ共通の解禁コスト
 const SCRI='<svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#ffcf8a" stroke="#7a4a18" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 2.5l8.2 4.75L12 12 3.8 7.25z" fill="#ffe7bf" opacity=".55"/><circle cx="12" cy="12" r="3.6" fill="#1a1410" stroke="#7a4a18" stroke-width="1.2"/></svg>';
 const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c:[0xc4a06a,0x5a4a32,0x3a7a3e],ach:'clr_desert'},arctic:{n:'Arctic',c:[0xe6ecef,0x66727c,0x2aa8e0],ach:'clr_harbor'},woodland:{n:'Woodland',c:[0x5f6b40,0x34392a,0xe0b232],ach:'train'},crimson:{n:'Crimson',c:[0x8e2020,0x2a2226,0xf0c040],ach:'clr_deadcity'},navy:{n:'Navy',c:[0x34465e,0x1e242e,0xff8a2a],ach:'close'},shadow:{n:'Shadow',c:[0x2e3035,0x17181b,0x7fe0ff],ach:'fast'},gilded:{n:'Gilded',c:[0xc9a43a,0x3a2e1c,0x8a1a1a],ach:'nohit'},
@@ -719,7 +726,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={hangarHome:true,B:['rapt'],W:['harpoon','gauss','ion','nova'],G:['rex','roll','skate'],skoModel:true,ranModel:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={hangarHome:true,B:['rapt','turr','kngt'],W:['harpoon','gauss','ion','nova','csaw'],G:['rex','roll','skate'],skoModel:true,ranModel:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -774,10 +781,13 @@ try{cfg.P=localStorage.getItem('rg_paint')||'bone'}catch(e){cfg.P='bone'}
 try{const L=JSON.parse(localStorage.getItem('rg_cfg')||'null');if(L&&typeof L==='object'){if(typeof L.B==='string')cfg.B=L.B;if(typeof L.G==='string')cfg.G=L.G;if(Array.isArray(L.W))L.W.forEach((w,i)=>{if(typeof w==='string'&&i<6)cfg.W[i]=w})}}catch(e){}
 function saveCfg(){if(demo)return;try{localStorage.setItem('rg_cfg',JSON.stringify({B:cfg.B,G:cfg.G,W:cfg.W.slice()}))}catch(e){}}
 function saveScrap(){try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}
-function fixW(nl){if(!BODY[cfg.B])cfg.B='std';if(!LEGS[cfg.G])cfg.G='bip';if(!nl){if(!isUnl('B',cfg.B))cfg.B='std';if(!isUnl('G',cfg.G))cfg.G='bip';if(!PAINT[cfg.P]||!isUnl('P',cfg.P))cfg.P='bone';BODY[cfg.B].slots.forEach((c,i)=>{if(WP[cfg.W[i]]&&!isUnl('W',cfg.W[i]))cfg.W[i]=c==='重'?'gat':'mini'})}cfg.A=BODY[cfg.B].ab;BODY[cfg.B].slots.forEach((c,i)=>{if(!WP[cfg.W[i]])cfg.W[i]=c==='重'?'gat':'mini';if(WP[cfg.W[i]].c!==c)cfg.W[i]=c==='重'?'gat':'mini'})}
+const dfW=(c,b)=>c==='重'?'gat':c==='軽'?'mini':((BODY[b||cfg.B]||{}).fx||'mini');
+function fixW(nl){if(!BODY[cfg.B])cfg.B='std';if(!LEGS[cfg.G])cfg.G='bip';if(!nl){if(!isUnl('B',cfg.B))cfg.B='std';if(!isUnl('G',cfg.G))cfg.G='bip';if(!PAINT[cfg.P]||!isUnl('P',cfg.P))cfg.P='bone';BODY[cfg.B].slots.forEach((c,i)=>{if(WP[cfg.W[i]]&&!isUnl('W',cfg.W[i]))cfg.W[i]=dfW(c)})}cfg.A=BODY[cfg.B].ab;BODY[cfg.B].slots.forEach((c,i)=>{if(!WP[cfg.W[i]])cfg.W[i]=dfW(c);if(WP[cfg.W[i]].c!==c)cfg.W[i]=dfW(c)})}
 function totWt(){return BODY[cfg.B].wt+LEGS[cfg.G].wt+BODY[cfg.B].slots.reduce((t,c,i)=>t+WP[cfg.W[i]].wt,0)}
 function wtMul(){return Math.max(.7,Math.min(1.2,1.35-totWt()/300))*(BODY[cfg.B].sp||1)}
 const IC={
+  maingun:'<rect x="8" y="30" width="30" height="12" rx="3" fill="currentColor"/><path d="M12 30l5-8h14l5 8z" fill="currentColor"/><rect x="34" y="23" width="22" height="4" rx="1.5" fill="currentColor"/><rect x="5" y="42" width="36" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="3"/>',
+  reap:'<rect x="6" y="22" width="14" height="18" rx="3" fill="currentColor"/><path d="M20 26h27a5 5 0 0 1 0 10H20z" fill="currentColor"/><path d="M22 23l2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3M22 39l2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 50h20M10 55h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
   glare:'<circle cx="30" cy="30" r="9" fill="currentColor"/><circle cx="30" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M45 30h12M30 15V6M41 19l7-7M41 41l7 7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
   gallop:'<path d="M20 52h22l-3-12c6-3 9-9 9-16 0-7-5-12-12-14l-3-5-3 6c-9 2-16 9-18 18l-2 8 6 3 6-6 5 1-7 17z" fill="currentColor"/><circle cx="36" cy="20" r="2.4" fill="#111"/><path d="M4 28h9M2 36h10M6 44h8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
   fly:'<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16h28M30 16v14M22 44l8-14 8 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
@@ -1341,7 +1351,7 @@ function gatModel(a,R,L,rr,parent,bm,nb){nb=nb||6;
 }
 let sawGeo=null,coilGeo=null;const MKB=new THREE.MeshLambertMaterial({color:0xc9a04a,emissive:0x2a1a00});const tipGeo=new THREE.ConeGeometry(.1,.3,8),tipMat=new THREE.MeshLambertMaterial({color:0xd8402a,emissive:0x401008});const sawMat=new THREE.MeshLambertMaterial({color:0xc4c7cc,emissive:0x221100});const silverMat=new THREE.MeshLambertMaterial({color:0xc2c6cc,emissive:0x15171a});
 // side-mounted arm weapons: how far out (x) and how low (y) the weapon pivot sits, per body
-const ARMO={rapt:[.46,-.46],std:[.62,-.5],lite:[.5,-.46],quad:[.56,-.5],fort:[1.28,-.55],chim:[.56,-.5],lanc:[.58,-.52]};const armO=()=>ARMO[cfg.B]||ARMO.std;
+const ARMO={kngt:[.62,-.52],rapt:[.46,-.46],std:[.62,-.5],lite:[.5,-.46],quad:[.56,-.5],fort:[1.28,-.55],chim:[.56,-.5],lanc:[.58,-.52]};const armO=()=>ARMO[cfg.B]||ARMO.std;
 function armJoint(g,s){const [x,y]=armO();cyl(.16,-y+.05,MK.dk,0,y/2,0,g);cyl(.19,x-.08,MK.gm,s*(x-.08)/2,y,0,g,'x')}
 function mtBuild(g,MT,s){g.position.set(MT.p[0],MT.p[1],MT.p[2]);
   if(MT.k==='arm'){cyl(.2,.42,MK.dk,0,0,0,g,'x');const pd=cbox(.62,.46,.86,MK.paint,s*.1,.16,0,g,.08);pd.rotation.z=-s*.16;box(.06,.06,.6,MK.acc,s*.42,.3,0,g);cbox(.1,.4,.7,MK.gm,s*.38,.02,0,g);armJoint(g,s)}
@@ -1382,10 +1392,12 @@ function wpMuzzle(G,x,y,r){if(!WMZM)WMZM={sl:new THREE.MeshLambertMaterial({colo
   const rim=new THREE.Mesh(new THREE.RingGeometry(ri,R,20),WMZM.rim);rim.position.z=F;g.add(rim);
   const bore=new THREE.Mesh(new THREE.CylinderGeometry(ri,ri,F,20,1,true),WMZM.in);bore.rotation.x=Math.PI/2;bore.position.z=F/2+.001;g.add(bore);
   const bt=new THREE.Mesh(new THREE.CircleGeometry(ri,20),WMZM.in);bt.position.z=.002;g.add(bt)}
+function csawChain(a){const L=2.9,R=.27,P2=2*L+2*Math.PI*R,N=a.chain.length;a.chain.forEach((m,q)=>{let u=((q/N*P2+a.chainU)%P2+P2)%P2;
+  if(u<L){m.position.set(0,R,u);m.rotation.x=0}else if((u-=L)<Math.PI*R){const an=u/R;m.position.set(0,Math.cos(an)*R,L+Math.sin(an)*R);m.rotation.x=an}else if((u-=Math.PI*R)<L){m.position.set(0,-R,L-u);m.rotation.x=Math.PI}else{u-=L;const an=u/R;m.position.set(0,-Math.cos(an)*R,-Math.sin(an)*R);m.rotation.x=Math.PI+an}})}
 function buildMount(i,t){
   const MT=(BODY[cfg.B].mt||[])[i],W=WP[t],arm=MT?MT.k==='arm':i<2,s=MT?(MT.s||1):i%2===0?1:-1,wid=cfg.B==='fort'?1.22:cfg.B==='lite'?.92:1.0;
   const g=new THREE.Group();upper.add(g);
-  if(MT)mtBuild(g,MT,s);
+  if(MT){mtBuild(g,MT,s);if(MT.sc)g.scale.setScalar(MT.sc)}
   else if(arm){g.position.set(s*wid,1.25,0);const PS={lite:.7,quad:.88,fort:1.3}[cfg.B]||1,pg=new THREE.Group();pg.scale.setScalar(PS);pg.position.x=s*(PS-1)*.25;g.add(pg);
     if(cfg.B==='fort'){// Bastion: tall slab pauldrons reaching down past the elbow; the weapon bolts onto their outer face
       const cap=cbox(.95,.3,1.26,MK.paint,s*.2,.3,0,pg,.08);cap.rotation.z=-s*.32;const ct=box(.9,.05,1.0,MK.acc,s*.22,.46,0,pg);ct.rotation.z=-s*.32;
@@ -1517,6 +1529,10 @@ function buildMount(i,t){
     const sk=new THREE.Group();sk.position.set(0,.58,.7);w.add(sk);cbox(.36,.2,.42,D_,0,0,0,sk,.05);const ey=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8,0,TAU,0,Math.PI/2),cyMat);ey.rotation.x=Math.PI/2;ey.position.set(0,.02,.22);sk.add(ey);cyl(.02,.35,D_,.12,.25,-.1,sk);
     a.tips=[];for(let r=0;r<3;r++)for(let c=0;c<4;c++){const x=(c-1.5)*.2,y=(1-r)*.2+.02;openTube(.08,1.04,x,y,.9,w);a.tips.push(loadedMsl(.055,.62,x,y,.98,w))}
     a.mag=cbox(.34,.22,.3,mat.mag,0,-.52,.9,w,.04);a.mz.position.set(0,.05,1.6);a.rear=new V(0,.05,.3);
+  }else if(t==='csaw'){ // Chainsaw (Gawain's fixed left arm): motor housing and a long guide bar; the chain teeth run round the bar (a.chain, moved in csawChain)
+    cbox(.66,.66,1.1,G_,0,0,.25,w,.1);box(.68,.08,.9,MK.acc,0,.35,.25,w);cyl(.2,.3,D_,s*.36,.08,.2,w,'x');cyl(.12,.5,D_,0,-.1,-.35,w,'z');
+    const bar=new THREE.Group();bar.position.set(0,0,.85);w.add(bar);cbox(.1,.46,2.9,D_,0,0,1.45,bar,.04);box(.12,.12,2.4,MK.gm,0,0,1.3,bar);cyl(.23,.11,D_,0,0,2.9,bar,'x');
+    const N=36,tt=[];for(let q=0;q<N;q++){const m=box(.16,.1,.14,sawMat,0,0,0,bar);tt.push(m)}a.chain=tt;a.chainU=0;a.blade=new THREE.Object3D();bar.add(a.blade);a.sw=0;csawChain(a);
   }else if(t==='saw'){ // Grinder: boom arm, motor hub, big toothed disc with half guard and motion-blur ring
     cbox(.4,.4,1.4,G_,0,0,.75,w,.08);box(.42,.06,.9,MK.acc,0,.23,.7,w);cyl(.06,1.2,D_,s*.18,-.12,.9,w,'z');
     const pv=new THREE.Group();pv.position.set(0,.05,1.9);pv.rotation.x=.3;w.add(pv);
@@ -1924,6 +1940,44 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     const eye=new THREE.MeshBasicMaterial({color:0xff3a20});ell(hd,G_,.2,.2,.1,0,0,.28);ell(hd,eye,.11,.11,.06,0,0,.34);box(.5,.06,.4,MK.acc,0,.17,-.02,hd);rapEye=new THREE.Object3D();rapEye.position.set(0,0,.4);hd.add(rapEye);rapEyeM=eye;
     const tl=new THREE.Group();tl.position.set(0,.06,-.68);tl.rotation.x=-.32;bd.add(tl);rapTail=tl;let z=0;for(let q=0;q<6;q++){const L=.42,w=.42-q*.06;cbox(w*cw*.8,w*.9,L,q%2?G_:P_,0,q*.035,z-L/2,tl,.04);z-=L*.92}
     cone(tl,MK.acc,.06,.4,0,.22,-1.2,-1.2);
+  }else if(k==='turr'){ // Ironside (Atlas): a modern MBT turret — faceted wedge front, add-on arrowhead armour, long bustle, commander cupola, a big smoothbore gun (tgGun recoils, tgMz = muzzle)
+    const T=new THREE.Group();T.position.y=.45;T.scale.set(1.15,1.25,1.15);U_.add(T);
+    const slab=(pts,h,m,y)=>{const sh=new THREE.Shape();sh.moveTo(pts[0][0],-pts[0][1]);for(const q of pts.slice(1))sh.lineTo(q[0],-q[1]);const g=new THREE.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});g.rotateX(-Math.PI/2);g.computeVertexNormals();const o=new THREE.Mesh(g,m);o.position.y=y;T.add(o);return o};
+    const TP=[[-1.25,-1.55],[1.25,-1.55],[1.32,.35],[1.05,1.15],[.5,1.6],[-.5,1.6],[-1.05,1.15],[-1.32,.35]];
+    slab(TP,.6,P_,0);slab(TP.map(([x,z])=>[x*.9,z*.92-.05]),.12,P_,.6);cyl(1.0,.3,D_,0,-.1,0,T);
+    for(const sx of[-1,1]){const pl=cbox(.14,.5,1.15,P_,sx*.86,.36,1.55,T,.04);pl.rotation.y=-sx*.62;box(.05,.06,1.0,MK.acc,sx*.92,.55,1.5,T).rotation.y=-sx*.62}/* arrowhead add-on armour */
+    cbox(2.25,.56,1.0,P_,0,.3,-1.95,T,.06);for(const sx of[-1,1]){const bk=new THREE.Group();bk.position.set(sx*1.36,.42,-1.55);T.add(bk);for(let q=0;q<4;q++)box(.04,.4,.04,G_,0,0,-.45+q*.3,bk);box(.36,.04,1.0,G_,-sx*.16,.2,-.0,bk).position.x=0;box(.04,.04,1.0,G_,0,-.18,0,bk);box(.04,.04,1.0,G_,0,.18,0,bk);cbox(.28,.24,.8,MKR,0,-.02,0,bk,.05)}
+    box(2.0,.05,.06,MK.acc,0,.68,-1.5,T);vents(3,.9,.04,D_,0,.6,-2.46,T,.1);
+    // mantlet + gun
+    cbox(.8,.5,.5,G_,0,.32,1.62,T,.06);const gun=new THREE.Group();gun.position.set(0,.32,1.85);T.add(gun);tgGun=gun;gun.userData.z0=gun.position.z;
+    cyl(.17,.5,D_,0,0,.25,gun,'z');cyl(.12,4.3,G_,0,0,2.4,gun,'z');for(const z of[1.1,1.9,3.2])cyl(.14,.42,MK.gm,0,0,z,gun,'z');cyl(.19,.62,G_,0,0,2.6,gun,'z');cyl(.15,.22,D_,0,0,4.5,gun,'z');
+    tgMz=new THREE.Object3D();tgMz.position.set(0,0,4.65);gun.add(tgMz);
+    // cupola, sights, smoke dischargers, antennas
+    cyl(.32,.24,G_,.6,.82,-.5,T);cyl(.26,.08,P_,.6,.97,-.5,T);for(let q=0;q<5;q++){const a2=q/5*TAU;box(.1,.08,.06,cyMat,.6+Math.sin(a2)*.3,.88,-.5+Math.cos(a2)*.3,T).rotation.y=a2}
+    cbox(.36,.3,.42,G_,-.62,.86,.62,T,.05);box(.26,.18,.04,cyMat,-.62,.88,.84,T);cbox(.3,.26,.34,G_,.32,.84,.55,T,.05);box(.2,.14,.04,cyMat,.32,.86,.73,T);
+    for(const sx of[-1,1])for(let q=0;q<3;q++){const c2=cyl(.06,.24,D_,sx*(1.08-q*.06),.72,.75+q*.13,T,'z');c2.rotation.set(-.5,sx*.5,0)}
+    for(const sx of[-1,1]){const an=cyl(.015,1.4,D_,sx*.95,1.3,-2.25,T);an.rotation.z=sx*.08}
+  }else if(k==='kngt'){ // Gawain (Knightworks): a towering war knight — a domed carapace that overhangs the shoulders, a helmed face set into the chest, banner on the waist
+    const K=new THREE.Group();K.scale.setScalar(1.3);U_.add(K);const BR=kBrass||(kBrass=M(0x9a7a42));
+    cbox(1.3,.62,1.0,G_,0,.42,0,K,.1);for(const sx of[-1,1]){const tp=cbox(.5,.58,.18,P_,sx*.42,.25,.5,K,.05);tp.rotation.set(.18,-sx*.12,0)}
+    cbox(1.8,1.0,1.36,P_,0,1.18,0,K,.16);cbox(1.5,.8,.5,G_,0,1.15,-.78,K,.08);box(1.82,.06,1.38,BR,0,.7,0,K);
+    for(const sx of[-1,1]){cyl(.42,.46,D_,sx*1.08,1.2,0,K,'x');cyl(.3,.5,BR,sx*1.12,1.2,0,K,'x')}
+    // the face: a knight's helm in the chest, cyan visor slit, brass grille
+    const f=new THREE.Group();f.position.set(0,1.12,.74);f.scale.setScalar(1.2);K.add(f);
+    cbox(.92,.92,.22,P_,0,.06,-.1,f,.08);cbox(.6,.72,.28,BR,0,0,0,f,.12);box(.48,.07,.05,cyMat,0,.14,.15,f);box(.07,.5,.06,BR,0,-.05,.16,f);
+    for(let q=0;q<4;q++)box(.04,.2,.04,D_,-.15+q*.1,-.22,.15,f);for(const sx of[-1,1]){const ck=cbox(.16,.5,.1,P_,sx*.36,-.06,.1,f,.03);ck.rotation.y=-sx*.3}
+    // carapace: a big dome with brass rim and ribs, a heraldic plate, exhaust stacks at the back
+    const dm=new THREE.Mesh(new THREE.SphereGeometry(1,28,12,0,TAU,0,Math.PI*.5),P_);dm.scale.set(1.78,.72,1.5);dm.position.set(0,1.7,-.06);K.add(dm);
+    const und=new THREE.Mesh(new THREE.CircleGeometry(1,28),G_);und.rotation.x=Math.PI/2;und.scale.set(1.76,1.48,1);und.position.set(0,1.69,-.06);K.add(und);
+    const rim=new THREE.Mesh(new THREE.TorusGeometry(1,.05,6,40),BR);rim.rotation.x=Math.PI/2;rim.scale.set(1.8,1.52,1.4);rim.position.set(0,1.7,-.06);K.add(rim);
+    for(const sx of[-1,1]){const pg=new THREE.Group();pg.position.set(sx*1.72,1.66,-.06);pg.rotation.z=sx*.42;K.add(pg);cbox(.16,1.0,1.7,P_,0,-.45,0,pg,.05);box(.18,.06,1.72,BR,0,-.95,0,pg);box(.18,1.0,.06,BR,0,-.45,.84,pg);box(.04,.6,.9,G_,sx*.08,-.45,0,pg)}
+    for(let q=0;q<6;q++){const rb=new THREE.Mesh(new THREE.SphereGeometry(1.012,4,10,(q/6)*Math.PI+Math.PI*.5+.26,.04,0,Math.PI*.5),BR);rb.scale.copy(dm.scale);rb.position.copy(dm.position);K.add(rb)}
+    {const hp=new THREE.Group();hp.position.set(.95,2.12,.7);hp.rotation.set(-.6,.5,0);K.add(hp);cbox(.5,.6,.05,MKR,0,0,0,hp,.02);box(.08,.46,.06,BR,0,0,.02,hp);box(.36,.08,.06,BR,0,.06,.02,hp)}
+    cbox(.55,.3,.45,G_,0,2.5,-.1,K,.08);box(.4,.06,.05,cyMat,0,2.52,.13,K);
+    for(const sx of[-1,1]){cyl(.12,.8,D_,sx*.55,2.35,-1.0,K);cyl(.15,.12,BR,sx*.55,2.78,-1.0,K)}
+    // banner on the waist
+    {const bn=new THREE.Group();bn.position.set(0,.18,.62);bn.rotation.x=.08;K.add(bn);box(.86,.08,.08,BR,0,0,0,bn);const cl=cbox(.7,1.2,.04,MKR,0,-.64,0,bn,.01);box(.12,1.0,.05,MK.acc,0,-.62,.01,bn);box(.5,.1,.05,MK.acc,0,-.42,.01,bn);
+      const tip=new THREE.Mesh(new THREE.ConeGeometry(.35,.3,3),MKR);tip.rotation.set(0,0,Math.PI);tip.scale.z=.1;tip.position.set(0,-1.38,0);bn.add(tip)}
   }else{ // Vanguard: the balanced standard — angled chest, cockpit sensor, single mono-visor, V antenna
     cbox(cw,.86,.92,P_,0,1.03,0,U_,.16);
     for(const s of[-1,1]){const pl=cbox(cw*.5,.5,.22,P_,s*cw*.25,1.16,.47,U_);pl.rotation.set(-.2,-s*.22,0)}
@@ -2092,9 +2146,9 @@ function fortRxTick(dt,on){const X=fortRx;if(!X)return;const bar=cfg.A==='barrie
   const lv=on?1:chg,k=(1+Math.sin(now*(on?8+X.sp*1.6:5))*(on?.14:.06))*(1+X.pop*.6);X.core.scale.setScalar((.25+.75*lv)*k);
   X.core.material.color.setRGB(.1+.46*lv+X.pop*.4,.25+.69*lv+X.pop*.1,.35+.65*lv);
   X.glow.material.opacity=on?.95:(.08+.62*chg)+X.pop*.3;X.glow.scale.setScalar((on?1.5+X.sp*.12:.6+.9*chg)*k)}
-let lancSh=null,lancArm=null,ovMat=null,ovStk=null,HS=null,hsLoad=12,rapEye=null,rapEyeM=null,rapTail=null,rapBm=null;const rapDir=new V(0,0,1);
+let kBrass=null,tgGun=null,tgMz=null,lancSh=null,lancArm=null,ovMat=null,ovStk=null,HS=null,hsLoad=12,rapEye=null,rapEyeM=null,rapTail=null,rapBm=null;const rapDir=new V(0,0,1);
 function buildMech(){
-  applyPaint();fortRx=null;hnBcn=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
+  applyPaint();fortRx=null;hnBcn=null;lancSh=lancArm=ovMat=ovStk=rapEye=rapEyeM=rapTail=tgGun=tgMz=null;if(rapBm)for(const m of rapBm)m.visible=false;P.clk=false;
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
@@ -4263,7 +4317,7 @@ function card(k,label,name){return `<button class="slot${k[0]==='w'?' w':''}" da
 function renderMenu(){
   fixW();saveCfg();
   $('colL').innerHTML=card('B','ボディ（内蔵アビリティ）',BODY[cfg.B].n+' ／ '+ABIL[BODY[cfg.B].ab].n)+card('G','ドライブ',LEGS[cfg.G].n)+card('P','塗装',(PAINT[cfg.P]||PAINT.bone).n);
-  $('colR').innerHTML=BODY[cfg.B].slots.map((c,i)=>card('w'+i,`${sln(i)}<em class="sk ${c==='重'?'h':'l'}"><i class="${c==='重'?'h':'l'}"></i>${c}武器</em>`,WP[cfg.W[i]].n)).join('');
+  $('colR').innerHTML=BODY[cfg.B].slots.map((c,i)=>card('w'+i,`${sln(i)}<em class="sk ${c==='重'?'h':'l'}"><i class="${c==='重'?'h':'l'}"></i>${c==='固'?'固有':c}武器</em>`,WP[cfg.W[i]].n)).join('');
   const dps=t=>{const W=WP[t];if(W.kind==='laser')return W.dps;if(W.kind==='harpoon')return W.dmg*1.6/(W.range/W.vel+W.range/W.rv+W.cd);return W.kind==='gun'?(W.rmax?(W.rate+W.rmax)/2:W.rate)*W.dmg*(W.pel||1)*(W.burst||1):W.kind==='beam'?W.dps*W.maxT/(W.charge+W.maxT+W.cd):W.kind==='saw'?W.dps:W.kind==='tesla'?W.dmg*2/W.cd:W.kind==='flame'?W.dps+W.burn:0};
   const tot=BODY[cfg.B].slots.reduce((s,c,i)=>s+dps(cfg.W[i]),0);
   const sh=[['HP',fmt(BODY[cfg.B].hp+LEGS[cfg.G].hp)],['総火力/秒',dN(tot)],['総重量',totWt()],['速度',kmh(LEGS[cfg.G].spd*wtMul())+'（×'+wtMul().toFixed(2)+'）'],['旋回',BODY[cfg.B].turn+'°/s'],['アビリティ',ABIL[BODY[cfg.B].ab].n+'／'+LEGS[cfg.G].ab.n]].map(x=>`<div class="st">${x[0]}<b>${x[1]}</b></div>`).join('');$('stats').innerHTML=sh;$('shSum').innerHTML=sh;if($('scrapG'))$('scrapG').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString()+(ADMIN?' <small>管理者</small>':'');if($('shScrap'))$('shScrap').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString();
@@ -4317,7 +4371,7 @@ function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am,dm=lvS
 /* the stat a level changes, in the units the hangar shows: HP for bodies/drives, damage per hit (or per second for beams, lasers, flamers) for weapons */
 // abilities grow with their part's level: +10% per level (Lv10 x1.9) on one number each. base = the Lv1 value used in play
 const abLv=l=>1+.1*(l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
-const ABL={missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['構え時間',6,'s'],
+const ABL={maingun:['主砲威力',520,'d'],reap:['突進中の切断威力/秒',1400,'d'],missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['構え時間',6,'s'],
   bip:['リキャスト',4,'c'],rev:['踏みつけ威力',420,'d'],tank:['体当たり威力',260,'d'],horse:['体当たり威力',260,'d'],drone:['飛行時間',5,'s'],roll:['ひき潰し威力（全速）',14*25,'d']};
 function abStat(k,id,l){const key=k==='B'?BODY[id]&&BODY[id].ab:id,t=ABL[key];if(!t)return null;const m=abLv(l),[n,b,f]=t,A=k==='B'?ABIL[key]:LEGS[id].ab;
   const v=f==='d'?dN(b*m):f==='h'?fmt(b*m):f==='s'?(b*m).toFixed(1)+'秒':f==='c'?(b/m).toFixed(1)+'秒':f==='p'?'+'+Math.round(b*m)+'%':Math.round(100*(1-.5/m))+'%';return {n:A.n+' '+n,v}}
@@ -4376,7 +4430,7 @@ function genThumbs(k,ids){const need=ids.filter(id=>!TH[k+id]);if(need.length){i
   if(k==='w'){/* weapons are shot on a plain Vanguard arm mount, whatever body is fitted, so every icon is framed the same way */const keepB=cfg.B;cfg.B='std';for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
       thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.28);thS.remove(upper);upper=keepU}cfg.B=keepB}
   else{const keep=JSON.stringify(cfg);
-    for(const id of need){if(k==='B'){cfg.B=id;cfg.G='bip';cfg.A=BODY[id].ab;cfg.W=BODY[id].slots.map(c=>c==='重'?'gat':'mini')}else if(k==='G'){Object.assign(cfg,{B:'std',G:id,A:'missile',W:['gat','mini']})}else{Object.assign(cfg,{B:'std',G:'bip',A:id,W:['gat','mini']})}
+    for(const id of need){if(k==='B'){cfg.B=id;cfg.G='bip';cfg.A=BODY[id].ab;cfg.W=BODY[id].slots.map(c=>dfW(c,id))}else if(k==='G'){Object.assign(cfg,{B:'std',G:id,A:'missile',W:['gat','mini']})}else{Object.assign(cfg,{B:'std',G:'bip',A:id,W:['gat','mini']})}
       buildMech();scene.remove(mech);thS.add(mech);mech.position.set(0,0,0);mech.rotation.set(0,0,0);for(const f of flames)f.visible=false;
       TH[k+id]=k==='B'?thShot(upper,new V(.75,.35,1),1.0):k==='G'?thShot(mech,new V(.85,.15,1),.95):thShot(upper,new V(-.7,.75,-1),.95);thS.remove(mech)}
     Object.assign(cfg,JSON.parse(keep));buildMech()}}
@@ -4553,7 +4607,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=210;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=211;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4578,11 +4632,11 @@ let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
 const ldDeps=it=>it.t==='tip'?['w_'+it.id]:it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
 function ldPick(onlyLoaded){if(Math.random()<.25){const tp=TIPS.filter(x=>x.m&&(!onlyLoaded||MD['w_'+x.m]));if(tp.length){const x=tp[Math.floor(Math.random()*tp.length)];return{t:'tip',x,id:x.m}}}const pool=[...DEXE.filter(x=>(!x.map||mapRel(x.map))&&LD_MODEL[x.k]&&LD_MODEL[x.k].length).map(x=>({t:'e',x,id:x.k})),
-  ...Object.keys(WP).map(id=>({t:'w',id})),...Object.keys(BODY).map(id=>({t:'b',id})),...Object.keys(LEGS).map(id=>({t:'g',id}))].filter(it=>!onlyLoaded||ldDeps(it).every(id=>MD[id]));
+  ...Object.keys(WP).filter(id=>!WP[id].fx).map(id=>({t:'w',id})),...Object.keys(BODY).map(id=>({t:'b',id})),...Object.keys(LEGS).map(id=>({t:'g',id}))].filter(it=>!onlyLoaded||ldDeps(it).every(id=>MD[id]));
   if(!pool.length)return null;const W={e:.4,w:.25,b:.2,g:.15},cats=[...new Set(pool.map(it=>it.t))];let r=Math.random()*cats.reduce((a,c)=>a+W[c],0),cat=cats[0];for(const c of cats){r-=W[c];if(r<=0){cat=c;break}}
   const sub=pool.filter(it=>it.t===cat);return sub[Math.floor(Math.random()*sub.length)]}
 function ldCfg(it){if(it.t==='w'){const W=WP[it.id];return W.c==='重'?{B:'std',G:'bip',W:[it.id,'mini']}:{B:'lite',G:'bip',W:[it.id,it.id]}}
-  if(it.t==='b')return{B:it.id,G:'bip',W:BODY[it.id].slots.map(c=>c==='重'?'gat':'mini')};return{B:'std',G:it.id,W:['gat','mini']}}
+  if(it.t==='b')return{B:it.id,G:'bip',W:BODY[it.id].slots.map(c=>dfW(c,it.id))};return{B:'std',G:it.id,W:['gat','mini']}}
 function ldShow(it){let tag='ENEMY FILE',x=null;if(it&&it.t==='tip'){$('ldTag').textContent='TIPS';const N=$('ldN');N.textContent=it.x.n;N.style.fontSize='';$('ldJ').textContent=it.x.j||'';$('ldD').textContent=it.x.t;$('ldA').textContent='';return}
   if(it&&it.t!=='e'){const P=it.t==='w'?WP[it.id]:it.t==='b'?BODY[it.id]:LEGS[it.id];
     tag=it.t==='w'?'WEAPON FILE':it.t==='b'?'FRAME FILE':'DRIVE FILE';
@@ -5000,8 +5054,9 @@ const WSIL={
   bolt:'<path d="M14 1.5L5 13.5h5.5L8.5 22.5l10-13h-5.6z"/>',
   flame:'<path d="M12 22c-4.2 0-7-2.8-7-6.6 0-3.6 2.6-5.6 3.6-9 1.6 1.4 2 3 2 4.6 1.2-1.8 1.6-4.6.8-8.5 4.6 2.4 7.6 7.2 7.6 12 0 4.4-2.8 7.5-7 7.5z"/><path d="M12 21c-1.8 0-3-1.2-3-2.9 0-1.7 1.3-2.6 1.8-4.1 1.1 1 2 1.6 2.2 3 .4-.6.7-1.4.7-2.3 1.2 1 1.3 2.4 1.3 3.4 0 1.7-1.2 2.9-3 2.9z" fill="#ffb040"/>',
   spear:'<path d="M12 1l3 6h-2v15h-2V7H9z"/><path d="M9 9l-2.5 2.5M15 9l2.5 2.5" stroke="#fff" stroke-width="1.6"/>',
-  shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>'};
-const WSIL_OF={ion:'bolt',nova:'bullets',gauss:'beam',gat:'bullets',mini:'bullets',ar:'bullets',cannon:'shell',twin:'shell2',shot:'shotshell',burst:'shotshell',rkt:'rocket',pod:'rocket',msl:'missile',beam:'beam',melt:'laser',tesla:'bolt',flame:'flame',harpoon:'spear',shield:'shield',saw:'bolt'};
+  shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
+  saw:'<rect x="2" y="7" width="7" height="10" rx="1.5"/><path d="M9 9.5h11.5a2.5 2.5 0 0 1 0 5H9z"/><path d="M10 8.2l1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4M10 15.8l1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4" fill="none" stroke="currentColor" stroke-width="1.1"/>'};
+const WSIL_OF={csaw:'saw',ion:'bolt',nova:'bullets',gauss:'beam',gat:'bullets',mini:'bullets',ar:'bullets',cannon:'shell',twin:'shell2',shot:'shotshell',burst:'shotshell',rkt:'rocket',pod:'rocket',msl:'missile',beam:'beam',melt:'laser',tesla:'bolt',flame:'flame',harpoon:'spear',shield:'shield',saw:'bolt'};
 function buildButtons(){
   inp.all=false;inp.w.fill(false);
   /* the buttons close the ring round the fire button: reload at the bottom plus one slot per weapon, evenly spaced (two weapons leave the top slot open);
@@ -5467,7 +5522,7 @@ function bodyTick(dt){const act=AB.body.act>0;hailTick();
   if(P.stun>0)P.stun-=dt;if(P.amb>0)P.amb-=dt;
   if(cfg.A==='deploy'){const g=act?1:0,pd=P.dep||0;if(g>pd&&pd===0)play('clankH',{v:.6,rate:1.2});P.dep=pd+Math.sign(g-pd)*Math.min(Math.abs(g-pd),dt*2.4);poseDeploy(P.dep)}
   if(cfg.A==='cloak'){if(P.clk&&!act)cloakSet(false);if(P.clk){const mv=Math.hypot(P.vel.x,P.vel.z);cloakMat.opacity=.06+Math.min(.14,mv*.012)+Math.sin(now*9)*.02}}
-  if(cfg.A==='glare')glareTick(dt,act);
+  if(cfg.A==='glare')glareTick(dt,act);if(cfg.A==='maingun')mgTick(dt);
   if(lancSh){const pb=P.blk||0;P.blk=pb+((act?1:0)-pb)*Math.min(1,dt*9);if(act&&pb<.05)play('clankH',{v:.6,rate:.9});poseShield(P.blk)}}
 /* fire: soft, lumpy flame puffs (a few variants) instead of round glow dots; tinted white-hot -> yellow -> orange -> deep red as they burn out */
 const FIRETX=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.globalCompositeOperation='lighter';
@@ -5495,6 +5550,16 @@ function flameArm(a,pr,dt,tgt){const W=a.W;
   a.ft=(a.ft||0)+dt*W.rate;while(a.ft>=1){a.ft--;a.mz.getWorldPosition(tv);aimDir(tv,tgt,t2,a);fireFlame(tv,t2,W)}
   a.mz.getWorldPosition(tv);muzL.intensity=2.2;muzL.color.setHex(0xff7a20);muzL.position.copy(tv);
   }
+/* Ironside's main gun: one HE shell per 3 s; fired together with the weapons (any fire input) or by the ability button */
+function mgTarget(){return lockT&&enemies.includes(lockT)?lockT:null}
+function mgFire(){if(!tgMz)return false;const tg=mgTarget(),dm=ABL.maingun[1]*abLB()*fpM();tgMz.getWorldPosition(tv);aimDir(tv,tg,t2,{mz:tgMz});
+  if(tg&&tg.m.position.distanceTo(P.pos)<tg.r+5){const q_=dm*hitMul(tg);gTag(tg,'HE',q_);tg.hp-=q_;tg.flash=.1;blast(tg.m.position.clone(),7,dm*.6,tg);if(tg.hp<=0&&enemies.includes(tg))kill(tg)}
+  else{const b=fireBullet(tv,t2,.002,120,dm,3.2);b.aoe=7;b.life=1.7}
+  muzL.intensity=6;muzL.color.setHex(0xffa040);muzL.position.copy(tv);spark(tv,10,18);puff(tv,1.8,0x8a8580,1.6);for(const sd of[-1,1]){t3.set(t2.z*sd,0,-t2.x*sd).multiplyScalar(1.2).add(tv);puff(t3,1.2,0x9a948c,1.2)}
+  shake=Math.max(shake,.55);play('boom',{v:.9,rate:1.15});play('ar',{v:1,rate:.42});tgGun.userData.k=1;P.vel.x-=t2.x*6;P.vel.z-=t2.z*6;return true}
+function mgTick(dt){if(!tgGun)return;const g=tgGun,k=g.userData.k=Math.max(0,(g.userData.k||0)-dt*1.6);g.position.z=g.userData.z0-.8*(k>.8?1:k/.8);
+  const tg=mgTarget();let pt=0;if(tg){g.getWorldPosition(t3);const d=Math.hypot(tg.m.position.x-t3.x,tg.m.position.z-t3.z);pt=Math.max(-.12,Math.min(.35,Math.atan2(tg.m.position.y+(tg.r||1)*.5-t3.y,d)))}g.rotation.x+=(-pt-g.rotation.x)*Math.min(1,dt*6);
+  if(state!=='play'||P.stun>0||AB.body.cd>0)return;if(inp.all||mb||mb2||kd('fire')||inp.w.some(Boolean)||WK.some(q=>keys[q]))useBody()}
 function useBody(){
   const A=ABIL[cfg.A],st=AB.body;if((state!=='play'&&state!=='demo')||st.cd>0||P.stun>0)return;
   if(cfg.A==='missile'){const ts=lockTargets();if(!ts.length){if(state==='play')toast('ロックオンしていません');return}
@@ -5504,6 +5569,8 @@ function useBody(){
   else if(cfg.A==='barrier'){P.bar=A.dur+U.abBar*4;P.bhp=A.cap*abLB()*(1+U.abBar*.6);SFX.barrierUp()}
   else if(cfg.A==='cloak'){cloakSet(true);for(const e of enemies)if(e.m.position.distanceTo(P.pos)<40)e.cd=Math.max(e.cd||0,1.5)}
   else if(cfg.A==='overload'){play('bup',{v:.8,rate:.6});SFX.clank(true);shake=Math.max(shake,.2)}
+  else if(cfg.A==='maingun'){if(!mgFire())return}
+  else if(cfg.A==='reap'){P.rpY=upper.rotation.y;play('bup',{v:.8,rate:.7});SFX.clank(true);shake=Math.max(shake,.35)}
   else if(cfg.A==='glare'){SFX.beamFire(.8);play('warp',{v:.5,rate:1.6});if(rapEye){rapEye.getWorldPosition(t3);rapDir.set(Math.sin(upper.rotation.y),-.06,Math.cos(upper.rotation.y)).normalize()}}
   else SFX.clank(true);
   if(A.dur)st.act=A.dur*(cfg.A==='deploy'||cfg.A==='bulwark'?abLB():1)+(cfg.A==='barrier'?U.abBar*4:cfg.A==='turret'?U.abTur*5:0)+(U.abX[cfg.A]||0);st.cd=A.cd*U.cd;
@@ -5579,10 +5646,10 @@ function updateArms(dt,tgt){
     }else if(W.kind==='flame'){flameArm(a,pr,dt,tgt)
     }else if(W.kind==='harpoon'){harpoonArm(a,pr,dt,tgt)
     }else if(W.kind==='saw'){
-      a.spin=Math.max(0,Math.min(1,a.spin+(pr?dt*3.2:-dt*1.6)));a.blade.rotation.y+=dt*(3+a.spin*48);a.sw+=dt*a.spin*7.5;
-      const ex=a.spin;a.w.rotation.y=a.s*ex*(.5+Math.sin(a.sw)*1.15);a.w.rotation.x=-ex*.12;a.w.position.z=ex*.45;sawMat.emissive.setRGB(.13+ex*.35,.07+ex*.12,0);if(a.blur)a.blur.material.opacity=Math.max(0,ex-.3)*.4;
-      if(a.spin>.45){const R=W.range*U.sR;let hit=false;
-        for(const e of enemies.slice()){if(e.mat>0)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z;if(Math.hypot(dx,dz)<R+e.r&&e.m.position.y<P.y+R+3){e.hp-=W.dps*U.sD*a.spin*(1+(a.hot||0))*twM()*fpM()*dt*amBoss('AP',e);if(e.type!=='boss'){e.cd=Math.max(e.cd,.6);e.m.position.x+=dx/(Math.hypot(dx,dz)||1)*6*dt;e.m.position.z+=dz/(Math.hypot(dx,dz)||1)*6*dt}e.flash=.05;hit=true;if(rnd()<.3)spark(e.m.position,2,10);if(e.hp<=0)kill(e)}}
+      const rp=a.chain&&cfg.A==='reap'&&AB.body.act>0;a.spin=Math.max(0,Math.min(1,a.spin+(pr||rp?dt*(rp?9:3.2):-dt*1.6)));a.blade.rotation.y+=dt*(3+a.spin*48);a.sw+=dt*a.spin*(a.chain?5:7.5);if(a.chain){a.chainU+=dt*a.spin*16;csawChain(a)}
+      const ex=a.spin;a.w.rotation.y=a.chain?(rp?a.s*.1:a.s*ex*(.15+Math.sin(a.sw)*.55)):a.s*ex*(.5+Math.sin(a.sw)*1.15);a.w.rotation.x=-ex*.12;a.w.position.z=ex*.45;sawMat.emissive.setRGB(.13+ex*.35,.07+ex*.12,0);if(a.blur)a.blur.material.opacity=Math.max(0,ex-.3)*.4;
+      if(a.spin>.45){const R=W.range*U.sR+(rp?2.5:0),rk=rp?ABIL.reap.x*abLB():1;let hit=false;
+        for(const e of enemies.slice()){if(e.mat>0)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z;if(Math.hypot(dx,dz)<R+e.r&&e.m.position.y<P.y+R+3){e.hp-=W.dps*U.sD*a.spin*(1+(a.hot||0))*twM()*fpM()*dt*amBoss('AP',e)*rk;if(e.type!=='boss'){e.cd=Math.max(e.cd,.6);const kb=rp?34:6;e.m.position.x+=dx/(Math.hypot(dx,dz)||1)*kb*dt;e.m.position.z+=dz/(Math.hypot(dx,dz)||1)*kb*dt}e.flash=.05;hit=true;if(rnd()<.3)spark(e.m.position,2,10);if(e.hp<=0)kill(e)}}
         for(const pr of props)if(pr.alive&&Math.hypot(Math.max(0,Math.abs(pr.x-P.pos.x)-pr.hw),Math.max(0,Math.abs(pr.z-P.pos.z)-pr.hd))<R){hitProp(pr,W.dps*U.sD*dt);hit=true}
         a.hot=hit?Math.min(1,(a.hot||0)+dt/2.5):Math.max(0,(a.hot||0)-dt/1.5);sawMat.emissive.setRGB(.13+ex*.35+(a.hot||0)*.5,.07+ex*.12+(a.hot||0)*.1,0);
         if(hit&&now-a.ls>.085){a.ls=now;play('clankL',{v:.3,rate:1.5+rnd()*.5});a.blade.getWorldPosition(t3);spark(t3,4,14);shake=Math.max(shake,.08)}}
@@ -5626,6 +5693,7 @@ function update(dt){
   else if(cfg.G==='tank')tankMove(dt,mvx,mvz,il,spd);
   else if(cfg.G==='skate'&&(P.skK||0)>.5)skateMove(dt,mvx,mvz,il,spd);
   else{if(cfg.G==='skate')P.rh=null;const k=Math.min(1,dt*(air?3:cfg.G==='hover'?2.2:cfg.G==='rex'&&AB.leg.act>0?14:8));P.vel.x+=(mvx*spd-P.vel.x)*k;P.vel.z+=(mvz*spd-P.vel.z)*k}
+  if(cfg.A==='reap'&&AB.body.act>0&&!(P.stun>0)){const uy=P.rpY==null?upper.rotation.y:P.rpY;P.vel.x=Math.sin(uy)*34;P.vel.z=Math.cos(uy)*34;if(rnd()<dt*20){t3.set(P.pos.x+(rnd()-.5)*3,.6,P.pos.z+(rnd()-.5)*3);puff(t3,1.2,0x8a7a68,1.2)}}
   P.vel.y=0;P.pos.addScaledVector(P.vel,dt);P.pos.y=0;
   const pr=Math.hypot(P.pos.x,P.pos.z);if(pr>ARENA){P.pos.x*=ARENA/pr;P.pos.z*=ARENA/pr}if(naglStage()&&P.pos.z>SHORE-2){P.pos.z=SHORE-2;if(P.vel.z>0)P.vel.z=0}
   /* walking into small street props (cars, buses, barricades, street lamps, traffic lights) tramples them — no need to aim at them. Rubble, cover walls and tanks stay */
@@ -5634,7 +5702,7 @@ function update(dt){
   for(const e of enemies){if(e.type!=='boss'||e.js==='air')continue;const dx=P.pos.x-e.m.position.x,dz=P.pos.z-e.m.position.z,dd=Math.hypot(dx,dz),mn=e.r+1.6;if(dd<mn&&dd>.01){P.pos.x+=dx/dd*(mn-dd);P.pos.z+=dz/dd*(mn-dd)}}
   const fl=floorAt(P.pos.x,P.pos.z,P.y,1.4);
   if(cfg.G==='drone'&&AB.leg.act>0){P.y+=(Math.max(fl,0)+15-P.y)*Math.min(1,dt*2.2);P.vy=0}else if(P.y>fl+.01||P.vy>0){P.vy-=34*dt*(cfg.G==='drone'?.3:cfg.G==='rev'&&P.vy>0&&!P.slam?.72:1);if(cfg.G==='drone')P.vy=Math.max(P.vy,-9);P.y+=P.vy*dt;if(P.slam&&rnd()<.8){puff(tv.set(P.pos.x+(rnd()-.5)*1.5,P.y+2+rnd()*2,P.pos.z+(rnd()-.5)*1.5),.8,0x8a7a68,2);spark(tv,2,5)}if(P.y<=fl){if(P.jmp){slamImpact(fl,P.slam?1:.75);P.jmp=0;P.slam=0}if(P.vy<-10){shake=Math.max(shake,.35);SFX.land();if(U.stomp){aoe(P.pos,9,220);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,fl+.08,P.pos.z);g.t=0;g.s=1.4;g.m.visible=true;explode(tv.set(P.pos.x,fl+.5,P.pos.z).clone(),1,true)}spark(tv.set(P.pos.x,fl+.2,P.pos.z),10,6)}P.y=fl;P.vy=0}}else P.y=fl;
-  const thrust=P.dash>0||(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='hover'))||P.vy>3;
+  const thrust=P.dash>0||(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='hover'))||P.vy>3||(cfg.A==='reap'&&AB.body.act>0);
   {const mv=Math.hypot(P.pos.x-(P.spx??P.pos.x),P.pos.z-(P.spz??P.pos.z));P.spx=P.pos.x;P.spz=P.pos.z;const k=Math.min(mv/Math.max(dt,1e-4),80)*M_SCALE*3.6;P.kmh=(P.kmh||0)+(k-(P.kmh||0))*Math.min(1,dt*6)}
   {/* exhaust strength per nozzle: Quake's jump fires one hard burst, then only small trimming puffs while airborne; nozzles at the back burn harder when moving forward (and the front ones when backing off) */
    if(P.jmp&&!P.jw)P.fb=.4;P.jw=!!P.jmp;if(P.fb>0)P.fb-=dt;const ly=mech.rotation.y+legsRoot.rotation.y,sp=Math.hypot(P.vel.x,P.vel.z),vf=sp>.6?(P.vel.x*Math.sin(ly)+P.vel.z*Math.cos(ly))/Math.max(8,sp):0,air=cfg.G==='rev'&&P.jmp;
@@ -6105,7 +6173,7 @@ function camUpdate(dt){
     else if(!menuFocus&&now-mUserT>4&&mDragX==null)menuYaw+=dt*.18;
     let tx=innerWidth/2;if(menuFocus){const L=$('colL').getBoundingClientRect().right,Rr=$('sheet').getBoundingClientRect().left;tx=(L+Rr)/2}
     menuOff+=((innerWidth/2-tx)-menuOff)*Math.min(1,dt*6);if(Math.abs(menuOff)>.5)cam.setViewOffset(innerWidth,innerHeight,menuOff,0,innerWidth,innerHeight);else cam.clearViewOffset();
-    const hh=$('menu').classList.contains('hh'),ca=menuYaw,cd=hh?11.5:menuFocus?8.6:9.2;cam.position.set(Math.sin(ca)*cd,hh?3.2:4.4,Math.cos(ca)*cd);cam.lookAt(0,hh?4.3:2.9,0);
+    const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);cam.lookAt(0,(hh?4.3:2.9)+(bg-1)*4,0);
     if(upper){upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,0,0);mech.rotation.set(0,0,0);cam.fov=62;cam.updateProjectionMatrix();arms.forEach(a=>{if(a.bar)a.bar.rotation.z+=dt*4})}return;
   }
   if(state==='intro'&&intro){introCam(dt);return}
@@ -6120,7 +6188,7 @@ function camUpdate(dt){
       t2.copy(P.pos).addScaledVector(fw,12*v).addScaledVector(rt,SHO_X*v);t2.y=hipY*.75+.3+v*(3.9+(hipY-3.15)*.8-hipY*.75-.3);d.look.lerp(t2,Math.min(1,dt*8))}
     camPos.copy(cam.position);
     cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(d.look);shake=Math.max(0,shake-dt*2.5);return}
-  const dist=10.5,c=Math.cos(camPitch),s=Math.sin(camPitch),SH=SHO_X,hk=(hipY-3.15)*.8;
+  const big=cfg.B==='kngt'?1.3:1,dist=10.5*big,c=Math.cos(camPitch),s=Math.sin(camPitch),SH=SHO_X*big,hk=(hipY-3.15)*.8+(big-1)*4;
   tv.copy(P.pos).addScaledVector(fw,-dist*c).addScaledVector(rt,SH);tv.y=3.8+hk+dist*s+P.y+Math.min(4,P.y*.12);
   {const hx=P.pos.x,hy=P.y+3.2,hz=P.pos.z;let tm=1;for(const b of blds){const t=segBox(hx,hy,hz,tv.x,tv.y,tv.z,b);if(t<tm)tm=t}if(tm<1){const L=Math.hypot(tv.x-hx,tv.y-hy,tv.z-hz)||1,k=Math.min(1,tm+1.5/L);tv.set(hx+(tv.x-hx)*k,hy+(tv.y-hy)*k,hz+(tv.z-hz)*k)}}
   camPos.lerp(tv,Math.min(1,dt*(P.dash>0?5:12)));
