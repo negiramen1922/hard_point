@@ -560,7 +560,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div id="rfW" class="ovl hide" style="z-index:13"><div class="card tw"><h2>お知らせ</h2><p id="rfT"></p><button class="pbtn main" id="rfOk">OK</button></div></div>
 <div id="navHi" class="hide"></div><div id="navTip" class="hide"><span class="tp"></span><p></p><i>✕</i></div>
 <div id="stW" class="hide"><div id="stBox"><div id="stPic" class="tp"></div><div class="stR"><div id="stN"></div><p id="stT"></p><div id="stX"></div><span id="stNx" class="hide">▼</span></div></div></div>
-<button id="bmChip" class="hide"><span class="tp"></span><span class="tx"><b>ミミルのおすすめ</b><i></i></span></button>
+<button id="bmChip" class="hide"><span class="tp"></span><span class="tx"><b>ミミのおすすめ</b><i></i></span></button>
 <div id="tutW" class="ovl hide" style="z-index:12"><div class="card tw"><h2>WELCOME</h2><p>HARD POINT へようこそ。<br>まずは訓練施設で、基本の操作を覚えよう。</p><button class="pbtn main" id="twGo">訓練を開始</button><button class="pbtn" id="twSkip">スキップ</button></div></div>
 <div id="ctl" class="hide">
   <div id="look"></div>
@@ -653,9 +653,9 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div><h4>スマホ（タッチ）</h4><table>
 <tr><td>左のスティック</td><td>移動</td></tr>
 <tr><td>画面右側をスライド</td><td>視点</td></tr>
-<tr><td>赤い FIRE</td><td>全武装を一斉射撃（押したまま指を滑らせると視点も動く）</td></tr>
-<tr><td>FIREの周りのボタン</td><td>各武装だけ使う</td></tr>
-<tr><td>FIREの下</td><td>リロード</td></tr>
+<tr><td>右下の大きな赤いボタン</td><td>全武装を一斉射撃（押したまま指を滑らせると視点も動く）</td></tr>
+<tr><td>赤いボタンの周りのボタン</td><td>各武装だけ使う</td></tr>
+<tr><td>赤いボタンの下</td><td>リロード</td></tr>
 <tr><td>左下の丸ボタン</td><td>ドライブ・ボディのアビリティ</td></tr>
 </table>
 <p class="hnote">照準は画面中央付近の敵に自動でロックします。胴体がその敵の方を向ききると正確に当たります。ビームは長押しでチャージ→離して照射。</p></div>
@@ -4224,15 +4224,19 @@ function clearField(){DCQ=null;if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD)
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null;const TOUCH=matchMedia('(pointer:coarse)').matches;
 const TSTEPS=[
+ {k:'intro',t:'HPフレーム',d:()=>'これが君の機体、HPフレームだ。「HardPoint」という世界共通の接続規格によって、どの企業のパーツとも連結できる',hi:()=>null},
  {k:'cam',t:'カメラ操作',d:()=>TOUCH?'まずは周囲を見渡せ。画面の右半分をドラッグして、視点をぐるっと一周させろ':'まずは周囲を見渡せ。画面をクリックしてから、マウスを動かして視点をぐるっと一周させろ（右ドラッグ、Q・Eキーでも回せる）',hi:()=>null},
  {k:'move',t:'移動',d:()=>TOUCH?'よし、次は移動だ。左下のスティックで、光っているマーカーまで移動しろ':'よし、次は移動だ。W・A・S・Dキーで、光っているマーカーまで移動しろ',hi:()=>TOUCH?'#joy':null},
- {k:'fire',t:'攻撃',d:()=>TOUCH?'標的を用意した。FIREボタンで全部の武器をまとめて撃てる。周りの武器ボタンで1つずつ撃つこともできる。標的を全て破壊しろ':'標的を用意した。左クリック（またはFキー）で全部の武器を発射。1・2キーで武器を1つずつ撃てる。照準は近くの敵へ自動で合う。標的を全て破壊しろ',hi:()=>'#ring'},
+ {k:'fire',t:'攻撃',d:()=>TOUCH?'標的を用意した。右下の大きな赤いボタンで全部の武器をまとめて撃てる。周りの武器ボタンで1つずつ撃つこともできる。標的を全て破壊しろ':'標的を用意した。左クリック（またはFキー）で全部の武器を発射。1・2キーで武器を1つずつ撃てる。照準は近くの敵へ自動で合う。標的を全て破壊しろ',hi:()=>'#ring'},
  {k:'body',t:'ボディアビリティ',d:()=>`ボディには固有のアビリティがある。${TOUCH?'右下の右側のボタン':'Gキー'}で「${ABIL[cfg.A].n}」を使ってみせろ`,hi:()=>'#abil .ab:nth-child(2)'},
  {k:'leg',t:'ドライブアビリティ',d:()=>`ドライブ（脚）にもアビリティがある。${TOUCH?'右下の左側のボタン':keyName(KB.leg[0])+'キー'}で「${LEGS[cfg.G].ab.n}」を使ってみせろ`,hi:()=>'#abil .ab:nth-child(1)'}];
 const GSTEPS=[
  {t:'格納庫',d:'ここが格納庫だ。機体はここで組み替える。まずは「ボディ」をタップしてみろ',sel:'.slot[data-k=B]',wait:1},
- {t:'パーツを選ぶ',d:'パーツをタップすると即座に機体へ反映される。鍵マークのパーツはスクラップで解禁できる（2回タップで購入）',sel:'#opts'},
+ {t:'パーツを選ぶ',d:'パーツをタップすると即座に機体へ反映される。鍵マークのパーツはスクラップを払って解禁できる',sel:'#opts'},
+ {t:'パーツの強化',d:()=>`パーツを強化してみるんだ。${GT.sc?'スクラップを200渡しておく。':''}「強化」を押せ。強化には時間がかかるから注意するように`,sel:'#shDet .lvu',wait:()=>!!document.querySelector('#shDet .lvu:not(.ng)'),
+  on:()=>{try{if(localStorage.getItem('rg_tutsc')!=='1'){localStorage.setItem('rg_tutsc','1');SCRAP+=200;saveScrap();GT.sc=1}}catch(e){}if($('sheet').classList.contains('hide'))openSheet('B');showDet('B',cfg.B);renderMenu()}},
  {t:'スクラップ',d:'これが所持スクラップだ。出撃して敵を倒せば手に入る',sel:'#shScrap'},
+ {t:'ゼノシャード',d:'その隣の紫の結晶がゼノシャードだ。パーツの強化に使うほか、強化の時間を縮めるのにも使える',sel:'#shScrap'},
  {t:'決定',d:'「決定」で閉じろ',sel:'#shClose',wait:1},
  {t:'武器スロット',d:'右側は武器。重スロットには重武器、軽スロットには軽武器を積める。ドライブ・塗装も同じように換装できる',sel:'#colR'},
  {t:'出撃',d:'準備ができたら「出撃」だ。チュートリアルは「設定」からいつでも見直せる',sel:'#go',last:1}];
@@ -4251,7 +4255,7 @@ function tutEnter(){const S=TSTEPS[TUT.i];TUT.p=0;TUT.done=false;
   if(S.k==='move'){const [mx,mz]=tutFw(5,20);TUT.mk=tutMarker(mx,mz);TUT.d0=Math.max(4,Math.hypot(P.pos.x-mx,P.pos.z-mz))}
   if(S.k==='fire'){tutDummies([[-8,22],[0,26],[8,22]]);TUT.n=3}
   if(S.k==='body'&&tutLeft()<2)tutDummies([[-6,24],[6,24]]);
-  tutPanel(`STEP ${TUT.i+1} / ${TSTEPS.length+1}`,S.t,S.d(),S.hi(),true,false)}
+  tutPanel(`STEP ${TUT.i+1} / ${TSTEPS.length+1}`,S.t,S.d(),S.hi(),S.k!=='intro',S.k==='intro')}
 function tutTick(dt){if(!TUT||TUT.done||TUT.i>=TSTEPS.length)return;const S=TSTEPS[TUT.i];
   if(S.k==='cam'){const d=camYaw-TUT.yaw;TUT.yaw=camYaw;TUT.acc+=Math.abs(d);TUT.p=Math.min(1,TUT.acc/(TAU*.85));$('camNav').classList.toggle('dim',TUT.p>.25);if(TUT.p>=1)$('camNav').classList.add('hide')}
   else if(S.k==='move'&&TUT.mk){TUT.mk.children[0].rotation.z+=dt;const d=Math.hypot(P.pos.x-TUT.mk.position.x,P.pos.z-TUT.mk.position.z);TUT.p=d<3?1:Math.min(.99,Math.max(0,1-(d-3)/(TUT.d0-3)))}
@@ -4259,16 +4263,16 @@ function tutTick(dt){if(!TUT||TUT.done||TUT.i>=TSTEPS.length)return;const S=TSTE
   else if(S.k==='body'){if(AB.body.cd>0||AB.body.act>0)TUT.p=1}
   else if(S.k==='leg'){if(AB.leg.cd>0||AB.leg.act>0)TUT.p=1}
   const b=$('tutBar');if(b)b.style.width=(TUT.p*100).toFixed(0)+'%';
-  if(TUT.p>=1){TUT.done=true;play('ui',{v:.9});banner('CLEAR');if(TUT.mk){levelG.remove(TUT.mk);TUT.mk=null}
-    setTimeout(()=>{if(!TUT)return;TUT.i++;if(TUT.i<TSTEPS.length)tutEnter();else tutFieldEnd()},1500)}}
+  if(TUT.p>=1){TUT.done=true;const it=S.k==='intro';play('ui',{v:it?.5:.9});if(!it)banner('CLEAR');if(TUT.mk){levelG.remove(TUT.mk);TUT.mk=null}
+    setTimeout(()=>{if(!TUT)return;TUT.i++;if(TUT.i<TSTEPS.length)tutEnter();else tutFieldEnd()},it?200:1500)}}
 function tutFieldEnd(){achGet('train');tutPanel(`STEP ${TSTEPS.length+1} / ${TSTEPS.length+1}`,'訓練完了','上出来だ。最後に、格納庫での機体の組み替え方を教えておく',null,false,false);banner('訓練完了');
   setTimeout(()=>{if(!TUT)return;fadeTo(()=>{GT={i:0};goHome();openGarage();gtShow()},'HANGAR')},2200)}
-function gtShow(){if(!GT)return;const S=GSTEPS[GT.i];tutPanel(`HANGAR ${GT.i+1} / ${GSTEPS.length}`,S.t,S.d,S.sel,false,!S.wait,S.last)}
+function gtShow(){if(!GT)return;const S=GSTEPS[GT.i];if(S.on)S.on();const w=typeof S.wait==='function'?S.wait():S.wait;GT.w=w;tutPanel(`HANGAR ${GT.i+1} / ${GSTEPS.length}`,S.t,typeof S.d==='function'?S.d():S.d,S.sel,false,!w,S.last)}
 function gtNext(){if(!GT)return;GT.i++;if(GT.i>=GSTEPS.length){GT=null;tutDone();tutHide();setTimeout(()=>{if(stGet()==='1')storyAfter();else a2Open()},400);return}gtShow()}
-document.addEventListener('click',e=>{if(!GT)return;const S=GSTEPS[GT.i];if(S.wait&&e.target.closest&&e.target.closest(S.sel))setTimeout(gtNext,380)},true);
+document.addEventListener('click',e=>{if(!GT)return;const S=GSTEPS[GT.i];if(GT.w&&e.target.closest&&e.target.closest(S.sel))setTimeout(gtNext,380)},true);
 function tutPanel(st,t,d,hi,bar,next,last){const w=$('tut');w.classList.remove('hide');w.classList.toggle('gar',!!GT);
   w.innerHTML=`<div class="st">${st}</div><div class="tcm"><span class="tp">${STC.cmd.svg}</span><span>${STC.cmd.n}</span></div><h4>${t}</h4><p>${d}</p>${bar?'<div class="bar"><i id="tutBar"></i></div>':''}<div class="bt">${next?`<button id="tutNx">${last?'完了':'次へ'}</button>`:''}<button id="tutSk">${GT?'閉じる':'スキップ'}</button></div>`;
-  if(next)$('tutNx').onclick=gtNext;$('tutSk').onclick=tutSkip;TUTHI=hi;tutHiUpd()}
+  if(next)$('tutNx').onclick=()=>{if(GT)gtNext();else if(TUT&&!TUT.done){TUT.p=1}};$('tutSk').onclick=tutSkip;TUTHI=hi;tutHiUpd()}
 let TUTHI=null;
 function tutHiUpd(){const h=$('tutHi');if(!h)return;const el=TUTHI&&!$('tut').classList.contains('hide')?document.querySelector(TUTHI):null;const r=el&&el.getBoundingClientRect();
   if(!r||!r.width||el.closest('.hide')){h.classList.add('hide');return}h.classList.remove('hide');h.classList.toggle('mask',!!GT);
@@ -4278,7 +4282,7 @@ function tutHide(){$('tut').classList.add('hide');$('camNav').classList.add('hid
 function tutSkip(){tutDone();const st=stGet()==='1',af=()=>{if(st)setTimeout(storyAfter,1200)};if(TUT){TUT=null;GT=null;tutHide();goHome();af();return}GT=null;tutHide();af()}
 // ===== story: comms from the commander (Col. Walter) and the support AI (MIMIR) =====
 const STC={cmd:{n:'ヴァルター大佐',r:'HQ / COMMANDER',c:'#ffb04a',svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#1c140c"/><g fill="#ffb04a"><path d="M14 22c2-7 9-11 18-11s16 4 18 11l-4 2H18z" opacity=".95"/><rect x="16" y="22" width="32" height="4" rx="1"/><path d="M21 27h22c0 9-4 17-11 17s-11-8-11-17z" opacity=".55"/><rect x="22" y="30" width="20" height="3" fill="#1c140c" opacity=".8"/><path d="M8 64c2-11 10-16 24-16s22 5 24 16z" opacity=".7"/><path d="M26 48l6 7 6-7" fill="#1c140c" opacity=".6"/><circle cx="32" cy="17" r="2.2" fill="#1c140c"/></g><g stroke="#000" stroke-opacity=".35">'+Array.from({length:16},(_,i)=>`<line x1="0" x2="64" y1="${i*4+1}" y2="${i*4+1}"/>`).join('')+'</g></svg>'},
-  ai:{n:'ミミル',r:'SUPPORT AI',c:'#7fe0ff',svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b161a"/><g stroke="#7fe0ff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M10 20h14M40 20h14M17 20v5M47 20v5"/><path d="M32 13v-5"/></g><circle cx="32" cy="7" r="2" fill="#7fe0ff"/><circle cx="32" cy="34" r="15" fill="#22343a" stroke="#7fe0ff" stroke-width="2"/><path d="M19 37h26" stroke="#7fe0ff" stroke-opacity=".4" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#06343d" stroke="#7fe0ff" stroke-width="1.5"/><circle class="eye" cx="32" cy="32" r="3.6" fill="#bff4ff"/><path d="M24 49l-4 6M40 49l4 6" stroke="#7fe0ff" stroke-width="2" stroke-linecap="round"/></svg>'}};
+  ai:{n:'ミミ',r:'SUPPORT AI',c:'#7fe0ff',svg:'<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#0b161a"/><g stroke="#7fe0ff" stroke-width="2" fill="none" stroke-linecap="round"><path d="M10 20h14M40 20h14M17 20v5M47 20v5"/><path d="M32 13v-5"/></g><circle cx="32" cy="7" r="2" fill="#7fe0ff"/><circle cx="32" cy="34" r="15" fill="#22343a" stroke="#7fe0ff" stroke-width="2"/><path d="M19 37h26" stroke="#7fe0ff" stroke-opacity=".4" stroke-width="2"/><circle cx="32" cy="32" r="7" fill="#06343d" stroke="#7fe0ff" stroke-width="1.5"/><circle class="eye" cx="32" cy="32" r="3.6" fill="#bff4ff"/><path d="M24 49l-4 6M40 49l4 6" stroke="#7fe0ff" stroke-width="2" stroke-linecap="round"/></svg>'}};
 let STQ=null,STF=false;/* STF: the very first session (no login bonus or other popups) */
 const stGet=()=>{try{return localStorage.getItem('rg_sty')||''}catch(e){return ''}},stSet=v=>{try{localStorage.setItem('rg_sty',v)}catch(e){}};
 function story(lines,done){if(STQ)clearInterval(STQ.iv);STQ={L:lines,i:-1,done};$('stW').classList.remove('hide');$('a2B').classList.add('hide');stNext()}
@@ -4299,25 +4303,27 @@ addEventListener('keydown',e=>{if(!STQ||e.target.tagName==='INPUT')return;if(e.k
 function storyIntro(){STF=true;stSet('1');$('tutW').classList.add('hide');story([
   {c:'cmd',t:'よくきたな、パイロット。まず貴様の名前を教えてもらおう。',ask:'name'},
   {c:'cmd',t:()=>`${PNAME||'パイロット'}か。よろしく頼む。`},
-  {c:'cmd',t:'今から君の実力を見せてもらいたい。付き合ってもらうぞ。',q:'チュートリアルを開始しますか？',ch:[['はい',startTutorial],['いいえ',()=>{tutDone();storyAfter()}]]}])}
-function storyAfter(){STF=true;story([
   {c:'cmd',t:'我々人類は、かの忌まわしきエイリアンどもに土地を奪われてしまった。'},
   {c:'cmd',t:'奴らの数は多い。我々軍も対処はしているが、なにせ数が足りん。'},
-  {c:'cmd',t:'君たちのような傭兵には、小規模な敵の襲撃に対処してもらいたい。これからよろしく頼む。'},
-  {c:'ai',t:'ピピピ……ハロー、パイロット。私は自立支援型AIのミミルです。これからよろしくお願いします。'},
+  {c:'cmd',t:'君たちのような傭兵には、小規模な敵の襲撃に対処してもらいたい。'},
+  {c:'cmd',t:'今から君の実力を見せてもらいたい。付き合ってもらうぞ。',q:'チュートリアルを開始しますか？',ch:[['はい',startTutorial],['いいえ',()=>{tutDone();storyAfter()}]]}])}
+function storyAfter(){STF=true;story([
+  {c:'cmd',t:'これからよろしく頼む。細かいことは支援AIに聞いてくれ。'},
+  {c:'ai',t:'ピピピ……ハロー、パイロット。私は自立支援型AIのミミです。これからよろしくお願いします。'},
   {c:'ai',t:'まずは最初のミッションに進みましょう。'}],()=>{stSet('2');bmStart();DTAB='b';openDaily()})}
 // ===== beginner missions (MIMIR's list): shown as a tab in the missions window until all are claimed =====
-const BMQ=[{k:'sortie',t:'出撃してみよう',n:1,sc:200},{k:'part',t:'格納庫でパーツを付け替えてみよう',n:1,sc:200},{k:'lv',t:'武器のレベルを上げてみよう',n:1,sc:300},{k:'stage',t:'ステージを1つ突破しよう',n:1,sc:300},{k:'kill',t:'敵を100体倒そう',n:100,sc:500},{k:'dclaim',t:'デイリーミッションの報酬を受け取ろう',n:1,sc:300},{k:'mclr',t:'DEAD CITY をクリアしよう',n:1,sc:1000,xs:3}];
+const BMQ=[{k:'sortie',t:'出撃してみよう',n:1,sc:200},{k:'part',t:'格納庫でパーツを付け替えてみよう',n:1,sc:200},{k:'stage',t:'ステージを1つ突破しよう',n:1,sc:300},{k:'kill',t:'敵を100体倒そう',n:100,sc:500},{k:'dclaim',t:'デイリーミッションの報酬を受け取ろう',n:1,sc:300},{k:'mclr',t:'DEAD CITY をクリアしよう',n:1,sc:1000,xs:3}];
 let BM=null;try{BM=JSON.parse(localStorage.getItem('rg_bm')||'null')}catch(e){}
 function bmSave(){try{localStorage.setItem('rg_bm',JSON.stringify(BM))}catch(e){}}
-function bmStart(){if(!BM){BM={p:BMQ.map(()=>0),c:BMQ.map(()=>0)};bmSave()}}
+if(BM&&!BM.v){if(BM.p.length===7){BM.p.splice(2,1);BM.c.splice(2,1)}BM.v=2;bmSave()}/* v2: the weapon level mission (3rd) was removed */
+function bmStart(){if(!BM){BM={p:BMQ.map(()=>0),c:BMQ.map(()=>0),v:2};bmSave()}}
 const bmOn=()=>!!BM&&BM.c.some(c=>!c),bmReady=()=>!!BM&&BMQ.some((q,i)=>BM.p[i]>=q.n&&!BM.c[i]);
 function bmEv(k,n){if(!BM||!k)return;let ch=false;BMQ.forEach((q,i)=>{if(q.k===k&&BM.p[i]<q.n){BM.p[i]=Math.min(q.n,BM.p[i]+(n||1));ch=true;if(BM.p[i]>=q.n)toast('初心者ミッション達成：'+q.t)}});if(ch){bmSave();if(typeof dqDot==='function')dqDot()}}
 function bmList(){$('dtD').classList.remove('on');$('dtW').classList.remove('on');$('dlyLeft').textContent='';
   const nx=BMQ.findIndex((q,i)=>!BM.c[i]&&BM.p[i]<q.n);
-  $('dlyList').innerHTML=`<div class="bmAi"><span class="tp">${STC.ai.svg}</span><p><b>ミミル</b>${nx<0?'すべて達成しました。報酬を受け取ってください。':`次のおすすめは「${BMQ[nx].t}」です。`}</p></div>`+BMQ.map((q,i)=>{const p=BM.p[i],done=p>=q.n,c=BM.c[i];return `<div class="dq d0${done?' done':''}${c?' got':''}"><b>${q.t}</b><div class="dg"><i style="width:${(p/q.n*100).toFixed(1)}%"></i></div><div class="dm"><span class="dqn">${p} / ${q.n}</span><span class="rw">報酬 ${SCRI}${q.sc}${q.xs?` ${XNI}${q.xs}`:''}</span></div>${c||done?`<button data-i="${i}"${done&&!c?'':' disabled'}>${c?'受取済み':'受け取る'}</button>`:`<button class="go" data-go="${i}">移動 ▶</button>`}</div>`}).join('');
+  $('dlyList').innerHTML=`<div class="bmAi"><span class="tp">${STC.ai.svg}</span><p><b>ミミ</b>${nx<0?'すべて達成しました。報酬を受け取ってください。':`次のおすすめは「${BMQ[nx].t}」です。`}</p></div>`+BMQ.map((q,i)=>{const p=BM.p[i],done=p>=q.n,c=BM.c[i];return `<div class="dq d0${done?' done':''}${c?' got':''}"><b>${q.t}</b><div class="dg"><i style="width:${(p/q.n*100).toFixed(1)}%"></i></div><div class="dm"><span class="dqn">${p} / ${q.n}</span><span class="rw">報酬 ${SCRI}${q.sc}${q.xs?` ${XNI}${q.xs}`:''}</span></div>${c||done?`<button data-i="${i}"${done&&!c?'':' disabled'}>${c?'受取済み':'受け取る'}</button>`:`<button class="go" data-go="${i}">移動 ▶</button>`}</div>`}).join('');
   $('dlyW').classList.remove('hide');play('ui',{v:.4})}
-function bmClaim(i){const q=BMQ[i];if(!q||BM.c[i]||BM.p[i]<q.n)return;BM.c[i]=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();bmSave();play('ui',{v:.7});SFX.clank(true);renderMenu();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`);if(!bmOn()){toast('ミミル：初心者ミッションはすべて完了です。お見事です、パイロット');DTAB='d'}openDaily()}
+function bmClaim(i){const q=BMQ[i];if(!q||BM.c[i]||BM.p[i]<q.n)return;BM.c[i]=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();bmSave();play('ui',{v:.7});SFX.clank(true);renderMenu();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`);if(!bmOn()){toast('ミミ：初心者ミッションはすべて完了です。お見事です、パイロット');DTAB='d'}openDaily()}
 function bmChip(){const c=$('bmChip');if(!c)return;const on=bmOn()&&!STQ&&typeof onHome==='function'&&onHome()&&$('dlyW').classList.contains('hide');c.classList.toggle('hide',!on);if(!on)return;c.classList.toggle('old',!HH());
   const nx=BMQ.findIndex((q,i)=>!BM.c[i]&&BM.p[i]<q.n),t=bmReady()?'報酬を受け取れます':nx<0?'':BMQ[nx].t;if(c.dataset.t!==t){c.dataset.t=t;c.querySelector('i').textContent=t}c.classList.toggle('rdy',bmReady())}
 setInterval(bmChip,700);
@@ -4339,13 +4345,13 @@ const _nb=new THREE.Box3(),_nv=new THREE.Vector3();
 function navMech(){if(!$('menu').classList.contains('hh')||$('menu').classList.contains('hide')||!mech)return null;_nb.setFromObject(mech);let l=1e9,t=1e9,r=-1e9,b=-1e9;
   for(let k=0;k<8;k++){_nv.set(k&1?_nb.max.x:_nb.min.x,k&2?_nb.max.y:_nb.min.y,k&4?_nb.max.z:_nb.min.z).project(cam);const x=(_nv.x+1)/2*innerWidth,y=(1-_nv.y)/2*innerHeight;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
   l=Math.max(0,l);t=Math.max(0,t);r=Math.min(innerWidth,r);b=Math.min(innerHeight,b);return r>l&&b>t?{left:l,top:t,right:r,bottom:b,width:r-l,height:b-t}:null}
-const navGar=()=>[{rect:navMech,auto:()=>!$('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'),t:'ミミル：機体をタップしてカスタマイズ画面を開きましょう'}];
+const navGar=()=>[{rect:navMech,auto:()=>!$('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'),t:'ミミ：機体をタップしてカスタマイズ画面を開きましょう'}];
 function navGarage(steps){const go=()=>navStart(HH()&&onHome()?[...navGar(),...steps]:steps);if(HH()){if(!onHome()){goHome();setTimeout(go,600)}else go()}else{openGarage();setTimeout(go,300)}}
 function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
-  if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミル：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミル：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミル：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミル：準備ができたら「出撃」！'}]));
-  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミル：装備している1番目の武器を開きます'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミル：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミル：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミル：強化を開始しました。武器が強くなります'}])}
-  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミル：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミル：別のパーツをタップすると付け替えられます',end:'ミミル：付け替え完了です。「決定」で閉じましょう'}])}
-  else if(q.k==='dclaim'){DTAB='d';openDaily();toast('ミミル：デイリーミッションを達成したら「受け取る」を押してください')}}
+  if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミ：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミ：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミ：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミ：準備ができたら「出撃」！'}]));
+  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
+  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップすると付け替えられます',end:'ミミ：付け替え完了です。「決定」で閉じましょう'}])}
+  else if(q.k==='dclaim'){DTAB='d';openDaily();toast('ミミ：デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
 let a2Evt=null;const a2Std=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const a2iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -4727,7 +4733,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=218;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=219;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
