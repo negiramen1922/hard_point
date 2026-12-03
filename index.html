@@ -101,6 +101,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #banner.go{animation:ban 1.8s ease-out}
 @keyframes ban{0%{opacity:0;transform:scale(1.4)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 #toast{position:absolute;top:19%;left:0;right:0;text-align:center;font:700 16px "Zen Kaku Gothic New";color:#ff8a60;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px #000}
+#toast.mi{text-shadow:none;pointer-events:none}@media (max-height:500px){#toast.mi{top:25%}#toast .miB svg{width:32px;height:32px}#toast .miB>span{font-size:14px}}#toast .miB{display:inline-flex;align-items:center;gap:9px;max-width:min(560px,92vw);background:rgba(8,20,24,.82);border:1px solid rgba(127,224,255,.35);border-left:3px solid #7fe0ff;padding:5px 14px 5px 5px;border-radius:4px;text-align:left}#toast .miB svg{width:38px;height:38px;flex:none;border-radius:3px;display:block}#toast .miB b{display:block;font:700 11px "Chakra Petch",sans-serif;color:#7fe0ff;letter-spacing:.12em;line-height:1.2}#toast .miB>span{color:#eef8fa;font-size:15px;line-height:1.35}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #c0140a;opacity:0;transition:opacity .25s}
 #speed{position:fixed;inset:-20%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0deg 2.6deg,rgba(235,240,255,.22) 2.6deg 3deg);-webkit-mask:radial-gradient(circle,transparent 28%,#000 62%);mask:radial-gradient(circle,transparent 28%,#000 62%)}
 #flash{position:fixed;inset:0;pointer-events:none;background:#fff3dc;opacity:0}
@@ -3128,7 +3129,7 @@ function spawnSquad(){
   if(DCQ&&DCQ.length){const q=DCQ.shift(),GT=MAP==='desert'?DS_GATE:DC_GATE;let gi=DC_GO.indexOf(q.gate),G=GT[q.gate];for(let t=0;t<8&&Math.hypot(G[0]-P.pos.x,G[1]-P.pos.z)<30;t++){gi=(gi+1)%8;G=GT[DC_GO[gi]]}
     const types=toSpawn.splice(0,q.types.length),a=Math.atan2(G[0],G[1]),k=types.length>6?3:types.length>3?2:1,groups=Array.from({length:k},()=>[]);types.forEach((t,i)=>groups[i%k].push(t));
     const r=mkRng(seedOf('dcsq',stage,wave*100+(++sqN)));groups.forEach((g,i)=>{const ang=a+Math.PI/2,off=(i-(k-1)/2)*7;openPortal(freeSpot(G[0]+Math.sin(ang)*off,G[1]+Math.cos(ang)*off,6,r),g)});
-    sqT=0;sqLast=types.length;toast('敵の増援が接近');return}
+    sqT=0;sqLast=types.length;mimi('敵の増援が接近しています');return}
   const r=demo?rnd:mkRng(seedOf('sq',stage,wave*100+(++sqN)));
   const n=Math.min(toSpawn.length,8+Math.floor(r()*5)+Math.min(5,stage)),types=toSpawn.splice(0,n);
   let a;if(sqDir==null)a=r()*TAU;else a=sqDir+(r()-.5)*Math.PI*.9;sqDir=a;
@@ -3138,7 +3139,7 @@ function spawnSquad(){
   else if(Math.hypot(ox-P.pos.x,oz-P.pos.z)<34){ox=-ox;oz=-oz}
   const k=types.length>6?3:types.length>3?2:1,groups=Array.from({length:k},()=>[]);/* contiguous chunks so an Ullr team / a Dvalin pack comes out of one portal */const per=Math.ceil(types.length/k);types.forEach((t,i)=>groups[Math.min(k-1,Math.floor(i/per))].push(t));
   groups.forEach((g,i)=>{const ang=a+Math.PI/2,off=(i-(k-1)/2)*7;openPortal(freeSpot(ox+Math.sin(ang)*off+(r()-.5)*3,oz+Math.cos(ang)*off+(r()-.5)*3,6,r),g)});
-  sqT=0;sqLast=n;toast('敵の増援が接近');
+  sqT=0;sqLast=n;mimi('敵の増援が接近しています');
 }
 // ===== boss entrance: after the drop the camera turns to a huge time-space gate that groans open, the boss steps out of it,
 // roars (the queen opens her jaws and rears up), the gate closes and the fight begins. Tap / key to skip after a moment =====
@@ -3263,7 +3264,7 @@ function dropWarn(g){if(!g)return;scene.remove(g);g.traverse(o=>{if(o.geometry)o
 // FENRIR: BARRAGE (plants its feet, the two shoulder cannons fire shells in turn onto the player's spot) and CHARGE
 // (paws the ground like a bull with a front leg while a red line shows the lane, then rams horns-first; chains 2-3 in PHASE 2+)
 // FENRIR (HARD+): both back cannons fire a beam at once; they start splayed wide and scissor in toward the player (NIGHTMARE: and back out again)
-function fenTwinStart(e,p){e.tw={a0:Math.atan2(P.pos.x-p.x,P.pos.z-p.z),L:[makeLine(2.6),makeLine(2.6)],B:[]};toast('FENRIR 双砲ビーム！ 2本の線の間か外へ');SFX.bossCrouch(p);play('warp',{v:.8,rate:.7})}
+function fenTwinStart(e,p){e.tw={a0:Math.atan2(P.pos.x-p.x,P.pos.z-p.z),L:[makeLine(2.6),makeLine(2.6)],B:[]};mimi('FENRIR の双砲ビームです！ 2本の線の間か外へ逃げてください');SFX.bossCrouch(p);play('warp',{v:.8,rate:.7})}
 function fenTwin(e,p,dt,yawTo){const X=e.tw,NM=DIF>=2,CH=1.2,FT=NM?3.2:1.9,op=.6;
   const ang=k=>{if(e.fs==='tcharge')return op;const u=Math.min(1,e.ft/FT);return NM?op*Math.abs(Math.cos(u*Math.PI)):op*(1-u)+.03};
   if(e.fs==='tcharge')X.a0=yawTo;e.m.rotation.set(0,X.a0,0);e.yaw=X.a0;
@@ -3278,7 +3279,7 @@ function fenTwin(e,p,dt,yawTo){const X=e.tw,NM=DIF>=2,CH=1.2,FT=NM?3.2:1.9,op=.6
   else if(e.fs==='tfire'){shake=Math.max(shake,.35);if(e.ft>=FT){for(const L of X.L)dropFx(L);for(const B of X.B)if(B){dropFx(B[0]);dropFx(B[1])}e.tw=null;megaLoop(false);e.fs=null;e.fcd=(DIF>=2?3.5:4.5)+rnd()*2;e.cd=Math.max(e.cd,1)}}}
 function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e.phs||0,u=e.ru;
   if(!e.fs){if(e.fcd==null){e.fcd=4;e.fk=0}e.fcd-=dt;if(e.fcd>0||e.bs)return false;e.fk++;e.fs=DIF>0&&e.fk%3===0&&d<90?'tcharge':(e.fk%2&&d>10)||d>34?'paw':'aim';e.ft=0;e.fn=0;if(e.fs==='tcharge')fenTwinStart(e,p);
-    if(e.fs==='paw'){e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14);toast('FENRIR 突進！ 赤い線から離れろ');bossVoice(e,p,.9,.6)}else{toast('FENRIR 肩砲の連射！ 赤い円から離れろ');SFX.bossCrouch(p)}}
+    if(e.fs==='paw'){e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14);mimi('FENRIR の突進です！ 赤い線から離れてください');bossVoice(e,p,.9,.6)}else{mimi('FENRIR の肩砲が来ます！ 赤い円から離れてください');SFX.bossCrouch(p)}}
   e.ft+=dt;const yawTo=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
   if(e.fs==='paw'){const T=ph>=2?1.1:1.5;e.fd.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.yaw=yawTo;e.m.rotation.set(0,yawTo,0);
     if(u){u.uP.value+=dt*11;u.uU.value=Math.min(1,e.ft/T)*.6;u.uA.value*=.8}const n=Math.floor(e.ft*11/Math.PI);if(n!==e.pn){e.pn=n;if(n%2){tv.set(p.x+e.fd.x*e.r*.8,.4,p.z+e.fd.z*e.r*.8);for(let k=0;k<4;k++)puff(t3.set(tv.x+(rnd()-.5)*3,.4,tv.z+(rnd()-.5)*3),1.3,0x5a4a3a,.8);spark(tv,3,6);SFX.bossStep(tv)}}
@@ -3289,7 +3290,7 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     /* horns-first into a gas tank: the tank blows up in its face and FENRIR is left reeling (stunned) */
     const gt=props.find(pr=>pr.alive&&pr.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1.5);
     if(gt){hitProp(gt,1e9);e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;const dm=e.max*.05;e.hp-=dm;e.flash=.2;if(e.hp<=0){kill(e);return true}
-      toast('FENRIR がガスタンクに激突！ 今がチャンス');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);if(u){u.uA.value=0;u.uU.value=0;u.uP.value=0}return true}
+      mimi('FENRIR がガスタンクに激突！ 今がチャンスです！');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);if(u){u.uA.value=0;u.uU.value=0;u.uP.value=0}return true}
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(e.wl){e.wl.position.set(p.x,.1,p.z)}
     if(bossSmash(t3.set(p.x+e.fd.x*(e.r+1.5),0,p.z+e.fd.z*(e.r+1.5)),1)){/* rams a building: it comes down and the charge ends there (no stun) */if(NM())bossBarrage(e,p,ph>=2?26:20,12);e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru)e.ru.uU.value=.6;e.fn=9;return true}
     if(!e.hitP&&d<e.r+2.5&&P.y<5){e.hitP=true;t2.copy(e.fd).negate();damage(ph>=2?340:280,t2,P.pos.clone().setY(2),'FENRIRの角突進',1);P.vel.addScaledVector(e.fd,30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2)}
@@ -3315,7 +3316,7 @@ function bossJump(e,p,d,dt){if(e.kind==='quad'||!e.kind)return false;
     for(let k=0;k<10&&inBld(tg,6);k++){tg.x+=(rnd()-.5)*14;tg.z+=(rnd()-.5)*14}e.to=tg;SFX.bossCrouch(p);bossVoice(e,p,1.1,.5)}
   e.jt+=dt;
   if(e.js==='crouch'){const k=Math.min(1,e.jt/(e.jc>0?.55:.95)),q=k*k;e.m.scale.set(1+.14*q,1-.38*q,1+.14*q);p.y=e.y*(1-.38*q);if(rnd()<.4)puff(tv.set(p.x+(rnd()-.5)*8,.4,p.z+(rnd()-.5)*8),1.2,0x5a4a3a,.3);
-    if(e.jt>=(e.jc>0?.55:.95)){e.js='air';e.jt=0;e.warn=makeWarn(e.to,13);toast(eName(e)+' 跳躍！ 赤い円から離れろ');SFX.thrust(true);SFX.boom(2.5,p);shake=Math.max(shake,.7);
+    if(e.jt>=(e.jc>0?.55:.95)){e.js='air';e.jt=0;e.warn=makeWarn(e.to,13);mimi(eName(e)+' が跳びました！ 赤い円から離れてください');SFX.thrust(true);SFX.boom(2.5,p);shake=Math.max(shake,.7);
       const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=2.5;g.m.visible=true;for(let k=0;k<14;k++)puff(tv.set(p.x+(rnd()-.5)*10,.5,p.z+(rnd()-.5)*10),2+rnd()*1.5,0x5a4a3a,.8)}}
   else if(e.js==='air'){const T=(e.phs||0)>=2?1.6:2.2,u=Math.min(1,e.jt/T);p.x=e.from.x+(e.to.x-e.from.x)*u;p.z=e.from.z+(e.to.z-e.from.z)*u;p.y=e.y+4*40*u*(1-u);
     const st=u<.5?1:1+(u-.5)*.2;e.m.scale.set(.9,1.16*st,.9);for(const L of e.legs)L.hip.rotation.y=Math.sin(L.ph)*.5;
@@ -3361,7 +3362,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
         if(e.k%3===0){for(let q=0;q<2;q++){const to=new V(P.pos.x+P.vel.x*1.2+(rnd()-.5)*8,0,P.pos.z+P.vel.z*1.2+(rnd()-.5)*8);lobShell(t3.clone(),to,'JORMUNGANDRの重砲弾')}}
         else for(let q=0;q<4;q++)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;t.mz.getWorldPosition(t3);tv.set(P.pos.x+P.vel.x*.3-t3.x,P.y+2.4-t3.y,P.pos.z+P.vel.z*.3-t3.z).normalize();tv.x+=(rnd()-.5)*.06;tv.z+=(rnd()-.5)*.06;eShoot(e,tv,24,75,'org',2.3,t3.clone());SFX.enemyShot(t3)},q*110)}
       e.cd=(e.k%3===0?2.4:1.7)*.85}
-    if(e.rcd<=0&&d>14&&!e.js){e.as='curl';e.at=0;e.bn=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(8);toast('JORMUNGANDR ローリング突進！ 赤い線から離れろ');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p)}
+    if(e.rcd<=0&&d>14&&!e.js){e.as='curl';e.at=0;e.bn=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(8);mimi('JORMUNGANDR のローリング突進です！ 赤い線から離れてください');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p)}
     return true}
   e.at+=dt;
   if(e.as==='curl'){const k=Math.min(1,e.at/.6);e.bodyG.scale.setScalar(1-.55*k);e.bodyG.visible=k<.85;e.ball.visible=k>.3;e.ball.scale.setScalar(.5+.5*k);for(const L of e.legs)L.hip.visible=k<.6;
@@ -3384,7 +3385,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     const gt=props.find(pr=>pr.alive&&pr.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1.5);
     if(gt){hitProp(gt,1e9);e.as='stun';e.at=0;e.bs='stun';e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;
       const dm=e.max*.05;e.hp-=dm;e.flash=.2;if(e.hp<=0){kill(e);return true}
-      toast('JORMUNGANDR がガスタンクに激突！ 今がチャンス');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);return true}
+      mimi('JORMUNGANDR がガスタンクに激突！ 今がチャンスです！');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);return true}
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);
     if(rnd()<.8)puff(tv.set(p.x-e.bdir.x*3+(rnd()-.5)*3,.4,p.z-e.bdir.z*3+(rnd()-.5)*3),1.6+rnd(),0x5a4a3a,.5);if(rnd()<.5)spark(tv.set(p.x,.3,p.z),2,8);
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+1.8&&P.y<5&&now-(e.rh||0)>.9){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(380,t2,P.pos.clone().setY(2),'JORMUNGANDRのローリング突進');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,8);shake=Math.max(shake,1.1);SFX.bossLand(P.pos);
@@ -3473,19 +3474,19 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
   e.tyaw=la(e.tyaw,ty,dt*1.5);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
   p.x+=(ux*want-uz*sd*.8)*e.spd*1.5*dt;p.z+=(uz*want+ux*sd*.8)*e.spd*1.5*dt;
   if(e.rcd==null)e.rcd=2.5;e.rcd-=dt;
-  if(e.rcd<=0&&d>12&&!(e.tsl>0)&&!e.hsp){e.hs='aim';e.ht=0;e.hk=ph>=2?3:ph>=1?2:1;e.bdir=new V(ux,0,uz);e.wl=makeLine(7);toast(e.hk>1?'HRUNGNIR 連続突撃！ 赤い線から離れろ':'HRUNGNIR 突撃！ 赤い線から離れろ');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);return true}
+  if(e.rcd<=0&&d>12&&!(e.tsl>0)&&!e.hsp){e.hs='aim';e.ht=0;e.hk=ph>=2?3:ph>=1?2:1;e.bdir=new V(ux,0,uz);e.wl=makeLine(7);mimi(e.hk>1?'HRUNGNIR の連続突撃です！ 赤い線から離れてください':'HRUNGNIR の突撃です！ 赤い線から離れてください');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);return true}
   // TAIL SPIN: hugging it is punished — a ring around it, then the tail sweeps a full circle low over the sand (jump it or back off)
   if(e.hsp){const S=e.hsp;S.t+=dt;if(S.t<.9){if(e.warn){e.warn.position.set(p.x,.07,p.z);const W=e.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-S.t/.9));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*16))}if(e.tail)e.tail.rotation.x=-.35;return true}
     if(e.warn){dropWarn(e.warn);e.warn=null;SFX.thrust(true);play('screech',sp(p,.8,.5))}const k=Math.min(1,(S.t-.9)/.6);e.tyaw=S.y0+k*TAU*S.dr;const ta=e.tyaw+Math.PI;
     if(e.tail)e.tail.rotation.x=.4;if(rnd()<.9)puff(t3.set(p.x+Math.sin(ta)*8,.4,p.z+Math.cos(ta)*8),1.8,0x9a7048,.8);propsAoe(t3.set(p.x+Math.sin(ta)*7,1,p.z+Math.cos(ta)*7),3,9999);
     if(!S.hit&&d<11.5&&P.y<3.4){const pa=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=Math.atan2(Math.sin(pa-ta),Math.cos(pa-ta));if(Math.abs(df)<.5){S.hit=1;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?250:220,t2,P.pos.clone().setY(2),'HRUNGNIRの尾の回転');P.vel.addScaledVector(t2,-24);P.vy=Math.max(P.vy,7);shake=Math.max(shake,1)}}
     if(k>=1){e.hsp=null;e.cd=Math.max(e.cd,1)}return true}
-  e.hspc=(e.hspc==null?3:e.hspc)-dt;if(e.hspc<=0&&d<12&&!(e.tsl>0)){e.hspc=ph>=2?5:ph>=1?6.5:8;e.hsp={t:0,y0:e.tyaw,dr:rnd()<.5?1:-1};dropWarn(e.warn);e.warn=makeWarn(p,11);toast('HRUNGNIR 尾の回転！ 跳ぶか離れろ');bossVoice(e,p,1,.4);return true}
+  e.hspc=(e.hspc==null?3:e.hspc)-dt;if(e.hspc<=0&&d<12&&!(e.tsl>0)){e.hspc=ph>=2?5:ph>=1?6.5:8;e.hsp={t:0,y0:e.tyaw,dr:rnd()<.5?1:-1};dropWarn(e.warn);e.warn=makeWarn(p,11);mimi('HRUNGNIR が尾を振り回します！ 跳ぶか離れてください');bossVoice(e,p,1,.4);return true}
   // tail slam: warning ring at the player's spot, stinger stabs down, leaves a venom pool
   if(e.tsl>0){const was=e.tsl;e.tsl-=dt;if(was>.47&&e.tsl<=.47&&e.tp){e.muz.getWorldPosition(t3);lobShell(t3.clone(),e.tp.clone(),'HRUNGNIRの尾撃',{T:.29,R:.2,dmg:0,h:9,sz:2.4});SFX.thrust(false)}const W=e.tw&&e.tw.userData;if(W){W.inner.scale.setScalar(Math.max(.02,e.tsl/1.1));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*16))}
     if(e.tsl<=.18&&!e.tdone){e.tdone=1;dropWarn(e.tw);e.tw=null;const c=e.tp;explode(c.clone().setY(1),1.8,true);SFX.bossLand(c);shake=Math.max(shake,.7);addPool(c.x,c.z,5.5,ph>=2?8:6,60,'HRUNGNIRの毒だまり');
       const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<5.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(200*(1-dd/8),t2,P.pos.clone().setY(2),'HRUNGNIRの尾撃',1)}}}
-  e.tcd=(e.tcd==null?5:e.tcd)-dt;if(e.tcd<=0&&!(e.tsl>0)&&d>9&&d<34){e.tcd=(ph>=2?5.5:ph>=1?7:8.5)+rnd()*1.5;e.tsl=1.1;e.tdone=0;const tx=P.pos.x+P.vel.x*.8,tz=P.pos.z+P.vel.z*.8;e.tp=new V(tx,0,tz);e.tw=makeWarn(e.tp,5.5);toast('HRUNGNIR 尾の毒針！ 赤い円から離れろ');play('screech',sp(p,.5,.4))}
+  e.tcd=(e.tcd==null?5:e.tcd)-dt;if(e.tcd<=0&&!(e.tsl>0)&&d>9&&d<34){e.tcd=(ph>=2?5.5:ph>=1?7:8.5)+rnd()*1.5;e.tsl=1.1;e.tdone=0;const tx=P.pos.x+P.vel.x*.8,tz=P.pos.z+P.vel.z*.8;e.tp=new V(tx,0,tz);e.tw=makeWarn(e.tp,5.5);mimi('HRUNGNIR の毒針です！ 赤い円から離れてください');play('screech',sp(p,.5,.4))}
   // sand spray: scoop sand with the claws, shotgun cone
   e.ssc=(e.ssc==null?3:e.ssc)-dt;if(e.ssc<=0&&d<24&&d>e.r+3&&!(e.tsl>0)){e.ssc=(ph>=1?4.6:5.8)+rnd();e.sw=.6;for(let k=0;k<5;k++)puff(t3.set(p.x+ux*5+(rnd()-.5)*4,.4,p.z+uz*5+(rnd()-.5)*4),1.2,0x9a7048,.3);setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;const ux2=Math.sin(e.tyaw),uz2=Math.cos(e.tyaw),a0=Math.atan2(ux2,uz2),n=ph>=2?9:7;curVol=++eVol;for(let q=0;q<n;q++){const a=a0+(q/(n-1)-.5)*1.0;eShoot(e,t2.set(Math.sin(a),.08,Math.cos(a)).normalize(),17+rnd()*4,40,'yel',1.5,new V(p.x+ux2*4,2.4,p.z+uz2*4))}curVol=0;
     for(let k=0;k<10;k++)puff(t3.set(p.x+ux2*5+(rnd()-.5)*4,1.2+rnd()*2,p.z+uz2*5+(rnd()-.5)*4),1.7,0x9a7048,2.2);SFX.clank(false)},260)}
@@ -3555,7 +3556,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
     /* its back breaks the surface as it swims (like the intro) */wormArch(e,1.7+.7*Math.abs(Math.sin(now*2.6+e.ph)),0,9);e.cpose=1;
     if((ph>=1||DIF>=1)&&!e.lpd&&e.wt>1&&d>13&&d<46){/* HARD+: leaps from the first form */e.lpc=0;nidLeapStart(e,p)}
     else if(d<10||e.wt>9){e.ws='warn';e.wt=0;e.warn=makeWarn(p,9,WARN_DIG);e.lpd=false;nidRing(e).visible=true;
-      toast('NIDHOGG 流砂！ 引き込まれる前に赤い円から離れろ');bossVoice(e,p,.55,.6);SFX.bossCrouch(p);SFX.boom(1.2,p)}}
+      mimi('NIDHOGG の流砂です！ 引き込まれる前に赤い円から離れてください');bossVoice(e,p,.55,.6);SFX.bossCrouch(p);SFX.boom(1.2,p)}}
   else if(e.ws==='lprep'||e.ws==='leap'){nidLeap(e,p,d,dt,ph)}
   else if(e.ws==='nstun'){e.hid=false;e.ext=Math.min(1,e.ext+dt*3);lean=1.5+Math.sin(now*7)*.8;stunStars(e,t2.set(Math.sin(e.tyaw),0,Math.cos(e.tyaw)));if(e.wt>2){stunStarsOff(e);e.ws='emerged';e.wt=0;e.wm=null;e.vT=.6}}
   else if(e.ws==='warn'){e.hid=true;if(d>2)p.addScaledVector(t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),(ph>=2?5:4)*dt);e.warn.position.set(p.x,.07,p.z);X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=1+Math.sin(now*14)*.25;shake=Math.max(shake,.3);
@@ -3570,7 +3571,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
 }}
   else if(e.ws==='burst'){e.ext=Math.min(1,e.wt/.3);lean=2;if(e.wt>=.55){if(e.nA<(ph>=2?3:ph>=1?2:1)){e.ws='dive';e.wt=0;e.quick=1}else{e.ws='emerged';e.wt=0;e.vT=.5}}}
   else if(e.ws==='emerged'&&!e.wm){const o=ph>=1?['spit','vortex']:['spit'];e.wm=o[(e.wmi=(e.wmi==null?-1:e.wmi)+1)%o.length];e.wt=0;e.hid=false;
-    if(e.wm==='vortex'){nidRing(e);e.bm.visible=true;e.vT=1;toast('NIDHOGG 流砂！ 引き込まれるな');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
+    if(e.wm==='vortex'){nidRing(e);e.bm.visible=true;e.vT=1;mimi('NIDHOGG の流砂です！ 引き込まれないでください');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
   else if(e.ws==='emerged'&&e.wm==='vortex'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw+=dt*1.2;lean=3;const B=e.bm,dur=ph>=2?5:4.2,f=Math.min(1,e.wt/.6)*Math.min(1,(dur-e.wt)/.4);
     B.visible=false;const Q=nidQS();SINK.x=p.x;SINK.z=p.z;SINK.R=26*Q;SINK.D=(Q>1?11:7)*Math.max(0,f);groundSink();nidSuck(e,p,dt,SINK.R,true);if(e.ws==='nstun')return true;
     /* sand streams spiral down the funnel */if(rnd()<dt*60*Q){const a=rnd()*TAU,r=5+rnd()*20*Q;e.vsp=e.vsp||[];puff(t3.set(p.x+Math.cos(a)*r,-sinkAt(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)+.4,p.z+Math.sin(a)*r),1.6+rnd(),0x9a7048,.2)}if(rnd()<dt*10)spark(t3.set(p.x+(rnd()-.5)*6,-SINK.D+1,p.z+(rnd()-.5)*6),2,6);
@@ -3592,7 +3593,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
 // NIDHOGG PHASE 2+: LEAP — the head bursts out of the ground at the mound, the whole worm arcs through the air over the player
 // and dives into a marked spot beyond; PHASE 3 chains two. The root rides under the head so hits land on the visible worm.
 function nidLeapStart(e,p){const A=new V(p.x,0,p.z),dir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),B=new V(P.pos.x+dir.x*13,0,P.pos.z+dir.z*13),R=Math.hypot(B.x,B.z);if(R>ARENA-8)B.multiplyScalar((ARENA-8)/R);
-  e.ws='lprep';e.wt=0;e.lA=A;e.lB=B;e.lH=16;e.warn=makeWarn(B,9,WARN_DIG);e.lHit=e.lLand=false;toast('NIDHOGG 跳び移り！ 着地点の赤い円から離れろ');bossVoice(e,p,.7,.6);SFX.bossCrouch(p)}
+  e.ws='lprep';e.wt=0;e.lA=A;e.lB=B;e.lH=16;e.warn=makeWarn(B,9,WARN_DIG);e.lHit=e.lLand=false;mimi('NIDHOGG が跳んできます！ 着地点の赤い円から離れてください');bossVoice(e,p,.7,.6);SFX.bossCrouch(p)}
 function nidLeap(e,p,d,dt,ph){const X=e.ex,A=e.lA,B=e.lB,dist=A.distanceTo(B),arc=Math.hypot(dist,e.lH*2)*1.1,Lf=Math.min(1.2,NIDS*(X.nm?X.nm.Ls:3)/arc);/* the root faces along the leap so the curve is laid in its own frame (back up, belly down) — with no turn the body's roll depended on the world direction and some leaps came out belly-up */e.tyaw=Math.atan2(B.x-A.x,B.z-A.z);e.spin=0;
   if(e.ws==='lprep'){e.hid=true;p.set(A.x,e.y,A.z);X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=1+Math.sin(now*20)*.35;shake=Math.max(shake,.3);if(rnd()<.8)puff(t3.set(A.x+(rnd()-.5)*8,.4,A.z+(rnd()-.5)*8),1.6,0x9a7048,2);
     const W=e.warn.userData;W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*12));wormArch(e,-2,0,6);e.cpose=1;
@@ -3604,7 +3605,7 @@ function nidLeap(e,p,d,dt,ph){const X=e.ex,A=e.lA,B=e.lB,dist=A.distanceTo(B),ar
   if(!e.lHit&&u<1.05){const hx=A.x+(B.x-A.x)*Math.min(u,1),hz=A.z+(B.z-A.z)*Math.min(u,1),hy=4*e.lH*u*(1-u);if(Math.hypot(P.pos.x-hx,P.pos.z-hz,((P.y+2)-hy)*(P.y+2>hy?.5:1))<7){e.lHit=true;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(ph>=2?300:260,t2,P.pos.clone().setY(2),'NIDHOGGの跳び移り',1);P.vel.addScaledVector(t2,-18);P.vy=Math.max(P.vy,12)}}
   if(!e.lLand&&u>=1){e.lLand=true;dropWarn(e.warn);e.warn=null;const c=B.clone().setY(1);explode(c,3.6,true);for(let k=0;k<22;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);SFX.bossLand(c);shake=Math.max(shake,1.4);propsAoe(c,10,9999);bossCrush(c,10);
     const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}
-    if(DIF>=2){/* NIGHTMARE: diving in throws up a great ring barrage (two rings, the second offset into the gaps of the first) */bossRing(e,c,32,13,'org',2.6,75,2.2);setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossRing(e,c,32,10,'org',2.6,75,2.2)},280);toast('NIDHOGG 全方位弾幕！ すき間を抜けろ')}}
+    if(DIF>=2){/* NIGHTMARE: diving in throws up a great ring barrage (two rings, the second offset into the gaps of the first) */bossRing(e,c,32,13,'org',2.6,75,2.2);setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossRing(e,c,32,10,'org',2.6,75,2.2)},280);mimi('NIDHOGG の全方位弾幕です！ すき間を抜けてください')}}
   if(u>=1+Lf){p.set(B.x,e.y,B.z);e.lpc=(e.lpc||0)+1;if(ph>=2&&e.lpc<2&&d>8){nidLeapStart(e,p)}else{e.ws='under';e.wt=0;e.ext=0;e.lpd=true;e.hid=true}}}
 // ===== breakable shields / claws: shatter into flying shards with a crack =====
 const SHARDS=[],shardG=new THREE.BoxGeometry(1,1,1);
@@ -3686,7 +3687,7 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
   if(e.lhp==null)e.lhp=e.hp;const dmg=e.lhp-e.hp;
   if(dmg>0){const fx=Math.sin(e.m.rotation.y),fz=Math.cos(e.m.rotation.y),dx=(P.pos.x-p.x)/(d||1),dz=(P.pos.z-p.z)/(d||1),front=fx*dx+fz*dz>.3;
     if(e.cs==='guard'&&front){e.hp+=dmg*.9;e.gm+=dmg*.9;if(now-(e.gk||0)>.09){e.gk=now;BG.g.getWorldPosition(t3);spark(t3,4,16);play('clankL',sp(t3,.7,.35))}
-      const f=Math.min(1,e.gm/GT);BG.mat.color.copy(BG.base).lerp(iceM.color,f*.8);if(e.gm>=GT){e.cs='stagger';e.ct=0;e.gm=0;shatter(BG.g,0xd4eaf4,14,true);BG.g.visible=true;BG.mat.color.copy(BG.base);toast('AEGIR ガードブレイク！ 今だ');banner('GUARD BREAK')}}
+      const f=Math.min(1,e.gm/GT);BG.mat.color.copy(BG.base).lerp(iceM.color,f*.8);if(e.gm>=GT){e.cs='stagger';e.ct=0;e.gm=0;shatter(BG.g,0xd4eaf4,14,true);BG.g.visible=true;BG.mat.color.copy(BG.base);mimi('AEGIR のガードが崩れました！ 今です！');banner('GUARD BREAK')}}
     else if(e.cs==='stagger')e.hp-=dmg*.3}
   e.lhp=e.hp;
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;e.tyaw=la(e.tyaw,ty,dt*(e.cs==='stagger'?0:1.6));
@@ -3702,7 +3703,7 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
   if(e.cs!=='stagger')e.bodyG.position.y=e.y;
   SM.arm.rotation.y=-.3;SM.up.rotation.x=-.3-sk*.9;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15+sk*.7;SM.fin.rotation.y=-(.15+snap*.5);
   // state machine
-  if(e.cs==='guard'){if(e.ct>(ph>=1?4:5)){e.cs='attack';e.ct=0;e.sn=ph>=2?5:ph>=1?4:3;e.sT=.7;toast('AEGIR 鋏を振り上げた！ 斬撃が来る')}}
+  if(e.cs==='guard'){if(e.ct>(ph>=1?4:5)){e.cs='attack';e.ct=0;e.sn=ph>=2?5:ph>=1?4:3;e.sT=.7;mimi('AEGIR が鋏を振り上げました！ 斬撃が来ます')}}
   else if(e.cs==='attack'){e.sT-=dt;if(e.sT<=0&&e.sn>0){e.sn--;e.sT=ph>=2?.7:.9;e.sw=.45;setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;BG.g.getWorldPosition(t3);const a=Math.atan2(P.pos.x-t3.x,P.pos.z-t3.z)+(rnd()-.5)*.15;fireSlash(t3,new V(Math.sin(a),0,Math.cos(a)),'AEGIRの斬撃');if(ph>=2){for(const o of[-.35,.35])fireSlash(t3,new V(Math.sin(a+o),0,Math.cos(a+o)),'AEGIRの斬撃')}play('bshot',sp(t3,.6,.5));SFX.clank(true);shake=Math.max(shake,.3)},220)}
     if(e.sn<=0&&e.sT<-1){e.cs='guard';e.ct=0}}
   else{if(rnd()<.2)spark(t3.set(p.x+(rnd()-.5)*5,p.y+1,p.z+(rnd()-.5)*5),1,6);if(e.ct>3){e.cs='attack';e.ct=0;e.sn=ph>=1?4:3;e.sT=.6}}
@@ -3757,9 +3758,9 @@ function makeWhale(mt){const cy=24,root=new THREE.Group(),body=new THREE.Group()
 function whaleSp(e,p,d,dt,ph,X){
   if(!e.sp){e.spc=(e.spc==null?5:e.spc)-dt;if(e.spc>0||e.ccd<2)return false;
     const opts=ph>=1?['spout','halo','song']:['spout'];const k=opts[(e.spi=(e.spi||0)+1)%opts.length];e.sp=k;e.wst=0;e.sf=0;
-    if(k==='spout'){toast('BALDR 潮吹き！ 赤い円から離れろ');bossVoice(e,p,.9,.5)}
-    if(k==='halo'){toast('BALDR ヘイロー光線！ 赤い円から逃げ続けろ');e.bp=new V(P.pos.x,0,P.pos.z);dropWarn(e.warn);e.warn=makeWarn(e.bp,3.6);SFX.bossCrouch(p)}
-    if(k==='song'){e.ws='song';e.wt=0;e.sa=rnd()*TAU;e.sT=0;toast('BALDR の歌… らせん弾幕が来る');bossVoice(e,p,.5,.8)}
+    if(k==='spout'){mimi('BALDR の潮吹きです！ 赤い円から離れてください');bossVoice(e,p,.9,.5)}
+    if(k==='halo'){mimi('BALDR のヘイロー光線です！ 赤い円から逃げ続けてください');e.bp=new V(P.pos.x,0,P.pos.z);dropWarn(e.warn);e.warn=makeWarn(e.bp,3.6);SFX.bossCrouch(p)}
+    if(k==='song'){e.ws='song';e.wt=0;e.sa=rnd()*TAU;e.sT=0;mimi('BALDR の歌を検知…… らせん弾幕が来ます');bossVoice(e,p,.5,.8)}
     return true}
   if(e.ws==='song')return true;
   e.wst+=dt;
@@ -3788,13 +3789,13 @@ function bossWhale(e,p,d,dt){if(e.kind!=='whale')return false;const ph=e.phs||0,
     e.tyaw=la(e.tyaw,Math.atan2(vx,vz),dt*1.2);roll=-sd*.25;e.alt+=(24-e.alt)*Math.min(1,dt*1.2);const busy=whaleSp(e,p,d,dt,ph,X);
     if(!busy)e.bcd-=dt;if(e.bcd<=0){e.bcd=(ph>=2?1.8:ph>=1?2.4:3);curVol=++eVol;for(const pt of X.ports){pt.o.getWorldPosition(t3);const side=pt.sd*(Math.cos(e.tyaw)*(P.pos.x-p.x)-Math.sin(e.tyaw)*(P.pos.z-p.z))>0;if(!side&&ph<2)continue;
         const ax=P.pos.x-t3.x,az=P.pos.z-t3.z,a0=Math.atan2(ax,az),dy=(P.y+2-t3.y)/Math.hypot(ax,az);for(let q=-2;q<=2;q++){const a=a0+q*.13;eShoot(e,t2.set(Math.sin(a),dy,Math.cos(a)).normalize(),13+Math.abs(q),55,'mag',2.6,t3.clone())}}curVol=0;SFX.bossShot(p)}
-    if(!busy&&e.ws==='cruise')e.ccd-=dt;if(e.ccd<=0&&d>14&&!busy&&e.ws==='cruise'){e.ws='aim';e.wt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);e.chain=ph>=2?2:1;toast('BALDR 突撃！ 赤い線から離れろ');bossVoice(e,p,.6,.6)}}
+    if(!busy&&e.ws==='cruise')e.ccd-=dt;if(e.ccd<=0&&d>14&&!busy&&e.ws==='cruise'){e.ws='aim';e.wt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);e.chain=ph>=2?2:1;mimi('BALDR の突撃です！ 赤い線から離れてください');bossVoice(e,p,.6,.6)}}
   else if(e.ws==='aim'){t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(t2,Math.min(1,dt*3)).normalize();e.tyaw=Math.atan2(e.bdir.x,e.bdir.z);e.alt+=(14-e.alt)*Math.min(1,dt*2);pitch=.18;
     const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=e.tyaw;W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));if(e.wt>1.2){e.ws='dive';e.wt=0;dropFx(e.wl);e.wl=null;SFX.thrust(true);e.tr=Math.min(60,d+14)}}
   else if(e.ws==='dive'){const v=ph>=1?40:34;p.x+=e.bdir.x*v*dt;p.z+=e.bdir.z*v*dt;e.tr-=v*dt;e.alt+=(4.6-e.alt)*Math.min(1,dt*4);pitch=.12;
     if(e.alt<7){propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*5,.5,p.z-e.bdir.z*4+(rnd()-.5)*5),2+rnd(),0xe8f0f4,1.5);if(rnd()<.5)spark(t3.set(p.x,.4,p.z),2,10);shake=Math.max(shake,.4)}
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<6&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?400:340,t2,P.pos.clone().setY(2),'BALDRの突撃');P.vel.addScaledVector(t2,-28);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1.2)}
-    t3.set(p.x+e.bdir.x*(e.r+1),1.5,p.z+e.bdir.z*(e.r+1));if(e.tr<=0||(e.alt<7&&inBld(t3,1))||Math.hypot(t3.x,t3.z)>ARENA-3){e.ws='stuck';e.wt=0;explode(t3.clone().setY(1),3,true);SFX.bossLand(t3);shake=Math.max(shake,1.3);for(let k=0;k<18;k++)puff(t3.clone().set(t3.x+(rnd()-.5)*10,.6,t3.z+(rnd()-.5)*10),2.5,0xe8f0f4,2);toast('BALDR が地面にはまった！ 今だ')}}
+    t3.set(p.x+e.bdir.x*(e.r+1),1.5,p.z+e.bdir.z*(e.r+1));if(e.tr<=0||(e.alt<7&&inBld(t3,1))||Math.hypot(t3.x,t3.z)>ARENA-3){e.ws='stuck';e.wt=0;explode(t3.clone().setY(1),3,true);SFX.bossLand(t3);shake=Math.max(shake,1.3);for(let k=0;k<18;k++)puff(t3.clone().set(t3.x+(rnd()-.5)*10,.6,t3.z+(rnd()-.5)*10),2.5,0xe8f0f4,2);mimi('BALDR が地面にはまりました！ 今がチャンスです！')}}
   else if(e.ws==='song'){e.alt+=(20-e.alt)*Math.min(1,dt*1.5);X.halo.rotation.y+=dt*8;X.hg.material.opacity=.5+.3*Math.sin(now*10);X.hg.scale.setScalar(1.3+.15*Math.sin(now*6));roll=Math.sin(e.wt*2)*.08;pitch=-.08;
     const dur=ph>=2?4.2:3.4;if(e.wt>.8&&e.wt<.8+dur){e.sT-=dt;if(e.sT<=0){e.sT=.11;const arms=ph>=2?5:4,dS=e.wt<.8+dur/2?1:-1;e.sa+=dS*.23;const o=_pv.set(p.x,e.alt+1,p.z),RR=Math.max(18,Math.min(45,d)),dy=-(o.y-2)/RR;curVol=++eVol;
       for(let k=0;k<arms;k++){const a=e.sa+k*TAU/arms;eShoot(e,t2.set(Math.sin(a),dy,Math.cos(a)).normalize(),17,55,'mag',2.4,o.clone())}curVol=0;if(rnd()<.3)SFX.bossShot(p)}}
@@ -3881,7 +3882,7 @@ function tentacleAI(e,p,d,dt){if(!e.base){e.base=p.clone().setY(-1);e.tipP=e.bas
     if(k>=1){e.ts='lie';e.tt=0;e.slams++;shake=Math.max(shake,1);SFX.bossLand(e.tg);for(let q=0;q<16;q++){const u=q/15;puff(t3.set(B.x+(e.tg.x-B.x)*u,.6,B.z+(e.tg.z-B.z)*u),2,0xe8f2f8,1.5)}explode(e.tg.clone().setY(1),1.8,true);
       _ta.copy(B).setY(1);_tb.copy(e.tg).setY(1);if(segHit(_ta,_tb,_tc.set(P.pos.x,1,P.pos.z),4.2)&&P.y<4){t2.set(e.tg.x-B.x,0,e.tg.z-B.z).normalize();t2.set(-t2.z,0,t2.x);damage(260,t2,P.pos.clone().setY(2),'NAGLFARの触手');P.vel.addScaledVector(t2,-14)}
       propsAoe(e.tg,4,9999);bossCrush(e.tg,4)}}
-  else if(e.ts==='swAim'){if(!e.wl){const dx=P.pos.x-B.x,dz=Math.min(SHORE-3,P.pos.z)-B.z;e.sL=cl(Math.hypot(dx,dz)+6,28,62);const ac=Math.atan2(dx,dz);e.sdr=rnd()<.5?1:-1;e.sa0=ac-e.sdr*1.15;e.sa1=ac+e.sdr*1.15;e.wl=makeFan(B,e.sL,e.sa0,e.sa1);toast('触手なぎ払い！ ジャンプでかわせ');play('screech',sp(B,.35,.5))}
+  else if(e.ts==='swAim'){if(!e.wl){const dx=P.pos.x-B.x,dz=Math.min(SHORE-3,P.pos.z)-B.z;e.sL=cl(Math.hypot(dx,dz)+6,28,62);const ac=Math.atan2(dx,dz);e.sdr=rnd()<.5?1:-1;e.sa0=ac-e.sdr*1.15;e.sa1=ac+e.sdr*1.15;e.wl=makeFan(B,e.sL,e.sa0,e.sa1);mimi('触手のなぎ払いです！ ジャンプでかわしてください');play('screech',sp(B,.35,.5))}
     const a=e.sa0;e.tipP.set(B.x+Math.sin(a)*e.sL*.8,6+Math.sin(now*6)*.4,B.z+Math.cos(a)*e.sL*.8);e.arc=4;e.wl.userData.fill.material.opacity=.1+.18*Math.abs(Math.sin(now*14));if(e.tt>1.4){e.ts='sweep';e.tt=0;dropFx(e.wl);e.wl=null;SFX.thrust(true)}}
   else if(e.ts==='sweep'){const k=Math.min(1,e.tt/1.0),a=e.sa0+(e.sa1-e.sa0)*k;e.tipP.set(B.x+Math.sin(a)*e.sL,1.2,B.z+Math.cos(a)*e.sL);e.arc=1.2;shake=Math.max(shake,.3);
     if(rnd()<.9)puff(t3.set(e.tipP.x,.5,e.tipP.z),2,0xe8f2f8,1.5);propsAoe(e.tipP,3,9999);bossCrush(e.tipP,3);
@@ -3897,24 +3898,24 @@ function bossNaglfar(e,p,d,dt){if(e.kind!=='naglfar')return false;const ph=e.phs
   // shelling comes in waves: a quiet spell, then a creeping barrage — rows of shells walking across the pier (from the shore inland, or back), plus one aimed at the player each row
   /* one big attack at a time (barrage, main cannon, missiles, tentacle sweep) with a short breather after each, so the pier never turns into a mess */
   const busy=()=>e.wv||e.mc||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw))||(e.rest>0);if(e.rest>0)e.rest-=dt;const wasBusy=e.bz;e.bz=!!(e.wv||e.mc||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw)));if(wasBusy&&!e.bz)e.rest=ph>=2?2.2:3;
-  e.ccd=(e.ccd==null?3:e.ccd)-dt;if(e.ccd<=0&&!busy()){e.wv=ph>=2?7:ph>=1?6:5;e.wT=0;e.wk=0;e.wd=e.wd?0:1;toast('NAGLFAR 一斉砲撃！ 着弾の列が迫る')}
+  e.ccd=(e.ccd==null?3:e.ccd)-dt;if(e.ccd<=0&&!busy()){e.wv=ph>=2?7:ph>=1?6:5;e.wT=0;e.wk=0;e.wd=e.wd?0:1;mimi('NAGLFAR の一斉砲撃です！ 着弾の列が迫ってきます')}
   if(e.wv){e.wT-=dt;if(e.wT<=0){e.wT=ph>=2?.45:.6;const k=e.wk++,n=ph>=1?8:6,z=e.wd?SHORE-8-k*14:-ARENA+12+k*14;
       for(let i=0;i<n;i++){const t=X.tur[i%3];t.mz.getWorldPosition(t3);lobShell(t3.clone(),new V((i/(n-1)-.5)*ARENA*1.6+(rnd()-.5)*6,0,Math.min(SHORE-2,z+(rnd()-.5)*5)),'NAGLFARの艦砲',{T:1.9,R:5.5,dmg:200,h:28,sz:2.8})}
       X.tur[k%3].mz.getWorldPosition(t3);lobShell(t3.clone(),new V(P.pos.x+P.vel.x*1.6,0,Math.min(SHORE-2,P.pos.z+P.vel.z*1.6)),'NAGLFARの艦砲',{T:1.9,R:6,dmg:210,h:28,sz:3});
       for(const t of X.tur){t.mz.getWorldPosition(t3);explode(t3.clone(),1.2,true)}SFX.boom(2,p);shake=Math.max(shake,.3);if(--e.wv<=0){e.wv=0;e.ccd=ph>=2?3.5:ph>=1?4.5:5.5}}}
   if(ph>=1){e.vcd=(e.vcd==null?2:e.vcd)-dt;if(e.vcd<=0&&!e.wv&&!e.mc){e.vcd=ph>=2?3:3.8;const t=X.tur[Math.floor(rnd()*X.tur.length)];t.mz.getWorldPosition(t3);tv.set(P.pos.x-t3.x,P.y+2-t3.y,P.pos.z-t3.z).normalize();const a0=Math.atan2(tv.x,tv.z);curVol=++eVol;for(let q=-3;q<=3;q++){const a=a0+q*.08;eShoot(e,t2.set(Math.sin(a),tv.y,Math.cos(a)).normalize(),22,80,'org',2.6,t3.clone())}curVol=0;SFX.bossShot(p)}}
   e.tcd=(e.tcd==null?2:e.tcd)-dt;const nT=enemies.filter(o=>o.type==='tentacle'&&!o.sw).length,cap=e.coreOn?3:ph>=2?2:ph>=1?2:1;
-  if(e.tcd<=0&&nT<cap&&!e.wv){e.tcd=ph>=2?4:5.5;const x=cl(P.pos.x+(rnd()-.5)*30,-ARENA*.7,ARENA*.7);spawn('tentacle',new V(x,0,SHORE+5));const en=enemies[enemies.length-1];en.par=e;en.mat=.01;toast('触手が来る！ 赤い線から離れろ')}
+  if(e.tcd<=0&&nT<cap&&!e.wv){e.tcd=ph>=2?4:5.5;const x=cl(P.pos.x+(rnd()-.5)*30,-ARENA*.7,ARENA*.7);spawn('tentacle',new V(x,0,SHORE+5));const en=enemies[enemies.length-1];en.par=e;en.mat=.01;mimi('触手が来ます！ 赤い線から離れてください')}
   if(false){e.rcd=(e.rcd==null?2:e.rcd)-dt;if(e.rcd<=0){e.rcd=1.2;const a=rnd()*TAU,rr=rnd()*30;lobShell(new V((rnd()-.5)*40,14,NG_Z),new V(P.pos.x+Math.cos(a)*rr,0,Math.min(SHORE-2,P.pos.z+Math.sin(a)*rr)),'NAGLFARの艦砲',{T:2.4,R:5,dmg:180,h:24,sz:2.6})}}
   // tentacle SWEEP: one tentacle rises and sweeps a wide fan across the pier, low to the ground (jump over it)
   e.wcd=(e.wcd==null?6:e.wcd)-dt;if(e.wcd<=0&&!busy()){e.wcd=ph>=2?7:ph>=1?8.5:10;const x=cl(P.pos.x+(rnd()-.5)*20,-ARENA*.6,ARENA*.6);spawn('tentacle',new V(x,0,SHORE+5));const en=enemies[enemies.length-1];en.par=e;en.mat=.01;en.sw=1}
-  if(ph>=1){e.gcd=(e.gcd==null?5:e.gcd)-dt;if(e.gcd<=0&&!busy()){e.gcd=ph>=2?10:13;const n=ph>=2?2:1;toast('NAGLFAR 大型ミサイル発射！ 撃ち落とせ');
+  if(ph>=1){e.gcd=(e.gcd==null?5:e.gcd)-dt;if(e.gcd<=0&&!busy()){e.gcd=ph>=2?10:13;const n=ph>=2?2:1;mimi('NAGLFAR が大型ミサイルを発射！ 撃ち落としてください');
       for(let k=0;k<n;k++){spawn('gmsl',new V(-8+k*14,0,NG_Z+1));const en=enemies[enemies.length-1];en.mat=.01;en.dl=k*.9;if(k){const a=rnd()*TAU;en.ox=Math.cos(a)*16;en.oz=Math.sin(a)*16}}}}
   if(nglMain(e,p,dt,ph,X))return true;
   nglCore(e,p,dt,ph,X);return true}
 // MAIN CANNON (PHASE 2+): the bow gun charges, a red line tracks the player and locks, then a heavy beam rakes along the line
 function nglMain(e,p,dt,ph,X){const M=X.main;M.mz.getWorldPosition(t3);const o=_pv2.set(t3.x,0,t3.z),dx0=e.mcD?e.mcD.x:P.pos.x-o.x,dz0=e.mcD?e.mcD.z:P.pos.z-o.z;M.g.rotation.y=la(M.g.rotation.y,Math.atan2(-dx0,-dz0),dt*2);
-  if(!e.mc){if(ph<1||e.wv||e.rest>0||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw)))return false;e.mcd=(e.mcd==null?4:e.mcd)-dt;if(e.mcd>0)return false;e.mc='charge';e.mt2=0;e.mcD=null;dropFx(e.wl);e.wl=makeLine(8);toast('NAGLFAR 主砲チャージ！ 赤い線から離れろ');SFX.bossCrouch(p);bossVoice(e,p,.6,.6)}
+  if(!e.mc){if(ph<1||e.wv||e.rest>0||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw)))return false;e.mcd=(e.mcd==null?4:e.mcd)-dt;if(e.mcd>0)return false;e.mc='charge';e.mt2=0;e.mcD=null;dropFx(e.wl);e.wl=makeLine(8);mimi('NAGLFAR が主砲をチャージ中！ 赤い線から離れてください');SFX.bossCrouch(p);bossVoice(e,p,.6,.6)}
   e.mt2+=dt;
   if(e.mc==='charge'){if(e.mt2<2||!e.mcD){e.mcD=new V(P.pos.x-o.x,0,Math.min(SHORE-2,P.pos.z)-o.z);e.mcL=e.mcD.length()+20;e.mcD.normalize()}
     const W=e.wl.userData;e.wl.position.set(o.x,.09,o.z);e.wl.rotation.y=Math.atan2(e.mcD.x,e.mcD.z);W.fill.scale.z=e.mcL;e.wl.children.forEach(c=>c.scale.z=e.mcL);W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*(e.mt2>2?26:12)));
@@ -3928,7 +3929,7 @@ function nglMain(e,p,dt,ph,X){const M=X.main;M.mz.getWorldPosition(t3);const o=_
   return false}
 // FINAL PHASE: the parasite's true body heaves up out of the hull — a huge eye that fires spreads; while it is out NAGLFAR takes 1.3x damage
 function nglCore(e,p,dt,ph,X){
-  if(ph>=2&&!e.coreOn){e.coreOn=1;e.cT=0;X.core.visible=true;e.nlhp=e.hp;toast('寄生体の本体が出現！ 今なら大ダメージ');play('vRumble',{v:1.5,rate:.8});shake=Math.max(shake,1.5)}
+  if(ph>=2&&!e.coreOn){e.coreOn=1;e.cT=0;X.core.visible=true;e.nlhp=e.hp;mimi('寄生体の本体が出てきました！ 今なら大ダメージです');play('vRumble',{v:1.5,rate:.8});shake=Math.max(shake,1.5)}
   if(!e.coreOn)return;const C=X.core;e.cT+=dt;const k=Math.min(1,e.cT/2.2);C.position.y=-5+13*k*(2-k);C.rotation.z=Math.sin(now*1.3)*.06;C.scale.setScalar(1.45+Math.sin(now*2.2)*.04);X.eye.lookAt(P.pos.x,P.y+2,P.pos.z);
   if(k<1){shake=Math.max(shake,.4);if(rnd()<.8){X.eye.getWorldPosition(t3);puff(tv.set(t3.x+(rnd()-.5)*14,t3.y-4,t3.z+(rnd()-.5)*6),2.6,0x4a2c6e,2)}}
   const dd=e.nlhp-e.hp;if(dd>0)e.hp-=dd*.3;e.nlhp=e.hp;if(e.hp<=0){kill(e);return}
@@ -3959,13 +3960,13 @@ function makeTurtle(mt){const cy=3.4,root=new THREE.Group(),g=new THREE.Group();
   return{root,legs,cy,s:6.5,kind:'turtle',body,muz,head,ex:{crater,vlight,lava,vol,plates,head,tail}}}
 // SURTR forms: PHASE 2 blows the crater open (bigger volcano, spin charge unlocked); FINAL PHASE shatters the shell plates and exposes the magma
 function turtlePhase(e,tg){const X=e.ex;X.crater.getWorldPosition(t3);
-  if(tg===1){explode(t3.clone(),3.5);for(let k=0;k<10;k++)spark(t3,4,18);X.vol.scale.setScalar(1.18);X.vol.position.y+=.25;e.rcd=2.5;toast('SURTR 火口が吹き飛んだ！')}
+  if(tg===1){explode(t3.clone(),3.5);for(let k=0;k<10;k++)spark(t3,4,18);X.vol.scale.setScalar(1.18);X.vol.position.y+=.25;e.rcd=2.5;mimi('SURTR の火口が吹き飛びました！')}
   if(tg===2){const pl=X.plates.filter((q,i)=>i%5!==0&&q.visible);let n=0;for(const q of pl){if(rnd()<.55){q.visible=false;q.getWorldPosition(t3);if(n++<12)setTimeout(()=>explode(t3.clone(),1.4,true),n*60);puff(t3,2,0x2a2220,3)}}
-    X.vol.scale.setScalar(1.3);e.rcd=1.5;toast('SURTR 甲羅が砕けた！ 溶岩が噴き出す');if(DIF>=2)e.mega={t:0,v:0}}}
+    X.vol.scale.setScalar(1.3);e.rcd=1.5;mimi('SURTR の甲羅が砕けました！ 溶岩が噴き出します');if(DIF>=2)e.mega={t:0,v:0}}}
 // NIGHTMARE, on entering the final form: GREAT ERUPTION. It braces and charges (the crater glows white-hot, the ground shakes), then
 // three volleys of lava shells rain over the whole arena; every shell marks its landing spot with a red circle, the safe ground is outside them
 function surtrMega(e,p,dt,X){const M=e.mega;M.t+=dt;X.crater.getWorldPosition(t3);const CH=3.2;
-  if(M.t<CH){const k=M.t/CH;if(!M.an){M.an=1;banner('大噴火');toast('SURTR 大噴火の予兆！ 降ってくる溶岩弾の赤い円の外へ逃げろ');bossVoice(e,p,.6,.7);SFX.bossCrouch(p)}
+  if(M.t<CH){const k=M.t/CH;if(!M.an){M.an=1;banner('大噴火');mimi('SURTR に大噴火の予兆！ 溶岩弾の赤い円の外へ逃げてください');bossVoice(e,p,.6,.7);SFX.bossCrouch(p)}
     shake=Math.max(shake,.2+k*.5);e.bodyG.position.y=e.y+Math.sin(now*50)*.08*k;X.vol.scale.setScalar(1.3*(1+Math.sin(now*34)*.03*k));X.vlight.intensity=6+k*14;X.lava.color.setRGB(1,.4+k*.5,.15+k*.6);
     if(rnd()<dt*40)puff(tv.set(t3.x+(rnd()-.5)*2,t3.y+.5,t3.z+(rnd()-.5)*2),2+rnd()*2,0x2e2420,6+k*6);if(rnd()<dt*12)spark(t3,3,10+k*14);return}
   e.bodyG.position.y=e.y;X.lava.color.setRGB(1,.55,.2);
@@ -3977,7 +3978,7 @@ function surtrMega(e,p,dt,X){const M=e.mega;M.t+=dt;X.crater.getWorldPosition(t3
 function turtleTuck(e,X,k){X.head.position.z=7.1-2.6*k;X.head.scale.setScalar(1-.75*k);X.tail.scale.setScalar(1-.8*k);for(const L of e.legs){L.hip.scale.set(1,1-.7*k,1);L.hip.visible=k<.95}e.bodyG.position.y=e.y-1.3*k}
 function turtleSpin(e,p,d,dt,ph,X){
   if(!e.ts){if(ph<1||e.es)return false;if(e.rcd==null)e.rcd=3;e.rcd-=dt;if(e.rcd>0||d<16)return false;
-    e.ts='tuck';e.tt=0;e.spin=e.spin||0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(12);toast('SURTR 甲羅回転突撃！ 赤い線から離れろ');bossVoice(e,p,.7,.5);SFX.bossCrouch(p)}
+    e.ts='tuck';e.tt=0;e.spin=e.spin||0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(12);mimi('SURTR の回転突撃です！ 赤い線から離れてください');bossVoice(e,p,.7,.5);SFX.bossCrouch(p)}
   e.tt+=dt;const fin=ph>=2;
   if(e.ts==='tuck'){const k=Math.min(1,e.tt/.8);turtleTuck(e,X,k);e.spin+=dt*k*k*14;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(tv,Math.min(1,dt*3)).normalize();
     const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z);W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));if(rnd()<.6)puff(tv.set(p.x+(rnd()-.5)*9,.4,p.z+(rnd()-.5)*9),1.8,0x6a5038,.5);
@@ -3999,7 +4000,7 @@ function turtleSpin(e,p,d,dt,ph,X){
 function turtleFissure(e,p,d,ph){e.fsc=(e.fsc==null?4:e.fsc);if(e.fsc>0||e.es||d<14||d>60)return;e.fsc=(ph>=2?6.5:ph>=1?8:10)+rnd()*2;
   const a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),lines=ph>=2?[-.38,0,.38]:ph>=1?[-.22,.22]:[0],n=Math.ceil((d+12)/5);
   for(const da of lines)for(let k=0;k<n;k++){const r=8+k*5;eruptAt(p.x+Math.sin(a0+da)*r,p.z+Math.cos(a0+da)*r,3.2,.8+k*.12,{lava:1,dmg:190,pool:3.5,dps:60,by:'SURTRの地割れ'})}
-  SFX.bossLand(p);shake=Math.max(shake,.9);explode(p.clone().setY(1),2.4);for(let k=0;k<12;k++)puff(tv.set(p.x+(rnd()-.5)*12,.5,p.z+(rnd()-.5)*12),2,0x6a5038,.9);toast('SURTR 地割れ！ 溶岩の列から離れろ')}
+  SFX.bossLand(p);shake=Math.max(shake,.9);explode(p.clone().setY(1),2.4);for(let k=0;k<12;k++)puff(tv.set(p.x+(rnd()-.5)*12,.5,p.z+(rnd()-.5)*12),2,0x6a5038,.9);mimi('SURTR の地割れです！ 溶岩の列から離れてください')}
 function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||0,X=e.ex;
   if(e.mega&&!e.ts){surtrMega(e,p,dt,X);return true}
   if(turtleSpin(e,p,d,dt,ph,X))return true;
@@ -4009,7 +4010,7 @@ function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||
   X.crater.getWorldPosition(t3);const heat=e.es==='erupt'?1:e.es==='rumble'?.75:.3+.12*Math.sin(now*3);X.vlight.intensity=2+heat*7;X.lava.color.setRGB(1,.3+heat*.25,.08+heat*.08);
   if(rnd()<dt*(e.es?28:5))puff(tv.set(t3.x+(rnd()-.5)*1.2,t3.y+.4,t3.z+(rnd()-.5)*1.2),1.4+rnd()*(e.es?2.6:1),e.es?0x2e2420:0x6a5e56,e.es?7:2.2);
   if(e.ecd==null)e.ecd=4;
-  if(!e.es){e.ecd-=dt;if(e.ecd<=0){e.es='rumble';e.et=0;toast('SURTR 噴火の予兆！ 赤い円から離れろ');bossVoice(e,p,.75,.5);SFX.bossCrouch(p)}}
+  if(!e.es){e.ecd-=dt;if(e.ecd<=0){e.es='rumble';e.et=0;mimi('SURTR に噴火の予兆！ 赤い円から離れてください');bossVoice(e,p,.75,.5);SFX.bossCrouch(p)}}
   else{e.et+=dt;
     if(e.es==='rumble'){shake=Math.max(shake,.22);e.bodyG.position.y=e.y+Math.sin(now*45)*.06;X.vol.scale.setScalar(1+Math.sin(now*30)*.02);if(e.et>1.2){e.es='erupt';e.et=0;e.vn=0;e.vT=0;e.bodyG.position.y=e.y;X.vol.scale.setScalar(1)}}
     else{e.vT-=dt;const nV=ph>=2?8:ph>=1?6:5;
@@ -4080,7 +4081,7 @@ function bossBeam(e,p,d,dt){
     if(e.sst<=0){e.sst=0;stunStarsOff(e);e.bcd=Math.max(e.bcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}return true}
   if((e.phs||0)>=2){e.spw=(e.spw||2)-dt;if(e.spw<=0&&enemies.length<40){e.spw=2.6;for(let k=0;k<3;k++){const a=rnd()*TAU;spawn('drone',new V(p.x-Math.sin(e.m.rotation.y)*5+Math.cos(a)*2,0,p.z-Math.cos(e.m.rotation.y)*5+Math.sin(a)*2))}puff(tv.set(p.x,2,p.z),3,0x2f6a2a,.6)}}
   if(!e.bs){if(e.bcd==null)e.bcd=5;e.bcd-=dt;if(e.bcd>0||e.js||d>120)return false;
-    e.bs='charge';e.bt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);toast('超大型ビーム チャージ中！ 赤い射線から離れろ');play('warp',{v:1,rate:.55});play('bcrouch',{v:.9,rate:.7})}
+    e.bs='charge';e.bt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);mimi('超大型ビームをチャージ中！ 赤い射線から離れてください');play('warp',{v:1,rate:.55});play('bcrouch',{v:.9,rate:.7})}
   e.bt+=dt;e.muz.getWorldPosition(t3);
   if(e.bs==='charge'){
     if(e.bt<1.5){tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(tv,Math.min(1,dt*2.6)).normalize()}
@@ -4120,13 +4121,13 @@ function stunStars(e,fw){if(!e.stars){const g=new THREE.Group();for(let i=0;i<5;
   const g=e.stars,p=e.m.position,R=Math.max(2.4,e.r*.55),S=Math.max(1.9,e.r*.42);g.position.set(p.x+(fw?fw.x*e.r*.5:0),p.y+e.starH,p.z+(fw?fw.z*e.r*.5:0));
   g.children.forEach((st,i)=>{const a=now*3.4+i/5*TAU;st.position.set(Math.cos(a)*R,Math.sin(a*2)*.3,Math.sin(a)*R);st.scale.setScalar(S*(.8+.2*Math.sin(now*9+i*2)))})}
 function stunStarsOff(e){if(!e.stars)return;scene.remove(e.stars);for(const st of e.stars.children)st.material.dispose();e.stars=null}
-function kill(e){const i=enemies.indexOf(e);if(i<0)return;stunStarsOff(e);if(e.type==='guard'&&e.hp<=0&&e.shp>0){gAbsorb(e);if(e.hp>0)return}achSis(e.type);if(e.type!=='boss'&&e.wl){dropFx(e.wl);e.wl=null}if(e.type==='tentacle'){if(e.par&&enemies.includes(e.par)&&!e.par.wipe&&e.wipe!==1){e.par.hp-=e.par.max*.04;e.par.flash=.2;toast('触手を撃破！ NAGLFARに大ダメージ');if(e.par.hp<=0)setTimeout(()=>kill(e.par),0)}}if(e.warn&&e.type!=='boss'){dropWarn(e.warn);e.warn=null}if(e.tw){dropWarn(e.tw);e.tw=null}
+function kill(e){const i=enemies.indexOf(e);if(i<0)return;stunStarsOff(e);if(e.type==='guard'&&e.hp<=0&&e.shp>0){gAbsorb(e);if(e.hp>0)return}achSis(e.type);if(e.type!=='boss'&&e.wl){dropFx(e.wl);e.wl=null}if(e.type==='tentacle'){if(e.par&&enemies.includes(e.par)&&!e.par.wipe&&e.wipe!==1){e.par.hp-=e.par.max*.04;e.par.flash=.2;mimi('触手を撃破！ NAGLFAR に大ダメージです');if(e.par.hp<=0)setTimeout(()=>kill(e.par),0)}}if(e.warn&&e.type!=='boss'){dropWarn(e.warn);e.warn=null}if(e.tw){dropWarn(e.tw);e.tw=null}
   if(e.type==='boss'&&e.js==='air'){e.hp=Math.max(e.hp,1);return}
   if(state==='play'&&!TUT&&!TEST&&!e.wipe){dexAdd(e);dropScrap(e);xsDrop(e);dqEv('kill',e.type)}else if(state==='play'&&!TUT&&!TEST){dexAdd(e);dropScrap(e)}
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);if(dd>.5&&state==='play'&&(e===lockT||e.type==='boss'))popE(e,dd,now-(e.crt||-9)<.5?'crit':'big');e.dacc=0}
   if(e.type==='boss'){if(e.kind==='nidhogg'&&SINK.D){SINK.D=0;groundSink()}dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;dropFx(e.bm);dropFx(e.bc);dropFx(e.gsh);if(e.glow)e.glow.visible=false;e.bs=null;megaLoop(false);e.js=null;e.m.scale.set(1,1,1);enemies.splice(i,1);if(lockT===e)lockT=null;score+=5000;dying.push({e,t:0,next:0});toSpawn=[];for(const q of portals)scene.remove(q.g);portals.length=0;for(const b of eb){b.on=false;b.m.visible=false}const rest=enemies.slice();rest.forEach(o=>o.wipe=1);rest.forEach((o,k)=>setTimeout(()=>{if(enemies.includes(o))kill(o)},300+k*90));return}
-  if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)toast('大型ミサイルを撃墜！')}
-  explode(e.m.position,{gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15);if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+={gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type]*(e.elite?3:1);if(e.elite&&!e.wipe)toast('強化個体を撃破！');if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,0x2a5a40,.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;
+  if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)mimi('大型ミサイルを撃墜しました！')}
+  explode(e.m.position,{gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15);if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+={gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type]*(e.elite?3:1);if(e.elite&&!e.wipe)mimi('強化個体を撃破しました！');if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,0x2a5a40,.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}scene.remove(e.m);e.mt.dispose();enemies.splice(i,1);if(lockT===e)lockT=null;
 }
 let eVol=0,curVol=0;const volHit=new Map();
 function eShoot(e,dir,spd,dmg,col,size,from3){const b=eb[ei++%eb.length];b.vol=curVol||++eVol;b.by=e?eName(e)+'の'+({shooter:'酸弾',flyer:'光弾',sniper:'狙撃',guard:'三連射',mortar:'砲撃',boss:'砲撃'}[e.type]||'攻撃'):'';if(from3){b.m.position.copy(from3);b.v.copy(dir).normalize().multiplyScalar(spd)}else{b.m.position.set(e.m.position.x,2.6,e.m.position.z);b.v.copy(dir).setY(0).normalize().multiplyScalar(spd)}if(P.clk)b.v.applyAxisAngle(up,(rnd()<.5?-1:1)*(.25+rnd()*.5));b.col=col||'red';b.sk=null;b.m.material=ebMats[b.col];b.m.scale.setScalar(size||1.5);b.life=7;b.dmg=dmg;b.on=true;b.m.visible=true}
@@ -4240,7 +4241,9 @@ function lbCheck(){if(TUT||STF||STQ)return;const day=dqDay();if(LBS.d===day||!$(
   $('lbG').innerHTML=LB.map((r,k)=>`<div class="lbd${k<i?' got':''}${k===i?' now':''}${r.xs?' big':''}">DAY ${k+1}${r.xs?XNI:SCRI}<b>${r.xs?'×'+r.xs:r.sc}</b></div>`).join('');
   $('lbW').classList.remove('hide');play('ui',{v:.6})}
 $('lbOk').addEventListener('click',()=>{const day=dqDay();if(LBS.d!==day){const r=LB[LBS.n%7];SCRAP+=r.sc;if(r.xs)XSH+=r.xs;LBS={n:LBS.n+1,d:day};try{localStorage.setItem('rg_lb',JSON.stringify(LBS))}catch(e){}saveScrap();saveXS();play('reward',{v:.9});toast(`スクラップ ${r.sc}${r.xs?` ・${XN.n} ${r.xs}`:''} を受け取った`);renderMenu()}$('lbW').classList.add('hide');setTimeout(lvPop,300)});
-function toast(t){$('toast').textContent=t;$('toast').style.opacity=1;toastT=1.2}
+function toast(t){$('toast').classList.remove('mi');$('toast').textContent=t;$('toast').style.opacity=1;toastT=1.2}
+// MIMIR, the support AI, calls out boss attacks and openings in battle: her icon and name in a small comms box
+function mimi(t){const el=$('toast');el.classList.add('mi');el.innerHTML=`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`;el.style.opacity=1;toastT=2.4;play('ui',{v:.1,rate:2.3,pv:.1})}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`)}
 function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
@@ -4416,7 +4419,7 @@ function bmList(){$('dtD').classList.remove('on');$('dtW').classList.remove('on'
   const nx=BMQ.findIndex((q,i)=>!BM.c[i]&&BM.p[i]<q.n);
   $('dlyList').innerHTML=`<div class="bmAi"><span class="tp">${STC.ai.svg}</span><p><b>ミミ</b>${nx<0?'すべて達成しました。報酬を受け取ってください。':`次のおすすめは「${BMQ[nx].t}」です。`}</p></div>`+BMQ.map((q,i)=>{const p=BM.p[i],done=p>=q.n,c=BM.c[i];return `<div class="dq d0${done?' done':''}${c?' got':''}"><b>${q.t}</b><div class="dg"><i style="width:${(p/q.n*100).toFixed(1)}%"></i></div><div class="dm"><span class="dqn">${p} / ${q.n}</span><span class="rw">報酬 ${SCRI}${q.sc}${q.xs?` ${XNI}${q.xs}`:''}</span></div>${c||done?`<button data-i="${i}"${done&&!c?'':' disabled'}>${c?'受取済み':'受け取る'}</button>`:`<button class="go" data-go="${i}">移動 ▶</button>`}</div>`}).join('');
   $('dlyW').classList.remove('hide');play('ui',{v:.4})}
-function bmClaim(i){const q=BMQ[i];if(!q||BM.c[i]||BM.p[i]<q.n)return;BM.c[i]=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();bmSave();play('reward',{v:.9});renderMenu();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`);if(!bmOn()){toast('ミミ：初心者ミッションはすべて完了です。お見事です、パイロット');DTAB='d'}openDaily()}
+function bmClaim(i){const q=BMQ[i];if(!q||BM.c[i]||BM.p[i]<q.n)return;BM.c[i]=1;SCRAP+=q.sc;if(q.xs)XSH+=q.xs;saveScrap();saveXS();bmSave();play('reward',{v:.9});renderMenu();toast(`報酬 スクラップ ${q.sc}${q.xs?` ・${XN.n} ${q.xs}`:''} を受け取った`);if(!bmOn()){mimi('初心者ミッションはすべて完了です。お見事です、パイロット');DTAB='d'}openDaily()}
 function bmChip(){const c=$('bmChip');if(!c)return;const on=bmOn()&&!STQ&&typeof onHome==='function'&&onHome()&&$('dlyW').classList.contains('hide');c.classList.toggle('hide',!on);if(!on)return;c.classList.toggle('old',!HH());
   const nx=BMQ.findIndex((q,i)=>!BM.c[i]&&BM.p[i]<q.n),t=bmReady()?'報酬を受け取れます':nx<0?'':BMQ[nx].t;if(c.dataset.t!==t){c.dataset.t=t;c.querySelector('i').textContent=t}c.classList.toggle('rdy',bmReady())}
 setInterval(bmChip,700);
@@ -4444,7 +4447,7 @@ function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');pla
   if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミ：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミ：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミ：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミ：準備ができたら「出撃」！'}]));
   else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
   else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップすると付け替えられます',end:'ミミ：付け替え完了です。「決定」で閉じましょう'}])}
-  else if(q.k==='dclaim'){DTAB='d';openDaily();toast('ミミ：デイリーミッションを達成したら「受け取る」を押してください')}}
+  else if(q.k==='dclaim'){DTAB='d';openDaily();mimi('デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
 let a2Evt=null;const a2Std=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const a2iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -4840,7 +4843,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=228;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=229;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4910,7 +4913,7 @@ function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;
   else if(e.kind==='hrungnir'&&!(e.stn>0)){e.stn=2;if(e.hs){e.hs=null;dropFx(e.wl);e.wl=null;e.rcd=Math.max(e.rcd||0,2.5)}e.hk=0}
   else if(e.kind==='nidhogg'&&e.ws!=='nstun'&&e.ws!=='lprep'&&e.ws!=='leap'){nidStun(e)}
   else if(e.kind==='spider'&&!(e.sst>0)){e.sst=(e.phs||0)>=2?2.5:3.5;if(e.bs){e.bs=null;if(e.bm)e.bm.visible=e.bc.visible=false;if(e.glow)e.glow.visible=false;dropFx(e.wl);e.wl=null;megaLoop(false)}}
-  else return;toast(eName(e)+' が爆発に巻き込まれた！ 今がチャンス');bossVoice(e,p,1.4,0,.8);if(SET.slow)slowT=Math.max(slowT,.3)}
+  else return;mimi(eName(e)+' が爆発に巻き込まれました！ 今がチャンスです！');bossVoice(e,p,1.4,0,.8);if(SET.slow)slowT=Math.max(slowT,.3)}
 function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,true);const W=$('ldW');W.classList.remove('hide','out');ldProg();const cv=$('ldCv');
   if(!LD){const Rr=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});Rr.setPixelRatio(Math.min(2,devicePixelRatio||1));const S=new THREE.Scene();S.add(new THREE.HemisphereLight(0xffe8d0,0x302018,1.05));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(2,3,2.5);S.add(dl);const rl=new THREE.DirectionalLight(0x7fe0ff,.5);rl.position.set(-3,1.5,-2);S.add(rl);
     LD={R:Rr,S,C:new THREE.PerspectiveCamera(32,1,.1,100),q:null,a:.6,t0:performance.now(),run:true}}
@@ -5744,7 +5747,7 @@ function dswReset(){if(DSW.b&&!arenaBoss&&MAP==='desert'){scene.fog.near=DSW.b[0
 const _dsc=new THREE.Color(),_dsc0=new THREE.Color(),_dsS=new THREE.Color(0xc89a62);
 function dustTick(dt){if(state==='pause')return;const act=MAP==='desert'&&DIF>=2&&!TUT&&!demo&&!arenaBoss&&(state==='play'||state==='drop'||state==='trans');
   if(!act){if(DSW.b||DSW.k||DSW.on)dswReset();else DSW.t=45;return}
-  if(state==='play'){DSW.t-=dt;if(!DSW.on&&DSW.t<=0){DSW.on=1;DSW.t=17;banner('SANDSTORM');toast('砂嵐が来る！ 視界が悪くなる')}else if(DSW.on&&DSW.t<=0){DSW.on=0;DSW.t=60+rnd()*25}}
+  if(state==='play'){DSW.t-=dt;if(!DSW.on&&DSW.t<=0){DSW.on=1;DSW.t=17;banner('SANDSTORM');mimi('砂嵐が来ます！ 視界が悪くなります')}else if(DSW.on&&DSW.t<=0){DSW.on=0;DSW.t=60+rnd()*25}}
   DSW.k+=((DSW.on?1:0)-DSW.k)*Math.min(1,dt*.6);if(DSW.k<.002&&!DSW.on){if(DSW.b)dswReset();return}
   if(!DSW.b)DSW.b=[scene.fog.near,scene.fog.far,scene.fog.color.getHex()];const k=DSW.k,B=DSW.b;
   scene.fog.far=B[1]-(B[1]-48)*k;scene.fog.near=B[0]*(1-k)+3*k;_dsc0.setHex(B[2]);_dsc.copy(_dsc0).lerp(_dsS,k);scene.fog.color.copy(_dsc);
@@ -5759,7 +5762,7 @@ function weatherTick(dt){dustTick(dt);sinkFx(dt);dcTick(dt);harborTick(dt);const
     SNOW=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.85,depthWrite:false}));SNOW.frustumCulled=false;scene.add(SNOW)}
   SNOW.visible=true;SNOW.position.set(cam.position.x,0,cam.position.z);const ps=SNOW.geometry.attributes.position,A=ps.array,wind=4+WX.k*22;
   for(let i=0;i<A.length;i+=3){A[i+1]-=dt*(5+(i%7));A[i]+=dt*wind*(.6+(i%5)*.1);if(A[i+1]<0){A[i+1]=40;A[i]=(rnd()-.5)*90;A[i+2]=(rnd()-.5)*90}if(A[i]>45)A[i]-=90}ps.needsUpdate=true;
-  if(state==='play'&&!arenaBoss){WX.t-=dt;if(!WX.on&&WX.t<=0){WX.on=1;WX.t=12;banner('BLIZZARD');toast('吹雪が来る！ 視界が悪くなる')}else if(WX.on&&WX.t<=0){WX.on=0;WX.t=30+rnd()*15}}else if(state==='play'&&arenaBoss){WX.on=0}
+  if(state==='play'&&!arenaBoss){WX.t-=dt;if(!WX.on&&WX.t<=0){WX.on=1;WX.t=12;banner('BLIZZARD');mimi('吹雪が来ます！ 視界が悪くなります')}else if(WX.on&&WX.t<=0){WX.on=0;WX.t=30+rnd()*15}}else if(state==='play'&&arenaBoss){WX.on=0}
   WX.k+=((WX.on?1:0)-WX.k)*Math.min(1,dt*.7);scene.fog.far=WXF-(WXF-70)*WX.k;scene.fog.near=Math.min(60,scene.fog.far*.3);SNOW.material.size=.28+WX.k*.25}
 function bodyTick(dt){const act=AB.body.act>0;hailTick();
   if(cfg.A==='overload'){const u=act?1-AB.body.act/(ABIL.overload.dur+(U.abX.overload||0)):0;
