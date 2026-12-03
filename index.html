@@ -1241,13 +1241,13 @@ function buildDesert(boss,free){const volc=boss&&stage>=3;
 // desert boss arenas (fixed). dune [x,z,R,h], pil [x,z,height], rock [x,z,R], crack [x,z,heading], pool [x,z,R]
 const DS_BOSS={
   1:{dune:[[20,30,12,.45],[-32,18,10,.4],[38,-20,14,.5],[-18,-40,11,.4],[0,52,15,.55],[-54,-6,12,.45],[56,24,10,.35]],
-     pil:[[34,34,8],[-38,30,9],[44,-30,7],[-30,-42,8],[-6,30,8],[28,-4,7],[-44,-4,8]],
-     rock:[[16,-14,2],[-20,8,1.6],[60,0,2.2],[-58,24,1.8],[8,44,1.5],[-10,-60,2.4],[48,48,1.7]],
+     pil:[[34,34,8],[-38,30,9],[44,-30,7],[-30,-42,8],[-18,10,8],[28,-4,7],[-44,-4,8]],
+     rock:[[16,-14,2],[-20,8,1.6],[60,0,2.2],[-58,24,1.8],[26,58,1.5],[-10,-60,2.4],[48,48,1.7]],
      drm:[[-22,-22],[24,16],[-48,40],[56,-12],[2,-40]]},
   2:{dune:[[0,0,14,.4],[30,-30,12,.45],[-34,26,13,.5],[42,32,10,.35],[-40,-34,11,.4]],
      pil:[[0,52,9],[37,37,8],[52,0,9],[37,-37,7],[-37,-37,9],[-52,0,8],[-37,37,7]],
      rock:[[22,8,1.8],[-24,-10,1.6],[60,40,2.2],[-62,-42,2],[14,-62,1.8],[-16,64,2]],
-     drm:[[16,-20],[-18,22],[-30,-6],[30,24],[4,34]]},
+     drm:[[16,-20],[-24,14],[-30,-6],[38,14],[36,-12]]},
   3:{dune:[[24,-20,9,.3],[-30,26,10,.35],[40,36,8,.3]],
      pil:[[30,40,7],[-42,28,8],[46,-24,7],[-24,-46,8],[52,10,6],[-50,-12,7],[8,54,6],[-22,-62,7],[34,-50,6]],
      rock:[[16,18,2],[-20,-14,1.8],[40,0,2.4],[-38,48,1.8],[22,-40,2],[-56,30,1.6],[58,-44,2.2],[0,-30,1.5]],
@@ -1314,13 +1314,13 @@ function buildHarbor(boss,free){harborShip(levelG);
     sgeo(new THREE.PlaneGeometry(700,300),29,0,.05,SHORE+150,-Math.PI/2,0,0);sbox(2*ARENA+40,.6,1.2,26,0,.3,SHORE+.6);for(let x=-ARENA;x<=ARENA;x+=9)sgeo(new THREE.CylinderGeometry(.45,.55,1.1,8),25,x,.55,SHORE-.8);
     for(let i=0;i<26;i++){const x=(rnd()-.5)*260,z=SHORE+8+rnd()*150;dune(x,z,2+rnd()*7,.3+rnd()*.4,19)}
     for(let i=0;i<10;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-8);const x=Math.cos(a)*rr,z=Math.min(SHORE-4,Math.sin(a)*rr);dune(x,z,4+rnd()*8,.25+rnd()*.3,19)}
-    for(let i=0;i<9;i++){const x=(rnd()-.5)*(ARENA*1.5),z=-10-rnd()*(ARENA-30);if(!free(x,z,2.6,2.6,7))continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
+    for(let i=0;i<9;i++){const x=(rnd()-.5)*(ARENA*1.5),z=-10-rnd()*(ARENA-30);if(!free(x,z,2.6,2.6,7)||Math.hypot(x,z+50)<16)continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
     for(const sd of[-1,1])crane(sd*(ARENA*.72),SHORE-6,false,false);
   }else{
     sgeo(new THREE.CircleGeometry(ARENA-2,48),20,0,.02,0,-Math.PI/2,0,0);
     for(let i=0;i<14;i++){const a=rnd()*TAU,rr=rnd()*(ARENA-6);dune(Math.cos(a)*rr,Math.sin(a)*rr,5+rnd()*9,.3+rnd()*.3,19)}
-    for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(hzOK('hice')){dsM('hice',x,z,rnd()*TAU,3+rnd()*2.4,'prop',480,'pillar');continue}propBegin();for(let k=0;k<3;k++){const h=3+rnd()*4.5,ox=(rnd()-.5)*2.2,oz=(rnd()-.5)*2.2;sgeo(new THREE.CylinderGeometry(.2,.95,h,5),20,x+ox,h/2,z+oz,(rnd()-.5)*.2,rnd(),(rnd()-.5)*.2)}propEnd(x,z,1.8,1.8,5,480,'pillar')}
-    for(let i=0;i<8;i++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-26),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.6,1.2,6))continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
+    for(let i=0;i<8;i++){const a=i/8*TAU+rnd()*.35,rr=32+rnd()*26,x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(Math.hypot(x,z-30)<16)continue;if(hzOK('hice')){dsM('hice',x,z,rnd()*TAU,3+rnd()*2.4,'prop',480,'pillar');continue}propBegin();for(let k=0;k<3;k++){const h=3+rnd()*4.5,ox=(rnd()-.5)*2.2,oz=(rnd()-.5)*2.2;sgeo(new THREE.CylinderGeometry(.2,.95,h,5),20,x+ox,h/2,z+oz,(rnd()-.5)*.2,rnd(),(rnd()-.5)*.2)}propEnd(x,z,1.8,1.8,5,480,'pillar')}
+    for(let i=0;i<8;i++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-26),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,2.6,1.2,6)||Math.hypot(x,z+50)<16||Math.hypot(x,z-30)<14)continue;propBegin();container(x,z,rnd()<.5,1,false);propEnd(x,z,2.4,2.4,2.3,600,'wall')}
   }
 }
 function buildLevel(kind){const keep=RNG;RNG=mkRng(seedOf(kind,cl(stage,1,3),((SEEDS[MAP]||SEEDS.deadcity)[kind]||[])[cl(stage,1,3)]||0));try{buildLevel0(kind)}finally{RNG=keep}}
@@ -4838,7 +4838,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=226;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=227;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
