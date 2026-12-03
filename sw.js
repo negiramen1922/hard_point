@@ -31,6 +31,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   // テスト版(test/以下)は本番の service worker では扱わない
   if (url.origin === location.origin && url.pathname.startsWith(SCOPE) && url.pathname.slice(SCOPE.length).startsWith('test/')) return;
+  // 紹介ページ(about/以下)もゲームではないので扱わない（ページを開いたときに index.html のキャッシュを紹介ページで上書きしないように）
+  if (url.origin === location.origin && url.pathname.startsWith(SCOPE) && url.pathname.slice(SCOPE.length).startsWith('about/')) return;
 
   // ゲーム本体(HTML)はネット優先 → 最新版をすぐ反映、オフライン時はキャッシュ
   if (req.mode === 'navigate') {
