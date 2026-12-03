@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <script>
-// Google Tag Manager（GTM-WQ7CNH26）：公開サイトでだけ読み込む。テスト版は hp_env=test を付けて区別する
+// Google アナリティクス（GA4・G-QJ8RDX8DS9）：公開サイトでだけ送る。テスト版は hp_env=test を付けて区別する
 window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
-(function(){if(!/github\.io$/.test(location.hostname))return;dataLayer.push({hp_env:/\/test\//.test(location.pathname)?'test':'prod'});dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=GTM-WQ7CNH26';document.head.appendChild(j)})();
-function hpEv(n,o){try{dataLayer.push(Object.assign({event:n},o||{}))}catch(e){}}
+var HP_GA=/github\.io$/.test(location.hostname),HP_ENV=/\/test\//.test(location.pathname)?'test':'prod';
+(function(){if(!HP_GA)return;var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtag/js?id=G-QJ8RDX8DS9';document.head.appendChild(j);
+gtag('js',new Date());gtag('set','user_properties',{hp_env:HP_ENV});gtag('config','G-QJ8RDX8DS9',{hp_env:HP_ENV})})();
+function hpEv(n,o){try{if(HP_GA)gtag('event',n,Object.assign({hp_env:HP_ENV},o||{}))}catch(e){}}
 </script>
 <script>
 // テスト版（/test/ 以下で開いたとき）はセーブデータを本番と分ける（キーの先頭に t_ を付ける）
@@ -4497,7 +4498,7 @@ function supHTML(){return `<div class="sgrp">ご支援</div><div class="srow"><s
   +`<div class="sgrp">クレジット</div><div class="cred">
 <p><b>制作</b>　<a href="https://x.com/Negi_RLabo" target="_blank" rel="noopener">@Negi_RLabo</a></p>
 <p><b>3Dモデル</b>　敵キャラクターの3Dモデルの一部は <a href="https://www.meshy.ai/" target="_blank" rel="noopener">Meshy</a> で生成したものです（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）。ゲーム用に軽量化し、アニメーション用の加工を加えています。</p>
-<p><b>アクセス解析</b>　遊ばれ方を知ってゲームを良くするため、Google アナリティクス（Google タグマネージャー経由）で利用状況を匿名で集計しています（Cookie を使います）</p>
+<p><b>アクセス解析</b>　遊ばれ方を知ってゲームを良くするため、Google アナリティクスで利用状況を匿名で集計しています（Cookie を使います）</p>
 <p><b>3Dエンジン</b>　<a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>（MIT License）</p>
 <p><b>フォント</b>　Chakra Petch／Zen Kaku Gothic New（<a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>・SIL Open Font License）</p></div>`}
 $('setList').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;SET[k]=+e.target.value;const r=SROWS.find(x=>x[0]===k);$('sv_'+k).textContent=SET[k]+r[6];saveSet()});
@@ -4615,7 +4616,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=213;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=214;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
