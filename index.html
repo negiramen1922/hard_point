@@ -1075,7 +1075,10 @@ function dcStreetFurniture(R0){for(let i=-3;i<=1;i++)for(let m=-3;m<=2;m++){if((
 // the city beyond the arena edge: box ruins on every lot of the outer blocks (cheap merged geometry, mostly in the haze)
 function dcOuter(){for(let i=-6;i<=5;i++)for(let j=-6;j<=5;j++){if(i>=-3&&i<=1&&j>=-3&&j<=1&&ARENA>100)continue;const cx=DCB(i),cz=DCB(j);
   for(const [dx,dz] of[[-8,-8],[8,-8],[-8,8],[8,8]]){const x=cx+dx,z=cz+dz,R=Math.hypot(x,z);if(R-9<ARENA+1||R>ARENA+110)continue;const v=dcH(x,z);
-    ruin(x,z,5.5+v*1.5,5.5+dcH(z,x)*1.5,10+v*(18+(R-ARENA)*.25),false)}}}
+    const hw=5.5+v*1.5,hd=5.5+dcH(z,x)*1.5,h=10+v*(18+(R-ARENA)*.25);if(R<ARENA+48&&dcOuterM(x,z,hw,hd,h,v))continue;ruin(x,z,hw,hd,h,false)}}}
+/* the near ring of the backdrop uses the real building models (the far ring stays simple blocks under the haze) */
+function dcOuterM(x,z,hw,hd,h,v){if(WIP.cityModel&&!window.HP_TEST)return false;const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length)return false;const k=ok[Math.floor(v*ok.length)%ok.length],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],q=dcH(z,x)<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*1.05;
+  const m=new THREE.Mesh(wpGeo(k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(dcH(x+1,z)<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);return true}
 function buildDeadCity(boss){dcOuter();
   if(!boss){DC_GRID.forEach((row,j)=>[...row].forEach((t,i)=>{if(t!=='P')dcBlock(t,DCB(i-3),DCB(j-3),i,j,false)}));
     for(const [x,z,ry] of[[63.5,-22,Math.PI/2+.12],[-30,-56.5,.1],[44,63.5,1.15]])dcProp('bus',x,z,ry,5.2,700,'car');
@@ -3529,8 +3532,8 @@ function nidRing(e){if(!e.bm){e.bm=new THREE.Mesh(new THREE.RingGeometry(3,18,40
 /* NIDHOGG caught by a fuel drum: it is thrown up out of the sand and reels for 2 s */
 function nidStun(e){const X=e.ex,p=e.m.position;if(e.warn){dropWarn(e.warn);e.warn=null}if(e.bm)e.bm.visible=false;SINK.D=0;groundSink();X.mound.visible=false;if(e.hid)explode(new V(p.x,1,p.z),3,true);e.ws='nstun';e.wt=0;e.hid=false;e.wm=null;e.spit=0}
 /* the quicksand drags fuel drums down to the worm; one that reaches it goes up in its face */
-function nidSuck(e,p,dt,R){for(const pr of props){if(!pr.alive||pr.kind!=='gas')continue;const dx=p.x-pr.x,dz=p.z-pr.z,dd=Math.hypot(dx,dz);if(dd>R)continue;
-  if(dd<e.r*.5+3){hitProp(pr,1e9);if(e.ws!=='nstun')nidStun(e);return}const v=Math.min(dd,(3+9*(1-dd/R))*dt);pr.x+=dx/dd*v;pr.z+=dz/dd*v;pr.g.position.x=pr.x;pr.g.position.z=pr.z;pr.g.rotation.y+=dt*.9}}
+function nidSuck(e,p,dt,R,boom){for(const pr of props){if(!pr.alive||pr.kind!=='gas')continue;const dx=p.x-pr.x,dz=p.z-pr.z,dd=Math.hypot(dx,dz);if(dd>R)continue;
+  if(dd<e.r*.5+3){if(!boom)continue;hitProp(pr,1e9);if(e.ws!=='nstun')nidStun(e);return}const v=Math.min(dd,(3+9*(1-dd/R))*dt);pr.x+=dx/dd*v;pr.z+=dz/dd*v;pr.g.position.x=pr.x;pr.g.position.z=pr.z;pr.g.rotation.y+=dt*.9}}
 function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs||0,X=e.ex;e.cpose=0;
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;if(!e.ws){e.ws='emerged';e.wt=0;e.ext=1;e.nA=0;e.vT=1.2}
   e.wt+=dt;let lean=6;
@@ -3538,17 +3541,13 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
     X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=.85+Math.sin(now*9)*.15;if(rnd()<dt*30)puff(t3.set(p.x+(rnd()-.5)*7,.4,p.z+(rnd()-.5)*7),1.6+rnd(),0x9a7048,1);shake=Math.max(shake,.12*Math.max(0,1-d/40));
     // surfaces where the mound is, once the mound has crept within ~10 m of the player (or after a long chase)
     /* its back breaks the surface as it swims (like the intro) */wormArch(e,1.7+.7*Math.abs(Math.sin(now*2.6+e.ph)),0,9);e.cpose=1;
-    /* swimming into a fuel drum blows it up (stun); into a rock or pillar: the rock shatters and the worm is forced up right there */
-    {const gd=propAt(p.x,p.z,3,q=>q.kind==='gas'),rk=!gd&&propAt(p.x,p.z,2.5,q=>SOLID[q.kind]);
-     if(gd){hitProp(gd,1e9);if(e.ws!=='nstun')nidStun(e);return true}
-     if(rk){hitProp(rk,1e6);e.ws='burst';e.wt=0;e.hid=false;e.nA=99;X.mound.visible=false;const c=new V(p.x,1,p.z);explode(c,3.4,true);SFX.bossLand(c);shake=Math.max(shake,1.2);for(let k=0;k<18;k++)puff(t3.set(c.x+(rnd()-.5)*12,.5+rnd()*3,c.z+(rnd()-.5)*12),2.2+rnd()*2,0x9a7048,2);toast('NIDHOGG が岩にぶつかって地上に出た！');return true}}
     if((ph>=1||DIF>=1)&&!e.lpd&&e.wt>1&&d>13&&d<46){/* HARD+: leaps from the first form */e.lpc=0;nidLeapStart(e,p)}
     else if(d<10||e.wt>9){e.ws='warn';e.wt=0;e.warn=makeWarn(p,9,WARN_DIG);e.lpd=false;nidRing(e).visible=true;
       toast('NIDHOGG 流砂！ 引き込まれる前に赤い円から離れろ');bossVoice(e,p,.55,.6);SFX.bossCrouch(p);SFX.boom(1.2,p)}}
   else if(e.ws==='lprep'||e.ws==='leap'){nidLeap(e,p,d,dt,ph)}
   else if(e.ws==='nstun'){e.hid=false;e.ext=Math.min(1,e.ext+dt*3);lean=1.5+Math.sin(now*7)*.8;stunStars(e,t2.set(Math.sin(e.tyaw),0,Math.cos(e.tyaw)));if(e.wt>2){stunStarsOff(e);e.ws='emerged';e.wt=0;e.wm=null;e.vT=.6}}
   else if(e.ws==='warn'){e.hid=true;if(d>2)p.addScaledVector(t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize(),(ph>=2?5:4)*dt);e.warn.position.set(p.x,.07,p.z);X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=1+Math.sin(now*14)*.25;shake=Math.max(shake,.3);
-    {const B=e.bm,f=Math.min(1,e.wt/.4),Q=nidQS();B.position.set(p.x,.08,p.z);B.rotation.z+=dt*3;B.material.opacity=.55*f;B.scale.setScalar((.5+.25*f)*Q);SINK.x=p.x;SINK.z=p.z;SINK.R=17*Q;SINK.D=3.5*f*Q;groundSink();nidSuck(e,p,dt,SINK.R);if(e.ws==='nstun')return true;
+    {const B=e.bm,f=Math.min(1,e.wt/.4),Q=nidQS();B.position.set(p.x,.08,p.z);B.rotation.z+=dt*3;B.material.opacity=.55*f;B.scale.setScalar((.5+.25*f)*Q);SINK.x=p.x;SINK.z=p.z;SINK.R=17*Q;SINK.D=3.5*f*Q;groundSink();nidSuck(e,p,dt,SINK.R,false);
      if(d<17*Q&&d>2&&P.y<3){const pull=(ph>=2?7.5:6)*f*(1-d/(19*Q));P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
      if(rnd()<dt*30){const a=rnd()*TAU,rr=3+rnd()*10;puff(t3.set(p.x+Math.cos(a)*rr,.3,p.z+Math.sin(a)*rr),1.2,0x8a6038,.3)}
      wormArch(e,.6+.7*Math.abs(Math.sin(now*4)),now*1.5,7);e.cpose=1}
@@ -3561,7 +3560,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
   else if(e.ws==='emerged'&&!e.wm){const o=ph>=1?['spit','vortex']:['spit'];e.wm=o[(e.wmi=(e.wmi==null?-1:e.wmi)+1)%o.length];e.wt=0;e.hid=false;
     if(e.wm==='vortex'){nidRing(e);e.bm.visible=true;e.vT=1;toast('NIDHOGG 流砂！ 引き込まれるな');bossVoice(e,p,.5,.7);SFX.boom(1.5,p)}}
   else if(e.ws==='emerged'&&e.wm==='vortex'){e.hid=false;e.ext=Math.min(1,e.ext+dt*2);e.tyaw+=dt*1.2;lean=3;const B=e.bm,dur=ph>=2?5:4.2,f=Math.min(1,e.wt/.6)*Math.min(1,(dur-e.wt)/.4);
-    B.visible=false;const Q=nidQS();SINK.x=p.x;SINK.z=p.z;SINK.R=26*Q;SINK.D=(Q>1?11:7)*Math.max(0,f);groundSink();nidSuck(e,p,dt,SINK.R);if(e.ws==='nstun')return true;
+    B.visible=false;const Q=nidQS();SINK.x=p.x;SINK.z=p.z;SINK.R=26*Q;SINK.D=(Q>1?11:7)*Math.max(0,f);groundSink();nidSuck(e,p,dt,SINK.R,true);if(e.ws==='nstun')return true;
     /* sand streams spiral down the funnel */if(rnd()<dt*60*Q){const a=rnd()*TAU,r=5+rnd()*20*Q;e.vsp=e.vsp||[];puff(t3.set(p.x+Math.cos(a)*r,-sinkAt(p.x+Math.cos(a)*r,p.z+Math.sin(a)*r)+.4,p.z+Math.sin(a)*r),1.6+rnd(),0x9a7048,.2)}if(rnd()<dt*10)spark(t3.set(p.x+(rnd()-.5)*6,-SINK.D+1,p.z+(rnd()-.5)*6),2,6);
     if(d<25*Q&&d>e.r+1.5&&P.y<3&&f>0){const pull=(ph>=2?7.5:6.5)*f*(1-d/(30*Q));P.pos.x-=(P.pos.x-p.x)/d*pull*dt;P.pos.z-=(P.pos.z-p.z)/d*pull*dt}
     if(d<e.r+3&&P.y<4){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(160*dt,t2,P.pos.clone().setY(2),'NIDHOGGの流砂',1)}
@@ -4854,7 +4853,7 @@ const LD_MODEL={drone:['drone'],hound:['hound'],shooter:WIP.bugModel&&!window.HP
 let LD=null;
 function ldProg(){const p=$('ldP'),c=$('ldC');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%'}
 const ldDeps=it=>it.t==='tip'?['w_'+it.id]:it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?['w_'+it.id]:[];
-function ldPick(onlyLoaded){if(Math.random()<.25){const tp=TIPS.filter(x=>x.m&&(!onlyLoaded||MD['w_'+x.m]));if(tp.length){const x=tp[Math.floor(Math.random()*tp.length)];return{t:'tip',x,id:x.m}}}const pool=[...DEXE.filter(x=>(!x.map||mapRel(x.map))&&LD_MODEL[x.k]&&LD_MODEL[x.k].length).map(x=>({t:'e',x,id:x.k})),
+function ldPick(onlyLoaded){if(Math.random()<.25){const tp=TIPS.filter(x=>x.m&&(!x.map||mapRel(x.map))&&(!onlyLoaded||MD['w_'+x.m]));if(tp.length){const x=tp[Math.floor(Math.random()*tp.length)];return{t:'tip',x,id:x.m}}}const pool=[...DEXE.filter(x=>(!x.map||mapRel(x.map))&&LD_MODEL[x.k]&&LD_MODEL[x.k].length).map(x=>({t:'e',x,id:x.k})),
   ...Object.keys(WP).filter(id=>!WP[id].fx).map(id=>({t:'w',id})),...Object.keys(BODY).map(id=>({t:'b',id})),...Object.keys(LEGS).map(id=>({t:'g',id}))].filter(it=>!onlyLoaded||ldDeps(it).every(id=>MD[id]));
   if(!pool.length)return null;const W={e:.4,w:.25,b:.2,g:.15},cats=[...new Set(pool.map(it=>it.t))];let r=Math.random()*cats.reduce((a,c)=>a+W[c],0),cat=cats[0];for(const c of cats){r-=W[c];if(r<=0){cat=c;break}}
   const sub=pool.filter(it=>it.t===cat);return sub[Math.floor(Math.random()*sub.length)]}
@@ -4881,6 +4880,7 @@ function ldModel(it){if(!LD||!it)return;if(it.t==='tip'){if(!MD['w_'+it.id])retu
 // ===== tips: shown on the loading screen and after a defeat (the defeat tip matches what destroyed the mech when there is one) =====
 const TIPS=[
  {t:'ガスタンクは撃つと爆発して、近くの敵に大ダメージを与える。大きな敵は爆発に巻き込まれるとスタンする',m:'gas',n:'ガスタンク',j:'フィールドギミック',k:/FENRIR|JORMUNGANDR/},
+ {t:'赤いドラム缶は撃ったり衝撃を受けたりすると爆発する。大きなエイリアンは爆発に巻き込まれるとスタンする',m:'ddrm',n:'ドラム缶',j:'フィールドギミック',k:/HRUNGNIR|NIDHOGG/,map:'desert'},
  {t:'地面の赤い円や赤い線は攻撃の予告。外へ出れば当たらない',k:/着地|突進|ビーム|砲撃/},
  {t:'NORN QUEEN はビームを撃っている間は動けない。撃ち放題のチャンス',k:/NORN QUEEN/},
  {t:'Surtling は近づくと自爆する。群れは近寄られる前に撃ち落とそう',k:/Surtling/},
@@ -4891,7 +4891,7 @@ const TIPS=[
  {t:'格納庫から入れる訓練場では、組んだ機体をその場で試運転できる。DPS も表示される'},
  {t:'Bastion のバリアはエネルギーの膜。ビームなどのエネルギー攻撃は素通りしてしまう',k:/光弾|狙撃|ビーム|光線/},
  {t:'Lancelot の大盾はビームも止めるが、爆発は半分が盾を回り込んで当たる',k:/自爆|迫撃|砲撃|着地|爆/}];
-function tipFor(by,noModel){const A=noModel?TIPS.filter(x=>!x.m):TIPS,m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:A;return esc(L[Math.floor(Math.random()*L.length)].t)}
+function tipFor(by,noModel){const A=(noModel?TIPS.filter(x=>!x.m):TIPS).filter(x=>!x.map||mapRel(x.map)),m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:A;return esc(L[Math.floor(Math.random()*L.length)].t)}
 // a gas-tank blast stuns FENRIR, JORMUNGANDR and NORN QUEEN unless they are mid-air or already reeling
 function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;
   if(e.kind==='quad'&&e.fs!=='stun'){achGet('gasfen');e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru){e.ru.uA.value=0;e.ru.uU.value=0;e.ru.uP.value=0}}
