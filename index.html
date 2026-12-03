@@ -719,7 +719,7 @@ async function ntfSchedule(q){if(!q||!ntfOK()||ntfPref()!=='on'||Notification.pe
 function ntfCancel(){if(ntfPref()!=='on')return;fetch(NTF.url+'/notify?id='+encodeURIComponent(NID+'-lv'),{method:'DELETE'}).catch(()=>{})}
 /* asked once, right after the first upgrade is started */
 function ntfAsk(){if(!ntfOK()||ntfPref()||Notification.permission==='denied')return;$('ntfW').classList.remove('hide')}
-function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};saveLv();saveScrap();saveXS();if(ntfPref()==='on')ntfSchedule(LVQ);else setTimeout(ntfAsk,600);return true}
+function lvUp(k,id){const l=lvOf(k,id);if(l>=LVMAX||LVQ)return false;const c=LVC[l],x=LVX[l];if(SCRAP<c||XSH<x)return false;SCRAP-=c;XSH-=x;LVQ={k,id,end:Date.now()+LVT[l]*60000};dqEv('lv',k);saveLv();saveScrap();saveXS();if(ntfPref()==='on')ntfSchedule(LVQ);else setTimeout(ntfAsk,600);return true}
 let LVD=[];try{LVD=JSON.parse(localStorage.getItem('rg_lvd')||'[]')||[]}catch(e){}
 function lvDone(q){const l=lvOf(q.k,q.id);LV[q.k+':'+q.id]=l+1;LVD.push({k:q.k,id:q.id,from:l});try{localStorage.setItem('rg_lvd',JSON.stringify(LVD))}catch(e){}saveLv();applyLv()}
 function lvTick(quiet){if(!LVQ||Date.now()<LVQ.end)return false;const q=LVQ;LVQ=null;lvDone(q);if(!quiet&&$('home')&&!$('home').classList.contains('hide'))setTimeout(lvPop,300);return true}
@@ -3942,22 +3942,31 @@ function openAch(){const L=achList(),got=L.filter(a=>ACHG[a.id]).length;$('achCn
     h+=`<div class="ac${g?' got':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg><div><b>${esc(a.n)}</b><p>${esc(a.d)}</p>${P?`<em>報酬：塗装「${esc(P.n)}」<span class="pt">${P.c.map(x=>`<i style="background:${hex(x)}"></i>`).join('')}</span></em>`:''}${a.id==='sisters'&&!g?`<em>${ACHX.sis.length} / 3</em>`:''}${g?`<time>${new Date(g).toLocaleDateString('ja-JP')}</time>`:''}</div></div>`}
   $('achList').innerHTML=h;$('achW').classList.remove('hide');play('ui',{v:.4})}
 /* ===== daily contracts: three a day (easy / medium / hard), the same for everyone on a date, reset at local midnight ===== */
-const DQ_T={kill:(q)=>`${ENAME[q.t]||q.t} を ${q.n} 体撃破`,all:(q)=>`エイリアンを ${q.n} 体撃破`,wave:(q)=>`ウェーブを ${q.n} 回クリア`,boss:()=>'ボスを1体撃破',hboss:()=>'HARD 以上でボスを1体撃破',scrap:(q)=>`スクラップを ${q.n} 集める`};
+/* ===== daily contracts: 4 a day (2 easy, 1 medium, 1 hard), the same for everyone on a date, reset at local midnight.
+   Per-type kill targets come from each map's own wave table (about half a full run of that map), so new maps fit in by themselves. ===== */
+const DQ_PART={W:'武器',B:'ボディ',G:'ドライブ'};
+const mapN=id=>(MAPS.find(m=>m.id===id)||{n:id}).n;
+const DQ_T={kill:q=>`${mapN(q.m)} で ${ENAME[q.t]||q.t} を ${q.n} 体撃破`,all:q=>`エイリアンを ${q.n} 体撃破`,wave:q=>`ウェーブを ${q.n} 回クリア`,boss:()=>'ボスを1体撃破',nboss:()=>'NIGHTMARE でボスを1体撃破',
+  lv:q=>`${DQ_PART[q.t]}を強化する`,sortie:q=>`${mapN(q.m)} に出撃する`,stage:q=>`${mapN(q.m)} の STAGE ${q.n} をクリア`,mclr:q=>`${mapN(q.m)} を HARD 以上で最後までクリア`};
+function dqTypes(map){const T=map==='desert'?DS_WAVES:map==='deadcity'?DC_WAVES:null;if(!T)return[];const c={};
+  for(const st of T)for(const w of st)for(const sq of w)for(const p of sq.split(' ').slice(1)){const t=DC_T[p[0]];if(t)c[t]=(c[t]||0)+(+p.slice(1)||0)}
+  return Object.entries(c).filter(([,n])=>n>=6).map(([t,n])=>({k:'kill',m:map,t,n:Math.min(150,Math.max(5,Math.round(n*.35/5)*5))}))}
 const dqDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 let DQ=null;try{DQ=JSON.parse(localStorage.getItem('rg_daily')||'null')}catch(e){}
 function dqSave(){try{localStorage.setItem('rg_daily',JSON.stringify(DQ))}catch(e){}}
-function dqMake(day){const r=mkRng(hs('daily:'+day)),pick=a=>a[Math.floor(r()*a.length)];
-  const types=[...new Set(DEXE.filter(x=>!x.k.startsWith('boss_')&&(!x.map||mapRel(x.map))&&(!x.map||x.map==='deadcity')).map(x=>x.k))];
-  const easy=[{k:'all',n:120},{k:'wave',n:4},{k:'scrap',n:150},{k:'kill',t:'drone',n:40},{k:'kill',t:'shooter',n:20}];
-  const mid=[{k:'all',n:300},{k:'wave',n:8},{k:'scrap',n:350},{k:'boss',n:1},...types.filter(t=>t!=='drone'&&t!=='shooter').map(t=>({k:'kill',t,n:t==='guard'||t==='sniper'?10:15}))];
-  const hard=[{k:'hboss',n:1},{k:'all',n:600},{k:'wave',n:14},{k:'scrap',n:700}];
-  const e=pick(easy),m=pick(mid.filter(x=>!(x.k===e.k&&x.t===e.t))),h=pick(hard.filter(x=>x.k!==m.k));
-  return{d:day,q:[{...e,lv:1,sc:150,p:0},{...m,lv:2,sc:250,p:0},{...h,lv:3,sc:400,xs:h.k==='hboss'?3:0,p:0}]}}
-function dqCheck(){const day=dqDay();if(!DQ||DQ.d!==day){DQ=dqMake(day);dqSave()}return DQ}
-/* progress from play: 'kill' (with the type), 'wave', 'scrap' (with the amount) */
+function dqMake(day){const r=mkRng(hs('daily2:'+day)),pick=a=>a[Math.floor(r()*a.length)],maps=MAPS.filter(m=>mapRel(m.id)).map(m=>m.id);
+  /* each kind is one entry (its map / part / enemy drawn inside), so every kind is equally likely */
+  const kl=maps.flatMap(dqTypes),easy=[{k:'all',n:150},{k:'wave',n:6},{k:'lv',t:pick(['W','B','G'])},{k:'sortie',m:pick(maps)}];
+  const mid=[{k:'all',n:300},{k:'wave',n:12},{k:'boss'},{k:'stage',m:pick(maps),n:2},...(kl.length?[pick(kl)]:[])];
+  const hard=[{k:'all',n:700},{k:'wave',n:21},{k:'nboss',xs:3},{k:'mclr',m:pick(maps),xs:2}];
+  const fam=q=>q.k==='kill'||q.k==='lv'||q.k==='sortie'||q.k==='stage'||q.k==='mclr'?q.k+(q.t||q.m||''):q.k,used=new Set(),take=(L,lv,sc)=>{const ok=L.filter(q=>!used.has(q.k==='kill'?'kill':fam(q))&&!used.has(q.k));const q=pick(ok.length?ok:L);used.add(q.k);used.add(fam(q));return{n:1,...q,lv,sc,p:0}};
+  return{d:day,v:2,q:[take(easy,1,150),take(easy,1,150),take(mid,2,300),take(hard,3,500)]}}
+function dqCheck(){const day=dqDay();if(!DQ||DQ.d!==day||DQ.v!==2){DQ=dqMake(day);dqSave()}return DQ}
+/* progress: 'kill' (type), 'wave', 'lv' (part kind), 'sortie' (map), 'stage' ({map,stage}), 'mclr' (map) */
 function dqEv(ev,a){if(TUT||TEST||demo)return;dqCheck();let ch=false;for(const q of DQ.q){if(q.c||q.p>=q.n)continue;let add=0;
-    if(ev==='kill'){if(q.k==='all'&&a!=='boss'&&a!=='tentacle'&&a!=='gmsl')add=1;if(q.k==='kill'&&q.t===a)add=1;if(q.k==='boss'&&a==='boss')add=1;if(q.k==='hboss'&&a==='boss'&&DIF>=1)add=1}
-    else if(ev==='wave'&&q.k==='wave')add=1;else if(ev==='scrap'&&q.k==='scrap')add=a;
+    if(ev==='kill'){if(q.k==='all'&&a!=='boss'&&a!=='tentacle'&&a!=='gmsl')add=1;if(q.k==='kill'&&q.t===a&&q.m===MAP)add=1;if(q.k==='boss'&&a==='boss')add=1;if(q.k==='nboss'&&a==='boss'&&DIF>=2)add=1}
+    else if(ev==='wave'&&q.k==='wave')add=1;else if(ev==='lv'&&q.k==='lv'&&q.t===a)add=1;else if(ev==='sortie'&&q.k==='sortie'&&q.m===a)add=1;
+    else if(ev==='stage'&&q.k==='stage'&&q.m===a.map&&a.stage>=q.n)add=1;else if(ev==='mclr'&&q.k==='mclr'&&q.m===a&&DIF>=1)add=1;
     if(add){q.p=Math.min(q.n,q.p+add);ch=true;if(q.p>=q.n)toast('依頼達成：'+DQ_T[q.k](q))}}
   if(ch)dqSave()}
 function dqDot(){dqCheck();const on=DQ.q.some(q=>q.p>=q.n&&!q.c);if($('dlyDot'))$('dlyDot').classList.toggle('hide',!on)}
@@ -4044,7 +4053,7 @@ function dropScrap(e){const d=SCR_DROP[e.type];if(!d||(!e.elite&&rnd()>d[0]))ret
 function updateScraps(dt){for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
   if(o.mag||d<12){const sp=o.mag?40:Math.max(10,30-d*1.5);o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=12){p.y=.4;o.v.y=Math.abs(o.v.y)*.3}o.g.rotation.y+=dt*3;
-  if(d<2.4&&Math.abs(dy)<4){o.on=false;o.g.visible=false;SCRAP+=o.val;P.runScrap=(P.runScrap||0)+o.val;saveScrap();dqEv('scrap',o.val);play('ui',{v:.25,rate:1.7});spark(p,3,4)}}}
+  if(d<2.4&&Math.abs(dy)<4){o.on=false;o.g.visible=false;SCRAP+=o.val;P.runScrap=(P.runScrap||0)+o.val;saveScrap();play('ui',{v:.25,rate:1.7});spark(p,3,4)}}}
 function clearScraps(){for(const o of scraps){o.on=false;o.g.visible=false}}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 function clearField(){DCQ=null;if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals)scene.remove(q.g);portals.length=0;for(const e of enemies){scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
@@ -4129,7 +4138,7 @@ function openNews(){const s=newsSeen();$('newsList').innerHTML=NEWS.length?NEWS.
 $('newsB').addEventListener('click',e=>{e.stopPropagation();openNews()});$('newsBack').addEventListener('click',()=>$('newsW').classList.add('hide'));
 newsLoad();addEventListener('visibilitychange',()=>{if(!document.hidden)newsLoad()});
 function tutWelcome(){let seen=false;try{seen=localStorage.getItem('rg_tut')==='1'}catch(e){}if(!seen)$('tutW').classList.remove('hide')}
-function sortie(n){if(!modelsOK){ldOpen(true);modelsP.then(()=>{ldClose();sortie(n)});return}
+function sortie(n){if(!modelsOK){ldOpen(true);modelsP.then(()=>{ldClose();sortie(n)});return}dqEv('sortie',MAP);
 
   if(slamG)slamG.visible=false;
   n=n||1;hideAll();
@@ -4151,7 +4160,7 @@ function fmtT(t,cs){const m=Math.floor(t/60),x=t-m*60;return String(m).padStart(
 const btKey=()=>(MAP==='deadcity'?'rg_bt_fx':'rg_bt_fx_'+MAP)+(DIF?'_'+DIFS[DIF].id:'');// fixed layouts started a new record table (old random-layout best stays in rg_bt)
 function bestTime(){try{return +localStorage.getItem(btKey())||0}catch(e){return 0}}
 function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;SCRAP+=o.val;P.runScrap=(P.runScrap||0)+o.val}saveScrap();
-  if(DIF>=1&&!TUT&&!TEST)xsGain(Math.round((DIF>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
+  dqEv('mclr',MAP);if(DIF>=1&&!TUT&&!TEST)xsGain(Math.round((DIF>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
   const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(MAP)<DIF+1)localStorage.setItem(difKey(MAP),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T)}catch(e){}
@@ -4460,7 +4469,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=200;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=201;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5703,7 +5712,7 @@ function update(dt){
     else{const c=p.clone();explode(c,5.5);for(let k=0;k<7;k++){const a=k/7*TAU;explode(tv.set(c.x+Math.cos(a)*6,1+rnd()*3,c.z+Math.sin(a)*6).clone(),1.6,true)}
       for(let k=0;k<20;k++)puff(tv.set(c.x+(rnd()-.5)*10,rnd()*3,c.z+(rnd()-.5)*10),3+rnd()*2,0x2a2420,1.5+rnd()*2);
       const fl=$('flash');fl.style.transition='none';fl.style.opacity=.85;requestAnimationFrame(()=>{fl.style.transition='opacity 1.4s';fl.style.opacity=0});
-      shake=1.6;slowT=SET.slow?1.1:0;scene.remove(e.m);e.mt.dispose();dying.splice(i,1);RUN.sp.push(RUN.t);achBoss(e);const fin=stage>=MAXST;banner(fin?'MISSION COMPLETE':'BOSS DOWN');setTimeout(()=>fin?fanfare():SFX.stinger(),700);if(fin)celebrate();phase='clear';clearT=fin?6.5:5;score+=0}}
+      shake=1.6;slowT=SET.slow?1.1:0;scene.remove(e.m);e.mt.dispose();dying.splice(i,1);RUN.sp.push(RUN.t);achBoss(e);dqEv('stage',{map:MAP,stage});const fin=stage>=MAXST;banner(fin?'MISSION COMPLETE':'BOSS DOWN');setTimeout(()=>fin?fanfare():SFX.stinger(),700);if(fin)celebrate();phase='clear';clearT=fin?6.5:5;score+=0}}
   if(TUT){tutTick(dt)}
   else if(phase==='clear'){clearT-=dt;if(clearT<=0){phase='next';if(stage>=MAXST){mapClear();return}repairDrone(.3);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`STAGE ${stage+1}`)))}}
   else if(phase!=='next'&&!toSpawn.length&&!enemies.length&&!dying.length&&!portals.length){waveT+=dt;if(waveT>1.6){waveT=0;phase='next';repairDrone(.2);dqEv('wave');supplyDrop(false,()=>{phase='ruins';openPick(false,()=>{clearSupply();nextWave()})})}}
