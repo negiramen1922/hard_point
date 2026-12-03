@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <script>
+// Google Tag Manager（GTM-WQ7CNH26）：公開サイトでだけ読み込む。テスト版は hp_env=test を付けて区別する
+window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
+(function(){if(!/github\.io$/.test(location.hostname))return;dataLayer.push({hp_env:/\/test\//.test(location.pathname)?'test':'prod'});dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+var j=document.createElement('script');j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id=GTM-WQ7CNH26';document.head.appendChild(j)})();
+function hpEv(n,o){try{dataLayer.push(Object.assign({event:n},o||{}))}catch(e){}}
+</script>
+<script>
 // テスト版（/test/ 以下で開いたとき）はセーブデータを本番と分ける（キーの先頭に t_ を付ける）
 (function(){if(!/\/test\//.test(location.pathname))return;window.HP_TEST=true;var S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem,P='t_';
 S.getItem=function(k){return g.call(this,P+k)};S.setItem=function(k,v){return s.call(this,P+k,v)};S.removeItem=function(k){return r.call(this,P+k)};
@@ -4188,7 +4195,7 @@ const GSTEPS=[
  {t:'決定',d:'「決定」で閉じよう',sel:'#shClose',wait:1},
  {t:'武器スロット',d:'右側は武器。重スロットには重武器、軽スロットには軽武器を積める。ドライブ・塗装も同じように換装できる',sel:'#colR'},
  {t:'出撃',d:'準備ができたら「出撃」！ チュートリアルは「設定」からいつでも見直せる',sel:'#go',last:1}];
-function tutDone(){try{localStorage.setItem('rg_tut','1')}catch(e){}}
+function tutDone(){try{if(localStorage.getItem('rg_tut')!=='1')hpEv('hp_tutorial_done')}catch(e){}try{localStorage.setItem('rg_tut','1')}catch(e){}}
 function startTutorial(){$('tutW').classList.add('hide');GT=null;endDemo();hideAll();TUT={i:0,p:0};sortie(1)}
 function startTraining(){arenaBoss=false;stage=1;sub=0;wave=0;phase='train';toSpawn=[];clearField();buildLevel('train');placePlayer(0,-30);MUS.lvl=1;setTimeout(()=>{if(TUT){banner('TRAINING');tutEnter()}},400)}
 function tutMarker(x,z){const g=new THREE.Group();g.position.set(x,0,z);const mk=(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
@@ -4490,6 +4497,7 @@ function supHTML(){return `<div class="sgrp">ご支援</div><div class="srow"><s
   +`<div class="sgrp">クレジット</div><div class="cred">
 <p><b>制作</b>　<a href="https://x.com/Negi_RLabo" target="_blank" rel="noopener">@Negi_RLabo</a></p>
 <p><b>3Dモデル</b>　敵キャラクターの3Dモデルの一部は <a href="https://www.meshy.ai/" target="_blank" rel="noopener">Meshy</a> で生成したものです（<a href="https://creativecommons.org/licenses/by/4.0/deed.ja" target="_blank" rel="noopener">CC BY 4.0</a>）。ゲーム用に軽量化し、アニメーション用の加工を加えています。</p>
+<p><b>アクセス解析</b>　遊ばれ方を知ってゲームを良くするため、Google アナリティクス（Google タグマネージャー経由）で利用状況を匿名で集計しています（Cookie を使います）</p>
 <p><b>3Dエンジン</b>　<a href="https://threejs.org/" target="_blank" rel="noopener">three.js</a>（MIT License）</p>
 <p><b>フォント</b>　Chakra Petch／Zen Kaku Gothic New（<a href="https://fonts.google.com/" target="_blank" rel="noopener">Google Fonts</a>・SIL Open Font License）</p></div>`}
 $('setList').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;SET[k]=+e.target.value;const r=SROWS.find(x=>x[0]===k);$('sv_'+k).textContent=SET[k]+r[6];saveSet()});
@@ -4590,7 +4598,7 @@ $('sdDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('sdGo').addEventListener('click',()=>{if(SS.m)launch(1,SS.m)});
 $('sdAll').addEventListener('click',()=>{if(SS.m)openRank(SS.m,DIF)});
 $('ssBack').addEventListener('click',()=>{if(SS.m){openStages(ssFrom);return}$('stsel').classList.add('hide')});
-function launch(n,map){if(map&&!mapRel(map))return;endDemo();if(map)MAP=map;hideAll();sortie(n)}
+function launch(n,map){if(map&&!mapRel(map))return;endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});sortie(n)}
 // TEST ONLY: a home-screen button that drops you straight into any boss fight (no ruins waves)
 if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR'},b=document.createElement('button');b.textContent='ボス戦テスト';
   b.style.cssText='position:fixed;left:10px;bottom:28px;z-index:40;background:#2a1a12;color:#ffb070;border:1px solid #ff7a3a;font:700 13px "Zen Kaku Gothic New",sans-serif;padding:8px 14px;display:none';
@@ -4607,7 +4615,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=212;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=213;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4802,7 +4810,7 @@ function shareURL(){try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|12
 const HIST_K='rg_hist',HIST_MAX=60;
 function histList(){try{const h=JSON.parse(localStorage.getItem(HIST_K)||'[]');return Array.isArray(h)?h.filter(r=>r&&r.cfg&&BODY[r.cfg.B]&&LEGS[r.cfg.G]):[]}catch(e){return[]}}
 let LASTRUN=null;
-function histAdd(win,rec){LASTRUN=null;if(TUT||TEST||demo)return null;rkKills();
+function histAdd(win,rec){LASTRUN=null;if(TUT||TEST||demo)return null;rkKills();hpEv('hp_run_end',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_result:win?'clear':'down',hp_stage:stage,hp_time:Math.round(RUN.t),hp_score:score,hp_body:cfg.B});
   const r={t:Date.now(),fx:1,win:!!win,map:mapName(MAP),mid:MAP,d:DIF,st:win?'CLEAR':stageLabel(),score,time:+RUN.t.toFixed(2),s0:RUN.s0,scrap:P.runScrap||0,by:win?'':(P.hb||'敵の攻撃'),rec:!!rec,
     sp:RUN.sp.map(t=>+t.toFixed(2)),up:Object.entries(PK),cfg:{B:cfg.B,G:cfg.G,A:cfg.A,P:cfg.P,W:BODY[cfg.B].slots.map((c,i)=>cfg.W[i])}};
   const h=histList();h.unshift(r);if(h.length>HIST_MAX)h.length=HIST_MAX;try{localStorage.setItem(HIST_K,JSON.stringify(h))}catch(e){}return LASTRUN=r}
@@ -5949,7 +5957,7 @@ function update(dt){
     else{const c=p.clone();explode(c,5.5);for(let k=0;k<7;k++){const a=k/7*TAU;explode(tv.set(c.x+Math.cos(a)*6,1+rnd()*3,c.z+Math.sin(a)*6).clone(),1.6,true)}
       for(let k=0;k<20;k++)puff(tv.set(c.x+(rnd()-.5)*10,rnd()*3,c.z+(rnd()-.5)*10),3+rnd()*2,0x2a2420,1.5+rnd()*2);
       const fl=$('flash');fl.style.transition='none';fl.style.opacity=.85;requestAnimationFrame(()=>{fl.style.transition='opacity 1.4s';fl.style.opacity=0});
-      shake=1.6;slowT=SET.slow?1.1:0;scene.remove(e.m);e.mt.dispose();dying.splice(i,1);RUN.sp.push(RUN.t);rkStage(stage);achBoss(e);dqEv('stage',{map:MAP,stage});const fin=stage>=MAXST;banner(fin?'MISSION COMPLETE':'BOSS DOWN');setTimeout(()=>fin?fanfare():SFX.stinger(),700);if(fin)celebrate();phase='clear';clearT=fin?6.5:5;score+=0}}
+      shake=1.6;slowT=SET.slow?1.1:0;scene.remove(e.m);e.mt.dispose();dying.splice(i,1);RUN.sp.push(RUN.t);rkStage(stage);if(!TUT&&!TEST&&!demo&&!RUN.nork)hpEv('hp_stage_clear',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_stage:stage,hp_time:Math.round(RUN.t)});achBoss(e);dqEv('stage',{map:MAP,stage});const fin=stage>=MAXST;banner(fin?'MISSION COMPLETE':'BOSS DOWN');setTimeout(()=>fin?fanfare():SFX.stinger(),700);if(fin)celebrate();phase='clear';clearT=fin?6.5:5;score+=0}}
   if(TUT){tutTick(dt)}
   else if(phase==='clear'){clearT-=dt;if(clearT<=0){phase='next';if(stage>=MAXST){mapClear();return}repairDrone(.3);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`STAGE ${stage+1}`)))}}
   else if(phase!=='next'&&!toSpawn.length&&!enemies.length&&!dying.length&&!portals.length){waveT+=dt;if(waveT>1.6){waveT=0;phase='next';repairDrone(.2);dqEv('wave');supplyDrop(false,()=>{phase='ruins';openPick(false,()=>{clearSupply();nextWave()})})}}
