@@ -761,7 +761,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={hangarHome:true,B:['rapt','turr','kngt'],W:['harpoon','gauss','ion','nova','csaw'],G:['rex','roll','skate'],skoModel:true,ranModel:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={hangarHome:false,B:['rapt','turr','kngt'],W:['harpoon','gauss','ion','nova','csaw'],G:['rex','roll','skate'],skoModel:true,ranModel:true,desModel:true,nidModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -4326,25 +4326,32 @@ $('bmChip').querySelector('.tp').innerHTML=STC.ai.svg;$('navTip').querySelector(
 let NAV=null;
 function navStart(steps){NAV={s:steps,i:0,t0:Date.now()};navTick()}
 function navStop(){NAV=null;$('navHi').classList.add('hide');$('navTip').classList.add('hide')}
-function navEl(){const S=NAV&&NAV.s[NAV.i];if(!S)return null;for(const q of[].concat(S.sel)){for(const el of document.querySelectorAll(q)){const r=el.getBoundingClientRect();if(r.width&&r.height&&!el.closest('.hide')&&!el.disabled)return el}}return null}
-function navTick(){if(!NAV)return;if(state==='play'||state==='drop'){navStop();return}const el=navEl(),h=$('navHi'),tp=$('navTip');if(!el){h.classList.add('hide');tp.classList.add('hide');if(Date.now()-NAV.t0>60000)navStop();return}
-  const r=el.getBoundingClientRect(),pd=5;h.classList.remove('hide');Object.assign(h.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:r.height+pd*2+'px'});
+function navEl(){const S=NAV&&NAV.s[NAV.i];if(!S)return null;if(S.rect)return S.rect();for(const q of[].concat(S.sel)){for(const el of document.querySelectorAll(q)){const r=el.getBoundingClientRect();if(r.width&&r.height&&!el.closest('.hide')&&!el.disabled)return el}}return null}
+function navTick(){if(!NAV)return;if(state==='play'||state==='drop'){navStop();return}{const S=NAV.s[NAV.i];if(S&&S.auto&&S.auto()){NAV.i++;NAV.t0=Date.now();if(NAV.i>=NAV.s.length){navStop();return}}}const el=navEl(),h=$('navHi'),tp=$('navTip');if(!el){h.classList.add('hide');tp.classList.add('hide');if(Date.now()-NAV.t0>60000)navStop();return}
+  const r=el.getBoundingClientRect?el.getBoundingClientRect():el,pd=5;h.classList.remove('hide');Object.assign(h.style,{left:r.left-pd+'px',top:r.top-pd+'px',width:r.width+pd*2+'px',height:r.height+pd*2+'px'});
   const S=NAV.s[NAV.i],tt=typeof S.t==='function'?S.t():S.t;if(tp.dataset.t!==tt){tp.dataset.t=tt;tp.querySelector('p').textContent=tt}tp.classList.remove('hide');
   const tw=tp.offsetWidth,th=tp.offsetHeight,below=r.bottom+th+14<innerHeight;let x=Math.min(innerWidth-tw-8,Math.max(8,r.left+r.width/2-tw/2));
   tp.style.left=x+'px';tp.style.top=(below?r.bottom+10:Math.max(8,r.top-th-10))+'px'}
 setInterval(navTick,120);
-document.addEventListener('click',e=>{if(!NAV)return;if(e.target.closest('#navTip')){navStop();return}const el=navEl();if(el&&(e.target===el||el.contains(e.target))){const S=NAV.s[NAV.i];if(S.ok){/* only move on once the press actually did it (e.g. the upgrade really started) */const N=NAV;setTimeout(()=>{if(NAV===N&&N.s[N.i]===S&&S.ok()){navStop();if(S.end)toast(S.end)}},150);return}NAV.i++;NAV.t0=Date.now();if(NAV.i>=NAV.s.length){navStop();if(S.end)setTimeout(()=>toast(S.end),400)}else setTimeout(navTick,60)}},true);
+document.addEventListener('click',e=>{if(!NAV)return;if(e.target.closest('#navTip')){navStop();return}const el=navEl();if(el&&el.nodeType&&(e.target===el||el.contains(e.target))){const S=NAV.s[NAV.i];if(S.ok){/* only move on once the press actually did it (e.g. the upgrade really started) */const N=NAV;setTimeout(()=>{if(NAV===N&&N.s[N.i]===S&&S.ok()){navStop();if(S.end)toast(S.end)}},150);return}NAV.i++;NAV.t0=Date.now();if(NAV.i>=NAV.s.length){navStop();if(S.end)setTimeout(()=>toast(S.end),400)}else setTimeout(navTick,60)}},true);
+/* the mech on the hangar home, as a screen rectangle (it is tapped to open the customise screen) */
+const _nb=new THREE.Box3(),_nv=new THREE.Vector3();
+function navMech(){if(!$('menu').classList.contains('hh')||$('menu').classList.contains('hide')||!mech)return null;_nb.setFromObject(mech);let l=1e9,t=1e9,r=-1e9,b=-1e9;
+  for(let k=0;k<8;k++){_nv.set(k&1?_nb.max.x:_nb.min.x,k&2?_nb.max.y:_nb.min.y,k&4?_nb.max.z:_nb.min.z).project(cam);const x=(_nv.x+1)/2*innerWidth,y=(1-_nv.y)/2*innerHeight;l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+  l=Math.max(0,l);t=Math.max(0,t);r=Math.min(innerWidth,r);b=Math.min(innerHeight,b);return r>l&&b>t?{left:l,top:t,right:r,bottom:b,width:r-l,height:b-t}:null}
+const navGar=()=>[{rect:navMech,auto:()=>!$('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'),t:'ミミル：機体をタップしてカスタマイズ画面を開きましょう'}];
+function navGarage(steps){const go=()=>navStart(HH()&&onHome()?[...navGar(),...steps]:steps);if(HH()){if(!onHome()){goHome();setTimeout(go,600)}else go()}else{openGarage();setTimeout(go,300)}}
 function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
   if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミル：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミル：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミル：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミル：準備ができたら「出撃」！'}]));
-  else if(q.k==='lv'){openGarage();setTimeout(()=>navStart([{sel:'.slot[data-k="w0"]',t:'ミミル：装備している1番目の武器を開きます'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミル：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミル：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミル：強化を開始しました。武器が強くなります'}]),300)}
-  else if(q.k==='part'){openGarage();setTimeout(()=>navStart([{sel:'.slot[data-k="B"]',t:'ミミル：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミル：別のパーツをタップすると付け替えられます',end:'ミミル：付け替え完了です。「決定」で閉じましょう'}]),300)}
+  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミル：装備している1番目の武器を開きます'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミル：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミル：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミル：強化を開始しました。武器が強くなります'}])}
+  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミル：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミル：別のパーツをタップすると付け替えられます',end:'ミミル：付け替え完了です。「決定」で閉じましょう'}])}
   else if(q.k==='dclaim'){DTAB='d';openDaily();toast('ミミル：デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
 let a2Evt=null;const a2Std=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 const a2iOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();a2Evt=e;a2Banner()});addEventListener('appinstalled',()=>{a2Evt=null;try{localStorage.setItem('rg_a2','inst')}catch(_){}$('a2B').classList.add('hide');$('a2W').classList.add('hide')});
 function a2Can(){return !a2Std()&&(a2Evt||TOUCH)}
-function a2Banner(){let t=0;try{const v=localStorage.getItem('rg_a2');if(v==='inst')return $('a2B').classList.add('hide');t=+v||0}catch(_){}$('a2B').classList.toggle('hide',!(a2Can()&&Date.now()>t&&state==='demo'&&!STQ&&!STF))}
+function a2Banner(){let t=0;try{const v=localStorage.getItem('rg_a2');if(v==='inst')return $('a2B').classList.add('hide');t=+v||0}catch(_){}$('a2B').classList.toggle('hide',!(a2Can()&&Date.now()>t&&onHome()&&!STQ&&!STF))}
 function a2Open(){if(!a2Can())return false;const h=$('a2How');
   if(a2Evt){h.innerHTML='';$('a2Go').textContent='追加する'}
   else if(a2iOS){h.innerHTML='<b>1.</b> 画面の共有ボタン <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg> をタップ<br><b>2.</b> 「<b>ホーム画面に追加</b>」<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>を選ぶ<br><b>3.</b> 右上の「追加」をタップ';$('a2Go').textContent='わかった'}
@@ -4720,7 +4727,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=217;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=218;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4879,7 +4886,7 @@ $('xfB').addEventListener('click',e=>{if(e.target.id!=='xfGo')return;const c=$('
     if(o.env!==RK.env){xfShow('コードを入力',o.env==='test'?'テスト版のコードは本番では使えません。':'本番のコードはテスト版では使えません。');return}
     const P=window.HP_TEST?'t_':'',del=[];for(let i=0;i<localStorage.length;i++){const raw=localStorage.key(i);if(raw.startsWith(P+'rg_'))del.push(raw.slice(P.length))}for(const k of del)if(k!=='rg_admin')localStorage.removeItem(k);
     for(const k in o.d)if(/^rg_/.test(k))localStorage.setItem(k,o.d[k]);xfShow('引き継ぎ完了','データを引き継ぎました。ゲームを読み込み直します。');setTimeout(()=>location.reload(),1200)}).catch(()=>xfShow('コードを入力','通信できませんでした。もう一度お試しください。'))});
-const HH=()=>!(WIP.hangarHome&&!window.HP_TEST)&&WIP.hangarHome;/* test site: the hangar is the home screen (no demo battle) */
+const HH=()=>!(WIP.hangarHome&&!window.HP_TEST);/* the hangar is the home screen (no demo battle); WIP.hangarHome:true would bring back the old demo-battle home in production */
 const onHome=()=>!$('home').classList.contains('hide')||($('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'));
 function goHome(){/* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
 function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');$('hCur').innerHTML=`現在の機体<b>${BODY[c.B].n} ／ ${LEGS[c.G].n}</b>${BODY[c.B].slots.map((x,i)=>WP[c.W[i]].n).join('・')} ／ ${ABIL[c.A].n}`}
