@@ -1300,7 +1300,9 @@ function tempestModel(a,w,single){if((WIP.tempestModel&&!window.HP_TEST)||!tpGeo
   // ammo can(s): a pivot at the can's centre so the drop / reinsert motions look right
   const mg=new THREE.Group();G.add(mg);const cn=single?['magT']:['magT','magB'],bb=new THREE.Box3();for(const nm of cn){const gg=tpGeo(nm,sd);gg.computeBoundingBox();bb.union(gg.boundingBox)}const c=bb.getCenter(new V());mg.position.copy(c);
   for(const nm of cn){const ms=add(mg,nm);ms.position.copy(c).negate()}a.mag=mg;
-  {const ix=-a.s,y0=single?-.08:-.84,y1=.84;cbox(.05,y1-y0,.68,MK.dk,ix*.3,(y0+y1)/2,.38,G,.02);cbox(.05,y1-y0,.48,MK.gm,ix*.43,(y0+y1)/2,.94,G,.02);box(.02,(y1-y0)*.8,.5,MK.acc,ix*.33,(y0+y1)/2,.38,G)}
+  /* mounting side: a slim armoured side plate with a dovetail rail and bolt heads where it clamps to the arm (replaces the big flat slabs) */
+  {const ix=-a.s,y0=single?-.08:-.84,y1=.84,yc=(y0+y1)/2,h=y1-y0;cbox(.05,h*1.02,1.5,MK.gm,ix*.47,yc,.72,G,.03);for(const dy of[-.42,.42])if(h>.5)box(.03,.05,.9,MK.dk,ix*.5,yc+dy*h,.55,G);cbox(.09,Math.min(.3,h*.3),1.1,MK.dk,ix*.52,yc,.6,G,.03);
+   for(const dz of[-.32,.32])for(const dy of[-1,1])cyl(.035,.05,MK.dk,ix*.33,yc+dy*h*.3,.6+dz,G,'x');box(.012,.04,.7,MK.acc,ix*.39,yc+Math.min(.3,h*.3)/2+.02,.6,G)}
   const mz=o=>new V(o[0]*k+G.position.x,o[1]*k+G.position.y,2.78*k+G.position.z);
   a.mzp=single?[mz(TPD.axT)]:[mz(TPD.axT),mz(TPD.axB)];a.mz.position.copy(a.mzp[0]);a.ej=new V(a.s*.5*k,(single?0:.35)*k+G.position.y,1.0*k+G.position.z);return true}
 function gatModel(a,R,L,rr,parent,bm,nb){nb=nb||6;
@@ -1460,8 +1462,8 @@ function buildMount(i,t){
   }else if(t==='gauss'){ // Gauss: a rifle whose barrel is two thin plates with a slit between them; the slit fills with blue light as it charges, and the plates close together while it reloads
     cbox(.34,.4,1.0,G_,0,0,.35,w,.06);cbox(.26,.32,.62,D_,0,-.03,-.4,w,.05);box(.36,.05,.8,MK.acc,0,.22,.35,w);cbox(.2,.12,.5,D_,0,.27,.55,w,.03);
     a.gmat=new THREE.MeshLambertMaterial({color:0x2a3440,emissive:0x000000});a.gpl=[];
-    for(const sd of[1,-1]){const g=new THREE.Group();g.position.set(0,sd*.13,0);w.add(g);cbox(.3,.05,2.5,G_,0,0,2.1,g,.015);box(.31,.02,2.4,a.gmat,0,-sd*.03,2.1,g);cbox(.22,.09,.18,D_,0,sd*.04,3.3,g,.02);a.gpl.push({g,sd})}
-    a.gslit=new THREE.Mesh(new THREE.BoxGeometry(.22,1,2.35),new THREE.MeshBasicMaterial({color:0x4ab8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));a.gslit.position.set(0,0,2.1);a.gslit.scale.y=.2;w.add(a.gslit);
+    for(const sd of[1,-1]){const g=new THREE.Group();g.position.set(sd*.13,0,0);w.add(g);cbox(.05,.34,2.5,G_,0,0,2.1,g,.015);box(.02,.35,2.4,a.gmat,-sd*.03,0,2.1,g);cbox(.09,.24,.18,D_,sd*.04,0,3.3,g,.02);a.gpl.push({g,sd})}
+    a.gslit=new THREE.Mesh(new THREE.BoxGeometry(1,.26,2.35),new THREE.MeshBasicMaterial({color:0x4ab8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));a.gslit.position.set(0,0,2.1);a.gslit.scale.x=.2;w.add(a.gslit);
     a.mag=cbox(.2,.3,.46,mat.mag,0,-.32,.32,w,.04);for(let q=0;q<3;q++)box(.21,.04,.06,a.gmat,0,-.24,.16+q*.14,w);a.mz.position.set(0,0,3.45);
   }else if(t==='shot'){ // Breacher: stacked double barrel, pump, shell carrier
     cbox(.36,.42,1.1,G_,0,0,.55,w,.06);cyl(.09,1.5,mat.gun,0,.08,1.7,w,'z');cyl(.09,1.5,mat.gun,0,-.1,1.7,w,'z');a.fore=cbox(.26,.24,.5,D_,0,-.12,1.25,w,.05);box(.38,.06,.7,MK.acc,0,.24,.5,w);
@@ -4507,7 +4509,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=206;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=207;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5837,7 +5839,7 @@ function hudUpdate(){
     if(a.liq){const fr=a.rl>0?Math.min(1,1-a.rl/a.rlT):a.ammo/magOf(a);a.liq.scale.y=Math.max(.03,fr)}
     {const sn=$('sn'+i);if(sn){const v=Wp.gauss&&!(a.rl>0)?String(a.ammo):'';if(sn.textContent!==v)sn.textContent=v}}
     if(Wp.gauss){const lv=gaussLv(a);f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo;if(a.gmat)a.gmat.emissive.setRGB(.05*lv,.25*lv/5+.05*lv,.9*lv/5);
-     if(a.gpl){/* reload: the plates slide together and shut the slit, then part again; charging: blue light builds up in the slit */const u=a.rl>0?1-a.rl/a.rlT:1,gp=a.rl>0?(u<.18?1-u/.18:u>.82?(u-.82)/.18:0):1;for(const P of a.gpl)P.g.position.y=P.sd*(.04+.09*gp);const k=a.rl>0?0:lv/5;a.gslit.scale.y=Math.max(.01,.17*gp);a.gslit.material.opacity=gp*(k>0?.25+.75*k*(.85+.15*Math.sin(now*(20+30*k))):.08);a.gslit.material.color.setRGB(.25+.6*k*k,.6+.35*k,1)}}
+     if(a.gpl){/* reload: the plates slide together and shut the slit, then part again; charging: blue light builds up in the slit */const u=a.rl>0?1-a.rl/a.rlT:1,gp=a.rl>0?(u<.18?1-u/.18:u>.82?(u-.82)/.18:0):1;for(const P of a.gpl)P.g.position.x=P.sd*(.04+.09*gp);const k=a.rl>0?0:lv/5;a.gslit.scale.x=Math.max(.01,.17*gp);a.gslit.material.opacity=gp*(k>0?.25+.75*k*(.85+.15*Math.sin(now*(20+30*k))):.08);a.gslit.material.color.setRGB(.25+.6*k*k,.6+.35*k,1)}}
     else if(Wp.kind==='gun'){f=a.rl>0?1-a.rl/a.rlT:a.ammo/magOf(a);t=a.rl>0?'RELOAD':a.ammo}
     else if(Wp.kind==='beam'){f=a.fireT>0?a.fireT/(Wp.maxT*U.bL):a.cd>0?0:a.ch;t=a.fireT>0?'FIRING':a.cd>0?'COOL':a.ch>=1?'FULL':a.ch>0?Math.round(a.ch*100)+'%':'READY'}
     else if(Wp.kind==='laser'){f=1-a.heat;t=a.oh?'OVERHEAT':a.lon?'MELT':'READY'}
