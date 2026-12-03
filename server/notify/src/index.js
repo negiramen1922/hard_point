@@ -5,13 +5,15 @@
 // Secrets: VAPID_PRIVATE (the private key as a JWK JSON string). Vars: VAPID_PUBLIC, VAPID_SUBJECT.
 
 const ORIGINS = ['https://negiramen1922.github.io'];
+const MAPS = ['deadcity', 'desert', 'harbor'];
+const NG = ['死ね', 'しね', 'ころす', '殺す', 'fuck', 'shit', 'nigger', 'ちんこ', 'まんこ', 'セックス', 'sex'];
 const MAX_AHEAD = 3 * 24 * 3600 * 1000; // upgrades take at most 16 h; refuse anything further out
 
 function cors(req) {
   const o = req.headers.get('Origin') || '';
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) || o.startsWith('http://localhost') ? o : ORIGINS[0],
-    'Access-Control-Allow-Methods': 'POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Vary': 'Origin',
   };
@@ -35,6 +37,24 @@ async function sendPush(env, sub) {
   const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: await vapidAuth(env, sub.endpoint), TTL: '86400', Urgency: 'normal', 'Content-Length': '0' } });
   return r.status;
 }
+
+
+const okPid = (p) => /^[A-Za-z0-9_-]{8,64}$/.test(p || '');
+const envOf = (e) => (e === 'test' ? 'test' : 'prod');
+const jstDay = () => new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+function cleanName(n) {
+  n = String(n || '').replace(/[\u0000-\u001f<>&"'`]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+  const low = n.toLowerCase();
+  return !n || NG.some((w) => low.includes(w)) ? '' : n;
+}
+const cleanIcon = (i) => (/^(mk|bs):[a-z_]{2,24}$/.test(i || '') ? i : 'mk:atlas');
+function cleanCfg(c) {
+  try {
+    const o = typeof c === 'string' ? JSON.parse(c) : c, t = (v) => String(v || '').replace(/[^a-z0-9_]/gi, '').slice(0, 16);
+    return JSON.stringify({ B: t(o.B), G: t(o.G), P: t(o.P), W: (o.W || []).slice(0, 6).map(t), L: (o.L || []).slice(0, 8).map((x) => Math.max(1, Math.min(10, x | 0))) });
+  } catch { return '{}'; }
+}
+async function body(req) { try { return await req.json(); } catch { return null; } }
 
 function validSub(s) {
   try { const u = new URL(s.endpoint); return u.protocol === 'https:' && s.endpoint.length < 1000; } catch { return false; }
@@ -61,6 +81,61 @@ export default {
       if (!/^[A-Za-z0-9_-]{8,64}$/.test(id)) return json(req, { error: 'bad request' }, 400);
       await env.DB.prepare('DELETE FROM notif WHERE id = ?1').bind(id).run();
       return json(req, { ok: true });
+    }
+
+    // ---- ranking / players / kills / transfer ----
+    if (url.pathname === '/profile' && req.method === 'POST') {
+      const b = await body(req); if (!b || !okPid(b.pid)) return json(req, { error: 'bad request' }, 400);
+      const name = cleanName(b.name); if (!name) return json(req, { error: 'bad name' }, 400);
+      await env.DB.prepare('INSERT OR REPLACE INTO players (pid, name, icon, at) VALUES (?1, ?2, ?3, ?4)').bind(b.pid, name, cleanIcon(b.icon), Date.now()).run();
+      return json(req, { ok: true, name });
+    }
+    if (url.pathname === '/time' && req.method === 'POST') {
+      const b = await body(req); if (!b || !okPid(b.pid)) return json(req, { error: 'bad request' }, 400);
+      const map = String(b.map), stage = b.stage | 0, dif = b.dif | 0, ms = Math.round(+b.ms);
+      if (!MAPS.includes(map) || stage < 1 || stage > 3 || dif < 0 || dif > 2) return json(req, { error: 'bad request' }, 400);
+      if (!(ms >= 40000 && ms <= 3600000)) return json(req, { error: 'rejected' }, 400); // a stage can't be cleared in under 40 s
+      const E = envOf(b.env), old = await env.DB.prepare('SELECT ms FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4 AND pid=?5').bind(E, map, stage, dif, b.pid).first();
+      if (old && old.ms <= ms) return json(req, { ok: true, best: old.ms, updated: false });
+      await env.DB.prepare('INSERT OR REPLACE INTO times (env, map, stage, dif, pid, ms, cfg, at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)').bind(E, map, stage, dif, b.pid, ms, cleanCfg(b.cfg), Date.now()).run();
+      return json(req, { ok: true, best: ms, updated: true });
+    }
+    if (url.pathname === '/rank' && req.method === 'GET') {
+      const E = envOf(url.searchParams.get('env')), map = url.searchParams.get('map'), stage = +url.searchParams.get('stage') | 0, dif = +url.searchParams.get('dif') | 0, pid = url.searchParams.get('pid') || '';
+      if (!MAPS.includes(map)) return json(req, { error: 'bad request' }, 400);
+      const { results } = await env.DB.prepare('SELECT t.ms, t.cfg, t.pid, p.name, p.icon FROM times t LEFT JOIN players p ON p.pid = t.pid WHERE t.env=?1 AND t.map=?2 AND t.stage=?3 AND t.dif=?4 ORDER BY t.ms ASC LIMIT 50').bind(E, map, stage, dif).all();
+      const list = (results || []).map((r, i) => ({ rank: i + 1, ms: r.ms, cfg: JSON.parse(r.cfg || '{}'), name: r.name || '名もなき傭兵', icon: r.icon || 'mk:atlas', me: r.pid === pid }));
+      let mine = null;
+      if (okPid(pid) && !list.some((r) => r.me)) {
+        const m = await env.DB.prepare('SELECT ms, cfg FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4 AND pid=?5').bind(E, map, stage, dif, pid).first();
+        if (m) { const c = await env.DB.prepare('SELECT count(*) AS n FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4 AND ms < ?5').bind(E, map, stage, dif, m.ms).first(); mine = { rank: c.n + 1, ms: m.ms, cfg: JSON.parse(m.cfg || '{}') }; }
+      }
+      const tot = await env.DB.prepare('SELECT count(*) AS n FROM times WHERE env=?1 AND map=?2 AND stage=?3 AND dif=?4').bind(E, map, stage, dif).first();
+      return json(req, { list, mine, total: tot ? tot.n : 0 });
+    }
+    if (url.pathname === '/kills' && req.method === 'POST') {
+      const b = await body(req); const n = Math.max(0, Math.min(5000, b && b.n | 0)); if (!b || !okPid(b.pid) || !n) return json(req, { error: 'bad request' }, 400);
+      const E = envOf(b.env), d = jstDay();
+      await env.DB.prepare('INSERT INTO kills (env, day, n) VALUES (?1, ?2, ?3) ON CONFLICT(env, day) DO UPDATE SET n = n + ?3').bind(E, d, n).run();
+      return json(req, { ok: true });
+    }
+    if (url.pathname === '/kills' && req.method === 'GET') {
+      const E = envOf(url.searchParams.get('env')), r = await env.DB.prepare('SELECT n FROM kills WHERE env=?1 AND day=?2').bind(E, jstDay()).first();
+      return json(req, { day: jstDay(), n: r ? r.n : 0 });
+    }
+    if (url.pathname === '/xfer/new' && req.method === 'POST') {
+      const b = await body(req); if (!b || typeof b.data !== 'string' || b.data.length > 400000) return json(req, { error: 'bad request' }, 400);
+      const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(12)); let code = ''; for (const x of r) code += A[x % A.length];
+      await env.DB.prepare('INSERT INTO xfer (code, data, at) VALUES (?1, ?2, ?3)').bind(code, b.data, Date.now()).run();
+      await env.DB.prepare('DELETE FROM xfer WHERE at < ?1').bind(Date.now() - 7 * 24 * 3600 * 1000).run();
+      return json(req, { code });
+    }
+    if (url.pathname === '/xfer/use' && req.method === 'POST') {
+      const b = await body(req); const code = String(b && b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length !== 12) return json(req, { error: 'bad code' }, 400);
+      const r = await env.DB.prepare('SELECT data FROM xfer WHERE code=?1').bind(code).first(); if (!r) return json(req, { error: 'not found' }, 404);
+      await env.DB.prepare('DELETE FROM xfer WHERE code=?1').bind(code).run();
+      return json(req, { data: r.data });
     }
     return json(req, { error: 'not found' }, 404);
   },
