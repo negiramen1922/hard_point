@@ -753,7 +753,7 @@ const ABIL={
   glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。ロック中（なければ正面）の敵へ向けて薙ぎ払い、貫通して当たった敵を焼く'},
   maingun:{n:'Main Gun',ty:'主砲（HE）',sn:'Main Gun',cd:3,wt:8,ic:'maingun',d:'砲塔の主砲。射撃ボタンを押している間、装填が終わるたびに武器と一緒に自動で撃つ（アビリティボタンでも撃てる）。着弾で大爆発するHE弾。1発ごとに3秒の装填'},
   reap:{n:'Reaper Charge',ty:'突進',sn:'Charge',cd:10,dur:1.4,x:2.5,wt:8,ic:'reap',d:'1.4秒間、向いている方へ一気に突進する。突進中は左腕のチェンソーが全開で回り、触れた敵を2.5倍の威力で切り裂いて弾き飛ばす'},
-  bulwark:{n:'Bulwark',ty:'物理シールド',sn:'Bulwark',cd:.5,wt:8,ic:'bulwark',toggle:1,d:'押すたびに、左腕の大盾を正面に構える／横に下ろすを切り替える。正面に構えている間は前からの攻撃を、下ろしている間は左側からの攻撃を盾が受け止める（構えている間は移動が遅くなる）。盾には耐久があり、AP弾は1.3倍削られ、HE弾は半分が盾を貫通する。EN兵器も止める。壊れるとそのステージの間は使えず、ステージクリアの回復ドローンで修理される'}
+  bulwark:{n:'Bulwark',ty:'物理シールド',sn:'Bulwark',cd:.5,wt:8,ic:'bulwark',toggle:1,d:'押すたびに、左腕の大盾を正面に構える／横に下ろすを切り替える。正面に構えている間は前からの攻撃を、下ろしている間は左側からの攻撃を盾が受け止める（構えている間は移動が遅くなる）。盾には耐久があり、AP弾は1.3倍削られ、HE弾は半分が盾を貫通し、EN兵器は止めて0.8倍削られる（物理シールド共通）。壊れるとそのステージの間は使えず、ステージクリアの回復ドローンで修理される'}
 };
 const WSD={harpoon:'撃ち出した銛を巻き戻す。行きも帰りも貫通ダメージ',gat:'上下2連。最高回転で凄まじい連射',cannon:'着弾で大爆発する榴弾砲。連射は遅い',beam:'溜めて放つ、敵を貫通するビーム',melt:'当て続けた敵の装甲を溶かす熱線',twin:'交互に撃ち込む連装砲。弾は時間で自動装填',shot:'近距離で絶大な威力の散弾',burst:'3連射のバースト式重ショットガン',pod:'3基のポッドからロケットを連射する',rkt:'群れをまとめて吹き飛ばすロケット弾',mini:'撃ち続けるほど連射が加速する',msl:'ロック中の敵を追う誘導ミサイル',shield:'正面からの攻撃を85%カット',saw:'周りの敵を切り刻む近接武器',tesla:'電撃を流し続け、敵から敵へ連鎖する',flame:'炎の塊を連射し、燃え続けさせる'};
 const SLOTN=['左腕','右腕','左肩','右肩'];const sln=i=>(BODY[cfg.B].sn||SLOTN)[i];
@@ -775,7 +775,7 @@ const WIP={hangarHome:false,B:['rapt','turr','kngt'],W:['harpoon','gauss','ion',
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
-if(!(WIP.tkShield&&!window.HP_TEST))LEGS.tank.d='Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある（突進中の正面シールドもバリア技術の流用）。鈍重だが硬い。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を受け止める';
+if(!(WIP.tkShield&&!window.HP_TEST))LEGS.tank.d='Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある（突進中の正面シールドもバリア技術の流用）。鈍重だが硬い。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にエネルギーシールドを張り、前からの実弾・爆発を受け止める（EN兵器は素通り）';
 if(!(WIP.chimV2&&!window.HP_TEST)){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:80,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'変形好きの東方重工らしい可変ボディ。普段は両腕の軽武器で戦い、右肩に背負った重武器をレールで前へせり出すと3門で撃てる　スロット：軽2・重1',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間背中の武装を解放する'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';{const pb=UNL.filter(x=>x.startsWith('P:')&&PAINT[x.slice(2)]);/* paints used to be bought: refund each once, they now come from achievements */
@@ -2222,8 +2222,7 @@ function tkShBuild(hy){tkSh=null;if(WIP.tkShield&&!window.HP_TEST)return;const g
 function tkShTick(dt){if(!tkSh)return;const on=AB.leg.act>0&&cfg.G==='tank';tkSh.k+=((on?1:0)-tkSh.k)*Math.min(1,dt*(on?10:5));tkSh.hit=Math.max(0,tkSh.hit-dt*3);
   tkSh.g.visible=tkSh.k>.02;if(!tkSh.g.visible)return;const f=(.5+.5*Math.sin(now*14))*.05;tkSh.fm.opacity=(.14+f+tkSh.hit*.35)*tkSh.k;tkSh.wm.opacity=(.16+tkSh.hit*.5)*tkSh.k}
 function tkShBlock(d,dir,at,atk,ex){if(!tkSh||ex||!(AB.leg.act>0&&cfg.G==='tank'))return d;t3.set(Math.sin(P.legA||0),0,Math.cos(P.legA||0));if(t3.dot(dir)<.35)return d;
-  spark(tv.set(P.pos.x+dir.x*2.6,(at&&at.y)||P.y+1.5,P.pos.z+dir.z*2.6),5,10);tkSh.hit=1;if(now-(P.bks||0)>.12){SFX.block();P.bks=now}if(atk!=='HE')return 0;
-  for(const sd of[-1,1])puff(t3.set(P.pos.x+dir.x*2.2-dir.z*sd*2.4,P.y+1.2,P.pos.z+dir.z*2.2+dir.x*sd*2.4),.9,0xff8a30,.6);return d*.5}
+  if(atk==='EN')return d;/* an energy shield, like the Aegis barrier: energy goes straight through */spark(tv.set(P.pos.x+dir.x*2.6,(at&&at.y)||P.y+1.5,P.pos.z+dir.z*2.6),5,10);tkSh.hit=1;if(now-(P.bks||0)>.12){SFX.block();P.bks=now}return 0}
 function jugSmoke(dt){if(!jugStk||!mech||!mech.visible)return;const ram=AB.leg.act>0;jugSmT-=dt;if(jugSmT>0)return;jugSmT=ram?.03:.09;jugStk.getWorldPosition(tv);
   puff(tv,(ram?.7:.45)+rnd()*.3,ram?0x2e2a26:0x55524e,1.6+rnd()*.8)}
 let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=0;q<48;q++){const a=q/48*TAU;P.push([z+Math.cos(a)*(r+.04),y+Math.sin(a)*(r+.04)])}
@@ -2279,21 +2278,36 @@ function buildMech(){
   try{addLogos()}catch(e){}
 }
 
-/* maker logos: a small decal on both sides of the body (the body's maker) and of the drive (the drive's maker),
-   stuck where a ray from the side first meets the model so it sits on the actual surface */
+/* maker logos, painted on: the mark is projected onto the model's own surface (a decal that follows the curve of the armour)
+   in a stencil look — the mark only, no badge plate, slightly worn — on the chest (body maker) and on both sides of the drive (drive maker) */
 const LOGO_TX={};
-function logoTex(id){if(LOGO_TX[id])return LOGO_TX[id];const m=PMK.find(x=>x[0]===id);if(!m)return null;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);LOGO_TX[id]=t;
-  const im=new Image();im.onload=()=>{g.clearRect(0,0,128,128);g.fillStyle=m[2];g.beginPath();if(g.roundRect)g.roundRect(4,4,120,120,16);else g.rect(4,4,120,120);g.fill();g.drawImage(im,10,10,108,108);t.needsUpdate=true};
-  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="108" height="108">${m[3]}</svg>`);return t}
+function logoTex(id){if(LOGO_TX[id])return LOGO_TX[id];const m=PMK.find(x=>x[0]===id);if(!m)return null;const N=256,c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);LOGO_TX[id]=t;
+  const ink=m[4]||(m[0]==='toho'?'<circle cx="12" cy="12" r="11" fill="#e0b020"/>'+m[3]:m[3].replace(/#fff\b|#e8eef2|#e8c060/g,m[2]));const im=new Image();im.onload=()=>{g.clearRect(0,0,N,N);g.drawImage(im,0,0,N,N);
+    /* wear: knock small flecks out of the paint */const d=g.getImageData(0,0,N,N),a=d.data;let sd=7;const r=()=>(sd=(sd*16807)%2147483647)/2147483647;
+    for(let k=0;k<420;k++){const x=r()*N|0,y=r()*N|0,rad=1+r()*3.2;for(let yy=-4;yy<=4;yy++)for(let xx=-4;xx<=4;xx++){if(xx*xx+yy*yy>rad*rad)continue;const X=x+xx,Y=y+yy;if(X<0||Y<0||X>=N||Y>=N)continue;a[(Y*N+X)*4+3]*=.15}}
+    for(let q=3;q<a.length;q+=4)a[q]*=.92;g.putImageData(d,0,0);t.needsUpdate=true};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${N}" height="${N}">${ink}</svg>`);return t}
 const _lgRc=new THREE.Raycaster(),_lgM=new THREE.Matrix4();
+/* clip a polygon (decal-space points with normals) against the decal box, one plane at a time */
+function dcClip(poly,ax,sg,h){const out=[];for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],da=sg*A.p[ax]-h,db=sg*B.p[ax]-h;if(da<=0)out.push(A);if((da<=0)!==(db<=0)){const t=da/(da-db);out.push({p:A.p.clone().lerp(B.p,t),n:A.n.clone().lerp(B.n,t)})}}return out}
+function decalOn(mesh,point,normal,S,mat){const up=Math.abs(normal.y)>.9?new V(0,0,1):new V(0,1,0),pm=new THREE.Matrix4().lookAt(point.clone().add(normal),point,up).setPosition(point),inv=pm.clone().invert();
+  const toD=new THREE.Matrix4().multiplyMatrices(inv,mesh.matrixWorld),nm=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld),g=mesh.geometry,P=g.attributes.position,Nn=g.attributes.normal,ix=g.index,cnt=ix?ix.count:P.count,h=S/2,hz=S*.45;
+  const pos=[],nor=[],uv=[],back=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(mesh.matrixWorld).invert(),pm),bn=new THREE.Matrix3().getNormalMatrix(back);
+  const vt=k=>{const q=ix?ix.getX(k):k;return {p:new V().fromBufferAttribute(P,q).applyMatrix4(toD),n:Nn?new V().fromBufferAttribute(Nn,q).applyMatrix3(nm).normalize():normal.clone()}};
+  for(let k=0;k+2<cnt;k+=3){let poly=[vt(k),vt(k+1),vt(k+2)];
+    if(poly.every(v=>v.p.x>h)||poly.every(v=>v.p.x<-h)||poly.every(v=>v.p.y>h)||poly.every(v=>v.p.y<-h)||poly.every(v=>v.p.z>hz)||poly.every(v=>v.p.z<-hz))continue;
+    const fn=new V().subVectors(poly[1].p,poly[0].p).cross(new V().subVectors(poly[2].p,poly[0].p));if(fn.z<=fn.length()*.25)continue;/* faces the projector */
+    for(const [ax,sg,hh] of[['x',1,h],['x',-1,h],['y',1,h],['y',-1,h],['z',1,hz],['z',-1,hz]]){poly=dcClip(poly,ax,sg,hh);if(poly.length<3)break}if(poly.length<3)continue;
+    for(let q=1;q+1<poly.length;q++)for(const v of[poly[0],poly[q],poly[q+1]]){const w=v.p.clone().applyMatrix4(back);pos.push(w.x,w.y,w.z);const n=v.n.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(new THREE.Matrix4().copy(mesh.matrixWorld).invert())).normalize();nor.push(n.x,n.y,n.z);uv.push(v.p.x/S+.5,v.p.y/S+.5)}}
+  if(!pos.length)return null;const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));dg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));dg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  const dm=new THREE.Mesh(dg,mat);dm.userData.logo=1;dm.renderOrder=2;mesh.add(dm);return dm}
 function logoOn(root,skip,id,hy,front){const tex=logoTex(id);if(!tex||!root)return;root.updateMatrixWorld(true);_lgM.copy(root.matrixWorld).invert();const ms=[],bb=new THREE.Box3();
   root.traverse(o=>{if(!o.isMesh||o.userData.logo)return;for(let q=o;q&&q!==root;q=q.parent){if(!q.visible||skip.has(q))return}if(o.material&&(o.material.transparent||Array.isArray(o.material)))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();ms.push(o);bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(_lgM,o.matrixWorld)))});
-  if(!ms.length||bb.isEmpty())return;const sz=bb.getSize(new V()),y=bb.min.y+sz.y*hy,zc=(bb.min.z+bb.max.z)/2,S=Math.max(.32,Math.min(.7,Math.min(sz.y,front?sz.x:sz.z)*.2));
+  if(!ms.length||bb.isEmpty())return;const sz=bb.getSize(new V()),y=bb.min.y+sz.y*hy,zc=(bb.min.z+bb.max.z)/2,S=Math.max(.36,Math.min(.8,Math.min(sz.y,front?sz.x:sz.z)*.24));
+  const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
   const rays=front?[[new V(bb.min.x+sz.x*.36,y,bb.max.z+2),new V(0,0,-1)]]:[1,-1].map(sd=>[new V(sd>0?bb.max.x+2:bb.min.x-2,y,zc),new V(-sd,0,0)]);
-  for(const [o0,d0] of rays){const o=o0.applyMatrix4(root.matrixWorld),d=d0.transformDirection(root.matrixWorld);_lgRc.set(o,d);const h=_lgRc.intersectObjects(ms,false)[0];if(!h||!h.face)continue;
-    const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(n.dot(d)>-.35)continue;/* only on a face that looks out sideways */
-    const pl=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshLambertMaterial({map:tex,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false}));pl.userData.logo=1;
-    pl.position.copy(h.point).addScaledVector(n,.015);pl.lookAt(h.point.clone().add(n));h.object.attach(pl)}}
+  for(const [o0,d0] of rays){const o=o0.applyMatrix4(root.matrixWorld),d=d0.transformDirection(root.matrixWorld);_lgRc.set(o,d);const hit=_lgRc.intersectObjects(ms,false)[0];if(!hit||!hit.face)continue;
+    const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(n.dot(d)>-.35)continue;decalOn(hit.object,hit.point,n,S,mat)}}
 function addLogos(){if(!mech||!upper||!legsRoot)return;const sk=new Set(arms.map(a=>a.g));if(abMod)sk.add(abMod);if(bubble)sk.add(bubble);
   logoOn(upper,sk,PMAKER.B[cfg.B],.5,1);logoOn(legsRoot,new Set([upper]),PMAKER.G[cfg.G],.6)}
 
@@ -3704,11 +3718,11 @@ function shardTick(dt){for(let i=SHARDS.length-1;i>=0;i--){const q=SHARDS[i];q.t
   if(q.m.position.y<.15){q.m.position.y=.15;q.v.multiplyScalar(.4);q.v.y=Math.abs(q.v.y)*.3}if(q.t>1.6){scene.remove(q.m);SHARDS.splice(i,1)}}}
 // Svalinn: while its shield is up, every hit taken with the player in front (bullets, blasts, beams, lasers...) goes to the shield, never the body
 const _gv=new THREE.Vector3(),_gp=new THREE.Vector3();function gShd(e){if(e.type!=='guard'||!(e.shp>0))return false;e.m.getWorldDirection(_gv);const dx=P.pos.x-e.m.position.x,dz=P.pos.z-e.m.position.z,l=Math.hypot(dx,dz)||1,g=Math.hypot(_gv.x,_gv.z)||1;return(_gv.x*dx+_gv.z*dz)/(g*l)>.45}
-// damage tags for the shield: EN (beam, laser, flame, arc) hits the shield at 0.8x; AP bullets chip it at 1.3x (bullet code); HE is blocked like anything else
+// damage tags for the shield (EN / HE); untagged damage counts as AP
 function gTag(e,am,d){if(e.type!=='guard'||!(e.shp>0)||!(d>0))return;if(am==='EN')e.enD=(e.enD||0)+d;else if(am==='HE')e.heD=(e.heD||0)+d}
-function gAbsorb(e){if(e.lhp==null){e.lhp=e.hp;e.heD=e.enD=0;return}const d=e.lhp-e.hp,he=Math.min(Math.max(0,d),e.heD||0),en0=e.enD||0;e.heD=e.enD=0;
-  /* explosions wash over the shield: they hurt the body behind it and the shield itself */if(he>0&&gShd(e)){e.shp-=he*.6;if(e.shp<=0)breakShield(e)}
-  if(d-he>0&&gShd(e)&&e.shp>0){const ab=d-he,en=Math.min(ab,en0);e.hp=e.lhp-he;e.shp-=ab-en*.2;if(now-(e.bk||0)>.12){e.bk=now;e.ex.shd.getWorldPosition(_gp);spark(_gp,3,7);play('clankL',sp(e.m.position,.5))}if(e.shp<=0)breakShield(e)}e.lhp=e.hp}
+function gAbsorb(e){if(e.lhp==null){e.lhp=e.hp;e.heD=e.enD=0;return}const d=e.lhp-e.hp,he=Math.min(Math.max(0,d),e.heD||0),en=Math.min(Math.max(0,d-he),e.enD||0),ap=Math.max(0,d-he-en);e.heD=e.enD=0;
+  /* the same rules as every physical shield: AP 1.3x into the shield, EN stopped at 0.8x, HE half through */
+  if(d>0&&gShd(e)&&e.shp>0){e.hp=e.lhp-he*.5;e.shp-=he*.5+en*.8+ap*1.3;if(now-(e.bk||0)>.12){e.bk=now;e.ex.shd.getWorldPosition(_gp);spark(_gp,3,7);play('clankL',sp(e.m.position,.5))}if(e.shp<=0)breakShield(e)}e.lhp=e.hp}
 function breakShield(e){if(!e.ex||!e.ex.shd||!e.ex.shd.visible)return;e.shp=0;shatter(e.ex.shd,e.ex.shc||0x2a2230,10,false);if(e.ex.nb){e.ex.nb.visible=true;e.ex.body.visible=false;e.ex.shd.visible=false}e.flash=.2}
 // lingering venom pools (HRUNGNIR); ticked with the shells
 const HZ=[];
@@ -4653,7 +4667,7 @@ function openSheet(k){
     const kk=k[0]==='w'?'W':k,lk=!isUnl(kk,id),cst=lk?COST[kk][id]:0;
     if(k==='B'||k==='G'||k==='P')return partCard(k,id,cur,lk,cst,tu[id]);
     if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<span class="lvn">Lv.${lvOf('W',id)}</span></b>${wInfo(id)}${lk?lockH(cst):''}</button>`;
-    return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、盾を素通りする':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
+    return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる。物理シールドを1.3倍削る':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない。物理シールドは半分が貫通する':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、バリア（エネルギーシールド）を素通りする。物理シールドには止められる（0.8倍削る）':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
   $('sheet').classList.remove('hide');menuFocus=k;
 }
 $('menu').addEventListener('click',e=>{const k=e.target.closest('.slot')?.dataset.k;if(k)openSheet(k)});
@@ -4929,7 +4943,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=236;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=237;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -4990,7 +5004,7 @@ const TIPS=[
  {t:'Thruster などのドライブのアビリティで、ボスの突進や予告範囲から一気に抜け出せる'},
  {t:'格納庫から入れる訓練場では、組んだ機体をその場で試運転できる。DPS も表示される'},
  {t:'Bastion のバリアはエネルギーの膜。ビームなどのエネルギー攻撃は素通りしてしまう',k:/光弾|狙撃|ビーム|光線/},
- {t:'Lancelot の大盾はビームも止めるが、爆発は半分が盾を回り込んで当たる',k:/自爆|迫撃|砲撃|着地|爆/}];
+ {t:'物理シールドは AP 弾に弱く（1.3倍削られる）、爆発は半分が盾を回り込む。ビームは止めるが盾は削られる',k:/自爆|迫撃|砲撃|着地|爆/}];
 function tipFor(by,noModel){const A=(noModel?TIPS.filter(x=>!x.m):TIPS).filter(x=>!x.map||mapRel(x.map)),m=by?TIPS.filter(x=>x.k&&x.k.test(by)):[],L=m.length&&Math.random()<.8?m:A;return esc(L[Math.floor(Math.random()*L.length)].t)}
 // a gas-tank blast stuns FENRIR, JORMUNGANDR and NORN QUEEN unless they are mid-air or already reeling
 function gasStun(e){const p=e.m.position;if(e.js||!enemies.includes(e))return;
@@ -5662,7 +5676,7 @@ function damage(d,dir,at,by,ex){if(TUT||TEST)return;d*=difNow().dm*mapK();
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
-  if(!ex&&lancSh&&!P.shB&&((P.blk||0)>.7||(P.blk||0)<.25)){const yw=upper.rotation.y,br=(P.blk||0)>.7;if(br)t3.set(Math.sin(yw),0,Math.cos(yw));else t3.set(Math.cos(yw),0,-Math.sin(yw));if(t3.dot(dir)>(br?.3:.5)){if(lancSh){lancSh.getWorldPosition(tv);spark(tv.set(tv.x+dir.x*.8,at.y||tv.y,tv.z+dir.z*.8),5,10)}if(now-(P.bks||0)>.12){SFX.block();P.bks=now}shake=Math.max(shake,.12);/* the shield takes the hit: AP bites 1.3x, a blast wraps round it (half gets through), EN is stopped as is */const he=atk==='HE',mul=atk==='AP'?1.3:1,sd=(he?d*.5:d)*mul;let pass=he?d*.5:0;if((P.shp||0)>=sd)P.shp-=sd;else{pass+=(sd-(P.shp||0))/mul;P.shp=0}if(he)shieldWrap(dir);if(P.shp<=0)lancBreak();if(pass<=0)return;d=pass}}
+  if(!ex&&lancSh&&!P.shB&&((P.blk||0)>.7||(P.blk||0)<.25)){const yw=upper.rotation.y,br=(P.blk||0)>.7;if(br)t3.set(Math.sin(yw),0,Math.cos(yw));else t3.set(Math.cos(yw),0,-Math.sin(yw));if(t3.dot(dir)>(br?.3:.5)){if(lancSh){lancSh.getWorldPosition(tv);spark(tv.set(tv.x+dir.x*.8,at.y||tv.y,tv.z+dir.z*.8),5,10)}if(now-(P.bks||0)>.12){SFX.block();P.bks=now}shake=Math.max(shake,.12);/* the shield takes the hit: AP bites 1.3x, a blast wraps round it (half gets through), EN is stopped as is */const he=atk==='HE',mul=atk==='AP'?1.3:atk==='EN'?.8:1,sd=(he?d*.5:d)*mul;let pass=he?d*.5:0;if((P.shp||0)>=sd)P.shp-=sd;else{pass+=(sd-(P.shp||0))/mul;P.shp=0}if(he)shieldWrap(dir);if(P.shp<=0)lancBreak();if(pass<=0)return;d=pass}}
   if(anchOn())d*=.5*(1-.15*(U.anc||0));
   const c=guardCut(dir);if(c){d*=1-c;spark(at,6,10);if(now-(P.bks||0)>.15){SFX.block();P.bks=now}shake=Math.max(shake,.15)}
   if(P.bar>0&&d>0&&atk==='EN')barrierRipple(dir);
@@ -6150,7 +6164,7 @@ function update(dt){
   for(const b of bullets){if(!b.on){if(b.vis){b.vis.visible=false;b.vis=null}continue}b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.vis){b.vis.position.copy(b.m.position);plasmaTick(b.vis,dt,b.pl);if(rnd()<dt*14)spark(b.m.position,1,4)}
     {const ph=propSeg(b.p.x,b.p.y,b.p.z,b.m.position.x,b.m.position.y,b.m.position.z);if(ph){b.m.position.lerpVectors(b.p,b.m.position,ph.t);hitProp(ph.pr,b.dmg);spark(b.m.position,2,6);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);b.on=false;b.m.visible=false;continue}}
     if(b.life<=0||b.m.position.y<0||inBld(b.m.position)){if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
-    for(const e of enemies){if(segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){gm=b.am==='HE'?1:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:1);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5))}}}{const q_=b.dmg*hitMul(e)*gm*amMul(b,e);gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
+    for(const e of enemies){if(segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1,gs=0;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){/* physical shield: AP bites 1.3x, EN is stopped (0.8x), HE: half goes through */gs=1;gm=b.am==='HE'?.5:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:b.am==='EN'?.8:.5);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5))}}}{const q_=b.dmg*hitMul(e)*gm*amMul(b,e);if(gs){if(e.lhp!=null)e.lhp-=q_}else gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
   }
   // enemies
   for(let i=enemies.length-1;i>=0;i--){
