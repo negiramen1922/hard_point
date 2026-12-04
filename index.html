@@ -3217,7 +3217,7 @@ function bossCallTry(e){if(e.call||!arenaBoss||phase!=='boss'||MAP==='harbor')re
 function bossCall(e,p,d,dt){if(e.type!=='boss')return false;
   if(!e.call&&RUN.bInit&&!intro&&e.m.visible&&!(e.mat>0)){/* no entrance cut-scene (test / drop-in off): roar on arrival */e.call={t:0,init:1};RUN.callT=RUN.t}
   const c=e.call;if(!c)return false;c.t+=dt;const t4=4.2+c.t,rr=t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
-  if(!c.v){c.v=1;if(e.kind==='nidhogg')play('wormShriek',sp(p,1.6,.5));else bossVoice(e,p,1.6,.5);const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;toast(c.init?eName(e)+' が手下を呼んだ！':eName(e)+' が増援を呼んだ！')}
+  if(!c.v){c.v=1;if(e.kind==='nidhogg')play('wormShriek',sp(p,1.6,.5));else bossVoice(e,null,1.6);const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;toast(c.init?eName(e)+' が手下を呼んだ！':eName(e)+' が増援を呼んだ！')}
   if(c.t>=.6&&!c.g){c.g=1;bossGates(e,c.init?RUN.bInit:bossCallList().slice(0,Math.max(2,6+stage*2+2-bossMinions())));if(c.init)RUN.bInit=null}
   shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,0x5a4a3a,1);
   if(e.kind==='nidhogg'){const X=e.ex;e.ext=1;e.hid=false;wormPose(e,1,6-4.5*rr+Math.sin(now*31)*.6*rr,1+.12*rr);if(X.nm)X.nm.U.wO.value+=((.3+.6*rr)-X.nm.U.wO.value)*Math.min(1,dt*8)}
@@ -4896,7 +4896,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=233;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=234;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
