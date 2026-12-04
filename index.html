@@ -3184,9 +3184,9 @@ function wormIntro(I,dt){const t=I.t,e=I.e,p=e.m.position,X=e.ex,B=3.4,yaw=Math.
   else{if(!I.burst){I.burst=1;X.mound.visible=false;const c=new V(p.x,1,p.z);explode(c,4.5,true);for(let k=0;k<34;k++)puff(t3.set(c.x+(rnd()-.5)*20,.5+rnd()*5,c.z+(rnd()-.5)*20),2.6+rnd()*2.4,0x9a7048,2+rnd()*4);SFX.bossLand(c);SFX.boom(2.2,c);shake=Math.max(shake,2)}
     /* the roar: rears up a little higher, head thrown back and trembling, jaws flared wide open while it screams */
     const r=t-B,rr=r>.35&&r<3.1?Math.min(1,(r-.35)/.3)*Math.min(1,(3.1-r)/.4):0;if(r>.35&&!I.wr){I.wr=1;play('wormShriek',sp(p,1.6,.5));shake=Math.max(shake,1.2)}
-    e.ext=Math.min(1,(t-B)/.4);wormPose(e,e.ext,6-3.2*rr+Math.sin(t*31)*.5*rr,1+.12*rr);if(rr>0)shake=Math.max(shake,.35*rr);
+    e.ext=Math.min(1,(t-B)/.4);wormPose(e,e.ext,6-4.5*rr+Math.sin(t*31)*.6*rr,1+.12*rr);if(rr>0)shake=Math.max(shake,.35*rr);
     if(rr>.5&&rnd()<dt*14)puff(tv.set(p.x+(rnd()-.5)*10,.5,p.z+(rnd()-.5)*10),1.5+rnd()*2,0x9a7048,1.5+rnd()*2)}
-  /* the mouth: never left at the model's closed (puckered) shape — it gapes as it bursts out, and flares wide while it roars */if(X.nm){const r=t-B,wo=t<B?.35:r<.35?1.15:r<3.1?2.3+Math.sin(t*23)*.15:.5;X.nm.U.wO.value+=(wo-X.nm.U.wO.value)*Math.min(1,dt*8)}}
+  /* the mouth: never left at the model's closed (puckered) shape — it gapes as it bursts out, and flares wide while it roars */if(X.nm){const r=t-B,wo=t<B?.35:r<.35?1.15:r<3.1?.9+Math.sin(t*23)*.12:.3;X.nm.U.wO.value+=(wo-X.nm.U.wO.value)*Math.min(1,dt*8)}}
 // NAGLFAR: a fog bank rolls in, the ship's dark shape grows out of it and sails forward as the fog lifts
 function fogIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,F=scene.fog,f0=I.fog0,yaw=Math.atan2(-I.u.x,-I.u.z),k=sm(t/4.6),c=sm((t-2.2)/3.4);e.m.visible=true;e.m.rotation.set(0,yaw,0);
   const along=-70+(I.R*.9+70)*k;p.x=I.pos.x-I.u.x*along;p.z=I.pos.z-I.u.z*along;
@@ -3538,7 +3538,7 @@ function nidSculpt(seg,head,root){if((WIP.nidModel&&!window.HP_TEST)||!MD.w_nid|
   const M=wpMat('nid').clone(),U={wA:{value:new V()},wB:{value:new V()},wC:{value:new V()},wS:{value:NIDS},wL:{value:1},wN:{value:30},wO:{value:0}};
   M.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader='attribute vec4 wrm;uniform vec3 wA,wB,wC;uniform float wS,wL,wN,wO;\n'+sh.vertexShader
     .replace('#include <beginnormal_vertex>','float wt=1.-(1.-wrm.x)*wL,tc=clamp(wt,0.,1.),wu=1.-tc;vec3 wT=normalize(2.*wu*(wB-wA)+2.*tc*(wC-wB));vec3 wX=normalize(vec3(1.,0.,0.)-wT*wT.x);vec3 wZ=cross(wX,wT);/* the head is placed rigidly off the curve end: near t=1 the curve slows down, which squashed the round mouth */float wD=(1.-wrm.x)*wL*wN,wH=1.-smoothstep(3.,7.,wD);vec3 cT=normalize(wC-wB),cX=normalize(vec3(1.,0.,0.)-cT*cT.x),cZ=cross(cX,cT);vec3 objectNormal=normalize(mix(wX*normal.x+wT*normal.y+wZ*normal.z,cX*normal.x+cT*normal.y+cZ*normal.z,wH));')
-    .replace('#include <begin_vertex>','/* mouth: the front ring of the head flares open (wO) */float mF=1.-smoothstep(0.,2.6,wD),fl=1.+wO*mF*.38;vec3 transformed=mix(wu*wu*wA+2.*wu*tc*wB+tc*tc*wC+wT*(wt-tc)*wN+(wX*wrm.y+wT*wrm.z+wZ*wrm.w)*wS,wC-cT*wD+(cX*wrm.y*fl+cT*wrm.z+cZ*wrm.w*fl)*wS,wH);')};
+    .replace('#include <begin_vertex>','/* mouth: the front ring of the head flares open (wO). The head is also pushed forward (+Z, the side its round maw faces) off the neck, so the neck joins behind it instead of covering the lower half of the maw */float mF=1.-smoothstep(0.,2.6,wD),fl=1.+wO*mF*.38;vec3 transformed=mix(wu*wu*wA+2.*wu*tc*wB+tc*tc*wC+wT*(wt-tc)*wN+(wX*wrm.y+wT*wrm.z+wZ*wrm.w)*wS,wC-cT*wD-cZ*5.5*(1.-smoothstep(0.,6.,wD))+(cX*wrm.y*fl+cT*wrm.z+cZ*wrm.w*fl)*wS,wH);')};
   M.customProgramCacheKey=()=>'nidbend';const m=new THREE.Mesh(g,M);m.frustumCulled=false;root.add(m);return{m,U,Ls:d.Ls}}
 // feed the current curve (_w0,_w1,_w2, root-local) to the bent model
 function nidCurve(X,show){const N=X.nm;if(!N)return;N.m.visible=show;N.U.wA.value.copy(_w0);N.U.wB.value.copy(_w1);N.U.wC.value.copy(_w2);
@@ -3547,8 +3547,10 @@ function nidCurve(X,show){const N=X.nm;if(!N)return;N.m.visible=show;N.U.wA.valu
 function wormReach(){return cfg.G==='drone'?22:8}
 function bez(a,b,c,t,o){const u=1-t;return o.set(u*u*a.x+2*u*t*b.x+t*t*c.x,u*u*a.y+2*u*t*b.y+t*t*c.y,u*u*a.z+2*u*t*b.z+t*t*c.z)}
 function bezT(a,b,c,t,o){return o.set(2*(1-t)*(b.x-a.x)+2*t*(c.x-b.x),2*(1-t)*(b.y-a.y)+2*t*(c.y-b.y),2*(1-t)*(b.z-a.z)+2*t*(c.z-b.z)).normalize()}
-function wormPose(e,ext,lean,hg){const X=e.ex,cy=e.y,H=18*ext*(hg==null?1:hg),fw=e.ws==='emerged'?1:0;
-  _w0.set(0,-cy-9,0);_w1.set(0,-cy+H*(.8+.3*fw),-lean*.25*ext*(1-fw));_w2.set(Math.sin(now*1.3)*1.3*ext*(1-.6*fw),-cy+H*(1-.2*fw),lean*ext*(1+fw));
+// the model's round, wide-open maw sits on the side of the spine's end (frame +Z), not on its tip: so the neck rises nearly upright and
+// the maw then faces forward at the player. lean tilts the neck's end forward (larger = maw aimed lower, smaller/negative = thrown back)
+function wormPose(e,ext,lean,hg){const X=e.ex,cy=e.y,H=18*ext*(hg==null?1:hg),fw=e.ws==='emerged'?1:0,fz=lean*ext*.85;
+  _w0.set(0,-cy-9,0);_w1.set(0,-cy+H*.72,-fz*.35);_w2.set(Math.sin(now*1.3)*1.3*ext*(1-.6*fw),-cy+H,fz*.35);
   wormApply(e,ext>.04)}
 // lay the segments/head (and the bent model) along the current _w0.._w2 curve
 function wormApply(e,show){const X=e.ex,cy=e.m.position.y,N=X.seg.length;for(let k=0;k<N;k++){const t=(k+1)/(N+1),sg=X.seg[k];bez(_w0,_w1,_w2,t,_wa);bezT(_w0,_w1,_w2,t,_wb);sg.g.position.copy(_wa);sg.g.quaternion.setFromUnitVectors(up,_wb);sg.g.visible=show&&_wa.y>-cy-sg.r*.7}
@@ -4861,7 +4863,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=230;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=231;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
