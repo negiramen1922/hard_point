@@ -62,7 +62,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 .hpb{position:relative;height:20px;background:rgba(0,0,0,.55);margin-top:3px;overflow:hidden}
 .hpb i{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(#5be07c,#26a84a)}.hpb.heal i{background:linear-gradient(#b4ffc8,#3ae06a);box-shadow:0 0 10px #5bff8a}
 .hpb span{position:relative;display:block;font:700 13px/20px "Chakra Petch";padding-left:5px;color:#fff;text-shadow:0 1px 2px #000}
-.hpb.bb{height:16px}.hpb.bb span{font:700 11px/16px "Chakra Petch"}.hpb.bb i{background:linear-gradient(#9ff0ff,#38b8e0)}
+.hpb.bb{height:16px}.hpb.bb span{font:700 11px/16px "Chakra Petch"}.hpb.bb i{background:linear-gradient(#9ff0ff,#38b8e0)}.hpb.sb i{background:linear-gradient(#f0e2bc,#b0904e)}.hpb.sb.brk span{color:#ff6a50}
 #mid{position:absolute;top:6px;left:50%;transform:translateX(-50%);text-align:center}
 #mid .pl{background:rgba(12,16,20,.6);padding:1px 18px;font:700 20px/1.25 "Chakra Petch";color:#fff;border-bottom:3px solid #e53a2a}
 #pips{margin-top:3px;font:700 15px "Zen Kaku Gothic New";color:#ff6a5a;text-shadow:0 1px 3px #000}
@@ -554,7 +554,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div id="hurt"></div><div id="speed"></div><div id="flash"></div><div id="fade"></div>
 <div id="hud" class="hide">
   <div id="scrapH"><svg class="si" viewBox="0 0 24 24"><path d="M12 2.5l8.2 4.75v9.5L12 21.5l-8.2-4.75v-9.5z" fill="#ffcf8a" stroke="#7a4a18" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 2.5l8.2 4.75L12 12 3.8 7.25z" fill="#ffe7bf" opacity=".55"/><circle cx="12" cy="12" r="3.6" fill="#1a1410" stroke="#7a4a18" stroke-width="1.2"/></svg><b id="scrapN">0</b><span id="tmr">00:00.0</span><span id="spdH"><b id="spdN">0</b>km/h</span></div>
-  <div id="me"><div class="nm">[HARD POINT] PILOT</div><div class="hpb"><i id="apB"></i><span id="apT"></span></div><div class="hpb bb hide" id="bbW"><i id="bbB"></i><span id="bbT"></span></div></div>
+  <div id="me"><div class="nm">[HARD POINT] PILOT</div><div class="hpb"><i id="apB"></i><span id="apT"></span></div><div class="hpb bb hide" id="bbW"><i id="bbB"></i><span id="bbT"></span></div><div class="hpb bb sb hide" id="sbW"><i id="sbB"></i><span id="sbT"></span></div></div>
   <div id="mid"><div class="pl" id="waveT">WAVE 1</div><div id="pips"></div></div>
   <div id="score"><small>SCORE</small><span id="scoreT">0</span></div>
   <div id="bossW" class="hide"><span id="bossN">BOSS</span><div class="hpb"><i id="bossB"></i><b class="tk" style="left:60%"></b><b class="tk" style="left:20%"></b></div></div>
@@ -715,33 +715,33 @@ const WP={
   tesla:{n:'Arc Chain',s:'Arc',ty:'テスラ',c:'軽',wt:9,am:'EN',tr:220,kind:'tesla',dmg:20,cd:.1,mag:80,rl:2.6,range:30,chain:3,jump:4,d:'押している間、電撃を流し続ける。電撃は近くの敵へ次々と連鎖し、群れをまとめて削る'}
 };
 const BODY={
-  std:{n:'Vanguard',ab:'missile',turn:220,ty:'ミディアム',slots:['重','軽'],hp:620,wt:80,d:'何でもこなせる標準フレーム。背中のポッドからミサイルを一斉発射する　スロット：重1・軽1'},
-  lite:{n:'Phantom',ab:'orbital',turn:300,ty:'ライト',slots:['軽','軽'],hp:420,wt:48,d:'上空のマザーシップから裁きの光を呼び寄せる　スロット：軽2'},
-  quad:{n:'Legion',ab:'turret',turn:190,ty:'ライト火力',slots:['軽','軽','軽','軽'],hp:540,wt:72,d:'両腕と両肩に軽武器を積める火力型。背中のガトリングを展開することでさらに火力を上げることが出来る　スロット：軽4'},
-  fort:{n:'EBB-13 Bastion',ab:'barrier',turn:130,ty:'タンク',slots:['重','重'],hp:960,wt:132,d:'重く遅いが非常にタフ。バリアを張ってAP弾、HE弾を吸収する。EN兵器は貫通するので注意が必要　スロット：重2'},
-  cerb:{n:'Cerberus',ab:'overload',turn:150,ty:'ヘビー火力',slots:['重','重','重'],sn:['左首','中首','右首'],lay:[180,270,0],hp:700,wt:116,d:'頭部に重武器を3門横に並べたボディパーツ。アビリティ：Overloadでリミッターを外して連射と威力を一気に上げるが、そのあとは排熱のため一時的に他機能を停止する　スロット：重3',
+  std:{n:'Vanguard',ab:'missile',turn:220,ty:'ミディアム',slots:['重','軽'],hp:620,wt:80,d:'ATLAS Corp が世界で最も多く作っている標準フレーム。どの戦場でも見かける。何でもこなせる標準フレーム。背中のポッドからミサイルを一斉発射する　スロット：重1・軽1'},
+  lite:{n:'Phantom',ab:'orbital',turn:300,ty:'ライト',slots:['軽','軽'],hp:420,wt:48,d:'ATLAS の宇宙軍需部門が作った軽量ボディ。上空のマザーシップから裁きの光を呼び寄せる　スロット：軽2'},
+  quad:{n:'Legion',ab:'turret',turn:190,ty:'ライト火力',slots:['軽','軽','軽','軽'],hp:540,wt:72,d:'Valkyrja Industrial の前線用ボディ。両腕と両肩に軽武器を積める火力型。背中のガトリングを展開することでさらに火力を上げることが出来る　スロット：軽4'},
+  fort:{n:'EBB-13 Bastion',ab:'barrier',turn:130,ty:'タンク',slots:['重','重'],hp:960,wt:132,d:'Helix Biodynamics のエネルギーバリア・ボディ13号機。重く遅いが非常にタフ。バリアを張ってAP弾、HE弾を吸収する。EN兵器は貫通するので注意が必要　スロット：重2'},
+  cerb:{n:'Cerberus',ab:'overload',turn:150,ty:'ヘビー火力',slots:['重','重','重'],sn:['左首','中首','右首'],lay:[180,270,0],hp:700,wt:116,d:'重火器を並べた ATLAS らしい「足りなければ増やす」設計。頭部に重武器を3門横に並べたボディパーツ。アビリティ：Overloadでリミッターを外して連射と威力を一気に上げるが、そのあとは排熱のため一時的に他機能を停止する　スロット：重3',
     mt:[{k:'top',p:[1.08,1.98,.12],neck:.42,s:1},{k:'top',p:[0,2.2,.3],neck:.62,s:1},{k:'top',p:[-1.08,1.98,.12],neck:.42,s:-1}]},
   chim:{n:'Chimera',ab:'deploy',turn:200,ty:'可変',slots:['軽','軽','軽','重'],sn:['左腕','左ブーム','左肩','頭部'],hp:600,wt:84,d:'軽3・重1。普段は左側の軽武器2門で戦い、展開すると背中に格納した軽武器と重武器が加わる',
     mt:[{k:'arm',p:[.95,1.25,0],s:1},{k:'top',p:[1.62,1.5,-.05],s:1,boom:1},{k:'top',p:[1.02,2.22,-.28],s:1,st:[.42,1.5,-.78]},{k:'top',p:[0,2.12,.08],s:1,st:[-.32,1.45,-.86]}]},
-  lanc:{n:'Lancelot',ab:'bulwark',turn:210,ty:'ナイト',slots:['重','軽'],sn:['右腕','右肩'],hp:680,wt:92,d:'右側に武装を集め、左腕に大盾を持つ騎士。盾を構えると正面からの弾やビームを止める　スロット：重1・軽1',
+  lanc:{n:'Lancelot',ab:'bulwark',turn:210,ty:'ナイト',slots:['重','軽'],sn:['右腕','右肩'],hp:680,wt:92,d:'Knight Rounds の騎士。右側に武装を集め、左腕に大盾を持つ。盾には耐久があり、構える・横に下ろすを切り替えて攻撃を受け止める　スロット：重1・軽1',
     mt:[{k:'arm',p:[-1.02,1.25,0],s:-1},{k:'top',p:[-1.02,2.08,-.28],s:-1}]},
-  rapt:{n:'Raptor',ab:'glare',turn:280,ty:'強襲',slots:['軽','軽','軽'],sn:['左前脚','右前脚','背部'],hp:470,wt:56,sp:1.12,d:'前傾姿勢の速い強襲型。頭の赤い単眼から熱線を放つ　スロット：軽3',
+  rapt:{n:'Raptor',ab:'glare',turn:280,ty:'強襲',slots:['軽','軽','軽'],sn:['左前脚','右前脚','背部'],hp:470,wt:56,sp:1.12,d:'ATLAS の強襲用ボディ。Rex と組む前提で作られている。前傾姿勢の速い強襲型。頭の赤い単眼から熱線を放つ　スロット：軽3',
     mt:[{k:'arm',p:[.8,1.0,.78],s:1},{k:'arm',p:[-.8,1.0,.78],s:-1},{k:'top',p:[0,2.02,-.45],s:1}]},
-  turr:{n:'Ironside',ab:'maingun',turn:150,ty:'戦車砲塔',slots:['軽','軽'],sn:['左上部','右上部'],hp:880,wt:108,d:'前線で使っていた戦車の砲塔を、そのままフレームに載せたボディ。主砲（HE弾）は射撃ボタンを押すと武器と一緒に撃つ。1発ごとに3秒の装填　スロット：軽2',
+  turr:{n:'Ironside',ab:'maingun',turn:150,ty:'戦車砲塔',slots:['軽','軽'],sn:['左上部','右上部'],hp:880,wt:108,d:'Valkyrja Industrial が、前線で使っていた戦車の砲塔をそのままフレームに載せたボディ。主砲（HE弾）は射撃ボタンを押すと武器と一緒に撃つ。1発ごとに3秒の装填　スロット：軽2',
     mt:[{k:'top',p:[1.15,1.62,-.7],s:1},{k:'top',p:[-1.15,1.62,-.7],s:-1}]},
-  kngt:{n:'Gawain',ab:'reap',turn:120,ty:'大型ナイト',slots:['軽','重','固'],sn:['左肩','右腕','左腕'],fx:'csaw',hp:1050,wt:148,d:'胸に兜の顔を持つ巨大な騎士。肩を覆う大きなドームの装甲が特徴。左腕は固有武器のチェンソー。アビリティ：Reaper Chargeで正面へ突進し、チェンソーで敵をまとめて切り裂く　スロット：軽1・重1・固有1',
+  kngt:{n:'Gawain',ab:'reap',turn:120,ty:'大型ナイト',slots:['軽','重','固'],sn:['左肩','右腕','左腕'],fx:'csaw',hp:1050,wt:148,d:'Knight Rounds の胸に兜の顔を持つ巨大な騎士。肩を覆う大きなドームの装甲が特徴。左腕は固有武器のチェンソー。アビリティ：Reaper Chargeで正面へ突進し、チェンソーで敵をまとめて切り裂く　スロット：軽1・重1・固有1',
     mt:[{k:'top',p:[1.12,3.05,-.3],s:1},{k:'arm',p:[-1.78,1.55,.05],s:-1,sc:1.25},{k:'arm',p:[1.78,1.55,.05],s:1,sc:1.25}]}
 };
 const LEGS={
-  bip:{n:'Strider',ty:'ミディアム二脚',spd:12.6,cap:110,hp:520,wt:30,ab:{n:'Thruster',sn:'Thruster',cd:4,ic:'dash'},d:'バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する'},
-  rev:{n:'Grasshopper',ty:'逆関節ライト',spd:15.1,cap:110,hp:340,wt:20,ab:{n:'Jump',sn:'Jump',cd:9,ic:'jump'},d:'軽快だが打たれ弱い。アビリティ：Jumpで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる'},
-  tank:{n:'EBD-5 Juggernaut',ty:'キャタピラ',spd:7.4,cap:175,hp:1300,wt:48,ab:{n:'Tackle',sn:'Tackle',cd:10,dur:4,ic:'boost'},d:'鈍重だが硬い。キャタピラなので、向きを変えるときはいったん止まってその場で旋回してから進む（真後ろへはそのまま後退できる）。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ'},
-  spider:{n:'Tarantula',ty:'6脚',spd:8.5,cap:180,hp:1050,wt:42,ab:{n:'Anchor',sn:'Anchor',cd:2.5,ic:'anchor',toggle:1},d:'安定した多脚。アビリティ：Anchorで変形すると脚を開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
-  horse:{n:'Centaur',ty:'4脚（馬型）',spd:13.6,cap:120,hp:560,wt:38,ab:{n:'Gallop',sn:'Gallop',cd:9,dur:3.5,ic:'gallop'},d:'馬の体を模したドライブパーツ。4つの脚により高い安定感と移動能力を有する。アビリティ：Gallopで3.5秒間疾走し、ぶつかった敵を蹴散らす'},
-  rex:{n:'Rex',ty:'恐竜脚',spd:15.2,cap:85,hp:420,wt:24,ab:{n:'Prowl',sn:'Prowl',cd:10,dur:5,ic:'dash'},d:'恐竜の脚と鉤爪を持つ俊足の二脚。Raptor と組むためのドライブパーツ。アビリティ：Prowlで5秒間姿勢を低くして駆け、速度が1.6倍・武器の攻撃力が35%アップ'},
-  roll:{n:'Rumble',ty:'ロードローラー',spd:9.5,cap:170,hp:1150,wt:52,ab:{n:'Full Throttle',sn:'Throttle',cd:12,dur:4,ic:'boost'},d:'前後に巨大なローラーを持つ重量級。曲がるのが苦手で止まるのにも時間がかかるが、まっすぐは速い。転がりながら小さな敵を轢きつぶす。アビリティ：Full Throttleで4秒間、前にしか進めない代わりに一気に加速し、轢いた敵をまとめてひき潰す'},
-  skate:{n:'Slider',ty:'ホイール二脚',spd:11.8,cap:120,hp:560,wt:32,ab:{n:'Kneel Drive',sn:'Kneel',cd:1.5,ic:'boost',toggle:1},d:'膝と足先にホイールを持つ二脚。ふだんは脚で歩く。アビリティ：Kneel Driveで膝立ちになり、膝と足先のホイールで高速走行に切り替わる（速度1.8倍。ロードローラーのように曲がるのが苦手で、止まるのにも時間がかかる）。もう一度押すと歩行に戻る'},
-  drone:{n:'Dragonfly',ty:'ドローン',spd:15,cap:65,hp:300,wt:18,ab:{n:'Flight',sn:'Flight',cd:12,dur:5,ic:'fly'},d:'4基のダクトファンで浮遊。アビリティ：Flightで5秒間高く上昇し高所から一方的に攻撃できる。装甲はかなり軽量'}
+  bip:{n:'Strider',ty:'ミディアム二脚',spd:12.6,cap:110,hp:520,wt:30,ab:{n:'Thruster',sn:'Thruster',cd:4,ic:'dash'},d:'ATLAS の量産型ドライブ。バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する'},
+  rev:{n:'Grasshopper',ty:'逆関節ライト',spd:15.1,cap:110,hp:340,wt:20,ab:{n:'Jump',sn:'Jump',cd:9,ic:'jump'},d:'ATLAS が量産した Strider を、Valkyrja が前線で改造したもの。逆関節に組み替えて跳躍に特化した、殲滅・斥候用の軽量ドライブ。軽快だが打たれ弱い。アビリティ：Jumpで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる'},
+  tank:{n:'EBD-5 Juggernaut',ty:'キャタピラ',spd:7.4,cap:175,hp:1300,wt:48,ab:{n:'Tackle',sn:'Tackle',cd:10,dur:4,ic:'boost'},d:'Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある。鈍重だが硬い。キャタピラなので、向きを変えるときはいったん止まってその場で旋回してから進む（真後ろへはそのまま後退できる）。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ'},
+  spider:{n:'Tarantula',ty:'6脚',spd:8.5,cap:180,hp:1050,wt:42,ab:{n:'Anchor',sn:'Anchor',cd:2.5,ic:'anchor',toggle:1},d:'ATLAS の重量級ドライブ。重いものを支えられるので、Cerberus と組むことが多い。安定した多脚。アビリティ：Anchorで変形すると脚を開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
+  horse:{n:'Centaur',ty:'4脚（馬型）',spd:13.6,cap:120,hp:560,wt:38,ab:{n:'Gallop',sn:'Gallop',cd:9,dur:3.5,ic:'gallop'},d:'Knight Rounds の馬型ドライブ。馬の体を模したドライブパーツ。4つの脚により高い安定感と移動能力を有する。アビリティ：Gallopで3.5秒間疾走し、ぶつかった敵を蹴散らす'},
+  rex:{n:'Rex',ty:'恐竜脚',spd:15.2,cap:85,hp:420,wt:24,ab:{n:'Prowl',sn:'Prowl',cd:10,dur:5,ic:'dash'},d:'ATLAS の俊足ドライブ。恐竜の脚と鉤爪を持つ俊足の二脚。Raptor と組むためのドライブパーツ。アビリティ：Prowlで5秒間姿勢を低くして駆け、速度が1.6倍・武器の攻撃力が35%アップ'},
+  roll:{n:'Rumble',ty:'ロードローラー',spd:9.5,cap:170,hp:1150,wt:52,ab:{n:'Full Throttle',sn:'Throttle',cd:12,dur:4,ic:'boost'},d:'使わなくなった重機（ロードローラー）を、Valkyrja が前線用に転用したもの。前後に巨大なローラーを持つ重量級。曲がるのが苦手で止まるのにも時間がかかるが、まっすぐは速い。転がりながら小さな敵を轢きつぶす。アビリティ：Full Throttleで4秒間、前にしか進めない代わりに一気に加速し、轢いた敵をまとめてひき潰す'},
+  skate:{n:'Slider',ty:'ホイール二脚',spd:11.8,cap:120,hp:560,wt:32,ab:{n:'Kneel Drive',sn:'Kneel',cd:1.5,ic:'boost',toggle:1},d:'変形好きの東方重工が、どんな地形でも走れるように作った変形ドライブ。膝と足先にホイールを持つ二脚。ふだんは脚で歩く。アビリティ：Kneel Driveで膝立ちになり、膝と足先のホイールで高速走行に切り替わる（速度1.8倍。ロードローラーのように曲がるのが苦手で、止まるのにも時間がかかる）。もう一度押すと歩行に戻る'},
+  drone:{n:'Dragonfly',ty:'ドローン',spd:15,cap:65,hp:300,wt:18,ab:{n:'Flight',sn:'Flight',cd:12,dur:5,ic:'fly'},d:'ATLAS の、空から制圧するためのドローン型ドライブ。4基のダクトファンで浮遊。アビリティ：Flightで5秒間高く上昇し高所から一方的に攻撃できる。装甲はかなり軽量'}
 };
 const ABIL={
   missile:{n:'Hailstorm',ty:'ミサイルポッド',sn:'Hailstorm',cd:10,wt:8,ic:'missile',d:'使用可能な間、照準の近くの敵を次々ロックオン（最大12体）。発動すると背部ポッドから誘導ミサイル12発をロックした敵へ一斉発射。ロックしていないと撃てない'},
@@ -753,7 +753,7 @@ const ABIL={
   glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。ロック中（なければ正面）の敵へ向けて薙ぎ払い、貫通して当たった敵を焼く'},
   maingun:{n:'Main Gun',ty:'主砲（HE）',sn:'Main Gun',cd:3,wt:8,ic:'maingun',d:'砲塔の主砲。射撃ボタンを押している間、装填が終わるたびに武器と一緒に自動で撃つ（アビリティボタンでも撃てる）。着弾で大爆発するHE弾。1発ごとに3秒の装填'},
   reap:{n:'Reaper Charge',ty:'突進',sn:'Charge',cd:10,dur:1.4,x:2.5,wt:8,ic:'reap',d:'1.4秒間、向いている方へ一気に突進する。突進中は左腕のチェンソーが全開で回り、触れた敵を2.5倍の威力で切り裂いて弾き飛ばす'},
-  bulwark:{n:'Bulwark',ty:'物理シールド',sn:'Bulwark',cd:14,dur:6,wt:8,ic:'bulwark',d:'6秒間、左腕の大盾を正面に構え、前方からの弾やビームを止める。爆発は半分が盾を貫通する。横・背後からの攻撃は防げない。構え中は移動が遅くなる'}
+  bulwark:{n:'Bulwark',ty:'物理シールド',sn:'Bulwark',cd:.5,wt:8,ic:'bulwark',toggle:1,d:'押すたびに、左腕の大盾を正面に構える／横に下ろすを切り替える。正面に構えている間は前からの攻撃を、下ろしている間は左側からの攻撃を盾が受け止める（構えている間は移動が遅くなる）。盾には耐久があり、AP弾は1.3倍削られ、HE弾は半分が盾を貫通する。EN兵器も止める。壊れるとそのステージの間は使えず、ステージクリアの回復ドローンで修理される'}
 };
 const WSD={harpoon:'撃ち出した銛を巻き戻す。行きも帰りも貫通ダメージ',gat:'上下2連。最高回転で凄まじい連射',cannon:'着弾で大爆発する榴弾砲。連射は遅い',beam:'溜めて放つ、敵を貫通するビーム',melt:'当て続けた敵の装甲を溶かす熱線',twin:'交互に撃ち込む連装砲。弾は時間で自動装填',shot:'近距離で絶大な威力の散弾',burst:'3連射のバースト式重ショットガン',pod:'3基のポッドからロケットを連射する',rkt:'群れをまとめて吹き飛ばすロケット弾',mini:'撃ち続けるほど連射が加速する',msl:'ロック中の敵を追う誘導ミサイル',shield:'正面からの攻撃を85%カット',saw:'周りの敵を切り刻む近接武器',tesla:'電撃を流し続け、敵から敵へ連鎖する',flame:'炎の塊を連射し、燃え続けさせる'};
 const SLOTN=['左腕','右腕','左肩','右肩'];const sln=i=>(BODY[cfg.B].sn||SLOTN)[i];
@@ -775,8 +775,8 @@ const WIP={hangarHome:false,B:['rapt','turr','kngt'],W:['harpoon','gauss','ion',
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
-if(!(WIP.tkShield&&!window.HP_TEST))LEGS.tank.d='鈍重だが硬い。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を受け止める';
-if(!(WIP.chimV2&&!window.HP_TEST)){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:80,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'普段は両腕の軽武器で戦い、右肩に背負った重武器をレールで前へせり出すと3門で撃てる　スロット：軽2・重1',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間背中の武装を解放する'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
+if(!(WIP.tkShield&&!window.HP_TEST))LEGS.tank.d='Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある（突進中の正面シールドもバリア技術の流用）。鈍重だが硬い。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にシールドを張り、前からの攻撃を受け止める';
+if(!(WIP.chimV2&&!window.HP_TEST)){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:80,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'変形好きの東方重工らしい可変ボディ。普段は両腕の軽武器で戦い、右肩に背負った重武器をレールで前へせり出すと3門で撃てる　スロット：軽2・重1',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間背中の武装を解放する'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';{const pb=UNL.filter(x=>x.startsWith('P:')&&PAINT[x.slice(2)]);/* paints used to be bought: refund each once, they now come from achievements */
   if(pb.length){UNL=UNL.filter(x=>!pb.includes(x));SCRAP+=UNLOCK_COST*pb.length;refundMsg='塗装は実績の報酬で手に入るようになりました。<br>購入済みの塗装（'+pb.map(x=>PAINT[x.slice(2)].n).join('・')+'）の '+UNLOCK_COST*pb.length+' スクラップを払い戻しました。<br>実績を達成すると、また使えるようになります。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
@@ -2276,7 +2276,26 @@ function buildMech(){
     if(!bb.isEmpty()){bb.getCenter(bubble.position);bubble.scale.setScalar(Math.max(1,bb.getSize(new V()).length()*.5/3.7))}}
   mech.add(bubble);
   mech.updateMatrixWorld(true);for(const f of flames){f.getWorldPosition(tv);legsRoot.worldToLocal(tv);f.userData.fz=Math.abs(tv.z)>.15?tv.z:0}
+  try{addLogos()}catch(e){}
 }
+
+/* maker logos: a small decal on both sides of the body (the body's maker) and of the drive (the drive's maker),
+   stuck where a ray from the side first meets the model so it sits on the actual surface */
+const LOGO_TX={};
+function logoTex(id){if(LOGO_TX[id])return LOGO_TX[id];const m=PMK.find(x=>x[0]===id);if(!m)return null;const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),t=new THREE.CanvasTexture(c);LOGO_TX[id]=t;
+  const im=new Image();im.onload=()=>{g.clearRect(0,0,128,128);g.fillStyle=m[2];g.beginPath();if(g.roundRect)g.roundRect(4,4,120,120,16);else g.rect(4,4,120,120);g.fill();g.drawImage(im,10,10,108,108);t.needsUpdate=true};
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="108" height="108">${m[3]}</svg>`);return t}
+const _lgRc=new THREE.Raycaster(),_lgM=new THREE.Matrix4();
+function logoOn(root,skip,id,hy,front){const tex=logoTex(id);if(!tex||!root)return;root.updateMatrixWorld(true);_lgM.copy(root.matrixWorld).invert();const ms=[],bb=new THREE.Box3();
+  root.traverse(o=>{if(!o.isMesh||o.userData.logo)return;for(let q=o;q&&q!==root;q=q.parent){if(!q.visible||skip.has(q))return}if(o.material&&(o.material.transparent||Array.isArray(o.material)))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();ms.push(o);bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(_lgM,o.matrixWorld)))});
+  if(!ms.length||bb.isEmpty())return;const sz=bb.getSize(new V()),y=bb.min.y+sz.y*hy,zc=(bb.min.z+bb.max.z)/2,S=Math.max(.32,Math.min(.7,Math.min(sz.y,front?sz.x:sz.z)*.2));
+  const rays=front?[[new V(bb.min.x+sz.x*.36,y,bb.max.z+2),new V(0,0,-1)]]:[1,-1].map(sd=>[new V(sd>0?bb.max.x+2:bb.min.x-2,y,zc),new V(-sd,0,0)]);
+  for(const [o0,d0] of rays){const o=o0.applyMatrix4(root.matrixWorld),d=d0.transformDirection(root.matrixWorld);_lgRc.set(o,d);const h=_lgRc.intersectObjects(ms,false)[0];if(!h||!h.face)continue;
+    const n=h.face.normal.clone().transformDirection(h.object.matrixWorld);if(n.dot(d)>-.35)continue;/* only on a face that looks out sideways */
+    const pl=new THREE.Mesh(new THREE.PlaneGeometry(S,S),new THREE.MeshLambertMaterial({map:tex,transparent:true,polygonOffset:true,polygonOffsetFactor:-4,depthWrite:false}));pl.userData.logo=1;
+    pl.position.copy(h.point).addScaledVector(n,.015);pl.lookAt(h.point.clone().add(n));h.object.attach(pl)}}
+function addLogos(){if(!mech||!upper||!legsRoot)return;const sk=new Set(arms.map(a=>a.g));if(abMod)sk.add(abMod);if(bubble)sk.add(bubble);
+  logoOn(upper,sk,PMAKER.B[cfg.B],.5,1);logoOn(legsRoot,new Set([upper]),PMAKER.G[cfg.G],.6)}
 
 // ---------- pools ----------
 const bullets=[],eb=[],sparks=[],booms=[],beams=[],drops=[],missiles=[];
@@ -4344,7 +4363,7 @@ function supplyDrop(rare,cb){if(!ship)buildShip();const to=new V(P.pos.x+fw.x*9+
 // repair drone: after a wave (20%) or a boss (30%; +50% with the premium card) a small drone drops in over the mech just before the supply pod,
 // sweeps a green scan ring up the body and back down, and the HP climbs while it scans; then it flies off
 let RPD=null;const rpGlow=new THREE.MeshBasicMaterial({color:0x5bff8a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
-function repairDrone(pct){if(!mech)return;pct*=U.rep?1.5:1;const g=new THREE.Group();scene.add(g);
+function repairDrone(pct,fix){if(!mech)return;if(fix)lancFix();pct*=U.rep?1.5:1;const g=new THREE.Group();scene.add(g);
   cbox(.9,.32,.9,MK.paint,0,0,0,g,.08);cbox(.5,.22,.5,MK.gm,0,-.24,0,g,.05);for(const [x,z] of[[1,1],[-1,1],[1,-1],[-1,-1]]){box(.6,.06,.1,MK.gm,x*.42,0,z*.42,g).rotation.y=Math.atan2(z,x);const r=new THREE.Mesh(new THREE.TorusGeometry(.3,.04,6,16),MK.dk);r.rotation.x=Math.PI/2;r.position.set(x*.62,.06,z*.62);g.add(r)}
   const eye=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),new THREE.MeshBasicMaterial({color:0x6aff9a}));eye.position.y=-.38;g.add(eye);
   const H=hipY+3.6,cone=new THREE.Mesh(new THREE.CylinderGeometry(.15,2.2,1,20,1,true),rpGlow.clone());g.add(cone);
@@ -4547,9 +4566,9 @@ function sortie(n){if(!modelsOK){ldOpen(true);modelsP.then(()=>{ldClose();sortie
   initAudio();
   try{const de=document.documentElement;if(de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
   fixW();buildMech();clearField();
-  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
+  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
-  resetU();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
+  resetU();P.shp=shMax();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
   buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('fan'));else if(cfg.G==='hover')motors.push(P.eng=motor('eng'));else P.eng=null;
   if(state!=='drop')state='play';$('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
 }
@@ -4671,7 +4690,7 @@ function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am,dm=lvS
 /* the stat a level changes, in the units the hangar shows: HP for bodies/drives, damage per hit (or per second for beams, lasers, flamers) for weapons */
 // abilities grow with their part's level: +10% per level (Lv10 x1.9) on one number each. base = the Lv1 value used in play
 const abLv=l=>Math.pow(1.1,l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
-const ABL={maingun:['主砲威力',520,'d'],reap:['突進中の切断威力/秒',1400,'d'],missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['構え時間',6,'s'],
+const ABL={maingun:['主砲威力',520,'d'],reap:['突進中の切断威力/秒',1400,'d'],missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['盾の耐久',1000,'h'],
   bip:['リキャスト',4,'c'],rev:['踏みつけ威力',420,'d'],tank:['体当たり威力',260,'d'],horse:['体当たり威力',260,'d'],drone:['飛行時間',5,'s'],roll:['ひき潰し威力（全速）',14*25,'d']};
 function abStat(k,id,l){const key=k==='B'?BODY[id]&&BODY[id].ab:id,t=ABL[key];if(!t)return null;const m=abLv(l),[n,b,f]=t,A=k==='B'?ABIL[key]:LEGS[id].ab;
   const v=f==='d'?dN(b*m):f==='h'?fmt(b*m):f==='s'?(b*m).toFixed(1)+'秒':f==='c'?(b/m).toFixed(1)+'秒':f==='p'?'+'+Math.round(b*m)+'%':Math.round(100*(1-.5/m))+'%';return {n:A.n+' '+n,v}}
@@ -4910,7 +4929,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=235;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=236;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5079,7 +5098,7 @@ function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
   
-  clearField();resetU();buildLevel('ruins');buildMech();const hp=1e7;Object.assign(P,{anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,hov:0,eng:null});P.pos.set(0,0,0);P.vel.set(0,0,0);
+  clearField();resetU();buildLevel('ruins');buildMech();const hp=1e7;Object.assign(P,{anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,hov:0,eng:null});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;stage=2;sub=2;wave=6;phase='next';placePlayer(0,0);toSpawn=[];for(let k=0;k<14;k++)toSpawn.push(DEMO_E[Math.floor(rnd()*DEMO_E.length)]);spawnT=.3;sqDir=null;sqLast=0;
   MUS.lvl=1;state='demo';homeCur();$('home').classList.remove('hide')}
 function endDemo(){if(!demo)return;Object.assign(cfg,JSON.parse(demo.keep));demo=null;inp.all=false;joy.x=joy.y=0;cam.clearViewOffset();clearField();stopMotors();buildMech()}
@@ -5558,7 +5577,7 @@ const UP=[
  {id:'abOrb',n:'オーバーチャージ照射',d:'Judgementの照射+1秒・半径+30%',tag:'背部',ok:()=>cfg.A==='orbital',f:()=>{U.abOrb++},max:2},
  {id:'abOv',n:'リミッター延長',d:'Overloadの持続+2秒',tag:'背部',ok:()=>cfg.A==='overload',f:()=>{U.abX.overload=(U.abX.overload||0)+2},max:2},
  {id:'abUc',n:'展開装甲',d:'Unfoldの展開時間+2秒・展開中の被ダメージ-10%',tag:'背部',ok:()=>cfg.A==='deploy',f:()=>{U.abX.deploy=(U.abX.deploy||0)+2;U.unfC=(U.unfC||0)+1},max:2},
- {id:'abBw',n:'強化大盾',d:'Bulwarkで構えていられる時間+3秒',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.abX.bulwark=(U.abX.bulwark||0)+3},max:2},
+ {id:'abBw',n:'強化大盾',d:'Bulwarkの盾の耐久+30%（その分すぐ回復）',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.abBw=(U.abBw||0)+1;if(!P.shB)P.shp=Math.min(shMax(),(P.shp||0)+1000*abLB()*.3)},max:2},
  {id:'twin',n:'火器管制統合',d:'全ての武器を同時に撃っている間、威力+25%',tag:'レア',rare:1,f:()=>{U.twin=1},max:1},
  {id:'od',n:'緊急出力解放',d:'HP30%以下で攻撃速度+50%、被ダメージ-20%',tag:'レア',rare:1,f:()=>{U.od=1},max:1},
  {id:'phase',n:'対大型弾芯',d:'ボスと大型の敵への威力+25%',tag:'レア',rare:1,f:()=>{U.phase=1},max:1},
@@ -5643,7 +5662,7 @@ function damage(d,dir,at,by,ex){if(TUT||TEST)return;d*=difNow().dm*mapK();
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
-  if(!ex&&lancSh&&((P.blk||0)>.7||(P.blk||0)<.25)){const yw=upper.rotation.y,br=(P.blk||0)>.7;if(br)t3.set(Math.sin(yw),0,Math.cos(yw));else t3.set(Math.cos(yw),0,-Math.sin(yw));if(t3.dot(dir)>(br?.3:.5)){if(lancSh){lancSh.getWorldPosition(tv);spark(tv.set(tv.x+dir.x*.8,at.y||tv.y,tv.z+dir.z*.8),5,10)}if(now-(P.bks||0)>.12){SFX.block();P.bks=now}shake=Math.max(shake,.12);if(atk!=='HE')return;d*=.5;/* a blast wraps round the shield: half gets through */shieldWrap(dir)}}
+  if(!ex&&lancSh&&!P.shB&&((P.blk||0)>.7||(P.blk||0)<.25)){const yw=upper.rotation.y,br=(P.blk||0)>.7;if(br)t3.set(Math.sin(yw),0,Math.cos(yw));else t3.set(Math.cos(yw),0,-Math.sin(yw));if(t3.dot(dir)>(br?.3:.5)){if(lancSh){lancSh.getWorldPosition(tv);spark(tv.set(tv.x+dir.x*.8,at.y||tv.y,tv.z+dir.z*.8),5,10)}if(now-(P.bks||0)>.12){SFX.block();P.bks=now}shake=Math.max(shake,.12);/* the shield takes the hit: AP bites 1.3x, a blast wraps round it (half gets through), EN is stopped as is */const he=atk==='HE',mul=atk==='AP'?1.3:1,sd=(he?d*.5:d)*mul;let pass=he?d*.5:0;if((P.shp||0)>=sd)P.shp-=sd;else{pass+=(sd-(P.shp||0))/mul;P.shp=0}if(he)shieldWrap(dir);if(P.shp<=0)lancBreak();if(pass<=0)return;d=pass}}
   if(anchOn())d*=.5*(1-.15*(U.anc||0));
   const c=guardCut(dir);if(c){d*=1-c;spark(at,6,10);if(now-(P.bks||0)>.15){SFX.block();P.bks=now}shake=Math.max(shake,.15)}
   if(P.bar>0&&d>0&&atk==='EN')barrierRipple(dir);
@@ -5832,7 +5851,7 @@ function weatherTick(dt){dustTick(dt);sinkFx(dt);dcTick(dt);harborTick(dt);const
   for(let i=0;i<A.length;i+=3){A[i+1]-=dt*(5+(i%7));A[i]+=dt*wind*(.6+(i%5)*.1);if(A[i+1]<0){A[i+1]=40;A[i]=(rnd()-.5)*90;A[i+2]=(rnd()-.5)*90}if(A[i]>45)A[i]-=90}ps.needsUpdate=true;
   if(state==='play'&&!arenaBoss){WX.t-=dt;if(!WX.on&&WX.t<=0){WX.on=1;WX.t=12;banner('BLIZZARD');toast('吹雪が来る！ 視界が悪くなる')}else if(WX.on&&WX.t<=0){WX.on=0;WX.t=30+rnd()*15}}else if(state==='play'&&arenaBoss){WX.on=0}
   WX.k+=((WX.on?1:0)-WX.k)*Math.min(1,dt*.7);scene.fog.far=WXF-(WXF-70)*WX.k;scene.fog.near=Math.min(60,scene.fog.far*.3);SNOW.material.size=.28+WX.k*.25}
-function bodyTick(dt){const act=AB.body.act>0;hailTick();
+function bodyTick(dt){const act=cfg.A==='bulwark'?!!(P.shUp&&!P.shB):AB.body.act>0;hailTick();
   if(cfg.A==='overload'){const u=act?1-AB.body.act/(ABIL.overload.dur+(U.abX.overload||0)):0;
     if(act){P.ovW=true;P.ovH=Math.max(P.ovH||0,u)}
     else if(P.ovW){P.ovW=false;P.stun=1.5;P.ovH=1;play('vent',{v:1});SFX.clank(true);shake=Math.max(shake,.4);
@@ -5882,8 +5901,13 @@ function mgFire(){if(!tgMz)return false;const tg=mgTarget(),dm=ABL.maingun[1]*ab
 function mgTick(dt){if(!tgGun)return;const g=tgGun,k=g.userData.k=Math.max(0,(g.userData.k||0)-dt*1.6);g.position.z=g.userData.z0-.8*(k>.8?1:k/.8);
   const tg=mgTarget();let pt=0;if(tg){g.getWorldPosition(t3);const d=Math.hypot(tg.m.position.x-t3.x,tg.m.position.z-t3.z);pt=Math.max(-.12,Math.min(.35,Math.atan2(tg.m.position.y+(tg.r||1)*.5-t3.y,d)))}g.rotation.x+=(-pt-g.rotation.x)*Math.min(1,dt*6);
   if(state!=='play'||P.stun>0||AB.body.cd>0)return;if(inp.all||mb||mb2||kd('fire')||inp.w.some(Boolean)||WK.some(q=>keys[q]))useBody()}
+/* Lancelot's shield: durability that lasts the whole stage; repaired by the stage-clear repair drone */
+const shMax=()=>cfg.A==='bulwark'?1000*abLB()*(1+.3*(U.abBw||0)):0;
+function lancBreak(){P.shp=0;P.shB=1;P.shUp=false;AB.body.act=0;if(lancSh){lancSh.getWorldPosition(tv);for(let k=0;k<6;k++)puff(t3.set(tv.x+(rnd()-.5)*2,tv.y+(rnd()-.5)*2.5,tv.z+(rnd()-.5)*2),.9+rnd()*.6,k%2?0x5a4a40:0xd0c0a0,.8);spark(tv,16,12);lancSh.visible=false}SFX.boom(.5,tv);play('clankL',{v:.9,rate:.7});shake=Math.max(shake,.4);toast('盾が壊れた！ ステージクリアで修理される')}
+function lancFix(){if(cfg.A!=='bulwark')return;P.shp=shMax();if(P.shB){P.shB=0;if(lancSh)lancSh.visible=true;toast('盾を修理した')}}
 function useBody(){
   const A=ABIL[cfg.A],st=AB.body;if((state!=='play'&&state!=='demo')||st.cd>0||P.stun>0)return;
+  if(cfg.A==='bulwark'){if(P.shB){toast('盾が壊れている（ステージクリアで修理）');return}P.shUp=!P.shUp;st.act=0;st.cd=A.cd;return}
   if(cfg.A==='missile'){const ts=lockTargets();if(!ts.length){if(state==='play')toast('ロックオンしていません');return}
     HS={n:0,tot:12+U.abMis};hsLoad=0;play('mlaunch',{v:.5,rate:.9});
     for(let k=0;k<12+U.abMis;k++){const m=missiles.find(x=>!x.on);if(!m)break;m.on=true;m.lk=1;m.dmg=90*abLB();m.delay=k*.07+.001;m.src=podL[k%2];m.it=null;mslSet(m,ts[k%ts.length]);m.t=0;m.life=5;m.m.visible=false}}
@@ -6271,7 +6295,7 @@ function update(dt){
       const fl=$('flash');fl.style.transition='none';fl.style.opacity=.85;requestAnimationFrame(()=>{fl.style.transition='opacity 1.4s';fl.style.opacity=0});
       shake=1.6;slowT=SET.slow?1.1:0;scene.remove(e.m);e.mt.dispose();dying.splice(i,1);RUN.sp.push(RUN.t);if(stage>=MAXST)RUN.hpE=P.max?P.hp/P.max:0;rkStage(stage);if(!TUT&&!TEST&&!demo&&!RUN.nork)hpEv('hp_stage_clear',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_stage:stage,hp_time:Math.round(RUN.t)});achBoss(e);dqEv('stage',{map:MAP,stage});const fin=stage>=MAXST;banner(fin?'MISSION COMPLETE':'BOSS DOWN');setTimeout(()=>fin?fanfare():SFX.stinger(),700);if(fin)celebrate();phase='clear';clearT=fin?6.5:5;score+=0}}
   if(TUT){tutTick(dt)}
-  else if(phase==='clear'){clearT-=dt;if(clearT<=0){phase='next';if(stage>=MAXST){mapClear();return}repairDrone(.3);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`STAGE ${stage+1}`)))}}
+  else if(phase==='clear'){clearT-=dt;if(clearT<=0){phase='next';if(stage>=MAXST){mapClear();return}repairDrone(.3,1);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`STAGE ${stage+1}`)))}}
   else if(phase!=='next'&&!toSpawn.length&&!enemies.length&&!dying.length&&!portals.length){waveT+=dt;if(waveT>1.6){waveT=0;phase='next';repairDrone(.2);dqEv('wave');supplyDrop(false,()=>{phase='ruins';openPick(false,()=>{clearSupply();nextWave()})})}}
   if(P.hp<=0){P.hp=0;gameOver()}
   hudUpdate();
@@ -6297,7 +6321,7 @@ function hudUpdate(){
   $('plh').classList.toggle('on',state==='play'&&document.pointerLockElement!==cv&&now-(P.t0||0)<9999);
   $('apT').textContent=fmt(P.hp);{const t=String(P.runScrap||0);if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
   $('apB').style.background=P.hp/P.max<.3?'linear-gradient(#ff8a5a,#d8321e)':'';
-  $('bbW').classList.toggle('hide',!(P.bar>0));$('scrapH').classList.toggle('bbOn',P.bar>0);if(P.bar>0){$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*abLB()*(1+U.abBar*.6))*100)+'%';$('bbT').textContent=fmt(P.bhp)}
+  $('bbW').classList.toggle('hide',!(P.bar>0));$('scrapH').classList.toggle('bbOn',P.bar>0||cfg.A==='bulwark');$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';$('sbT').textContent=P.shB?'盾 破損':'盾 '+fmt(P.shp||0);$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*abLB()*(1+U.abBar*.6))*100)+'%';$('bbT').textContent=fmt(P.bhp)}
   $('waveT').textContent=stageLabel();$('scoreT').textContent=score.toLocaleString();{const te=$('tmr');te.textContent=TUT||TEST?'':fmtT(RUN.t);{const v=String(Math.round(P.kmh||0));if($('spdN').textContent!==v)$('spdN').textContent=v}const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
   const left=enemies.length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0),ps='残り '+left;if(ps!==pipS){$('pips').textContent=ps;pipS=ps}
   const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?.2*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
@@ -6339,6 +6363,7 @@ function hudUpdate(){
     $('sg'+i).classList.toggle('off',off);$('si'+i).style.opacity=off?.35:1});
   for(const b of abBtns){const st=AB[b.k],def=b.def;let cls='ab',txt='',off=0;
     if(b.k==='leg'&&cfg.G==='rev'&&P.jmp){cls=P.slam?'ab act':P.vy<=1.5?'ab act slm':'ab';txt='';off=CC}
+    else if(b.k==='body'&&cfg.A==='bulwark'&&(P.shUp||P.shB)){cls=P.shB?'ab cool':'ab act';txt=P.shB?'×':'ON';off=P.shB?CC:0}
     else if(def.toggle&&P.anc){cls='ab act';txt=P.anc===2?'ON':'…';off=P.anc===2?0:CC*(1-(P.ancK||0))}
     else if(st.act>0){cls='ab act';txt=Math.ceil(st.act);off=CC*(1-st.act/def.dur)}
     else if(st.cd>0){cls='ab cool';txt=Math.ceil(st.cd);off=CC*(st.cd/def.cd)}
