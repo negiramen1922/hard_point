@@ -786,10 +786,10 @@ const XN={n:'ゼノシャード'},XNI='<svg class="si" viewBox="0 0 24 24"><path
 let XSH=0;try{XSH=+localStorage.getItem('rg_xs')||0}catch(e){}
 /* test site: shards never run out (topped back up after every spend) */const XS_TEST=99999;if(window.HP_TEST)XSH=Math.max(XSH,XS_TEST);
 function saveXS(){if(window.HP_TEST)XSH=Math.max(XSH,XS_TEST);try{localStorage.setItem('rg_xs',XSH)}catch(e){}}
-const LVMAX=10,LVC=[0,200,300,500,750,1000,1300,1700,2200,2800],LVX=[0,0,0,0,0,0,10,20,40,100],LVT=[0,10,30,60,120,180,300,480,720,960];// index n = scrap / shards / minutes to go from Lv n to n+1
+const LVMAX=10,LVC=[0,200,300,500,750,1000,1300,1700,2200,2800],LVX=[0,0,0,0,0,0,5,10,20,30],LVT=[0,10,30,60,120,180,300,480,720,960];// index n = scrap / shards / minutes to go from Lv n to n+1
 let LVQ=null;try{LVQ=JSON.parse(localStorage.getItem('rg_lvq')||'null')}catch(e){}
 let LV={};try{LV=JSON.parse(localStorage.getItem('rg_lv')||'{}')||{}}catch(e){}
-const lvOf=(k,id)=>Math.max(1,Math.min(LVMAX,LV[k+':'+id]||1)),lvMul=(k,id)=>1+.1*(lvOf(k,id)-1);// every part: +10% per level (Lv10 +90%)
+const lvOf=(k,id)=>Math.max(1,Math.min(LVMAX,LV[k+':'+id]||1)),lvMul=(k,id)=>Math.pow(1.1,lvOf(k,id)-1);// every part: each level is +10% over the one before (Lv2 x1.1, Lv3 x1.21 ... Lv10 x2.36)
 const LVB={W:{},B:{},G:{}};for(const id in WP)LVB.W[id]={dmg:WP[id].dmg,dps:WP[id].dps,burn:WP[id].burn};for(const id in BODY)LVB.B[id]=BODY[id].hp;for(const id in LEGS)LVB.G[id]=LEGS[id].hp;
 let WPX=1;// extra weapon damage factor (Rex's Prowl)
 function applyLv(){for(const id in WP){const b=LVB.W[id],m=lvMul('W',id)*WPX;for(const f of['dmg','dps','burn'])if(b&&b[f]!=null)WP[id][f]=b[f]*m}for(const id in BODY)BODY[id].hp=Math.round(LVB.B[id]*lvMul('B',id));for(const id in LEGS)LEGS[id].hp=Math.round(LVB.G[id]*lvMul('G',id))}
@@ -3183,7 +3183,7 @@ function wormIntro(I,dt){const t=I.t,e=I.e,p=e.m.position,X=e.ex,B=3.4,yaw=Math.
     shake=Math.max(shake,.12+.6*k);e.ext=0;if(t>1)wormArch(e,-1.5+3.2*k+.4*Math.sin(t*5),t*.6,7);else wormPose(e,0,6)}
   else{if(!I.burst){I.burst=1;X.mound.visible=false;const c=new V(p.x,1,p.z);explode(c,4.5,true);for(let k=0;k<34;k++)puff(t3.set(c.x+(rnd()-.5)*20,.5+rnd()*5,c.z+(rnd()-.5)*20),2.6+rnd()*2.4,0x9a7048,2+rnd()*4);SFX.bossLand(c);SFX.boom(2.2,c);shake=Math.max(shake,2)}
     /* the roar: rears up a little higher, head thrown back and trembling, jaws flared wide open while it screams */
-    const r=t-B,rr=r>.35&&r<3.1?Math.min(1,(r-.35)/.3)*Math.min(1,(3.1-r)/.4):0;if(r>.35&&!I.wr){I.wr=1;play('wormShriek',sp(p,1.6,.5));shake=Math.max(shake,1.2)}
+    const r=t-B,rr=r>.35&&r<3.1?Math.min(1,(r-.35)/.3)*Math.min(1,(3.1-r)/.4):0;if(r>.35&&!I.wr){I.wr=1;introGates(e);play('wormShriek',sp(p,1.6,.5));shake=Math.max(shake,1.2)}
     e.ext=Math.min(1,(t-B)/.4);wormPose(e,e.ext,6-4.5*rr+Math.sin(t*31)*.6*rr,1+.12*rr);if(rr>0)shake=Math.max(shake,.35*rr);
     if(rr>.5&&rnd()<dt*14)puff(tv.set(p.x+(rnd()-.5)*10,.5,p.z+(rnd()-.5)*10),1.5+rnd()*2,0x9a7048,1.5+rnd()*2)}
   /* the mouth: never left at the model's closed (puckered) shape — it gapes as it bursts out, and flares wide while it roars */if(X.nm){const r=t-B,wo=t<B?.35:r<.35?1.15:r<3.1?.9+Math.sin(t*23)*.12:.3;X.nm.U.wO.value+=(wo-X.nm.U.wO.value)*Math.min(1,dt*8)}}
@@ -3192,11 +3192,46 @@ function fogIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,F=scene.fog,f0=I.fog
   const along=-70+(I.R*.9+70)*k;p.x=I.pos.x-I.u.x*along;p.z=I.pos.z-I.u.z*along;
   if(F&&f0){F.near=5+(f0[0]-5)*c;F.far=38+(f0[1]-38)*c;F.color.setHex(f0[2]).lerp(_fogW,.6*(1-c))}
   if(t<5.5&&rnd()<dt*26){const a=rnd()*TAU,r=10+rnd()*30;puff(tv.set(p.x+Math.cos(a)*r,1+rnd()*6,p.z+Math.sin(a)*r),4+rnd()*4,0xd8e0e6,.4)}
-  if(t>1&&!I.h1){I.h1=1;bossVoice(e,p,.7,.35)}if(t>3.1&&!I.h2){I.h2=1;bossVoice(e,p,.8,.3);SFX.emerge(p)}shake=Math.max(shake,.1+.2*k)}
+  if(t>1&&!I.h1){I.h1=1;bossVoice(e,p,.7,.35)}if(t>3.1&&!I.h2){I.h2=1;introGates(e);bossVoice(e,p,.8,.3);SFX.emerge(p)}shake=Math.max(shake,.1+.2*k)}
 const _fogW=new THREE.Color(0xc8d2d8);
 function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.cm&&!I.clipOff){I.clipOff=1;for(const m of I.cm){m.clippingPlanes=null;m.needsUpdate=true}}if(I.fog0&&scene.fog){scene.fog.near=I.fog0[0];scene.fog.far=I.fog0[1];scene.fog.color.setHex(I.fog0[2])}scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
   if(enemies.includes(e)){e.intro=0;e.m.visible=true;e.m.scale.setScalar(1);const p=e.m.position,dE=I.keep?0:(I.d1!=null?I.d1:I.R*.9),ex=I.pos.x-I.u.x*dE,ez=I.pos.z-I.u.z*dE;if(e.body&&e.body.userData.y0!=null)e.body.position.y=e.body.userData.y0;p.x=ex;p.z=ez;if(e.ru){e.ru.uM.value=0;e.ru.uA.value=0}if(e.mdl)e.mdl.rotation.x=0;if(e.glow&&!e.bs)e.glow.visible=false;if(e.ilt){e.m.remove(e.ilt);e.ilt=null}if(e.img){e.m.remove(e.img);e.img=null}}
   intro=null;state='play';$('hud').classList.remove('hide');$('ctl').classList.remove('hide');camPos.copy(cam.position);spawnT=Math.max(spawnT,3);banner('BATTLE START')}
+// ===== boss reinforcement call =====
+// Reinforcements no longer trickle in on a timer (except FROST HARBOR): the boss stops, roars and a gate opens beside it.
+// The first call is the entrance roar; after that a boss calls at the end of certain attacks (bossCallTry), at most once every
+// 14 s and only while its minions are few — so it never roars several times in a row.
+const BCALL_T=2.6;
+function bossMinions(){return enemies.filter(o=>o.type!=='boss'&&o.type!=='tentacle'&&o.type!=='gmsl').length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0)}
+function bossCallList(){const br=mkRng(seedOf('bm',stage,++bmN)),L=MAP==='desert'?['drone','skoll','skoll','logi','shooter']:MAP==='harbor'?['drone','drifa','drifa','mjoll','shooter']:['drone','drone','drone','hound','shooter'],o=[];
+  for(let k=0;k<4+stage;k++)o.push(L[Math.floor(br()*(stage>=2?5:3))]);return o}
+function bossInitList(){const o=[];for(let i=0;i<4+stage;i++)o.push('drone');if(stage>=2)for(let i=0;i<stage;i++)o.push(MAP==='desert'?'skoll':MAP==='harbor'?'mjoll':'hound');for(let i=0;i<1+stage;i++)o.push('shooter');return o}
+// open the gate(s) beside the boss (to its side as seen from the player) and send the minions through
+function bossGates(e,types){const p=e.m.position,r=mkRng(seedOf('bg',stage,++bmN));let ux=P.pos.x-p.x,uz=P.pos.z-p.z;const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
+  const n=types.length>6?2:1;for(let i=0;i<n;i++){const sd=n===1?(r()<.5?-1:1):(i?1:-1),off=e.r+10+r()*4;let x=p.x-uz*sd*off+ux*6,z=p.z+ux*sd*off+uz*6;const R0=Math.hypot(x,z),lim=ARENA-10;if(R0>lim){x*=lim/R0;z*=lim/R0}
+    openPortal(freeSpot(x,z,6,r),types.filter((_,j)=>j%n===i))}}
+function introGates(e){if(!RUN.bInit)return;bossGates(e,RUN.bInit);RUN.bInit=null;RUN.callT=RUN.t}
+function bossCallTry(e){if(e.call||!arenaBoss||phase!=='boss'||MAP==='harbor')return false;if(RUN.t-(RUN.callT??-99)<14||bossMinions()>=6+stage*2)return false;e.call={t:0};RUN.callT=RUN.t;return true}
+// runs before the boss's own AI: while calling it does nothing else (its attack timers are frozen)
+function bossCall(e,p,d,dt){if(e.type!=='boss')return false;
+  if(!e.call&&RUN.bInit&&!intro&&e.m.visible&&!(e.mat>0)){/* no entrance cut-scene (test / drop-in off): roar on arrival */e.call={t:0,init:1};RUN.callT=RUN.t}
+  const c=e.call;if(!c)return false;c.t+=dt;const t4=4.2+c.t,rr=t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
+  if(!c.v){c.v=1;if(e.kind==='nidhogg')play('wormShriek',sp(p,1.6,.5));else bossVoice(e,p,1.6,.5);const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;toast(c.init?eName(e)+' が手下を呼んだ！':eName(e)+' が増援を呼んだ！')}
+  if(c.t>=.6&&!c.g){c.g=1;bossGates(e,c.init?RUN.bInit:bossCallList().slice(0,Math.max(2,6+stage*2+2-bossMinions())));if(c.init)RUN.bInit=null}
+  shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,0x5a4a3a,1);
+  if(e.kind==='nidhogg'){const X=e.ex;e.ext=1;e.hid=false;wormPose(e,1,6-4.5*rr+Math.sin(now*31)*.6*rr,1+.12*rr);if(X.nm)X.nm.U.wO.value+=((.3+.6*rr)-X.nm.U.wO.value)*Math.min(1,dt*8)}
+  else{/* turn to face the player while roaring */const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.kind!=='turtle'&&e.kind!=='arma'){e.m.rotation.y=la(e.m.rotation.y,ty,dt*3);if(e.yaw!=null)e.yaw=e.m.rotation.y}if(e.tyaw!=null)e.tyaw=la(e.tyaw,ty,dt*3);roarPose(e,p,rr,t4,c)}
+  if(c.t>=BCALL_T){e.call=null;if(e.ru)e.ru.uM.value=0;if(e.mdl)e.mdl.rotation.x=0;if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar')e.bodyG.rotation.x=0;if(e.kind==='hrungnir')roarPose(e,p,0,0,c)}
+  return true}
+// the roar pose (entrance roar and the reinforcement call): rr 0..1 = how far into the roar, t4 = the entrance clock (claw snaps at 5.4..6.3)
+function roarPose(e,p,rr,t4,S){
+  if(e.ru)e.ru.uM.value=rr;if(e.mdl&&rr>0)e.mdl.rotation.x=-.2*rr;if(e.ilt)e.ilt.intensity=2.2*rr;if(e.img){e.img.material.opacity=.6*rr;e.img.scale.setScalar(.6+.5*rr+Math.sin(now*40)*.05*rr)}
+  if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar'&&rr>0){e.bodyG.rotation.x=-.18*rr}
+  /* HRUNGNIR: rears its head up, claws raised and spread, tail cocked high, snapping its claws at the end of the roar */
+  if(e.kind==='hrungnir'&&e.ex&&e.ex.body){const B=e.ex.body,y0=B.userData.y0??(B.userData.y0=B.position.y),k=rr*rr*(3-2*rr);B.rotation.x=-.4*k;B.position.y=y0+1.1*k;
+    const sn=t4>5.4&&t4<6.3?((t4-5.4)/.18)%1<.4:false;if(sn&&!S.csn)play('clack',{...sp(p,1.8,.6),rate:.6+rnd()*.08});S.csn=sn;
+    e.ex.claws.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(sn?.2:-.6)*k;a.rotation.x=-.75*k+Math.sin(now*9+i)*.04*k});if(e.tail)e.tail.rotation.x=-.45*k+Math.sin(now*6)*.05*k}
+}
 function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=I.t,e=I.e,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   // gate: grows huge and stands upright facing the player, swirling
   const open=sm(t/1.8),shut=t>7?Math.max(0,1-(t-7)/.6):1,G=(I.G0||14)*open*shut*(1+Math.sin(t*7)*.02);
@@ -3231,17 +3266,12 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   if(walking&&Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI))!==I.st){I.st=Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI));SFX.bossStep(p);shake=Math.max(shake,.35);puff(tv.set(p.x+(rnd()-.5)*e.r*1.5,.5,p.z+(rnd()-.5)*e.r*1.5),2,0x5a4a3a,.6)}}
   // roar: jaws open, rears up, the world shakes
   const t4=I.mode==='gate'?t-.6:t,rr=t4<4.2?0:t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
-  if(t4>=4.2&&!I.roared){I.roared=true;bossVoice(e,null,1.6);
+  if(t4>=4.2&&!I.roared){I.roared=true;bossVoice(e,null,1.6);introGates(e);
     banner(eName(e));const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;
     if(e.kind==='spider'&&e.mdl){const sc=e.mdl.children[0].scale.x,lt=new THREE.PointLight(0xff7a3a,0,sc*.9);lt.position.set(0,.2*sc,.5*sc);e.m.add(lt);e.ilt=lt;
       const gm=new THREE.Mesh(new THREE.SphereGeometry(.045*sc,12,10),new THREE.MeshBasicMaterial({color:0xff6a3a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));gm.position.set(0,.19*sc,.27*sc);e.m.add(gm);e.img=gm}}
   if(rr>0){shake=Math.max(shake,1.1*rr);if(rnd()<.5*rr)puff(tv.set(p.x+(rnd()-.5)*16,.5,p.z+(rnd()-.5)*16),2.4,0x5a4a3a,1.2)}
-  if(e.ru)e.ru.uM.value=rr;if(e.mdl&&rr>0)e.mdl.rotation.x=-.2*rr;if(e.ilt)e.ilt.intensity=2.2*rr;if(e.img){e.img.material.opacity=.6*rr;e.img.scale.setScalar(.6+.5*rr+Math.sin(now*40)*.05*rr)}
-  if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar'&&rr>0){e.bodyG.rotation.x=-.18*rr}
-  /* HRUNGNIR: rears its head up, claws raised and spread, tail cocked high, snapping its claws at the end of the roar */
-  if(e.kind==='hrungnir'&&e.ex&&e.ex.body){const B=e.ex.body,y0=B.userData.y0??(B.userData.y0=B.position.y),k=rr*rr*(3-2*rr);B.rotation.x=-.4*k;B.position.y=y0+1.1*k;
-    const sn=t4>5.4&&t4<6.3?((t4-5.4)/.18)%1<.4:false;if(sn&&!I.csn)play('clack',{...sp(p,1.8,.6),rate:.6+rnd()*.08});I.csn=sn;
-    e.ex.claws.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(sn?.2:-.6)*k;a.rotation.x=-.75*k+Math.sin(now*9+i)*.04*k});if(e.tail)e.tail.rotation.x=-.45*k+Math.sin(now*6)*.05*k}
+  roarPose(e,p,rr,t4,I);
   if(t>=7.6)bossIntroEnd()}
 // camera for the entrance: from behind the mech looking up at the gate, then a low close-up on the roaring boss, then back
 function introCam(dt){const I=intro,t=I.t,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},e=I.e,p=e.m.position,u=I.u,sd=new V(u.z,0,-u.x);
@@ -3322,7 +3352,7 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*4,e.y+2+rnd()*2,p.z+(rnd()-.5)*4),1.6,0x3a3430,.9);if(rnd()<.25){spark(tv.set(p.x+e.fd.x*e.r*.7,e.y+2.5,p.z+e.fd.z*e.r*.7),2,5)}
     if(e.ft>=T){e.tlt=null;stunStarsOff(e);e.m.rotation.set(0,e.yaw,0);e.fs=null;e.fcd=2.5;e.cd=Math.max(e.cd,1);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else if(e.fs==='tcharge'||e.fs==='tfire'){fenTwin(e,p,dt,yawTo);if(u){u.uK.value=Math.min(1,e.ft/1.2);u.uA.value*=.8}}
-  else if(e.fs==='rec'){if(u)u.uU.value*=.9;if(e.ft>.7){const more=ph>=2?2:ph>=1?1:0;if(e.fn<more){e.fn++;e.fs='paw';e.ft=0;e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14)}else{e.fs=null;e.fcd=(ph>=2?3.5:5)+rnd()*2;e.cd=Math.max(e.cd,1.2)}}}
+  else if(e.fs==='rec'){if(u)u.uU.value*=.9;if(e.ft>.7){const more=ph>=2?2:ph>=1?1:0;if(e.fn<more){e.fn++;e.fs='paw';e.ft=0;e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14)}else{e.fs=null;e.fcd=(ph>=2?3.5:5)+rnd()*2;e.cd=Math.max(e.cd,1.2);bossCallTry(e)}}}
   else if(e.fs==='aim'){e.m.rotation.set(0,yawTo,0);e.yaw=yawTo;if(u){u.uK.value=Math.min(1,e.ft/1.1);u.uA.value*=.8}if(rnd()<.5&&e.ex&&e.ex.mz)for(const m of e.ex.mz){m.getWorldPosition(tv);spark(tv,1,3)}
     if(e.ft>=1.1){e.fs='fire';e.ft=0;e.fn=0}}
   else if(e.fs==='fire'){const N=ph>=2?12:ph>=1?9:6;if(e.ft>=.22*e.fn&&e.fn<N){const m=e.ex&&e.ex.mz?e.ex.mz[e.fn%e.ex.mz.length]:null;if(m)m.getWorldPosition(t3);else t3.set(p.x,e.y+4,p.z);
@@ -3390,7 +3420,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z);W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));
     e.ball.rotation.x+=dt*k*8;if(rnd()<.5)puff(tv.set(p.x+(rnd()-.5)*5,.4,p.z+(rnd()-.5)*5),1.5,0x5a4a3a,.4);
     if(e.at>=1.1){e.as='roll';e.at=0;dropFx(e.wl);e.wl=null;SFX.thrust(true);shake=Math.max(shake,.5)}}
-  else if(e.as==='roll'){const spd=(e.phs||0)>=1?37:31;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.7*dt,Math.min(.7*dt,Math.asin(Math.max(-1,Math.min(1,-cr)))));
+  else if(e.as==='roll'){const spd=(e.phs||0)>=1?37:31;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.42*dt,Math.min(.42*dt,Math.asin(Math.max(-1,Math.min(1,-cr)))));
     const c=Math.cos(tr),sn=Math.sin(tr),bx=e.bdir.x*c+e.bdir.z*sn,bz=-e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
     const hb=DIF>0&&(e.bn||0)<1,armaBounce=(nx,nz)=>{const dp=e.bdir.x*nx+e.bdir.z*nz;e.bdir.x-=2*dp*nx;e.bdir.z-=2*dp*nz;e.bdir.normalize();e.bn=(e.bn||0)+1;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);bossBarrage(e,p,DIF>=2?24:16,DIF>=2?14:12)};
@@ -3416,7 +3446,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     if(rnd()<.35)puff(tv.set(p.x+(rnd()-.5)*6,e.y+2+rnd()*2,p.z+(rnd()-.5)*6),1.8,0x3a3430,.9);if(rnd()<.25)spark(tv.set(p.x+(rnd()-.5)*5,e.y+1.5,p.z+(rnd()-.5)*5),2,5);
     if(e.at>=T){e.tlt=null;stunStarsOff(e);e.m.rotation.x=e.m.rotation.z=0;p.y=e.y;e.as=null;e.bs=null;e.rcd=((e.phs||0)>=2?3:7)+rnd()*3;e.cd=1;e.jcd=Math.max(e.jcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else{const k=Math.min(1,e.at/.6);e.ball.scale.setScalar(1-.5*k);e.ball.visible=k<.75;e.bodyG.visible=k>.25;e.bodyG.scale.setScalar(.45+.55*k);for(const L of e.legs)L.hip.visible=k>.4;
-    if(e.at>=.6){e.as=null;e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;e.bs=null;e.rcd=((e.phs||0)>=2?2.5:7)+rnd()*3;e.cd=1.2;e.jcd=Math.max(e.jcd||0,2.5)}}
+    if(e.at>=.6){e.as=null;e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;e.bs=null;e.rcd=((e.phs||0)>=2?2.5:7)+rnd()*3;e.cd=1.2;e.jcd=Math.max(e.jcd||0,2.5);bossCallTry(e)}}
   return true}
 // ===== SCORCHED DUNES natives: SKOLL (scorpion), LOGI (fire lizard), DVALIN (burrowing mole); HRUNGNIR = giant scorpion boss (stone giant of Norse myth) =====
 const lavaGlow=new THREE.MeshBasicMaterial({color:0xff7a2a}),sandM=new THREE.MeshLambertMaterial({color:0xa87a4c});
@@ -3489,7 +3519,7 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
       propsAoeX(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*4,.4,p.z-e.bdir.z*4+(rnd()-.5)*4),1.8,0x9a7048,.6);
       if(ph>=2||DIF>=1){/* HARD+: venom trail from the first form */e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
       const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<5&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?340:300,t2,P.pos.clone().setY(2),'HRUNGNIRの突撃');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,7);shake=Math.max(shake,1);SFX.bossLand(P.pos)}
-      if(stop){if(DIF>=2&&!(e.stn>0)){/* NIGHTMARE: every charge ends in a venom ring all round */bossRing(e,p,ph>=2?26:20,15,'grn',2.4,70,2.2);bossVoice(e,p,.9,.3)}e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8)}}}
+      if(stop){if(DIF>=2&&!(e.stn>0)){/* NIGHTMARE: every charge ends in a venom ring all round */bossRing(e,p,ph>=2?26:20,15,'grn',2.4,70,2.2);bossVoice(e,p,.9,.3)}e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8);bossCallTry(e)}}}
     return true}
   e.tyaw=la(e.tyaw,ty,dt*1.5);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
   p.x+=(ux*want-uz*sd*.8)*e.spd*1.5*dt;p.z+=(uz*want+ux*sd*.8)*e.spd*1.5*dt;
@@ -3605,7 +3635,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
     e.vT-=dt;if(e.vT<=0){e.vT=ph>=2?.6:ph>=1?.75:.9;e.spit=.18;e.muz.getWorldPosition(t3);const n=2;
       for(let k=0;k<n;k++){let tx,tz;if(k===0){tx=P.pos.x+P.vel.x*1.4;tz=P.pos.z+P.vel.z*1.4}else{const a=rnd()*TAU,rr=5+rnd()*16;tx=P.pos.x+Math.cos(a)*rr;tz=P.pos.z+Math.sin(a)*rr}const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}
         nidShell(t3.clone(),new V(tx,0,tz),1.5+rnd()*.4,1.2+rnd()*.5)}SFX.bossShot(p);puff(t3,2,0x9a7048,2)}
-    if(e.spit>0)e.spit-=dt;if(e.wt>(ph>=1?4.2:3.6)){e.ws='dive';e.wt=0;e.quick=0;e.wm=null}}
+    if(e.spit>0)e.spit-=dt;if(e.wt>(ph>=1?4.2:3.6)){if(!e.cld&&bossCallTry(e)){e.cld=1;return true}e.cld=0;e.ws='dive';e.wt=0;e.quick=0;e.wm=null}}
   else if(e.ws==='dive'){lean=3;e.ext=Math.max(0,1-e.wt/(e.quick?.35:.8));if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),2,0x9a7048,1.5);
     if(e.ext<=0){e.ws='under';e.wt=0;if(!e.quick)e.nA=0;e.hid=true;for(let k=0;k<12;k++)puff(t3.set(p.x+(rnd()-.5)*8,.5,p.z+(rnd()-.5)*8),2.2,0x9a7048,2);SFX.boom(1.6,p)}}
   if(!e.hid)X.mound.visible=false;
@@ -4016,7 +4046,7 @@ function turtleSpin(e,p,d,dt,ph,X){
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<5&&now-(e.rh||0)>.9){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(fin?460:400,t2,P.pos.clone().setY(2),'SURTRの甲羅回転突撃');P.vel.addScaledVector(t2,-28);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1.2);SFX.bossLand(P.pos)}
     if(e.tt>(fin?4.6:3.6)){e.ts='untuck';e.tt=0}}
   else{const k=Math.max(0,1-e.tt/.8);turtleTuck(e,X,k);e.spin+=dt*k*14;
-    if(e.tt>=.8){turtleTuck(e,X,0);e.ts=null;e.tyaw+=e.spin;e.spin=0;e.rcd=(fin?6:9.5)+rnd()*2.5;e.cd=1.4;e.scd=Math.max(e.scd||0,2);e.ecd=Math.max(e.ecd||0,1.5)}}
+    if(e.tt>=.8){turtleTuck(e,X,0);e.ts=null;e.tyaw+=e.spin;e.spin=0;e.rcd=(fin?6:9.5)+rnd()*2.5;e.cd=1.4;e.scd=Math.max(e.scd||0,2);e.ecd=Math.max(e.ecd||0,1.5);bossCallTry(e)}}
   return true}
 // SURTR LAVA FISSURE: it stamps and the ground cracks open toward the player — a line of lava bursts that leaves burning pools
 function turtleFissure(e,p,d,ph){e.fsc=(e.fsc==null?4:e.fsc);if(e.fsc>0||e.es||d<14||d>60)return;e.fsc=(ph>=2?6.5:ph>=1?8:10)+rnd()*2;
@@ -4039,7 +4069,7 @@ function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||
       if(e.vT<=0&&e.vn<nV){e.vn++;e.vT=ph>=2?.3:.42;SFX.boom(1.5,t3);shake=Math.max(shake,.45);explode(t3.clone().setY(t3.y+.8),1.4,true);for(let k=0;k<4;k++)spark(t3,3,14);
         const nb=ph>=2?3:2;for(let k=0;k<nb;k++){let tx,tz;if(k===0){tx=P.pos.x+P.vel.x*1.7;tz=P.pos.z+P.vel.z*1.7}else{const a=rnd()*TAU,rr=6+rnd()*(ph>=1?26:20);tx=P.pos.x+Math.cos(a)*rr;tz=P.pos.z+Math.sin(a)*rr}
           const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}lobShell(t3.clone(),new V(tx,0,tz),'SURTRの溶岩弾',{lava:1,T:1.9+rnd()*.5,R:6,dmg:230,h:34,pool:DIF>=1&&rnd()<.35?[5,5,60,'SURTRの溶岩だまり']:null})}}
-      if(e.vn>=nV&&e.vT<=-.6){e.es=null;e.ecd=(ph>=2?3.2:ph>=1?4.6:6)+rnd()*1.5}}}
+      if(e.vn>=nV&&e.vT<=-.6){e.es=null;e.ecd=(ph>=2?3.2:ph>=1?4.6:6)+rnd()*1.5;/* before the shell spin unlocks (phase 1) it calls after an eruption */if(ph<1)bossCallTry(e)}}}
   if(e.scd==null)e.scd=3;e.scd-=dt;
   if(d<e.r+13&&e.scd<=0&&e.es!=='erupt'){e.scd=ph>=1?3.6:5;SFX.bossLand(p);shake=Math.max(shake,.9);explode(p.clone().setY(1),3);const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=3.2;g.m.visible=true;
     if(ph>=2)bossBarrage(e,p,12,12);for(let k=0;k<14;k++)puff(tv.set(p.x+(rnd()-.5)*14,.5,p.z+(rnd()-.5)*14),2.2,0x6a5038,.9);
@@ -4124,7 +4154,7 @@ function bossBeam(e,p,d,dt){
     /* HARD+, from her second phase: while the beam fires, rings of shots burst out all round her (NIGHTMARE: a second ring, offset) */if(DIF>0&&(e.phs||0)>=1){e.rgT=(e.rgT||0)-dt;if(e.rgT<=0){e.rgT=DIF>=2?.55:.8;bossBarrage(e,p,18,11);if(DIF>=2)setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossBarrage(e,p,18,15)},180)}}
     shake=Math.max(shake,.45*Math.min(1,att(p)*2));
     if(e.phs){tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,dt0=e.bdir.x*tv.x+e.bdir.z*tv.z,an=Math.atan2(cr,dt0),mx=(e.phs>=2?.17:.12)*dt,r=Math.max(-mx,Math.min(mx,an)),c=Math.cos(r),sn=Math.sin(r),bx=e.bdir.x*c-e.bdir.z*sn,bz=e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();if(e.wl){e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z)}}
-    if(e.bt>=e.bdur){e.bs=null;e.bm.visible=e.bc.visible=false;e.glow.visible=false;dropFx(e.wl);e.wl=null;e.bcd=(e.phs>=2?5:e.phs?7:9)+rnd()*(e.phs?2.5:4);megaLoop(false)}}
+    if(e.bt>=e.bdur){e.bs=null;e.bm.visible=e.bc.visible=false;e.glow.visible=false;dropFx(e.wl);e.wl=null;e.bcd=(e.phs>=2?5:e.phs?7:9)+rnd()*(e.phs?2.5:4);megaLoop(false);bossCallTry(e)}}
   return true;
 }
 const _pv2=new V();
@@ -4273,7 +4303,7 @@ function refit(){for(const a of arms){if(a.W.mag)a.ammo=magOf(a);a.rl=0;a.rf=0;i
   for(const k of['body','leg']){const st=AB[k];if(!st)continue;st.cd=0;if(k==='leg')st.ch=legStock()}}
 function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop()}
 function nextWave(){
-  if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];for(let i=0;i<10+stage*4;i++)toSpawn.push('drone');if(stage>=2)for(let i=0;i<stage;i++)toSpawn.push(MAP==='desert'?'skoll':MAP==='harbor'?'mjoll':'hound');for(let i=0;i<1+stage;i++)toSpawn.push('shooter','drone');spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop()},`STAGE ${stage}-BOSS`);return}
+  if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop()},`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
   if((MAP==='deadcity'||MAP==='desert')&&!demo){DCQ=dcWave(stage,sub);if(DCQ){for(const q of DCQ)toSpawn.push(...q.types);banner(stageLabel());return}}
   const mix=(t,n)=>{for(let i=0;i<n;i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,t)};
@@ -4623,12 +4653,12 @@ const RNGI='<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stro
 function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am,dm=lvStat('W',id,lvOf('W',id));return `<span class="wi"><span title="${dm.n}"><svg viewBox="0 0 24 24" fill="currentColor">${DMGI}</svg>${dm.v}${dm.n==='威力/秒'?'/s':''}</span>${r?`<span><svg viewBox="0 0 24 24" fill="currentColor">${RNGI}</svg>${r}m</span>`:''}${am?`<span class="am ${am}"><svg viewBox="0 0 24 24" fill="currentColor">${AMI[am]||''}</svg>${am}</span>`:''}</span>`}
 /* the stat a level changes, in the units the hangar shows: HP for bodies/drives, damage per hit (or per second for beams, lasers, flamers) for weapons */
 // abilities grow with their part's level: +10% per level (Lv10 x1.9) on one number each. base = the Lv1 value used in play
-const abLv=l=>1+.1*(l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
+const abLv=l=>Math.pow(1.1,l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
 const ABL={maingun:['主砲威力',520,'d'],reap:['突進中の切断威力/秒',1400,'d'],missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['構え時間',6,'s'],
   bip:['リキャスト',4,'c'],rev:['踏みつけ威力',420,'d'],tank:['体当たり威力',260,'d'],horse:['体当たり威力',260,'d'],drone:['飛行時間',5,'s'],roll:['ひき潰し威力（全速）',14*25,'d']};
 function abStat(k,id,l){const key=k==='B'?BODY[id]&&BODY[id].ab:id,t=ABL[key];if(!t)return null;const m=abLv(l),[n,b,f]=t,A=k==='B'?ABIL[key]:LEGS[id].ab;
   const v=f==='d'?dN(b*m):f==='h'?fmt(b*m):f==='s'?(b*m).toFixed(1)+'秒':f==='c'?(b/m).toFixed(1)+'秒':f==='p'?'+'+Math.round(b*m)+'%':Math.round(100*(1-.5/m))+'%';return {n:A.n+' '+n,v}}
-function lvStat(k,id,l){const m=1+.1*(l-1);if(k!=='W')return {n:'HP',v:fmt(LVB[k][id]*m)};const b=LVB.W[id],W=WP[id],ps=W.kind==='beam'||W.kind==='laser'||W.kind==='flame'||W.kind==='saw';return {n:ps?'威力/秒':'威力',v:dN((ps?b.dps:b.dmg)*m)}}
+function lvStat(k,id,l){const m=Math.pow(1.1,l-1);if(k!=='W')return {n:'HP',v:fmt(LVB[k][id]*m)};const b=LVB.W[id],W=WP[id],ps=W.kind==='beam'||W.kind==='laser'||W.kind==='flame'||W.kind==='saw';return {n:ps?'威力/秒':'威力',v:dN((ps?b.dps:b.dmg)*m)}}
 const fmtLeft=ms=>{const s2=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s2/3600),m=Math.floor(s2%3600/60),sc=s2%60;return h?`${h}時間${String(m).padStart(2,'0')}分`:`${m}分${String(sc).padStart(2,'0')}秒`};
 const lvMin=n=>n>=60?(n%60?`${Math.floor(n/60)}時間${n%60}分`:`${n/60}時間`):`${n}分`;
 /* the shortfall in plain words, e.g. 'スクラップが 120 足りません' */
@@ -4801,7 +4831,7 @@ const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'
 // hp/dm multiply enemy HP and the damage they deal; sh = how many stages earlier the stronger squads arrive (fixed wave tables);
 // cnt multiplies squad sizes; scr multiplies scrap; early = boss phase changes come sooner
 /* each map is one recommended level up: its enemies hit 10% harder and have 10% more HP per map */
-const MAPK={deadcity:1,desert:1.1,harbor:1.2},mapK=()=>(TUT||TEST||demo)?1:MAPK[MAP]||1;
+const MAPK={deadcity:1,desert:1,harbor:1},/* later maps already field tougher enemies by design; no extra map multiplier */mapK=()=>(TUT||TEST||demo)?1:MAPK[MAP]||1;
 /* recommended machine level per map (row, MAPS order) and difficulty (NORMAL/HARD/NIGHTMARE) */
 const RECLV={deadcity:[1,2,4],desert:[2,3,5],harbor:[3,4,6]};
 /* machine level = average level of the equipped body, drive and weapons */
@@ -4863,7 +4893,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=231;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=232;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5548,7 +5578,8 @@ function harpoonArm(a,pr,dt,tgt){const W=a.W;a.cd-=dt;a.mz.getWorldPosition(t3);
     to.multiplyScalar(1/L);a.hpos.addScaledVector(to,st);harpoonHit(a,prev,a.hpos,a.hset2,1);a.hm.lookAt(a.hpos.clone().sub(to))}
   a.hm.position.copy(a.hpos);if(a.hp==='out')a.hm.lookAt(a.hpos.clone().add(a.hdir));
   const ps=a.cab.geometry.attributes.position;ps.setXYZ(0,t3.x,t3.y,t3.z);ps.setXYZ(1,a.hpos.x,a.hpos.y,a.hpos.z);ps.needsUpdate=true;a.cab.geometry.computeBoundingSphere()}
-function amBoss(am,e){return 1}/* ammo classes no longer change damage against bosses */
+function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo classes no longer change damage against bosses; a stunned boss takes +30% */
+const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
 function hitMul(e){let m=1;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
@@ -6180,7 +6211,7 @@ function update(dt){
       if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
       if(e.ru){const ct=e.cd<.55&&d<50?1:0;e.ru.uC.value+=(ct-e.ru.uC.value)*Math.min(1,dt*(ct?7:3))}
       e.cd-=dt;if(e.cd<=0&&d<50){e.cd=(stage<2?3.2:2.4)+rnd();let fm=null,dy=0;if(e.muz){e.muz.getWorldPosition(t3);fm=t3.clone();dy=(P.y+2.2-fm.y)/Math.max(6,d);spark(fm,4,8);if(e.ru)e.ru.uR.value=1}const a0=Math.atan2(tv.x,tv.z);for(const k of(stage<2?[0]:stage<3?[-.5,.5]:[-1,0,1]))eShoot(e,t2.set(Math.sin(a0+k*.16),dy,Math.cos(a0+k*.16)).normalize(),16,40,'grn',1.5,fm&&fm.clone());SFX.enemyShot(fm||p)}}
-    else if(!bossBeam(e,p,d,dt)&&!bossArma(e,p,d,dt)&&!bossTurtle(e,p,d,dt)&&!bossHrungnir(e,p,d,dt)&&!bossNidhogg(e,p,d,dt)&&!bossCrab(e,p,d,dt)&&!bossWhale(e,p,d,dt)&&!bossNaglfar(e,p,d,dt)&&!bossFenrir(e,p,d,dt)&&!bossJump(e,p,d,dt)){if(d>18)p.addScaledVector(md,e.spd*dt);
+    else if(!bossCall(e,p,d,dt)&&!bossBeam(e,p,d,dt)&&!bossArma(e,p,d,dt)&&!bossTurtle(e,p,d,dt)&&!bossHrungnir(e,p,d,dt)&&!bossNidhogg(e,p,d,dt)&&!bossCrab(e,p,d,dt)&&!bossWhale(e,p,d,dt)&&!bossNaglfar(e,p,d,dt)&&!bossFenrir(e,p,d,dt)&&!bossJump(e,p,d,dt)){if(d>18)p.addScaledVector(md,e.spd*dt);
       e.cd-=dt;if(e.cd<=0){e.k++;SFX.bossShot(p);if(e.k%2){const nr=Math.min(20,8+stage*4);if(e.ru&&e.kind==='quad')e.ru.uK.value=1;curVol=++eVol;for(let j=0;j<nr;j++){const q=j/nr*TAU+now;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),12,80,'mag',2.2)}curVol=0;e.cd=1.5*(1-.22*(e.phs||0))}else{curVol=++eVol;let fm=null,dy=0;if(e.ex&&e.ex.mz){const m=e.ex.mz[(e.mzi=(e.mzi||0)+1)%e.ex.mz.length];m.getWorldPosition(t3);fm=t3.clone();dy=(P.y+2.2-fm.y)/Math.max(8,d);spark(fm,6,10);if(e.ru)e.ru.uR.value=1}for(let j=-2;j<=2;j++){const q=Math.atan2(tv.x,tv.z)+j*.12;eShoot(e,t2.set(Math.sin(q),dy,Math.cos(q)).normalize(),19,80,'org',2.4,fm&&fm.clone())}curVol=0;e.cd=1.2*(1-.22*(e.phs||0))}}}
     if(!e.js){for(const o of enemies){if(o===e)continue;const dx=p.x-o.m.position.x,dz=p.z-o.m.position.z,dd=Math.hypot(dx,dz),mn=e.r+o.r;if(dd<mn&&dd>.01){p.x+=dx/dd*(mn-dd)*.5;p.z+=dz/dd*(mn-dd)*.5}}
     e.ck=(e.ck||0)+dt;if(e.ck>1.5){if(e.type==='logi'||e.type==='skoll'){const mv=Math.hypot(p.x-(e.lpx??p.x+9),p.z-(e.lpz??p.z));e.lpx=p.x;e.lpz=p.z;if(mv<1.5&&d>9&&!(e.dsh>0)&&(e.type!=='logi'||e.blk||d>46||d<30)){e.gsd=-(e.gsd||1);e.esc=1.4;e.escD=new V(tv.x*.55-tv.z*e.gsd,0,tv.z*.55+tv.x*e.gsd).normalize()}}
@@ -6205,7 +6236,7 @@ function update(dt){
     const r=P.bar>0?3.7:1.6;
     if(Math.hypot(b.m.position.x-P.pos.x,b.m.position.z-P.pos.z)<r&&Math.abs(b.m.position.y-(P.y+2.6))<2.2){t2.copy(b.v).normalize().negate();if(U.sRef&&guardCut(t2)){const tg=nearest(P.pos,90);_pv2.copy(b.m.position);if(tg)t3.copy(tg.m.position).sub(_pv2).normalize();else t3.copy(t2);fireBullet(_pv2,t3,.02,120,45,1.2)}if(!volHit.has(b.vol)){volHit.set(b.vol,now);damage(b.dmg,t2,b.m.position,b.by)}if(b.at==='HE')explode(b.m.position,.75);if(volHit.size>64)for(const [k,t] of volHit)if(now-t>3)volHit.delete(k);b.on=false;b.m.visible=false}}
   if(arenaBoss&&(phase==='clear'||dying.some(d=>d.e.type==='boss'))){toSpawn=[];if(portals.length){for(const q of portals)scene.remove(q.g);portals.length=0}for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*450)}}
-  if(arenaBoss&&phase==='boss'&&enemies.some(e=>e.type==='boss')){P.bsT=(P.bsT==null?8:P.bsT)-dt;if(P.bsT<=0){P.bsT=12;const minion=enemies.length-1+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0);if(minion<6+stage*2){const br=mkRng(seedOf('bm',stage,++bmN));for(let k=0;k<4+stage;k++)toSpawn.push((MAP==='desert'?['drone','skoll','skoll','logi','shooter']:MAP==='harbor'?['drone','drifa','drifa','mjoll','shooter']:['drone','drone','drone','hound','shooter'])[Math.floor(br()*(stage>=2?5:3))]);sqT=24}}}
+  if(arenaBoss&&phase==='boss'&&MAP==='harbor'&&enemies.some(e=>e.type==='boss')){P.bsT=(P.bsT==null?8:P.bsT)-dt;if(P.bsT<=0){P.bsT=12;const minion=enemies.length-1+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0);if(minion<6+stage*2){const br=mkRng(seedOf('bm',stage,++bmN));for(let k=0;k<4+stage;k++)toSpawn.push((MAP==='desert'?['drone','skoll','skoll','logi','shooter']:MAP==='harbor'?['drone','drifa','drifa','mjoll','shooter']:['drone','drone','drone','hound','shooter'])[Math.floor(br()*(stage>=2?5:3))]);sqT=24}}}
   spawnT-=dt;updatePortals(dt);updateShells(dt);updateHaz(dt);
   sqT+=dt;
   if(toSpawn.length&&spawnT<=0){
