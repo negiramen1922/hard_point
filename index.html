@@ -516,6 +516,13 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 .mapc.mlk{filter:grayscale(.85) brightness(.6);cursor:default}.mapc.mlk .best{color:var(--dim)}
 .mapc .best{bottom:auto!important;top:8px;background:rgba(10,7,5,.7);padding:2px 7px}
 .mapc.soon{cursor:default;background:repeating-linear-gradient(-45deg,#221a14 0 16px,#1a1410 16px 32px)}.mapc .soonI{aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,90,31,.18),rgba(0,0,0,0) 60%)}.mapc .soonI b{font:700 72px 'Chakra Petch';color:rgba(239,232,218,.25)}.mapc.soon .mn{color:var(--dim);letter-spacing:.18em}.mapc.soon .best{color:#ffd24a}
+#lgBtn{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;background:#2a2218;color:#ffd27a;border:1px solid #ffd27a;border-radius:8px;padding:6px 14px;font:700 13px sans-serif}
+#lgEd{position:fixed;top:44px;right:max(8px,env(safe-area-inset-right));z-index:61;width:min(270px,36vw);max-height:calc(100vh - 54px);overflow:auto;background:rgba(20,16,12,.94);border:1px solid #6a5a40;border-radius:10px;padding:8px 10px;color:#efe8da;font:12px sans-serif}
+#lgEd .lgH{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;margin-bottom:6px}
+#lgEd .lgT{display:flex;gap:4px;margin:5px 0}#lgEd .lgT button,#lgEd .lgH button{flex:1;background:#2e261c;color:#efe8da;border:1px solid #5a4c38;border-radius:6px;padding:5px 2px;font:12px sans-serif}
+#lgEd .lgH button{flex:none;padding:4px 10px;white-space:nowrap}#lgEd button.on{background:#ffd27a;color:#1a1410;font-weight:700}#lgEd .lgN{color:#ffd27a;margin:2px 0}#lgEd .lgI{color:#bfb4a0;font-size:11px;margin-bottom:4px}
+#lgEd label{display:flex;align-items:center;gap:6px;margin:3px 0}#lgEd input{flex:1;min-width:0}#lgEd label b{width:34px;text-align:right;font-weight:400}
+#lgEd textarea{width:100%;height:48px;font:10px monospace;background:#111;color:#cfc;border:1px solid #444;box-sizing:border-box}
 </style>
 <style>
 /* hangar home (test site) */
@@ -2275,7 +2282,7 @@ function buildMech(){
     if(!bb.isEmpty()){bb.getCenter(bubble.position);bubble.scale.setScalar(Math.max(1,bb.getSize(new V()).length()*.5/3.7))}}
   mech.add(bubble);
   mech.updateMatrixWorld(true);for(const f of flames){f.getWorldPosition(tv);legsRoot.worldToLocal(tv);f.userData.fz=Math.abs(tv.z)>.15?tv.z:0}
-  try{addLogos()}catch(e){}
+  try{addLogos()}catch(e){}if(LGED)setTimeout(lgEdDraw,0);
 }
 
 /* maker logos, painted on: the mark is projected onto the model's own surface (a decal that follows the curve of the armour)
@@ -2290,7 +2297,7 @@ function logoTex(id){if(LOGO_TX[id])return LOGO_TX[id];const m=PMK.find(x=>x[0]=
 const _lgRc=new THREE.Raycaster(),_lgM=new THREE.Matrix4();
 /* clip a polygon (decal-space points with normals) against the decal box, one plane at a time */
 function dcClip(poly,ax,sg,h){const out=[];for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],da=sg*A.p[ax]-h,db=sg*B.p[ax]-h;if(da<=0)out.push(A);if((da<=0)!==(db<=0)){const t=da/(da-db);out.push({p:A.p.clone().lerp(B.p,t),n:A.n.clone().lerp(B.n,t)})}}return out}
-function decalOn(mesh,point,normal,S,mat){const up=Math.abs(normal.y)>.9?new V(0,0,1):new V(0,1,0),pm=new THREE.Matrix4().lookAt(point.clone().add(normal),point,up).setPosition(point),inv=pm.clone().invert();
+function decalOn(mesh,point,normal,S,mat,rot){const up=Math.abs(normal.y)>.9?new V(0,0,1):new V(0,1,0),pm=new THREE.Matrix4().lookAt(point.clone().add(normal),point,up);if(rot)pm.multiply(new THREE.Matrix4().makeRotationZ(rot));pm.setPosition(point);const inv=pm.clone().invert();
   const toD=new THREE.Matrix4().multiplyMatrices(inv,mesh.matrixWorld),nm=new THREE.Matrix3().getNormalMatrix(mesh.matrixWorld),g=mesh.geometry,P=g.attributes.position,Nn=g.attributes.normal,ix=g.index,cnt=ix?ix.count:P.count,h=S/2,hz=S*.45;
   const pos=[],nor=[],uv=[],back=new THREE.Matrix4().multiplyMatrices(new THREE.Matrix4().copy(mesh.matrixWorld).invert(),pm),bn=new THREE.Matrix3().getNormalMatrix(back);
   const vt=k=>{const q=ix?ix.getX(k):k;return {p:new V().fromBufferAttribute(P,q).applyMatrix4(toD),n:Nn?new V().fromBufferAttribute(Nn,q).applyMatrix3(nm).normalize():normal.clone()}};
@@ -2301,15 +2308,56 @@ function decalOn(mesh,point,normal,S,mat){const up=Math.abs(normal.y)>.9?new V(0
     for(let q=1;q+1<poly.length;q++)for(const v of[poly[0],poly[q],poly[q+1]]){const w=v.p.clone().applyMatrix4(back);pos.push(w.x,w.y,w.z);const n=v.n.clone().applyMatrix3(new THREE.Matrix3().getNormalMatrix(new THREE.Matrix4().copy(mesh.matrixWorld).invert())).normalize();nor.push(n.x,n.y,n.z);uv.push(v.p.x/S+.5,v.p.y/S+.5)}}
   if(!pos.length)return null;const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));dg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));dg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
   const dm=new THREE.Mesh(dg,mat);dm.userData.logo=1;dm.renderOrder=2;mesh.add(dm);return dm}
-function logoOn(root,skip,id,hy,front){const tex=logoTex(id);if(!tex||!root)return;root.updateMatrixWorld(true);_lgM.copy(root.matrixWorld).invert();const ms=[],bb=new THREE.Box3();
-  root.traverse(o=>{if(!o.isMesh||o.userData.logo)return;for(let q=o;q&&q!==root;q=q.parent){if(!q.visible||skip.has(q))return}if(o.material&&(o.material.transparent||Array.isArray(o.material)))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();ms.push(o);bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(_lgM,o.matrixWorld)))});
-  if(!ms.length||bb.isEmpty())return;const sz=bb.getSize(new V()),y=bb.min.y+sz.y*hy,zc=(bb.min.z+bb.max.z)/2,S=Math.max(.36,Math.min(.8,Math.min(sz.y,front?sz.x:sz.z)*.24));
-  const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});
-  const rays=front?[[new V(bb.min.x+sz.x*.36,y,bb.max.z+2),new V(0,0,-1)]]:[1,-1].map(sd=>[new V(sd>0?bb.max.x+2:bb.min.x-2,y,zc),new V(-sd,0,0)]);
-  for(const [o0,d0] of rays){const o=o0.applyMatrix4(root.matrixWorld),d=d0.transformDirection(root.matrixWorld);_lgRc.set(o,d);const hit=_lgRc.intersectObjects(ms,false)[0];if(!hit||!hit.face)continue;
-    const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(n.dot(d)>-.35)continue;decalOn(hit.object,hit.point,n,S,mat)}}
-function addLogos(){if(!mech||!upper||!legsRoot)return;const sk=new Set(arms.map(a=>a.g));if(abMod)sk.add(abMod);if(bubble)sk.add(bubble);
-  logoOn(upper,sk,PMAKER.B[cfg.B],.5,1);logoOn(legsRoot,new Set([upper]),PMAKER.G[cfg.G],.6)}
+/* logo placement per part: f=face ('f' auto front / 's' auto both sides / '1' tapped spot / '2' tapped spot + mirrored / 'n' none),
+   p,n=tapped point/normal in the part root's space, s=size, r=rotation deg. Baked values go in LOGO_POS; the test-site editor keeps its own in LOGO_ED */
+const LOGO_POS={};const LOGO_DEF={B:{f:'f',s:1,r:0},G:{f:'s',s:1,r:0}};
+let LOGO_ED={};try{LOGO_ED=JSON.parse(localStorage.getItem('rg_logopos')||'{}')||{}}catch(e){}
+function logoP(k,id){return Object.assign({},LOGO_DEF[k],LOGO_POS[k+':'+id]||{},LOGO_ED[k+':'+id]||{})}
+function logoMs(root,skip){const ms=[];root.traverse(o=>{if(!o.isMesh||o.userData.logo)return;for(let q=o;q&&q!==root;q=q.parent){if(!q.visible||skip.has(q))return}if(o.material&&(o.material.transparent||Array.isArray(o.material)))return;ms.push(o)});return ms}
+function logoOn(root,skip,id,c){const tex=logoTex(id);if(!tex||!root||c.f==='n')return;root.updateMatrixWorld(true);_lgM.copy(root.matrixWorld).invert();const ms=logoMs(root,skip),bb=new THREE.Box3();
+  for(const o of ms){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(_lgM,o.matrixWorld)))}
+  if(!ms.length||bb.isEmpty())return;const sz=bb.getSize(new V()),front=c.f==='f',tap=(c.f==='1'||c.f==='2')&&c.p,S=(tap?.5:Math.max(.36,Math.min(.8,Math.min(sz.y,front?sz.x:sz.z)*.24)))*(c.s||1);
+  const mat=new THREE.MeshLambertMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4});let rays;
+  if(tap)rays=(c.f==='2'?[1,-1]:[1]).map(m=>{const n=new V(c.n[0]*m,c.n[1],c.n[2]).normalize();return [new V(c.p[0]*m,c.p[1],c.p[2]).addScaledVector(n,.6),n.clone().negate(),m]});
+  else{const y=bb.min.y+sz.y*(front?.5:.6);rays=front?[[new V(bb.min.x+sz.x*.36,y,bb.max.z+2),new V(0,0,-1),1]]:[1,-1].map(sd=>[new V(sd>0?bb.max.x+2:bb.min.x-2,y,(bb.min.z+bb.max.z)/2),new V(-sd,0,0),sd])}
+  for(const [o0,d0,sd] of rays){const o=o0.applyMatrix4(root.matrixWorld),d=d0.transformDirection(root.matrixWorld);_lgRc.set(o,d);const hit=_lgRc.intersectObjects(ms,false)[0];if(!hit||!hit.face)continue;
+    const n=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(n.dot(d)>-.2)continue;decalOn(hit.object,hit.point,n,S,mat,(c.r||0)*Math.PI/180*sd)}}
+function addLogos(){if(!mech||!upper||!legsRoot)return;logoOn(upper,lgSkipB(),PMAKER.B[cfg.B],logoP('B',cfg.B));logoOn(legsRoot,new Set([upper]),PMAKER.G[cfg.G],logoP('G',cfg.G))}
+function lgSkipB(){const sk=new Set(arms.map(a=>a.g));if(abMod)sk.add(abMod);if(bubble)sk.add(bubble);return sk}
+function clrLogos(){if(!mech)return;const L=[];mech.traverse(o=>{if(o.userData.logo)L.push(o)});for(const o of L){o.parent.remove(o);o.geometry.dispose();o.material.dispose()}}
+/* test site: logo placement editor in the hangar (tap the mech to place, sliders for size/rotation) */
+let LGED=0,lgRT=0;function lgRe(){cancelAnimationFrame(lgRT);lgRT=requestAnimationFrame(()=>{clrLogos();try{addLogos()}catch(e){}})}
+function lgTap(e){const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);
+  const mb=logoMs(upper,lgSkipB()),mg=logoMs(legsRoot,new Set()),h=rc.intersectObjects(mb.concat(mg),false)[0];if(!h||!h.face){toast('ボディかドライブの表面をタップしてください');return}
+  const k=mb.includes(h.object)?'B':'G',root=k==='B'?upper:legsRoot,id=k==='B'?cfg.B:cfg.G;root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const p=h.point.clone().applyMatrix4(inv),n=h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(inv),c=logoP(k,id);
+  if(n.dot(rc.ray.direction.clone().transformDirection(inv))>0)n.negate();
+  LOGO_ED[k+':'+id]=Object.assign(c,{f:c.f==='2'||(c.f==='s'&&k==='G')?'2':'1',p:p.toArray().map(v=>+v.toFixed(3)),n:n.toArray().map(v=>+v.toFixed(3))});
+  $('lgEd').dataset.k=k;lgEdSave();lgRe();lgEdDraw()}
+function lgEdOpen(){let w=$('lgEd');if(!w){w=document.createElement('div');w.id='lgEd';document.body.appendChild(w);
+  w.addEventListener('input',lgEdIn);w.addEventListener('change',lgEdIn);w.addEventListener('pointerdown',e=>e.stopPropagation());w.addEventListener('click',lgEdClk)}
+  LGED=1;w.classList.remove('hide');lgEdDraw()}
+function lgEdHide(){LGED=0;const w=$('lgEd'),b=$('lgBtn');if(w)w.classList.add('hide');if(b)b.classList.add('hide')}
+function lgBtnShow(){if(!window.HP_TEST)return;let b=$('lgBtn');if(!b){b=document.createElement('button');b.id='lgBtn';b.textContent='ロゴ位置';document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',lgEdOpen)}b.classList.remove('hide');setTimeout(()=>{if($('menu').classList.contains('hh'))lgEdHide()},0)}
+function lgEdKey(){const k=$('lgEd').dataset.k||'B';return [k,k==='B'?cfg.B:cfg.G]}
+function lgEdDraw(){const w=$('lgEd'),[k,id]=lgEdKey(),c=logoP(k,id),nm=k==='B'?BODY[id].n:LEGS[id].n,sl=(f,l,mn,mx,st,v)=>`<label>${l}<input type="range" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${v}"><b>${(+v).toFixed(st<1?2:0)}</b></label>`;
+  const ff=c.f==='n'?'n':c.f==='2'||(c.f==='s')?'2':'1';
+  w.innerHTML=`<div class="lgH"><span>ロゴ位置</span><button data-a="x">閉じる</button></div><div class="lgI">機体の表面をタップすると、そこにロゴを貼ります</div>
+  <div class="lgT"><button data-k="B" class="${k==='B'?'on':''}">ボディ</button><button data-k="G" class="${k==='G'?'on':''}">ドライブ</button></div><div class="lgN">${nm}（${PMK.find(m=>m[0]===PMAKER[k][id])?.[1]||''}）${c.p?'':'・自動の位置'}</div>
+  <div class="lgT">${[['1','1か所'],['2','左右対称'],['n','なし']].map(([f,l])=>`<button data-face="${f}" class="${ff===f?'on':''}">${l}</button>`).join('')}</div>
+  ${sl('s','大きさ',.3,3,.05,c.s)}${sl('r','回転',-180,180,5,c.r)}
+  <div class="lgT"><button data-v="0">正面</button><button data-v="1">右</button><button data-v="2">後ろ</button><button data-v="3">左</button></div>
+  <div class="lgT"><button data-a="reset">このパーツを元に戻す</button><button data-a="copy">全部コピー</button></div><textarea readonly class="${Object.keys(LOGO_ED).length?'':'hide'}">${JSON.stringify(LOGO_ED)}</textarea>`}
+function lgEdSave(){try{localStorage.setItem('rg_logopos',JSON.stringify(LOGO_ED))}catch(e){}const t=$('lgEd').querySelector('textarea');if(t){t.value=JSON.stringify(LOGO_ED);t.classList.toggle('hide',!Object.keys(LOGO_ED).length)}}
+function lgEdSet(f,v){const [k,id]=lgEdKey(),K=k+':'+id;LOGO_ED[K]=Object.assign(logoP(k,id),{[f]:v});lgEdSave();lgRe()}
+function lgEdIn(e){const f=e.target.dataset.f;if(!f)return;const v=+e.target.value;e.target.nextElementSibling.textContent=v.toFixed(f==='r'?0:2);lgEdSet(f,v)}
+function lgEdClk(e){const b=e.target.closest('button');if(!b)return;const w=$('lgEd'),a=b.dataset.a;
+  if(b.dataset.k){w.dataset.k=b.dataset.k;lgEdDraw();return}
+  if(b.dataset.face){const [k,id]=lgEdKey(),c=logoP(k,id),f=b.dataset.face;lgEdSet('f',f==='n'?'n':c.p?f:(f==='2'?(k==='G'?'s':'f'):(k==='B'?'f':'s')));if(f!=='n'&&!c.p&&f==='2'&&k==='B')toast('先に機体をタップして場所を決めてください');lgEdDraw();return}
+  if(b.dataset.v){menuYaw=+b.dataset.v*Math.PI/2;mUserT=now;return}
+  if(a==='x'){LGED=0;w.classList.add('hide');return}
+  if(a==='reset'){const [k,id]=lgEdKey();delete LOGO_ED[k+':'+id];lgEdSave();lgRe();lgEdDraw();return}
+  if(a==='copy'){const t=JSON.stringify(LOGO_ED);try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),()=>toast('下の枠の文字をコピーしてください'))}catch(_){toast('下の枠の文字をコピーしてください')}const ta=w.querySelector('textarea');ta.classList.remove('hide');ta.select()}}
 
 // ---------- pools ----------
 const bullets=[],eb=[],sparks=[],booms=[],beams=[],drops=[],missiles=[];
@@ -4775,7 +4823,7 @@ $('c').addEventListener('pointerdown',e=>{if(state!=='menu')return;mDragX=e.clie
 addEventListener('pointermove',e=>{if(mDragX==null||state!=='menu')return;const dx=e.clientX-mDragX;mDragX=e.clientX;mMoved+=Math.abs(dx);menuYaw-=dx*.012;mUserT=now});
 addEventListener('pointerup',()=>{mDragX=null});
 const ray=new THREE.Raycaster();
-$('c').addEventListener('click',e=>{if(state!=='menu'||mMoved>8)return;if($('menu').classList.contains('hh')){/* home: any tap on the mech opens the customise screen */ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);if(ray.intersectObject(mech,true).length){openGarage();play('ui',{v:.4})}return}ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);const h=ray.intersectObject(mech,true)[0];let o=h&&h.object;
+$('c').addEventListener('click',e=>{if(state!=='menu'||mMoved>8)return;if(LGED){lgTap(e);return}if($('menu').classList.contains('hh')){/* home: any tap on the mech opens the customise screen */ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);if(ray.intersectObject(mech,true).length){openGarage();play('ui',{v:.4})}return}ray.setFromCamera(new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1),cam);const h=ray.intersectObject(mech,true)[0];let o=h&&h.object;
   while(o){const ai=arms.find(a=>a.g===o);if(ai)return openSheet('w'+ai.i);if(o===abMod)return openSheet('B');if(o===legsRoot)return openSheet('G');if(o===upper)return openSheet('B');o=o.parent}});
 $('go').addEventListener('click',()=>{closeSheet();openStages('garage')});
 // ===== test drive: current loadout in the training ground, no damage taken, no rewards, DPS readout =====
@@ -4941,9 +4989,9 @@ if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:
 let demo=null;
 const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lanc',G:'horse',A:'bulwark',W:['gat','flame']},{B:'chim',G:'spider',A:'deploy',W:['mini','tesla','flame','melt']},{B:'std',G:'horse',A:'missile',W:['twin','mini']},{B:'lite',G:'drone',A:'turret',W:['rkt','shot']},{B:'std',G:'bip',A:'missile',W:['gat','mini']},{B:'fort',G:'tank',A:'orbital',W:['gat','cannon']},{B:'quad',G:'spider',A:'turret',W:['mini','tesla','msl','mini']},{B:'lite',G:'rev',A:'missile',W:['mini','tesla']},{B:'fort',G:'bip',A:'barrier',W:['gat','gat']}];
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
-function hideAll(){for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
+function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=238;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=239;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5107,7 +5155,7 @@ $('xfB').addEventListener('click',e=>{if(e.target.id!=='xfGo')return;const c=$('
     for(const k in o.d)if(/^rg_/.test(k))localStorage.setItem(k,o.d[k]);xfShow('引き継ぎ完了','データを引き継ぎました。ゲームを読み込み直します。');setTimeout(()=>location.reload(),1200)}).catch(()=>xfShow('コードを入力','通信できませんでした。もう一度お試しください。'))});
 const HH=()=>!(WIP.hangarHome&&!window.HP_TEST);/* the hangar is the home screen (no demo battle); WIP.hangarHome:true would bring back the old demo-battle home in production */
 const onHome=()=>!$('home').classList.contains('hide')||($('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'));
-function goHome(){/* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
+function goHome(){lgEdHide();/* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
 function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');$('hCur').innerHTML=`現在の機体<b>${BODY[c.B].n} ／ ${LEGS[c.G].n}</b>${BODY[c.B].slots.map((x,i)=>WP[c.W[i]].n).join('・')} ／ ${ABIL[c.A].n}`}
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
@@ -5133,7 +5181,7 @@ function demoCam(dt){const d=demo;d.sw-=dt;if(d.sw<=0){d.sw=6+rnd()*3;d.shot=(d.
   t2.set(P.pos.x,P.y+2.8,P.pos.z);if(lockT&&enemies.includes(lockT)&&d.shot!==1)t2.lerp(lockT.m.position,.3);
   if(!d.look||d.cut)d.look=t2.clone();else d.look.lerp(t2,Math.min(1,dt*4));d.cut=false;cam.lookAt(d.look);
   cam.fov=50;cam.updateProjectionMatrix();cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.15,0,innerWidth,innerHeight);shake=Math.max(0,shake-dt*2.5)}
-function openGarage(){TEST=null;$('menu').classList.remove('hh');for(const id of['hhNav','hhNavR','hhId','hhProf','hhRes','hhVer'])$(id).classList.add('hide');$('menu').querySelector('header h1').innerHTML='格納庫 <span>HANGAR</span>';$('dpsH').classList.add('hide');endDemo();hideAll();clearField();buildLevel('ruins');placePlayer(0,0);state='menu';MUS.lvl=0;renderMenu();buildMech();$('menu').classList.remove('hide')}
+function openGarage(){TEST=null;$('menu').classList.remove('hh');for(const id of['hhNav','hhNavR','hhId','hhProf','hhRes','hhVer'])$(id).classList.add('hide');$('menu').querySelector('header h1').innerHTML='格納庫 <span>HANGAR</span>';$('dpsH').classList.add('hide');endDemo();hideAll();clearField();buildLevel('ruins');placePlayer(0,0);state='menu';MUS.lvl=0;renderMenu();buildMech();$('menu').classList.remove('hide');lgBtnShow()}
 
 // ===== mission history, result mech viewer & SNS share =====
 const SITE_URL='https://negiramen1922.github.io/hard_point/';
@@ -6528,11 +6576,11 @@ function camUpdate(dt){
   if(state==='demo'&&demo){demoCam(dt);return}
   if(state==='menu'){
     menuA+=dt;const FY={B:.55,G:.7,A:Math.PI+.55,w0:1.15,w1:-1.15,w2:1.0,w1x:0,w3:-1.0};
-    if(menuFocus&&now-mUserT>1.2){const t=FY[menuFocus]!=null?FY[menuFocus]:.55,d=((t-menuYaw+Math.PI)%TAU+TAU)%TAU-Math.PI;menuYaw+=d*Math.min(1,dt*4)}
+    if(LGED){}else if(menuFocus&&now-mUserT>1.2){const t=FY[menuFocus]!=null?FY[menuFocus]:.55,d=((t-menuYaw+Math.PI)%TAU+TAU)%TAU-Math.PI;menuYaw+=d*Math.min(1,dt*4)}
     else if(!menuFocus&&now-mUserT>4&&mDragX==null)menuYaw+=dt*.18;
     let tx=innerWidth/2;if(menuFocus){const L=$('colL').getBoundingClientRect().right,Rr=$('sheet').getBoundingClientRect().left;tx=(L+Rr)/2}
     menuOff+=((innerWidth/2-tx)-menuOff)*Math.min(1,dt*6);if(Math.abs(menuOff)>.5)cam.setViewOffset(innerWidth,innerHeight,menuOff,0,innerWidth,innerHeight);else cam.clearViewOffset();
-    const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);cam.lookAt(0,(hh?4.3:2.9)+(bg-1)*4,0);
+    const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:LGED?7:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);cam.lookAt(0,(hh?4.3:2.9)+(bg-1)*4,0);
     if(upper){upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,0,0);mech.rotation.set(0,0,0);cam.fov=62;cam.updateProjectionMatrix();arms.forEach(a=>{if(a.bar)a.bar.rotation.z+=dt*4})}return;
   }
   if(state==='intro'&&intro){introCam(dt);return}
