@@ -760,6 +760,7 @@ const BODY={
     mt:[{k:'arm',p:[.8,1.0,.78],s:1},{k:'arm',p:[-.8,1.0,.78],s:-1},{k:'top',p:[0,2.02,-.45],s:1}]},
   turr:{n:'Ironside',ab:'maingun',turn:150,ty:'戦車砲塔',slots:['軽','軽'],sn:['左上部','右上部'],hp:880,wt:108,d:'Valkyrja Industrial が、前線で使っていた戦車の砲塔をそのままフレームに載せたボディ。主砲（HE弾）は射撃ボタンを押すと武器と一緒に撃つ。1発ごとに3秒の装填　スロット：軽2',
     mt:[{k:'top',p:[1.15,1.62,-.7],s:1},{k:'top',p:[-1.15,1.62,-.7],s:-1}]},
+  shep:{n:'Shepherd',ab:'flock',turn:210,ty:'支援',slots:['重','軽'],hp:640,wt:90,d:'Valkyrja Industrial の歩兵型ボディ。丸みのある装甲の量産兵のような姿で、背中に大きなコンテナを背負う。コンテナから攻撃ドローンを放つ　スロット：重1・軽1'},
   kngt:{n:'Gawain',ab:'reap',turn:120,ty:'大型ナイト',slots:['軽','重','固'],sn:['左肩','右腕','左腕'],fx:'csaw',hp:1050,wt:148,d:'Knight Rounds の胸に兜の顔を持つ巨大な騎士。肩を覆う大きなドームの装甲が特徴。左腕は固有武器のチェンソー。アビリティ：Reaper Chargeで正面へ突進し、チェンソーで敵をまとめて切り裂く　スロット：軽1・重1・固有1',
     mt:[{k:'top',p:[1.12,3.05,-.3],s:1},{k:'arm',p:[-1.78,1.55,.05],s:-1,sc:1.25},{k:'arm',p:[1.78,1.55,.05],s:1,sc:1.25}]}
 };
@@ -781,6 +782,7 @@ const ABIL={
   barrier:{n:'Aegis',ty:'シールドリアクター',sn:'Aegis',cd:20,dur:10,cap:600,wt:8,ic:'barrier',d:'10秒間大量のダメージを吸収するバリアを展開。ビームなどのエネルギー攻撃は素通りする'},
   overload:{n:'Overload',ty:'リミッター解除',sn:'Overload',cd:26,dur:6,wt:8,ic:'overload',d:'6秒間リミッターを外し、全武器の連射と威力が上がる。終わると1.5秒間オーバーヒートして動けず撃てない'},
   deploy:{n:'Unfold',ty:'武装展開',sn:'Unfold',cd:12,dur:10,wt:8,ic:'deploy',d:'背中に格納した左肩の軽武器と頭部の重武器を展開し、10秒間4門すべてで撃てる'},
+  flock:{n:'Flock',ty:'ドローン展開',sn:'Flock',cd:18,dur:10,wt:8,ic:'flock',d:'背中のコンテナから攻撃ドローン4機を放つ。10秒間、機体のまわりを飛びながら近くの敵を自動で撃つ'},
   glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。ロック中（なければ正面）の敵へ向けて薙ぎ払い、貫通して当たった敵を焼く'},
   maingun:{n:'Main Gun',ty:'主砲（HE）',sn:'Main Gun',cd:3,wt:8,ic:'maingun',d:'砲塔の主砲。射撃ボタンを押している間、装填が終わるたびに武器と一緒に自動で撃つ（アビリティボタンでも撃てる）。着弾で大爆発するHE弾。1発ごとに3秒の装填'},
   reap:{n:'Reaper Charge',ty:'突進',sn:'Charge',cd:10,dur:1.4,x:2.5,wt:8,ic:'reap',d:'1.4秒間、向いている方へ一気に突進する。突進中は左腕のチェンソーが全開で回り、触れた敵を2.5倍の威力で切り裂いて弾き飛ばす'},
@@ -802,7 +804,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={impl:true,hangarHome:false,B:['rapt','turr','kngt'],W:['harpoon','gauss','ion','nova','csaw'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={impl:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -869,13 +871,14 @@ const ldR=()=>payload()/(LEGS[cfg.G].cap||110);
 function wtMul(){const r=ldR();return (r<=1?1+Math.min(.15,(1-r)*.3):Math.max(.6,1-(r-1)*.8))*(BODY[cfg.B].sp||1)}
 function trnMul(){const r=ldR();return r<=1?1+Math.min(.2,(1-r)*.4):Math.max(.6,1-(r-1)*.6)}
 /* who makes what (the marks are the pilot-icon maker marks) */
-const PMAKER={B:{std:'atlas',lite:'atlas',rapt:'atlas',cerb:'atlas',quad:'kestrel',turr:'kestrel',chim:'toho',fort:'helix',lanc:'knight',kngt:'knight'},
+const PMAKER={B:{std:'atlas',lite:'atlas',rapt:'atlas',cerb:'atlas',quad:'kestrel',turr:'kestrel',chim:'toho',fort:'helix',lanc:'knight',kngt:'knight',shep:'kestrel'},
   G:{bip:'atlas',rex:'atlas',drone:'atlas',spider:'atlas',rev:'kestrel',roll:'kestrel',skate:'toho',tank:'helix',horse:'knight'},
   W:{gat:'atlas',mini:'atlas',rkt:'atlas',pod:'atlas',tesla:'atlas',cannon:'kestrel',burst:'kestrel',shot:'kestrel',flame:'kestrel',twin:'toho',msl:'toho',gauss:'toho',beam:'helix',melt:'helix',ion:'helix',nova:'helix',harpoon:'knight',csaw:'knight'}};
 function mkTag(k,id){const m=typeof PMK!=='undefined'&&PMK.find(x=>x[0]===(PMAKER[k]||{})[id]);return m?`<span class="mkr"><svg viewBox="0 0 24 24" style="background:${m[2]}">${m[3]}</svg>${m[1]}</span>`:''}
 const IC={
   maingun:'<rect x="8" y="30" width="30" height="12" rx="3" fill="currentColor"/><path d="M12 30l5-8h14l5 8z" fill="currentColor"/><rect x="34" y="23" width="22" height="4" rx="1.5" fill="currentColor"/><rect x="5" y="42" width="36" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="3"/>',
   reap:'<rect x="6" y="22" width="14" height="18" rx="3" fill="currentColor"/><path d="M20 26h27a5 5 0 0 1 0 10H20z" fill="currentColor"/><path d="M22 23l2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3M22 39l2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3 2 3 2-3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 50h20M10 55h22" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+  flock:'<rect x="22" y="34" width="16" height="16" rx="2" fill="currentColor"/><path d="M22 34l-4-5M38 34l4-5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'+[[14,14],[46,14],[30,8]].map(([x,y])=>`<rect x="${x-5}" y="${y-2.5}" width="10" height="5" rx="2" fill="currentColor"/><path d="M${x-8} ${y-4}h6M${x+2} ${y-4}h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>`).join(''),
   glare:'<circle cx="30" cy="30" r="9" fill="currentColor"/><circle cx="30" cy="30" r="15" fill="none" stroke="currentColor" stroke-width="3"/><path d="M45 30h12M30 15V6M41 19l7-7M41 41l7 7" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
   gallop:'<path d="M20 52h22l-3-12c6-3 9-9 9-16 0-7-5-12-12-14l-3-5-3 6c-9 2-16 9-18 18l-2 8 6 3 6-6 5 1-7 17z" fill="currentColor"/><circle cx="36" cy="20" r="2.4" fill="#111"/><path d="M4 28h9M2 36h10M6 44h8" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>',
   fly:'<circle cx="16" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="16" r="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 16h28M30 16v14M22 44l8-14 8 14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
@@ -1850,7 +1853,7 @@ function dwTick(dt){if(!DW||cfg.G!=='drone')return;const on=AB.leg.act>0;DW.k+=(
   const fl=Math.max(0,floorAt(P.pos.x,P.pos.z,P.y,1.4)),h=P.y-fl;if(on&&h<14&&DW.dt<=0){DW.dt=.05;const k=1-h/14;
     for(let q=0;q<3;q++){const a=rnd()*TAU,r=2+rnd()*2.5;puff(tv.set(P.pos.x+Math.cos(a)*r,fl+.3,P.pos.z+Math.sin(a)*r),(.6+rnd()*.6)*(.4+k),0x8a7a68,.15);/* blown outward */smokes[(smi-1+smokes.length)%smokes.length].v.set(Math.cos(a)*(6+rnd()*4)*k,.3,Math.sin(a)*(6+rnd()*4)*k)}}}
 // model scale for the Dragonfly / Chariot drives (the hip height scales with it)
-const DFK=1.2,HRK=1.2;
+const DFK=1.2,HRK=1.2,TARK=1.3;
 function dflySculpt(){if((WIP.dflyModel&&!window.HP_TEST)||!MD.w_dfly)return;const S=2.7*DFK,Y=2.33*DFK,M=wpMat('dfly'),fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});wheelL.length=0;
   const b=new THREE.Mesh(wpGeo('dfly','body'),M);b.scale.setScalar(S);b.position.y=Y;legsRoot.add(b);
@@ -1866,7 +1869,7 @@ function hrsSculpt(){if((WIP.hrsModel&&!window.HP_TEST)||!MD.w_hrs)return;const 
   for(const [nm,ka,off] of[['FR',.65,0],['FL',.65,Math.PI],['BR',-.55,Math.PI],['BL',-.55,0]]){const o=Pt['t'+nm].o,ko=Pt['s'+nm].o,leg=new THREE.Group();leg.position.set(o[0]*S,Y0+o[1]*S,Z0+o[2]*S);legsRoot.add(leg);
     const t=new THREE.Mesh(wpGeo('hrs','t'+nm),M);t.scale.setScalar(S);leg.add(t);const kn=new THREE.Group();kn.position.set((ko[0]-o[0])*S,(ko[1]-o[1])*S,(ko[2]-o[2])*S);leg.add(kn);
     const sm=new THREE.Mesh(wpGeo('hrs','s'+nm),M);sm.scale.setScalar(S);kn.add(sm);leg.userData={knee:kn,ka,off};legParts.push(leg)}}
-function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const S=2,Y0=.66*S,M=wpMat('tar'),Pt=MD.w_tar.parts,keep=new Set();if(anchorG)anchorG.traverse(o=>keep.add(o));
+function tarSculpt(){if((WIP.tarModel&&!window.HP_TEST)||!MD.w_tar)return;const S=2*TARK,Y0=.66*S,M=wpMat('tar'),Pt=MD.w_tar.parts,keep=new Set();if(anchorG)anchorG.traverse(o=>keep.add(o));
   for(const L of legParts)legsRoot.remove(L);legParts.length=0;legsRoot.traverse(o=>{if(o.isMesh&&!keep.has(o))o.visible=false});
   const b=new THREE.Mesh(wpGeo('tar','body'),M);b.scale.setScalar(S);b.position.y=Y0;legsRoot.add(b);
   const part=(nm,par,yw)=>{const un=new THREE.Group();un.rotation.y=-yw;par.add(un);const m=new THREE.Mesh(wpGeo('tar',nm),M);m.scale.setScalar(S);un.add(m)};
@@ -1885,7 +1888,7 @@ function tarPose(dt,mv){const ak=P.ancK||0,k1=Math.min(1,ak/TAR_A),k2=Math.max(0
     l.position.y+=((ud.y+Math.max(0,Math.cos(ph))*.4*w)-l.position.y)*Math.min(1,dt*14)}
   /* body drop: how far the tips rose in step 1, plus the stab depth, applied during step 2 */
   if(!tarH&&legParts[0]&&legParts[0].userData.tar){let sum=0;for(const l of legParts){const ud=l.userData,sv=[ud.fm.rotation.x,ud.kn.rotation.x];ud.fm.rotation.x=0;ud.kn.rotation.x=0;l0w(ud);const y0=_tv.y;ud.fm.rotation.x=-TAR_LIFT;ud.kn.rotation.x=TAR_LIFT+ud.lean;l0w(ud);sum+=_tv.y-y0;ud.fm.rotation.x=sv[0];ud.kn.rotation.x=sv[1]}tarH=sum/legParts.length}
-  const dr=e2*(tarH+TAR_STAB);legsRoot.position.y=-dr;return dr}
+  const dr=e2*(tarH+TAR_STAB*TARK);legsRoot.position.y=-dr;return dr}
 const _tv=new V();function l0w(ud){legsRoot.updateMatrixWorld(true);ud.tip.getWorldPosition(_tv);legsRoot.worldToLocal(_tv)}
 function qkLeg(leg,knee,ank,s){if((WIP.qkModel&&!window.HP_TEST)||!MD.w_qk)return;const fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   leg.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const S=1.59,M=wpMat('qk'),sd=s>0?'R':'L',Pt=MD.w_qk.parts,o=n=>Pt[n+sd].o;
@@ -1897,7 +1900,7 @@ function vangLeg(leg,knee,s){if((WIP.vangModel&&!window.HP_TEST)||!MD.w_vlegs)re
   leg.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});const S=1.87,M=wpMat('vlegs'),sd=s>0?'R':'L';
   for(const [nm,par] of[['t'+sd,leg],['k'+sd,knee]]){const m=new THREE.Mesh(wpGeo('vlegs',nm),M);m.scale.setScalar(S);par.add(m)}}
 function buildModule(){
-  abMod=new THREE.Group();upper.add(abMod);turretG=turretBar=turretMz=null;podL=[];
+  abMod=new THREE.Group();upper.add(abMod);turretG=turretBar=turretMz=null;podL=[];flockLid=flockMouth=null;for(const d of flockD){d.m.visible=false;d.st=0}
   if(cfg.A==='orbital'&&cfg.B==='lite'&&!(WIP.hornetV2&&!window.HP_TEST)){/* Hornet v2: the chin designator is the module */}
   else if(cfg.A==='orbital'){cbox(.8,.55,.55,MK.gm,0,1.2,-.74,abMod);cyl(.07,.7,MK.dk,0,1.7,-.8,abMod);const dm=new THREE.MeshLambertMaterial({color:0xcfc6b4,side:THREE.DoubleSide}),dish=new THREE.Mesh(new THREE.SphereGeometry(.6,16,6,0,TAU,0,1.05),dm);dish.scale.y=.45;dish.position.set(0,1.95,-.86);dish.rotation.x=-.45;abMod.add(dish);box(.12,.12,.12,cyMat,0,2.05,-.9,abMod);box(.5,.08,.08,cyMat,0,1.32,-1.03,abMod)}
   if(cfg.A==='missile'){ // 右肩に担いだ大型ミサイルボックス（4×3＝12連装）
@@ -1912,6 +1915,14 @@ function buildModule(){
   }else if(cfg.A==='barrier'){
     const c=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.1,12),mat.gun);c.position.set(0,1.05,-.72);c.scale.set(.8,.9,.8);abMod.add(c);
     box(.7,.08,.08,cyMat,0,1.35,-1.05,abMod);box(.7,.08,.08,cyMat,0,.8,-1.05,abMod);box(.24,.24,.16,cyMat,0,1.05,-1.08,abMod);
+  }else if(cfg.A==='flock'){/* Shepherd: the big drone container; the lid hinges up at the back and the drones lift out of the bay */
+    const bx=new THREE.Group();bx.position.set(0,1.22,-1.0);abMod.add(bx);
+    cbox(1.56,1.5,.92,mat.gun,0,0,0,bx,.1);box(1.36,.03,.72,mat.dark,0,.755,0,bx);
+    for(const y of[-.5,.5])box(1.6,.07,.96,mat.dark,0,y,0,bx);for(const s of[-1,1]){box(.05,1.2,.5,mat.acc,s*.8,0,0,bx);cbox(.12,.12,.7,mat.dark,s*.46,.42,.66,bx,.03)}
+    for(let q=0;q<5;q++){const st=box(.12,.32,.03,q%2?mat.dark:mat.acc,-.36+q*.18,-.15,-.47,bx);st.rotation.z=.6}
+    for(const s of[-1,1]){cyl(.16,.22,mat.dark,s*.42,-.86,-.05,bx);cyl(.11,.06,cyMat,s*.42,-.98,-.05,bx)}
+    const lid=new THREE.Group();lid.position.set(0,.76,-.46);bx.add(lid);cbox(1.56,.1,.92,mat.gun,0,.05,.46,lid,.04);box(1.2,.03,.05,mat.acc,0,.11,.86,lid);for(const s of[-1,1])box(.05,.03,.7,mat.dark,s*.5,.11,.46,lid);
+    flockLid=lid;flockMouth=new THREE.Object3D();flockMouth.position.set(0,.7,0);bx.add(flockMouth);
   }else if(cfg.A==='turret'){
     turretG=new THREE.Group();turretG.position.set(0,1.95,-.5);abMod.add(turretG);
     box(.55,.28,.55,mat.dark,0,-.12,0,turretG);box(.38,.36,.5,mat.gun,0,.1,0,turretG);
@@ -2089,6 +2100,18 @@ function buildTorso(k,cw,P_,G_,D_){const U_=upper;
     cbox(.36,.3,.42,G_,-.62,.86,.62,T,.05);box(.26,.18,.04,cyMat,-.62,.88,.84,T);cbox(.3,.26,.34,G_,.32,.84,.55,T,.05);box(.2,.14,.04,cyMat,.32,.86,.73,T);
     for(const sx of[-1,1])for(let q=0;q<3;q++){const c2=cyl(.06,.24,D_,sx*(1.08-q*.06),.72,.75+q*.13,T,'z');c2.rotation.set(-.5,sx*.5,0)}
     for(const sx of[-1,1]){const an=cyl(.015,1.4,D_,sx*.95,1.3,-2.25,T);an.rotation.z=sx*.08}
+  }else if(k==='shep'){ // Shepherd (Valkyrja): a stocky infantry mech — rounded chest over banded belly armour, a domed head with a wrap-around visor; the drone container on the back is the module
+    const S=new THREE.Group();U_.add(S);
+    cbox(1.3,.7,.92,P_,0,1.0,-.06,S,.24);const ch=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),P_);ch.scale.set(.74,.5,.5);ch.position.set(0,1.16,.08);S.add(ch);
+    for(let q=0;q<3;q++)cbox(1.04-q*.1,.13,.8-q*.06,q%2?D_:G_,0,.62-q*.14,.02,S,.05);box(.96,.05,.05,MK.acc,0,.76,.45,S);
+    vents(3,.3,.05,D_,-.3,1.12,.58,S,.09);vents(3,.3,.05,D_,.3,1.12,.58,S,.09);cbox(.3,.22,.12,G_,0,.92,.56,S,.04);
+    cyl(.32,.22,D_,0,1.6,0,S);for(const s of[-1,1]){const pl=cbox(.5,.18,.62,G_,s*.48,1.5,-.02,S,.06);pl.rotation.z=-s*.18}
+    const hd=new THREE.Group();hd.position.set(0,1.88,.06);S.add(hd);
+    const dm=new THREE.Mesh(new THREE.SphereGeometry(.38,18,12),P_);dm.scale.set(1,.9,1.04);hd.add(dm);
+    const vb=new THREE.Mesh(new THREE.CylinderGeometry(.392,.392,.13,20,1,true,-1.15,2.3),D_);vb.position.y=-.03;hd.add(vb);
+    const vs=new THREE.Mesh(new THREE.CylinderGeometry(.398,.398,.035,20,1,true,-.95,1.9),cyMat);vs.position.y=-.03;hd.add(vs);
+    box(.05,.1,.56,G_,0,.33,-.02,hd);cbox(.38,.14,.2,G_,0,-.27,.26,hd,.04);for(const s of[-1,1])cyl(.11,.12,G_,s*.38,-.02,0,hd,'x');
+    cyl(.014,.62,D_,.3,.4,-.12,hd);box(.04,.04,.04,MK.acc,.3,.71,-.12,hd);
   }else if(k==='kngt'){ // Gawain (Knightworks): a towering war knight — a domed carapace that overhangs the shoulders, a helmed face set into the chest, banner on the waist
     const K=new THREE.Group();K.scale.setScalar(1.3);U_.add(K);const BR=kBrass||(kBrass=M(0x9a7a42));
     cbox(1.3,.62,1.0,G_,0,.42,0,K,.1);for(const sx of[-1,1]){const tp=cbox(.5,.58,.18,P_,sx*.42,.25,.5,K,.05);tp.rotation.set(.18,-sx*.12,0)}
@@ -2151,7 +2174,7 @@ function buildLegs(k,P_,G_,D_){
       cbox(.56,2.0,.58,P_,0,-1.0,0,tb,.12);cbox(.4,1.0,.44,G_,0,-2.4,0,tb,.08);cbox(.16,1.6,.36,G_,.32,-1.0,0,tb,.04);cyl(.08,1.6,D_,-.2,-1.2,-.1,tb);cbox(.6,.18,.6,G_,0,-2.98,0,tb,.06);
       const aYaw=sz>0?sx*.28:sz<0?Math.PI-sx*.28:sx*Math.PI/2;
       L.userData={quad:true,yaw:yw,aYaw,y:1.75,off:(q%2===0)===(q<2||q>3)?0:Math.PI,fm};legParts.push(L)});
-    tarSculpt();return 2.35}
+    if(MD.w_tar&&!(WIP.tarModel&&!window.HP_TEST)){anchorG.position.y*=TARK;anchorG.scale.x=anchorG.scale.z=TARK;tarSculpt();return 2.35*TARK}return 2.35}
   if(k==='horse'){ // Centaur: armoured horse barrel with four jointed legs; humanoid torso rides at the front
     legZ=.6;cbox(1.15,1.0,2.7,P_,0,2.45,-.55,legsRoot,.2);cbox(1.25,.36,2.2,G_,0,2.0,-.55,legsRoot,.1);cbox(1.0,.8,.7,G_,0,2.55,.75,legsRoot,.12);box(1.18,.07,2.4,MK.acc,0,2.97,-.6,legsRoot);
     cbox(1.1,.7,.6,P_,0,2.6,-1.95,legsRoot,.12);for(let q=0;q<4;q++){const tl=cbox(.24-q*.03,.22,.5,D_,0,2.45-q*.22,-2.35-q*.28,legsRoot,.04);tl.rotation.x=.7+q*.15}
@@ -4875,7 +4898,7 @@ function wInfo(id){const W=WP[id];if(!W)return'';const r=WRNG[id],am=W.am,dm=lvS
 /* the stat a level changes, in the units the hangar shows: HP for bodies/drives, damage per hit (or per second for beams, lasers, flamers) for weapons */
 // abilities grow with their part's level: +10% per level (Lv10 x1.9) on one number each. base = the Lv1 value used in play
 const abLv=l=>Math.pow(1.1,l-1),abLB=()=>abLv(lvOf('B',cfg.B)),abLG=()=>abLv(lvOf('G',cfg.G));
-const ABL={maingun:['主砲威力',520,'d'],reap:['突進中の切断威力/秒',1400,'d'],missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],glare:['熱線威力/秒',520,'d'],bulwark:['盾の耐久',1000,'h'],
+const ABL={maingun:['主砲威力',520,'d'],reap:['突進中の切断威力/秒',1400,'d'],missile:['ミサイル威力',90,'d'],turret:['ガトリング威力',9,'d'],orbital:['照射威力/秒',950,'d'],barrier:['バリア吸収量',600,'h'],deploy:['展開時間',10,'s'],flock:['ドローン威力',8,'d'],glare:['熱線威力/秒',520,'d'],bulwark:['盾の耐久',1000,'h'],
   bip:['リキャスト',4,'c'],rev:['踏みつけ威力',420,'d'],tank:['体当たり威力',260,'d'],horse:['体当たり威力',260,'d'],drone:['飛行時間',5,'s'],roll:['ひき潰し威力（全速）',14*25,'d']};
 function abStat(k,id,l){const key=k==='B'?BODY[id]&&BODY[id].ab:id,t=ABL[key];if(!t)return null;const m=abLv(l),[n,b,f]=t,A=k==='B'?ABIL[key]:LEGS[id].ab;
   const v=f==='d'?dN(b*m):f==='h'?fmt(b*m):f==='s'?(b*m).toFixed(1)+'秒':f==='c'?(b/m).toFixed(1)+'秒':f==='p'?'+'+Math.round(b*m)+'%':Math.round(100*(1-.5/m))+'%';return {n:A.n+' '+n,v}}
@@ -5116,7 +5139,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=258;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=259;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5280,7 +5303,7 @@ $('xfB').addEventListener('click',e=>{if(e.target.id!=='xfGo')return;const c=$('
     for(const k in o.d)if(/^rg_/.test(k))localStorage.setItem(k,o.d[k]);xfShow('引き継ぎ完了','データを引き継ぎました。ゲームを読み込み直します。');setTimeout(()=>location.reload(),1200)}).catch(()=>xfShow('コードを入力','通信できませんでした。もう一度お試しください。'))});
 const HH=()=>!(WIP.hangarHome&&!window.HP_TEST);/* the hangar is the home screen (no demo battle); WIP.hangarHome:true would bring back the old demo-battle home in production */
 const onHome=()=>!$('home').classList.contains('hide')||($('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'));
-function goHome(){lgEdHide();if(IMPT.wm){IMPT={};applyLv()}/* implant boosts only last for the sortie *//* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
+function goHome(){lgEdHide();for(const d of flockD){d.m.visible=false;d.st=0}if(IMPT.wm){IMPT={};applyLv()}/* implant boosts only last for the sortie *//* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
 function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');$('hCur').innerHTML=`現在の機体<b>${BODY[c.B].n} ／ ${LEGS[c.G].n}</b>${BODY[c.B].slots.map((x,i)=>WP[c.W[i]].n).join('・')} ／ ${ABIL[c.A].n}`}
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
@@ -6211,7 +6234,7 @@ function bodyTick(dt){const act=cfg.A==='bulwark'?!!(P.shUp&&!P.shB):AB.body.act
   if(P.stun>0)P.stun-=dt;if(P.amb>0)P.amb-=dt;
   if(cfg.A==='deploy'){const g=act?1:0,pd=P.dep||0;if(g>pd&&pd===0)play('clankH',{v:.6,rate:1.2});P.dep=pd+Math.sign(g-pd)*Math.min(Math.abs(g-pd),dt*2.4);poseDeploy(P.dep)}
   if(cfg.A==='cloak'){if(P.clk&&!act)cloakSet(false);if(P.clk){const mv=Math.hypot(P.vel.x,P.vel.z);cloakMat.opacity=.06+Math.min(.14,mv*.012)+Math.sin(now*9)*.02}}
-  if(cfg.A==='glare')glareTick(dt,act);if(cfg.A==='maingun')mgTick(dt);
+  if(cfg.A==='glare')glareTick(dt,act);if(cfg.A==='maingun')mgTick(dt);if(cfg.A==='flock'||flockD.some(d=>d.st))flockTick(dt,act&&cfg.A==='flock');
   if(lancSh){const pb=P.blk||0;P.blk=pb+((act?1:0)-pb)*Math.min(1,dt*9);if(act&&pb<.05)play('clankH',{v:.6,rate:.9});poseShield(P.blk)}}
 /* fire: soft, lumpy flame puffs (a few variants) instead of round glow dots; tinted white-hot -> yellow -> orange -> deep red as they burn out */
 const FIRETX=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.globalCompositeOperation='lighter';
@@ -6252,6 +6275,24 @@ function mgTick(dt){if(!tgGun)return;const g=tgGun,k=g.userData.k=Math.max(0,(g.
 /* Lancelot's shield: durability that lasts the whole stage; repaired by the stage-clear repair drone */
 const shMax=()=>cfg.A==='bulwark'?1000*abLB()*(1+.3*(U.abBw||0)):0;
 function lancBreak(){P.shp=0;P.shB=1;P.shUp=false;AB.body.act=0;if(lancSh){lancSh.getWorldPosition(tv);for(let k=0;k<6;k++)puff(t3.set(tv.x+(rnd()-.5)*2,tv.y+(rnd()-.5)*2.5,tv.z+(rnd()-.5)*2),.9+rnd()*.6,k%2?0x5a4a40:0xd0c0a0,.8);spark(tv,16,12);lancSh.visible=false}SFX.boom(.5,tv);play('clankL',{v:.9,rate:.7});shake=Math.max(shake,.4);toast('盾が壊れた！ ステージクリアで修理される')}
+/* Shepherd's Flock: four small attack drones lift out of the back container, circle the mech and fire at the nearest enemy, then fly back in */
+let flockD=[],flockLid=null,flockMouth=null,flockK=0;const _fv=new V(),_fd=new V();
+function flockMk(){const g=new THREE.Group();cbox(.5,.17,.5,MK.gm,0,0,0,g,.05);cbox(.32,.1,.32,MK.paint,0,.12,0,g,.03);box(.14,.05,.04,cyMat,0,.02,.26,g);
+  const gun=new THREE.Group();gun.position.set(0,-.12,.1);g.add(gun);cyl(.04,.34,MK.dk,0,0,.12,gun,'z');const mz=new THREE.Object3D();mz.position.set(0,0,.32);gun.add(mz);const rot=[];
+  for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const a=box(.36,.05,.06,MK.dk,sx*.3,.02,sz*.3,g);a.rotation.y=sx*sz>0?-Math.PI/4:Math.PI/4;const r=new THREE.Group();r.position.set(sx*.42,.1,sz*.42);g.add(r);box(.36,.015,.05,MK.dk,0,0,0,r);box(.05,.015,.36,MK.dk,0,0,0,r);cyl(.04,.05,MK.acc,0,0,0,r);rot.push(r)}
+  g.visible=false;scene.add(g);return{m:g,gun,mz,rot,st:0,cd:0}}
+function flockTick(dt,act){if(!flockMouth)return;if(!flockD.length)for(let i=0;i<4;i++)flockD.push(flockMk());
+  flockMouth.getWorldPosition(_fv);const out=act&&(state==='play'||state==='demo');
+  if(out&&flockD.every(d=>!d.st)){for(const d of flockD){d.st=1;d.m.position.copy(_fv);d.m.visible=true;d.cd=.6+rnd()*.4}play('clankH',{v:.6,rate:1.3});play('bup',{v:.45,rate:1.4})}
+  const busy=flockD.some(d=>d.st);flockK=la(flockK,out||busy?1:0,dt*(out||busy?6:3));flockLid.rotation.x=-1.9*flockK;
+  flockD.forEach((d,i)=>{if(!d.st)return;for(const r of d.rot)r.rotation.y+=dt*40;
+    if(out){const a=now*1.1+i*TAU/4,R=3.4+Math.sin(now*1.7+i)*.4;_fd.set(P.pos.x+Math.cos(a)*R,P.y+hipY+2.6+Math.sin(now*2.3+i*1.7)*.35,P.pos.z+Math.sin(a)*R);
+      d.m.position.lerp(_fd,Math.min(1,dt*3.5));const tg=nearest(d.m.position,45);
+      if(tg){const tx=tg.m.position.x-d.m.position.x,tz=tg.m.position.z-d.m.position.z;d.m.rotation.y=la(d.m.rotation.y,Math.atan2(tx,tz),dt*8);
+        d.cd-=dt;if(d.cd<=0){d.cd=1/3;d.mz.getWorldPosition(tv);const ty=tg.m.position.y+(tg.y||1)*.5;t2.set(tg.m.position.x-tv.x,ty-tv.y,tg.m.position.z-tv.z).normalize();fireBullet(tv,t2,.03,110,8*abLB(),.6);muzL.intensity=1.6;muzL.position.copy(tv);
+          if(now-(flockD.ls||0)>.07){SFX.gun('turret');flockD.ls=now}}}
+      else d.m.rotation.y=la(d.m.rotation.y,a+Math.PI/2,dt*4)}
+    else{d.m.position.lerp(_fv,Math.min(1,dt*5));if(d.m.position.distanceTo(_fv)<.35){d.st=0;d.m.visible=false}}})}
 function lancFix(){if(cfg.A!=='bulwark')return;P.shp=shMax();if(P.shB){P.shB=0;if(lancSh)lancSh.visible=true;toast('盾を修理した')}}
 function useBody(){
   const A=ABIL[cfg.A],st=AB.body;if((state!=='play'&&state!=='demo')||st.cd>0||P.stun>0)return;
@@ -6420,7 +6461,7 @@ function update(dt){
   {const wd=P.dash>0||P.vy>3||P.hov>.25?1:0;P.wd=(P.wd||0)+(wd-(P.wd||0))*Math.min(1,dt*(wd?14:4));for(const w of wingL){const k=w.userData.k;w.rotation.set(-1.45+1.0*P.wd*k,-w.userData.s*1.2*P.wd*k,0)}}
   if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});for(const l of legParts)if(l.userData.tip){l.userData.tip.getWorldPosition(tv);tv.y=.2;spark(tv,6,8);puff(tv,.9,0x6a5a48,.4);puff(tv,.7,0x6a5a48,.3)}shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
     else if(P.anc===3){P.ancT+=dt;P.ancK=Math.max(0,1-P.ancT/.8);if(P.ancT>=.8){P.anc=0;P.ancK=0;AB.leg.cd=LEGS.spider.ab.cd}}else P.ancK=P.anc===2?1:0;
-    if(anchorG){anchorG.visible=P.ancK>.02;const sk=P.ancK<.5?.01:Math.min(1,(P.ancK-.5)*2);anchorG.scale.y=Math.max(.01,sk)}}
+    if(anchorG){anchorG.visible=P.ancK>.02;const sk=P.ancK<.5?.01:Math.min(1,(P.ancK-.5)*2);anchorG.scale.y=Math.max(.01,sk)*anchorG.scale.x}}
   if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;for(const w of wheelL){if(cfg.G==='drone')w.rotation.y+=sp2*dt;else{w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0)}}
     if(cfg.G==='hover'){legsRoot.position.y=Math.sin(now*2.4)*.07;if(rnd()<Math.min(.5,mv/25))puff(tv.set(P.pos.x+(rnd()-.5)*2,.25,P.pos.z+(rnd()-.5)*2),.8,0x7a6a58,.2)}}
   if(cfg.G!=='tank'&&cfg.G!=='hover'&&cfg.G!=='drone'&&cfg.G!=='horse'&&!(cfg.G==='skate'&&(P.skK||0)>.3)&&!air&&P.hov<.1&&mv>1.5){const si=Math.floor(P.ph/Math.PI);if(si!==P.ls){P.ls=si;const v=Math.min(1,mv/12);
