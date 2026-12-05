@@ -1174,7 +1174,7 @@ function mapDress(id,boss){setRelief(id);const D=DRESS[id],sky=D?dcSky():DC.sky;
   mat.ground.map=boss&&D.gb?D.gb():D.g();GREP.value=mat.ground.map.repeat.x;{const mk=boss&&D.gb?'basalt':D.mk;GMAC.value=GROUND.macro(mk);GMK.value=D.mkk}mat.ground.color.setHex(boss?D.gt[1]:D.gt[0]);mat.ground.needsUpdate=true}
 function applyTheme(id,boss){const T=THEME[id]||THEME.deadcity,f=boss&&T.fogB||T.fog,h=boss&&T.hemiB||T.hemi,su=boss&&T.sunB||T.sun,bg=boss?T.bgB:T.bg;
   scene.fog.color.setHex(bg);scene.background.setHex(bg);scene.fog.near=f[0];scene.fog.far=f[1];WXF=f[1];mat.ground.color.setHex(boss?T.grB:T.gr);grid.visible=T.grid;
-  hemi.color.setHex(h[0]);hemi.groundColor.setHex(h[1]);hemi.intensity=h[2];/* own rounds: pale yellow vanishes on the sand, so a deep orange there */try{bMat.color.setHex(id==="desert"&&!boss?0xff4a10:0xffe08a)}catch(_){}sun.color.setHex(su[0]);sun.intensity=su[1];
+  hemi.color.setHex(h[0]);hemi.groundColor.setHex(h[1]);hemi.intensity=h[2];sun.color.setHex(su[0]);sun.intensity=su[1];
   mapDress(id,boss);if(id==='deadcity'){sun.position.set(-55,30,-80);/* low red sun behind the smoke */}else if(id==='harbor')sun.position.set(60,18,-78);else sun.position.set(20,40,12)}
 // ===== SCORCHED DUNES: sandstone buttes, giant fossils, crashed hulls, low dunes; the boss arenas are volcanic basalt =====
 function mesa(x,z,R,h,col,dark){const sides=6+Math.floor(rnd()*3),L=2+Math.floor(rnd()*3),cs=dark?[15,12,15]:[11,18,10];let y=0,r=R;
@@ -3045,7 +3045,7 @@ function makeBugSculpt(){const q=makeSculpt('bug',5.3,'bug',0);if(!q)return null
 function makeJellySculpt(){const q=makeSculpt('jelly',3.2,'jelly',0);if(!q)return null;q.cy=7+rnd()*2.5;q.s=.8;q.rot=[];return q}
 function makeSnipSculpt(){const q=makeSculpt('snip',5.5,'snip',0);if(!q)return null;const s=q.sc,M=MD.snip.muz;q.s=.7;q.mdl.scale.y=1.4;q.cy*=1.4;
   const muz=new THREE.Object3D();muz.position.set(M[0]*s,M[1]*s,M[2]*s);q.mdl.add(muz);q.muz=muz;
-  q.laser=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:.8,blending:MAP==='desert'?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false}));q.laser.visible=false;scene.add(q.laser);bossFx.push(q.laser);return q}
+  q.laser=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:.8,blending:THREE.NormalBlending,depthWrite:false}));q.laser.visible=false;scene.add(q.laser);bossFx.push(q.laser);return q}
 function makeArmaSculpt(){const q=makeSculpt('arma',19,'arma',0);if(!q)return null;const s=q.sc,M=MD.arma.muz,A=2.15;q.s=2.6*A;
   q.tur=M.map((m,i)=>{const g=new THREE.Group();g.position.set(m[0]*s,m[1]*s,m[2]*s);q.mdl.add(g);const mz=new THREE.Object3D();g.add(mz);const gl=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:0x7fe0ff,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));g.add(gl);return{g,mz,s:i?1:-1,gl}});
   // rolled-up ball (shown during the roll), striped like the shell
@@ -3127,7 +3127,7 @@ function makeQuad(type,mt){
   if(type==='mortar'){ell(body,acidM,.9*s,.75*s,.9*s,0,.75*s,-.9*s);const tb=new THREE.Mesh(new THREE.CylinderGeometry(.3*s,.45*s,1.5*s,10),legMat);tb.position.set(0,1.3*s,-.3*s);tb.rotation.x=-.45;body.add(tb);const lp=new THREE.Mesh(new THREE.TorusGeometry(.32*s,.1*s,6,12),acidM);lp.position.set(0,1.95*s,0);lp.rotation.x=Math.PI/2-.45;body.add(lp)}
   if(type==='sniper'){for(let k=0;k<4;k++)ell(body,k%2?legMat:mt,.28-k*.02,.26-k*.02,.4,0,.35+k*.18,1.2+k*.55);hd.position.set(0,1.1,3.4);hd.scale.setScalar(.7);
     muz=new THREE.Object3D();muz.position.set(0,1.1,4.05);body.add(muz);ell(body,glowM,.2,.2,.2,0,1.12,4);
-    laser=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:.8,blending:MAP==='desert'?THREE.NormalBlending:THREE.AdditiveBlending,depthWrite:false}));laser.visible=false;scene.add(laser);bossFx.push(laser)}
+    laser=new THREE.Mesh(beamGeo,new THREE.MeshBasicMaterial({color:0xff2010,transparent:true,opacity:.8,blending:THREE.NormalBlending,depthWrite:false}));laser.visible=false;scene.add(laser);bossFx.push(laser)}
   let ex=null;if(type==='guard'){const sg=new THREE.Group();body.add(sg);ell(sg,legMat,1.55*s,1.25*s,.45*s,0,.35*s,1.5*s);for(const x of[-1,0,1])cone(sg,mt,.18*s,.6*s,x*.8*s,.9*s,1.6*s,-.4);ell(sg,glowM,.25*s,.12*s,.08*s,0,.5*s,1.95*s);ex={shd:sg}}
   if(type==='boss'){for(const x of[-1,1]){cone(body,legMat,.35*s,1.3*s,x*.7*s,.8*s,.6*s,-.6,0,x*.5);ell(body,glowM,.2*s,.2*s,.5*s,x*.6*s,.45*s,-.9*s)}ell(body,acidM,.5*s,.35*s,.5*s,0,.5*s,-1.6*s);
     for(const x of[-1,1]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.22*s,.35*s,1.6*s,10),legMat);c.rotation.x=Math.PI/2;c.position.set(x*.65*s,.55*s,.9*s);body.add(c);ell(body,glowM,.18*s,.18*s,.1*s,x*.65*s,.55*s,1.7*s)}}
@@ -3912,7 +3912,7 @@ function fireSlash(from,dir,by){const m=new THREE.Mesh(new THREE.TorusGeometry(3
 // a round hitting a physical shield: AP throws a burst of hot sparks and an orange flash, EN splashes a blue ring of light across it
 const SHF=[];let shfi=0;
 function shHit(pos,nrm,am){if(am!=='AP'&&am!=='EN'){spark(pos,2,6);return}const EN=am==='EN';let q=SHF[shfi%12];if(!q){const m=new THREE.Mesh(new THREE.RingGeometry(.25,1,28),mkAdd(0xffffff,.9));m.visible=false;scene.add(m);q={m,t:9,s:1};SHF[shfi%12]=q}shfi++;
-  q.m.material.color.setHex(EN?0x7fe8ff:0xffb040);q.m.material.blending=MAP==='desert'?THREE.NormalBlending:THREE.AdditiveBlending;q.m.position.copy(pos).addScaledVector(nrm,.25);q.m.lookAt(tv.copy(q.m.position).add(nrm));q.t=0;q.s=EN?2.4:1.5;q.m.visible=true;
+  q.m.material.color.setHex(EN?0x7fe8ff:0xffb040);q.m.position.copy(pos).addScaledVector(nrm,.25);q.m.lookAt(tv.copy(q.m.position).add(nrm));q.t=0;q.s=EN?2.4:1.5;q.m.visible=true;
   if(EN){spark(pos,5,7);if(rnd()<.5)puff(tv.copy(pos),.7,0x9ff0ff,.5)}else spark(pos,12,18)}
 function shHitTick(dt){for(const q of SHF){if(!q||q.t>.22)continue;q.t+=dt;const k=Math.min(1,q.t/.22);q.m.scale.setScalar(q.s*(.35+.9*k));q.m.material.opacity=.95*(1-k);if(k>=1)q.m.visible=false}}
 function slashTick(dt){shHitTick(dt);for(let i=SLASH.length-1;i>=0;i--){const q=SLASH[i];q.t+=dt;q.p.addScaledVector(q.d,32*dt);q.m.position.copy(q.p);q.m.material.opacity=.85*Math.min(1,(1.7-q.t)/.3);if(rnd()<.6)puff(t3.set(q.p.x+(rnd()-.5)*4,.3,q.p.z+(rnd()-.5)*4),1,0xe8f2f8,1);
@@ -5090,7 +5090,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=253;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=254;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6346,8 +6346,8 @@ function update(dt){
       if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();/* a soft green mist puffs out of the turret's muzzle on top of its back */for(let k=0;k<8;k++)puff(t2.set(from.x+(rnd()-.5)*1,from.y+rnd()*1.4,from.z+(rnd()-.5)*1),1.2+rnd()*1.2,k<4?0x8fdc5a:0x6aa84a,1.5+rnd()*2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('bshot',sp(p,.9,.2))}}
     else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);const want=d>62?1:d<42?-1:0;if(!e.aim&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0))e.cd-=dt;
       if(!e.aim&&e.cd<=0&&d<85){tv.set(P.pos.x-p.x,P.y+1.6-p.y,P.pos.z-p.z);const dl=tv.length();tv.normalize();let ok2=beamLen(t3.set(p.x,p.y+1,p.z),tv,dl)>=dl-.5;if(ok2){e.aim=1.7;play('ui',{v:.5*att(p),rate:2})}else e.cd=.8}
-      if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+(MAP==='desert'?4:30));if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
-        e.laser.visible=(e.aim>.5||Math.sin(now*60)>0);e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=e.aim<.5?.09:.04;e.laser.scale.set(w,len,w);e.laser.material.opacity=e.aim<.5?1:.6;{/* locked: brighter, hotter red (it used to turn white, which vanished against the sand) */const k=e.aim<.5?Math.min(1,(.5-e.aim)/.4):0;e.laser.material.color.setRGB(1,.13+.22*k,.06+.1*k)}
+      if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+4);if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
+        /* tracking: a thin pale red line. last .55 s (locked): it thickens and deepens to a dark red and blinks faster and faster until the shot */const k=e.aim<.55?Math.min(1,(.55-e.aim)/.45):0;e.laser.visible=k===0||Math.sin((.55-e.aim)*(18+40*k))>-.2;e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=.04+.08*k;e.laser.scale.set(w,len,w);e.laser.material.opacity=.55+.45*k;e.laser.material.color.setRGB(1-.3*k,.2-.15*k,.12-.1*k)
         if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(.5,p)}}
       if(e.bmT>0){e.bmT-=dt;const f=Math.min(1,e.bmT/.25);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=(.3+.1*Math.sin(now*50))*f+.05;e.laser.material.opacity=.55+.45*f;
         e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}}
