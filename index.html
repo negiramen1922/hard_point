@@ -3451,11 +3451,15 @@ function onTop(g){g.traverse(o=>{if(o.material){const m=o.material;m.depthTest=f
 function mechStencil(){if(!mech)return;mech.traverse(o=>{if(!o.isMesh||!o.material||o.userData.stm===o.material)return;o.userData.stm=o.material;for(const m of[].concat(o.material)){if(m.transparent)continue;m.stencilWrite=true;m.stencilRef=1;m.stencilFunc=THREE.AlwaysStencilFunc;m.stencilZPass=THREE.ReplaceStencilOp}})}
 // Ullr: after the aim telegraph it fires an instant beam along the locked line (blocked by buildings)
 // Ullr fires a sustained beam (about 1.5 s) down the locked line: it burns every 0.2 s while the player stays in it
-function snipeBeam(e,o,dir){const L=160;e.laser.visible=true;e.laser.position.copy(o);e.laser.quaternion.setFromUnitVectors(up,dir);e.laser.scale.set(.4,L,.4);e.bmT=1.5;e.bmK=0;e.bmO=o.clone();e.bmD=dir.clone()}
-function ullrBeamTick(e){const o=e.bmO,dir=e.bmD,L=160;if(!o)return;spark(t3.copy(o),2,6);
+// how far a beam from o along dir gets before a building, a prop (containers, pillars...) or the ground stops it
+function beamLen(o,dir,L){const bx=o.x+dir.x*L,by=o.y+dir.y*L,bz=o.z+dir.z*L;let t=1;for(const b of blds){const q=segBox(o.x,o.y,o.z,bx,by,bz,b);if(q<t)t=q}
+  /* props: checked over the whole span (propSeg's quick skip is meant for short bullet steps) */const x0=Math.min(o.x,bx),x1=Math.max(o.x,bx),z0=Math.min(o.z,bz),z1=Math.max(o.z,bz);
+  for(const pr of props){if(!pr.alive||pr.x+pr.hw<x0-1||pr.x-pr.hw>x1+1||pr.z+pr.hd<z0-1||pr.z-pr.hd>z1+1)continue;const q=segBox(o.x,o.y,o.z,bx,by,bz,pr);if(q<t)t=q}if(dir.y<0&&o.y>0)t=Math.min(t,o.y/(-dir.y*L));return L*Math.max(0,t)}
+function snipeBeam(e,o,dir){const L=beamLen(o,dir,160);e.bmL=L;e.laser.visible=true;e.laser.position.copy(o);e.laser.quaternion.setFromUnitVectors(up,dir);e.laser.scale.set(.4,L,.4);e.bmT=1.5;e.bmK=0;e.bmO=o.clone();e.bmD=dir.clone()}
+function ullrBeamTick(e){const o=e.bmO,dir=e.bmD,L=e.bmL??160;if(!o)return;spark(t3.copy(o),2,6);
+  /* the beam stops at the first building / prop: it burns there (sparks, scorch) and nothing behind it is hit */if(L<159){t3.copy(o).addScaledVector(dir,L);spark(t3,4,10);if(rnd()<.6)puff(tv.copy(t3),1.2,0x3a3430,1)}
   const px=P.pos.x-o.x,py=P.y+2.2-o.y,pz=P.pos.z-o.z,t=px*dir.x+py*dir.y+pz*dir.z;if(t<0||t>L)return;
   const dx=px-dir.x*t,dy=py-dir.y*t,dz=pz-dir.z*t;if(Math.hypot(dx,dy,dz)>1.9)return;
-  for(const b of blds)if(segBox(o.x,o.y,o.z,P.pos.x,P.y+2.2,P.pos.z,b)<1)return;
   damage(32,t2.copy(dir).negate(),P.pos.clone().setY(P.y+2),'Ullrの狙撃ビーム')}
 // warning circles: red = an attack lands here (beams, shelling, landings); amber (WARN_DIG) = something bursts out of the ground here
 const WARN_DIG=0xffb020;
@@ -5079,7 +5083,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=251;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=252;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6334,8 +6338,8 @@ function update(dt){
       if(e.ru){const ct=e.cd<.7&&d<75?1:0;e.ru.uC.value+=(ct-e.ru.uC.value)*Math.min(1,dt*(ct?6:2.5))}
       if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();/* a soft green mist puffs out of the turret's muzzle on top of its back */for(let k=0;k<8;k++)puff(t2.set(from.x+(rnd()-.5)*1,from.y+rnd()*1.4,from.z+(rnd()-.5)*1),1.2+rnd()*1.2,k<4?0x8fdc5a:0x6aa84a,1.5+rnd()*2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('bshot',sp(p,.9,.2))}}
     else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);const want=d>62?1:d<42?-1:0;if(!e.aim&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0))e.cd-=dt;
-      if(!e.aim&&e.cd<=0&&d<85){let ok2=true;for(const b of blds)if(segBox(p.x,p.y+1,p.z,P.pos.x,P.y+2.6,P.pos.z,b)<1){ok2=false;break}if(ok2){e.aim=1.7;play('ui',{v:.5*att(p),rate:2})}else e.cd=.8}
-      if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=tgp.distanceTo(t3)+30;
+      if(!e.aim&&e.cd<=0&&d<85){tv.set(P.pos.x-p.x,P.y+1.6-p.y,P.pos.z-p.z);const dl=tv.length();tv.normalize();let ok2=beamLen(t3.set(p.x,p.y+1,p.z),tv,dl)>=dl-.5;if(ok2){e.aim=1.7;play('ui',{v:.5*att(p),rate:2})}else e.cd=.8}
+      if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+30);if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
         e.laser.visible=(e.aim>.5||Math.sin(now*60)>0);e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=e.aim<.5?.09:.04;e.laser.scale.set(w,len,w);e.laser.material.opacity=e.aim<.5?1:.6;{const k=e.aim<.5?Math.min(1,(.5-e.aim)/.4):0;e.laser.material.color.setRGB(1,.13+.82*k,.06+.86*k)}
         if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(.5,p)}}
       if(e.bmT>0){e.bmT-=dt;const f=Math.min(1,e.bmT/.25);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=(.3+.1*Math.sin(now*50))*f+.05;e.laser.material.opacity=.55+.45*f;
