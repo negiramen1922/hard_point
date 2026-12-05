@@ -3316,13 +3316,8 @@ function bossCall(e,p,d,dt){if(e.type!=='boss')return false;
   const c=e.call;if(!c)return false;c.t+=dt;const t4=4.2+c.t,rr=t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
   if(!c.v){c.v=1;if(e.kind==='nidhogg')play('wormShriek',sp(p,1.6,.5));else bossVoice(e,null,1.6);const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;toast(c.init?eName(e)+' が手下を呼んだ！':eName(e)+' が増援を呼んだ！')}
   if(c.t>=.6&&!c.g){c.g=1;bossGates(e,c.init?RUN.bInit:bossCallList().slice(0,Math.max(4,6+stage*2+2-bossMinions())));if(c.init)RUN.bInit=null}
-<<<<<<< HEAD
   shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,0x5a4a3a,1);
-  if(e.kind==='nidhogg'){const X=e.ex;e.ext=1;e.hid=false;wormPose(e,1,6-4.5*rr+Math.sin(now*31)*.6*rr,1+.12*rr);if(X.nm)X.nm.U.wO.value+=((.3+.6*rr)-X.nm.U.wO.value)*Math.min(1,dt*8)}
-=======
-  shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,MAP==='harbor'?0xe8f0f4:0x5a4a3a,1);
   if(e.kind==='nidhogg'){const X=e.ex;e.ext=1;e.hid=false;wormPose(e,1,6-4.5*rr+Math.sin(now*31)*.6*rr,1+.12*rr);if(X.nm){X.nm.U.wO.value+=((.3+.6*rr)-X.nm.U.wO.value)*Math.min(1,dt*8);X.nm.U.wP.value=0}}
->>>>>>> dd6cf02 (NIDHOGG purses its maw (ring drawn in and pushed out) while winding up and spitting a rock (BUILD 251))
   else{/* turn to face the player while roaring */const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.kind!=='turtle'&&e.kind!=='arma'){e.m.rotation.y=la(e.m.rotation.y,ty,dt*3);if(e.yaw!=null)e.yaw=e.m.rotation.y}if(e.tyaw!=null)e.tyaw=la(e.tyaw,ty,dt*3);roarPose(e,p,rr,t4,c)}
   if(c.t>=BCALL_T){e.call=null;if(e.ru)e.ru.uM.value=0;if(e.mdl)e.mdl.rotation.x=0;if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar')e.bodyG.rotation.x=0;if(e.kind==='hrungnir')roarPose(e,p,0,0,c)}
   return true}
