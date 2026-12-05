@@ -3261,7 +3261,7 @@ function bossIntroStart(pos){const g=new THREE.Group();g.position.set(pos.x,0,po
   const disc=new THREE.Group();disc.add(core,sw,halo,...rings);g.add(disc);const L=new THREE.PointLight(0xa070ff,0,140);L.position.y=10;g.add(L);
   spawn('boss',new V(pos.x,0,pos.z+6));const e=enemies[enemies.length-1];e.mat=0;e.m.scale.setScalar(.6);e.m.visible=false;e.intro=1;
   const u=new V(pos.x-P.pos.x,0,pos.z-P.pos.z).normalize(),flying=e.kind==='whale',R=flying?20:Math.max(9,e.r*1.7);
-  const mode=e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':'gate';if(mode!=='gate'){disc.visible=false;e.m.scale.setScalar(1)}
+  const mode=e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':e.kind==='crab'?'walk':e.kind==='whale'?'swim':'gate';if(mode!=='gate'){disc.visible=false;e.m.scale.setScalar(1)}
   intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,G0:flying?14:Math.max(8,Math.min(14,e.r*2)),H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone(),mode,keep:mode==='worm',fog0:scene.fog?[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]:null};
   if(mode==='gate'){/* the boss is cut off at the gate's surface: only what has already come through is drawn */const I=intro;I.clip=new THREE.Plane();I.cm=[];R.localClippingEnabled=true;
     e.m.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(!I.cm.includes(m)){I.cm.push(m);m.clippingPlanes=[I.clip];m.needsUpdate=true}});
@@ -3290,9 +3290,47 @@ function fogIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,F=scene.fog,f0=I.fog
   const along=-70+(I.R*.9+70)*k;p.x=I.pos.x-I.u.x*along;p.z=I.pos.z-I.u.z*along;
   if(F&&f0){F.near=5+(f0[0]-5)*c;F.far=38+(f0[1]-38)*c;F.color.setHex(f0[2]).lerp(_fogW,.6*(1-c))}
   if(t<5.5&&rnd()<dt*26){const a=rnd()*TAU,r=10+rnd()*30;puff(tv.set(p.x+Math.cos(a)*r,1+rnd()*6,p.z+Math.sin(a)*r),4+rnd()*4,0xd8e0e6,.4)}
-  if(t>1&&!I.h1){I.h1=1;bossVoice(e,p,.7,.35)}if(t>3.1&&!I.h2){I.h2=1;introGates(e);bossVoice(e,p,.8,.3);SFX.emerge(p)}shake=Math.max(shake,.1+.2*k)}
+  if(t>1&&!I.h1){I.h1=1;bossVoice(e,p,.7,.35)}if(t>3.1&&!I.h2){I.h2=1;introGates(e);bossVoice(e,p,.8,.3);SFX.emerge(p)}shake=Math.max(shake,.1+.2*k);shipTentacles(I,dt)}
 const _fogW=new THREE.Color(0xc8d2d8);
-function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.cm&&!I.clipOff){I.clipOff=1;for(const m of I.cm){m.clippingPlanes=null;m.needsUpdate=true}}if(I.fog0&&scene.fog){scene.fog.near=I.fog0[0];scene.fog.far=I.fog0[1];scene.fog.color.setHex(I.fog0[2])}scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
+// the roar's strength over the entrance clock (0 before 4.2 s, full 4.55..6.3, fading out by 6.8)
+const introRR=t4=>t4<4.2?0:t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
+// AEGIR: scuttles in sideways from off to one side, facing the player with its claw up in guard, the ground thudding with each step
+function crabIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,u=I.u,yaw=Math.atan2(-u.x,-u.z);e.m.visible=true;e.m.rotation.set(0,yaw,0);e.tyaw=yaw;
+  if(!I.F){I.d1=I.R*.55;I.F=new V(I.pos.x-u.x*I.d1,0,I.pos.z-u.z*I.d1);let bn=99;/* comes in from whichever side is clearer */
+    for(const s of[-1,1]){let n=0;for(let q=1;q<=8;q++){tv.set(I.F.x+u.z*s*q*5,1,I.F.z-u.x*s*q*5);if(inBld(tv,3)||Math.hypot(tv.x,tv.z)>ARENA-6)n++}if(n<bn){bn=n;I.sd=s}}}
+  const k=sm((t-.3)/3.6),W=40*(1-k),ox=p.x,oz=p.z;p.x=I.F.x+u.z*I.sd*W;p.z=I.F.z-u.x*I.sd*W;const mv=t>.05?Math.hypot(p.x-ox,p.z-oz):0,a=Math.min(1,mv/dt/4);
+  e.wp=(e.wp||0)+mv*.42;aegGait(e,e.wp,Math.max(a,.15));for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp+L.ph;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.42*a}
+  const B=e.bodyG;B.position.y=e.y-Math.abs(Math.sin(e.wp))*.18*a;B.rotation.z=Math.sin(e.wp)*.05*a*I.sd;
+  const C=e.ex.cl,BG=C.find(c=>c.big),SM=C.find(c=>!c.big);BG.arm.rotation.y=-.95;BG.up.rotation.x=-.55+Math.sin(t*3)*.05;BG.fo.rotation.y=-1.05;BG.fo.rotation.x=-.15;BG.fin.rotation.y=.05;
+  SM.arm.rotation.y=-.3;SM.up.rotation.x=-.3;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15;SM.fin.rotation.y=-(.15+Math.max(0,Math.sin(t*5))*.4);
+  if(a>.2){const n=Math.floor(e.wp/Math.PI);if(n!==I.st){I.st=n;SFX.bossStep(p);shake=Math.max(shake,.45);for(let q=0;q<3;q++)puff(tv.set(p.x+(rnd()-.5)*e.r*2.4,.5,p.z+(rnd()-.5)*e.r*2.4),1.8+rnd(),0xe8f0f4,1.2)}}
+  if(a>.3&&rnd()<dt*20)puff(tv.set(p.x-u.z*I.sd*e.r*1.2+(rnd()-.5)*4,.4,p.z+u.x*I.sd*e.r*1.2+(rnd()-.5)*4),1.4,0xe8f0f4,.8)}
+// BALDR: dives out of the sky from far behind the arena and swims down to the field in a wide S, tail beating
+function whaleIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,u=I.u,X=e.ex;e.m.visible=true;
+  if(I.wsd==null){I.d1=I.R*.9;I.wsd=rnd()<.5?-1:1;I.wy=Math.atan2(-u.x,-u.z)}
+  const k=sm(t/4.1),k2=1-Math.pow(1-Math.min(1,t/4.1),2),along=-130+(I.d1+130)*k2,lat=I.wsd*26*Math.sin(Math.PI*k),ox=p.x,oz=p.z,oy=p.y;
+  p.x=I.pos.x-u.x*along+u.z*lat;p.z=I.pos.z-u.z*along-u.x*lat;p.y=44-20*k+(e.swB||0)*.9;e.y=p.y;const vx=(p.x-ox)/dt,vz=(p.z-oz)/dt,sp2=Math.hypot(vx,vz);
+  const ty=sp2>3&&t>.05?Math.atan2(vx,vz):Math.atan2(P.pos.x-p.x,P.pos.z-p.z),y0=I.wy;I.wy=la(I.wy,ty,dt*(sp2>3?4:2));e.m.rotation.set(0,I.wy,0);
+  const turn=(I.wy-y0)/dt,f=1.6+Math.min(1,sp2/30)*1.2;e.swp=(e.swp||0)+dt*f*TAU*.5;const sw=e.swp;e.tail.rotation.x=Math.sin(sw)*.5;
+  for(const [i,fn] of X.fins.entries()){fn.rotation.z=(i?-1:1)*(Math.sin(sw+1.2)*.35);fn.rotation.x=Math.sin(sw+.4)*.25}e.swB=Math.sin(sw-1.4);
+  const dive=t>.05?Math.max(-.2,Math.min(.35,-(p.y-oy)/dt*.03)):0;I.wp2=(I.wp2||0)+(dive-(I.wp2||0))*Math.min(1,dt*3);I.wr2=(I.wr2||0)+(Math.max(-.4,Math.min(.4,-turn*.35))-(I.wr2||0))*Math.min(1,dt*3);
+  e.bodyG.rotation.set(I.wp2+e.swB*.07,0,I.wr2);X.halo.rotation.y+=dt*.8;
+  if(t>.6&&!I.wv){I.wv=1;bossVoice(e,p,.6,.5)}if(t<4&&rnd()<dt*10){X.blow.getWorldPosition(t3);puff(tv.set(t3.x-Math.sin(I.wy)*10*(rnd()+.5),t3.y-1,t3.z-Math.cos(I.wy)*10*(rnd()+.5)),2+rnd()*1.5,0xeef6fa,.3)}}
+// NAGLFAR's parasites: tentacles burst from the water along its hull while it sails in, writhing; at the roar they rear up and thrash
+function shipTentacles(I,dt){const t=I.t,e=I.e,p=e.m.position,yaw=e.m.rotation.y,cy=Math.cos(yaw),sy=Math.sin(yaw),rr=introRR(t);
+  if(!I.ten){I.ten=[];[[-25,5],[-10,-8],[2,-9],[13,-8],[26,5]].forEach(([x,z],i)=>{const q=makeTentacle(new THREE.MeshLambertMaterial());scene.add(q.root);I.ten.push({m:q.root,ex:q.ex,lx:x,lz:z,ph:i*1.7,base:new V(),tipP:new V(),arc:0,t0:1.3+i*.32})})}
+  for(const T of I.ten){const tt=t-T.t0,rise=Math.max(0,Math.min(1,tt/1.1)),sink=t>6.9?Math.max(0,1-(t-6.9)/.6):1,h=rise*sink;T.m.visible=h>.02;if(!T.m.visible)continue;
+    T.base.set(p.x+cy*T.lx+sy*T.lz,-1.5,p.z-sy*T.lx+cy*T.lz);const w=t*(1.6+3.4*rr)+T.ph,out=Math.sign(T.lz),H=(15+5*Math.sin(t*1.1+T.ph)+11*rr)*h,sx=Math.sin(w)*(5+3*rr),sz=(6+3*Math.cos(w*.8))*out;
+    T.tipP.set(T.base.x+cy*sx+sy*sz,T.base.y+H,T.base.z-sy*sx+cy*sz);T.arc=(3+2.5*Math.sin(w*1.3+1)+3*rr)*h;tentaclePose(T);
+    if(rise<1&&rise>0&&rnd()<dt*30)puff(tv.set(T.base.x+(rnd()-.5)*5,.6,T.base.z+(rnd()-.5)*5),2+rnd()*2,0xe8f2f8,2.5);
+    if(tt>0&&!T.sp){T.sp=1;play('screech',sp(T.base,.25,.6+rnd()*.3));for(let q=0;q<8;q++)puff(tv.set(T.base.x+(rnd()-.5)*6,1+rnd()*3,T.base.z+(rnd()-.5)*6),2.4,0xf0f6fa,3)}}
+  const X=e.ex;if(X.sh){X.sh.rotation.z=.1+Math.sin(t*1.2)*.025+Math.sin(t*7.5)*.06*rr;X.sh.rotation.x=.05+Math.sin(t*.9)*.015-.05*rr}
+  if(rr>0){if(!I.nl){I.nl=new THREE.PointLight(0xb070ff,0,160);I.nl.position.set(0,16,0);e.m.add(I.nl)}I.nl.intensity=9*rr*(.75+.25*Math.sin(t*23));
+    if(rnd()<dt*6*rr){const T=I.ten[Math.floor(rnd()*I.ten.length)];puff(tv.set(T.base.x+(rnd()-.5)*8,.8,T.base.z+(rnd()-.5)*8),3,0xe8f2f8,4)}}}
+function shipTentaclesEnd(I){if(I.ten){for(const T of I.ten){scene.remove(T.m);T.m.traverse(o=>{if(o.geometry)o.geometry.dispose()});T.ex.tube.material.dispose()}I.ten=null}
+  if(I.nl){I.e.m.remove(I.nl);I.nl=null}const X=I.e.ex;if(X&&X.sh&&I.e.kind==='naglfar')X.sh.rotation.set(.05,0,.1)}
+function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.cm&&!I.clipOff){I.clipOff=1;for(const m of I.cm){m.clippingPlanes=null;m.needsUpdate=true}}if(I.fog0&&scene.fog){scene.fog.near=I.fog0[0];scene.fog.far=I.fog0[1];scene.fog.color.setHex(I.fog0[2])}scene.remove(I.g);I.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});shipTentaclesEnd(I);
+  if(e.kind==='crab'&&e.bodyG)e.bodyG.rotation.set(0,0,0);if(e.kind==='whale'&&e.ex&&e.ex.hg){e.ex.hg.material.opacity=.35;e.ex.hg.scale.setScalar(1)}
   if(enemies.includes(e)){e.intro=0;e.m.visible=true;e.m.scale.setScalar(1);const p=e.m.position,dE=I.keep?0:(I.d1!=null?I.d1:I.R*.9),ex=I.pos.x-I.u.x*dE,ez=I.pos.z-I.u.z*dE;if(e.body&&e.body.userData.y0!=null)e.body.position.y=e.body.userData.y0;p.x=ex;p.z=ez;if(e.ru){e.ru.uM.value=0;e.ru.uA.value=0}if(e.mdl)e.mdl.rotation.x=0;if(e.glow&&!e.bs)e.glow.visible=false;if(e.ilt){e.m.remove(e.ilt);e.ilt=null}if(e.img){e.m.remove(e.img);e.img=null}}
   intro=null;state='play';$('hud').classList.remove('hide');$('ctl').classList.remove('hide');camPos.copy(cam.position);spawnT=Math.max(spawnT,3);banner('BATTLE START')}
 // ===== boss reinforcement call =====
@@ -3316,10 +3354,10 @@ function bossCall(e,p,d,dt){if(e.type!=='boss')return false;
   const c=e.call;if(!c)return false;c.t+=dt;const t4=4.2+c.t,rr=t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
   if(!c.v){c.v=1;if(e.kind==='nidhogg')play('wormShriek',sp(p,1.6,.5));else bossVoice(e,null,1.6);const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;toast(c.init?eName(e)+' が手下を呼んだ！':eName(e)+' が増援を呼んだ！')}
   if(c.t>=.6&&!c.g){c.g=1;bossGates(e,c.init?RUN.bInit:bossCallList().slice(0,Math.max(4,6+stage*2+2-bossMinions())));if(c.init)RUN.bInit=null}
-  shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,0x5a4a3a,1);
+  shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,MAP==='harbor'?0xe8f0f4:0x5a4a3a,1);
   if(e.kind==='nidhogg'){const X=e.ex;e.ext=1;e.hid=false;wormPose(e,1,6-4.5*rr+Math.sin(now*31)*.6*rr,1+.12*rr);if(X.nm)X.nm.U.wO.value+=((.3+.6*rr)-X.nm.U.wO.value)*Math.min(1,dt*8)}
   else{/* turn to face the player while roaring */const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.kind!=='turtle'&&e.kind!=='arma'){e.m.rotation.y=la(e.m.rotation.y,ty,dt*3);if(e.yaw!=null)e.yaw=e.m.rotation.y}if(e.tyaw!=null)e.tyaw=la(e.tyaw,ty,dt*3);roarPose(e,p,rr,t4,c)}
-  if(c.t>=BCALL_T){e.call=null;if(e.ru)e.ru.uM.value=0;if(e.mdl)e.mdl.rotation.x=0;if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar')e.bodyG.rotation.x=0;if(e.kind==='hrungnir')roarPose(e,p,0,0,c)}
+  if(c.t>=BCALL_T){e.call=null;if(e.ru)e.ru.uM.value=0;if(e.mdl)e.mdl.rotation.x=0;if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar')e.bodyG.rotation.x=0;if(e.kind==='hrungnir')roarPose(e,p,0,0,c);if(e.kind==='naglfar'&&e.ex.sh)e.ex.sh.rotation.set(.05,0,.1);if(e.kind==='whale'){e.ex.hg.material.opacity=.35;e.ex.hg.scale.setScalar(1)}}
   return true}
 // the roar pose (entrance roar and the reinforcement call): rr 0..1 = how far into the roar, t4 = the entrance clock (claw snaps at 5.4..6.3)
 function roarPose(e,p,rr,t4,S){
@@ -3329,6 +3367,19 @@ function roarPose(e,p,rr,t4,S){
   if(e.kind==='hrungnir'&&e.ex&&e.ex.body){const B=e.ex.body,y0=B.userData.y0??(B.userData.y0=B.position.y),k=rr*rr*(3-2*rr);B.rotation.x=-.4*k;B.position.y=y0+1.1*k;
     const sn=t4>5.4&&t4<6.3?((t4-5.4)/.18)%1<.4:false;if(sn&&!S.csn)play('clack',{...sp(p,1.8,.6),rate:.6+rnd()*.08});S.csn=sn;
     e.ex.claws.forEach((a,i)=>{a.rotation.y=(i?-1:1)*(sn?.2:-.6)*k;a.rotation.x=-.75*k+Math.sin(now*9+i)*.04*k});if(e.tail)e.tail.rotation.x=-.45*k+Math.sin(now*6)*.05*k}
+  /* AEGIR: rears back on its legs, big claw thrown high and wide, the small claw and the big claw's pincer snapping (clack clack) */
+  if(e.kind==='crab'&&e.ex&&e.ex.cl&&rr>0){const C=e.ex.cl,BG=C.find(c=>c.big),SM=C.find(c=>!c.big),k=rr*rr*(3-2*rr),sn=t4>4.9&&t4<6.3?((t4-4.9)/.2)%1<.45:false;
+    if(sn&&!S.csn){play('clack',{...sp(p,1.8,.6),rate:.75+rnd()*.1});shake=Math.max(shake,.6)}S.csn=sn;const tr=Math.sin(now*28)*.03*k;
+    BG.arm.rotation.y=-.95+1.3*k;BG.up.rotation.x=-.55-.95*k+tr;BG.fo.rotation.y=-1.05+.75*k;BG.fo.rotation.x=-.15-.35*k;BG.fin.rotation.y=.05+(sn?0:.55)*k;
+    SM.arm.rotation.y=-.3-.45*k;SM.up.rotation.x=-.3-.9*k-tr;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15-.3*k;SM.fin.rotation.y=-(.15+(sn?0:.6)*k);
+    e.bodyG.rotation.x=-.24*k;e.bodyG.position.y=e.y+.7*k;aegGait(e,now*9,.25*k)}
+  /* BALDR: noses up and sings, tail beating hard, the halo flaring and spinning, spray bursting from the blowhole */
+  if(e.kind==='whale'&&e.ex&&rr>0){const X=e.ex,k=rr*rr*(3-2*rr);e.swp=(e.swp||0)+.016*TAU*(1.2+1.8*k);const sw=e.swp;e.tail.rotation.x=Math.sin(sw)*(.45+.35*k);
+    for(const [i,fn] of X.fins.entries()){fn.rotation.z=(i?-1:1)*(Math.sin(sw+1.2)*(.35+.3*k));fn.rotation.x=Math.sin(sw+.4)*.3}e.bodyG.rotation.x=-.38*k+Math.sin(sw-1.4)*.05;e.bodyG.rotation.z*=1-k;
+    X.halo.rotation.y+=.016*(1+10*k);X.hg.material.opacity=.35+.55*k*(.8+.2*Math.sin(now*18));X.hg.scale.setScalar(1+.55*k);
+    if(rnd()<.5*k){X.blow.getWorldPosition(t3);puff(tv.set(t3.x+(rnd()-.5)*2,t3.y+1+rnd()*4,t3.z+(rnd()-.5)*2),2+rnd()*1.5,0xf4faff,5)}}
+  /* NAGLFAR: the hull heaves and rolls, groaning (its tentacles rear and thrash in the entrance, see shipTentacles) */
+  if(e.kind==='naglfar'&&e.ex&&e.ex.sh&&rr>0&&!S.ten){e.ex.sh.rotation.z=.1+Math.sin(now*7.5)*.06*rr;e.ex.sh.rotation.x=.05-.05*rr}
 }
 function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=I.t,e=I.e,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   // gate: grows huge and stands upright facing the player, swirling
@@ -3337,7 +3388,7 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   I.rings.forEach((r,k)=>{r.rotation.z+=dt*(k%2?-1.6:2.2);r.rotation.x=Math.sin(t*1.3+k)*.12});I.halo.rotation.z+=dt*.8;I.sw.rotation.z-=dt*3;I.sw.material.opacity=.25+.15*Math.sin(t*9);I.L.intensity=6*open*shut;
   if(t<7&&rnd()<.8){const a=rnd()*TAU;spark(tv.set(I.pos.x+Math.cos(a)*G*.9*Math.abs(I.u.z),I.disc.position.y+Math.sin(a)*G*.9,I.pos.z+Math.cos(a)*G*.9*Math.abs(I.u.x)),1,3)}
   if(t<2.4)shake=Math.max(shake,.15+.35*open);
-  const p=e.m.position;if(I.mode==='worm')wormIntro(I,dt);else if(I.mode==='fog')fogIntro(I,dt,sm);else{
+  const p=e.m.position;if(I.mode==='worm')wormIntro(I,dt);else if(I.mode==='fog')fogIntro(I,dt,sm);else if(I.mode==='walk')crabIntro(I,dt,sm);else if(I.mode==='swim')whaleIntro(I,dt,sm);else{
   // boss steps out of the gate toward the player
   /* full size from the start: it begins behind the gate's dark disc and walks out through it, legs stepping with the distance covered (no growing out of the ground) */
   if(I.clip)I.clip.setFromNormalAndCoplanarPoint(t3.set(-I.u.x,0,-I.u.z),tv.set(I.pos.x,0,I.pos.z));
@@ -3363,20 +3414,25 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
     /* heavy body: dips a little on every footfall */if(e.body&&!e.ru)e.body.position.y=(e.body.userData.y0??(e.body.userData.y0=e.body.position.y))-Math.abs(Math.sin(e.wp))*.12*a*(e.r/5)}
   if(walking&&Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI))!==I.st){I.st=Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI));SFX.bossStep(p);shake=Math.max(shake,.35);puff(tv.set(p.x+(rnd()-.5)*e.r*1.5,.5,p.z+(rnd()-.5)*e.r*1.5),2,0x5a4a3a,.6)}}
   // roar: jaws open, rears up, the world shakes
-  const t4=I.mode==='gate'?t-.6:t,rr=t4<4.2?0:t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
+  const t4=I.mode==='gate'?t-.6:t,rr=introRR(t4);
   if(t4>=4.2&&!I.roared){I.roared=true;bossVoice(e,null,1.6);introGates(e);
     banner(eName(e));const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;
     if(e.kind==='spider'&&e.mdl){const sc=e.mdl.children[0].scale.x,lt=new THREE.PointLight(0xff7a3a,0,sc*.9);lt.position.set(0,.2*sc,.5*sc);e.m.add(lt);e.ilt=lt;
       const gm=new THREE.Mesh(new THREE.SphereGeometry(.045*sc,12,10),new THREE.MeshBasicMaterial({color:0xff6a3a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));gm.position.set(0,.19*sc,.27*sc);e.m.add(gm);e.img=gm}}
-  if(rr>0){shake=Math.max(shake,1.1*rr);if(rnd()<.5*rr)puff(tv.set(p.x+(rnd()-.5)*16,.5,p.z+(rnd()-.5)*16),2.4,0x5a4a3a,1.2)}
+  if(rr>0){shake=Math.max(shake,1.1*rr);if(rnd()<.5*rr&&e.kind!=='whale'&&e.kind!=='naglfar')puff(tv.set(p.x+(rnd()-.5)*16,.5,p.z+(rnd()-.5)*16),2.4,MAP==='harbor'?0xe8f0f4:0x5a4a3a,1.2)}
   roarPose(e,p,rr,t4,I);
   if(t>=7.6)bossIntroEnd()}
 // camera for the entrance: from behind the mech looking up at the gate, then a low close-up on the roaring boss, then back
 function introCam(dt){const I=intro,t=I.t,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},e=I.e,p=e.m.position,u=I.u,sd=new V(u.z,0,-u.x);
-  const A=new V(P.pos.x-u.x*7+sd.x*5,6,P.pos.z-u.z*7+sd.z*5),LA=new V(I.pos.x,I.mode==='worm'?(I.t<3.4?2:12):I.mode==='fog'?7:I.H*.9+(e.kind==='whale'?10:0),I.pos.z);
+  const A=new V(P.pos.x-u.x*7+sd.x*5,6,P.pos.z-u.z*7+sd.z*5),LA=I.mode==='walk'?new V(p.x,3.4,p.z):I.mode==='swim'?new V(p.x,p.y,p.z):new V(I.pos.x,I.mode==='worm'?(I.t<3.4?2:12):I.mode==='fog'?7:I.H*.9+(e.kind==='whale'?10:0),I.pos.z);
   const qn=e.kind==='spider',B=new V(p.x-u.x*(I.R*(qn?1.45:1.9))+sd.x*I.R*(qn?.45:.7),qn?5.5:Math.max(2.5,I.H*.35)+(e.kind==='whale'?18:0),p.z-u.z*(I.R*(qn?1.45:1.9))+sd.z*I.R*(qn?.45:.7)),LB=new V(p.x-u.x*(qn?3:0),qn?7.5:I.mode==='worm'?(t<3.4?2:13):Math.max(3,I.H*.55)+(e.kind==='whale'?20:0),p.z-u.z*(qn?3:0));
   const C=new V(P.pos.x-u.x*10.5+sd.x*2.9,6,P.pos.z-u.z*10.5+sd.z*2.9),LC=new V(P.pos.x+u.x*12,4,P.pos.z+u.z*12);
   const gm=I.mode==='gate',fl=e.kind==='whale'?14:0,ke=gm?sm((t-1.1)/1.1):0,E=new V(I.pos.x-u.x*I.R*2.5+sd.x*I.R*.85,Math.max(3,I.H*.38)+fl,I.pos.z-u.z*I.R*2.5+sd.z*I.R*.85),LE=new V(I.pos.x,Math.max(3,I.H*.42)+fl,I.pos.z);
+  /* AEGIR walking in: a low camera ahead of where it stops, across from the side it comes from, then a close-up picked where no container blocks the view */
+  let kw=0;if(I.mode==='walk'&&I.F){if(!I.cW){const F=I.F,clr=(c,y)=>{for(let q=1;q<10;q++){const f=q/10;tv.set(c.x+(F.x-c.x)*f,c.y+(y-c.y)*f,c.z+(F.z-c.z)*f);if(inBld(tv,.5))return false}return true},R=I.R;
+      const cand=[[-I.sd,2.3,.9,5.5],[I.sd,2.3,.9,5.5],[0,2.6,0,8],[-I.sd,1.8,.7,10]].map(([s,a,b,y])=>new V(F.x-u.x*R*a+sd.x*s*R*b,y,F.z-u.z*R*a+sd.z*s*R*b));I.cW=cand.find(c=>clr(c,3))||cand[2];
+      const cb=[[-I.sd,1.6,.55,6],[I.sd,1.6,.55,6],[0,1.5,0,9],[-I.sd,1.2,.5,12]].map(([s,a,b,y])=>new V(F.x-u.x*R*a+sd.x*s*R*b,y,F.z-u.z*R*a+sd.z*s*R*b));I.cB=cb.find(c=>clr(c,4))||cb[3]}
+    kw=sm((t-.1)/.9);A.lerp(I.cW,kw);B.copy(I.cB);LB.set(p.x,4.2,p.z)}
   const kb=I.mode==='worm'?sm((t-.6)/1.6):gm?sm((t-4.5)/1):sm((t-3.6)/1.2),kc=sm((t-6.6)/1);tv.copy(A).lerp(E,ke).lerp(B,kb).lerp(C,kc);t2.copy(LA).lerp(LE,ke).lerp(LB,kb).lerp(LC,kc);
   cam.position.copy(tv);I.look.lerp(t2,Math.min(1,dt*5));cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(I.look);shake=Math.max(0,shake-dt*2.5)}
 addEventListener('pointerdown',()=>{if(state==='intro'&&intro&&intro.t>1)bossIntroEnd()},true);addEventListener('keydown',()=>{if(state==='intro'&&intro&&intro.t>1)bossIntroEnd()},true);
@@ -3825,8 +3881,22 @@ function makeCrab(mt){const hy=2.0,cy=hy+.5,root=new THREE.Group(),g=new THREE.G
     cl.push({arm,up,fo,g:cg,fin:fg,mat:cm,base:cm.color.clone(),hp:1,max:1,sd,big})}
   const legs=[];[.9,.3,-.3,-.9].forEach((zz,i)=>{for(const x of[-1,1])crabLeg(g,x,zz*1.4,hy,mt,(i+(x>0?1:0))%2?Math.PI:0,legs)});
   {const B=cl.find(c=>c.big),Sm=cl.find(c=>!c.big),cm=()=>{const m=MD.w_aeg?wpMat('aeg').clone():null;return m};const mb=cm(),ms=cm();
-   if(hbSculpt('aeg',root,body,6,[0,-cy+.79*6,.6],{big:{g:B.arm,mat:mb},small:{g:Sm.arm,mat:ms}},[muz])){B.mat=mb;B.base=mb.color.clone();Sm.mat=ms;Sm.base=ms.color.clone()}}
-  return{root,legs,cy,s:5.5,kind:'crab',body,muz,ex:{cl}}}
+   const o=hbSculpt('aeg',root,body,6,[0,-cy+.79*6,.6],{big:{g:B.arm,mat:mb},small:{g:Sm.arm,mat:ms}},[muz]);if(o&&o.body)body.userData.aeg=o.body;if(o){B.mat=mb;B.base=mb.color.clone();Sm.mat=ms;Sm.base=ms.color.clone()}}
+  let hl=null;if(body.userData.aeg)hl=aegLegs(body.userData.aeg,body,6,[0,-cy+.79*6,.6]);
+  return{root,legs,cy,s:5.5,kind:'crab',body,muz,ex:{cl,hl}}}
+// AEGIR's model has its legs baked into the body: cut them out by triangle position so they can step. Left side: 4 legs;
+// right side: the 2 rear ones (the front right pair sit under the big claw). Each leg hangs from a hip pivot at the shell's edge.
+const AEG_HIP=[[-.36,.5,0],[-.36,.08,Math.PI],[-.36,-.18,0],[-.36,-.45,Math.PI],[.24,-.18,Math.PI],[.24,-.45,0]],AEG_SPLIT={};
+function aegLi(x,y,z){if(y>-.02)return -1;if(x<-.36)return z>.3?0:z>-.05?1:z>-.34?2:3;if(x>.24&&z<-.05)return z>-.34?4:5;return -1}
+function aegSplit(){if(AEG_SPLIT.k)return AEG_SPLIT;const g=wpGeo('aeg','body'),P=g.attributes.position.array,I=g.index.array,keep=[],legs=AEG_HIP.map(()=>[]);
+  for(let t=0;t<I.length;t+=3){let x=0,y=0,z=0;for(let k=0;k<3;k++){const j=I[t+k]*3;x+=P[j];y+=P[j+1];z+=P[j+2]}const li=aegLi(x/3,y/3,z/3);(li<0?keep:legs[li]).push(I[t],I[t+1],I[t+2])}
+  const AR=I.constructor,mk=ix=>{const q=new THREE.BufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(new THREE.BufferAttribute(new AR(ix),1));return q};
+  AEG_SPLIT.k=mk(keep);AEG_SPLIT.l=legs.map(ix=>ix.length?mk(ix):null);return AEG_SPLIT}
+function aegLegs(m,host,S,off){if(!m.geometry.index)return null;const sp=aegSplit(),out=[];m.geometry=sp.k;
+  sp.l.forEach((q,li)=>{if(!q)return;const [hx,hz,ph]=AEG_HIP[li],G=new THREE.Group();G.position.set(off[0]+hx*S,off[1]-.05*S,off[2]+hz*S);host.add(G);
+    const mm=new THREE.Mesh(q,m.material);mm.scale.setScalar(S);mm.position.set(-hx*S,.05*S,-hz*S);mm.castShadow=m.castShadow;G.add(mm);out.push({g:G,sx:hx<0?-1:1,ph})});return out}
+/* sideways crab gait: each leg lifts (outward roll) and swings a little; alternate legs on each side step together */
+function aegGait(e,c,a){const H=e.ex&&e.ex.hl;if(H)for(const L of H){const k=c+L.ph;L.g.rotation.z=L.sx*(Math.max(0,Math.sin(k))*.34*a+.03*Math.sin(now*2+L.ph));L.g.rotation.y=Math.cos(k)*.16*a}}
 // AEGIR alternates: GUARD (giant claw held in front, frontal damage is blocked — loud sparks show it; enough blocked damage = GUARD BREAK stagger)
 // and ATTACK (claw raised, body open, it hurls ground-skimming slash waves). The small claw snaps up close.
 const SLASH=[];
@@ -5001,7 +5071,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=243;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=244;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6340,7 +6410,7 @@ function update(dt){
       const B=e.mdl||null;if(e.ex&&e.ex.claws){const fl=e.dsh>0?1:0;e.cfl=(e.cfl||0)+(fl-(e.cfl||0))*Math.min(1,dt*10);e.ex.claws.forEach((a,i)=>{const sd=i?1:-1;a.rotation.y=sd*(.12*Math.sin(now*2.2+e.ph+i)+.55*e.cfl);a.rotation.x=-.25*e.cfl})}}
     else if(e.kind==='hrungnir'){const yw=e.tyaw||0,dy=Math.abs(((yw-(e.lyw==null?yw:e.lyw))%TAU+TAU*1.5)%TAU-Math.PI);e.lyw=yw;e.wp+=dy*2.4;e.wa=Math.max(e.wa||0,Math.min(1,dy/Math.max(dt,1e-4)/1.1));const wa=e.wa;
       hruGait(e,e.wp*1.15,wa)}
-    else if(e.kind==='crab'){const wa=e.wa==null?1:e.wa;for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.3+L.ph;L.hip.rotation.z=sx*(Math.max(0,Math.sin(c))*.42*wa+.05*Math.sin(now*2+L.ph));L.hip.rotation.y=Math.cos(c)*.22*wa;L.hip.position.y=L.by}}
+    else if(e.kind==='crab'){const wa=e.wa==null?1:e.wa;for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp*1.3+L.ph;L.hip.rotation.z=sx*(Math.max(0,Math.sin(c))*.42*wa+.05*Math.sin(now*2+L.ph));L.hip.rotation.y=Math.cos(c)*.22*wa;L.hip.position.y=L.by}aegGait(e,e.wp*1.3,wa)}
     else{const wa=e.wa==null?1:e.wa;for(const L of e.legs){L.hip.rotation.y=Math.sin(e.wp+L.ph)*(e.kind==='spider'?.22:.35)*wa;L.hip.position.y=L.by+Math.max(0,Math.sin(e.wp+L.ph))*.25*(e.y/2)*wa}}
     if(e.ru)rigStep(e,p,dt);else if(e.bs)e.m.rotation.set(0,Math.atan2(e.bdir.x,e.bdir.z),0);else if(e.type==='mjoll')e.m.rotation.set(0,e.wy||0,0);else if(e.kind==='turtle'||e.kind==='hrungnir'||e.kind==='nidhogg'||e.kind==='crab'||e.kind==='whale'||e.kind==='naglfar')e.m.rotation.set(0,(e.tyaw||0)+(e.spin||0),0);else e.m.lookAt(P.pos.x,p.y,P.pos.z);if(e.tlt){/* stunned bosses: tilt on top of the facing set above */e.m.rotation.x+=e.tlt.x;e.m.rotation.y+=e.tlt.y;e.m.rotation.z+=e.tlt.z}
     e.flash-=dt;if(e.flash>0)e.mt.emissive.setHex(0x999999);else if(e.melt>.03){const m=e.melt;e.mt.emissive.setRGB(.25+.75*m,.05+.85*m*m,.7*m*m*m)}else if(e.phs)e.mt.emissive.setRGB(e.phs*.22*(.55+.45*Math.sin(now*(e.phs>1?9:5))),.02,0);else if(e.elite){e.mt.emissive.setRGB(.38+.14*Math.sin(now*7+e.wp),.03,0);eliteTick(e,dt)}else e.mt.emissive.setHex(0);
