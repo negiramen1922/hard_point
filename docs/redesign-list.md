@@ -32,8 +32,8 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [ ] Chariot（`horse`・`w_hrs`）
 
 ### 武器（13）
-- [ ] Tempest（`gat`・`tempest`）… 図形 v3 決定（大きなドラム1つから上下へ給弾）。Gemini 待ち
-- [ ] Squall（`mini`）… 今は Tempest の流用。専用モデルを作り、コードで貼っている箱のカバーをやめる。図形 v3 → Gemini できた（`docs/design/squall_gemini.jpg`）。Tripo 待ち
+- [ ] Tempest（`gat`・`tempest`）… 図形 v3 決定（大きなドラム1つから上下へ給弾）。Gemini できた（`docs/design/gemini/tempest_v3_sheet.jpg`、4枚に分割済み）。Tripo 待ち
+- [ ] Squall（`mini`）… 今は Tempest の流用。専用モデルを作り、コードで貼っている箱のカバーをやめる。図形 v3 → Gemini できた（`docs/design/gemini/squall_v3_sheet.jpg`、Tripo 用に4枚に分割済み）。Tripo 待ち
 - [ ] Volley（`rkt`）・[ ] Trident（`pod`）・[ ] Arc Chain（`tesla`）
 - [ ] Behemoth（`cannon`）・[ ] Hammerhead（`burst`）・[ ] Breacher（`shot`）・[ ] Inferno（`flame`）
 - [ ] Gemini（`twin`）・[ ] Swarm（`msl`）
