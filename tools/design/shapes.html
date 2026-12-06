@@ -262,6 +262,42 @@ function mkGun(n){pal('std');const R=new T.Group(),ys=n===2?[.36,-.36]:[0],hh=n=
  /* mount side: clamp plate with two jaws that close on the forearm rail */
  box(R,.06,hh*.75,1.0,P.D,.44,0,0,0,0,0,.02);for(const z of[-.3,.3]){box(R,.14,.22,.18,P.T,.5,0,z,0,0,0,.03);cyl(R,.035,.035,.18,P.D,.56,.07,z,0,0,Math.PI/2,8)}
  return R}
+
+/* Phantom v1 (ATLAS space division, light body): Vanguard's parts language (pelvis + HP mount, chamfered cream plates, dark frame, same bolts)
+   but narrow and tall: tapered chest, small single-plate pauldrons, thin arms with the same forearm rails, and an orbital uplink array on the back
+   (a flat phased-array panel on a mast, tilted up to the sky; it is what calls the strike down). */
+function mkPh(v){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7),SX=1.28;
+ /* pelvis + HP mount (same as Vanguard, narrower) */
+ box(R,1.0,.62,.85,P.D,0,.42,0,0,0,0,.08);add(R,wdG(.7,[[0,-.3],[.24,-.18],[.3,.26],[0,.3]],.04),P.A,0,.42,.36);
+ for(const s of[-1,1])add(R,wdG(.18,[[-.42,-.32],[.4,-.32],[.44,.28],[-.46,.28]],.04),P.A,s*.58,.42,0,0,0,s*.1);
+ box(R,.8,.12,.8,P.D,0,.04,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.06,0,0,0,0,24);cyl(R,.22,.22,.13,P.D,0,-.07,0,0,0,0,20);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.04,P.T,Math.cos(a)*.42,.11,Math.sin(a)*.42,0,0,0,8)}
+ /* waist + tapered chest: wide at the top, narrow at the waist (V shape), cream front plate, dark frame */
+ box(R,.7,.5,.7,P.D,0,.95,0,0,0,0,.06);
+ add(R,xG(1.3,[[-.42,-.55],[.42,-.55],[.78,.35],[.7,.7],[-.7,.7],[-.78,.35]],.07),P.A,0,1.85,0);
+ add(R,wdG(.9,[[0,-.3],[.14,-.3],[.3,.2],[.16,.26]],.04),P.B,0,1.75,.62);box(R,.7,.06,.05,P.O,0,2.12,.68,.3,0,0,.01);
+ for(let i=0;i<3;i++)box(R,.5,.05,.05,P.D,0,1.36+i*.11,.6+i*.04,.35,0,0,.01);
+ box(R,1.55,.45,1.0,P.D,0,2.15,-.15,0,0,0,.07);
+ /* head: a narrow sensor block with a tall crest; dark glass slit + two small lenses */
+ box(R,.5,.34,.5,P.A,0,2.82,.18,0,0,0,.06);box(R,.4,.09,.05,GLS,0,2.84,.44,0,0,0,.02);for(const x of[-.12,.12])cyl(R,.045,.045,.05,GLS,x,2.72,.445,Math.PI/2);
+ add(R,wdG(.08,[[-.25,0],[.2,0],[.05,.32],[-.22,.22]],.02),P.B,0,2.98,.12);box(R,.6,.1,.55,P.D,0,2.62,.15,0,0,0,.03);
+ /* shoulders + arms (same layout as Vanguard: shoulder pod, upper arm, elbow, forearm block, rail), all thinner */
+ for(const s of[-1,1]){const sh=grp(R,s*SX,2.35,0),ms=(g,m,x,y,z)=>add(sh,g,m,x,y,z,0,0,0,s,1,1);sh.scale.setScalar(.82);
+  box(sh,.72,.7,.9,P.D,0,-.05,0,0,0,0,.06);
+  ms(xG(1.1,[[-.38,-.3],[.36,-.36],[.5,-.05],[.44,.36],[.12,.5],[-.36,.46]],.06),P.A,0,0,0);
+  ms(xG(1.0,[[.3,.32],[.5,.06],[.56,.1],[.38,.44]],.015),P.O,0,0,-.02);
+  cyl(R,.2,.2,.65,P.D,s*SX,1.55,0);cyl(R,.25,.25,.36,P.D,s*SX,1.18,0,0,0,Math.PI/2);box(R,.46,.44,.7,P.A,s*SX,.86,.08,0,0,0,.06);box(R,.4,.1,.6,P.D,s*SX,.6,.08,0,0,0,.02);
+  const x=s*(SX+.26);box(R,.1,.32,.9,P.T,x,.86,.12,0,0,0,.02);for(const y of[.65,1.07])box(R,.22,.08,.9,P.D,x+s*.06,y,.12,0,0,0,.02);for(const z of[-.18,.4])cyl(R,.045,.045,.1,P.T,x+s*.11,1.07,z,0,0,0,10)}
+ logo(R,'atlas',.3,-(SX+.48),2.38,0,0,-Math.PI/2,-.1);
+ /* back: slim pack with two thrusters (same housing + bell as Vanguard, smaller) */
+ add(R,wdG(.9,[[0,-.6],[-.25,-.65],[-.45,-.3],[-.45,.4],[-.25,.6],[0,.6]],.05),P.A,0,1.9,-.62);
+ for(const s of[-1,1]){box(R,.32,.34,.32,P.D,s*.24,1.3,-1.0,0,0,0,.04);const nz=grp(R,s*.24,1.18,-1.08,-.55);cyl(nz,.1,.17,.32,P.T,0,-.1,0,0,0,0,16)}
+ /* orbital uplink: two short masts on the backpack, each carrying a flat phased-array panel (grid of dark cells on cream) that leans out and back, toward the sky */
+ for(const q of[-1,1]){box(R,.24,.3,.26,P.D,q*.38,2.45,-.98,0,0,0,.04);cyl(R,.06,.07,.55,P.D,q*.42,2.8,-1.0,0,0,q*-.35,12);
+  const up=grp(R,q*.55,3.05,-1.02,-.55,0,q*-.6);cyl(up,.09,.09,.3,P.T,0,0,0,0,0,Math.PI/2,12);
+  box(up,.75,.08,.62,P.A,0,.06,-.3,0,0,0,.025);box(up,.06,.04,.62,P.O,q*.36,.1,-.3,0,0,0,.01);
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)box(up,.28,.03,.22,GLS,-.16+i*.32,.11,-.17-j*.27,0,0,0,.01)}
+ return R}
 function mkFull2(k,bs=1,sv,op){const G=new T.Group(),S=mkS(sv||(k===2?2:0),op);G.add(S);let H=2.99;if(k===1){S.scale.set(1.3,1.12,1.3);H=2.99*1.12}if(k===2)H=2.99*1.22;
  const B=mkV(4);B.scale.setScalar(bs);B.position.y=H;G.add(B);
  const tp=gatDouble(B,1);tp.scale.x=-1;tp.position.set(1.68+.34+.11+.475,.85,.15);
@@ -279,7 +315,7 @@ function mkFull(){const G=new T.Group(),H=2.55;const B=mkV(4);B.position.y=H;G.a
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
