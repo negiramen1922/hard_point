@@ -6397,7 +6397,7 @@ function updateArms(dt,tgt){
   const allF=inp.all||mb||kd('fire');
   arms.forEach((a,i)=>{
     const W=a.W,pr=armOK(a)&&(inp.w[i]||keys[WK[i]]||(i===1&&mb2)||(allF&&W.kind!=='shield'));
-    if(a.sp&&stowed()&&!(P.stun>0)){if(!(a.rl>0)&&!(a.rf>0)&&!(a.bq>0))startReload(a);if(a.rl>0)a.rl-=dt*(STOW.rl-1);if(a.rf>0)a.rf-=dt*(STOW.rl-1);if(a.heat>0)a.heat=Math.max(0,a.heat-dt/STOW.cool)}
+    if(a.sp&&stowed()&&!(P.stun>0)){if(!(a.rl>0)&&!(a.rf>0)&&!(a.bq>0))startReload(a);if(a.rl>0)a.rl=Math.max(1e-4,a.rl-dt*(STOW.rl-1));if(a.rf>0)a.rf=Math.max(1e-4,a.rf-dt*(STOW.rl-1));if(a.heat>0)a.heat=Math.max(0,a.heat-dt/STOW.cool)}
     if(a.ap){if(a.ap.rotation.order!=='YXZ')a.ap.rotation.order='YXZ';let ty=0,tp=0;
       if(W.kind!=='shield'&&W.kind!=='saw'&&armOK(a)){if(tgt&&enemies.includes(tgt))_ap.copy(tgt.m.position);else{const uy=upper.rotation.y;_ap.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60)}
         a.ap.getWorldPosition(t3);_ap.sub(t3);a.g.getWorldQuaternion(_aq);_ap.applyQuaternion(_aq.invert());
