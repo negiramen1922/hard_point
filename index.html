@@ -811,7 +811,7 @@ if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
 if(!(WIP.tkShield&&!window.HP_TEST))LEGS.tank.d='Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある（突進中の正面シールドもバリア技術の流用）。鈍重だが硬い。アビリティ：Tackleで4秒間突進し、ぶつかった敵に大ダメージ。突進中は正面にエネルギーシールドを張り、前からの実弾・爆発を受け止める（EN兵器は素通り）';
-if(!(WIP.chimV2&&!window.HP_TEST)){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:80,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'変形好きの東方重工らしい可変ボディ。普段は両腕の軽武器で戦い、右肩に背負った重武器をレールで前へせり出すと3門で撃てる　スロット：軽2・重1',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間背中の武装を解放する'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
+if(!(WIP.chimV2&&!window.HP_TEST)){Object.assign(BODY.chim,{n:'Dragoon',hp:660,wt:80,slots:['軽','軽','重'],sn:['左腕','右腕','右肩'],d:'変形好きの東方重工らしい可変ボディ。普段は両腕の軽武器で戦い、右肩に背負った重武器をレールで前へせり出すと3門で撃てる　スロット：軽2・重1',mt:[{k:'arm',p:[.98,1.25,0],s:1},{k:'arm',p:[-.98,1.25,0],s:-1},{k:'top',p:[-.7,2.12,.12],s:-1,st:[-.7,1.98,-1.5],slide:1}]});ABIL.deploy.d='右肩に背負った重武器がレールで前へせり出し、10秒間背中の武装を解放する。しまっている間は重武器を整備（リロード2倍速・熱が早く下がる）し、機体も身軽になる（速度+10%・旋回+15%）'}/* Chimera v2: light x2 on the arms, the heavy is carried slid back on the right shoulder */
 /* Specter (cloak body) was removed: players who had unlocked it get the unlock cost back, once */
 let refundMsg='';{const pb=UNL.filter(x=>x.startsWith('P:')&&PAINT[x.slice(2)]);/* paints used to be bought: refund each once, they now come from achievements */
   if(pb.length){UNL=UNL.filter(x=>!pb.includes(x));SCRAP+=UNLOCK_COST*pb.length;refundMsg='塗装は実績の報酬で手に入るようになりました。<br>購入済みの塗装（'+pb.map(x=>PAINT[x.slice(2)].n).join('・')+'）の '+UNLOCK_COST*pb.length+' スクラップを払い戻しました。<br>実績を達成すると、また使えるようになります。';try{localStorage.setItem('rg_scrap',SCRAP);localStorage.setItem('rg_unl',JSON.stringify(UNL))}catch(e){}}}
@@ -6035,6 +6035,7 @@ const UP=[
 const magOf=a=>Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
 const anchOn=()=>cfg.G==='spider'&&P.anc===2;const odOn=()=>(U.od&&P.hp<P.max*.3)||anchOn();
 const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>(odOn()?1.3:1)*(ovOn()?1.4:1)*(P.amb>0?1.5:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?1.5:1);
+const STOW={rl:2,cool:2,spd:1.1,trn:1.15},stowed=()=>cfg.A==='deploy'&&(P.dep||0)<.05&&arms.some(a=>a.sp);
 const armOK=a=>!(P.stun>0)&&!(a.sp&&(P.dep||0)<.95);
 // ===== Gungnir harpoon: flies out to its range piercing everything on the way, then is reeled back in, hitting again on the way back =====
 const hpSteel=new THREE.MeshLambertMaterial({color:0xb8bcc2}),hpLine=new THREE.LineBasicMaterial({color:0x2a2a2e});
@@ -6396,6 +6397,7 @@ function updateArms(dt,tgt){
   const allF=inp.all||mb||kd('fire');
   arms.forEach((a,i)=>{
     const W=a.W,pr=armOK(a)&&(inp.w[i]||keys[WK[i]]||(i===1&&mb2)||(allF&&W.kind!=='shield'));
+    if(a.sp&&stowed()&&!(P.stun>0)){if(!(a.rl>0)&&!(a.rf>0)&&!(a.bq>0))startReload(a);if(a.rl>0)a.rl-=dt*(STOW.rl-1);if(a.rf>0)a.rf-=dt*(STOW.rl-1);if(a.heat>0)a.heat=Math.max(0,a.heat-dt/STOW.cool)}
     if(a.ap){if(a.ap.rotation.order!=='YXZ')a.ap.rotation.order='YXZ';let ty=0,tp=0;
       if(W.kind!=='shield'&&W.kind!=='saw'&&armOK(a)){if(tgt&&enemies.includes(tgt))_ap.copy(tgt.m.position);else{const uy=upper.rotation.y;_ap.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60)}
         a.ap.getWorldPosition(t3);_ap.sub(t3);a.g.getWorldQuaternion(_aq);_ap.applyQuaternion(_aq.invert());
@@ -6502,7 +6504,7 @@ function update(dt){
   const mvx=rt.x*ix-fw.x*iz,mvz=rt.z*ix-fw.z*iz;
   if(il>.15)P.last.set(mvx,0,mvz).normalize();else P.last.copy(fw);
   const air=P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05,guarding=arms.some(a=>a.W.kind==='shield'&&a.guard>.5);
-  const spd=L.spd*P.wm*U.spd*(cfg.G==='skate'?((P.skK||0)>.95?1.8:1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hover'||cfg.G==='rex')?(cfg.G==='hover'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
+  const spd=L.spd*P.wm*U.spd*(stowed()?STOW.spd:1)*(cfg.G==='skate'?((P.skK||0)>.95?1.8:1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hover'||cfg.G==='rex')?(cfg.G==='hover'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
   if(P.dash>0){P.dash-=dt;P.vel.copy(P.dashDir).multiplyScalar(L.spd*3.4)}
   else if(cfg.G==='roll')rollMove(dt,mvx,mvz,il,spd);
   else if(cfg.G==='tank')tankMove(dt,mvx,mvz,il,spd);
@@ -6583,7 +6585,7 @@ function update(dt){
   if(P.lkT<=0||!lockT||!enemies.includes(lockT)){P.lkT=.15;let best=null,bs=1e9;for(const e of enemies){const v=tsc(e);if(v<bs){bs=v;best=e}}
     const cur=lockT&&enemies.includes(lockT)?tsc(lockT):1e9;if(cur>=1e9)lockT=best;else if(best&&bs<cur*.8)lockT=best}
   /* the upper body follows the camera; only the arms swing a little toward the lock (aim assist kept light) */const tgt=lockT,aimY=camYaw;
-  {let dy=((aimY-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;const mx=BODY[cfg.B].turn*(P.tm||1)*Math.PI/180*(U.trn||1)*dt;upper.rotation.y+=Math.max(-mx,Math.min(mx,dy))}
+  {let dy=((aimY-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;const mx=BODY[cfg.B].turn*(P.tm||1)*Math.PI/180*(U.trn||1)*(stowed()?STOW.trn:1)*dt;upper.rotation.y+=Math.max(-mx,Math.min(mx,dy))}
   const anyFire=inp.all||mb||kd('fire')||inp.w.some(x=>x);
   lookActive-=dt;
   updateArms(dt,tgt);
