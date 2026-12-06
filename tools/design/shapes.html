@@ -252,10 +252,13 @@ function mkGun(n){pal('std');const R=new T.Group(),ys=n===2?[.36,-.36]:[0],hh=n=
   cyl(R,.29,.29,.2,P.A,0,y,.72,Math.PI/2,0,0,20);const c=grp(R,0,0,.6);cluster(c,y,1.75,.17)}
  /* front brace tying the barrels (twin only) */
  if(n===2){box(R,.5,1.15,.12,P.D,0,0,1.75,0,0,0,.03);box(R,.52,.14,.5,P.A,0,0,1.5,0,0,0,.04)}
- /* ammo drum: a long cylinder under the receiver, parallel to the barrels (drops on reload), cream bands; short chute up into the outer feed block */
- const mg=grp(R,-.04,-hh/2-dr*.62,-.15);cyl(mg,dr,dr,1.05,P.D,0,0,0,Math.PI/2,0,0,24);for(const z of[-.42,.42])cyl(mg,dr*1.05,dr*1.05,.1,P.A,0,0,z,Math.PI/2,0,0,24);cyl(mg,dr*.45,dr*.45,1.12,P.T,0,0,0,Math.PI/2,0,0,12);
- box(R,.2,hh*.5,.5,P.D,-.6,-hh*.12,-.1,0,0,0,.04);
- tube(R,[[-.28,-hh/2-dr*.3,-.1],[-.5,-hh/2-.02,-.1],[-.62,-hh*.32,-.1]],.08,P.T);
+ /* ammo drums: the same drum part (Squall has one, Tempest two side by side, one per barrel unit), under the receiver, parallel to the barrels; they drop together on reload.
+    cream bands; one chute per drum up into the outer feed block (upper port = top unit, lower port = bottom unit) */
+ const dr2=.27,dx=n===2?[-.26,.26]:[-.04],mg=grp(R,0,-hh/2-dr2*.8,-.15);
+ for(const x of dx){cyl(mg,dr2,dr2,1.05,P.D,x,0,0,Math.PI/2,0,0,24);for(const z of[-.42,.42])cyl(mg,dr2*1.06,dr2*1.06,.1,P.A,x,0,z,Math.PI/2,0,0,24);cyl(mg,dr2*.45,dr2*.45,1.12,P.T,x,0,0,Math.PI/2,0,0,12)}
+ box(R,.2,hh*.55,.5,P.D,-.6,-hh*.08,-.1,0,0,0,.04);
+ if(n===2){tube(R,[[-.4,-hh/2-.12,.12],[-.6,-hh/2-.02,.12],[-.62,-hh*.34,.12]],.07,P.T);tube(R,[[.05,-hh/2-.03,-.3],[-.45,-hh/2-.05,-.3],[-.62,-hh*.34,-.3]],.07,P.T)}
+ else tube(R,[[-.28,-hh/2-dr2*.3,-.1],[-.5,-hh/2-.02,-.1],[-.62,-hh*.32,-.1]],.08,P.T);
  /* mount side: clamp plate with two jaws that close on the forearm rail */
  box(R,.06,hh*.75,1.0,P.D,.44,0,0,0,0,0,.02);for(const z of[-.3,.3]){box(R,.14,.22,.18,P.T,.5,0,z,0,0,0,.03);cyl(R,.035,.035,.18,P.D,.56,.07,z,0,0,Math.PI/2,8)}
  return R}
