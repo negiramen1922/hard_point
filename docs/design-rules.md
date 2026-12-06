@@ -134,18 +134,22 @@
 
 ## 4. 作り方の流れ
 
-1. **図形だけのデザイン案**：箱・円柱・くさびなどでシルエットと比率を決める（three.js で組み、正面・横・後ろの画像を書き出す）。ここではまだ細かい形は作らない。
-2. **画像生成AIで三面図にする**：1 の画像を参考画像として渡し、この決まりに沿った細かい三面図（正面・横・後ろ）を描かせる。
-   - 背景は白一色、影は少なめ、カメラは正投影（パースなし）、3枚とも同じ大きさ・同じ高さで並べる
-   - 色は Bone 塗装の3色（1-4）
-   - 指示文の例（英語の方が通りやすい）：
-     `Orthographic turnaround sheet of a heavy industrial bipedal combat mech upper body, front view, side view, back view, same scale, plain white background, flat lighting. Thick chamfered armour plates in light bone white, dark gunmetal frame and joints, small orange accent stripes. Mass-produced American military hardware, stencilled serial numbers, hydraulic pistons. Follow the proportions of the reference image exactly.`
-3. **Tripo で3Dにする**：三面図から3Dモデルを作る機能（マルチビュー）を使う。前と後ろの2枚が一番安定する。横の絵は、前と後ろの絵と形が合っているときだけ足す。
-4. **部品分け**：1-5 のとおりに動く部品を分ける。
-5. **軽くしてテスト版に入れる**：`compress-models.py` で軽くし、`WIP` でテスト版にだけ出して、今のモデルと見比べる。
+道具の使い方と、これまでに決まったことは `docs/design-workflow.md` にある。
+
+1. **図形だけのデザイン案**：`tools/design/shapes.html` で、箱・くさび・円柱を組んでシルエットと比率を決める。`node tools/design/render.js <id>` で正面・横・後ろ・斜めの画像を書き出す（`docs/design/` に置く）
+2. **細かい三面図にする**：図形の案のままだと簡素すぎて重さが出ないので、図形の画像を元に、細部まで描き込んだ三面図を作る
+   - 図形の形・比率を崩さないこと（いちばん大事）
+   - 背景は白一色、正投影（パースなし）、3枚とも同じ大きさ・同じ高さ
+   - 色は 1-4 の3色
+   - どの画像生成AIを使うかは検討中。ChatGPT・Gemini の画像生成は、前に「センスが終わってる」として不採用になっている
+3. **Tripo で3Dにする**
+   - 三面図から作る機能（マルチビュー）は、**無料プランでは使えない**。有料プランが必要
+   - 無料プランでは、1枚の画像から作る機能を使う（斜めの画像を1枚入れる）。後ろ側は Tripo の想像になる
+4. **部品分け**：1-5 のとおりに動く部品を分ける
+5. **軽くしてテスト版に入れる**：`compress-models.py` で軽くし、`WIP_MODELS` でテスト版にだけ出して、今のモデルと見比べる
 
 ### やり直す順番
-1. 初期機体：Vanguard ＋ Strider ＋ Tempest ＋ Squall（Squall は専用モデルを作り、箱のカバーをなくす）
+1. 初期機体：Vanguard（ボディ）→ Strider → Tempest → Squall の順に1つずつ（Squall は専用モデルを作り、箱のカバーをなくす）
 2. 雑魚エイリアン（DEAD CITY の7種）
 3. ほかのボディ・ドライブ・武器（メーカー単位でまとめて作ると統一しやすい）
 4. ボス
