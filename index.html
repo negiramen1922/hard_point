@@ -1641,8 +1641,11 @@ function buildMount(i,t){
     a.gslit=new THREE.Mesh(new THREE.BoxGeometry(.07,1,2.45),new THREE.MeshBasicMaterial({color:0x4ab8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));a.gslit.position.set(0,0,2.15);a.gslit.scale.y=.14;w.add(a.gslit);
     a.mag=cbox(.2,.3,.46,mat.mag,0,-.32,.32,w,.04);for(let q=0;q<3;q++)box(.21,.04,.06,a.gmat,0,-.24,.16+q*.14,w);a.mz.position.set(0,0,3.55);
   }else if(t==='dbl'){ // Talon: side-by-side double barrel with a claw-shaped guard under the muzzles; breaks open to reload
-    cbox(.4,.36,.9,G_,0,0,.4,w,.06);box(.42,.06,.6,MK.acc,0,.2,.35,w);for(const x of[-.1,.1]){cyl(.1,1.6,mat.gun,x,.04,1.6,w,'z');cyl(.11,.08,D_,x,.04,2.38,w,'z')}
-    box(.06,.08,1.3,D_,0,.15,1.6,w);cbox(.3,.18,.55,D_,0,-.12,1.15,w,.04);for(const sx of[-1,1]){const cl=cbox(.06,.34,.18,MK.acc,sx*.12,-.24,2.2,w,.02);cl.rotation.x=-.5}
+    cbox(.4,.36,.9,G_,0,0,.4,w,.06);box(.42,.06,.6,MK.acc,0,.2,.35,w);cyl(.06,.44,D_,0,-.12,.86,w,'x');
+    /* the barrels hang on a hinge pin under the front of the receiver: they tip down to break open for the reload */
+    const bk=new THREE.Group();bk.position.set(0,-.12,.86);w.add(bk);a.brk=bk;
+    for(const x of[-.1,.1]){cyl(.1,1.6,mat.gun,x,.16,.74,bk,'z');cyl(.11,.08,D_,x,.16,1.52,bk,'z');cyl(.075,.02,MKB,x,.16,-.06,bk,'z')}
+    box(.06,.08,1.3,D_,0,.27,.74,bk);cbox(.3,.18,.55,D_,0,0,.29,bk,.04);for(const sx of[-1,1]){const cl=cbox(.06,.34,.18,MK.acc,sx*.12,-.12,1.34,bk,.02);cl.rotation.x=-.5}
     a.mag=cbox(.14,.24,.3,mat.mag,s*.26,-.02,.3,w,.03);for(let q=0;q<2;q++)cyl(.05,.12,MKB,s*.34,.05-q*.1,.3,w,'x');
     a.mzp=[new V(-.1,.04,2.45),new V(.1,.04,2.45)];a.mz.position.copy(a.mzp[0]);a.ej=new V(s*.2,.2,.7);
   }else if(t==='shot'){ // Breacher: stacked double barrel, pump, shell carrier
@@ -4547,7 +4550,7 @@ function placePlayer(x,z){P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
-function refit(){for(const a of arms){if(a.W.mag)a.ammo=magOf(a);a.rl=0;a.rf=0;if(a.fuel!=null)a.fuel=1;a.heat=0;a.oh=false;a.cd=0;a.dumped=a.loaded=false;if(a.w)a.w.rotation.set(0,0,0);if(a.mag&&a.magHome){a.mag.position.copy(a.magHome);a.mag.visible=!a.sculpt}if(a.srd)a.srd.forEach(m=>m.visible=true)}
+function refit(){for(const a of arms){if(a.brk)a.brk.rotation.x=0;if(a.W.mag)a.ammo=magOf(a);a.rl=0;a.rf=0;if(a.fuel!=null)a.fuel=1;a.heat=0;a.oh=false;a.cd=0;a.dumped=a.loaded=false;if(a.w)a.w.rotation.set(0,0,0);if(a.mag&&a.magHome){a.mag.position.copy(a.magHome);a.mag.visible=!a.sculpt}if(a.srd)a.srd.forEach(m=>m.visible=true)}
   for(const k of['body','leg']){const st=AB[k];if(!st)continue;st.cd=0;if(k==='leg')st.ch=legStock()}}
 function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop()}
 function nextWave(){
@@ -5145,7 +5148,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=260;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=261;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6016,7 +6019,7 @@ const RLS={
  cannon:{nomag:1,drop:null,ins:null,seq:[[0,'paKin',{v:1.3}],[.9,'chaki',{v:1.3}]]},
  twin:{drop:['magRel',{v:1.3,rate:1}],ins:['magIn',{v:1.4,rate:1}],seq:[]},
  burst:{drop:['magRel',{v:1.3,rate:.95}],ins:['magIn',{v:1.4,rate:.95}],seq:[]},
- dbl:{drop:null,ins:null,seq:[[.05,'chak',{v:.9,rate:.75}],[.55,'magIn',{v:1,rate:1.3}],[.68,'magIn',{v:1,rate:1.4}],[.9,'chak',{v:1,rate:.9}]]},
+ dbl:{nomag:1,drop:null,ins:null,seq:[[.05,'chak',{v:.9,rate:.75}],[.55,'magIn',{v:1,rate:1.3}],[.68,'magIn',{v:1,rate:1.4}],[.9,'chak',{v:1,rate:.9}]]},
  shot:{drop:null,ins:null,seq:[[.45,'chak',{v:.8}],[.62,'chak',{v:.8,rate:1.05}],[.79,'chak',{v:.8}]]},
  rkt:{nomag:1,drop:null,ins:null,seq:[[0,'rlOut',{v:.5,rate:.8}],[.45,'tube',{v:.7}],[.55,'tube',{v:.7,rate:1.05}],[.65,'tube',{v:.7,rate:.95}],[.75,'tube',{v:.7,rate:1.1}],[.9,'cock',{v:.5,rate:1.4}]]},
  tesla:{drop:['arcOut',{v:1.1}],ins:null,seq:[[.6,'arcCharge',{v:1}],[.95,'arcReady',{v:1.1}]]},
@@ -6359,11 +6362,13 @@ function updateArms(dt,tgt){
         a.mag.rotation.z=-a.s*sw*sw*(3-2*sw)*1.25;/* model: the cylinder swings out on its crane and tips its back end out */if(a.shg){const k=sw*sw*(3-2*sw);a.shg.rotation.set(0,-k*.35,-k*1.05)}}
       if(a.rl>0){
         a.rl-=P.stun>0?0:dt;const T=a.rlT,e=T-a.rl,u=e<.3?e/.3:a.rl<.35?Math.max(0,a.rl/.35):1;
-        /* weapons fitted against a body model only tilt a little, so they stay on their mount */const fk=a.fit?.3:1;if(a.bar){a.w.rotation.x=-u*1.4*fk;a.w.rotation.z=u*a.s*.25*fk}else{a.w.rotation.x=-u*.5*fk;a.w.rotation.z=-u*a.s*.7*fk}
+        /* weapons fitted against a body model only tilt a little, so they stay on their mount */const fk=a.fit?.3:1;if(a.bar){a.w.rotation.x=-u*1.4*fk;a.w.rotation.z=u*a.s*.25*fk}else if(a.brk){a.w.rotation.x=-u*.2*fk;a.w.rotation.z=-u*a.s*.4*fk}else{a.w.rotation.x=-u*.5*fk;a.w.rotation.z=-u*a.s*.7*fk}
         const RS=RLS[a.t];if(RS){const f=e/T;while(RS.seq[a.rq]&&RS.seq[a.rq][0]<=f){const q=RS.seq[a.rq++];play(q[1],q[2]);if(q[1]==='chak'&&a.lev)a.levA=a.levA>0?-.65:.65}if(RS.nomag){a.dropped=a.clicked=true}}
         if(!a.dropped&&e>.35){a.dropped=true;dropMag(a);a.mag.visible=false;if(RS){if(RS.drop)play(RS.drop[0],RS.drop[1])}else play('magRel',{v:.8})}
         if(a.dropped&&e>T*.62&&!(RS&&RS.nomag)){a.mag.visible=!a.sculpt;const k=Math.min(1,(e-T*.62)/.22);a.mag.position.copy(a.magHome);a.mag.position.y-=.9*(1-k);if(k>=1&&!a.clicked){a.clicked=true;if(RS){if(RS.ins)play(RS.ins[0],RS.ins[1])}else play('magIn',{v:.9});shake=Math.max(shake,.12)}}
-        if(a.rl<=0){a.rl=0;a.ammo=magOf(a);a.w.rotation.set(0,0,0);a.mag.position.copy(a.magHome);a.mag.visible=!a.sculpt;if(a.lev)a.levA=0}
+        if(a.brk){/* Talon: break open, the two spent shells pop out backwards, two fresh ones go in, snap shut */const f=e/T,k=f<.14?f/.14:f>.84?Math.max(0,(1-f)/.16):1,ks=k*k*(3-2*k);a.brk.rotation.x=ks*.95;
+          if(e<.05)a.brO=false;if(!a.brO&&f>.16){a.brO=true;for(const x of[-.1,.1])ejectShell(a,new V(x,.08,.8),true);play('chak',{v:.6,rate:1.5})}}
+        if(a.rl<=0){a.rl=0;a.ammo=magOf(a);a.w.rotation.set(0,0,0);if(a.brk)a.brk.rotation.x=0;a.mag.position.copy(a.magHome);a.mag.visible=!a.sculpt;if(a.lev)a.levA=0}
       }else{
         const ready=a.bar?a.spin>.3:true;
         if(W.msl){const rise=pr&&!a.prv;a.prv=pr;if(rise&&!(a.sal>0)&&a.ammo>0&&!(a.rl>0)&&lockedN()>0){a.sal=a.ammo;a.salT=0}
