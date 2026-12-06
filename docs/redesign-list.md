@@ -12,7 +12,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 ### ボディ（8）
 - [ ] Vanguard（`std`・`w_vang`）… 図形 v5 と Gemini 決定済み。Tripo 待ち
 - [x] Phantom（`lite`・`w_phan`）… **今のモデルのまま使う**（戦闘機の機首・青いキャノピー・ハシゴの形がよいため）。図形 v3（`docs/design/phantom_v3_sheet.png`）は、作り直すことになったとき用に残す
-- [ ] Cerberus（`cerb`・`w_cerb`）
+- [ ] Cerberus（`cerb`・`w_cerb`）… 図形 v1 決定（猫背の胸・首3本の銃台・胸の目3つ・背中の両開き扉の奥に炉）。Gemini 待ち。取り込むとき背中の扉2枚は別部品に分ける
 - [ ] Legion（`quad`・`w_legion`）
 - [ ] Dragoon（`chim`・`w_drag`）
 - [ ] EBB-13 Bastion（`fort`・`w_fort`）
