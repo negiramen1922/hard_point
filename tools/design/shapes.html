@@ -541,15 +541,14 @@ function mkDg3(guns,v4){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
     head sits buried, showing only its round mono-eye face; a dark lower chest with one clear grille; two cream lower plates angled in; one strut under the rail */
  add(R,wdG(1.95,[[-.7,-.75],[.55,-.75],[.92,-.3],[.9,.25],[.6,.62],[-.7,.62]],.08),P.A,0,2.6,0);
  for(const s of[-1,1]){box(R,.05,.62,.05,P.O,s*.78,2.55,.95,-.05,0,0,.01);for(const y of[2.25,2.95])cyl(R,.04,.04,.05,P.D,s*.82,y,.94,Math.PI/2,0,0,8)}
- /* the head, as on the current model: set into the top of the body under the rail's front end. A cream cowl whose two side faces slant in
-    toward the eye (a trapezoid recess, wide at the top), the round mono-eye sunk deep inside it (dark octagonal ring, orange lens),
-    and a cream hood on top that reaches forward over the eye, an orange stripe across its front */
- const hb=grp(R,-.55,3.45,.5);
- for(const q of[-1,1])add(hb,xG(.6,[[q*.16,-.22],[q*.42,.28],[q*.5,.28],[q*.3,-.26]],.03),P.A,0,0,0);
- box(hb,.6,.12,.55,P.A,0,-.27,0,0,0,0,.03);box(hb,.95,.1,.6,P.D,0,-.37,-.02,0,0,0,.03);
- cyl(hb,.19,.19,.3,P.D,0,0,-.05,Math.PI/2,0,0,8);cyl(hb,.1,.1,.32,P.O,0,0,-.05,Math.PI/2,0,0,16);
- box(hb,1.05,.26,.78,P.A,0,.42,.08,0,0,0,.06);box(hb,.8,.08,.03,P.O,0,.42,.47,0,0,0,.01);
- cyl(R,.015,.015,.35,P.D,-.2,4.15,.4);
+ /* the head: a white dome on top of the body, open at the front; inside it a dark camera (round black housing, orange lens) looking out */
+ const hb=grp(R,-.5,3.3,.42);cyl(hb,.46,.5,.14,P.D,0,-.05,0,0,0,0,28);
+ {const dm=new T.MeshStandardMaterial({color:P.A.color,roughness:.55,metalness:.12,side:T.DoubleSide});
+  add(hb,new T.SphereGeometry(.48,32,20,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.5),dm,0,0,0);
+  add(hb,new T.SphereGeometry(.48,32,20,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.5),dm,0,0,0,0,0,0,.96,.96,.96)}
+ box(hb,.06,.05,.05,P.O,0,.47,0,0,0,0,.01);
+ sph(hb,.3,P.D,0,.14,0);cyl(hb,.19,.21,.3,P.D,0,.16,.22,Math.PI/2,0,0,24);cyl(hb,.15,.15,.06,P.T,0,.16,.37,Math.PI/2,0,0,24);cyl(hb,.1,.1,.08,P.O,0,.16,.39,Math.PI/2,0,0,20);
+ cyl(R,.015,.015,.35,P.D,-.3,3.9,.35);
  /* lower chest: dark, one wide grille, two cream plates angled inward */
  box(R,1.0,.55,.3,P.D,0,1.85,.72,0,0,0,.06);for(let i=0;i<4;i++)box(R,.8,.04,.04,P.T,0,1.68+i*.11,.88,0,0,0,.005);
  for(const s of[-1,1]){const lp=box(R,.42,.75,.16,P.A,s*.7,1.9,.74,0,-s*.3,0,.04);box(R,.04,.45,.04,P.O,s*.84,1.9,.86,0,-s*.3,0,.01)}
