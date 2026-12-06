@@ -132,10 +132,10 @@ function mkV(v,lg){pal('std');const R=new T.Group();const v3=v>=2,GLS=M(0x0d1014
    box(R,.95,.12,.95,P.D,0,.04,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.06,0,0,0,0,24);cyl(R,.22,.22,.13,P.D,0,-.07,0,0,0,0,20);
    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.04,P.T,Math.cos(a)*.42,.11,Math.sin(a)*.42,0,0,0,8)}}}
  box(R,.95,.5,.85,P.D,0,.95,0,0,0,0,.08);
- add(R,wdG(1.85,[[-.7,-.8],[.55,-.8],[.85,-.15],[.6,.6],[.1,.85],[-.7,.85]],.08),P.A,0,1.9,0);add(R,wdG(1.3,[[0,-.35],[.18,-.35],[.38,.25],[.2,.3]],.04),P.B,0,2.1,.62);for(const s of[-1,1]){add(R,wdG(.5,[[-.6,-.7],[.6,-.7],[.75,.1],[.4,.75],[-.6,.75]],.05),P.B,s*.92,1.9,0,0,0,s*-.25)}
+ add(R,wdG(1.85,[[-.7,-.8],[.55,-.8],[.85,-.15],[.6,.6],[.1,.85],[-.7,.85]],.08),P.A,0,1.9,0);if(!lg)add(R,wdG(1.3,[[0,-.35],[.18,-.35],[.38,.25],[.2,.3]],.04),P.B,0,2.1,.62);for(const s of[-1,1]){add(R,wdG(.5,[[-.6,-.7],[.6,-.7],[.75,.1],[.4,.75],[-.6,.75]],.05),P.B,s*.92,1.9,0,0,0,s*-.25)}
  box(R,1.95,.55,1.2,P.D,0,1.85,-.2,0,0,0,.08);
 
- for(let i=0;i<3;i++)box(R,.8,.06,.05,P.D,0,1.28+i*.13,.73+i*.06,.43,0,0,.01);box(R,1.5,.07,.06,P.O,0,1.68,.92,.43,0,0,.01);
+ if(!lg){for(let i=0;i<3;i++)box(R,.8,.06,.05,P.D,0,1.28+i*.13,.73+i*.06,.43,0,0,.01);box(R,1.5,.07,.06,P.O,0,1.68,.92,.43,0,0,.01)}
  box(R,1.0,.15,.9,P.D,0,2.78,-.2,0,0,0,.05);
  if(lg){/* Legion: Valkyrja swapped the sensor hood for a wide bar of five big work lamps across the chest top, behind a heavy welded cage of round bars */
   box(R,1.7,.4,.4,P.D,0,2.78,.42,0,0,0,.05);for(let i=0;i<5;i++){const x=-.64+i*.32;box(R,.27,.25,.08,P.T,x,2.78,.63,0,0,0,.02);box(R,.21,.19,.06,GLS,x,2.78,.67,0,0,0,.02)}
@@ -144,7 +144,7 @@ function mkV(v,lg){pal('std');const R=new T.Group();const v3=v>=2,GLS=M(0x0d1014
  else if(v3){/* front marker: a small cream sensor hood on the chest top with a dark (unlit) glass slit and a round lens */
   box(R,.78,.3,.42,P.A,0,2.7,.42,0,0,0,.06);box(R,.6,.11,.05,GLS,0,2.7,.64,0,0,0,.02);cyl(R,.07,.07,.06,GLS,.26,2.7,.645,Math.PI/2);box(R,.82,.05,.1,P.D,0,2.87,.55,-.25,0,0,.01)}
 
- for(const s of[-1,1]){const sh=grp(R,s*1.68,2.42,0);
+ for(const s of[-1,1]){const sh=grp(R,s*1.68,lg?2.36:2.42,0);if(lg)sh.scale.setScalar(.8);
   if(v<3){box(sh,1.4,1.25,1.75,P.A,0,0,0,0,0,0,.32);box(sh,.85,.09,1.25,P.O,0,.64,0,0,0,0,.02);add(sh,wdG(1.0,[[-.95,0],[.95,0],[.75,.22],[-.75,.22]],.04),P.B,s*.3,.55,0,0,0,s*-.42);add(sh,wdG(1.2,[[0,-.5],[.15,-.5],[.35,.35],[.2,.45]],.04),P.B,0,0,.75);box(sh,.08,.12,1.2,P.O,s*.71,-.3,0,0,0,0,.02)}
   else{/* v4 pauldron: one shell whose top slopes down to the outside (no loose lid), a stepped plate overlapping its top with an orange lip,
      a flared skirt plate hanging off the outer edge, dark frame showing in the gaps, ribbed front plate */
@@ -439,14 +439,15 @@ function mkLg(open,guns){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7)
    work-lamp cage instead of the sensor hood, a bolted patch plate on the left chest, exposed pipes up the right side ===== */
 function lgMods(R,o){const open=o.open,guns=o.guns;
  for(const s of[-1,1]){/* shoulder-top rail: a riser block welded to the pauldron top, steel rail with clamp jaws, orange bolts */
-  const x=s*1.55,y=3.2;box(R,.42,.26,.9,P.D,x,y,-.05,0,0,0,.03);for(const z of[-.4,.3])box(R,.5,.05,.1,P.D,x,y-.12,z,0,0,0,.01);
+  const x=s*1.6,y=3.02;box(R,.42,.26,.9,P.D,x,y,-.05,0,0,0,.03);for(const z of[-.4,.3])box(R,.5,.05,.1,P.D,x,y-.12,z,0,0,0,.01);
   box(R,.12,.09,.95,P.T,x,y+.17,-.05,0,0,0,.02);for(const q of[-1,1])box(R,.06,.14,.95,P.D,x+q*.12,y+.18,-.05,0,0,0,.01);for(const z of[-.3,.25])cyl(R,.045,.045,.06,P.O,x+s*.22,y+.05,z,0,0,Math.PI/2,10)}
- for(const s of[-1,1]){/* add-on armour bolted over each pauldron's front: a thick slab, a thinner plate on top of it, 6 big bolts, orange lower edge */
-  const g=grp(R,s*1.7,2.36,1.2,-.12,s*-.08,0);box(g,1.08,1.0,.16,P.B,0,0,0,0,0,0,.05);box(g,.8,.5,.08,P.A,0,.12,.1,0,0,0,.03);
-  for(const x of[-.44,0,.44])for(const y of[-.4,.4])cyl(g,.05,.05,.07,P.T,x,y,.1,Math.PI/2,0,0,8);box(g,1.0,.06,.04,P.O,0,-.3,.09,0,0,0,.01);
-  for(const y of[-.3,.3])box(g,.1,.12,.3,P.D,s*-.5,y,-.18,0,0,0,.02)}
- /* patch plate (mech's left = +x chest) and an exposed pipe bundle (right = -x) */
- {const pp=grp(R,.5,2.0,.95,.43,.12,.06);box(pp,.6,.5,.07,P.B,0,0,0,0,0,0,.02);for(const x of[-.24,.24])for(const y of[-.19,.19])cyl(pp,.035,.035,.05,P.T,x,y,.05,Math.PI/2,0,0,8);box(pp,.62,.03,.03,P.O,0,-.27,.03,0,0,0,.005)}
+ /* chest front stripped and re-armoured with two big plates, split by a dark V gap down the middle (like the old Legion);
+    each plate is thick, its outer edge folds back, bolts along the edges, a small vent pair low on each */
+ box(R,.24,1.3,.3,P.D,0,1.75,.86,-.12,0,0,.04);
+ for(const s of[-1,1]){const g=grp(R,s*.06,1.78,.86,-.12,s*.12,0);
+  add(g,xG(.22,[[0,.78],[.82,.78],[.98,.55],[.9,-.45],[.58,-.78],[.2,-.78],[0,-.5]],.06),P.A,0,0,0,0,0,0,s,1,1);
+  for(const [x,y] of[[.15,.62],[.78,.62],[.86,-.3],[.5,-.62]])cyl(g,.04,.04,.05,P.T,s*x,y,.13,Math.PI/2,0,0,8);
+  for(let i=0;i<2;i++)box(g,.32,.05,.04,P.D,s*.42,-.38+i*.1,.12,0,0,0,.01);box(g,.06,.6,.04,P.O,s*.88,.05,.12,0,0,0,.01)}
  for(let i=0;i<3;i++)tube(R,[[-.45-i*.1,.75,.35],[-.75-i*.05,1.05,.45],[-.98-i*.04,1.6,.42],[-1.0-i*.04,2.1,.3]],.045,P.T);
  /* back silo: round, banded, welded on a saddle over the backpack; two hatch leaves on top hinged at the sides */
  const sz=-1.3,sy=2.55;box(R,1.0,.35,.6,P.D,0,2.45,-1.0,0,0,0,.04);
@@ -454,8 +455,8 @@ function lgMods(R,o){const open=o.open,guns=o.guns;
  for(const s of[-1,1]){const hg=grp(R,s*.5,sy+.63,sz,0,0,open?s*1.9:0);box(hg,.5,.08,.98,P.A,-s*.25,0,0,0,0,0,.03);box(hg,.04,.09,.7,P.O,-s*.44,.01,0,0,0,0,.01);cyl(hg,.05,.05,.8,P.T,0,0,0,Math.PI/2)}
  if(open){const post=grp(R,0,sy+.63,sz);cyl(post,.16,.2,.8,P.D,0,.4,0);cyl(post,.26,.26,.1,P.T,0,.82,0);const g=gatSingle(post,.62);g.position.set(0,1.1,.2)}
  tube(R,[[-.95,1.7,-1.0],[-1.05,2.2,-1.15],[-.95,3.05,-1.15]],.08,P.D);cyl(R,.1,.1,.08,P.T,-.95,3.08,-1.15);
- const lg=grp(R,-(1.68+.81),2.57,0,0,0,-.14);logo(lg,'kestrel',.5,0,0,0,0,-Math.PI/2,0);
- if(guns)for(const s of[-1,1]){const a=gatSingle(R,.75);if(s>0)a.scale.x=-.75;a.position.set(s*(1.68+.34+.11+.27),.85,.15);const b=gatSingle(R,.68);if(s>0)b.scale.x=-.68;b.position.set(s*1.55,3.42+.26,.1)}
+ const lg=grp(R,-(1.68+.65),2.45,0,0,0,-.14);logo(lg,'kestrel',.42,0,0,0,0,-Math.PI/2,0);
+ if(guns)for(const s of[-1,1]){const a=gatSingle(R,.75);if(s>0)a.scale.x=-.75;a.position.set(s*(1.68+.34+.11+.27),.85,.15);const b=gatSingle(R,.68);if(s>0)b.scale.x=-.68;b.position.set(s*1.6,3.24+.26,.1)}
  return R}
 function mkFull2(k,bs=1,sv,op){const G=new T.Group(),S=mkS(sv||(k===2?2:0),op);G.add(S);let H=2.99;if(k===1){S.scale.set(1.3,1.12,1.3);H=2.99*1.12}if(k===2)H=2.99*1.22;
  const B=mkV(4);B.scale.setScalar(bs);B.position.y=H;G.add(B);
