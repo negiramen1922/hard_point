@@ -19,7 +19,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [ ] Cerberus（`cerb`・`w_cerb`）… 図形 v1 決定（猫背の胸・首3本の銃台・胸の目3つ・背中の両開き扉の奥に炉）。Gemini 待ち。取り込むとき背中の扉2枚は別部品に分ける
 - [ ] Legion（`quad`・`w_legion`）… 図形 v5 決定（Vanguard を Valkyrja が改造：ポッドを外し、肩を0.8倍に小さく、胸の前を厚い大きな板2枚に、作業灯5つ、両肩の上に軽武器のレール、背中のサイロからタレット）。Gemini 待ち。取り込むときサイロのふた2枚とタレットの柱は別部品
 - [ ] Dragoon（`chim`・`w_drag`）… 図形 v13 決定（`docs/design/dragoon_v13_sheet.png`：箱型の胸と前のハッチ、太い腰、左寄りの白いドームの中に黒とオレンジのカメラ、右肩に乗った L 字レールに沿って背中の重武器が肩の上へ展開）。Gemini 待ち。取り込むときレール上の台車は別部品にし、展開をレールの道筋どおりに動かすコードを書く（今の `poseFold`/`poseDeploy` を置き換え）
-- [ ] EBB-13 Bastion（`fort`・`w_fort`）… 図形 v3 決定（`docs/design/bastion_v3_sheet.png`：今の形を残し、胸の前を船首のように突き出して正面を分かりやすく、頭パーツなし。黒い八角形の輪は背中の襟で支え、背中は台形の黒い板。輪の中はゲームと同じ炉（コア・回るリング3本・玉6つ）。Helix のシアンの光る線）。Juggernaut とセットで見直し中。Gemini 待ち。取り込むとき輪の中の炉はコードのまま（`fortRx`）
+- [ ] EBB-13 Bastion（`fort`・`w_fort`）… 図形 v3 決定（`docs/design/bastion_v3_sheet.png`：今の形を残し、胸の前を船首のように突き出して正面を分かりやすく、頭パーツなし。黒い八角形の輪は背中の襟で支え、背中は台形の黒い板。輪の中はゲームと同じ炉（コア・回るリング3本・玉6つ）。Helix のシアンの光る線）。Juggernaut（v2）とセット。Gemini 待ち。取り込むとき輪の中の炉はコードのまま（`fortRx`）
 - [ ] Lancelot（`lanc`・`w_lanc`）
 - [ ] Lancelot の盾（`w_lsh`）
 
@@ -28,7 +28,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [x] Dragonfly（`drone`・`w_dfly`）… **今のモデルのまま使う**（Phantom とセットで見た目がそろっている）
 - [ ] Tarantula（`spider`・`w_tar`）
 - [ ] Quake（`rev`・`w_qk`）
-- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）
+- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）… 図形 v2 決定（`docs/design/juggernaut_v2_sheet.png`：Bastion とセット。今の箱型の車体・正面の光る丸い穴2つ・上の回転台を残し、脚は三角キャタピラ（駆動輪が後ろ寄りの頂点、前は長い坂）。外側に白い三角の板と光るハブ。後ろに横向きのエネルギー炉（放熱リング）と Tackle 用のノズル2つ）。Gemini 待ち
 - [ ] Chariot（`horse`・`w_hrs`）
 
 ### 武器（13）
