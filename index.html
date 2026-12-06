@@ -3201,7 +3201,7 @@ function spawn(type,pos){
   let x=0,z=0;for(let t=0;t<15;t++){const a=rnd()*TAU,rr=55+rnd()*30;x=P.pos.x+Math.cos(a)*rr;z=P.pos.z+Math.sin(a)*rr;const d=Math.hypot(x,z);if(d>ARENA-4){x*=(ARENA-4)/d;z*=(ARENA-4)/d}if(!inBld(tv.set(x,1,z),q.s*2.5))break}
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
-  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:650,kolga:620,drifa:70,mjoll:230,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1.9,whale:1.6,naglfar:2}[q.kind]||.85)}[type]*(type==='boss'?1:sc)*mapK();
+  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:650,kolga:620,drifa:70,mjoll:230,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1.6,whale:1.6,naglfar:2}[q.kind]||.85)}[type]*(type==='boss'?1:sc)*mapK();
   enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,shooter:2.5,hound:2.7,flyer:1.5,mortar:2.9,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(q.rk)enemies[enemies.length-1].r*=q.rk;
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
@@ -4013,8 +4013,8 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
   if(e.cs!=='stagger')e.bodyG.position.y=e.y;
   SM.arm.rotation.y=-.3;SM.up.rotation.x=-.3-sk*.9;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15+sk*.7;SM.fin.rotation.y=-(.15+snap*.5);
   // state machine
-  if(e.cs==='guard'){if(e.ct>(ph>=2?2:ph>=1?2.4:3.2)){/* what comes after a guard: slashes most often; the leap and the sideways rush any time; the ground slam and ice spikes from PHASE 2 (never the same move twice running) */
-      const opts=['attack','attack','rush','leap'];if(ph>=1)opts.push('slam','slam','spikes','spikes');if(ph>=2)opts.push('leap');let nx=opts[Math.floor(rnd()*opts.length)];if(nx===e.lastM&&nx!=='attack')nx='attack';e.lastM=nx;e.cs=nx;e.ct=0;
+  if(e.cs==='guard'){if(e.ct>(ph>=2?2:ph>=1?2.4:3.2)){/* what comes after a guard: slashes most often; the leap any time; the ground slam and ice spikes from PHASE 2 (never the same move twice running) */
+      const opts=['attack','attack','leap'];/* (the sideways rush was dropped) */if(ph>=1)opts.push('slam','slam','spikes','spikes');if(ph>=2)opts.push('leap');let nx=opts[Math.floor(rnd()*opts.length)];if(nx===e.lastM&&nx!=='attack')nx='attack';e.lastM=nx;e.cs=nx;e.ct=0;
       if(nx==='attack'){e.sn=ph>=2?5:ph>=1?4:3;e.sT=.7;mimi('AEGIR が鋏を振り上げました！ 斬撃が飛んできます')}
       else if(nx==='slam'){e.sa=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);mimi('AEGIR が大鋏を高く掲げました！ 正面の線から離れてください')}
       else if(nx==='leap'){e.lw=null;e.lgo=0;mimi('AEGIR が身を沈めました！ 跳びかかってきます 赤い円から離れてください');SFX.bossCrouch(p)}
@@ -5208,7 +5208,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=266;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=267;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5548,7 +5548,7 @@ const DEXE=[{k:'drone',n:'Surtling',j:'爆発虫',d:'群れで押し寄せ、取
   {k:'boss_hrungnir',map:'desert',n:'HRUNGNIR',j:'巨蠍',d:'灼熱砂漠の入口を守る巨大な蠍。巨体で連続で突っ込んでくる。尾を叩きつけて毒だまりを残し、鋏で砂を浴びせる。',a:'突撃・尾撃・砂かけ・毒弾'},
   {k:'boss_nidhogg',map:'desert',n:'NIDHOGG',j:'大砂蟲',d:'砂の海を泳ぐ巨大な蟲。潜っている間は一切の攻撃を受け付けず、足元から突き上げてくる。',a:'奇襲・岩石弾'},
   {k:'boss_turtle',map:'desert',n:'SURTR',j:'火山甲獣',d:'灼熱砂漠の主。背負った火山を噴火させ、溶岩弾を雨のように降らせる。近づくと甲羅を叩きつけて衝撃波を放つ。',a:'噴火爆撃・衝撃波・火炎弾'},
-  {k:'boss_crab',map:'harbor',n:'AEGIR',j:'氷殻蟹',d:'凍結港湾の主。体より大きな片方の鋏を盾にして迫り、正面からの攻撃を受け止める。鋏を振り上げると盾が外れ、縦に立った三日月の斬撃を遠くまで飛ばす。高く跳びかかって押しつぶしたり、地面から氷柱を突き出したり、大鋏を叩きつけて氷を走らせたり、横向きになって突進したりもする。大技の前には赤い線や円で狙う場所を知らせる。GUARD ゲージを削り切るとガードブレイクで崩れる。',a:'斬撃・跳びかかり・氷柱・叩きつけ・横ばい突進・鋏・氷の泡弾・氷弾'},
+  {k:'boss_crab',map:'harbor',n:'AEGIR',j:'氷殻蟹',d:'凍結港湾の主。体より大きな片方の鋏を盾にして迫り、正面からの攻撃を受け止める。鋏を振り上げると盾が外れ、縦に立った三日月の斬撃を遠くまで飛ばす。高く跳びかかって押しつぶしたり、地面から氷柱を突き出したり、大鋏を叩きつけて氷を走らせたりもする。大技の前には赤い線や円で狙う場所を知らせる。GUARD ゲージを削り切るとガードブレイクで崩れる。',a:'斬撃・跳びかかり・氷柱・叩きつけ・鋏・氷の泡弾・氷弾'},
   {k:'boss_whale',map:'harbor',n:'BALDR',j:'白鯨',d:'光輪を戴き空を泳ぐ白い巨鯨。脇腹の砲門から弾幕を放ち、地面を削りながら何度も続けて突撃してくる。突撃の後はすぐに空へ戻る。',a:'弾幕・突撃・氷弾'},
   {k:'boss_naglfar',map:'harbor',n:'NAGLFAR',j:'寄生砕氷船',d:'凍結港湾の沖に漂う、触手の化け物に寄生された砕氷船。甲板の砲台で埠頭を砲撃し、海から触手を伸ばして叩きつける。触手へのダメージは船体にも通る。',a:'艦砲・触手'}];
 let DEX={};try{DEX=JSON.parse(localStorage.getItem('rg_dex')||'{}')}catch(e){}
