@@ -2,9 +2,15 @@
 /* view a game model (models/<id>.json) from 4 angles: window.mshot(id,W,H) -> data URL of a 2x2 sheet (front, right side, back, 3/4) */
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
 const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0)).buffer;
-window.mshot=async(id,W,H,useO)=>{window.USE_O=useO;const d=await (await fetch('../../models/'+id+'.json')).json();
+window.mshot=async(id,W,H,useO,rc)=>{window.USE_O=useO;window.RECOL=rc||0;const d=await (await fetch('../../models/'+id+'.json')).json();
  const S=new THREE.Scene(),G=new THREE.Group();S.add(G);S.add(new THREE.AmbientLight(0xffffff,.55));const L=new THREE.DirectionalLight(0xffffff,.8);L.position.set(2,4,5);S.add(L);const L2=new THREE.DirectionalLight(0xffffff,.35);L2.position.set(-3,2,-4);S.add(L2);
- const tex=d.tex?await new Promise(r=>new THREE.TextureLoader().load(d.tex,r)):null;if(tex){tex.flipY=false;tex.encoding=THREE.sRGBEncoding}
+ let src=d.tex;if(src&&window.RECOL){/* recolour preview: dark neutral -> cream; orange kept (mode 1) or turned to gunmetal (mode 2); light neutral -> gunmetal (mode 2 only for small trims) */
+  const im=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});const cv=document.createElement('canvas');cv.width=im.width;cv.height=im.height;const x=cv.getContext('2d');x.drawImage(im,0,0);const D=x.getImageData(0,0,cv.width,cv.height),a=D.data;
+  for(let k=0;k<a.length;k+=4){const r=a[k]/255,g=a[k+1]/255,bb=a[k+2]/255,mx=Math.max(r,g,bb),mn=Math.min(r,g,bb),sa=(mx-mn)/(mx+.001),l=.3*r+.59*g+.11*bb;
+   let o=null;if(sa<.3&&l<.42){const t=Math.min(1,l/.3);o=[233,223,202].map(c=>c*(.72+.28*t))}
+   else if(sa>.45&&r>g&&r>bb&&window.RECOL===2){o=[59,62,70].map(c=>c*(.8+.4*l))}
+   if(o){a[k]=o[0];a[k+1]=o[1];a[k+2]=o[2]}}x.putImageData(D,0,0);src=cv.toDataURL('image/jpeg',.92)}
+ const tex=src?await new Promise(r=>new THREE.TextureLoader().load(src,r)):null;if(tex){tex.flipY=false;tex.encoding=THREE.sRGBEncoding}
  const em=d.em?await new Promise(r=>new THREE.TextureLoader().load(d.em,r)):null;if(em){em.flipY=false;em.encoding=THREE.sRGBEncoding}
  const mE=d.tex?new THREE.MeshLambertMaterial(em?{map:tex,emissive:0xffffff,emissiveMap:em}:{map:tex}):null,mC=new THREE.MeshLambertMaterial({vertexColors:true});
  const mk=q=>{const g=new THREE.BufferGeometry(),ix=q.i||q.iP||q.iN;g.setAttribute('position',new THREE.BufferAttribute(q.pq?dqArr(q.pq,q.pr,3):new Float32Array(b(q.p)),3));
