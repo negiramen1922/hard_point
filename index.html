@@ -3198,7 +3198,7 @@ function spawn(type,pos){
   let x=0,z=0;for(let t=0;t<15;t++){const a=rnd()*TAU,rr=55+rnd()*30;x=P.pos.x+Math.cos(a)*rr;z=P.pos.z+Math.sin(a)*rr;const d=Math.hypot(x,z);if(d>ARENA-4){x*=(ARENA-4)/d;z*=(ARENA-4)/d}if(!inBld(tv.set(x,1,z),q.s*2.5))break}
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
-  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:650,kolga:620,drifa:70,mjoll:230,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1,whale:1.15,naglfar:1.6}[q.kind]||.85)}[type]*(type==='boss'?1:sc)*mapK();
+  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:650,kolga:620,drifa:70,mjoll:230,boss:(13000+stage*5000)*({spider:1.25,arma:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1.4,whale:1.6,naglfar:2}[q.kind]||.85)}[type]*(type==='boss'?1:sc)*mapK();
   enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,shooter:2.5,hound:2.7,flyer:1.5,mortar:2.9,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,boss:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,boss:3.2}[type],kind:q.kind,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(q.rk)enemies[enemies.length-1].r*=q.rk;
   if(type==='guard')enemies[enemies.length-1].shp=260*sc;
@@ -3317,13 +3317,13 @@ function bossIntroStart(pos){const g=new THREE.Group();g.position.set(pos.x,0,po
   const disc=new THREE.Group();disc.add(core,sw,halo,...rings);g.add(disc);const L=new THREE.PointLight(0xa070ff,0,140);L.position.y=10;g.add(L);
   spawn('boss',new V(pos.x,0,pos.z+6));const e=enemies[enemies.length-1];e.mat=0;e.m.scale.setScalar(.6);e.m.visible=false;e.intro=1;
   const u=new V(pos.x-P.pos.x,0,pos.z-P.pos.z).normalize(),flying=e.kind==='whale',R=flying?20:Math.max(9,e.r*1.7);
-  const mode=e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':e.kind==='crab'?'walk':e.kind==='whale'?'swim':'gate';if(mode!=='gate'){disc.visible=false;e.m.scale.setScalar(1)}
-  intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,G0:flying?14:Math.max(8,Math.min(14,e.r*2)),H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone(),mode,keep:mode==='worm',fog0:scene.fog?[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]:null};
-  if(mode==='gate'){/* the boss is cut off at the gate's surface: only what has already come through is drawn */const I=intro;I.clip=new THREE.Plane();I.cm=[];R.localClippingEnabled=true;
+  const mode=e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':e.kind==='crab'?'walk':e.kind==='whale'?'swim':'gate',gl=mode==='gate'||mode==='walk'||mode==='swim';/* AEGIR and BALDR also come out of the gate, in their own way */if(!gl){disc.visible=false;e.m.scale.setScalar(1)}else if(mode!=='gate')e.m.scale.setScalar(1)
+  intro={t:0,g,disc,rings,halo,sw,L,e,u,pos:new V(pos.x,0,pos.z),R,G0:flying?20:Math.max(8,Math.min(14,e.r*2)),H:flying?24:Math.max(8,e.r*2.1),ry:0,roared:false,look:new V(pos.x,8,pos.z),cam0:cam.position.clone(),mode,gl,keep:mode==='worm',fog0:scene.fog?[scene.fog.near,scene.fog.far,scene.fog.color.getHex()]:null};
+  if(gl){/* the boss is cut off at the gate's surface: only what has already come through is drawn */const I=intro;I.clip=new THREE.Plane();I.cm=[];R.localClippingEnabled=true;
     e.m.traverse(o=>{if(!o.material)return;for(const m of Array.isArray(o.material)?o.material:[o.material])if(!I.cm.includes(m)){I.cm.push(m);m.clippingPlanes=[I.clip];m.needsUpdate=true}});
     /* where it pushes through, the gate's skin bulges: a ring of light and a glowing film around the body */I.bulge=new THREE.Group();g.add(I.bulge);
     I.bulgeR=new THREE.Mesh(new THREE.TorusGeometry(1,.07,8,48),mk(0xd8b0ff,.95));I.bulgeF=new THREE.Mesh(new THREE.CircleGeometry(1,40),mk(0x9a6aff,.35));I.bulgeO=new THREE.Mesh(new THREE.TorusGeometry(1.25,.04,6,48),mk(0x7fe0ff,.7));I.bulge.add(I.bulgeR,I.bulgeF,I.bulgeO);I.bulge.visible=false}
-  state='intro';quietMotors();$('hud').classList.add('hide');$('ctl').classList.add('hide');if(mode==='gate'){play('gateOpen',{v:1.25,pv:0});SFX.warp(pos)}}
+  state='intro';quietMotors();$('hud').classList.add('hide');$('ctl').classList.add('hide');if(gl){play('gateOpen',{v:1.25,pv:0});SFX.warp(pos)}}
 // NIDHOGG: the ground bubbles and swells (boko boko boko...), then bursts open and the worm shoots up
 // fodder melee: walks up, STOPS, winds up (wind s), then strikes. The hit lands unless the player has got well clear (reach+5.5),
 // so standing still to attack does not make it whiff against a mech that is just walking (a thruster dash still gets clear). Returns true while it should not move
@@ -3351,21 +3351,21 @@ const _fogW=new THREE.Color(0xc8d2d8);
 // the roar's strength over the entrance clock (0 before 4.2 s, full 4.55..6.3, fading out by 6.8)
 const introRR=t4=>t4<4.2?0:t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
 // AEGIR: scuttles in sideways from off to one side, facing the player with its claw up in guard, the ground thudding with each step
-function crabIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,u=I.u,yaw=Math.atan2(-u.x,-u.z);e.m.visible=true;e.m.rotation.set(0,yaw,0);e.tyaw=yaw;
-  if(!I.F){I.d1=I.R*.55;I.F=new V(I.pos.x-u.x*I.d1,0,I.pos.z-u.z*I.d1);let bn=99;/* comes in from whichever side is clearer */
-    for(const s of[-1,1]){let n=0;for(let q=1;q<=8;q++){tv.set(I.F.x+u.z*s*q*5,1,I.F.z-u.x*s*q*5);if(inBld(tv,3)||Math.hypot(tv.x,tv.z)>ARENA-6)n++}if(n<bn){bn=n;I.sd=s}}}
-  const k=sm((t-.3)/3.6),W=40*(1-k),ox=p.x,oz=p.z;p.x=I.F.x+u.z*I.sd*W;p.z=I.F.z-u.x*I.sd*W;const mv=t>.05?Math.hypot(p.x-ox,p.z-oz):0,a=Math.min(1,mv/dt/4);
+function crabIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,u=I.u,yF=Math.atan2(-u.x,-u.z);if(I.sd==null){I.d1=I.R*.55;I.sd=rnd()<.5?-1:1}
+  /* sidles out of the gate side-on (crab-fashion) toward the player, then swings round to face them for the roar */
+  const yS=yF+I.sd*Math.PI/2,tk=sm((t-4.25)/.55),yaw=yS+(yF-yS)*tk;e.m.visible=t>1.6;e.m.rotation.set(0,yaw,0);e.tyaw=yaw;
+  const k=sm((t-1.7)/2.6),along=-e.r*1.8+(I.d1+e.r*1.8)*k,ox=p.x,oz=p.z;p.x=I.pos.x-u.x*along;p.z=I.pos.z-u.z*along;if(t>1.6&&!I.em){I.em=1;SFX.emerge(I.pos);play('gateOpen',{v:.6,rate:.7})}const mv=t>.05?Math.hypot(p.x-ox,p.z-oz):0,a=Math.min(1,mv/dt/4);
   e.wp=(e.wp||0)+mv*.42;aegGait(e,e.wp,Math.max(a,.15));for(const L of e.legs){const sx=Math.sign(L.hip.position.x)||1,c=e.wp+L.ph;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.42*a}
   const B=e.bodyG;B.position.y=e.y-Math.abs(Math.sin(e.wp))*.18*a;B.rotation.z=Math.sin(e.wp)*.05*a*I.sd;
   const C=e.ex.cl,BG=C.find(c=>c.big),SM=C.find(c=>!c.big);BG.arm.rotation.y=-.95;BG.up.rotation.x=-.55+Math.sin(t*3)*.05;BG.fo.rotation.y=-1.05;BG.fo.rotation.x=-.15;BG.fin.rotation.y=.05;
   SM.arm.rotation.y=-.3;SM.up.rotation.x=-.3;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15;SM.fin.rotation.y=-(.15+Math.max(0,Math.sin(t*5))*.4);
   if(a>.2){const n=Math.floor(e.wp/Math.PI);if(n!==I.st){I.st=n;SFX.bossStep(p);shake=Math.max(shake,.45);for(let q=0;q<3;q++)puff(tv.set(p.x+(rnd()-.5)*e.r*2.4,.5,p.z+(rnd()-.5)*e.r*2.4),1.8+rnd(),0xe8f0f4,1.2)}}
-  if(a>.3&&rnd()<dt*20)puff(tv.set(p.x-u.z*I.sd*e.r*1.2+(rnd()-.5)*4,.4,p.z+u.x*I.sd*e.r*1.2+(rnd()-.5)*4),1.4,0xe8f0f4,.8)}
-// BALDR: dives out of the sky from far behind the arena and swims down to the field in a wide S, tail beating
-function whaleIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,u=I.u,X=e.ex;e.m.visible=true;
+  if(a>.3&&rnd()<dt*20)puff(tv.set(p.x+u.x*e.r*1.2+(rnd()-.5)*4,.4,p.z+u.z*e.r*1.2+(rnd()-.5)*4),1.4,0xe8f0f4,.8)}
+// BALDR: swims out of the raised gate in the sky and down to the field in a wide S, tail beating
+function whaleIntro(I,dt,sm){const t=I.t,e=I.e,p=e.m.position,u=I.u,X=e.ex;e.m.visible=t>1.6;if(t>1.6&&!I.em){I.em=1;SFX.emerge(I.pos);play('gateOpen',{v:.6,rate:.7})}
   if(I.wsd==null){I.d1=I.R*.9;I.wsd=rnd()<.5?-1:1;I.wy=Math.atan2(-u.x,-u.z)}
-  const k=sm(t/4.1),k2=1-Math.pow(1-Math.min(1,t/4.1),2),along=-130+(I.d1+130)*k2,lat=I.wsd*26*Math.sin(Math.PI*k),ox=p.x,oz=p.z,oy=p.y;
-  p.x=I.pos.x-u.x*along+u.z*lat;p.z=I.pos.z-u.z*along-u.x*lat;p.y=44-20*k+(e.swB||0)*.9;e.y=p.y;const vx=(p.x-ox)/dt,vz=(p.z-oz)/dt,sp2=Math.hypot(vx,vz);
+  const tt=Math.max(0,t-1.7),k=sm(tt/3.4),k2=1-Math.pow(1-Math.min(1,tt/3.4),2),B0=e.r*2.2,along=-B0+(I.d1+B0)*k2,lat=I.wsd*18*Math.sin(Math.PI*k)*sm((tt-.9)/1.2),ox=p.x,oz=p.z,oy=p.y;
+  p.x=I.pos.x-u.x*along+u.z*lat;p.z=I.pos.z-u.z*along-u.x*lat;p.y=I.disc.position.y-(I.disc.position.y-24)*k+(e.swB||0)*.9;e.y=p.y;const vx=(p.x-ox)/dt,vz=(p.z-oz)/dt,sp2=Math.hypot(vx,vz);
   const ty=sp2>3&&t>.05?Math.atan2(vx,vz):Math.atan2(P.pos.x-p.x,P.pos.z-p.z),y0=I.wy;I.wy=la(I.wy,ty,dt*(sp2>3?4:2));e.m.rotation.set(0,I.wy,0);
   const turn=(I.wy-y0)/dt,f=1.6+Math.min(1,sp2/30)*1.2;e.swp=(e.swp||0)+dt*f*TAU*.5;const sw=e.swp;e.tail.rotation.x=Math.sin(sw)*.5;
   for(const [i,fn] of X.fins.entries()){fn.rotation.z=(i?-1:1)*(Math.sin(sw+1.2)*.35);fn.rotation.x=Math.sin(sw+.4)*.25}e.swB=Math.sin(sw-1.4);
@@ -3444,7 +3444,7 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   I.rings.forEach((r,k)=>{r.rotation.z+=dt*(k%2?-1.6:2.2);r.rotation.x=Math.sin(t*1.3+k)*.12});I.halo.rotation.z+=dt*.8;I.sw.rotation.z-=dt*3;I.sw.material.opacity=.25+.15*Math.sin(t*9);I.L.intensity=6*open*shut;
   if(t<7&&rnd()<.8){const a=rnd()*TAU;spark(tv.set(I.pos.x+Math.cos(a)*G*.9*Math.abs(I.u.z),I.disc.position.y+Math.sin(a)*G*.9,I.pos.z+Math.cos(a)*G*.9*Math.abs(I.u.x)),1,3)}
   if(t<2.4)shake=Math.max(shake,.15+.35*open);
-  const p=e.m.position;if(I.mode==='worm')wormIntro(I,dt);else if(I.mode==='fog')fogIntro(I,dt,sm);else if(I.mode==='walk')crabIntro(I,dt,sm);else if(I.mode==='swim')whaleIntro(I,dt,sm);else{
+  const p=e.m.position;if(I.mode==='worm')wormIntro(I,dt);else if(I.mode==='fog')fogIntro(I,dt,sm);else if(I.mode==='walk'||I.mode==='swim'){if(I.clip){I.clip.setFromNormalAndCoplanarPoint(t3.set(-I.u.x,0,-I.u.z),tv.set(I.pos.x,0,I.pos.z));if(t>5.6&&!I.clipOff){I.clipOff=1;for(const m of I.cm){m.clippingPlanes=null;m.needsUpdate=true}}}if(I.mode==='walk')crabIntro(I,dt,sm);else whaleIntro(I,dt,sm)}else{
   // boss steps out of the gate toward the player
   /* full size from the start: it begins behind the gate's dark disc and walks out through it, legs stepping with the distance covered (no growing out of the ground) */
   if(I.clip)I.clip.setFromNormalAndCoplanarPoint(t3.set(-I.u.x,0,-I.u.z),tv.set(I.pos.x,0,I.pos.z));
@@ -3470,7 +3470,7 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
     /* heavy body: dips a little on every footfall */if(e.body&&!e.ru)e.body.position.y=(e.body.userData.y0??(e.body.userData.y0=e.body.position.y))-Math.abs(Math.sin(e.wp))*.12*a*(e.r/5)}
   if(walking&&Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI))!==I.st){I.st=Math.floor((I.lg||0)/Math.PI+((e.ru?e.ru.uG.value:0)/Math.PI));SFX.bossStep(p);shake=Math.max(shake,.35);puff(tv.set(p.x+(rnd()-.5)*e.r*1.5,.5,p.z+(rnd()-.5)*e.r*1.5),2,0x5a4a3a,.6)}}
   // roar: jaws open, rears up, the world shakes
-  const t4=I.mode==='gate'?t-.6:t,rr=introRR(t4);
+  const t4=I.gl?t-.6:t,rr=introRR(t4);
   if(t4>=4.2&&!I.roared){I.roared=true;bossVoice(e,null,1.6);introGates(e);
     banner(eName(e));const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;
     if(e.kind==='spider'&&e.mdl){const sc=e.mdl.children[0].scale.x,lt=new THREE.PointLight(0xff7a3a,0,sc*.9);lt.position.set(0,.2*sc,.5*sc);e.m.add(lt);e.ilt=lt;
@@ -3963,18 +3963,25 @@ function aegGait(e,c,a){const H=e.ex&&e.ex.hl;if(H)for(const L of H){const k=c+L
 // AEGIR alternates: GUARD (giant claw held in front, frontal damage is blocked — loud sparks show it; enough blocked damage = GUARD BREAK stagger)
 // and ATTACK (claw raised, body open, it hurls ground-skimming slash waves). The small claw snaps up close.
 const SLASH=[];
-function fireSlash(from,dir,by){const m=new THREE.Mesh(new THREE.TorusGeometry(3.2,.3,6,26,Math.PI),mkAdd(0xcff4ff,.85));m.position.set(from.x,0,from.z);m.rotation.y=Math.atan2(dir.x,dir.z);onTop(m);scene.add(m);
-  const c=new THREE.Mesh(new THREE.TorusGeometry(3.2,.12,6,26,Math.PI),new THREE.MeshBasicMaterial({color:0xffffff}));m.add(c);SLASH.push({m,p:new V(from.x,0,from.z),d:dir.clone().setY(0).normalize(),t:0,hit:false,by})}
+/* AEGIR's flying slash: a standing crescent blade of light (tilted like a sword stroke) that skims toward the player, with two fading after-images */
+let SLG=null;function slashGeo(){if(SLG)return SLG;const sh=new THREE.Shape(),N=20,a0=35*Math.PI/180,a1=Math.PI-a0,b0=Math.atan2(1.32+4.802,3.6),b1=Math.PI-b0;
+  for(let i=0;i<=N;i++){const a=a0+(a1-a0)*i/N,x=4.4*Math.cos(a),y=-1.2+4.4*Math.sin(a)-2.3;i?sh.lineTo(x,y):sh.moveTo(x,y)}
+  for(let i=N;i>=0;i--){const a=b0+(b1-b0)*i/N;sh.lineTo(7.102*Math.cos(a),-4.802+7.102*Math.sin(a)-2.3)}return SLG=new THREE.ShapeGeometry(sh)}
+function fireSlash(from,dir,by,tilt){const g=new THREE.Group(),d=dir.clone().setY(0).normalize();g.position.set(from.x,2.4,from.z);g.rotation.y=Math.atan2(d.x,d.z);scene.add(g);const ms=[];
+  const tl=tilt==null?(rnd()<.5?-1:1)*(.35+rnd()*.35):tilt;
+  [[0,.9,1,0xcff4ff],[-1.4,.45,.96,0x8fd8ff],[-2.8,.22,.92,0x5ab8ff]].forEach(([z,o,k,c])=>{const m=new THREE.Mesh(slashGeo(),mkAdd(c,o));m.position.z=z;m.rotation.z=tl;m.scale.setScalar(k);g.add(m);ms.push([m,o])});
+  {const c=new THREE.Mesh(slashGeo(),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false,side:THREE.DoubleSide}));c.scale.set(.86,.62,1);c.position.set(0,.5,.05);ms[0][0].add(c);ms.push([c,.95])}
+  SLASH.push({m:g,ms,p:new V(from.x,0,from.z),d,t:0,hit:false,by})}
 // a round hitting a physical shield: AP throws a burst of hot sparks and an orange flash, EN splashes a blue ring of light across it
 const SHF=[];let shfi=0;
 function shHit(pos,nrm,am){if(am!=='AP'&&am!=='EN'){spark(pos,2,6);return}const EN=am==='EN';let q=SHF[shfi%12];if(!q){const m=new THREE.Mesh(new THREE.RingGeometry(.25,1,28),mkAdd(0xffffff,.9));m.visible=false;scene.add(m);q={m,t:9,s:1};SHF[shfi%12]=q}shfi++;
   q.m.material.color.setHex(EN?0x7fe8ff:0xffb040);q.m.position.copy(pos).addScaledVector(nrm,.25);q.m.lookAt(tv.copy(q.m.position).add(nrm));q.t=0;q.s=EN?2.4:1.5;q.m.visible=true;
   if(EN){spark(pos,5,7);if(rnd()<.5)puff(tv.copy(pos),.7,0x9ff0ff,.5)}else spark(pos,12,18)}
 function shHitTick(dt){for(const q of SHF){if(!q||q.t>.22)continue;q.t+=dt;const k=Math.min(1,q.t/.22);q.m.scale.setScalar(q.s*(.35+.9*k));q.m.material.opacity=.95*(1-k);if(k>=1)q.m.visible=false}}
-function slashTick(dt){shHitTick(dt);for(let i=SLASH.length-1;i>=0;i--){const q=SLASH[i];q.t+=dt;q.p.addScaledVector(q.d,32*dt);q.m.position.copy(q.p);q.m.material.opacity=.85*Math.min(1,(1.7-q.t)/.3);if(rnd()<.6)puff(t3.set(q.p.x+(rnd()-.5)*4,.3,q.p.z+(rnd()-.5)*4),1,0xe8f2f8,1);
+function slashTick(dt){shHitTick(dt);for(let i=SLASH.length-1;i>=0;i--){const q=SLASH[i];q.t+=dt;q.p.addScaledVector(q.d,32*dt);q.m.position.set(q.p.x,2.4,q.p.z);{const f=Math.min(1,(1.7-q.t)/.3,q.t/.08);for(const [m,o] of q.ms)m.material.opacity=o*f}if(rnd()<.6)puff(t3.set(q.p.x+(rnd()-.5)*4,.3,q.p.z+(rnd()-.5)*4),1,0xe8f2f8,1);
   propsAoe(q.p,3,600);const dx=P.pos.x-q.p.x,dz=P.pos.z-q.p.z,along=dx*q.d.x+dz*q.d.z,lat=Math.abs(-dx*q.d.z+dz*q.d.x);
-  if(!q.hit&&Math.abs(along)<1.6&&lat<3.4&&P.y<3){q.hit=true;t2.set(-q.d.x,0,-q.d.z);damage(190,t2,P.pos.clone().setY(2),q.by);P.vel.addScaledVector(q.d,14)}
-  if(q.t>1.7||inBld(q.p.clone().setY(1),0)){scene.remove(q.m);q.m.geometry.dispose();SLASH.splice(i,1)}}}
+  if(!q.hit&&Math.abs(along)<1.6&&lat<3.4&&P.y<4.2){q.hit=true;t2.set(-q.d.x,0,-q.d.z);damage(190,t2,P.pos.clone().setY(2),q.by);P.vel.addScaledVector(q.d,14)}
+  if(q.t>1.7||inBld(q.p.clone().setY(1),0)){scene.remove(q.m);for(const [m] of q.ms)m.material.dispose();SLASH.splice(i,1)}}}
 function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=e.ex.cl,BG=C.find(c=>c.big),SM=C.find(c=>!c.big);
   if(!e.cs){e.cs='guard';e.ct=0;e.gm=0}e.ct+=dt;const GT=e.max*(ph>=2?.09:.12);
   if(e.lhp==null)e.lhp=e.hp;const dmg=e.lhp-e.hp;
@@ -3984,19 +3991,41 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
     else if(e.cs==='stagger')e.hp-=dmg*.3}
   e.lhp=e.hp;
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;e.tyaw=la(e.tyaw,ty,dt*(e.cs==='stagger'?0:1.6));
-  if(e.cs!=='stagger'){e.sdT=(e.sdT||0)-dt;if(e.sdT<=0){e.sdT=2.5+rnd()*2;e.sdir=rnd()<.5?-1:1}const fxw=Math.sin(e.tyaw),fzw=Math.cos(e.tyaw),lx=fzw,lz=-fxw,rad=e.cs==='guard'?(d>16?.4:d<9?-.3:0):(d>30?.3:d<18?-.4:0),lsp=e.spd*(e.cs==='guard'?1.1:1.6);
+  if(e.cs==='guard'||e.cs==='attack'){e.sdT=(e.sdT||0)-dt;if(e.sdT<=0){e.sdT=2.5+rnd()*2;e.sdir=rnd()<.5?-1:1}const fxw=Math.sin(e.tyaw),fzw=Math.cos(e.tyaw),lx=fzw,lz=-fxw,rad=e.cs==='guard'?(d>16?.4:d<9?-.3:0):(d>30?.3:d<18?-.4:0),lsp=e.spd*(e.cs==='guard'?1.1:1.6);
     p.x+=(lx*e.sdir+fxw*rad)*lsp*dt;p.z+=(lz*e.sdir+fzw*rad)*lsp*dt;if(Math.hypot(p.x,p.z)>ARENA-10)e.sdir*=-1}
   // poses
   if(e.sl>0)e.sl-=dt;const sk=e.sl>0?Math.sin((1-e.sl/.5)*Math.PI):0,snap=Math.max(0,Math.sin(now*2.6+e.ph));e.sw=Math.max(0,(e.sw||0)-dt);const swk=e.sw>0?Math.sin((1-e.sw/.45)*Math.PI):0;
   if(!e.gsh){const g=new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:0x8fe0ff,transparent:true,opacity:.0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));e.gsh=g;scene.add(g);bossFx.push(g)}
   {const gk=e.cs==='guard'?1:0;e.gk2=(e.gk2||0)+(gk-(e.gk2||0))*Math.min(1,dt*6);const fx=Math.sin(e.m.rotation.y),fz=Math.cos(e.m.rotation.y),R2=e.r*1.05;e.gsh.position.set(p.x+fx*R2*1.05,e.y+e.r*.35,p.z+fz*R2*1.05);e.gsh.rotation.set(0,e.m.rotation.y,0);e.gsh.scale.set(e.r*1.15,e.r*.95,1);e.gsh.material.opacity=e.gk2*(.12+.05*Math.sin(now*4))+(now-(e.gk||0)<.12?.35:0);e.gsh.visible=e.gk2>.02}
-  if(e.cs==='guard'){BG.arm.rotation.y=-.95;BG.up.rotation.x=-.55;BG.fo.rotation.y=-1.05;BG.fo.rotation.x=-.15;BG.fin.rotation.y=.05}
+  if(e.cs==='slam'){const w=Math.min(1,e.ct/.9),hit=e.ct>.9?Math.max(0,1-(e.ct-.9)*1.5):0;BG.arm.rotation.y=.2;BG.up.rotation.x=e.ct<.9?-.5-.95*w:.45*hit;BG.fo.rotation.y=-.1;BG.fo.rotation.x=e.ct<.9?-.4*w:.4;BG.fin.rotation.y=.3}
+  else if(e.cs==='rush'){BG.arm.rotation.y=-.7;BG.up.rotation.x=-.3;BG.fo.rotation.y=-.6;BG.fo.rotation.x=0;BG.fin.rotation.y=.1+snap*.4}
+  else if(e.cs==='guard'){BG.arm.rotation.y=-.95;BG.up.rotation.x=-.55;BG.fo.rotation.y=-1.05;BG.fo.rotation.x=-.15;BG.fin.rotation.y=.05}
   else if(e.cs==='attack'){BG.arm.rotation.y=.25-swk*1.1;BG.up.rotation.x=-1.0+swk*.9;BG.fo.rotation.y=-.2-swk*.5;BG.fo.rotation.x=-.3+swk*.6;BG.fin.rotation.y=.2+snap*.4}
   else{BG.arm.rotation.y=.4;BG.up.rotation.x=.55;BG.fo.rotation.y=-.1;BG.fo.rotation.x=.5;e.bodyG.position.y=e.y-.6}
   if(e.cs!=='stagger')e.bodyG.position.y=e.y;
   SM.arm.rotation.y=-.3;SM.up.rotation.x=-.3-sk*.9;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15+sk*.7;SM.fin.rotation.y=-(.15+snap*.5);
   // state machine
-  if(e.cs==='guard'){if(e.ct>(ph>=1?4:5)){e.cs='attack';e.ct=0;e.sn=ph>=2?5:ph>=1?4:3;e.sT=.7;mimi('AEGIR が鋏を振り上げました！ 斬撃が来ます')}}
+  if(e.cs==='guard'){if(e.ct>(ph>=1?3.5:4.5)){/* what comes after a guard: slashes most often; the ground slam from PHASE 2, the sideways rush any time (never the same move twice running) */
+      const opts=['attack','attack','rush'];if(ph>=1)opts.push('slam','slam');let nx=opts[Math.floor(rnd()*opts.length)];if(nx===e.lastM&&nx!=='attack')nx='attack';e.lastM=nx;e.cs=nx;e.ct=0;
+      if(nx==='attack'){e.sn=ph>=2?5:ph>=1?4:3;e.sT=.7;mimi('AEGIR が鋏を振り上げました！ 斬撃が飛んできます')}
+      else if(nx==='slam'){e.sa=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);mimi('AEGIR が大鋏を高く掲げました！ 正面の線から離れてください')}
+      else{e.ra=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);e.rhit=false;e.rgo=false;mimi('AEGIR が横向きに構えました！ 突進してきます')}}}
+  else if(e.cs==='slam'){/* the big claw goes up (a frost line on the ground shows where), then smashes down: ice bursts run out along the line (three lines from PHASE 3) */
+    if(e.ct<.75)e.sa=la(e.sa,Math.atan2(P.pos.x-p.x,P.pos.z-p.z),dt*2);e.tyaw=e.sa;
+    if(!e.sln){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),mkAdd(0x8fe0ff,.5));m.geometry.rotateX(-Math.PI/2);m.geometry.translate(0,0,.5);onTop(m);scene.add(m);bossFx.push(m);e.sln=m}
+    const L=(ph>=2?13:10)*3.6,on=e.ct<.9;e.sln.visible=on;if(on){e.sln.position.set(p.x+Math.sin(e.sa)*(e.r+1),.1,p.z+Math.cos(e.sa)*(e.r+1));e.sln.rotation.y=e.sa;e.sln.scale.set(2.6+(ph>=2?3:0),1,L);e.sln.material.opacity=.25+.3*Math.max(0,Math.sin(e.ct*14))}
+    if(e.ct>=.9&&!e.sgo){e.sgo=1;SFX.bossLand(p);shake=Math.max(shake,.9);const lines=ph>=2?[-.32,0,.32]:[0],n=ph>=2?13:10;
+      for(const o of lines)for(let q=0;q<n;q++)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;const a=e.sa+o,r=e.r+1.8+q*3.6,c=new V(p.x+Math.sin(a)*r,1,p.z+Math.cos(a)*r);if(inBld(c,0))return;
+        explode(c,1.4,true);for(let k=0;k<2;k++)puff(tv.set(c.x+(rnd()-.5)*2,.6,c.z+(rnd()-.5)*2),1.6,0xe8f4fa,1.6);propsAoe(c,3,400);
+        if(!e.shit&&Math.hypot(P.pos.x-c.x,P.pos.z-c.z)<3.2&&P.y<4){e.shit=1;t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(180,t2,P.pos.clone().setY(2),'AEGIRの叩きつけ');P.vy=Math.max(P.vy,8)}},q*60)}
+    if(e.ct>2.2){e.cs='guard';e.ct=0;e.sgo=0;e.shit=0}}
+  else if(e.cs==='rush'){/* turns side-on and scuttles across at speed, straight through where the player was; open to fire from every side while it runs */
+    const ry=e.ra+Math.PI/2;e.tyaw=ry;if(e.ct<.7){if(rnd()<dt*14)puff(tv.set(p.x+(rnd()-.5)*e.r*2,.4,p.z+(rnd()-.5)*e.r*2),1.4,0xe8f0f4,.8);p.x+=(rnd()-.5)*.08;p.z+=(rnd()-.5)*.08}
+    else if(e.ct<2.1){if(!e.rgo){e.rgo=1;bossVoice(e,p,.5,.8);SFX.clank(true)}const v=(ph>=2?36:30)*dt,nx=p.x+Math.sin(e.ra)*v,nz=p.z+Math.cos(e.ra)*v;
+      if(Math.hypot(nx,nz)>ARENA-8||inBld(tv.set(nx,1,nz),e.r*.6)){e.ct=2.1}else{p.x=nx;p.z=nz;e.wp=(e.wp||0)+v*.6}
+      if(rnd()<dt*30)puff(tv.set(p.x+(rnd()-.5)*e.r*2,.4,p.z+(rnd()-.5)*e.r*2),1.8,0xe8f0f4,1);propsAoe(p,e.r+1,800);
+      if(!e.rhit&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<e.r+2.2&&P.y<5){e.rhit=true;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?260:220,t2,P.pos.clone().setY(2),'AEGIRの横ばい突進',1);P.vel.addScaledVector(t2,-24);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1)}}
+    else if(e.ct>2.8){e.cs='guard';e.ct=0}}
   else if(e.cs==='attack'){e.sT-=dt;if(e.sT<=0&&e.sn>0){e.sn--;e.sT=ph>=2?.7:.9;e.sw=.45;setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;BG.g.getWorldPosition(t3);const a=Math.atan2(P.pos.x-t3.x,P.pos.z-t3.z)+(rnd()-.5)*.15;fireSlash(t3,new V(Math.sin(a),0,Math.cos(a)),'AEGIRの斬撃');if(ph>=2){for(const o of[-.35,.35])fireSlash(t3,new V(Math.sin(a+o),0,Math.cos(a+o)),'AEGIRの斬撃')}play('bshot',sp(t3,.6,.5));SFX.clank(true);shake=Math.max(shake,.3)},220)}
     if(e.sn<=0&&e.sT<-1){e.cs='guard';e.ct=0}}
   else{if(rnd()<.2)spark(t3.set(p.x+(rnd()-.5)*5,p.y+1,p.z+(rnd()-.5)*5),1,6);if(e.ct>3){e.cs='attack';e.ct=0;e.sn=ph>=1?4:3;e.sT=.6}}
@@ -4080,19 +4109,22 @@ function bossWhale(e,p,d,dt){if(e.kind!=='whale')return false;const ph=e.phs||0,
   e.wt+=dt;let pitch=0,roll=0;
   if(e.ws==='cruise'){const sd=e.ph>3?1:-1,want=d>40?1:d<28?-1:0,ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),vx=ux*want-uz*sd,vz=uz*want+ux*sd;p.x+=vx*e.spd*2.6*dt;p.z+=vz*e.spd*2.6*dt;
     e.tyaw=la(e.tyaw,Math.atan2(vx,vz),dt*1.2);roll=-sd*.25;e.alt+=(24-e.alt)*Math.min(1,dt*1.2);const busy=whaleSp(e,p,d,dt,ph,X);
-    if(!busy)e.bcd-=dt;if(e.bcd<=0){e.bcd=(ph>=2?1.8:ph>=1?2.4:3);curVol=++eVol;for(const pt of X.ports){pt.o.getWorldPosition(t3);const side=pt.sd*(Math.cos(e.tyaw)*(P.pos.x-p.x)-Math.sin(e.tyaw)*(P.pos.z-p.z))>0;if(!side&&ph<2)continue;
+    if(!busy)e.bcd-=dt;if(e.bcd<=0){e.bcd=(ph>=2?1.5:ph>=1?2:2.6);curVol=++eVol;for(const pt of X.ports){pt.o.getWorldPosition(t3);const side=pt.sd*(Math.cos(e.tyaw)*(P.pos.x-p.x)-Math.sin(e.tyaw)*(P.pos.z-p.z))>0;if(!side&&ph<2)continue;
         const ax=P.pos.x-t3.x,az=P.pos.z-t3.z,a0=Math.atan2(ax,az),dy=(P.y+2-t3.y)/Math.hypot(ax,az);for(let q=-2;q<=2;q++){const a=a0+q*.13;eShoot(e,t2.set(Math.sin(a),dy,Math.cos(a)).normalize(),13+Math.abs(q),55,'mag',2.6,t3.clone())}}curVol=0;SFX.bossShot(p)}
-    if(!busy&&e.ws==='cruise')e.ccd-=dt;if(e.ccd<=0&&d>14&&!busy&&e.ws==='cruise'){e.ws='aim';e.wt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);e.chain=ph>=2?2:1;mimi('BALDR の突撃です！ 赤い線から離れてください');bossVoice(e,p,.6,.6)}}
+    if(!busy&&e.ws==='cruise')e.ccd-=dt;if(e.ccd<=0&&d>14&&!busy&&e.ws==='cruise'){e.ws='aim';e.wt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);e.chain=ph>=2?3:2;mimi('BALDR の突撃です！ 赤い線から離れてください');bossVoice(e,p,.6,.6)}}
   else if(e.ws==='aim'){t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(t2,Math.min(1,dt*3)).normalize();e.tyaw=Math.atan2(e.bdir.x,e.bdir.z);e.alt+=(14-e.alt)*Math.min(1,dt*2);pitch=.18;
     const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=e.tyaw;W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));if(e.wt>1.2){e.ws='dive';e.wt=0;dropFx(e.wl);e.wl=null;SFX.thrust(true);e.tr=Math.min(60,d+14)}}
   else if(e.ws==='dive'){const v=ph>=1?40:34;p.x+=e.bdir.x*v*dt;p.z+=e.bdir.z*v*dt;e.tr-=v*dt;e.alt+=(4.6-e.alt)*Math.min(1,dt*4);pitch=.12;
     if(e.alt<7){propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*5,.5,p.z-e.bdir.z*4+(rnd()-.5)*5),2+rnd(),0xe8f0f4,1.5);if(rnd()<.5)spark(t3.set(p.x,.4,p.z),2,10);shake=Math.max(shake,.4)}
+    if(ph>=1){e.dbT=(e.dbT||0)-dt;if(e.dbT<=0){e.dbT=.32;X.blow.getWorldPosition(t3);for(const sd of[-1,1]){const a=Math.atan2(e.bdir.x,e.bdir.z)+sd*Math.PI/2,r=6+rnd()*6;lobShell(t3.clone(),new V(p.x+Math.sin(a)*r,0,p.z+Math.cos(a)*r),'BALDRの氷弾',{ice:1,T:1.1,R:4,dmg:120,h:8,sz:2.2})}}}
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<6&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?400:340,t2,P.pos.clone().setY(2),'BALDRの突撃');P.vel.addScaledVector(t2,-28);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1.2)}
-    t3.set(p.x+e.bdir.x*(e.r+1),1.5,p.z+e.bdir.z*(e.r+1));if(e.tr<=0||(e.alt<7&&inBld(t3,1))||Math.hypot(t3.x,t3.z)>ARENA-3){e.ws='stuck';e.wt=0;explode(t3.clone().setY(1),3,true);SFX.bossLand(t3);shake=Math.max(shake,1.3);for(let k=0;k<18;k++)puff(t3.clone().set(t3.x+(rnd()-.5)*10,.6,t3.z+(rnd()-.5)*10),2.5,0xe8f0f4,2);mimi('BALDR が地面にはまりました！ 今がチャンスです！')}}
+    t3.set(p.x+e.bdir.x*(e.r+1),1.5,p.z+e.bdir.z*(e.r+1));if(e.tr<=0||(e.alt<7&&inBld(t3,1))||Math.hypot(t3.x,t3.z)>ARENA-3){e.ws='rise';e.wt=0;explode(t3.clone().setY(1),3,true);SFX.bossLand(t3);shake=Math.max(shake,1.1);for(let k=0;k<12;k++)puff(t3.clone().set(t3.x+(rnd()-.5)*10,.6,t3.z+(rnd()-.5)*10),2.5,0xe8f0f4,2);if(ph>=1)bossBarrage(e,t3,ph>=2?18:12,13)}}
   else if(e.ws==='song'){e.alt+=(20-e.alt)*Math.min(1,dt*1.5);X.halo.rotation.y+=dt*8;X.hg.material.opacity=.5+.3*Math.sin(now*10);X.hg.scale.setScalar(1.3+.15*Math.sin(now*6));roll=Math.sin(e.wt*2)*.08;pitch=-.08;
     const dur=ph>=2?4.2:3.4;if(e.wt>.8&&e.wt<.8+dur){e.sT-=dt;if(e.sT<=0){e.sT=.11;const arms=ph>=2?5:4,dS=e.wt<.8+dur/2?1:-1;e.sa+=dS*.23;const o=_pv.set(p.x,e.alt+1,p.z),RR=Math.max(18,Math.min(45,d)),dy=-(o.y-2)/RR;curVol=++eVol;
       for(let k=0;k<arms;k++){const a=e.sa+k*TAU/arms;eShoot(e,t2.set(Math.sin(a),dy,Math.cos(a)).normalize(),17,55,'mag',2.4,o.clone())}curVol=0;if(rnd()<.3)SFX.bossShot(p)}}
     if(e.wt>dur+1.4){e.ws='cruise';e.wt=0;e.sp=null;X.hg.material.opacity=.35;X.hg.scale.setScalar(1);e.spc=(ph>=2?4.5:5.5)+rnd()*1.5;e.bcd=1.5}}
+  else if(e.ws==='rise'){/* no longer gets stuck: pulls straight back up out of the dive and goes again (or back to cruising) */e.alt+=(18-e.alt)*Math.min(1,dt*2.5);pitch=-.3*(1-e.wt/.9);
+    if(e.wt>.9){if(--e.chain>0){e.ws='aim';e.wt=.4;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9)}else{e.ws='cruise';e.wt=0;e.ccd=(ph>=2?4.5:ph>=1?5.5:7)+rnd()*2;e.bcd=1}}}
   else if(e.ws==='stuck'){e.alt+=(3.2-e.alt)*Math.min(1,dt*6);pitch=.32;if(e.wt>(ph>=2?1.6:2.2)){e.ws='thrash';e.wt=0;bossVoice(e,p,.7,.7)}}
   else if(e.ws==='thrash'){pitch=.32*(1-e.wt/.9);roll=Math.sin(e.wt*30)*.35;e.tyaw+=Math.sin(e.wt*26)*.05;shake=Math.max(shake,.5);if(rnd()<.8)puff(t3.set(p.x+(rnd()-.5)*10,.6,p.z+(rnd()-.5)*10),2,0xe8f0f4,2.5);
     if(e.wt>.9){if(--e.chain>0){e.ws='aim';e.wt=.3;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9)}else{e.ws='cruise';e.wt=0;e.ccd=(ph>=2?5:ph>=1?6.5:8)+rnd()*2;e.bcd=1.2;if(d<e.r+6){bossBarrage(e,p,16,12)}}}}
@@ -4558,7 +4590,7 @@ function nextWave(){
   sub++;wave=(stage-1)*4+sub;toSpawn=[];sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
   if((MAP==='deadcity'||MAP==='desert')&&!demo){DCQ=dcWave(stage,sub);if(DCQ){for(const q of DCQ)toSpawn.push(...q.types);banner(stageLabel());return}}
   const mix=(t,n)=>{for(let i=0;i<n;i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,t)};
-  if(MAP==='harbor'&&!demo){/* FROZEN HARBOR: its own creatures carry the fight (Mjöll the most), with only a few city bugs mixed in */for(let i=0;i<8+Math.floor(wave*2.2);i++)toSpawn.push('mjoll');mix('drifa',5+Math.floor(wave*1.3));mix('drone',4+Math.floor(wave*1.2));mix('kolga',Math.min(4,1+Math.floor(wave*.3)));mix('manta',Math.min(4,1+Math.floor(wave*.3)));mix('shooter',2+Math.floor(wave*.5));banner(stageLabel());return}
+  if(MAP==='harbor'&&!demo){/* FROZEN HARBOR: its own creatures carry the fight (Mjöll the most, then Kólga; Rán fewer), with only a few city bugs mixed in */for(let i=0;i<8+Math.floor(wave*2.2);i++)toSpawn.push('mjoll');mix('drifa',5+Math.floor(wave*1.3));mix('drone',4+Math.floor(wave*1.2));mix('kolga',Math.min(12,3+Math.floor(wave*.8)));mix('manta',Math.min(5,1+Math.floor(wave*.35)));mix('shooter',2+Math.floor(wave*.5));banner(stageLabel());return}
   for(let i=0;i<28+wave*9;i++)toSpawn.push('drone');
   if(wave>=2)mix('flyer',2+Math.floor(wave*.8));if(stage>=2)mix('mortar',1+Math.floor(stage*.7));if(stage>=3){/* Ullr come as a team of three (they stay together in one squad) */for(let g=0;g<Math.max(1,Math.floor(stage*.6));g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'sniper','sniper','sniper');mix('guard',2+Math.floor(stage*.8))}
   if(MAP==='harbor'){mix('manta',1+Math.floor(wave*.35));mix('drifa',4+Math.floor(wave*1.2));mix('mjoll',3+Math.floor(wave*.8));mix('kolga',1+Math.floor(wave*.45))}
@@ -5148,7 +5180,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=262;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=263;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5488,8 +5520,8 @@ const DEXE=[{k:'drone',n:'Surtling',j:'爆発虫',d:'群れで押し寄せ、取
   {k:'boss_hrungnir',map:'desert',n:'HRUNGNIR',j:'巨蠍',d:'灼熱砂漠の入口を守る巨大な蠍。巨体で連続で突っ込んでくる。尾を叩きつけて毒だまりを残し、鋏で砂を浴びせる。',a:'突撃・尾撃・砂かけ・毒弾'},
   {k:'boss_nidhogg',map:'desert',n:'NIDHOGG',j:'大砂蟲',d:'砂の海を泳ぐ巨大な蟲。潜っている間は一切の攻撃を受け付けず、足元から突き上げてくる。',a:'奇襲・岩石弾'},
   {k:'boss_turtle',map:'desert',n:'SURTR',j:'火山甲獣',d:'灼熱砂漠の主。背負った火山を噴火させ、溶岩弾を雨のように降らせる。近づくと甲羅を叩きつけて衝撃波を放つ。',a:'噴火爆撃・衝撃波・火炎弾'},
-  {k:'boss_crab',map:'harbor',n:'AEGIR',j:'氷殻蟹',d:'凍結港湾の主。体より大きな片方の鋏を盾にして迫り、正面からの攻撃を受け止める。鋏を振り上げると盾が外れ、地を這う斬撃を連続で飛ばす。鋏に攻撃を溜め続けるとガードブレイクで崩れる。',a:'斬撃・鋏・氷の泡弾・氷弾'},
-  {k:'boss_whale',map:'harbor',n:'BALDR',j:'白鯨',d:'光輪を戴き空を泳ぐ白い巨鯨。脇腹の砲門から弾幕を放ち、地面を削りながら突撃してくる。突撃の後は地面にはまって一瞬動けない。',a:'弾幕・突撃'},
+  {k:'boss_crab',map:'harbor',n:'AEGIR',j:'氷殻蟹',d:'凍結港湾の主。体より大きな片方の鋏を盾にして迫り、正面からの攻撃を受け止める。鋏を振り上げると盾が外れ、三日月形の斬撃を連続で飛ばす。大鋏を地面に叩きつけて氷を走らせたり、横向きになって突進したりもする。鋏に攻撃を溜め続けるとガードブレイクで崩れる。',a:'斬撃・叩きつけ・横ばい突進・鋏・氷の泡弾・氷弾'},
+  {k:'boss_whale',map:'harbor',n:'BALDR',j:'白鯨',d:'光輪を戴き空を泳ぐ白い巨鯨。脇腹の砲門から弾幕を放ち、地面を削りながら何度も続けて突撃してくる。突撃の後はすぐに空へ戻る。',a:'弾幕・突撃・氷弾'},
   {k:'boss_naglfar',map:'harbor',n:'NAGLFAR',j:'寄生砕氷船',d:'凍結港湾の沖に漂う、触手の化け物に寄生された砕氷船。甲板の砲台で埠頭を砲撃し、海から触手を伸ばして叩きつける。触手へのダメージは船体にも通る。',a:'艦砲・触手'}];
 let DEX={};try{DEX=JSON.parse(localStorage.getItem('rg_dex')||'{}')}catch(e){}
 function dexAdd(e){if(!demo&&!TUT&&!TEST)RK.k++;const k=e.type==='boss'?'boss_'+(e.kind||'quad'):e.type;DEX[k]=(DEX[k]||0)+1;try{localStorage.setItem('rg_dex',JSON.stringify(DEX))}catch(_){}}
@@ -5792,7 +5824,7 @@ const IMPL={
   w_cq:{ty:'atk',n:'近距離強化',e:'近距離の威力',b:[3,4,5]},
   w_ex:{ty:'atk',n:'爆発強化',e:'爆発の威力',b:[3,4,5]},
   w_bm:{ty:'atk',n:'ビーム強化',e:'ビームの威力',b:[3,4,5]},
-  boss:{ty:'atk',n:'対ボス照準',e:'ボスへの威力',b:[5,6.5,8]},
+  boss:{ty:'atk',n:'対ボス照準',e:'ボスへの威力',b:[3,4,5]},
   hp:{ty:'def',n:'装甲増設',e:'最大HP',b:[4,5.5,7]},
   arm:{ty:'def',n:'衝撃吸収',e:'受けるダメージ',b:[2,2.5,3],neg:1},
   arEx:{ty:'def',n:'耐爆装甲',e:'爆発から受けるダメージ',b:[5,6.5,8],neg:1},
