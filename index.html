@@ -3412,8 +3412,8 @@ function bossCall(e,p,d,dt){if(e.type!=='boss')return false;
   if(!e.call&&RUN.bInit&&!intro&&e.m.visible&&!(e.mat>0)){/* no entrance cut-scene (test / drop-in off): roar on arrival */e.call={t:0,init:1};RUN.callT=RUN.t}
   const c=e.call;if(!c)return false;c.t+=dt;const t4=4.2+c.t,rr=t4<4.55?(t4-4.2)/.35:t4<6.3?1:Math.max(0,1-(t4-6.3)/.5);
   if(!c.v){c.v=1;if(e.kind==='nidhogg')play('wormShriek',sp(p,1.6,.5));else bossVoice(e,null,1.6);const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;toast(c.init?eName(e)+' が手下を呼んだ！':eName(e)+' が増援を呼んだ！')}
-  if(c.t>=.6&&!c.g){c.g=1;bossGates(e,c.init?RUN.bInit:bossCallList().slice(0,Math.max(4,6+stage*2+2-bossMinions())));if(c.init)RUN.bInit=null}
-  shake=Math.max(shake,.7*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,MAP==='harbor'?0xe8f0f4:0x5a4a3a,1);
+  if(c.t>=.6&&!c.g){c.g=1;if(c.harb&&e.kind==='naglfar'){for(const t of bossCallList())toSpawn.push(t);sqT=24}else bossGates(e,c.init?RUN.bInit:bossCallList().slice(0,Math.max(4,6+stage*2+2-bossMinions())));if(c.init)RUN.bInit=null}
+  shake=Math.max(shake,(MAP==='harbor'?.3:.7)*rr);if(rnd()<.4*rr)puff(tv.set(p.x+(rnd()-.5)*e.r*2.5,.5,p.z+(rnd()-.5)*e.r*2.5),2.2,MAP==='harbor'?0xe8f0f4:0x5a4a3a,1);
   if(e.kind==='nidhogg'){const X=e.ex;e.ext=1;e.hid=false;wormPose(e,1,6-4.5*rr+Math.sin(now*31)*.6*rr,1+.12*rr);if(X.nm){X.nm.U.wO.value+=((.3+.6*rr)-X.nm.U.wO.value)*Math.min(1,dt*8);X.nm.U.wP.value=0}}
   else{/* turn to face the player while roaring */const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.kind!=='turtle'&&e.kind!=='arma'){e.m.rotation.y=la(e.m.rotation.y,ty,dt*3);if(e.yaw!=null)e.yaw=e.m.rotation.y}if(e.tyaw!=null)e.tyaw=la(e.tyaw,ty,dt*3);roarPose(e,p,rr,t4,c)}
   if(c.t>=BCALL_T){e.call=null;if(e.ru)e.ru.uM.value=0;if(e.mdl)e.mdl.rotation.x=0;if(!e.ru&&e.bodyG&&e.kind!=='whale'&&e.kind!=='naglfar')e.bodyG.rotation.x=0;if(e.kind==='hrungnir')roarPose(e,p,0,0,c);if(e.kind==='naglfar'&&e.ex.sh)e.ex.sh.rotation.set(.05,0,.1);if(e.kind==='whale'){e.ex.hg.material.opacity=.35;e.ex.hg.scale.setScalar(1)}}
@@ -3429,16 +3429,15 @@ function roarPose(e,p,rr,t4,S){
   /* AEGIR: rears back on its legs, big claw thrown high and wide, the small claw and the big claw's pincer snapping (clack clack) */
   if(e.kind==='crab'&&e.ex&&e.ex.cl&&rr>0){const C=e.ex.cl,BG=C.find(c=>c.big),SM=C.find(c=>!c.big),k=rr*rr*(3-2*rr),sn=t4>4.9&&t4<6.3?((t4-4.9)/.2)%1<.45:false;
     if(sn&&!S.csn){play('clack',{...sp(p,1.8,.6),rate:.75+rnd()*.1});shake=Math.max(shake,.6)}S.csn=sn;const tr=Math.sin(now*28)*.03*k;
-    BG.arm.rotation.y=-.95+1.3*k;BG.up.rotation.x=-.55-.95*k+tr;BG.fo.rotation.y=-1.05+.75*k;BG.fo.rotation.x=-.15-.35*k;BG.fin.rotation.y=.05+(sn?0:.55)*k;
-    SM.arm.rotation.y=-.3-.45*k;SM.up.rotation.x=-.3-.9*k-tr;SM.fo.rotation.y=.5;SM.fo.rotation.x=.15-.3*k;SM.fin.rotation.y=-(.15+(sn?0:.6)*k);
-    e.bodyG.rotation.x=-.24*k;e.bodyG.position.y=e.y+.7*k;aegGait(e,now*9,.25*k)}
+    /* both claws raised high at the shoulder (the claw models hang there), a little snap with each clack */BG.arm.rotation.set(-.12-.85*k+tr+(sn?.08:0),-.4+.25*k,0);SM.arm.rotation.set(-.95*k-tr+(sn?.12:0),-.25,0);
+    e.bodyG.rotation.x=-.16*k;e.bodyG.position.y=e.y+.5*k;aegGait(e,now*6,.15*k)}
   /* BALDR: noses up and sings, tail beating hard, the halo flaring and spinning, spray bursting from the blowhole */
-  if(e.kind==='whale'&&e.ex&&rr>0){const X=e.ex,k=rr*rr*(3-2*rr);e.swp=(e.swp||0)+.016*TAU*(1.2+1.8*k);const sw=e.swp;e.tail.rotation.x=Math.sin(sw)*(.45+.35*k);
-    for(const [i,fn] of X.fins.entries()){fn.rotation.z=(i?-1:1)*(Math.sin(sw+1.2)*(.35+.3*k));fn.rotation.x=Math.sin(sw+.4)*.3}e.bodyG.rotation.x=-.38*k+Math.sin(sw-1.4)*.05;e.bodyG.rotation.z*=1-k;
-    X.halo.rotation.y+=.016*(1+10*k);X.hg.material.opacity=.35+.55*k*(.8+.2*Math.sin(now*18));X.hg.scale.setScalar(1+.55*k);
-    if(rnd()<.5*k){X.blow.getWorldPosition(t3);puff(tv.set(t3.x+(rnd()-.5)*2,t3.y+1+rnd()*4,t3.z+(rnd()-.5)*2),2+rnd()*1.5,0xf4faff,5)}}
+  if(e.kind==='whale'&&e.ex&&rr>0){const X=e.ex,k=rr*rr*(3-2*rr);/* calmer than before: a slow, heavy beat (time-based, not per frame) */const sw=now*TAU*(.55+.25*k);e.tail.rotation.x=Math.sin(sw)*(.35+.12*k);
+    for(const [i,fn] of X.fins.entries()){fn.rotation.z=(i?-1:1)*(Math.sin(sw+1.2)*(.3+.08*k));fn.rotation.x=Math.sin(sw+.4)*.18}e.bodyG.rotation.x=-.22*k+Math.sin(sw-1.4)*.03;e.bodyG.rotation.z*=1-k;
+    X.halo.rotation.y+=.016*(1+3*k);X.hg.material.opacity=.35+.4*k*(.9+.1*Math.sin(now*6));X.hg.scale.setScalar(1+.3*k);
+    if(rnd()<.25*k){X.blow.getWorldPosition(t3);puff(tv.set(t3.x+(rnd()-.5)*2,t3.y+1+rnd()*4,t3.z+(rnd()-.5)*2),2+rnd()*1.5,0xf4faff,5)}}
   /* NAGLFAR: the hull heaves and rolls, groaning (its tentacles rear and thrash in the entrance, see shipTentacles) */
-  if(e.kind==='naglfar'&&e.ex&&e.ex.sh&&rr>0&&!S.ten){e.ex.sh.rotation.z=.1+Math.sin(now*7.5)*.06*rr;e.ex.sh.rotation.x=.05-.05*rr}
+  if(e.kind==='naglfar'&&e.ex&&e.ex.sh&&rr>0&&!S.ten){e.ex.sh.rotation.z=.1+Math.sin(now*2.6)*.035*rr;e.ex.sh.rotation.x=.05-.05*rr}
 }
 function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=I.t,e=I.e,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
   // gate: grows huge and stands upright facing the player, swirling
@@ -4127,11 +4126,11 @@ function whaleSp(e,p,d,dt,ph,X){
         const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}lobShell(t3.clone(),new V(tx,0,tz),'BALDRの潮吹き',{ice:1,T:2+rnd()*.6,R:5,dmg:170,h:14,sz:2.8})}}
     if(e.wst>1.6){e.sp=null;e.spc=(ph>=2?4.5:ph>=1?5.5:7)+rnd()*1.5}return true}
   if(e.sp==='halo'){const hg=X.hg;X.halo.getWorldPosition(t3);const dur=ph>=2?4.2:3.4,W=e.warn.userData;W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));
-    if(e.wst<1.3){hg.material.opacity=.35+e.wst*.45;hg.scale.setScalar(1+e.wst*.5);X.halo.rotation.y+=dt*6;e.bp.lerp(t2.set(P.pos.x,0,P.pos.z),Math.min(1,dt*6));e.warn.position.set(e.bp.x,.07,e.bp.z);return true}
+    if(e.wst<1.3){hg.material.opacity=.35+e.wst*.45;hg.scale.setScalar(1+e.wst*.35);X.halo.rotation.y+=dt*2.5;e.bp.lerp(t2.set(P.pos.x,0,P.pos.z),Math.min(1,dt*6));e.warn.position.set(e.bp.x,.07,e.bp.z);return true}
     if(!e.bm){e.bm=new THREE.Mesh(beamGeo,mkAdd(0xffd860,.7));e.bc=new THREE.Mesh(beamGeo,mkAdd(0xfffbe8,.95));scene.add(e.bm,e.bc);bossFx.push(e.bm,e.bc)}
-    if(!e.sf){e.sf=1;play('boomBig',{v:1.1,rate:.9});megaLoop(true);shake=Math.max(shake,.8)}
+    if(!e.sf){e.sf=1;play('boomBig',{v:1.1,rate:.9});megaLoop(true);shake=Math.max(shake,.4)}
     /* the burn spot creeps after the player more slowly than a mech walks, so it can be outrun */const vb=ph>=2?6.5:5.2;tv.set(P.pos.x-e.bp.x,0,P.pos.z-e.bp.z);const L=tv.length();if(L>.01)e.bp.addScaledVector(tv,Math.min(L,vb*dt)/L);e.warn.position.set(e.bp.x,.07,e.bp.z);
-    const to=_pv.set(e.bp.x,0,e.bp.z),dir=t2.copy(to).sub(t3),len=dir.length();dir.normalize();const w=1.8*(1+Math.sin(now*50)*.08)*Math.max(.05,Math.min(1,(e.wst-1.3)/.15,(dur+1.3-e.wst)/.2));
+    const to=_pv.set(e.bp.x,0,e.bp.z),dir=t2.copy(to).sub(t3),len=dir.length();dir.normalize();const w=1.8*(1+Math.sin(now*30)*.03)*Math.max(.05,Math.min(1,(e.wst-1.3)/.15,(dur+1.3-e.wst)/.2));
     for(const [m,k] of[[e.bm,1],[e.bc,.4]]){m.visible=true;m.position.copy(t3);m.quaternion.setFromUnitVectors(up,dir);m.scale.set(w*k,len,w*k)}
     if(rnd()<.8)spark(to,2,10);if(rnd()<.4)puff(tv.set(to.x,.4,to.z),1.6,0x9a9080,1.5);propsAoe(to,2.5,600*dt);
     if(Math.hypot(P.pos.x-e.bp.x,P.pos.z-e.bp.z)<3.4&&P.y<6){t2.set(e.bp.x-P.pos.x,0,e.bp.z-P.pos.z).normalize();damage(300*dt,t2,P.pos.clone().setY(2),'BALDRのヘイロー光線')}
@@ -4141,8 +4140,8 @@ function bossWhale(e,p,d,dt){if(e.kind!=='whale')return false;const ph=e.phs||0,
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null){e.tyaw=ty;e.alt=24;e.ws='cruise';e.wt=0;e.bcd=2;e.ccd=6}
   X.halo.rotation.y+=dt*.8;X.halo.position.y=(X.halo.userData.y0||3.6)+Math.sin(now*2)*.12;{const fast=e.ws==='dive'||e.ws==='aim',f=fast?2.6:1.25;e.swp=(e.swp||0)+dt*f*TAU*.5;const sw=e.swp;e.tail.rotation.x=Math.sin(sw)*(fast?.5:.4);for(const [i,fn] of X.fins.entries()){fn.rotation.z=(i?-1:1)*(Math.sin(sw+1.2)*.35);fn.rotation.x=Math.sin(sw+.4)*.25}e.swB=Math.sin(sw-1.4)}
   e.wt+=dt;let pitch=0,roll=0;
-  if(e.ws==='cruise'){const sd=e.ph>3?1:-1,want=d>40?1:d<28?-1:0,ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),vx=ux*want-uz*sd,vz=uz*want+ux*sd;p.x+=vx*e.spd*2.6*dt;p.z+=vz*e.spd*2.6*dt;
-    e.tyaw=la(e.tyaw,Math.atan2(vx,vz),dt*1.2);roll=-sd*.25;e.alt+=(24-e.alt)*Math.min(1,dt*1.2);const busy=whaleSp(e,p,d,dt,ph,X);
+  if(e.ws==='cruise'){const sd=e.ph>3?1:-1,want=d>40?1:d<28?-1:0,ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),vx=ux*want-uz*sd,vz=uz*want+ux*sd,hb=e.sp==='halo'?.2:1;/* while the halo beam burns it slows right down, levels out and turns its head to the burn spot instead of swimming about */p.x+=vx*e.spd*2.6*hb*dt;p.z+=vz*e.spd*2.6*hb*dt;
+    e.tyaw=la(e.tyaw,hb<1&&e.bp?Math.atan2(e.bp.x-p.x,e.bp.z-p.z):Math.atan2(vx,vz),dt*1.2);roll=-sd*.25*hb;e.alt+=(24-e.alt)*Math.min(1,dt*1.2);const busy=whaleSp(e,p,d,dt,ph,X);
     if(!busy)e.bcd-=dt;if(e.bcd<=0){e.bcd=(ph>=2?1.5:ph>=1?2:2.6);curVol=++eVol;for(const pt of X.ports){pt.o.getWorldPosition(t3);const side=pt.sd*(Math.cos(e.tyaw)*(P.pos.x-p.x)-Math.sin(e.tyaw)*(P.pos.z-p.z))>0;if(!side&&ph<2)continue;
         const ax=P.pos.x-t3.x,az=P.pos.z-t3.z,a0=Math.atan2(ax,az),dy=(P.y+2-t3.y)/Math.hypot(ax,az);for(let q=-2;q<=2;q++){const a=a0+q*.13;eShoot(e,t2.set(Math.sin(a),dy,Math.cos(a)).normalize(),13+Math.abs(q),55,'mag',2.6,t3.clone())}}curVol=0;SFX.bossShot(p)}
     if(!busy&&e.ws==='cruise')e.ccd-=dt;if(e.ccd<=0&&d>14&&!busy&&e.ws==='cruise'){e.ws='aim';e.wt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(9);e.chain=ph>=2?3:2;mimi('BALDR の突撃です！ 赤い線から離れてください');bossVoice(e,p,.6,.6)}}
@@ -5214,7 +5213,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=268;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=269;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6729,7 +6728,7 @@ function update(dt){
       if(e.type==='guard'){const mv=Math.hypot(p.x-(e.lpx??p.x+9),p.z-(e.lpz??p.z));e.lpx=p.x;e.lpz=p.z;if(mv<2&&d>9){/* wedged between buildings: back off to one side, then try again */e.gsd=-(e.gsd||1);e.esc=1.3;e.escD=new V(-tv.x*.6-tv.z*e.gsd,0,-tv.z*.6+tv.x*e.gsd).normalize()}}if(e.type==='boss'){if(d>35&&(e.pd||1e9)-d<1.5&&now-(e.lastJ||-99)>10){e.jcd=Math.min(e.jcd,0);if(e.kind==='quad'||!e.kind)e.fcd=Math.min(e.fcd||0,0)}}else if(e.type!=='shooter'&&d>6&&(e.pd||1e9)-d<1.5){e.stk=(e.stk||0)+1;e.ph=6-e.ph}else e.stk=0;e.pd=d;e.ck=0;
       if(e.stk>=2){e.ph=e.ph>3?1:5;e.stk=0}}
     const ox=p.x,oz=p.z,air=e.type==='flyer'||e.type==='manta'||e.type==='drifa'||e.type==='kolga'||e.kind==='whale',brk=!air&&(e.type==='boss'||e.type==='guard'||e.type==='dvalin'||e.type==='tentacle'||e.type==='gmsl');/* Svalinn, Dvalin and the bosses crash through small obstacles; the others are blocked by them and steer round */
-    pushOut(p,e.type==='guard'?e.r*.6:e.r,air?p.y:0,brk||air||e.hid);{const R0=Math.hypot(p.x,p.z),lim=ARENA-3;if(R0>lim){p.x*=lim/R0;p.z*=lim/R0}}if(brk)for(const pr of props){if(pr.alive&&Math.abs(p.x-pr.x)<pr.hw+e.r*.7&&Math.abs(p.z-pr.z)<pr.hd+e.r*.7)hitProp(pr,(e.type==='boss'?4000:500)*dt)}if(Math.abs(p.x-ox)+Math.abs(p.z-oz)>.001){const sd=e.ph>3?1:-1;p.x+=-tv.z*e.spd*.7*dt*sd;p.z+=tv.x*e.spd*.7*dt*sd}
+    {const bx=p.x,bz=p.z;pushOut(p,e.type==='guard'?e.r*.6:e.r,air?p.y:0,brk||air||e.hid);/* BALDR is huge (r 10): flying into a tall crane used to shove it straight out in one frame (a jump of up to ~10 m that looked like a warp); now it slides clear over a moment */if(e.kind==='whale'){const mx=p.x-bx,mz=p.z-bz,L=Math.hypot(mx,mz),lim=14*dt;if(L>lim){p.x=bx+mx/L*lim;p.z=bz+mz/L*lim}}}{const R0=Math.hypot(p.x,p.z),lim=ARENA-3;if(R0>lim){p.x*=lim/R0;p.z*=lim/R0}}if(brk)for(const pr of props){if(pr.alive&&Math.abs(p.x-pr.x)<pr.hw+e.r*.7&&Math.abs(p.z-pr.z)<pr.hd+e.r*.7)hitProp(pr,(e.type==='boss'?4000:500)*dt)}if(Math.abs(p.x-ox)+Math.abs(p.z-oz)>.001){const sd=e.ph>3?1:-1;p.x+=-tv.z*e.spd*.7*dt*sd;p.z+=tv.x*e.spd*.7*dt*sd}
     if(!(e.pj>0))p.y=(e.hid?-(e.r+6):e.y)+(e.type==='flyer'||e.type==='manta'||(e.type==='drifa'&&!e.dv)?Math.sin(now*1.5+e.ph)*.8:0);}{const mv=e.wlx==null?0:Math.hypot(p.x-e.wlx,p.z-e.wlz);e.wlx=p.x;e.wlz=p.z;e.wa=(e.wa||0)+((Math.min(1,mv/Math.max(dt,1e-4)/Math.max(2,e.spd*.6)))-(e.wa||0))*Math.min(1,dt*5);e.wp+=Math.min(mv*3.2/Math.max(1,e.r*.45),dt*e.spd*1.6)}if(e.type==='boss'){const si=Math.floor(e.wp/Math.PI);if(si!==e.ls){e.ls=si;SFX.bossStep(p);const dd=p.distanceTo(P.pos);if(dd<45)shake=Math.max(shake,.25*(1-dd/45));puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.5,0x5a4a3a,.4)}}if(e.type==='hound'){for(const L of e.legs)L.hip.rotation.x=e.pj>0?(L.hip.position.z>0?-.9:.9):Math.sin(e.wp*1.5+L.ph)*.85}else if(e.type==='skoll'){const mv=e.slx==null?0:Math.hypot(p.x-e.slx,p.z-e.slz);e.slx=p.x;e.slz=p.z;const sp=mv/Math.max(dt,1e-4);e.sa=(e.sa||0)+((Math.min(1,sp/6))-(e.sa||0))*Math.min(1,dt*6);e.gph=(e.gph||0)+Math.min(mv*1.9,dt*28);
       for(const L of e.legs){const c=e.gph+L.ph,sx=Math.sign(L.hip.position.x)||1;L.hip.rotation.y=Math.cos(c)*.34*e.sa;L.hip.rotation.z=sx*Math.max(0,Math.sin(c))*.42*e.sa;L.hip.position.y=L.by}
       const B=e.mdl||null;if(e.ex&&e.ex.claws){const fl=e.dsh>0?1:0;e.cfl=(e.cfl||0)+(fl-(e.cfl||0))*Math.min(1,dt*10);e.ex.claws.forEach((a,i)=>{const sd=i?1:-1;a.rotation.y=sd*(.12*Math.sin(now*2.2+e.ph+i)+.55*e.cfl);a.rotation.x=-.25*e.cfl})}}
@@ -6747,7 +6746,9 @@ function update(dt){
     const r=P.bar>0?3.7:1.6;
     if(Math.hypot(b.m.position.x-P.pos.x,b.m.position.z-P.pos.z)<r&&Math.abs(b.m.position.y-(P.y+2.6))<2.2){t2.copy(b.v).normalize().negate();if(U.sRef&&guardCut(t2)){const tg=nearest(P.pos,90);_pv2.copy(b.m.position);if(tg)t3.copy(tg.m.position).sub(_pv2).normalize();else t3.copy(t2);fireBullet(_pv2,t3,.02,120,45,1.2)}if(!volHit.has(b.vol)){volHit.set(b.vol,now);damage(b.dmg,t2,b.m.position,b.by)}if(b.at==='HE')explode(b.m.position,.75);if(volHit.size>64)for(const [k,t] of volHit)if(now-t>3)volHit.delete(k);b.on=false;b.m.visible=false}}
   if(arenaBoss&&(phase==='clear'||dying.some(d=>d.e.type==='boss'))){toSpawn=[];if(portals.length){for(const q of portals)scene.remove(q.g);portals.length=0}for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*450)}}
-  if(arenaBoss&&phase==='boss'&&MAP==='harbor'&&enemies.some(e=>e.type==='boss')){P.bsT=(P.bsT==null?8:P.bsT)-dt;if(P.bsT<=0){P.bsT=12;const minion=enemies.length-1+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0);if(minion<6+stage*2){const br=mkRng(seedOf('bm',stage,++bmN));for(let k=0;k<4+stage;k++)toSpawn.push((MAP==='desert'?['drone','skoll','skoll','logi','shooter']:MAP==='harbor'?['drone','drifa','drifa','mjoll','shooter']:['drone','drone','drone','hound','shooter'])[Math.floor(br()*(stage>=2?5:3))]);sqT=24}}}
+  if(arenaBoss&&phase==='boss'&&MAP==='harbor'&&enemies.some(e=>e.type==='boss')){P.bsT=(P.bsT==null?8:P.bsT)-dt;if(P.bsT<=0){const B=enemies.find(e=>e.type==='boss'),minion=enemies.length-1+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0);
+  /* the harbor bosses now act out the call (the same roar-and-gates as the other maps), but only between attacks; NAGLFAR's come in from the pier's edges as before */
+  if(minion>=6+stage*2)P.bsT=12;else if(!B.call&&!intro&&(B.kind==='crab'?B.cs==='guard':B.kind==='whale'?B.ws==='cruise'&&!B.sp:B.kind==='naglfar'?!B.bz&&!(B.rest>0):true)){P.bsT=12;B.call={t:0,harb:1};RUN.callT=RUN.t}else P.bsT=1}}
   spawnT-=dt;updatePortals(dt);updateShells(dt);updateHaz(dt);
   sqT+=dt;
   if(toSpawn.length&&spawnT<=0){
