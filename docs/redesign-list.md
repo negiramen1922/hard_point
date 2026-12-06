@@ -18,7 +18,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [x] Phantom（`lite`・`w_phan`）… **今のモデルのまま使う**（戦闘機の機首・青いキャノピー・ハシゴの形がよいため）。図形 v3（`docs/design/phantom_v3_sheet.png`）は、作り直すことになったとき用に残す
 - [ ] Cerberus（`cerb`・`w_cerb`）… 図形 v1 決定（猫背の胸・首3本の銃台・胸の目3つ・背中の両開き扉の奥に炉）。Gemini できた（`docs/design/gemini/cerberus_v1_sheet.jpg`、4枚に分割済み。横の図は左側から見た向き＝`cerberus_v1_left.png`）。Tripo 待ち。取り込むとき背中の扉2枚は別部品に分ける
 - [ ] Legion（`quad`・`w_legion`）… 図形 v5 決定（Vanguard を Valkyrja が改造：ポッドを外し、肩を0.8倍に小さく、胸の前を厚い大きな板2枚に、作業灯5つ、両肩の上に軽武器のレール、背中のサイロからタレット）。Gemini できた（`docs/design/gemini/legion_v5_sheet.jpg`、4枚に分割済み。横の図はサイロが見えず崩れているので、Tripo には正面・背中・斜めの3枚を使う）。Tripo 待ち。取り込むときサイロのふた2枚とタレットの柱は別部品
-- [ ] Dragoon（`chim`・`w_drag`）… 図形 v13 決定（`docs/design/dragoon_v13_sheet.png`：箱型の胸と前のハッチ、太い腰、左寄りの白いドームの中に黒とオレンジのカメラ、右肩に乗った L 字レールに沿って背中の重武器が肩の上へ展開）。Gemini 待ち。取り込むときレール上の台車は別部品にし、展開をレールの道筋どおりに動かすコードを書く（今の `poseFold`/`poseDeploy` を置き換え）
+- [ ] Dragoon（`chim`・`w_drag`）… 図形 v13 決定（`docs/design/dragoon_v13_sheet.png`：箱型の胸と前のハッチ、太い腰、左寄りの白いドームの中に黒とオレンジのカメラ、右肩に乗った L 字レールに沿って背中の重武器が肩の上へ展開）。Gemini ではレールが崩れたので Hi3D の画像生成で作った（`docs/design/gemini/dragoon_v13_hi3d_sheet.png`、4枚に分割済み）。Tripo 待ち。取り込むときレール上の台車は別部品にし、展開をレールの道筋どおりに動かすコードを書く（今の `poseFold`/`poseDeploy` を置き換え）
 - [ ] EBB-13 Bastion（`fort`・`w_fort`）… 図形 v3 決定（`docs/design/bastion_v3_sheet.png`：今の形を残し、胸の前を船首のように突き出して正面を分かりやすく、頭パーツなし。黒い八角形の輪は背中の襟で支え、背中は台形の黒い板。輪の中はゲームと同じ炉（コア・回るリング3本・玉6つ）。Helix のシアンの光る線）。Juggernaut（v2）とセット。Gemini 待ち。取り込むとき輪の中の炉はコードのまま（`fortRx`）
 - [x] Lancelot（`lanc`・`w_lanc`）… **今のモデルのまま使う**（完成度が高い。`docs/design/lancelot_current_sheet.png`）
 - [ ] Lancelot の盾（`w_lsh`）
