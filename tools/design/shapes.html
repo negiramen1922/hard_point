@@ -20,7 +20,7 @@ const grp=(p,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const g=new T.Group();g.position.set(
 const tube=(p,pts,r,m)=>add(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),24,r,8,false),m);
 /* maker logo decal (same artwork as the game's PMK / logoTex): a flat plane, not outlined */
 const LOGOS={kestrel:[['M5.5 4.5h4l2.5 7.4 2.5-7.4h4L13.5 19.8h-3z','#3e5566'],['M6.3 7L1 5.2M7.2 9.8L2 8.6M8.1 12.6L3.4 12M17.7 7L23 5.2M16.8 9.8L22 8.6M15.9 12.6L20.6 12','#3e5566',1.5]],atlas:[['M12 2.5L22.5 21h-5.6L12 12 7.1 21H1.5z','#1f3a6e'],['M12 14.6l.95 2.15 2.35.2-1.8 1.55.55 2.3L12 19.6l-2.05 1.2.55-2.3-1.8-1.55 2.35-.2z','#e8343a']]};const LGT={};
-function logo(p,id,size,x,y,z,rx=0,ry=0,rz=0){if(!LGT[id]){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(512/24,512/24);for(const [d,col,sw] of LOGOS[id]){if(sw){g.strokeStyle=col;g.lineWidth=sw;g.lineCap='round';g.stroke(new Path2D(d))}else{g.fillStyle=col;g.fill(new Path2D(d))}}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;LGT[id]=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,metalness:.1,polygonOffset:true,polygonOffsetFactor:-4})}
+function logo(p,id,size,x,y,z,rx=0,ry=0,rz=0){if(!LGT[id]){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(512/24,512/24);if(id==='toho'){g.strokeStyle='#111';g.lineWidth=2.5;g.setLineDash([3,2]);g.beginPath();g.arc(12,12,8,0,Math.PI*2);g.stroke();g.setLineDash([]);g.lineWidth=1.3;g.beginPath();g.moveTo(7.5,8.5);g.lineTo(16.5,8.5);g.moveTo(12,6);g.lineTo(12,18);g.moveTo(12,14.5);g.lineTo(8,18);g.moveTo(12,14.5);g.lineTo(16,18);g.stroke();g.strokeRect(9,10,6,4);g.beginPath();g.moveTo(9,12);g.lineTo(15,12);g.stroke()}else for(const [d,col,sw] of LOGOS[id]){if(sw){g.strokeStyle=col;g.lineWidth=sw;g.lineCap='round';g.stroke(new Path2D(d))}else{g.fillStyle=col;g.fill(new Path2D(d))}}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;LGT[id]=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,metalness:.1,polygonOffset:true,polygonOffsetFactor:-4})}
  const o=add(p,new T.PlaneGeometry(size,size),LGT[id],x,y,z,rx,ry,rz);o.userData.logo=1;return o}
 /* weapons: forward = +z */
 function cluster(p,y,len,r,n=6){const g=grp(p,0,y,0);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;cyl(g,.045*r/.17,.045*r/.17,len,P.T,Math.cos(a)*r,Math.sin(a)*r,len/2,Math.PI/2)}
@@ -458,6 +458,51 @@ function lgMods(R,o){const open=o.open,guns=o.guns;
  const lg=grp(R,-(1.68+.65),2.45,0,0,0,-.14);logo(lg,'kestrel',.42,0,0,0,0,-Math.PI/2,0);
  if(guns)for(const s of[-1,1]){const a=gatSingle(R,.75);if(s>0)a.scale.x=-.75;a.position.set(s*(1.68+.34+.11+.27),.85,.15);const b=gatSingle(R,.68);if(s>0)b.scale.x=-.68;b.position.set(s*1.6,3.24+.26,.1)}
  return R}
+/* ===== Dragoon (Toho Heavy Industries transforming body: light weapons on both forearms; a heavy weapon stands upright on the back and, on Unfold,
+   tips forward onto a long rail over the right shoulder and runs to the front) v1. Toho = visible transform seams and slide rails, finely split panels,
+   a small angular camera head in a hooded collar ===== */
+function mkDg(dep,guns){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
+ /* pelvis + HP drive mount */
+ box(R,1.25,.66,1.0,P.D,0,.42,0,0,0,0,.1);add(R,wdG(.8,[[0,-.33],[.3,-.18],[.36,.28],[0,.33]],.04),P.A,0,.4,.4);
+ for(const s of[-1,1])add(R,wdG(.2,[[-.48,-.34],[.46,-.34],[.5,.28],[-.52,.28]],.04),P.A,s*.7,.4,0,0,0,s*.14);
+ box(R,.95,.12,.95,P.D,0,.04,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.06,0,0,0,0,24);cyl(R,.22,.22,.13,P.D,0,-.07,0,0,0,0,20);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.04,P.T,Math.cos(a)*.42,.11,Math.sin(a)*.42,0,0,0,8)}
+ /* waist: a segmented spine (three stacked rings) - the joint the body twists on */
+ for(let i=0;i<3;i++)cyl(R,.42-i*.02,.44-i*.02,.14,i%2?P.T:P.D,0,.84+i*.16,0,0,0,0,10);
+ /* chest: a pointed, faceted cream hull; tilted upper plate; recessed dark grille; dark seam lines where the panels split */
+ box(R,1.7,1.1,1.2,P.D,0,1.85,-.1,0,0,0,.1);
+ add(R,wdG(1.7,[[-.75,-.6],[.45,-.6],[.82,-.15],[.72,.3],[.3,.58],[-.75,.58]],.07),P.A,0,1.85,0);
+ for(const s of[-1,1])add(R,xG(.2,[[0,.0],[.75,.12],[.8,.45],[.05,.42]],.03),P.B,s*.04,1.95,.72,-.55,0,0,s,1,1);
+ box(R,.7,.32,.14,P.D,0,1.5,.8,0,0,0,.03);for(let i=0;i<4;i++)box(R,.6,.035,.04,P.T,0,1.39+i*.075,.87,0,0,0,.005);
+ for(const s of[-1,1]){box(R,.03,.9,.04,P.D,s*.42,1.75,.84,-.2,0,0,.005);box(R,.05,.32,.04,P.O,s*.72,1.5,.76,0,s*.5,0,.005)}
+ /* collar: dark U-shaped socket with cream hood flaps; small angular head with a visor slit and a single forward crest blade */
+ box(R,1.1,.3,.8,P.D,0,2.55,0,0,0,0,.05);for(const s of[-1,1])add(R,xG(.75,[[0,0],[.35,0],[.42,.4],[.1,.5]],.04),P.A,s*.4,2.55,.02,0,0,0,s,1,1);
+ const hd=grp(R,0,2.85,.12);box(hd,.48,.36,.55,P.A,0,0,0,0,0,0,.06);add(hd,wdG(.5,[[.15,-.18],[.34,-.12],[.34,.08],[.15,.18]],.03),P.D,0,0,0);box(hd,.36,.07,.04,GLS,0,0,.36,0,0,0,.01);
+ box(hd,.05,.1,.45,P.O,0,.22,.1,.35,0,0,.01);cyl(hd,.04,.04,.1,P.T,.27,0,-.05,0,0,Math.PI/2,8);cyl(hd,.04,.04,.1,P.T,-.27,0,-.05,0,0,Math.PI/2,8);
+ /* shoulders: big cream blocks with cut corners; the front cover is a separate panel with a dark gap (it slides open), a short slide groove on top */
+ const sx=1.42;for(const s of[-1,1]){const sh=grp(R,s*sx,2.2,0);
+  box(sh,.85,.9,1.2,P.D,0,0,0,0,0,0,.06);add(sh,xG(1.05,[[-.42,-.45],[.32,-.48],[.5,-.25],[.5,.32],[.3,.5],[-.42,.48]],.06),P.A,0,0,-.08,0,0,0,s,1,1);
+  add(sh,xG(.16,[[-.38,-.42],[.44,-.42],[.46,.28],[.28,.44],[-.38,.44]],.03),P.B,0,0,.56,0,0,0,s,1,1);
+  box(sh,.5,.04,.7,P.D,s*.05,.5,-.1,0,0,0,.005);box(sh,.06,.42,.05,P.O,s*.47,-.1,.64,0,0,0,.005);
+  for(const y of[-.3,.3])box(sh,.04,.04,.9,P.D,s*.5,y,-.05,0,0,0,.005);
+  /* arm: upper arm, elbow, forearm with the HP rail on its outer face */
+  cyl(R,.2,.2,.55,P.D,s*sx,1.55,0);cyl(R,.26,.26,.34,P.D,s*sx,1.22,0,0,0,Math.PI/2);box(R,.46,.44,.72,P.D,s*sx,.92,.06,0,0,0,.05);
+  add(R,xG(.74,[[-.16,-.2],[.2,-.22],[.24,.16],[-.16,.22]],.03),P.A,s*sx,.95,.06,0,0,0,s,1,1);
+  const x=s*(sx+.26);box(R,.09,.3,.8,P.T,x,.92,.1,0,0,0,.02);for(const y of[.73,1.11])box(R,.2,.07,.8,P.D,x+s*.05,y,.1,0,0,0,.02);for(const z of[-.15,.35])cyl(R,.045,.045,.1,P.O,x+s*.1,1.11,z,0,0,0,10)}
+ /* the heavy rail over the right shoulder (-x): a long dark beam with a rack along its top, from the shoulder front to far behind the back,
+    held by a strut on the shoulder and a pivot cradle on the back; a carriage block rides on it */
+ const rx=-.85,ry=3.0;box(R,.3,.18,3.0,P.D,rx,ry,-.6,0,0,0,.03);for(let i=0;i<14;i++)box(R,.2,.05,.08,P.T,rx,ry+.11,.75-i*.2,0,0,0,.005);
+ for(const q of[-1,1])box(R,.05,.08,3.0,P.T,rx+q*.17,ry,-.6,0,0,0,.005);box(R,.32,.06,.2,P.O,rx,ry,.92,0,0,0,.01);
+ box(R,.22,.55,.3,P.D,rx-.1,2.7,.15,0,0,-.2,.03);box(R,.22,.8,.3,P.D,rx,2.55,-1.45,.25,0,0,.03);
+ /* back: a slim backpack split into panels, two small thrusters; a pivot cradle at the rail's rear end where the heavy weapon stands when stowed */
+ add(R,wdG(1.1,[[0,-.6],[-.28,-.65],[-.45,-.25],[-.45,.4],[-.25,.6],[0,.6]],.05),P.A,0,1.85,-.7);box(R,.04,1.1,.05,P.D,0,1.85,-1.16,0,0,0,.005);
+ for(const s of[-1,1]){box(R,.32,.34,.3,P.D,s*.28,1.25,-1.0,0,0,0,.04);cyl(R,.1,.17,.3,P.T,s*.28,1.05,-1.05,-.5)}
+ {const cr=grp(R,rx,2.25,-1.95);box(cr,.5,.18,.5,P.D,0,0,0,0,0,0,.03);for(const q of[-1,1])box(cr,.08,.4,.4,P.D,q*.25,.18,0,0,0,0,.02);cyl(cr,.08,.08,.62,P.O,0,.22,0,0,0,Math.PI/2,10)}
+ if(guns){for(const s of[-1,1]){const a=gatSingle(R,.75);if(s>0)a.scale.x=-.75;a.position.set(s*(sx+.26+.11+.27),.92,.15)}
+  const h=gatDouble(R,.85);h.scale.x=-.85;if(dep){h.position.set(rx,ry+.12+.57,.0)}else{h.rotation.x=-Math.PI/2;h.position.set(rx,2.3+.64,-1.95)}}
+ /* Toho logo on the left shoulder's outer face (the right one carries the rail) */
+ logo(R,'toho',.42,sx+.53,2.15,-.05,0,Math.PI/2,0);
+ return R}
 function mkFull2(k,bs=1,sv,op){const G=new T.Group(),S=mkS(sv||(k===2?2:0),op);G.add(S);let H=2.99;if(k===1){S.scale.set(1.3,1.12,1.3);H=2.99*1.12}if(k===2)H=2.99*1.22;
  const B=mkV(4);B.scale.setScalar(bs);B.position.y=H;G.add(B);
  const tp=gatDouble(B,1);tp.scale.x=-1;tp.position.set(1.68+.34+.11+.475,.85,.15);
@@ -475,7 +520,7 @@ function mkFull(){const G=new T.Group(),H=2.55;const B=mkV(4);B.position.y=H;G.a
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={m:()=>mkDg(0,0),n:()=>mkDg(0,1),o:()=>mkDg(1,1),l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
