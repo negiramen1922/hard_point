@@ -511,14 +511,29 @@ function mkDg(dep,guns){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
    dark visor-like block across the upper chest, cream lower-chest panels around a dark centre block, a cage of dark corner posts (the two front ones rise above
    the shoulders, capped: hazard-striped on the right, orange on the left), round camera head low in a cream hood, big cream shoulder blocks tilted out,
    small dark arm blocks with an upward fin, long rail over the right side reaching far behind, held at the back by a folding arm ===== */
-function mkDg3(guns,v4){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
+function mkDg3(guns,v4,v9){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
+ if(!v9){
  /* pelvis: dark block, two cream front skirt plates and two angled side plates with bolts; HP mount under it */
  box(R,1.5,.75,1.3,P.D,0,.75,0,0,0,0,.1);
  for(const s of[-1,1]){box(R,.58,.8,.14,P.A,s*.32,.42,.68,.08,0,0,.04);for(const x of[-.2,.2])for(const y of[.15,.7])cyl(R,.03,.03,.04,P.D,s*.32+x,y,.76,Math.PI/2,0,0,8);
   box(R,.14,.75,.85,P.A,s*.85,.45,0,0,0,s*.12,.04);box(R,.04,.25,.08,P.O,s*.93,.5,.38,0,0,s*.12,.01)}
  box(R,.95,.12,.95,P.D,0,.0,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.1,0,0,0,0,24);
  /* waist column */ box(R,.9,.45,.85,P.D,0,1.32,0,0,0,0,.06);for(const s of[-1,1])box(R,.04,.38,.6,P.T,s*.46,1.32,0,0,0,0,.01);
- /* chest core */ box(R,1.8,1.5,1.4,P.D,0,2.25,0,0,0,0,.1);
+ /* chest core */ box(R,1.8,1.5,1.4,P.D,0,2.25,0,0,0,0,.1)}
+ else{/* v9 (Toho, not the shared Vanguard pelvis): a round hip drum on a dark slewing ring; a fan of five narrow cream tassets hung from it, overlapping
+    like a folding fan (they slide over each other when the legs move), orange tips; a slim round waist of stacked rings; HP mount hidden under the drum */
+  box(R,.95,.12,.95,P.D,0,.0,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.1,0,0,0,0,24);
+  cyl(R,.72,.72,.5,P.D,0,.38,0,0,0,0,32);cyl(R,.76,.76,.08,P.T,0,.66,0,0,0,0,32);
+  for(let i=0;i<7;i++){const a=(i-3)*.42,g=grp(R,Math.sin(a)*.74,.62,Math.cos(a)*.74,0,a,0);const t=grp(g,0,0,0,.18,0,0);
+   box(t,.36,.78,.1,P.A,0,-.4,.05,0,0,0,.03);box(t,.3,.07,.04,P.O,0,-.74,.11,0,0,0,.01);cyl(t,.035,.035,.04,P.D,0,-.08,.11,Math.PI/2,0,0,8)}
+  for(let i=0;i<4;i++)cyl(R,.42-i*.03,.46-i*.03,.22,i%2?P.T:P.D,0,.8+i*.21,0,0,0,0,24);
+  /* chest: a rounded drum lying across the body, wrapped by three overlapping cream bands (sliding armour: each band steps over the one below),
+     dark seams between them, the lower chest a dark rounded belly with one grille */
+  {const ck=grp(R,0,2.3,.05);ck.scale.set(1,.88,.82);cyl(ck,.82,.82,1.75,P.D,0,0,0,0,0,Math.PI/2,32);
+   const band=(y0,r,a0,a1,m)=>{const g=new T.CylinderGeometry(r,r,1.82,32,1,true,a0,a1-a0);const o=add(ck,g,m,0,y0,0,0,0,Math.PI/2);o.material=o.material.clone();o.material.side=T.DoubleSide;return o};
+   band(0,.9,-.2,1.0,P.A);band(0,.95,1.05,1.95,P.A);band(0,.92,1.95,2.6,P.A);
+   for(const s of[-1,1]){cyl(ck,.92,.92,.08,P.D,s*.92,0,0,0,0,Math.PI/2,32);cyl(ck,.5,.5,.1,P.O,s*.95,0,0,0,0,Math.PI/2,24)}}
+  box(R,1.0,.45,.6,P.D,0,1.68,.2,0,0,0,.18);for(let i=0;i<3;i++)box(R,.66,.04,.04,P.T,0,1.58+i*.1,.51,0,0,0,.005)}
  if(!v4){
  /* upper chest: the dark visor block, proud of the chest, chamfered, a recessed horizontal panel and slot */
  const ub=grp(R,0,2.78,.72);box(ub,1.82,.66,.5,P.D,0,0,0,0,0,0,.12);box(ub,1.4,.32,.06,P.T,0,.04,.26,0,0,0,.03);box(ub,1.1,.04,.03,P.D,0,-.1,.3,0,0,0,.005);
@@ -539,8 +554,9 @@ function mkDg3(guns,v4){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
  }else{
  /* v4 front, cleaned up: big readable shapes only. A cream chest shell that wraps the upper chest; set deep into its centre, a round socket in which the
     head sits buried, showing only its round mono-eye face; a dark lower chest with one clear grille; two cream lower plates angled in; one strut under the rail */
- add(R,wdG(1.95,[[-.7,-.75],[.55,-.75],[.92,-.3],[.9,.25],[.6,.62],[-.7,.62]],.08),P.A,0,2.6,0);
+ if(!v9){add(R,wdG(1.95,[[-.7,-.75],[.55,-.75],[.92,-.3],[.9,.25],[.6,.62],[-.7,.62]],.08),P.A,0,2.6,0);
  for(const s of[-1,1]){box(R,.05,.62,.05,P.O,s*.78,2.55,.95,-.05,0,0,.01);for(const y of[2.25,2.95])cyl(R,.04,.04,.05,P.D,s*.82,y,.94,Math.PI/2,0,0,8)}
+ }
  /* the head: a white dome on top of the body, open at the front; inside it a dark camera (round black housing, orange lens) looking out */
  const hb=grp(R,-.5,3.3,.42);cyl(hb,.46,.5,.14,P.D,0,-.05,0,0,0,0,28);
  {const dm=new T.MeshStandardMaterial({color:P.A.color,roughness:.55,metalness:.12,side:T.DoubleSide});
@@ -549,9 +565,9 @@ function mkDg3(guns,v4){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
  box(hb,.06,.05,.05,P.O,0,.47,0,0,0,0,.01);
  sph(hb,.3,P.D,0,.14,0);cyl(hb,.19,.21,.3,P.D,0,.16,.22,Math.PI/2,0,0,24);cyl(hb,.15,.15,.06,P.T,0,.16,.37,Math.PI/2,0,0,24);cyl(hb,.1,.1,.08,P.O,0,.16,.39,Math.PI/2,0,0,20);
  cyl(R,.015,.015,.35,P.D,-.3,3.9,.35);
- /* lower chest: dark, one wide grille, two cream plates angled inward */
+ if(!v9){/* lower chest: dark, one wide grille, two cream plates angled inward */
  box(R,1.0,.55,.3,P.D,0,1.85,.72,0,0,0,.06);for(let i=0;i<4;i++)box(R,.8,.04,.04,P.T,0,1.68+i*.11,.88,0,0,0,.005);
- for(const s of[-1,1]){const lp=box(R,.42,.75,.16,P.A,s*.7,1.9,.74,0,-s*.3,0,.04);box(R,.04,.45,.04,P.O,s*.84,1.9,.86,0,-s*.3,0,.01)}
+ for(const s of[-1,1]){const lp=box(R,.42,.75,.16,P.A,s*.7,1.9,.74,0,-s*.3,0,.04);box(R,.04,.45,.04,P.O,s*.84,1.9,.86,0,-s*.3,0,.01)}}
 }
  /* shoulders: big cream blocks, tilted outward, bolts at the corners, orange stripe on the outer edge; a dark round joint under each */
  for(const s of[-1,1]){const sh=grp(R,s*1.38,3.0,.1,0,0,-s*.12);box(sh,.7,1.0,1.1,P.A,0,0,0,0,0,0,.08);
@@ -591,7 +607,7 @@ function mkFull(){const G=new T.Group(),H=2.55;const B=mkV(4);B.position.y=H;G.a
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkDg(0,0),n:()=>mkDg(0,1),o:()=>mkDg(1,1),l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkDg(0,0),n:()=>mkDg(0,1),o:()=>mkDg(1,1),l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
