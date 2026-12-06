@@ -11,7 +11,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 
 ### ボディ（8）
 - [ ] Vanguard（`std`・`w_vang`）… 図形 v5 と Gemini 決定済み。Tripo 待ち
-- [ ] Phantom（`lite`・`w_phan`）
+- [x] Phantom（`lite`・`w_phan`）… **今のモデルのまま使う**（戦闘機の機首・青いキャノピー・ハシゴの形がよいため）。図形 v3（`docs/design/phantom_v3_sheet.png`）は、作り直すことになったとき用に残す
 - [ ] Cerberus（`cerb`・`w_cerb`）
 - [ ] Legion（`quad`・`w_legion`）
 - [ ] Dragoon（`chim`・`w_drag`）
@@ -21,7 +21,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 
 ### ドライブ（6）
 - [ ] Strider（`bip`・`w_vlegs`）… 図形 v4 と Gemini 決定済み（羽は別パーツで後から作る）。Tripo 待ち
-- [ ] Dragonfly（`drone`・`w_dfly`）
+- [x] Dragonfly（`drone`・`w_dfly`）… **今のモデルのまま使う**（Phantom とセットで見た目がそろっている）
 - [ ] Tarantula（`spider`・`w_tar`）
 - [ ] Quake（`rev`・`w_qk`）
 - [ ] EBD-5 Juggernaut（`tank`・`w_jug`）
