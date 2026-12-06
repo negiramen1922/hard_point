@@ -120,34 +120,51 @@ function mkD(){pal('mil');const R=new T.Group();
 
 
 /* ===== V: current Vanguard body, primitives only ===== */
-function mkV(v2){pal('std');const R=new T.Group();
- box(R,1.8,.8,1.2,P.D,0,.4,0,0,0,0,.12);box(R,1.0,.35,.25,P.A,0,.45,.58,0,0,0,.05);
+function mkV(v){pal('std');const R=new T.Group();const v3=v>=2,GLS=M(0x0d1014,.12,.7);
+ if(!v3){box(R,1.8,.8,1.2,P.D,0,.4,0,0,0,0,.12);box(R,1.0,.35,.25,P.A,0,.45,.58,0,0,0,.05)}
+ else{/* v3 pelvis: dark core frame, cream codpiece wedge, angled side and rear plates, hip joints, bolts */
+  box(R,1.3,.72,1.0,P.D,0,.44,0,0,0,0,.1);
+  add(R,wdG(.95,[[0,-.36],[.28,-.22],[.36,.3],[0,.36]],.04),P.A,0,.42,.42);box(R,.55,.07,.06,P.O,0,.56,.8,-.12,0,0,.01);
+  for(const s of[-1,1]){add(R,wdG(.22,[[-.5,-.38],[.48,-.38],[.52,.32],[-.55,.32]],.04),P.A,s*.74,.42,0,0,0,s*.12);cyl(R,.26,.26,.3,P.T,s*.7,.25,0,0,0,Math.PI/2)}
+  add(R,wdG(1.1,[[0,-.32],[-.3,-.2],[-.34,.3],[0,.34]],.04),P.B,0,.44,-.42)}
  box(R,.95,.5,.85,P.D,0,.95,0,0,0,0,.08);
  add(R,wdG(1.85,[[-.7,-.8],[.55,-.8],[.85,-.15],[.6,.6],[.1,.85],[-.7,.85]],.08),P.A,0,1.9,0);add(R,wdG(1.3,[[0,-.35],[.18,-.35],[.38,.25],[.2,.3]],.04),P.B,0,2.1,.62);for(const s of[-1,1]){add(R,wdG(.5,[[-.6,-.7],[.6,-.7],[.75,.1],[.4,.75],[-.6,.75]],.05),P.B,s*.92,1.9,0,0,0,s*-.25)}
  box(R,1.95,.55,1.2,P.D,0,1.85,-.2,0,0,0,.08);
- 
+
  for(let i=0;i<3;i++)box(R,.8,.06,.05,P.D,0,1.28+i*.13,.73+i*.06,.43,0,0,.01);box(R,1.5,.07,.06,P.O,0,1.68,.92,.43,0,0,.01);
  box(R,1.0,.15,.9,P.D,0,2.78,-.2,0,0,0,.05);
- 
+ if(v3){/* front marker: a small cream sensor hood on the chest top with a dark (unlit) glass slit and a round lens */
+  box(R,.78,.3,.42,P.A,0,2.7,.42,0,0,0,.06);box(R,.6,.11,.05,GLS,0,2.7,.64,0,0,0,.02);cyl(R,.07,.07,.06,GLS,.26,2.7,.645,Math.PI/2);box(R,.82,.05,.1,P.D,0,2.87,.55,-.25,0,0,.01)}
+
  for(const s of[-1,1]){const sh=grp(R,s*1.68,2.42,0);box(sh,1.4,1.25,1.75,P.A,0,0,0,0,0,0,.32);box(sh,.85,.09,1.25,P.O,0,.64,0,0,0,0,.02);add(sh,wdG(1.0,[[-.95,0],[.95,0],[.75,.22],[-.75,.22]],.04),P.B,s*.3,.55,0,0,0,s*-.42);add(sh,wdG(1.2,[[0,-.5],[.15,-.5],[.35,.35],[.2,.45]],.04),P.B,0,0,.75);box(sh,.08,.12,1.2,P.O,s*.71,-.3,0,0,0,0,.02);
-  cyl(R,.28,.28,.7,P.D,s*1.68,1.6,0);cyl(R,.34,.34,.45,P.D,s*1.68,1.2,0,0,0,Math.PI/2);box(R,.62,.5,.75,P.D,s*1.68,.85,.05,0,0,0,.06);box(R,.66,.08,.8,P.O,s*1.68,.62,.05,0,0,0,.02)}
- box(R,.9,1.3,.7,P.D,0,1.75,-.95,0,0,0,.08);cyl(R,.32,.32,1.2,P.D,0,1.7,-1.25);
- box(R,2.1,.55,.75,P.D,.1,2.65,-.95,0,0,0,.1);cyl(R,.2,.2,.12,P.O,-.97,2.65,-.95,0,0,Math.PI/2);
+  cyl(R,.28,.28,.7,P.D,s*1.68,1.6,0);cyl(R,.34,.34,.45,P.D,s*1.68,1.2,0,0,0,Math.PI/2);box(R,.62,.5,.75,P.D,s*1.68,.85,.05,0,0,0,.06);box(R,.66,.08,.8,P.O,s*1.68,.62,.05,0,0,0,.02);
+  if(v3)for(const z of[-.36,.36]){/* hydraulic jacks from the shoulder underside down to the elbow */cyl(R,.09,.09,.42,P.D,s*1.68,1.66,z);cyl(R,.045,.045,.5,P.T,s*1.68,1.3,z);cyl(R,.07,.07,.08,P.D,s*1.68,1.06,z)}}
+ if(!v3){box(R,.9,1.3,.7,P.D,0,1.75,-.95,0,0,0,.08);cyl(R,.32,.32,1.2,P.D,0,1.7,-1.25);
+  box(R,2.1,.55,.75,P.D,.1,2.65,-.95,0,0,0,.1);cyl(R,.2,.2,.12,P.O,-.97,2.65,-.95,0,0,Math.PI/2)}
+ else{/* v3 backpack: cream armoured shell with chamfers, twin thrusters, vent slats, bolted frame bar under a cream cover */
+  add(R,wdG(1.2,[[0,-.75],[-.3,-.8],[-.6,-.35],[-.6,.45],[-.35,.75],[0,.75]],.06),P.A,0,1.85,-.72);
+  for(let i=0;i<3;i++)box(R,.8,.06,.05,P.D,0,1.75+i*.16,-1.34,0,0,0,.01);box(R,.9,.07,.05,P.O,0,2.3,-1.31,-.4,0,0,.01);
+  for(const s of[-1,1]){cyl(R,.17,.25,.36,P.D,s*.32,1.02,-1.18,0,0,0,16);cyl(R,.13,.13,.04,P.O,s*.32,.83,-1.18);for(const y of[1.45,2.25])cyl(R,.035,.035,.05,P.T,s*.5,y,-1.34,Math.PI/2,0,0,8)}
+  box(R,2.1,.4,.62,P.D,.1,2.66,-.95,0,0,0,.08);box(R,1.2,.1,.7,P.B,.45,2.9,-.95,0,0,0,.04);for(const x of[-.05,.45,.95])cyl(R,.035,.035,.04,P.T,x,2.96,-.7,0,0,0,8);
+  tube(R,[[.75,2.6,-.7],[.95,2.35,-.45],[1.1,2.1,-.3]],.06,P.T);tube(R,[[-.75,2.6,-.7],[-.95,2.35,-.45],[-1.1,2.1,-.3]],.06,P.T)}
  cyl(R,.28,.28,1.1,P.D,-.95,2.1,-1.05);
- if(!v2){const pd=pod(R,4,3,2.2,1.6,2.4);pd.position.set(-1.2,3.75,-.75);pd.rotation.x=-.18;return R}
- /* v2: the pod sits behind the right shoulder on a pylon from the backpack (clear gap above the shoulder), cream side shells tie it to the body */
+ if(!v){const pd=pod(R,4,3,2.2,1.6,2.4);pd.position.set(-1.2,3.75,-.75);pd.rotation.x=-.18;return R}
+ /* v2+: the pod sits behind the right shoulder on a pylon from the backpack (clear gap above the shoulder), cream side shells tie it to the body */
  const pg=grp(R,-1.05,4.05,-1.75,-.18);const pd=pod(pg,4,3,2.0,1.45,2.0);for(const s of[-1,1]){box(pg,.12,1.3,1.7,P.A,s*1.06,0,-.1,0,0,0,.04);box(pg,.13,.08,1.2,P.O,s*1.08,-.45,-.1,0,0,0,.02)}
+ if(v3){/* pod: cream back cover with vent slats and bolts, cream roof plate, so it is not a bare black box */
+  box(pg,1.85,1.25,.14,P.A,0,-.04,-1.06,0,0,0,.05);for(let i=0;i<3;i++)box(pg,1.1,.07,.05,P.D,0,-.3+i*.2,-1.14,0,0,0,.01);for(const x of[-.8,.8])for(const y of[-.55,.45])cyl(pg,.04,.04,.05,P.T,x,y,-1.14,Math.PI/2,0,0,8);
+  box(pg,1.9,.1,1.4,P.B,0,.77,-.25,0,0,0,.04)}
  box(R,.55,1.2,.5,P.D,-1.05,3.0,-1.55,-.1,0,0,.06);box(R,.8,.25,.8,P.D,-1.05,2.98,-1.25,0,0,0,.05);cyl(R,.2,.2,.75,P.T,-1.05,3.3,-1.6,0,0,Math.PI/2);
  for(const s of[-1,1]){cyl(R,.07,.07,1.0,P.T,-1.05+s*.38,3.3,-1.05,-.55);cyl(R,.1,.1,.5,P.D,-1.05+s*.38,3.0,-.85,-.55)}
- /* ATLAS logo: both shoulder outer faces, and the front of the left (pod-free) shoulder's slanted plate */
- for(const s of[-1,1])logo(R,'atlas',.5,s*(1.68+.705),2.5,.05,0,s*Math.PI/2,0);
- logo(R,'atlas',.46,1.68,2.36,1.065,.23,0,0);
+ if(!v3){for(const s of[-1,1])logo(R,'atlas',.5,s*(1.68+.705),2.5,.05,0,s*Math.PI/2,0);logo(R,'atlas',.46,1.68,2.36,1.065,.23,0,0)}
+ else{/* ATLAS logo on the right shoulder only (the mech's right = -x): outer face, plus a small one on its front plate */
+  logo(R,'atlas',.55,-(1.68+.705),2.5,.05,0,-Math.PI/2,0);logo(R,'atlas',.46,-1.68,2.36,1.065,.23,0,0)}
  return R}
 
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const hh=S.y*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
