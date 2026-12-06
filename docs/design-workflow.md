@@ -44,6 +44,7 @@
 # リポジトリ直下で
 python3 -m http.server 8791 &
 node tools/design/render.js V 1024 1024   # → tools/design/out/V_front.png など（git 管理外）
+# ポートを変えるときは: PORT=8795 node tools/design/render.js V 1024 1024
 ```
 
 ### `tools/design/shapes.html`
