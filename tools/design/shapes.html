@@ -247,8 +247,8 @@ window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xfffff
  const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
- RR.setSize(W,H);const hh=S.y*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
- const out=[];for(const [a,per] of[[0,0],[Math.PI/2,0],[Math.PI,0],[-0.65,1]]){piv.rotation.y=a;let cam;if(per){cam=pc;const d=S.y*.56/Math.tan(13*Math.PI/180);cam.position.set(0,c.y+d*.22,d);cam.lookAt(0,c.y-.2,0)}else{cam=oc;cam.position.set(0,c.y,30);cam.lookAt(0,c.y,0)}
+ RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
+ const out=[];for(const [a,per] of[[0,0],[Math.PI/2,0],[Math.PI,0],[-0.65,1]]){piv.rotation.y=a;let cam;if(per){cam=pc;const d=SM*.7/Math.tan(13*Math.PI/180);cam.position.set(0,c.y+d*.22,d);cam.lookAt(0,c.y-.2,0)}else{cam=oc;cam.position.set(0,c.y,30);cam.lookAt(0,c.y,0)}
   RR.render(sc,cam);out.push(RR.domElement.toDataURL('image/png'))}
  return out};
 </script></body></html>
