@@ -182,6 +182,43 @@ function mkV(v){pal('std');const R=new T.Group();const v3=v>=2,GLS=M(0x0d1014,.1
  else{const lg=grp(R,-(1.68+.81),2.57,0,0,0,-.14);logo(lg,'atlas',.5,0,0,0,0,-Math.PI/2,0)}
  return R}
 
+/* ===== Strider (ATLAS medium biped drive) v1: drive only, sole at y=0. Hip block with the HP receiver ring on top (mates with the body's flange),
+   hip joints, armoured thigh, knee cap, heavy shin, ankle, wide foot; hydraulic jacks behind thigh and calf; small dash thrusters on the calves (Thruster ability) ===== */
+function mkS(){pal('std');const R=new T.Group(),H=2.5;
+ /* hip block */
+ box(R,1.25,.5,.9,P.D,0,H,0,0,0,0,.08);add(R,wdG(.8,[[0,-.25],[.22,-.15],[.26,.2],[0,.25]],.04),P.A,0,H,.42);box(R,.5,.06,.05,P.O,0,H+.1,.69,-.1,0,0,.01);
+ add(R,wdG(.9,[[0,-.25],[-.2,-.15],[-.22,.2],[0,.25]],.04),P.B,0,H,-.42);
+ cyl(R,.38,.38,.12,P.T,0,H+.31,0,0,0,0,24);cyl(R,.24,.24,.13,P.D,0,H+.32,0,0,0,0,20);for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.05,P.T,Math.cos(a)*.44,H+.27,Math.sin(a)*.44,0,0,0,8)}
+ for(const s of[-1,1]){
+  const hp=grp(R,s*.78,H-.05,0);cyl(hp,.3,.3,.32,P.D,0,0,0,0,0,Math.PI/2,20);add(hp,new T.CylinderGeometry(.36,.36,.1,8),P.A,s*.2,0,0,0,0,Math.PI/2);cyl(hp,.1,.1,.06,P.T,s*.26,0,0,0,0,Math.PI/2,12);
+  /* thigh */
+  const th=grp(hp,0,0,0,-.3);box(th,.4,.95,.48,P.D,0,-.55,0,0,0,0,.06);
+  /* thigh: tapered front shell (wide at the hip, narrow at the knee), a layered outer plate, orange stripe on the front */
+  add(th,xG(.5,[[-.24,-.05],[.24,-.05],[.2,-.95],[-.2,-.95]],.04),P.A,0,0,.05);
+  add(th,wdG(.42,[[.2,-.1],[.34,-.2],[.32,-.75],[.22,-.9]],.03),P.B,0,0,0);box(th,.05,.4,.05,P.O,0,-.42,.37,-.05,0,0,.01);
+  add(th,wdG(.08,[[-.22,-.08],[.22,-.08],[.18,-.72],[-.18,-.66]],.02),P.B,s*.29,0,.02);
+  cyl(th,.07,.07,.5,P.D,0,-.35,-.38);cyl(th,.035,.035,.5,P.T,0,-.75,-.36);
+  /* knee */
+  const kn=grp(th,0,-1.1,0,.55);cyl(kn,.27,.27,.56,P.D,0,0,0,0,0,Math.PI/2,20);add(kn,wdG(.5,[[0,.25],[.3,.18],[.42,-.1],[.25,-.3],[0,-.2]],.04),P.A,0,0,.12);box(kn,.4,.06,.05,P.O,0,-.02,.55,.3,0,0,.01);
+  /* shin: heavier than the thigh, mass low */
+  box(kn,.42,1.0,.46,P.D,0,-.62,-.05,0,0,0,.06);
+  /* shin: flares toward the ankle (mass low), separate front shin plate, vent slats on the outer face */
+  add(kn,xG(.62,[[-.22,-.05],[.22,-.05],[.34,-.85],[.3,-1.08],[-.3,-1.08],[-.34,-.85]],.05),P.A,0,0,-.04);
+  add(kn,wdG(.44,[[.26,-.1],[.38,-.25],[.42,-.9],[.3,-1.02]],.03),P.B,0,0,0);
+  for(let i=0;i<3;i++)box(kn,.04,.05,.36,P.D,s*.36,-.62-i*.13,-.04,0,0,s*-.1,.01);
+  cyl(kn,.08,.08,.5,P.D,0,-.35,-.48);cyl(kn,.04,.04,.55,P.T,0,-.8,-.45);
+  const tn=grp(kn,0,-.78,-.5,-1.1);cyl(tn,.11,.16,.28,P.T,0,0,0,0,0,0,14);box(kn,.34,.3,.22,P.D,0,-.65,-.45,0,0,0,.04);
+  /* ankle + foot */
+  const an=grp(kn,0,-1.2,0,-.25);cyl(an,.2,.2,.5,P.D,0,0,0,0,0,Math.PI/2,16);
+  box(an,.72,.24,1.2,P.D,0,-.17,.08,0,0,0,.06);add(an,wdG(.66,[[.05,-.05],[.72,-.05],[.66,.12],[.2,.22]],.04),P.A,0,-.15,0);box(an,.5,.05,.06,P.O,0,-.08,.7,0,0,0,.01);
+  box(an,.6,.2,.35,P.B,0,-.14,-.5,0,0,0,.05);for(const x of[-.3,.3])box(an,.06,.18,.9,P.D,x,-.2,.12,0,0,0,.02)}
+ /* ATLAS logo: outer face of the right thigh (the mech's right = -x) */
+ {const L=R.children.find(o=>o.isGroup&&o.position.x<0),th=L.children.find(o=>o.isGroup);logo(th,'atlas',.32,-.345,-.4,.02,0,-Math.PI/2,0)}
+ return R}
+/* Vanguard v5 body on the Strider v1 drive, Tempest (left) / Squall (right) on the rails */
+function mkFull2(k){const G=new T.Group(),S=mkS();G.add(S);let H=2.99;if(k){S.scale.set(1.3,1.12,1.3);H=2.99*1.12}const B=mkV(4);B.position.y=H;G.add(B);
+ const tp=gatDouble(G,1);tp.scale.x=-1;tp.position.set(1.68+.34+.11+.475,H+.85,.15);
+ const sq=gatSingle(G,1);sq.scale.x=-1;sq.position.set(-(1.68+.34+.11+.35),H+.85,.15);return G}
 function mkFull(){const G=new T.Group(),H=2.55;const B=mkV(4);B.position.y=H;G.add(B);
  /* Strider stand-in (blockout only): hip joint under the mount, thigh, knee, shin, foot */
  cyl(G,.3,.3,.4,P.D,0,H-.2,0,0,0,0,20);box(G,1.5,.32,.5,P.D,0,H-.42,0,0,0,0,.06);
@@ -195,7 +232,7 @@ function mkFull(){const G=new T.Group(),H=2.55;const B=mkV(4);B.position.y=H;G.a
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:mkS,G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const hh=S.y*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
