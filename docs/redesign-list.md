@@ -28,7 +28,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [x] Dragonfly（`drone`・`w_dfly`）… **今のモデルのまま使う**（Phantom とセットで見た目がそろっている）
 - [ ] Tarantula（`spider`・`w_tar`）
 - [ ] Quake（`rev`・`w_qk`）
-- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）… 図形 v2 決定（`docs/design/juggernaut_v2_sheet.png`：Bastion とセット。今の箱型の車体・正面の光る丸い穴2つ・上の回転台を残し、脚は三角キャタピラ（駆動輪が後ろ寄りの頂点、前は長い坂）。外側に白い三角の板と光るハブ。後ろに横向きのエネルギー炉（放熱リング）と Tackle 用のノズル2つ）。Gemini 待ち
+- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）… 図形 v3 決定（`docs/design/juggernaut_v3_sheet.png`：Bastion とセット。今の箱型の車体・正面の光る丸い穴2つ・上の回転台を残し、脚は三角キャタピラ（駆動輪が後ろ寄りの頂点、前は長い坂）。外側に白い三角の板と光るハブ。後ろに横向きのガラスの筒（両はしに黒いふた・黒い帯2本）があり、中に Bastion の輪と同じ炉（光るコア・回るリング3本・玉6つ）。その上に Tackle 用のノズル2つ）。取り込むとき筒の中の炉はコードで動かす（`fortRx` と同じ作り）。Gemini 待ち
 - [ ] Chariot（`horse`・`w_hrs`）
 
 ### 武器（13）
