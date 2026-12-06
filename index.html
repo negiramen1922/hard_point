@@ -5148,7 +5148,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=261;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=262;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5792,24 +5792,26 @@ const IMPL={
   w_cq:{ty:'atk',n:'近距離強化',e:'近距離の威力',b:[3,4,5]},
   w_ex:{ty:'atk',n:'爆発強化',e:'爆発の威力',b:[3,4,5]},
   w_bm:{ty:'atk',n:'ビーム強化',e:'ビームの威力',b:[3,4,5]},
-  boss:{ty:'atk',n:'対ボス照準',e:'ボスへの威力',b:[3,4,5]},
-  hp:{ty:'def',n:'装甲増設',e:'最大HP',b:[3,4,5]},
+  boss:{ty:'atk',n:'対ボス照準',e:'ボスへの威力',b:[5,6.5,8]},
+  hp:{ty:'def',n:'装甲増設',e:'最大HP',b:[4,5.5,7]},
   arm:{ty:'def',n:'衝撃吸収',e:'受けるダメージ',b:[2,2.5,3],neg:1},
   arEx:{ty:'def',n:'耐爆装甲',e:'爆発から受けるダメージ',b:[5,6.5,8],neg:1},
   arEn:{ty:'def',n:'耐エネルギー装甲',e:'エネルギー攻撃から受けるダメージ',b:[5,6.5,8],neg:1},
   aegis:{ty:'def',n:'Aegis 増幅',e:'Aegis の吸収量',b:[8,11,15],ab:'barrier'},
-  spd:{ty:'gen',n:'駆動補助',e:'移動速度',b:[2,2.5,3]},
+  spd:{ty:'gen',n:'ニトロ',e:'移動速度',b:[4,5,6]},
   rl:{ty:'gen',n:'給弾補助',e:'リロード時間',b:[4,5,6],neg:1},
   scr:{ty:'gen',n:'回収装置',e:'スクラップの獲得量',b:[4,5,6]}};
 const IMP_RN=['N','R','SR'],IMP_P=[.7,.25,.05],IMP_H=[4,8,12],IMP_STK=[1,.9,.8,.7],IMP_UP=[100,200,500,1000],IMP_DIS=[10,30,100],IMP_MAX=100,IMP_RC=300,IMP_SH2=10;
 const IMP_RLV=[0,3,8,15,25,40,60,85,115,150],IMP_RCH=l=>l<=4?50:l<=7?100:200,IMP_RSL=l=>l>=6?4:l>=4?3:l>=2?2:1;
-/* slot types per part: not decided yet, so every body is attack + defence and every drive general + general for now */
-const IMP_SLOT={B:{},G:{}},impSlots=(k,id)=>IMP_SLOT[k][id]||(k==='B'?['atk','def']:['gen','gen']);
+/* slot types per part (2026-12-06): by role — fire bodies lean attack, tanks defence; drives lean general / defence */
+const IMP_SLOT={B:{std:['atk','gen'],lite:['atk','gen'],quad:['atk','atk'],cerb:['atk','atk'],chim:['def','gen'],rapt:['atk','gen'],shep:['def','gen'],fort:['def','def'],lanc:['def','atk'],turr:['def','atk'],kngt:['def','atk']},G:{bip:['gen','def'],rev:['atk','atk'],rex:['gen','atk'],drone:['gen','atk'],horse:['gen','def'],skate:['gen','def'],spider:['def','gen'],tank:['def','def'],roll:['def','def']}},impSlots=(k,id)=>IMP_SLOT[k][id]||(k==='B'?['atk','def']:['gen','gen']);
 let IMS={inv:[],eq:{},op:[],rs:[],done:0,ch:0,u:0};try{Object.assign(IMS,JSON.parse(localStorage.getItem('rg_imp')||'{}')||{})}catch(e){}
 function impSave(){try{localStorage.setItem('rg_imp',JSON.stringify(IMS))}catch(e){}}
 const impVal=it=>IMPL[it.id].b[it.r]*(1+.25*(it.lv-1));
 const impFmt=(id,v)=>(IMPL[id].neg?'−':'+')+(Math.round(v*10)/10)+'%';
 const impFits=(slot,id)=>slot==='gen'||IMPL[id].ty==='gen'||IMPL[id].ty===slot;
+/* slot types can change between builds: anything that no longer fits its slot goes back to the inventory */
+{const inv=new Map(IMS.inv.map(x=>[x.u,x]));for(const key in IMS.eq){const [k,id]=key.split(':');const sl=impSlots(k,id);IMS.eq[key]=IMS.eq[key].map((u,i)=>{const it=u==null?null:inv.get(u);return it&&IMPL[it.id]&&sl[i]&&impFits(sl[i],it.id)?u:null})}}
 const impOpen=(k,id,i)=>i===0||lvOf(k,id)>=6||IMS.op.includes(k+':'+id);
 const impRLv=()=>{let l=1;for(let i=1;i<IMP_RLV.length;i++)if(IMS.done>=IMP_RLV[i])l=i+1;return l};
 const impItem=u=>IMS.inv.find(x=>x.u===u);
