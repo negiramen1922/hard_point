@@ -19,8 +19,8 @@ const sph=(p,r,m,x,y,z,sx=1,sy=1,sz=1)=>add(p,new T.SphereGeometry(r,24,16),m,x,
 const grp=(p,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const g=new T.Group();g.position.set(x,y,z);g.rotation.set(rx,ry,rz);p.add(g);return g};
 const tube=(p,pts,r,m)=>add(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),24,r,8,false),m);
 /* maker logo decal (same artwork as the game's PMK / logoTex): a flat plane, not outlined */
-const LOGOS={atlas:[['M12 2.5L22.5 21h-5.6L12 12 7.1 21H1.5z','#1f3a6e'],['M12 14.6l.95 2.15 2.35.2-1.8 1.55.55 2.3L12 19.6l-2.05 1.2.55-2.3-1.8-1.55 2.35-.2z','#e8343a']]};const LGT={};
-function logo(p,id,size,x,y,z,rx=0,ry=0,rz=0){if(!LGT[id]){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(512/24,512/24);for(const [d,col] of LOGOS[id]){g.fillStyle=col;g.fill(new Path2D(d))}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;LGT[id]=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,metalness:.1,polygonOffset:true,polygonOffsetFactor:-4})}
+const LOGOS={kestrel:[['M5.5 4.5h4l2.5 7.4 2.5-7.4h4L13.5 19.8h-3z','#3e5566'],['M6.3 7L1 5.2M7.2 9.8L2 8.6M8.1 12.6L3.4 12M17.7 7L23 5.2M16.8 9.8L22 8.6M15.9 12.6L20.6 12','#3e5566',1.5]],atlas:[['M12 2.5L22.5 21h-5.6L12 12 7.1 21H1.5z','#1f3a6e'],['M12 14.6l.95 2.15 2.35.2-1.8 1.55.55 2.3L12 19.6l-2.05 1.2.55-2.3-1.8-1.55 2.35-.2z','#e8343a']]};const LGT={};
+function logo(p,id,size,x,y,z,rx=0,ry=0,rz=0){if(!LGT[id]){const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d');g.scale(512/24,512/24);for(const [d,col,sw] of LOGOS[id]){if(sw){g.strokeStyle=col;g.lineWidth=sw;g.lineCap='round';g.stroke(new Path2D(d))}else{g.fillStyle=col;g.fill(new Path2D(d))}}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8;LGT[id]=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,metalness:.1,polygonOffset:true,polygonOffsetFactor:-4})}
  const o=add(p,new T.PlaneGeometry(size,size),LGT[id],x,y,z,rx,ry,rz);o.userData.logo=1;return o}
 /* weapons: forward = +z */
 function cluster(p,y,len,r,n=6){const g=grp(p,0,y,0);for(let i=0;i<n;i++){const a=i/n*Math.PI*2;cyl(g,.045*r/.17,.045*r/.17,len,P.T,Math.cos(a)*r,Math.sin(a)*r,len/2,Math.PI/2)}
@@ -388,6 +388,47 @@ function mkCb(v,open,guns){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.
  for(const s of[-1,1]){cyl(R,.17,.17,1.05,P.D,s*.62,2.85,-1.0);cyl(R,.21,.21,.12,P.T,s*.62,3.36,-1.0);cyl(R,.14,.14,.02,M(0x111111,.9,0),s*.62,3.43,-1.0);box(R,.22,.06,.3,P.O,s*.62,2.6,-1.18,0,0,0,.01)}
  if(guns)for(const [x,y,z] of necks){const g=gatDouble(R,1);if(x>0)g.scale.x=-1;g.position.set(x,y+.32+.675,z+.25)}
  return R}
+/* ===== Legion (Valkyrja light-firepower body, 4 light slots: two forearm rails + two shoulder-top rails; Sentry gatling rises from a back silo) v1.
+   Valkyrja = front-line scrap engineering: cast hull, bolted patch armour, left/right not matched, exposed pipes, spare tank track links hung on as armour,
+   a caged row of work lamps as the front marker ===== */
+function mkLg(open,guns){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
+ /* pelvis + HP drive mount (same as Vanguard v4) */
+ box(R,1.2,.66,.95,P.D,0,.42,0,0,0,0,.1);add(R,wdG(.85,[[0,-.33],[.26,-.2],[.32,.28],[0,.33]],.04),P.A,0,.4,.38);
+ for(const s of[-1,1])add(R,wdG(.2,[[-.45,-.34],[.44,-.34],[.48,.28],[-.5,.28]],.04),P.A,s*.67,.4,0,0,0,s*.12);
+ box(R,.95,.12,.95,P.D,0,.04,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.06,0,0,0,0,24);cyl(R,.22,.22,.13,P.D,0,-.07,0,0,0,0,20);
+ for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.04,P.T,Math.cos(a)*.42,.11,Math.sin(a)*.42,0,0,0,8)}
+ /* waist: a narrow dark spine with two exposed hydraulic struts carrying the chest */
+ box(R,.7,.5,.65,P.D,0,.95,-.05,0,0,0,.06);for(const s of[-1,1]){cyl(R,.1,.1,.4,P.D,s*.36,.92,.12);cyl(R,.055,.055,.45,P.T,s*.36,1.2,.12);cyl(R,.08,.08,.08,P.O,s*.36,.74,.12)}
+ /* chest: dark frame, two cast cream front plates split by a dark keel (V gap), top deck plate */
+ box(R,1.9,1.15,1.25,P.D,0,1.95,-.1,0,0,0,.1);
+ for(const s of[-1,1])add(R,wdG(.86,[[-.5,-.55],[.45,-.55],[.7,-.05],[.6,.42],[.2,.55],[-.5,.55]],.07),P.A,s*.5,1.92,0,0,0,s*-.06);
+ box(R,.16,.9,.25,P.D,0,1.85,.62,-.2,0,0,.03);for(let i=0;i<2;i++)box(R,.3,.05,.05,P.D,.25,1.5+i*.1,.72,0,0,0,.01);
+ box(R,1.75,.12,1.1,P.B,0,2.53,-.15,0,0,0,.04);
+ /* work lamps: four square lamps (dark glass, unlit here) on a bar across the chest top, behind a welded cage of round bars */
+ box(R,1.25,.26,.22,P.D,0,2.47,.52,0,0,0,.04);for(let i=0;i<4;i++){const x=-.45+i*.3;box(R,.2,.16,.06,GLS,x,2.47,.64,0,0,0,.02)}
+ for(const x of[-.6,-.3,0,.3,.6])cyl(R,.025,.025,.3,P.T,x,2.47,.72,0,0,0,6);cyl(R,.025,.025,1.25,P.T,0,2.62,.72,0,0,Math.PI/2,6);cyl(R,.025,.025,1.25,P.T,0,2.32,.72,0,0,Math.PI/2,6);
+ /* asymmetry: a bolted patch plate welded over the mech's left chest (+x), and an exposed pipe bundle up the right side (-x) */
+ {const pp=grp(R,.62,2.0,.78,-.08,.1,.08);box(pp,.62,.62,.08,P.B,0,0,0,0,0,0,.02);for(const x of[-.25,.25])for(const y of[-.25,.25])cyl(pp,.035,.035,.05,P.T,x,y,.05,Math.PI/2,0,0,8);box(pp,.64,.03,.03,P.O,0,-.33,.04,0,0,0,.005)}
+ for(let i=0;i<3;i++)tube(R,[[-.55+i*.12,.9,.25],[-.75-i*.04,1.3,.5],[-.92-i*.03,1.8,.42],[-.85-i*.03,2.3,.2]],.045,P.T);
+ /* shoulders: cast cream shells over a dark core; spare tank-track links draped over the top and outer side */
+ const sx=1.3;for(const s of[-1,1]){const sh=grp(R,s*sx,2.15,-.05);
+  box(sh,.8,.85,1.05,P.D,0,0,0,0,0,0,.08);add(sh,xG(1.15,[[-.4,-.4],[.36,-.42],[.48,-.05],[.4,.4],[.1,.52],[-.4,.5]],.08),P.A,0,0,0,0,0,0,s,1,1);
+  for(let i=0;i<7;i++){const a=-.25+i*.3,r=.6;const lk=grp(sh,s*(Math.sin(a)*r+.05),Math.cos(a)*r-.02,0,0,0,-s*a);box(lk,.22,.07,.9,P.D,0,0,0,0,0,0,.02);box(lk,.08,.1,.9,P.T,0,.04,0,0,0,0,.01)}
+  box(sh,.06,.55,.08,P.O,s*.44,-.2,.5,0,0,0,.01);
+  /* upper arm, elbow, short forearm with the HP weapon rail on its outer face */
+  cyl(R,.22,.22,.6,P.D,s*sx,1.5,0);cyl(R,.28,.28,.36,P.D,s*sx,1.15,0,0,0,Math.PI/2);box(R,.5,.45,.7,P.D,s*sx,.85,.05,0,0,0,.05);add(R,xG(.72,[[-.18,-.2],[.2,-.2],[.24,.18],[-.18,.22]],.03),P.A,s*sx,.88,.05,0,0,0,s,1,1);
+  const x=s*(sx+.28);box(R,.09,.3,.8,P.T,x,.85,.1,0,0,0,.02);for(const y of[.66,1.04])box(R,.2,.07,.8,P.D,x+s*.05,y,.1,0,0,0,.02);for(const z of[-.15,.35])cyl(R,.045,.045,.1,P.O,x+s*.1,1.04,z,0,0,0,10);
+  /* shoulder-top HP rail (the two upper light slots) on a short riser plate */
+  box(R,.32,.2,.75,P.D,s*(sx-.15),2.72,-.05,0,0,0,.03);box(R,.12,.08,.8,P.T,s*(sx-.15),2.86,-.05,0,0,0,.02);for(const q of[-1,1])box(R,.06,.12,.8,P.D,s*(sx-.15)+q*.11,2.88,-.05,0,0,0,.01)}
+ /* back: a vertical silo for the Sentry gatling (round, banded, two hatch halves on top); a spare road wheel bolted on the left back, an exhaust on the right */
+ const sz=-.95;cyl(R,.5,.5,1.35,P.D,0,1.85,sz,0,0,0,24);for(const y of[1.4,2.3])cyl(R,.53,.53,.12,P.A,0,y,sz,0,0,0,24);cyl(R,.54,.54,.05,P.O,0,1.85,sz,0,0,0,24);
+ for(const s of[-1,1]){const hg=grp(R,s*.5,2.56,sz,0,0,open?s*1.9:0);box(hg,.5,.08,.98,P.A,-s*.25,0,0,0,0,0,.03);box(hg,.04,.09,.7,P.O,-s*.44,.01,0,0,0,0,.01);cyl(hg,.05,.05,.8,P.T,0,0,0,Math.PI/2)}
+ if(open){const post=grp(R,0,2.56,sz);cyl(post,.16,.2,.7,P.D,0,.35,0);cyl(post,.26,.26,.1,P.T,0,.72,0);const g=gatSingle(post,.62);g.position.set(0,1.0,.2)}
+ {const w=grp(R,.75,1.45,-.75,0,0,Math.PI/2);cyl(w,.34,.34,.18,P.D,0,0,0,0,0,0,20);cyl(w,.2,.2,.2,P.T,0,0,0,0,0,0,12);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;cyl(w,.03,.03,.22,P.O,Math.cos(a)*.12,0,Math.sin(a)*.12,0,0,0,6)}}
+ tube(R,[[-.75,1.7,-.6],[-.95,1.95,-.85],[-.95,2.7,-.85]],.09,P.D);cyl(R,.11,.11,.08,P.T,-.95,2.72,-.85);
+ for(const s of[-1,1])logo(R,'kestrel',.4,s*(sx+.05),2.1,.585,0,0,0);
+ if(guns){for(const s of[-1,1]){const a=gatSingle(R,.62);if(s>0)a.scale.x=-.62;a.position.set(s*(sx+.28+.08+.26),.85,.3);const b=gatSingle(R,.62);if(s>0)b.scale.x=-.62;b.position.set(s*(sx-.15),2.9+.25,.2)}}
+ return R}
 function mkFull2(k,bs=1,sv,op){const G=new T.Group(),S=mkS(sv||(k===2?2:0),op);G.add(S);let H=2.99;if(k===1){S.scale.set(1.3,1.12,1.3);H=2.99*1.12}if(k===2)H=2.99*1.22;
  const B=mkV(4);B.scale.setScalar(bs);B.position.y=H;G.add(B);
  const tp=gatDouble(B,1);tp.scale.x=-1;tp.position.set(1.68+.34+.11+.475,.85,.15);
@@ -405,7 +446,7 @@ function mkFull(){const G=new T.Group(),H=2.55;const B=mkV(4);B.position.y=H;G.a
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1)}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);

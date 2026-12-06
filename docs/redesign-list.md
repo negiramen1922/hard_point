@@ -3,6 +3,8 @@
 Tripo Max プラン（25000クレジット）の1か月で、まとめて作る。作ったモデルは `WIP` / `WIP_MODELS` でテスト版だけに出しておき、アップデートごとに少しずつ公開する。
 作り方は `docs/design-rules.md` と `docs/design-workflow.md`（図形 → Gemini の 2x2 三面図 → Tripo の三面図から3D → 取り込み）。
 
+**「まだやってないの教えて」と聞かれたら、残っているものを今のモデルの画像付きで見せる**（`docs/design/current/` の一覧画像や `tools/design/model.js` で撮った画像）。
+
 できたら `[x]` にする。`()` の中はゲームの中の id とモデルのファイル名。
 
 ---
