@@ -731,7 +731,11 @@ function mkBs(g,f=''){const fd=f[0]==='d',mt=f[1]||'1',fa=f>='a'&&!fd,fb=f>='b',
  const cz=fb?1.44:.95;if(g>=3){cyl(C,.32,.32,.08,P.D,0,fb?-.02:.08,cz,Math.PI/2-(fb?.1:0),0,0,28);cyl(C,.22,.22,.1,GW,0,fb?-.02:.08,cz+.01,Math.PI/2-(fb?.1:0),0,0,28)}
  if(!fb)for(const sx of[-1,1])for(const sy of[-1,1])cyl(C,.05,.05,.04,P.D,sx*.75,.08+sy*.42,.95,Math.PI/2);
  /* back: dark spine panel */
- if(!fc){box(C,.6,1.2,.12,P.D,0,0,-.92,0,0,0,.04);box(C,.3,.3,.06,GLS,0,.2,-.99);if(g>=2)box(C,.08,.9,.04,GW,0,-.05,-1.0,0,0,0,.01)}
+ if(fd&&mt==='1'){/* back: a wide trapezoid back plate the collar grows out of, with vent slats, two braces and cyan side lines */
+  add(C,xG(.22,[[-.8,.68],[.8,.68],[.5,-.62],[-.5,-.62]]),P.D,0,0,-1.0);for(let i=0;i<3;i++)box(C,.75-i*.1,.06,.05,P.T,0,.05-i*.2,-1.12,0,0,0,.01);
+  for(const sx of[-1,1]){box(C,.08,.7,.04,GW,sx*.56,.05,-1.12,0,0,sx*.22,.01);box(C,.14,.6,.14,P.T,sx*.42,.9,-.95,0,0,-sx*.55,.03)}
+  box(C,.5,.18,.06,GLS,0,.45,-1.12,0,0,0,.02)}
+ else if(!fc){box(C,.6,1.2,.12,P.D,0,0,-.92,0,0,0,.04);box(C,.3,.3,.06,GLS,0,.2,-.99);if(g>=2)box(C,.08,.9,.04,GW,0,-.05,-1.0,0,0,0,.01)}
  else{/* back: a dark reactor pack with cooling fins, so the back clearly reads as the back */
   box(C,1.4,1.2,.55,P.D,0,.0,-1.15,0,0,0,.1);for(let i=-2;i<=2;i++)box(C,.08,1.0,.35,P.T,i*.22,0,-1.5,0,0,0,.02);
   cyl(C,.3,.3,.2,P.D,0,.0,-1.45,Math.PI/2,0,0,24);if(g>=2)for(let i=-2;i<=1;i++)box(C,.12,.9,.04,GW,i*.22+.11,0,-1.44,0,0,0,.01)}
