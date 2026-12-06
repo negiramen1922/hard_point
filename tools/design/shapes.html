@@ -623,12 +623,12 @@ function mkDgX(bv,rv,dep){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7
   box(R,1.3,.95,.18,P.A,0,2.38,.74,0,0,0,.06);box(R,1.1,.05,.04,P.O,0,1.95,.84,0,0,0,.01);for(const x of[-.5,.5])cyl(R,.04,.04,.05,P.D,x,2.75,.84,Math.PI/2,0,0,8);
   box(R,1.25,.35,.1,P.D,0,1.72,.72,0,0,0,.03);for(let i=0;i<3;i++)box(R,1.0,.04,.03,P.T,0,1.62+i*.09,.78,0,0,0,.005)}
  /* shoulders, arm blocks, backpack, dome head (kept) */
- for(const s of[-1,1]){box(R,.62,.75,.95,P.D,s*1.02,2.8,0,0,0,0,.08);cyl(R,.12,.12,.4,P.D,s*1.42,2.25,.1,0,0,0,12);
-  const sh=grp(R,s*1.36,3.0,.1,0,0,-s*.12);box(sh,.7,1.0,1.1,P.A,0,0,0,0,0,0,.08);
+ for(const s of[-1,1]){box(R,.62,.75,.95,P.D,s*1.02,2.45,0,0,0,0,.08);cyl(R,.12,.12,.4,P.D,s*1.42,1.85,.1,0,0,0,12);
+  const sh=grp(R,s*1.36,2.6,.1,0,0,-s*.12);box(sh,.7,1.0,1.1,P.A,0,0,0,0,0,0,.08);
   for(const y of[-.38,.38])for(const z of[-.42,.42])cyl(sh,.035,.035,.04,P.D,s*.36,y,z,0,0,Math.PI/2,8);box(sh,.03,.6,.06,P.O,s*.36,0,.5,0,0,0,.01);
-  cyl(R,.3,.3,.3,P.D,s*1.25,2.45,0,0,0,Math.PI/2,20);cyl(R,.2,.2,.32,P.O,s*1.25,2.45,0,0,0,Math.PI/2,16);
-  box(R,.42,.5,.55,P.D,s*1.42,2.05,.1,0,0,0,.05);cyl(R,.07,.07,.06,P.T,s*1.42,1.95,.39,Math.PI/2,0,0,10);box(R,.08,.75,.12,P.D,s*1.66,2.35,.1,0,0,0,.02)}
- box(R,.55,.06,.7,P.O,1.38,3.53,.05,0,0,-.12,.01);box(R,.28,.04,.3,P.D,1.38,3.57,.05,0,0,-.12,.01);
+  cyl(R,.3,.3,.3,P.D,s*1.25,2.05,0,0,0,Math.PI/2,20);cyl(R,.2,.2,.32,P.O,s*1.25,2.05,0,0,0,Math.PI/2,16);
+  box(R,.42,.5,.55,P.D,s*1.42,1.65,.1,0,0,0,.05);cyl(R,.07,.07,.06,P.T,s*1.42,1.55,.39,Math.PI/2,0,0,10);box(R,.08,.75,.12,P.D,s*1.66,1.95,.1,0,0,0,.02)}
+ box(R,.55,.06,.7,P.O,1.36,3.13,.05,0,0,-.12,.01);box(R,.28,.04,.3,P.D,1.36,3.17,.05,0,0,-.12,.01);
  box(R,1.45,1.4,.6,P.D,0,2.35,-.95,0,0,0,.08);box(R,.6,.25,.05,P.O,-.1,2.55,-1.27,0,0,0,.01);
  box(R,1.0,.25,.9,P.D,-.5,3.05,.35,0,0,0,.06);const hb=grp(R,-.5,3.27,.4);cyl(hb,.46,.5,.14,P.D,0,-.05,0,0,0,0,28);
  {const dm=new T.MeshStandardMaterial({color:P.A.color,roughness:.55,metalness:.12,side:T.DoubleSide});add(hb,new T.SphereGeometry(.48,32,20,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.5),dm,0,0,0)}
@@ -657,7 +657,7 @@ function mkDgX(bv,rv,dep){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7
    second leg runs down the back. The heavy weapon rides a carriage on the rail: stowed low on the back leg (muzzle up), Unfold drives it up, round the bend
    and forward along the shoulder leg (muzzle forward). u = 0 stowed .. 1 deployed ===== */
 function mkDgL(u,guns){const R=mkDgX('c',0,-1);
- const rx=-1.35,ry=3.66,zf=.7,zb=-.95,r=.45,yc=ry-r,zv=zb-r,yl=1.65,th=.18,w=.34;
+ const rx=-1.35,ry=3.26,zf=.7,zb=-.95,r=.45,yc=ry-r,zv=zb-r,yl=1.45,th=.18,w=.34;
  /* rail profile: dark beam with steel guide strips on both sides and an orange rack along the outer face */
  const seg=(y,z,len,a)=>{const g=grp(R,rx,y,z,a,0,0);box(g,w,th,len,P.D,0,0,0,0,0,0,.03);for(const q of[-1,1])box(g,.05,.08,len,P.T,q*(w/2+.02),0,0,0,0,0,.005);return g};
  seg(ry,(zf+zb)/2,zf-zb,0);seg((yc+yl)/2,zv,yc-yl,Math.PI/2);
@@ -666,7 +666,7 @@ function mkDgL(u,guns){const R=mkDgX('c',0,-1);
  box(R,.46,.08,.12,P.O,rx,ry,zf+.05,0,0,0,.01);box(R,.46,.12,.12,P.D,rx,yl-.05,zv,0,0,0,.02);
  /* mounts: two clamp blocks on the shoulder top, two brackets from the backpack to the back leg */
  for(const z of[.35,-.4])box(R,.5,.22,.3,P.D,rx,ry-.18,z,0,0,0,.04);
- for(const y of[2.0,2.75]){box(R,.3,.22,.5,P.D,rx,y,-1.2,0,0,0,.03);box(R,.5,.22,.3,P.D,rx+.3,y,-1.05,0,0,0,.03)}
+ for(const y of[1.85,2.5]){box(R,.3,.22,.5,P.D,rx,y,-1.2,0,0,0,.03);box(R,.5,.22,.3,P.D,rx+.3,y,-1.05,0,0,0,.03)}
  /* carriage + heavy weapon at position u along the rail (path length: back leg, bend, shoulder leg) */
  const L1=yc-(yl+.6),L2=r*Math.PI/2,L3=(zb)-(zf-.75),tot=L1+L2+Math.abs(L3);let d=u*tot,y,z,a;
  if(d<L1){y=yl+.6+d;z=zv;a=Math.PI/2}else if(d<L1+L2){const p=(d-L1)/r;a=Math.PI/2-p;y=yc+r*Math.cos(a);z=zb-r*Math.sin(a)}else{a=0;y=ry;z=zb+(d-L1-L2)}
