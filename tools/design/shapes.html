@@ -311,7 +311,11 @@ function mkPh2(){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7),SX=1.25
  add(R,wdG(1.15,[[-.85,1.3],[.55,1.25],[1.55,1.7],[1.6,1.85],[.7,2.35],[-.9,2.45]],.07),P.A,0,0,0);
  add(R,wdG(.9,[[-.7,1.25],[.6,1.2],[1.45,1.62],[.5,1.45],[-.7,1.45]],.04),P.D,0,0,0);
  /* faceted canopy over the cockpit, a cream frame bar across it */
- add(R,wdG(.62,[[.25,2.28],[1.2,1.95],[.95,2.2],[.45,2.55],[.15,2.5]],.03),GLS,0,0,0);box(R,.66,.06,.06,P.A,0,2.42,.62,-.6,0,0,.01);
+ /* canopy (as the current Phantom): a long blue-tinted bubble lying along the top of the nose, a cream frame hoop across it */
+ const CAN=M(0x2f6f9a,.2,.4);sph(R,.5,CAN,0,2.36,.7,.58,.42,1.4).rotation.x=.36;add(R,new T.TorusGeometry(.29,.035,8,24,Math.PI),P.A,0,2.42,.5,-.36,0,0);
+ /* boarding ladder (as the current Phantom): from the cockpit's left edge down the chest front to the pelvis, two rails and rungs */
+ {const top=[.64,2.15,1.0],bot=[.64,.55,.55];for(const dx of[-.09,.09])tube(R,[[top[0]+dx,top[1]+.12,top[2]-.08],[top[0]+dx,top[1],top[2]],[bot[0]+dx,bot[1],bot[2]],[bot[0]+dx,bot[1]-.08,bot[2]-.06]],.022,P.D);
+  for(let i=0;i<8;i++){const t=(i+.5)/8;cyl(R,.016,.016,.18,P.D,.64,top[1]+(bot[1]-top[1])*t,top[2]+(bot[2]-top[2])*t,0,0,Math.PI/2,6)}}
  box(R,.8,.04,.04,P.O,0,1.86,1.48,-.4,0,0,.01);
  /* chin designator: a dark sensor ball in a cream yoke under the nose */
  box(R,.34,.14,.3,P.A,0,1.2,1.05,0,0,0,.03);sph(R,.17,P.D,0,1.04,1.08);cyl(R,.07,.07,.06,GLS,0,1.0,1.24,Math.PI/2);
