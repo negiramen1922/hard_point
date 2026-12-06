@@ -541,16 +541,19 @@ function mkDg3(guns,v4){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
     head sits buried, showing only its round mono-eye face; a dark lower chest with one clear grille; two cream lower plates angled in; one strut under the rail */
  add(R,wdG(1.95,[[-.7,-.75],[.55,-.75],[.92,-.3],[.9,.25],[.6,.62],[-.7,.62]],.08),P.A,0,2.6,0);
  for(const s of[-1,1]){box(R,.05,.62,.05,P.O,s*.78,2.55,.95,-.05,0,0,.01);for(const y of[2.25,2.95])cyl(R,.04,.04,.05,P.D,s*.82,y,.94,Math.PI/2,0,0,8)}
- /* the head: a trapezoid housing that juts out of the chest shell on the side away from the rail (mech's left, +x), wide at the bottom;
-    the round mono-eye is buried in its front face (dark bezel, dark glass lens, thin orange ring), the housing's top edge overhangs it a little */
- const hb=grp(R,.42,3.5,.55);box(R,.95,.2,.7,P.D,.42,3.2,.45,0,0,0,.04);add(hb,xG(.55,[[-.42,-.32],[.42,-.32],[.3,.3],[-.3,.3]],.05),P.A,0,0,0);add(hb,xG(.6,[[-.33,.26],[.33,.26],[.3,.36],[-.3,.36]],.03),P.D,0,0,.03);
- cyl(hb,.2,.2,.12,P.D,0,-.02,.26,Math.PI/2,0,0,24);cyl(hb,.14,.14,.1,GLS,0,-.02,.3,Math.PI/2,0,0,24);add(hb,new T.TorusGeometry(.165,.015,6,28),P.O,0,-.02,.33);
- box(hb,.03,.3,.04,P.O,.36,-.05,.27,0,0,-.2,.005);
- cyl(R,.015,.015,.4,P.D,.7,3.95,.4);
+ /* the head, as on the current model: set into the top of the body under the rail's front end. A cream cowl whose two side faces slant in
+    toward the eye (a trapezoid recess, wide at the top), the round mono-eye sunk deep inside it (dark octagonal ring, orange lens),
+    and a cream hood on top that reaches forward over the eye, an orange stripe across its front */
+ const hb=grp(R,-.55,3.45,.5);
+ for(const q of[-1,1])add(hb,xG(.6,[[q*.16,-.22],[q*.42,.28],[q*.5,.28],[q*.3,-.26]],.03),P.A,0,0,0);
+ box(hb,.6,.12,.55,P.A,0,-.27,0,0,0,0,.03);box(hb,.95,.1,.6,P.D,0,-.37,-.02,0,0,0,.03);
+ cyl(hb,.19,.19,.3,P.D,0,0,-.05,Math.PI/2,0,0,8);cyl(hb,.1,.1,.32,P.O,0,0,-.05,Math.PI/2,0,0,16);
+ box(hb,1.05,.26,.78,P.A,0,.42,.08,0,0,0,.06);box(hb,.8,.08,.03,P.O,0,.42,.47,0,0,0,.01);
+ cyl(R,.015,.015,.35,P.D,-.2,4.15,.4);
  /* lower chest: dark, one wide grille, two cream plates angled inward */
  box(R,1.0,.55,.3,P.D,0,1.85,.72,0,0,0,.06);for(let i=0;i<4;i++)box(R,.8,.04,.04,P.T,0,1.68+i*.11,.88,0,0,0,.005);
  for(const s of[-1,1]){const lp=box(R,.42,.75,.16,P.A,s*.7,1.9,.74,0,-s*.3,0,.04);box(R,.04,.45,.04,P.O,s*.84,1.9,.86,0,-s*.3,0,.01)}
- /* rail front strut from the right shoulder top */ box(R,.18,.45,.18,P.D,-.75,3.58,.2,0,0,0,.03)}
+}
  /* shoulders: big cream blocks, tilted outward, bolts at the corners, orange stripe on the outer edge; a dark round joint under each */
  for(const s of[-1,1]){const sh=grp(R,s*1.38,3.0,.1,0,0,-s*.12);box(sh,.7,1.0,1.1,P.A,0,0,0,0,0,0,.08);
   for(const y of[-.38,.38])for(const z of[-.42,.42])cyl(sh,.035,.035,.04,P.D,s*.36,y,z,0,0,Math.PI/2,8);box(sh,.03,.6,.06,P.O,s*.36,0,.5,0,0,0,.01);
