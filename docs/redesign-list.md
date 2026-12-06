@@ -1,0 +1,122 @@
+# 作り直し・新規モデルの一覧（2026-12 Tripo Max プランの1か月で作る）
+
+Tripo Max プラン（25000クレジット）の1か月で、まとめて作る。作ったモデルは `WIP` / `WIP_MODELS` でテスト版だけに出しておき、アップデートごとに少しずつ公開する。
+作り方は `docs/design-rules.md` と `docs/design-workflow.md`（図形 → Gemini の 2x2 三面図 → Tripo の三面図から3D → 取り込み）。
+
+できたら `[x]` にする。`()` の中はゲームの中の id とモデルのファイル名。
+
+---
+
+## A. 本番に出ているものの作り直し（47）
+
+### ボディ（8）
+- [ ] Vanguard（`std`・`w_vang`）… 図形 v5 と Gemini 決定済み。Tripo 待ち
+- [ ] Phantom（`lite`・`w_phan`）
+- [ ] Cerberus（`cerb`・`w_cerb`）
+- [ ] Legion（`quad`・`w_legion`）
+- [ ] Dragoon（`chim`・`w_drag`）
+- [ ] EBB-13 Bastion（`fort`・`w_fort`）
+- [ ] Lancelot（`lanc`・`w_lanc`）
+- [ ] Lancelot の盾（`w_lsh`）
+
+### ドライブ（6）
+- [ ] Strider（`bip`・`w_vlegs`）
+- [ ] Dragonfly（`drone`・`w_dfly`）
+- [ ] Tarantula（`spider`・`w_tar`）
+- [ ] Quake（`rev`・`w_qk`）
+- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）
+- [ ] Chariot（`horse`・`w_hrs`）
+
+### 武器（13）
+- [ ] Tempest（`gat`・`tempest`）
+- [ ] Squall（`mini`）… 今は Tempest の流用。専用モデルを作り、コードで貼っている箱のカバーをやめる
+- [ ] Volley（`rkt`）・[ ] Trident（`pod`）・[ ] Arc Chain（`tesla`）
+- [ ] Behemoth（`cannon`）・[ ] Hammerhead（`burst`）・[ ] Breacher（`shot`）・[ ] Inferno（`flame`）
+- [ ] Gemini（`twin`）・[ ] Swarm（`msl`）
+- [ ] Solar Lance（`beam`）・[ ] Smelter（`melt`）
+
+### 雑魚（12）
+- [ ] Surtling（`drone`）・[ ] Draugr（`bug`）・[ ] Garm（`hound`）・[ ] Huginn（`jelly`）
+- [ ] Muspel（`mort`）・[ ] Ullr（`snip`）・[ ] Svalinn（`shld`）＋盾2枚（`shldS`・`shldN`）
+- [ ] Skoll（`w_sko`）・[ ] Logi（`logi`）・[ ] Dvalin（`dval`）
+
+### ボス（6）
+- [ ] FENRIR（`fenrir`）・[ ] NORN QUEEN（`spider`）・[ ] JORMUNGANDR（`arma`）
+- [ ] HRUNGNIR（`w_hru`）・[ ] NIDHOGG（`w_nid`）・[ ] SURTR（`w_sur`）
+
+---
+
+## B. 次のアップデート用（テスト版にある作りかけ・28）
+
+### ボディ（5）
+- [ ] Raptor（`rapt`）・[ ] Ironside（`turr`）・[ ] Gawain（`kngt`）
+- [ ] Shepherd（`shep`）＋背中から出す攻撃ドローン（Flock）
+
+### ドライブ（3）
+- [ ] Rex（`rex`）・[ ] Rumble（`roll`）・[ ] Slider（`skate`）
+
+### 武器（6）
+- [ ] Longinus（`harpoon`）・[ ] Gauss（`gauss`）・[ ] Ion（`ion`）・[ ] Nova（`nova`）・[ ] Talon（`dbl`）
+- [ ] Chainsaw（`csaw`。Gawain の左腕に固定）
+
+### FROST HARBOR の敵（7）
+- [ ] Rán（`w_ran`）・[ ] Kólga（`w_kol`）・[ ] Drífa（`w_dri`）・[ ] Mjöll（`w_mjo`）
+- [ ] AEGIR（`w_aeg`）・[ ] BALDR（`w_bal`）・[ ] NAGLFAR（`w_nag`）
+
+### 予備（7）
+作り直しで失敗したもの・急に必要になったもののための枠
+
+---
+
+## C. マップの小物（29＋新規）
+
+画面に大きく映る建物・ランドマークは丁寧に、小さく何個も置く物（ドラム缶など）は2回くらいで決める。
+**砂漠の「埋もれたロボの残骸」は、機体を作り直した後に、新しい Vanguard などの形に合わせて作る。**
+
+### DEAD CITY（14）
+- [ ] 廃ビル3種（`w_bd1`・`w_bd2`・`w_bd3`）
+- [ ] 折れた巨大タワー（`w_tower`）・[ ] 崩れた建物の一角（`w_cnr`）
+- [ ] 焼けた乗用車（`w_car`）・[ ] 横転バス（`w_bus`）・[ ] 瓦礫の山（`w_rub`）
+- [ ] 信号機（`w_tlt`）・[ ] 街灯（`w_lamp`）・[ ] 給水塔（`w_wtw`）・[ ] バリケード（`w_bar`）
+- [ ] ガスタンク（`w_gas`）・[ ] `w_ms`（何の小物か要確認）
+
+### SCORCHED DUNES（10）
+- [ ] 岩（`w_drk`）・[ ] 縦長のメサ（`w_dmp`）・[ ] 台形のメサ（`w_dmt`）
+- [ ] 埋もれたロボの残骸：頭・腕・胴体・脚（`w_dbh`・`w_dba`・`w_dbt`・`w_dbf`）
+- [ ] 肋骨の化石（`w_drib`）・[ ] トラックの残骸（`w_dtrk`）・[ ] ドラム缶（`w_ddrm`）
+
+### FROST HARBOR（5）
+- [ ] ガントリークレーン（`w_hcrn`）・[ ] 倉庫（`w_hwh`）・[ ] コンテナ（`w_hcon`）
+- [ ] 氷塊・流氷（`w_hice`）・[ ] フォークリフト（`w_hfk`）
+
+### 新しく足す候補（`docs/ideas.md` より）
+- [ ] 砂漠：墜落した宇宙船（ランドマーク）・テント・給油所・溶岩アリーナの玄武岩の柱と噴気孔
+- [ ] 港：係船柱・雪をかぶったドラム缶・氷山
+
+---
+
+## D. まだ形が決まっていないもの（作れるのは設定が決まってから）
+
+- マップ4 キャニオン（採掘場の跡地）のボス（2〜3体が同時に出る）と小物
+- マップ5 化学プラントのボス ORIGIN
+
+---
+
+## 作る回数の見込み
+
+| | 数 | 1つあたりの回数 | 回数 |
+|---|---|---|---|
+| A 作り直し | 47 | 3 | 約140 |
+| B 次のアップデート | 28 | 3 | 約85 |
+| C 小物 | 約35 | 2 | 約70 |
+| 合計 | 約110 | | **約300回** |
+
+Max の 25000クレジットだと、1回あたり約80クレジットまで使える。最初の Vanguard で実際に1回何クレジットかかったかを見て、ここを直す。
+
+## 公開の順番（案）
+
+1. 初期機体（Vanguard・Strider・Tempest・Squall）
+2. ほかのボディ・ドライブ・武器（メーカーごと）
+3. 雑魚とボス（マップごと）
+4. マップの小物（マップごと）
+5. B の作りかけを、それぞれの新パーツとして公開するときに
