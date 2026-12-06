@@ -137,9 +137,10 @@ function mkV(v,lg){pal('std');const R=new T.Group();const v3=v>=2,GLS=M(0x0d1014
 
  for(let i=0;i<3;i++)box(R,.8,.06,.05,P.D,0,1.28+i*.13,.73+i*.06,.43,0,0,.01);box(R,1.5,.07,.06,P.O,0,1.68,.92,.43,0,0,.01);
  box(R,1.0,.15,.9,P.D,0,2.78,-.2,0,0,0,.05);
- if(lg){/* Legion: Valkyrja swapped the sensor hood for a bar of four work lamps behind a welded cage of round bars */
-  box(R,1.1,.26,.3,P.D,0,2.72,.44,0,0,0,.04);for(let i=0;i<4;i++)box(R,.18,.15,.06,GLS,-.39+i*.26,2.72,.6,0,0,0,.02);
-  for(const x of[-.52,-.26,0,.26,.52])cyl(R,.025,.025,.3,P.T,x,2.72,.68,0,0,0,6);for(const y of[2.57,2.87])cyl(R,.025,.025,1.1,P.T,0,y,.68,0,0,Math.PI/2,6)}
+ if(lg){/* Legion: Valkyrja swapped the sensor hood for a wide bar of five big work lamps across the chest top, behind a heavy welded cage of round bars */
+  box(R,1.7,.4,.4,P.D,0,2.78,.42,0,0,0,.05);for(let i=0;i<5;i++){const x=-.64+i*.32;box(R,.27,.25,.08,P.T,x,2.78,.63,0,0,0,.02);box(R,.21,.19,.06,GLS,x,2.78,.67,0,0,0,.02)}
+  for(let i=0;i<6;i++)cyl(R,.04,.04,.42,P.T,-.8+i*.32,2.78,.8,0,0,0,8);for(const y of[2.57,2.99])cyl(R,.045,.045,1.75,P.T,0,y,.8,0,0,Math.PI/2,8);
+  for(const s of[-1,1])box(R,.08,.42,.24,P.D,s*.88,2.78,.68,0,0,0,.02)}
  else if(v3){/* front marker: a small cream sensor hood on the chest top with a dark (unlit) glass slit and a round lens */
   box(R,.78,.3,.42,P.A,0,2.7,.42,0,0,0,.06);box(R,.6,.11,.05,GLS,0,2.7,.64,0,0,0,.02);cyl(R,.07,.07,.06,GLS,.26,2.7,.645,Math.PI/2);box(R,.82,.05,.1,P.D,0,2.87,.55,-.25,0,0,.01)}
 
@@ -440,6 +441,10 @@ function lgMods(R,o){const open=o.open,guns=o.guns;
  for(const s of[-1,1]){/* shoulder-top rail: a riser block welded to the pauldron top, steel rail with clamp jaws, orange bolts */
   const x=s*1.55,y=3.2;box(R,.42,.26,.9,P.D,x,y,-.05,0,0,0,.03);for(const z of[-.4,.3])box(R,.5,.05,.1,P.D,x,y-.12,z,0,0,0,.01);
   box(R,.12,.09,.95,P.T,x,y+.17,-.05,0,0,0,.02);for(const q of[-1,1])box(R,.06,.14,.95,P.D,x+q*.12,y+.18,-.05,0,0,0,.01);for(const z of[-.3,.25])cyl(R,.045,.045,.06,P.O,x+s*.22,y+.05,z,0,0,Math.PI/2,10)}
+ for(const s of[-1,1]){/* add-on armour bolted over each pauldron's front: a thick slab, a thinner plate on top of it, 6 big bolts, orange lower edge */
+  const g=grp(R,s*1.7,2.36,1.2,-.12,s*-.08,0);box(g,1.08,1.0,.16,P.B,0,0,0,0,0,0,.05);box(g,.8,.5,.08,P.A,0,.12,.1,0,0,0,.03);
+  for(const x of[-.44,0,.44])for(const y of[-.4,.4])cyl(g,.05,.05,.07,P.T,x,y,.1,Math.PI/2,0,0,8);box(g,1.0,.06,.04,P.O,0,-.3,.09,0,0,0,.01);
+  for(const y of[-.3,.3])box(g,.1,.12,.3,P.D,s*-.5,y,-.18,0,0,0,.02)}
  /* patch plate (mech's left = +x chest) and an exposed pipe bundle (right = -x) */
  {const pp=grp(R,.5,2.0,.95,.43,.12,.06);box(pp,.6,.5,.07,P.B,0,0,0,0,0,0,.02);for(const x of[-.24,.24])for(const y of[-.19,.19])cyl(pp,.035,.035,.05,P.T,x,y,.05,Math.PI/2,0,0,8);box(pp,.62,.03,.03,P.O,0,-.27,.03,0,0,0,.005)}
  for(let i=0;i<3;i++)tube(R,[[-.45-i*.1,.75,.35],[-.75-i*.05,1.05,.45],[-.98-i*.04,1.6,.42],[-1.0-i*.04,2.1,.3]],.045,P.T);
