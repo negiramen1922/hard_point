@@ -5,6 +5,8 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 
 **「まだやってないの教えて」と聞かれたら、残っているものを今のモデルの画像付きで見せる**（`docs/design/current/` の一覧画像や `tools/design/model.js` で撮った画像）。
 
+**ボディを見直すときは、セットのドライブ（`docs/lore.md` の組み合わせ表）も一緒に見直す**：Vanguard／Strider、Legion／Quake、Dragoon／Slider、Bastion／Juggernaut、Lancelot／Chariot、Cerberus／Tarantula。つないだときに一体に見えるように。すでに図形が決まった Cerberus・Legion・Dragoon のドライブ（Tarantula・Quake・Slider）も、あとで同じように見直す
+
 できたら `[x]` にする。`()` の中はゲームの中の id とモデルのファイル名。
 
 ---
