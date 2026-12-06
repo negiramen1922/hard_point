@@ -593,7 +593,7 @@ function mkDg3(guns,v4,v9){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.
 /* ===== Dragoon options (v10): body/waist variant bv = 'a' | 'b' | 'c', slide-rail variant rv = 1 | 2 | 3, dep = heavy run forward =====
    kept from the current model: dome head with the black/orange camera, big cream shoulder blocks, arm blocks, backpack */
 function mkDgX(bv,rv,dep){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7);
- box(R,.95,.12,.95,P.D,0,.0,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.1,0,0,0,0,24);
+ box(R,.95,.12,.95,P.D,0,.0,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.1,0,0,0,0,24);cyl(R,.42,.46,.3,P.D,0,.17,0,0,0,0,24);
  if(bv==='a'){/* A: block. Wide rounded hip block, round hip discs on the sides, two big front skirt plates with a slide seam, a thick waist with a cream belt;
    chest = a rounded cream box whose front is three overlapping shutter plates (each slides up over the one above) */
   box(R,1.75,.7,1.3,P.D,0,.6,0,0,0,0,.25);for(const s of[-1,1]){cyl(R,.4,.4,.16,P.A,s*.9,.55,0,0,0,Math.PI/2,28);cyl(R,.22,.22,.18,P.D,s*.92,.55,0,0,0,Math.PI/2,20);cyl(R,.08,.08,.2,P.O,s*.93,.55,0,0,0,Math.PI/2,12)}
@@ -617,19 +617,20 @@ function mkDgX(bv,rv,dep){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7
    the chest front is one big cream hatch on two visible guide rails, slid part-way up so a dark band with the grille shows below it */
   box(R,1.65,.65,1.25,P.D,0,.6,0,0,0,0,.22);add(R,xG(.2,[[-.62,-.38],[.62,-.38],[.72,.3],[-.72,.3]],.05),P.A,0,.62,.68);box(R,.9,.05,.03,P.O,0,.38,.79,0,0,0,.01);
   for(const s of[-1,1]){box(R,.18,.6,.9,P.A,s*.9,.55,0,0,0,s*.1,.05);cyl(R,.28,.28,.2,P.D,s*.98,.62,0,0,0,Math.PI/2,20)}
-  box(R,1.2,.5,1.0,P.D,0,1.17,0,0,0,0,.12);for(const s of[-1,1])box(R,.06,.4,.7,P.T,s*.61,1.17,0,0,0,0,.01);
+  box(R,1.2,.7,1.0,P.D,0,1.2,0,0,0,0,.12);for(const s of[-1,1])box(R,.06,.5,.7,P.T,s*.61,1.2,0,0,0,0,.01);
   box(R,1.9,1.45,1.4,P.D,0,2.22,-.05,0,0,0,.25);box(R,1.95,.5,1.2,P.A,0,2.75,-.1,0,0,0,.2);
   for(const s of[-1,1]){box(R,.1,1.3,.12,P.T,s*.72,2.2,.7,0,0,0,.02);for(const y of[1.7,2.7])cyl(R,.04,.04,.05,P.O,s*.72,y,.78,Math.PI/2,0,0,8)}
   box(R,1.3,.95,.18,P.A,0,2.38,.74,0,0,0,.06);box(R,1.1,.05,.04,P.O,0,1.95,.84,0,0,0,.01);for(const x of[-.5,.5])cyl(R,.04,.04,.05,P.D,x,2.75,.84,Math.PI/2,0,0,8);
   box(R,1.25,.35,.1,P.D,0,1.72,.72,0,0,0,.03);for(let i=0;i<3;i++)box(R,1.0,.04,.03,P.T,0,1.62+i*.09,.78,0,0,0,.005)}
  /* shoulders, arm blocks, backpack, dome head (kept) */
- for(const s of[-1,1]){const sh=grp(R,s*1.38,3.0,.1,0,0,-s*.12);box(sh,.7,1.0,1.1,P.A,0,0,0,0,0,0,.08);
+ for(const s of[-1,1]){box(R,.62,.75,.95,P.D,s*1.02,2.8,0,0,0,0,.08);cyl(R,.12,.12,.4,P.D,s*1.42,2.25,.1,0,0,0,12);
+  const sh=grp(R,s*1.36,3.0,.1,0,0,-s*.12);box(sh,.7,1.0,1.1,P.A,0,0,0,0,0,0,.08);
   for(const y of[-.38,.38])for(const z of[-.42,.42])cyl(sh,.035,.035,.04,P.D,s*.36,y,z,0,0,Math.PI/2,8);box(sh,.03,.6,.06,P.O,s*.36,0,.5,0,0,0,.01);
   cyl(R,.3,.3,.3,P.D,s*1.25,2.45,0,0,0,Math.PI/2,20);cyl(R,.2,.2,.32,P.O,s*1.25,2.45,0,0,0,Math.PI/2,16);
-  box(R,.42,.5,.55,P.D,s*1.42,2.05,.1,0,0,0,.05);cyl(R,.07,.07,.06,P.T,s*1.42,1.95,.39,Math.PI/2,0,0,10);box(R,.08,.75,.12,P.D,s*1.72,2.35,.1,0,0,0,.02)}
+  box(R,.42,.5,.55,P.D,s*1.42,2.05,.1,0,0,0,.05);cyl(R,.07,.07,.06,P.T,s*1.42,1.95,.39,Math.PI/2,0,0,10);box(R,.08,.75,.12,P.D,s*1.66,2.35,.1,0,0,0,.02)}
  box(R,.55,.06,.7,P.O,1.38,3.53,.05,0,0,-.12,.01);box(R,.28,.04,.3,P.D,1.38,3.57,.05,0,0,-.12,.01);
  box(R,1.45,1.4,.6,P.D,0,2.35,-.95,0,0,0,.08);box(R,.6,.25,.05,P.O,-.1,2.55,-1.27,0,0,0,.01);
- const hb=grp(R,-.5,3.3,.42);cyl(hb,.46,.5,.14,P.D,0,-.05,0,0,0,0,28);
+ box(R,1.0,.25,.9,P.D,-.5,3.05,.35,0,0,0,.06);const hb=grp(R,-.5,3.27,.4);cyl(hb,.46,.5,.14,P.D,0,-.05,0,0,0,0,28);
  {const dm=new T.MeshStandardMaterial({color:P.A.color,roughness:.55,metalness:.12,side:T.DoubleSide});add(hb,new T.SphereGeometry(.48,32,20,Math.PI/2+.75,Math.PI*2-1.5,0,Math.PI*.5),dm,0,0,0)}
  sph(hb,.3,P.D,0,.14,0);cyl(hb,.19,.21,.3,P.D,0,.16,.22,Math.PI/2,0,0,24);cyl(hb,.15,.15,.06,P.T,0,.16,.37,Math.PI/2,0,0,24);cyl(hb,.1,.1,.08,P.O,0,.16,.39,Math.PI/2,0,0,20);
  const rx=-.75,ry=3.85;let hz=.1;
@@ -665,7 +666,7 @@ function mkDgL(u,guns){const R=mkDgX('c',0,-1);
  box(R,.46,.08,.12,P.O,rx,ry,zf+.05,0,0,0,.01);box(R,.46,.12,.12,P.D,rx,yl-.05,zv,0,0,0,.02);
  /* mounts: two clamp blocks on the shoulder top, two brackets from the backpack to the back leg */
  for(const z of[.35,-.4])box(R,.5,.22,.3,P.D,rx,ry-.18,z,0,0,0,.04);
- for(const y of[2.0,2.75]){box(R,.3,.2,.3,P.D,rx,y,-1.3,0,0,0,.03);box(R,.24,.18,.14,P.A,rx+.25,y,-1.2,0,0,0,.03)}
+ for(const y of[2.0,2.75]){box(R,.3,.22,.5,P.D,rx,y,-1.2,0,0,0,.03);box(R,.5,.22,.3,P.D,rx+.3,y,-1.05,0,0,0,.03)}
  /* carriage + heavy weapon at position u along the rail (path length: back leg, bend, shoulder leg) */
  const L1=yc-(yl+.6),L2=r*Math.PI/2,L3=(zb)-(zf-.75),tot=L1+L2+Math.abs(L3);let d=u*tot,y,z,a;
  if(d<L1){y=yl+.6+d;z=zv;a=Math.PI/2}else if(d<L1+L2){const p=(d-L1)/r;a=Math.PI/2-p;y=yc+r*Math.cos(a);z=zb-r*Math.sin(a)}else{a=0;y=ry;z=zb+(d-L1-L2)}
