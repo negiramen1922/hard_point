@@ -365,19 +365,20 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Trident（重・ロケットポッド。今の形のまま。画像は trident_current.png）
+## Trident（重・ロケットポッド。今の形のまま。画像は trident_blockout.png だけ。今のモデルをなぞった図形 `φ`。ポッドは今の黒からクリームに）
 
 ```
 Concept art turnaround sheet of a heavy triple rocket pod launcher for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, clamp bands.
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, clamp bands.
 
-Finish: cream armor plates on a dark gunmetal frame (the pods may stay dark gunmetal with cream end caps), orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
-Key layout (must match the first image):
-- Three long round rocket pods arranged in a triangle (one on top, two below), joined by a central frame.
-- Each pod holds SEVEN rocket tubes (one in the middle, six around it) with orange rocket noses visible at the front.
-- The back of each pod is a closed cap with seven small exhaust ports.
+Key layout (must match the blockout):
+- THREE long round rocket pods, like helicopter rocket pods, arranged in a triangle (ONE on top, TWO below), all pointing forward and parallel.
+- Each pod: a cream tube with a dark clamp band at each end and one orange band a little behind the middle. The front face is dark with EXACTLY SEVEN rocket tubes (one in the centre, six in a ring around it), each with an orange rocket nose peeking out.
+- The back of each pod is a cream end cap with a dark round boss in the middle (no tubes at the back).
+- In the middle, between the three pods, a small dark hub block with an orange top plate, joined to each pod by a short strut.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
