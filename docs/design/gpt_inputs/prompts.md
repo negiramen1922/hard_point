@@ -210,3 +210,26 @@ Edit the attached concept art turnaround sheet (2x2: front, right side, back, 3/
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Tarantula（ドライブ・Cerberus とセット。画像は tarantula_blockout.png と Cerberus の GPT 画像 cerberus_v2_gpt.webp）
+
+```
+Concept art turnaround sheet of a heavy six-legged mech LOWER BODY (a low hull on six spider legs) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy load-bearing war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish only (NOT its light color): it is the heavy upper body that sits on top of this machine. Cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+All lights are warm amber (NO cyan or blue, NO red).
+
+Key layout (must match the blockout):
+- A low, wide armored hull. On top: a flat cream deck with a round dark turret ring in the middle, where the upper body sits, and a raised armored rim on each side of the ring.
+- FRONT of the hull: a sloped cream nose plate with a row of five small amber lights across it, like a row of eyes.
+- BACK of the hull: a heavy dark engine block (it is also the counterweight) with radiator slats and two short exhaust stacks raked backward.
+- Six legs, three on each side: the front pair points diagonally forward, the middle pair straight out to the sides, the rear pair diagonally backward.
+- Each leg: a thick round hip turret on the hull side with an amber light ring around it, a thigh rising steeply up and outward to a big double knee joint that sits clearly HIGHER than the top of the hull, then a long straight shin running down and slightly outward to the ground.
+- A thick hydraulic ram under every thigh, from a bracket on the hull to the underside of the thigh.
+- The bottom of each shin ends in a dark steel sleeve with an orange band, and a long, sharp, pointed spike foot coming out of the sleeve (no flat feet, no toes). The spike feet are the signature of this machine.
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
