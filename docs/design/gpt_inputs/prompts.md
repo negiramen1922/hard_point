@@ -328,20 +328,20 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Hammerhead（重・3連射のショットガン。今の形のまま。画像は hammerhead_current.png）
+## Hammerhead（重・3連射のショットガン。今の形のまま。画像は hammerhead_blockout.png だけ。今のモデルをなぞった図形 `τ`）
 
 ```
 Concept art turnaround sheet of a heavy burst-fire shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, heat shields on the barrels.
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, heat shields on the barrels.
 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
-Key layout (must match the first image):
-- Three short, very thick shotgun barrels bundled in a triangle, pointing forward.
-- A boxy receiver behind them with an orange top plate.
-- A cluster of four short vertical vent stacks sticking up from the top of the rear of the receiver (they puff smoke after each burst).
-- A shell box under the receiver.
+Key layout (must match the blockout):
+- FOUR short, very thick shotgun barrels bundled in a 2 x 2 square, pointing forward, held by a clamp plate where they meet the receiver.
+- A boxy dark receiver in the middle with an orange top plate and one small orange valve stem on top.
+- At the back, a small V-twin engine block: two cream cylinder heads angled outward in a V on top, each with TWO short exhaust stacks sticking up and outward (four stacks in total, dark caps); cooling fins along the lower engine block; three round pulley covers on the back face.
+- A tan ammunition box under the receiver, with two red shotgun shells poking out of its back.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
