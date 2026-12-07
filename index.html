@@ -1806,9 +1806,9 @@ function lancSculpt(n){if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
 // Overload: a reactor core sits inside the hull and glows hotter through the overload (seen through the gaps and as light on the mech);
 // when it ends the two back panels swing open like double doors and the heat vents out (the 1.5 s overheat stun), then they close.
 const CG1={s:1.8,y:1.25,m:[[.77,.725,.05],[0,.897,0],[-.77,.725,.05]],stk:[[.37,.64,-.05],[-.37,.64,-.05]],core:[0,.04,-.22],hinge:.31,hz:-.45};let CG=CG1;
-// Cerberus v1 (made in Tripo; test build only while WIP.cerb2Model): the model is a closed shell, so the core sits on the back surface behind the doors
-// and its rings / heart only show while the doors are open (v2)
-const CG2={s:1.8,y:1.25,m:[[.71,.711,-.1],[0,.85,0],[-.71,.711,-.1]],stk:[[.28,.79,-.48],[-.28,.79,-.48]],core:[0,.05,-.6],hinge:.35,hz:-.62,v2:1};
+// Cerberus v2 (made in Tripo from the GPT sheet; test build only while WIP.cerb2Model): the two back doors are cut out of the shell (dL/dR);
+// a dark panel (pan) closes the hole behind them, and the core's rings / heart only show while the doors are open. Smoke rises from the two back stacks.
+const CG2={s:1.8,y:1.25,m:[[.72,.724,-.02],[0,.89,-.05],[-.72,.724,-.02]],stk:[[.31,.79,-.45],[-.31,.79,-.45]],core:[0,.02,-.58],hinge:.3,hz:-.64,pan:[.62,.76],v2:1};
 let cerbD=null;
 // Legion upper body (made in Meshy): faceted chest with a sensor strip on the collar, gun rails on both shoulders fed by ammo belts,
 // and a tall silo on the back. Light weapons: slots 0/1 hug the outside of the pauldrons, slots 2/3 sit on top of the shoulder rails.
@@ -1852,6 +1852,7 @@ function cerbSculpt(n){cerbD=null;const v2=!!(window.HP_TEST&&WIP.cerb2Model&&MD
   /* reactor core: an orange gyro — hot core sphere, a glow, three tilted rings and orbiting sparks (the barrier reactor's look, in orange) */
   const core=new THREE.Group();core.position.set(...CG.core);G.add(core);
   {const hb=new THREE.Mesh(new THREE.CylinderGeometry(.27,.27,.08,8),new THREE.MeshLambertMaterial({color:0x1a1512}));hb.rotation.x=Math.PI/2;hb.position.z=.06;core.add(hb)}
+  if(CG.pan){const pn=new THREE.Mesh(new THREE.BoxGeometry(CG.pan[0],CG.pan[1],.04),new THREE.MeshLambertMaterial({color:0x1a1512}));pn.position.set(CG.core[0],CG.core[1],CG.core[2]+.1);G.add(pn)}
   const ringM=new THREE.MeshBasicMaterial({color:0x8a3a10}),rings=[];for(const [rx,ry] of[[.4,0],[1.2,.6],[-.3,1.1]]){const r=new THREE.Mesh(new THREE.TorusGeometry(.17,.011,6,32),ringM);r.rotation.set(rx,ry,0);core.add(r);rings.push(r)}
   const heartM=new THREE.MeshBasicMaterial({color:0x5a2a10}),heart=new THREE.Mesh(new THREE.SphereGeometry(.075,16,12),heartM);core.add(heart);
   const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('255,140,40'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:0}));glow.scale.setScalar(.55);core.add(glow);
@@ -5265,7 +5266,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=282;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=283;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
