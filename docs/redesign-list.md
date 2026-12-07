@@ -5,6 +5,8 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 
 **「まだやってないの教えて」と聞かれたら、残っているものを今のモデルの画像付きで見せる**（`docs/design/current/` の一覧画像や `tools/design/model.js` で撮った画像）。
 
+**ボディを見直すときは、セットのドライブ（`docs/lore.md` の組み合わせ表）も一緒に見直す**：Vanguard／Strider、Legion／Quake、Dragoon／Slider、Bastion／Juggernaut、Lancelot／Chariot、Cerberus／Tarantula。つないだときに一体に見えるように。すでに図形が決まった Cerberus・Legion・Dragoon のドライブ（Tarantula・Quake・Slider）も、あとで同じように見直す
+
 できたら `[x]` にする。`()` の中はゲームの中の id とモデルのファイル名。
 
 ---
@@ -14,24 +16,24 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 ### ボディ（8）
 - [ ] Vanguard（`std`・`w_vang`）… 図形 v5 と Gemini 決定済み。Tripo 待ち
 - [x] Phantom（`lite`・`w_phan`）… **今のモデルのまま使う**（戦闘機の機首・青いキャノピー・ハシゴの形がよいため）。図形 v3（`docs/design/phantom_v3_sheet.png`）は、作り直すことになったとき用に残す
-- [ ] Cerberus（`cerb`・`w_cerb`）… 図形 v1 決定（猫背の胸・首3本の銃台・胸の目3つ・背中の両開き扉の奥に炉）。Gemini 待ち。取り込むとき背中の扉2枚は別部品に分ける
-- [ ] Legion（`quad`・`w_legion`）… 図形 v5 決定（Vanguard を Valkyrja が改造：ポッドを外し、肩を0.8倍に小さく、胸の前を厚い大きな板2枚に、作業灯5つ、両肩の上に軽武器のレール、背中のサイロからタレット）。Gemini 待ち。取り込むときサイロのふた2枚とタレットの柱は別部品
-- [ ] Dragoon（`chim`・`w_drag`）… **今のデザインのまま作り直す**（図形 v1/v2 は不採用）。今のモデルを図形で写した v3（`docs/design/dragoon_v3_sheet.png`）を確認中
-- [ ] EBB-13 Bastion（`fort`・`w_fort`）
-- [ ] Lancelot（`lanc`・`w_lanc`）
+- [ ] Cerberus（`cerb`・`w_cerb`）… 図形 v1 決定（猫背の胸・首3本の銃台・胸の目3つ・背中の両開き扉の奥に炉）。Gemini できた（`docs/design/gemini/cerberus_v1_sheet.jpg`、4枚に分割済み。横の図は左側から見た向き＝`cerberus_v1_left.png`）。Tripo 待ち。取り込むとき背中の扉2枚は別部品に分ける
+- [ ] Legion（`quad`・`w_legion`）… 図形 v5 決定（Vanguard を Valkyrja が改造：ポッドを外し、肩を0.8倍に小さく、胸の前を厚い大きな板2枚に、作業灯5つ、両肩の上に軽武器のレール、背中のサイロからタレット）。Gemini できた（`docs/design/gemini/legion_v5_sheet.jpg`、4枚に分割済み。横の図はサイロが見えず崩れているので、Tripo には正面・背中・斜めの3枚を使う）。Tripo 待ち。取り込むときサイロのふた2枚とタレットの柱は別部品
+- [ ] Dragoon（`chim`・`w_drag`）… 図形 v13 決定（`docs/design/dragoon_v13_sheet.png`：箱型の胸と前のハッチ、太い腰、左寄りの白いドームの中に黒とオレンジのカメラ、右肩に乗った L 字レールに沿って背中の重武器が肩の上へ展開）。Gemini ではレールが崩れたので Hi3D の画像生成で作った（`docs/design/gemini/dragoon_v13_hi3d_sheet.png`、4枚に分割済み）。Tripo 待ち。取り込むときレール上の台車は別部品にし、展開をレールの道筋どおりに動かすコードを書く（今の `poseFold`/`poseDeploy` を置き換え）
+- [ ] EBB-13 Bastion（`fort`・`w_fort`）… 図形 v3 決定（`docs/design/bastion_v3_sheet.png`：今の形を残し、胸の前を船首のように突き出して正面を分かりやすく、頭パーツなし。黒い八角形の輪は背中の襟で支え、背中は台形の黒い板。輪の中はゲームと同じ炉（コア・回るリング3本・玉6つ）。Helix のシアンの光る線）。Juggernaut（v2）とセット。Gemini 待ち。取り込むとき輪の中の炉はコードのまま（`fortRx`）
+- [x] Lancelot（`lanc`・`w_lanc`）… **今のモデルのまま使う**（完成度が高い。`docs/design/lancelot_current_sheet.png`）
 - [ ] Lancelot の盾（`w_lsh`）
 
 ### ドライブ（6）
 - [ ] Strider（`bip`・`w_vlegs`）… 図形 v4 と Gemini 決定済み（羽は別パーツで後から作る）。Tripo 待ち
 - [x] Dragonfly（`drone`・`w_dfly`）… **今のモデルのまま使う**（Phantom とセットで見た目がそろっている）
-- [ ] Tarantula（`spider`・`w_tar`）
+- [x] Tarantula（`spider`・`w_tar`）… **今のモデルのまま使う**（新しい Cerberus と色がそろっている）
 - [ ] Quake（`rev`・`w_qk`）
-- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）
+- [ ] EBD-5 Juggernaut（`tank`・`w_jug`）… 図形 v5 決定（`docs/design/juggernaut_v5_sheet.png`：Bastion とセット。今の箱型の車体・上の回転台を残し、正面は顔に見えないよう横長の吸気口（奥がシアンに光り、縦のスリット）、脚は三角キャタピラ（駆動輪が後ろ寄りの頂点、前は長い坂）。外側に白い三角の板と光るハブ。後ろに横向きのガラスの筒（両はしに黒いふた・黒い帯2本）があり、中に Bastion の輪と同じ炉（光るコア・回るリング3本・玉6つ）。その上に黒いエンジンブロックと、後ろ向きの大きなジェットノズル2つ（中が光る。Tackle のブースター。今の排気筒の煙 `jugStk` はノズルから出すように変える））。取り込むとき筒の中の炉はコードで動かす（`fortRx` と同じ作り）。Gemini 待ち
 - [ ] Chariot（`horse`・`w_hrs`）
 
 ### 武器（13）
-- [ ] Tempest（`gat`・`tempest`）… 図形 v3 決定（大きなドラム1つから上下へ給弾）。Gemini 待ち
-- [ ] Squall（`mini`）… 今は Tempest の流用。専用モデルを作り、コードで貼っている箱のカバーをやめる
+- [ ] Tempest（`gat`・`tempest`）… 図形 v3 決定（大きなドラム1つから上下へ給弾）。Gemini できた（`docs/design/gemini/tempest_v3_sheet.jpg`、4枚に分割済み）。Tripo 待ち
+- [ ] Squall（`mini`）… 今は Tempest の流用。専用モデルを作り、コードで貼っている箱のカバーをやめる。図形 v3 → Gemini できた（`docs/design/gemini/squall_v3_sheet.jpg`、Tripo 用に4枚に分割済み）。Tripo 待ち
 - [ ] Volley（`rkt`）・[ ] Trident（`pod`）・[ ] Arc Chain（`tesla`）
 - [ ] Behemoth（`cannon`）・[ ] Hammerhead（`burst`）・[ ] Breacher（`shot`）・[ ] Inferno（`flame`）
 - [ ] Gemini（`twin`）・[ ] Swarm（`msl`）
@@ -114,6 +116,9 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 | 合計 | 約110 | | **約300回** |
 
 Max の 25000クレジットだと、1回あたり約80クレジットまで使える。最初の Vanguard で実際に1回何クレジットかかったかを見て、ここを直す。
+
+**2026-12-07：実際に買ったのは Pro（2000クレジット・1か月）。** 上の約300回は作れないので、初期機体（Vanguard・Strider・Tempest・Squall）→ 図形まで決まったボディ・ドライブ（Cerberus・Legion・Dragoon・Bastion・Juggernaut）の順に作り、それ以外は今のモデルを使う。最初の1体で、画像生成と3D化が1回何クレジットかを記録して、残りの予定を決め直す。
+- 三面図から3D（H3.5 プレビュー版・テクスチャ 2K・ライティング除去オン・ポリゴン 20000・パーツ分けとウルトラメッシュと PBR はオフ）：**1回 40クレジット** → 2000で約50回。「パーツごとに生成」のお試し1回は Dragoon（レールと台車を分ける）に取っておく
 
 ## 公開の順番（案）
 
