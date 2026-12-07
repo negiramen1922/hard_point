@@ -199,3 +199,14 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Vanguard 作り直し（v6 の GPT 画像をもとに汚れを増やし、水色の光を琥珀色に。画像は vanguard_v6_gpt.webp だけ）
+
+```
+Edit the attached concept art turnaround sheet (2x2: front, right side, back, 3/4 front view of a mech upper body). Keep EVERYTHING about the design exactly the same: the same shapes, parts, proportions, layout, camera angles, scale and white background. Only change the surface finish and the lights:
+
+1. Make it look much more battle-worn: heavier grime and soot in the panel seams and around vents, rain streaks and dust running down the cream plates, oil leaks under joints, chipped paint showing bare metal along all plate edges, scuffs and scratches, small dents, faded and scraped orange stripes, burn marks around the missile pod tubes and the back exhaust. Moderate, not destroyed: it is a working machine in a long campaign.
+2. Change every cyan / blue light to warm amber (the glowing strip on the chest, the small lights on the forearms and shoulders). No cyan or blue anywhere.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
