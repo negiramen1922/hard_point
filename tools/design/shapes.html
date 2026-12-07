@@ -344,20 +344,20 @@ function mkPh2(){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7),SX=1.25
  return R}
 /* Phantom v4 (GPT pipeline, pairs with Dragonfly): the same fighter-fuselage layout as v2 / the current model, tidied for the 2x2 sheet:
    a darker smoked canopy, the chin designator lens and the wing-tip lights in amber (the orbital strike colour) */
-function mkPh3(){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7),SX=1.25,AMB=GL(0xffb040,0xff8a20);
- box(R,1.0,.62,.85,P.D,0,.42,0,0,0,0,.08);for(const s of[-1,1])add(R,wdG(.18,[[-.42,-.32],[.4,-.32],[.44,.28],[-.46,.28]],.04),P.A,s*.58,.42,0,0,0,s*.1);
+function mkPh3(){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7),SX=1.36,AMB=GL(0xffb040,0xff8a20);
+ /* pelvis and waist kept small, so the chest and shoulders read as the big masses */box(R,.76,.48,.7,P.D,0,.4,0,0,0,0,.07);for(const s of[-1,1])add(R,wdG(.14,[[-.34,-.24],[.32,-.24],[.35,.22],[-.37,.22]],.03),P.A,s*.44,.4,0,0,0,s*.1);
  box(R,.8,.12,.8,P.D,0,.04,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.06,0,0,0,0,24);cyl(R,.22,.22,.13,P.D,0,-.07,0,0,0,0,20);
  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.04,P.T,Math.cos(a)*.42,.11,Math.sin(a)*.42,0,0,0,8)}
- box(R,.75,.55,.75,P.D,0,.98,0,0,0,0,.06);
+ box(R,.55,.5,.6,P.D,0,.92,0,0,0,0,.05);
  /* fuselage: side profile (z,y) extruded across x, lower hull dark, upper hull cream; the nose runs forward past the chest */
  add(R,wdG(1.15,[[-.85,1.3],[.55,1.25],[1.55,1.7],[1.6,1.85],[.7,2.35],[-.9,2.45]],.07),P.A,0,0,0);
  add(R,wdG(.9,[[-.7,1.25],[.6,1.2],[1.45,1.62],[.5,1.45],[-.7,1.45]],.04),P.D,0,0,0);
  /* faceted canopy over the cockpit, a cream frame bar across it */
  /* canopy (as the current Phantom): a long blue-tinted bubble lying along the top of the nose, a cream frame hoop across it */
  const CAN=M(0x22465e,.15,.55);sph(R,.5,CAN,0,2.36,.7,.58,.42,1.4).rotation.x=.36;add(R,new T.TorusGeometry(.29,.035,8,24,Math.PI),P.A,0,2.42,.5,-.36,0,0);
- /* boarding ladder (as the current Phantom): from the cockpit's left edge down the chest front to the pelvis, two rails and rungs */
- {const top=[.64,2.15,1.0],bot=[.64,.55,.55];for(const dx of[-.09,.09])tube(R,[[top[0]+dx,top[1]+.12,top[2]-.08],[top[0]+dx,top[1],top[2]],[bot[0]+dx,bot[1],bot[2]],[bot[0]+dx,bot[1]-.08,bot[2]-.06]],.022,P.D);
-  for(let i=0;i<8;i++){const t=(i+.5)/8;cyl(R,.016,.016,.18,P.D,.64,top[1]+(bot[1]-top[1])*t,top[2]+(bot[2]-top[2])*t,0,0,Math.PI/2,6)}}
+ /* boarding ladder on the left flank, turned side-on: rails along z, rungs facing out, so the pilot climbs up the side and steps over the canopy sill into the cockpit */
+ {const z0=.15,top=[.66,2.22],bot=[.53,.5];for(const dz of[-.1,.1])tube(R,[[.56,2.36,z0+dz],[top[0],top[1],z0+dz],[bot[0],bot[1],z0+dz],[bot[0]-.06,bot[1]-.06,z0+dz]],.022,P.D);
+  for(let i=0;i<9;i++){const t=(i+.5)/9;cyl(R,.016,.016,.2,P.D,top[0]+(bot[0]-top[0])*t,top[1]+(bot[1]-top[1])*t,z0,Math.PI/2,0,0,6)}}
  box(R,.8,.04,.04,P.O,0,1.86,1.48,-.4,0,0,.01);
  /* chin designator: a dark sensor ball in a cream yoke under the nose */
  box(R,.34,.14,.3,P.A,0,1.2,1.05,0,0,0,.03);sph(R,.17,P.D,0,1.04,1.08);cyl(R,.07,.07,.06,AMB,0,1.0,1.24,Math.PI/2);
@@ -366,17 +366,20 @@ function mkPh3(){pal('std');const R=new T.Group(),GLS=M(0x0d1014,.12,.7),SX=1.25
  /* spine behind the canopy with twin jet nozzles at the back */
  add(R,wdG(.8,[[-.9,1.55],[-.2,1.6],[-.2,2.45],[-.9,2.4]],.05),P.B,0,0,0);
  for(const s of[-1,1]){cyl(R,.2,.2,.4,P.D,s*.24,1.85,-1.05,Math.PI/2,0,0,16);cyl(R,.22,.17,.3,P.T,s*.24,1.85,-1.35,Math.PI/2,0,0,16)}
+ /* Judgement beacon: on a short mast on the spine between the tail fins, a cream drum with an amber lamp band, a dark cap and a whip antenna (it marks the strike for the mothership) */
+ box(R,.4,.12,.4,P.D,0,2.48,-.72,0,0,0,.03);cyl(R,.06,.06,.4,P.T,0,2.72,-.72,0,0,0,10);cyl(R,.17,.17,.34,P.A,0,3.06,-.72,0,0,0,18);
+ cyl(R,.175,.175,.07,AMB,0,3.06,-.72,0,0,0,18);cyl(R,.19,.12,.08,P.D,0,3.27,-.72,0,0,0,18);cyl(R,.012,.012,.42,P.D,0,3.5,-.72,0,0,0,6);for(const s of[-1,1])box(R,.04,.2,.2,P.O,s*.17,2.92,-.72,0,0,0,.01);
  /* twin canted tail fins on the spine, orange tip only */
  for(const s of[-1,1]){const f=grp(R,s*.32,2.42,-.65,0,0,s*-.35);add(f,wdG(.06,[[.3,0],[-.4,0],[-.75,.75],[-.45,.78]],.015),P.A,0,0,0);add(f,wdG(.065,[[-.7,.72],[-.47,.74],[-.45,.79],[-.74,.78]],.01),P.O,0,0,0)}
  /* shoulders: a swept delta plate over each shoulder joint (like a wing root), the arm hangs below it */
- for(const s of[-1,1]){const sh=grp(R,s*SX,2.25,0);box(sh,.6,.55,.7,P.D,0,-.05,0,0,0,0,.06);
+ for(const s of[-1,1]){const sh=grp(R,s*SX,2.3,0);sh.scale.setScalar(1.3);box(sh,.6,.55,.7,P.D,0,-.05,0,0,0,0,.06);
   /* shoulder: cream armour cap; a thick swept delta plate grows out of its top and back (wing root), orange only at the tip */
   add(sh,xG(.85,[[s*-.32,-.25],[s*.34,-.3],[s*.42,.1],[s*.3,.32],[s*-.3,.3]],.05),P.A,0,0,0);
   const w=grp(sh,0,.3,-.05,0,0,s*-.1);add(w,new T.ExtrudeGeometry((()=>{const q=new T.Shape();q.moveTo(s*-.35,.42);q.lineTo(s*.35,.32);q.lineTo(s*.95,-.35);q.lineTo(s*.95,-.6);q.lineTo(s*-.35,-.62);q.lineTo(s*-.35,.42);return q})(),{depth:.12,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:1}),P.A,0,-.06,0,Math.PI/2,0,0);
   box(w,.1,.16,.26,P.O,s*.95,-.02,-.47,0,0,0,.01);box(w,.06,.06,.08,AMB,s*.98,-.02,-.3,0,0,0,.01);for(const z of[-.15,.1])box(w,.5,.03,.04,P.D,s*.35,.1,z,0,0,0,.005);
-  cyl(R,.18,.18,.6,P.D,s*SX,1.6,0);cyl(R,.23,.23,.34,P.D,s*SX,1.25,0,0,0,Math.PI/2);box(R,.44,.42,.68,P.A,s*SX,.92,.08,0,0,0,.06);box(R,.38,.1,.58,P.D,s*SX,.68,.08,0,0,0,.02);
-  const x=s*(SX+.25);box(R,.1,.32,.9,P.T,x,.92,.12,0,0,0,.02);for(const y of[.71,1.13])box(R,.22,.08,.9,P.D,x+s*.06,y,.12,0,0,0,.02);for(const z of[-.18,.4])cyl(R,.045,.045,.1,P.T,x+s*.11,1.13,z,0,0,0,10);
-  box(R,.6,.3,.5,P.D,s*.85,2.0,0,0,0,0,.04)}
+  cyl(R,.22,.22,.6,P.D,s*SX,1.55,0);cyl(R,.27,.27,.4,P.D,s*SX,1.2,0,0,0,Math.PI/2);box(R,.54,.5,.8,P.A,s*SX,.86,.08,0,0,0,.06);box(R,.46,.1,.68,P.D,s*SX,.58,.08,0,0,0,.02);
+  const x=s*(SX+.3);box(R,.1,.32,.9,P.T,x,.86,.12,0,0,0,.02);for(const y of[.65,1.07])box(R,.22,.08,.9,P.D,x+s*.06,y,.12,0,0,0,.02);for(const z of[-.18,.4])cyl(R,.045,.045,.1,P.T,x+s*.11,1.07,z,0,0,0,10);
+  box(R,.7,.36,.56,P.D,s*.9,2.02,0,0,0,0,.04)}
  return R}
 /* Dragonfly stand-in (blockout): a hub with the HP receiver ring on top, four arms to ducted fans (cream duct ring, dark fan), small landing skids */
 function mkDf(){pal('std');const R=new T.Group(),H=1.6;

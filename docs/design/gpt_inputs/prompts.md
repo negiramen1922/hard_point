@@ -160,18 +160,19 @@ Concept art turnaround sheet of a mech UPPER BODY for a sci-fi game where human 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable light-weight war machine built like a jet fighter, and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, cables, small hatches.
 
 Match the SECOND attached image for the level of detail and finish only: cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
-Lights are warm amber only (this machine calls down an orbital strike): a glowing amber lens in the targeting sensor under the nose, plus a few small amber indicator lights. NO cyan or blue lights.
+Lights are warm amber only (this machine calls down an orbital strike): a glowing amber lens in the targeting sensor under the nose, a glowing amber lamp band on the beacon on the back, plus a few small amber indicator lights. NO cyan or blue lights.
 
 Key layout (must match the blockout):
 - The chest is a jet fighter fuselage: the nose juts forward past the chest, with a cream upper hull and a dark lower hull, sharp faceted edges.
 - A long bubble canopy lying along the top of the nose, dark smoked glass with only a faint blue tint (not glowing), with a cream frame hoop across it.
 - Under the nose: a dark round targeting sensor ball held in a small cream yoke, with the glowing amber lens.
 - An air intake on each flank of the cockpit.
-- A thin boarding ladder running from the cockpit edge down the front of the chest to the pelvis, on the machine's own LEFT side (the RIGHT side of the image in the front view).
+- A thin boarding ladder on the machine's own LEFT flank (the RIGHT side of the image in the front view), turned side-on: it runs up the side of the hull just behind the air intake, from the pelvis to the canopy sill, with its rungs facing out to the side, so the pilot climbs up the side and steps over the sill into the cockpit.
 - A spine behind the canopy with two tail fins canted outward (orange tips only) and two round jet nozzles on the back.
-- A swept delta wing plate over each shoulder, like a wing root, with a small amber light near the tip.
-- Slim arms hanging below the shoulders, ending in boxy forearm blocks with a small side rail (the weapon mount). No weapons.
-- A pelvis block with a round mounting ring underneath.
+- Between the tail fins, a strike beacon on a short mast: a cream drum with a glowing amber lamp band, a dark cap and a thin whip antenna on top (it marks the target for the orbital strike).
+- Big, strong shoulders: a large armored shoulder block on each side with a wide swept delta wing plate over it, like a wing root, with a small amber light near the tip.
+- Fairly slim arms hanging below the shoulders, ending in boxy forearm blocks with a small side rail (the weapon mount). No weapons.
+- A small, compact waist and pelvis block (narrower than the chest) with a round mounting ring underneath.
 - Upper body only: no legs, no weapons.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
