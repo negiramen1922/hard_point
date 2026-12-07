@@ -14,7 +14,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 ## A. 本番に出ているものの作り直し（47）
 
 ### ボディ（8）
-- [ ] Vanguard（`std`・`w_vang`）… 図形 v5 と Gemini 決定済み。Tripo 待ち
+- [ ] Vanguard（`std`・`w_vang`）… 図形 v5 と Gemini 決定済み。Tripo でできた（`docs/design/tripo/vanguard_v5_hd.glb`）→ `w_vang2` としてテスト版で差し替え中（`WIP.vang2Model`、位置は `VG2`）。公開するとき `w_vang` と置き換える
 - [x] Phantom（`lite`・`w_phan`）… **今のモデルのまま使う**（戦闘機の機首・青いキャノピー・ハシゴの形がよいため）。図形 v3（`docs/design/phantom_v3_sheet.png`）は、作り直すことになったとき用に残す
 - [ ] Cerberus（`cerb`・`w_cerb`）… 図形 v1 決定（猫背の胸・首3本の銃台・胸の目3つ・背中の両開き扉の奥に炉）。Gemini できた（`docs/design/gemini/cerberus_v1_sheet.jpg`、4枚に分割済み。横の図は左側から見た向き＝`cerberus_v1_left.png`）。Tripo 待ち。取り込むとき背中の扉2枚は別部品に分ける
 - [ ] Legion（`quad`・`w_legion`）… 図形 v5 決定（Vanguard を Valkyrja が改造：ポッドを外し、肩を0.8倍に小さく、胸の前を厚い大きな板2枚に、作業灯5つ、両肩の上に軽武器のレール、背中のサイロからタレット）。Gemini できた（`docs/design/gemini/legion_v5_sheet.jpg`、4枚に分割済み。横の図はサイロが見えず崩れているので、Tripo には正面・背中・斜めの3枚を使う）。Tripo 待ち。取り込むときサイロのふた2枚とタレットの柱は別部品
