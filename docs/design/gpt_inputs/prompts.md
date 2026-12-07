@@ -233,3 +233,67 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Lancelot（ボディ・Knight Rounds。画像は lancelot_blockout.png と style_vanguard.webp。盾は別に作る）
+
+```
+Concept art turnaround sheet of a knight-like mech UPPER BODY for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable armored war machine in the style of a medieval knight's plate armor and ADD plenty of surface detail: panel lines, rivets along the plate edges, layered armor lames, exposed joints, cables, pistons, small hatches.
+
+Match the SECOND attached image for the level of detail and finish: cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. All lights are warm amber (NO cyan or blue).
+
+Key layout (must match the blockout):
+- Head: a cream great helm (bucket-shaped knight helmet with a rounded top) with a T-shaped visor slit that glows amber inside, and a tall orange crest running from front to back over the top.
+- Chest: a breastplate made of two angled plates meeting in a vertical ridge down the middle (with a thin orange stripe on the ridge), a gorget ring around the neck, a belly plate below.
+- Faulds: layered cream skirt plates hanging around the waist (front, sides and back).
+- Big rounded pauldrons on both shoulders, each made of 3-4 overlapping curved plates stepping down and outward.
+- The machine's own RIGHT arm (LEFT side of the image in the front view, RIGHT side in the back view): a normal armored arm with a cream vambrace and a dark weapon rail on the outside of the forearm, and an empty flat weapon mount on top of the right pauldron.
+- The machine's own LEFT side (RIGHT side of the image in the front view, LEFT side in the back view): NO forearm and no hand. Instead an L-shaped shield arm: a thick cream beam going straight out sideways from the shoulder, then a dark beam going straight down, ending in a tall vertical hinge with two round hinge knuckles at the front, where a shield will be hung (show the hinge empty, no shield).
+- On the back: a dark armored backpack with vent slats and two small amber lights.
+- A pelvis block with a round mounting ring underneath.
+- Upper body only: no legs, no weapons, no shield.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos, no crosses or emblems.
+```
+
+## Lancelot の盾（画像は lancelot_shield_blockout.png と Lancelot の GPT 画像）
+
+```
+Concept art turnaround sheet of a tall armored kite shield for a knight-like mech in a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing the shape and proportions. Do NOT trace it. Turn it into a finished, heavy, believable piece of military equipment and ADD surface detail: a thick riveted rim, panel lines, dents, bolts, small hatches.
+
+Match the SECOND attached image for the level of detail and finish (it is the machine that carries this shield): cream armor on a dark gunmetal frame, orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A tall, narrow kite shield: a nearly flat top edge, long straight sides, then curving in to a sharp point at the bottom. About 2.5 times taller than it is wide.
+- Front: a thick cream rim all around, a thin warm amber light line just inside the rim (NO cyan or blue), a dark gunmetal face inside it.
+- Two orange chevrons (V shapes, one above the other) on the lower part of the face, and a round cream boss in the upper part.
+- Back: plain cream armor with a dark rectangular mounting plate in the middle carrying two round hinge sockets.
+- Shield only: no arm, no hand, no mech, no crosses or emblems.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Chariot（ドライブ・Lancelot とセット。画像は chariot_blockout.png と Lancelot の GPT 画像）
+
+```
+Concept art turnaround sheet of a four-legged horse-like mech LOWER BODY for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable armored war machine, like a knight's barded warhorse rebuilt as a machine, and ADD plenty of surface detail: panel lines, rivets along the plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for style: it is the knight upper body that rides on this machine. Same cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. All lights are warm amber (NO cyan or blue).
+
+Key layout (must match the blockout):
+- NO head and NO neck: the front of the body ends in a broad armored chest plate with two small amber lights.
+- A long horse-like barrel body covered in cream barding plates, a dark frame underneath, an orange stripe along each side.
+- On top, near the front: a round dark mounting ring where the knight upper body sits, with low armored rails on each side.
+- A round armored plate over each hip joint at the back.
+- Two short thruster nozzles at the back of the haunches, pointing backward with amber glow inside.
+- A segmented cable tail hanging down at the back.
+- Four straight, sturdy legs, each in two parts: a big cream armored thigh block, a dark round knee joint, a cream shin block with a dark band, and a flared cream hoof (wider at the bottom) with an orange band.
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
