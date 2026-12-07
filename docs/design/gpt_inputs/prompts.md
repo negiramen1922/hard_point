@@ -101,8 +101,9 @@ Lights are red (this machine fires a heat ray from its head): the camera eye glo
 
 Key layout (must match the blockout):
 - A boxy chest with a hatch on the front and a thick waist.
-- A white dome set to the LEFT of center on top, with a black and orange camera eye inside.
-- A dark L-shaped rail mounted on the RIGHT shoulder: it runs up from the back and over the top of the shoulder.
+- Sides, exactly as in the blockout: the dome and the rail are both on the machine's own RIGHT side, which is the LEFT side of the image in the front view and the RIGHT side of the image in the back view.
+- A white dome set a little off center on top (on that side), with a black camera housing and a glowing red lens inside.
+- A dark L-shaped rail on that same shoulder: it runs up from the back and over the top of the shoulder to the front.
 - A heavy weapon carriage stowed on the back at the bottom of that rail (it slides up the rail to deploy over the shoulder). Show it stowed, as an empty carriage box (no gun).
 - Short arms below boxy shoulder pods.
 - A pelvis block with a round mounting ring underneath.
