@@ -32,7 +32,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [ ] Chariot（`horse`・`w_hrs`）
 
 ### 武器（13）
-- [ ] Tempest（`gat`・`tempest`）… 図形 v3 決定（大きなドラム1つから上下へ給弾）。Gemini できた（`docs/design/gemini/tempest_v3_sheet.jpg`、4枚に分割済み）。Tripo でできた（`docs/design/tripo/tempest_v3_hd.glb`。背中のふたに銃口のような穴が出たので、コードで黒い円盤をかぶせている）→ `tools/split-gun.py` で本体・銃身2つ・ドラムに分けて `w_tem2` としてテスト版で差し替え中（`WIP.gun2Model`、`gun2Model()`）
+- [ ] Tempest（`gat`・`tempest`）… 図形 v3 決定（大きなドラム1つから上下へ給弾）。Gemini できた（`docs/design/gemini/tempest_v3_sheet.jpg`、4枚に分割済み）。Tripo でできた（`docs/design/tripo/tempest_v3_hd.glb`。背中のふたに銃口のような穴が出たので、Squall の背中のふた（`w_sq2` の `cap`）を貼っている）→ `tools/split-gun.py` で本体・銃身2つ・ドラムに分けて `w_tem2` としてテスト版で差し替え中（`WIP.gun2Model`、`gun2Model()`）
 - [ ] Squall（`mini`）… 今は Tempest の流用。専用モデルを作り、コードで貼っている箱のカバーをやめる。図形 v3 → Gemini できた（`docs/design/gemini/squall_v3_sheet.jpg`、Tripo 用に4枚に分割済み）。Tripo でできた（`docs/design/tripo/squall_v3_hd.glb`）→ `w_sq2` としてテスト版で差し替え中（Tempest と同じ `WIP.gun2Model`）
 - [ ] Volley（`rkt`）・[ ] Trident（`pod`）・[ ] Arc Chain（`tesla`）
 - [ ] Behemoth（`cannon`）・[ ] Hammerhead（`burst`）・[ ] Breacher（`shot`）・[ ] Inferno（`flame`）

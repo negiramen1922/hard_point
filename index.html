@@ -1466,14 +1466,16 @@ const tpMat=paintMat(new THREE.MeshLambertMaterial({vertexColors:true}));
 // single=true: the light version (Squall) is one gun of the pair — top body, barrel cluster and ammo can — smaller and centred on its barrel axis
 // Tempest / Squall v3 (made in Tripo; test build only while WIP.gun2Model): w_tem2 (twin) and w_sq2 (single) are split offline by tools/split-gun.py
 // into body, spinning barrel clusters (bar0/bar1, stored around their axis) and the ammo drum (mag), already in this weapon frame (+z forward).
-// Tempest's rear motor caps came out of Tripo with muzzle-like holes, so solid caps with a hub are laid over them.
+// Tempest's rear motor caps came out of Tripo with muzzle-like holes, so Squall's end cap (part 'cap' of w_sq2) is laid over each.
+const SQCAP=1.05;
 function gun2Model(a,w,single){const id=single?'sq2':'tem2',D=MD['w_'+id];if(!(window.HP_TEST&&WIP.gun2Model&&D))return false;
   const G=new THREE.Group();w.add(G);const M=wpMat(id),P=D.parts,mk=(nm,par,m)=>{const ms=new THREE.Mesh(wpGeo(id,nm),m||M);par.add(ms);return ms};
   mk('body',G);a.hmat=paintMat(new THREE.MeshLambertMaterial({map:M.map}));a.heat=0;
   const bar=nm=>{const o=P[nm].o,g=new THREE.Group();g.position.set(o[0],o[1],0);G.add(g);mk(nm,g,a.hmat);return g};
   a.bar=bar('bar0');if(!single)a.bar2=bar('bar1');
   const mg=new THREE.Group();mg.position.set(...P.mag.o);G.add(mg);mk('mag',mg);a.mag=mg;
-  if(!single)for(const [x,y] of D.axes){const c=cyl(.2,.05,MK.dk,x,y,.03,G,'z');cyl(.08,.06,MK.gm,x,y,0,G,'z');for(let q=0;q<4;q++){const t=q*TAU/4+.4;cyl(.022,.03,MK.gm,x+Math.cos(t)*.14,y+Math.sin(t)*.14,.0,G,'z')}}
+  /* Tempest's rear motor caps: Squall's end cap (its own mesh and texture) is laid over each one */
+  if(!single&&MD.w_sq2&&MD.w_sq2.parts.cap)for(const [x,y] of D.axes){const c=new THREE.Mesh(wpGeo('sq2','cap'),wpMat('sq2'));c.position.set(x,y,D.bmin[2]-.025);c.scale.setScalar(SQCAP);G.add(c)}
   a.mzp=D.axes.map(([x,y])=>new V(x,y,D.muz+.08));a.mz.position.copy(a.mzp[0]);a.ej=new V(a.s*.45,single?0:.1,1.0);return true}
 function tempestModel(a,w,single){if((WIP.tempestModel&&!window.HP_TEST)||!tpGeo('bodyT'))return false;const k=single?.78:1,G=new THREE.Group();G.scale.setScalar(k);w.add(G);
   if(single){G.position.set(0,-TPD.axT[1]*k,2.55-2.7*k)}
@@ -5247,7 +5249,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=276;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=277;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
