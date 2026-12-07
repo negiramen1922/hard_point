@@ -45,7 +45,7 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 | Trident（`pod`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Arc Chain（`tesla`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Behemoth（`cannon`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | 図形 `σ`（今の形をなぞった）。GPT は `behemoth_v1_gpt.webp`（`XT=400 XB=400 YM=500` で切った）。斜めの図はシリンダーが銃身の下にずれているので Tripo には正面・右・背面の3枚だけ。Tripo 待ち |
-| Hammerhead（`burst`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | 図形 `τ`（今の形をなぞった：2x2の銃身、後ろにVツインのエンジン、下に弾薬箱）。GPT 待ち |
+| Hammerhead（`burst`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | 図形 `τ`（今の形をなぞった：三角に並んだ銃身3本、後ろにVツインのエンジン、下に弾薬箱）。GPT 待ち |
 | Breacher（`shot`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Inferno（`flame`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Gemini（`twin`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |

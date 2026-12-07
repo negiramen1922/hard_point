@@ -338,9 +338,9 @@ The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- FOUR short, very thick shotgun barrels bundled in a 2 x 2 square, pointing forward, held by a clamp plate where they meet the receiver.
+- THREE short, very thick shotgun barrels bundled in a triangle (ONE on top, TWO below), pointing forward, each with a collar ring near the receiver. Exactly three muzzles.
 - A boxy dark receiver in the middle with an orange top plate and one small orange valve stem on top.
-- At the back, a small V-twin engine block: two cream cylinder heads angled outward in a V on top, each with TWO short exhaust stacks sticking up and outward (four stacks in total, dark caps); cooling fins along the lower engine block; three round pulley covers on the back face.
+- At the back, a small V-twin engine block: two cream cylinder heads angled outward in a V on top, each with TWO short exhaust stacks sticking up and outward (four stacks in total, dark caps); cooling fins along the lower engine block; three round pulleys on the back face, linked by a drive belt.
 - A tan ammunition box under the receiver, with two red shotgun shells poking out of its back.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
