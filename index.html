@@ -1778,7 +1778,7 @@ function fortSculpt(n){const v2=window.HP_TEST&&WIP.fort2Model&&MD.w_fort2;if(!v
 // weapons sit just outside the round sockets on the forearms
 const PG={s:2.2,y:-.62,ap:[.7,.71,-.08]};// s 1.45 -> 2.2: the body read too small on its legs (the model's base is at y 0, so it still sits on the hips)
 /* Phantom v4 (GPT sheet, test build only): fighter fuselage chest; the Judgement beacon on the back spins (hnBcn); weapons sit outside the forearm blocks */
-const PG2={s:2.0,ap:[.76,-.66,-.1]};
+const PG2={s:2.0,ap:[.76,-.52,-.35]};
 function phan2Sculpt(n){const D=MD.w_phan2,S=PG2.s,Y=-.62-D.bmin[1]*S;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(S);G.position.y=Y;upper.add(G);const M=wpMat('phan2');G.add(new THREE.Mesh(wpGeo('phan2','body'),M));
@@ -1895,7 +1895,7 @@ function cerbSculpt(n){cerbD=null;const v2=!!(window.HP_TEST&&WIP.cerb2Model&&MD
   cerbD={M,doors,heart,heartM,ringM,rings,glow,sparks,seamM,lt,open:0,t:0,inner:CG.v2?core.children.filter(c=>c!==seam&&c!==glow&&c!==lt):null};if(cerbD.inner)for(const c of cerbD.inner)c.visible=false;
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
     const m=CG.m[i]||CG.m[1];/* v2: the shoulder guns lie on their side, drum outward, so they rest on the mount even while the drum is out for a reload (the middle one stays upright: there is no room) */
-    a.noTilt=true;if(CG.v2&&Math.abs(m[0])>.01)a.w.rotation.z=a.wr0=Math.sign(m[0])*Math.PI/2;
+    a.noTilt=true;if(CG.v2&&Math.abs(m[0])>.01)a.w.rotation.z=a.wr0=Math.sign(m[0])*Math.PI/2;else if(CG.v2&&a.W.n==='Tempest')a.w.rotation.z=a.wr0=Math.PI;/* the middle Tempest is mounted upside down */
     const B=visBox(a.g,upper);a.cB=B;
     a.g.position.set(m[0]*CG.s-(B.min.x+B.max.x)/2,CG.y+(m[1]-.14)*CG.s-B.min.y,m[2]*CG.s-.55-B.min.z)});
   /* v2: the side guns (now wider lying down) move out until they clear the middle gun; they still rest on their mount */
@@ -5396,7 +5396,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=295;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=296;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
