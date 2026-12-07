@@ -60,6 +60,7 @@
    | `tools/split-legs.py` | 2脚：腰＋太もも・すね | Strider v5 `.65 0 .12 .1 .55 .3 .3 .05` |
    | `tools/split-rev.py` | 逆関節：腰＋太もも・すね・中足 | Quake v1 |
    | `tools/split-spider.py` | 多脚（中心から放射状）：胴＋脚ごとのもも・すね | Tarantula v1 `'[[±42.6,.42,.18,.73,.42],[±90,.38,.2,.7,.43],[±137.1,…]]'` |
+   | `tools/split-horse.py` | 4脚（馬）：胴＋脚ごとのもも・すね | Chariot v2 `'{"FR":[-.41,.3,.62,-.28,.68,.22,.95],"FL":[.41,…],"BR":[-.4,.3,-.45,-.28,-.44,-.7,-.1],"BL":[.4,…]}'` |
    | `tools/split-wheel-legs.py` | 車輪付き2脚：骨ごと＋車輪 | Slider v1（設定は 4 章） |
    | `tools/split-jets.py` | 4隅のジェット | Dragonfly v2 `0.575 0.09` |
    | `tools/split-gun.py` | 銃：本体・銃身・ドラム | Tempest／Squall |
