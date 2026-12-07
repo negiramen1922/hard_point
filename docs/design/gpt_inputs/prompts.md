@@ -394,10 +394,10 @@ The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled flammable warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- On the axis: a slim dark receiver with an orange top plate, a small cream valve block in front of it, and a LONG thin nozzle tube pointing forward with four evenly spaced ring collars, ending in a short flared, scorched tip.
+- On the axis: a slim dark receiver with an orange top plate, a small cream valve block in front of it, and a LONG thin nozzle tube pointing forward with four evenly spaced ring collars, ending in a TAPERED tip that narrows to a thin, scorched spout (NOT flared).
 - Fuel tanks on ONE side only (the left side in the front view): TWO fat dark-red fuel tanks stacked one above the other, lying lengthwise beside the receiver, held by dark strap bands and a flat side frame. Nothing on the other side.
 - ONE long, thick, flexible ribbed fuel hose coming out of the front of the tanks, sagging down and forward along the side, and plugging into the nozzle tube at its second collar.
-- A thin igniter pipe running under the nozzle tube, ending just below the tip in a tiny warm orange pilot flame (NOT blue).
+- A thin igniter pipe running straight under the nozzle tube; past the end of the spout it hooks UP in front of it, so its tiny warm orange pilot flame (NOT blue) burns right in front of the spout's mouth.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.

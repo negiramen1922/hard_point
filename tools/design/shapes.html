@@ -1152,7 +1152,9 @@ function mkInferno(){wpal();const R=new T.Group(),RED=M(0x8e2a20,.55,.2);
  /* centre: a slim receiver and valve block on the axis, the nozzle in front */
  box(R,.34,.4,1.0,P.D,0,0,.1);box(R,.36,.06,.8,P.O,0,.22,.1);box(R,.5,.42,.36,P.A,0,0,.72);box(R,.52,.06,.3,P.O,0,.23,.72);cyl(R,.035,.035,.3,P.T,.15,.05,.64,0,0,Math.PI/2);
  cyl(R,.09,.09,1.9,P.T,0,0,1.85,Math.PI/2);for(const z of[1.15,1.55,1.95,2.35])cyl(R,.13,.13,.07,P.D,0,0,z,Math.PI/2);
- add(R,new T.CylinderGeometry(.14,.1,.25,14),P.D,0,0,2.85,Math.PI/2);cyl(R,.035,.035,1.7,P.T,0,-.16,1.8,Math.PI/2);sph(R,.05,P.G,0,-.16,2.67);
+ /* the tip narrows to a thin spout; the igniter pipe runs under the tube and hooks up in front of the spout, so its pilot flame sits right at the mouth */
+ add(R,new T.CylinderGeometry(.045,.1,.3,14),P.D,0,0,2.92,Math.PI/2);cyl(R,.035,.035,1.75,P.T,0,-.16,1.85,Math.PI/2);
+ tube(R,[[0,-.16,2.72],[0,-.16,2.98],[0,-.1,3.12],[0,-.03,3.16]],.035,P.T);sph(R,.06,P.G,0,0,3.2);
  /* fuel tanks only on the OUTER side (-x): two fat red tanks stacked, strapped to a side frame */
  box(R,.06,.9,1.1,P.D,-.2,0,-.05);for(const y of[.21,-.21]){cyl(R,.2,.2,1.05,RED,-.45,y,-.05,Math.PI/2,0,0,20);for(const z of[-.57,.47])cyl(R,.21,.21,.06,P.D,-.45,y,z,Math.PI/2,0,0,20);cyl(R,.21,.21,.04,P.O,-.45,y,.2,Math.PI/2,0,0,20)}
  for(const y of[.21,-.21])for(const z of[-.3,.25])cyl(R,.215,.215,.05,P.T,-.45,y,z,Math.PI/2,0,0,20);
