@@ -131,3 +131,23 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Slider（ドライブ・Dragoon とセット。画像は slider_blockout.png と Dragoon の GPT 画像）
+
+```
+Concept art turnaround sheet of a mech LOWER BODY (pelvis and two legs with wheels) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable transforming war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches, visible transform seams.
+
+Match the SECOND attached image for style: it is the upper body that sits on these legs, built by the same maker. Same cream armor plates on a dark gunmetal frame, orange accent stripes, a few small red indicator lights only (NO cyan or blue), stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A pelvis shaped like an upside-down trapezoid, cream plates front and back, with a thick cross pipe through it and a round dark mounting ring on top, where the upper body sits.
+- The legs hang from the ends of the cross pipe. Thick armored thighs with a big flat cream shield plate on the front, angled slightly forward.
+- On the front of each knee: a solid road wheel with a chunky rubber tire, under a cream fender.
+- A two-stage shin: the upper stage (cream) runs back and down from the knee, a middle joint, then the lower stage (dark, with a small cream guard) runs forward and down to the ankle, so the leg makes a zig-zag. (This leg can fold down so the machine kneels and rolls on its wheels.)
+- Long flat feet with a cream toe plate, and a second, smaller wheel with a tire under the back of each heel, under a small fender.
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
