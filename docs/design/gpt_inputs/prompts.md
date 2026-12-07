@@ -177,3 +177,25 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Dragonfly（ドライブ・Phantom とセット。ダクトファン→ジェットに変更。画像は dragonfly_blockout.png と Phantom の GPT 画像）
+
+```
+Concept art turnaround sheet of a hovering jet-powered mech DRIVE UNIT (the lower body of a mech, it carries the upper body on top) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable VTOL war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic lines, cables, small hatches, intake grilles, heat-stained metal nozzles.
+
+Match the SECOND attached image for style: it is the upper body that sits on this unit, built by the same maker. Same cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Lights are warm amber only: a warm amber glow deep inside each jet nozzle and a few small amber indicator lights. NO cyan or blue. No propellers, no fans in rings, no rotor blades.
+
+Key layout (must match the blockout):
+- A flat lifting-body hull, wider than it is tall, cream on top and a dark belly underneath, with a round dark mounting ring on top in the middle, where the upper body sits.
+- A short swept-back stub wing on each side.
+- At each wing tip, on a thick pivot axle, a big cylindrical lift-jet engine standing upright: a dark intake with guide vanes on top, a cream armored barrel with an orange band, and a heavy metal exhaust nozzle pointing straight down, with the amber glow inside. It can tilt on its axle.
+- Two small cruise jet nozzles at the back of the hull, side by side, with amber glow inside.
+- A small dark sensor blister under the nose.
+- Two landing skids under the belly on short struts.
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
