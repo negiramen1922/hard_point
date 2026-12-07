@@ -316,14 +316,14 @@ Concept art turnaround sheet of a heavy howitzer cannon for a sci-fi mech game w
 
 The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, recoil buffers.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - ONE single long barrel (only one muzzle, NOT twin barrels), about twice as long as the receiver, with a thick recoil sleeve where it leaves the receiver, one collar halfway along, and a heavy squared muzzle brake with side slots at the tip.
-- A big blocky breech/receiver at the back with an orange top plate and cream side plates, and a small mounting block under it.
+- A big blocky breech/receiver at the back with an orange top plate and cream side plates and a small mounting block under it.
 - A six-round revolver cylinder bolted along the OUTER side of the receiver (on the left of the front view), parallel to the barrel; from the back you see six brass round bases in a ring (it swings out on a crane arm to reload).
 - NO ammo drum underneath and NO feed hose.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -335,14 +335,14 @@ Concept art turnaround sheet of a heavy burst-fire shotgun for a sci-fi mech gam
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, heat shields on the barrels.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - Three short, very thick shotgun barrels bundled in a triangle, pointing forward.
 - A boxy receiver behind them with an orange top plate.
 - A cluster of four short vertical vent stacks sticking up from the top of the rear of the receiver (they puff smoke after each burst).
 - A shell box under the receiver.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -354,13 +354,13 @@ Concept art turnaround sheet of a heavy twin-barrel autocannon for a sci-fi mech
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, feed chutes.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - A compact receiver with an orange top plate.
 - Two long, thin barrels side by side pointing forward, with small slotted muzzle tips.
 - Two round drum magazines on top of the receiver, one on each side, tilted outward in a V, each feeding one barrel.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -372,13 +372,13 @@ Concept art turnaround sheet of a heavy triple rocket pod launcher for a sci-fi 
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, clamp bands.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame (the pods may stay dark gunmetal with cream end caps), orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame (the pods may stay dark gunmetal with cream end caps), orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - Three long round rocket pods arranged in a triangle (one on top, two below), joined by a central frame.
 - Each pod holds SEVEN rocket tubes (one in the middle, six around it) with orange rocket noses visible at the front.
 - The back of each pod is a closed cap with seven small exhaust ports.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -390,13 +390,13 @@ Concept art turnaround sheet of a light flamethrower for a sci-fi mech game wher
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, valves, pressure gauges, hoses, heat-blackened metal near the nozzle.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - Four fat fuel tanks at the back in a 2x2 bundle, painted dark red with warning stripes.
 - A short valve block in front of the tanks with pipes running forward.
 - A long nozzle tube with several ring collars, ending in a narrow scorched tip with a tiny warm orange pilot flame (NOT blue).
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -408,7 +408,7 @@ Concept art turnaround sheet of a light pump-action combat shotgun for a sci-fi 
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches, grip texture on the pump.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - ONE single thick barrel (only one muzzle hole, NOT a double barrel).
@@ -416,7 +416,7 @@ Key layout (must match the blockout):
 - A chunky pump fore-end around the barrel and tube near the middle.
 - A boxy receiver at the back with a cream top plate and a flat armored rear cap.
 - On the outer side of the receiver, a shell holder with SIX spare shotgun shells lying flat, pointing forward, in two rows of three (orange shells with brass bases). The shells must NOT stand upright.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -428,14 +428,14 @@ Concept art turnaround sheet of a light rocket launcher box for a sci-fi mech ga
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - A wide, low box launcher with EXACTLY EIGHT launch tubes in two rows of four (4 x 2).
 - Front: eight tube mouths, each with an orange rocket nose cone showing.
 - Back: EIGHT matching exhaust nozzles in the same 4 x 2 grid (same count and positions as the front).
 - Cream side armor plates and a cream top plate with an orange stripe.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -447,14 +447,14 @@ Concept art turnaround sheet of a light homing missile launcher for a sci-fi mec
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, hinges, small hatches.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - A squarish box launcher with EXACTLY TWELVE missile cells in three rows of four (4 x 3), orange missile noses showing.
 - An armored front hatch split in two halves, shown OPEN: the top half hinged up and the bottom half hinged down, like a mouth.
 - One small round lock-on sensor eye on top, glowing warm amber (NOT cyan).
 - Flat closed back plate, cream side plates. Nothing sticking out of the sides except a slim mounting rail.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -466,14 +466,14 @@ Concept art turnaround sheet of a heavy charged beam cannon for a sci-fi mech ga
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy energy weapon and ADD plenty of surface detail: panel lines, bolts, power cables, armor plate edges, small hatches, insulator collars.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - The back half is a thick round capacitor drum ringed by a row of big flat cooling fins (like a heat sink), with a cream armor plate along its top.
 - A squarish cream housing in the middle with an orange stripe.
 - The front is a FORKED muzzle: two long, flat parallel rails (one above, one below) with an open gap between them, and a warm amber glowing strip along the inner face of each rail.
 - No beam, no lightning, no energy effects in the air: just the weapon, with its amber lights.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -485,7 +485,7 @@ Concept art turnaround sheet of a heavy continuous-beam laser projector for a sc
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy energy weapon and ADD plenty of surface detail: panel lines, bolts, coolant pipes, armor plate edges, small hatches, heat-discolored metal.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled heat warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled heat warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - At the front, a big round CONCAVE focusing dish (like a searchlight reflector) opening forward, with a thick dark rim.
@@ -493,7 +493,7 @@ Key layout (must match the blockout):
 - Behind the dish, a short thick neck, then a boxy rear body wrapped in a stack of thin vertical radiator plates (like a heat sink), with an orange top plate.
 - It must NOT look like a drill or a cone: the front is a wide open dish.
 - No beam or energy effects in the air: just the weapon, with its amber lights.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
@@ -505,7 +505,7 @@ Concept art turnaround sheet of a light tesla arc gun for a sci-fi mech game whe
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon and ADD plenty of surface detail: panel lines, bolts, thick power cables, armor plate edges, small hatches.
 
-This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - At the back, a boxy dark body with a cream top plate, and a round cream capacitor canister sticking out of the rear (it is pulled out to reload), with an orange band.
@@ -513,7 +513,7 @@ Key layout (must match the blockout):
 - At the front, THREE thick curved metal electrodes spaced evenly around the axis, reaching forward and bending slightly inward, with ribbed collars and heavy rounded tips.
 - A warm amber glowing ring where the three electrodes meet the body.
 - No lightning or sparks in the air: just the weapon, with its amber lights.
-- Gun only: no mech, no hands, no mount.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
