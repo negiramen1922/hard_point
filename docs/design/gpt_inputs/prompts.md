@@ -341,7 +341,7 @@ Key layout (must match the blockout):
 - THREE short, very thick shotgun barrels bundled in a triangle (ONE on top, TWO below), pointing forward, each with a collar ring near the receiver. Exactly three muzzles.
 - A boxy dark receiver in the middle with an orange top plate and one small orange valve stem on top.
 - At the back, a small V-twin engine block: two cream cylinder heads angled outward in a V on top, each with TWO short exhaust stacks sticking up and outward (four stacks in total, dark caps); cooling fins along the lower engine block; three round pulleys on the back face, linked by a drive belt.
-- A tan ammunition box under the receiver, with two red shotgun shells poking out of its back.
+- A closed tan ammunition box under the receiver, with a flat lid. NO shells sticking out of it anywhere.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
