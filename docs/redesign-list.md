@@ -44,11 +44,11 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 | Volley（`rkt`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Trident（`pod`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | 図形 `φ`（今の形をなぞった：7連のポッド3つを三角に。ポッドはクリームに）。GPT は `trident_v2_gpt.webp`（v1 の背面を穴の抜けた形に編集。`XT=468` で切った）。斜めの図は前の弾頭が消えているので Tripo には正面・右・背面の3枚だけ。Tripo 待ち |
 | Arc Chain（`tesla`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
-| Behemoth（`cannon`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | 図形 `σ`（今の形をなぞった）。GPT は `behemoth_v1_gpt.webp`（`XT=400 XB=400 YM=500` で切った）。斜めの図はシリンダーが銃身の下にずれているので Tripo には正面・右・背面の3枚だけ。Tripo 待ち |
-| Hammerhead（`burst`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | 図形 `τ`（今の形をなぞった：三角に並んだ銃身3本、後ろにVツインのエンジン、下に弾薬箱。薬莢が飛び出すのはなし）。GPT は `hammerhead_v1_gpt.webp`（1回目 `_pre` から薬莢を消す編集。`XT=420 XB=440 YM=500` で切った）。Tripo 待ち |
+| Behemoth（`cannon`） | ✅ | ✅ | ✅ | ⬜ | ⬜ | 図形 `σ`（今の形をなぞった）。GPT は `behemoth_v1_gpt.webp`（`XT=400 XB=400 YM=500` で切った）。斜めの図はシリンダーが銃身の下にずれているので Tripo には正面・右・背面の3枚だけ。Tripo `behemoth_v1_hd.glb`（10k・2K）受け取り済み、組み込み待ち |
+| Hammerhead（`burst`） | ✅ | ✅ | ✅ | ⬜ | ⬜ | 図形 `τ`（今の形をなぞった：三角に並んだ銃身3本、後ろにVツインのエンジン、下に弾薬箱。薬莢が飛び出すのはなし）。GPT は `hammerhead_v1_gpt.webp`（1回目 `_pre` から薬莢を消す編集。`XT=420 XB=440 YM=500` で切った）。Tripo `hammerhead_v1_hd.glb`（10k・2K）受け取り済み、組み込み待ち |
 | Breacher（`shot`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
-| Inferno（`flame`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
-| Gemini（`twin`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | 図形 `υ`（今の形をなぞった：2本の段付き銃身、上に V に傾いたドラム2つ）。GPT は `gemini_v1_gpt.webp`（`XT=480 XB=500 YM=520` で切った）。正面の図は銃身が手前下に伸びて見える。Tripo 待ち |
+| Inferno（`flame`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | 図形 `χ`（今の形をなぞった：赤い燃料タンク4本を2x2、長いノズル、下に点火パイプ）。GPT 待ち |
+| Gemini（`twin`） | ✅ | ✅ | ✅ | ⬜ | ⬜ | 図形 `υ`（今の形をなぞった：2本の段付き銃身、上に V に傾いたドラム2つ）。GPT は `gemini_v1_gpt.webp`（`XT=480 XB=500 YM=520` で切った）。正面の図は銃身が手前下に伸びて見える。Tripo `gemini_v1_hd.glb`（10k・2K）受け取り済み、組み込み待ち |
 | Swarm（`msl`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Solar Lance（`beam`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Smelter（`melt`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
