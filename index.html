@@ -806,7 +806,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={impl:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={impl:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -1457,7 +1457,7 @@ function tpGeo(k,sd){const key=k+(sd||'');if(TPG[key])return TPG[key];if(!TPD)TP
 // applied in the shader — light neutral areas take the paint colour, dark neutral ones the gunmetal colour, orange ones the accent colour,
 // keeping the texture's shading. Off for the default Bone paint (the texture as made).
 const PNT={uP:{value:new THREE.Color()},uG:{value:new THREE.Color()},uA:{value:new THREE.Color()},uOn:{value:0}};
-const PAINT_IDS=new Set(['vang','vang2','vlegs2','tem2','sq2','cerb2','fort2','jug2','legion2','qk2','drag2','sl2','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
+const PAINT_IDS=new Set(['vang','vang2','vlegs2','tem2','sq2','cerb2','fort2','jug2','legion2','qk2','drag2','sl2','phan2','dfly2','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
 function paintMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,PNT);sh.fragmentShader='uniform vec3 uP,uG,uA;uniform float uOn;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   if(uOn>.5){vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/(mx+.001);
     float neu=1.-smoothstep(.16,.34,sa),wL=neu*smoothstep(.3,.5,l),wD=neu*(1.-smoothstep(.22,.4,l)),wA=smoothstep(.45,.65,sa)*step(c.b*1.5,c.r)*step(c.g,c.r);
@@ -1777,7 +1777,16 @@ function fortSculpt(n){const v2=window.HP_TEST&&WIP.fort2Model&&MD.w_fort2;if(!v
 // Phantom upper body (made in Meshy): replaces the procedural torso, waist and shoulders; the beacon tripod on the back is its own part and spins (hnBcn);
 // weapons sit just outside the round sockets on the forearms
 const PG={s:2.2,y:-.62,ap:[.7,.71,-.08]};// s 1.45 -> 2.2: the body read too small on its legs (the model's base is at y 0, so it still sits on the hips)
-function phanSculpt(n){if((WIP.hornetV2&&!window.HP_TEST)||!MD.w_phan)return;
+/* Phantom v4 (GPT sheet, test build only): fighter fuselage chest; the Judgement beacon on the back spins (hnBcn); weapons sit outside the forearm blocks */
+const PG2={s:2.0,ap:[.76,-.52,-.1]};
+function phan2Sculpt(n){const D=MD.w_phan2,S=PG2.s,Y=-.62-D.bmin[1]*S;
+  for(let i=0;i<n;i++)upper.children[i].visible=false;
+  const G=new THREE.Group();G.scale.setScalar(S);G.position.y=Y;upper.add(G);const M=wpMat('phan2');G.add(new THREE.Mesh(wpGeo('phan2','body'),M));
+  const tg=new THREE.Group();tg.position.set(...D.parts.bcn.o);G.add(tg);tg.add(new THREE.Mesh(wpGeo('phan2','bcn'),M));hnBcn=tg;
+  for(const a of arms){if(a.g.parent!==upper)continue;for(const c of a.g.children)if(c!==a.ap)c.visible=false;
+    a.g.position.set(a.s*PG2.ap[0]*S-a.ap.position.x,Y+PG2.ap[1]*S-a.ap.position.y,PG2.ap[2]*S)}
+  upper.userData.phan=G}
+function phanSculpt(n){if(window.HP_TEST&&WIP.phan2Model&&MD.w_phan2)return phan2Sculpt(n);if((WIP.hornetV2&&!window.HP_TEST)||!MD.w_phan)return;
   for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(PG.s);G.position.y=PG.y;upper.add(G);const M=wpMat('phan');G.add(new THREE.Mesh(wpGeo('phan','body'),M));
   const tg=new THREE.Group();tg.position.set(...MD.w_phan.piv);G.add(tg);tg.add(new THREE.Mesh(wpGeo('phan','tri'),M));hnBcn=tg;
@@ -1917,6 +1926,17 @@ function dflySculpt(){if((WIP.dflyModel&&!window.HP_TEST)||!MD.w_dfly)return;con
   const b=new THREE.Mesh(wpGeo('dfly','body'),M);b.scale.setScalar(S);b.position.y=Y;legsRoot.add(b);
   for(let k=0;k<4;k++){const o=MD.w_dfly.parts['r'+k].o,[gs,gw]=dflySplit(k),pv=new THREE.Group();pv.position.set(o[0]*S,Y+o[1]*S,o[2]*S);legsRoot.add(pv);const m=new THREE.Mesh(gs,M);m.scale.setScalar(S);pv.add(m);wheelL.push(pv);
     const w=new THREE.Mesh(gw,M);w.scale.setScalar(S);w.position.copy(pv.position);legsRoot.add(w)}}
+/* Dragonfly v2 (GPT sheet, test build only): four lift jets, each on its own axle group; they lean with the motion and burn amber (dfJets, dfTick) */
+const DF2={s:2.6,y:2.6,fl:.9};let dfJets=null;
+function dfly2Sculpt(){const D=MD.w_dfly2,S=DF2.s,Y=DF2.y,M=wpMat('dfly2'),fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
+  legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});wheelL.length=0;dfJets=[];
+  const b=new THREE.Mesh(wpGeo('dfly2','body'),M);b.scale.setScalar(S);b.position.y=Y;legsRoot.add(b);
+  for(let k=0;k<4;k++){const o=D.parts['e'+k].o,pv=new THREE.Group();pv.position.set(o[0]*S,Y+o[1]*S,o[2]*S);legsRoot.add(pv);const m=new THREE.Mesh(wpGeo('dfly2','e'+k),M);m.scale.setScalar(S);pv.add(m);
+    const f=flameAt(pv,0,(D.noz-o[1])*S+.05,0,0,0,DF2.fl);flames.splice(flames.indexOf(f),1);f.visible=true;wheelL.push(pv);dfJets.push({g:pv,f})}
+  return Y+D.ytop*S}
+function dfTick(dt){if(!dfJets)return;const yaw=mech.rotation.y+legsRoot.rotation.y,c=Math.cos(yaw),sn=Math.sin(yaw),lz=P.vel.x*sn+P.vel.z*c,lx=P.vel.x*c-P.vel.z*sn,sp=Math.max(8,LEGS.drone.spd),k=Math.min(1,dt*5),fly=AB.leg.act>0;
+  for(const j of dfJets){const tx=Math.max(-.5,Math.min(.5,lz/sp*.5)),tz=Math.max(-.35,Math.min(.35,-lx/sp*.35));j.g.rotation.x+=(tx-j.g.rotation.x)*k;j.g.rotation.z+=(tz-j.g.rotation.z)*k;
+    const q=(fly?1.5:1)*(.85+.25*Math.min(1,Math.hypot(lx,lz)/sp))*(.92+Math.random()*.16);j.f.scale.set(q,q*(fly?1.4:1),q)}}
 // each rotor part also holds pieces of the duct's inner wall and the arm bracket: only the hub and spokes (near the centre) spin, the rest stays put
 const DFS={};function dflySplit(k){if(DFS[k])return DFS[k];const g=wpGeo('dfly','r'+k),P=g.attributes.position,I=g.index.array,a=[],b=[];
   for(let t=0;t<I.length;t+=3){let cx=0,cz=0;for(let q=0;q<3;q++){cx+=P.getX(I[t+q]);cz+=P.getZ(I[t+q])}(Math.hypot(cx,cz)/3<.195?a:b).push(I[t],I[t+1],I[t+2])}
@@ -2270,6 +2290,7 @@ function buildLegs(k,P_,G_,D_){
     for(const [sx,sz] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const arm=cbox(1.3,.14,.2,P_,sx*.6,1.55,sz*.6,DR,.04);arm.rotation.y=Math.atan2(sz,sx)*-1;
       const dg=new THREE.Group();dg.position.set(sx*1.2,1.55,sz*1.2);DR.add(dg);const ring=new THREE.Mesh(new THREE.TorusGeometry(.62,.1,8,24),G_);ring.rotation.x=Math.PI/2;dg.add(ring);box(.08,.25,.08,D_,0,-.12,0,dg);
       const pr=new THREE.Group();dg.add(pr);for(let b=0;b<3;b++){const bl=box(1.05,.03,.14,MK.paint,0,0,0,pr);bl.rotation.y=b*Math.PI/3}cyl(.1,.12,mat.acc,0,0,0,pr);wheelL.push(pr)}
+    if(window.HP_TEST&&WIP.dfly2Model&&MD.w_dfly2){const h=dfly2Sculpt();droneWash();return h}
     dflySculpt();droneWash();return MD.w_dfly&&!(WIP.dflyModel&&!window.HP_TEST)?3.1*DFK:3.1}
   if(k==='roll'){ // Rumble (blockout): a road-roller frame with one big drum at the front and one at the back; the drums spin with the distance rolled
     cbox(1.5,.5,3.6,P_,0,1.55,0,legsRoot,.12);cbox(1.2,.32,2.4,G_,0,1.92,0,legsRoot,.08);box(1.52,.07,3.4,MK.acc,0,1.82,0,legsRoot);cbox(1.0,.5,1.0,G_,0,2.2,0,legsRoot,.1);cyl(.42,.25,D_,0,2.5,0,legsRoot);
@@ -2438,7 +2459,7 @@ function buildMech(){
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
-  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;DW=null;tarH=0;jugStk=null;jugBelt=null;jugFl=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
+  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;DW=null;tarH=0;jugStk=null;jugBelt=null;jugFl=null;dfJets=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
   upper=new THREE.Group();upper.position.set(0,hipY,legZ);mech.add(upper);
   const cw=fort?1.7:cfg.B==='lite'?1.0:cfg.B==='quad'?1.4:cfg.B==='rapt'?1.2:1.32;
   // pelvis + skirt armour (not on tracked chassis)
@@ -5333,7 +5354,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=288;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=289;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5343,8 +5364,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(!(WIP.lancModel&&!window.HP_TEST)&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],vang2Model:['w_vang2'],str2Model:['w_vlegs2'],gun2Model:['w_tem2','w_sq2'],cerb2Model:['w_cerb2'],fort2Model:['w_fort2'],jug2Model:['w_jug2'],leg2Model:['w_legion2'],drag2Model:['w_drag2'],sl2Model:['w_sl2'],qk2Model:['w_qk2'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_jug2","w_legion2","w_drag2","w_sl2","w_qk2","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],vang2Model:['w_vang2'],str2Model:['w_vlegs2'],gun2Model:['w_tem2','w_sq2'],cerb2Model:['w_cerb2'],fort2Model:['w_fort2'],jug2Model:['w_jug2'],leg2Model:['w_legion2'],drag2Model:['w_drag2'],sl2Model:['w_sl2'],phan2Model:['w_phan2'],dfly2Model:['w_dfly2'],qk2Model:['w_qk2'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_jug2","w_legion2","w_drag2","w_sl2","w_phan2","w_dfly2","w_qk2","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
@@ -6664,7 +6685,7 @@ function update(dt){
   if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});for(const l of legParts)if(l.userData.tip){l.userData.tip.getWorldPosition(tv);tv.y=.2;spark(tv,6,8);puff(tv,.9,0x6a5a48,.4);puff(tv,.7,0x6a5a48,.3)}shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
     else if(P.anc===3){P.ancT+=dt;P.ancK=Math.max(0,1-P.ancT/.8);if(P.ancT>=.8){P.anc=0;P.ancK=0;AB.leg.cd=LEGS.spider.ab.cd}}else P.ancK=P.anc===2?1:0;
     if(anchorG){anchorG.visible=P.ancK>.02;const sk=P.ancK<.5?.01:Math.min(1,(P.ancK-.5)*2);anchorG.scale.y=Math.max(.01,sk)*anchorG.scale.x}}
-  if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;for(const w of wheelL){if(cfg.G==='drone')w.rotation.y+=sp2*dt;else{w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0)}}
+  if(cfg.G==='hover'||cfg.G==='drone'){const sp2=cfg.G==='drone'?(AB.leg.act>0?60:38):0;dfTick(dt);for(const w of wheelL){if(cfg.G==='drone'){if(!dfJets)w.rotation.y+=sp2*dt}else{w.material.opacity=.4+Math.sin(now*9)*.12+(AB.leg.act>0?.3:0)}}
     if(cfg.G==='hover'){legsRoot.position.y=Math.sin(now*2.4)*.07;if(rnd()<Math.min(.5,mv/25))puff(tv.set(P.pos.x+(rnd()-.5)*2,.25,P.pos.z+(rnd()-.5)*2),.8,0x7a6a58,.2)}}
   if(cfg.G!=='tank'&&cfg.G!=='hover'&&cfg.G!=='drone'&&cfg.G!=='horse'&&!(cfg.G==='skate'&&(P.skK||0)>.3)&&!air&&P.hov<.1&&mv>1.5){const si=Math.floor(P.ph/Math.PI);if(si!==P.ls){P.ls=si;const v=Math.min(1,mv/12);
     if(cfg.G==='spider'){for(let q=0;q<3;q++)setTimeout(()=>play('stepTar',{v:1.1*v,rate:.9+rnd()*.25}),q*55+rnd()*25)}else play(cfg.G==='rev'?'stepQk':'stepStr',{v:.85*v});shake=Math.max(shake,cfg.G==='spider'?.02:.04)}}

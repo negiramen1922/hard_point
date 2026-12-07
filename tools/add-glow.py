@@ -12,7 +12,7 @@ d=json.load(open(f))
 a=np.asarray(Image.open(io.BytesIO(base64.b64decode(d['tex'].split(',')[1]))).convert('RGB')).astype(float)
 r,g,b=a[...,0],a[...,1],a[...,2]
 if mode=='red':w=np.clip((r-1.6*g-.3*b)/70,0,1)*(r>90)
-elif mode=='amber':w=np.clip((np.minimum(r,g*1.25)-b*1.6-120)/60,0,1)*(r>200)
+elif mode=='amber':w=np.clip((np.minimum(r,g*1.2)-b-90)/50,0,1)*(r>225)*(g>165)   # bright yellow-amber lamps; the darker orange paint (g < 165) stays unlit
 elif mode=='cyan':w=np.clip((np.minimum(g,b)-r*1.3)/60,0,1)*(b>120)
 else:raise SystemExit('mode?')
 w=np.asarray(Image.fromarray((w*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)/255
