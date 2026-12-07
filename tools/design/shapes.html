@@ -878,7 +878,7 @@ function mkLc(o={}){pal('std');const R=new T.Group(),AMB=GL(0xffb040,0xff8a20);
  return R}
 /* ===== Lancelot's kite shield v1: cream rim, dark field, orange chevrons, a round boss; an amber line inside the rim lights up in Bulwark (act=1).
    Face = +z. Back: a grip plate with two hydraulic sockets for the arm ===== */
-function mkShd(act=0){const R=new T.Group(),AMB=GL(0xffb040,0xff8a20);AMB.emissiveIntensity=act?3:.3;if(!act)AMB.color=LC(0x8a5a2a);
+function mkShd(act=0){if(!P.A)pal("std");const R=new T.Group(),AMB=GL(0xffb040,0xff8a20);AMB.emissiveIntensity=act?3:.3;if(!act)AMB.color=LC(0x8a5a2a);
  const sh=new T.Shape();sh.moveTo(-.85,1.35);sh.quadraticCurveTo(0,1.55,.85,1.35);sh.lineTo(.85,.4);sh.quadraticCurveTo(.8,-.8,0,-1.7);sh.quadraticCurveTo(-.8,-.8,-.85,.4);sh.closePath();
  const G=d=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});
  add(R,G(.14),P.A,0,0,-.07);add(R,G(.06),AMB,0,.04,.06,0,0,0,.9,.9,1);add(R,G(.06),P.D,0,.07,.1,0,0,0,.82,.82,1);
