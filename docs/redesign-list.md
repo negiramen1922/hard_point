@@ -41,18 +41,18 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 |---|---|---|---|---|---|---|
 | Tempest（`gat`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v4（`w_tem2`）。本体・銃身2つ・ドラムに分けた |
 | Squall（`mini`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v4（`w_sq2`）。初めての専用モデル。Legion のタレットにも使う |
-| Volley（`rkt`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Trident（`pod`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Arc Chain（`tesla`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Behemoth（`cannon`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Hammerhead（`burst`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Breacher（`shot`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Inferno（`flame`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Gemini（`twin`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Swarm（`msl`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Solar Lance（`beam`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Smelter（`melt`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
-| Smelter（`melt`） | ⬜ | ⬜ | ⬜ | ⬜ | ⬜ | |
+| Volley（`rkt`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Trident（`pod`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Arc Chain（`tesla`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Behemoth（`cannon`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Hammerhead（`burst`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Breacher（`shot`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Inferno（`flame`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Gemini（`twin`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Swarm（`msl`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Solar Lance（`beam`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Smelter（`melt`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
+| Smelter（`melt`） | ✅ | ✅ | ⬜ | ⬜ | ⬜ | |
 
 ### 雑魚（12）・ボス（6）— まだ手を付けていない
 - [ ] Surtling（`drone`）・[ ] Draugr（`bug`）・[ ] Garm（`hound`）・[ ] Huginn（`jelly`）
