@@ -680,6 +680,9 @@ function mkQk(k,fs=1){pal('std');const R=new T.Group(),H=2.5,A=k?[-.8,1.95,-1.8]
  box(R,1.25,.5,.9,P.D,0,H,0,0,0,0,.08);add(R,wdG(.8,[[0,-.25],[.22,-.15],[.26,.2],[0,.25]],.04),P.A,0,H,.42);add(R,wdG(.9,[[0,-.25],[-.2,-.15],[-.22,.2],[0,.25]],.04),P.B,0,H,-.42);
  box(R,.5,.6,.6,P.D,0,H-.5,0,0,0,0,.06);add(R,wdG(.62,[[0,.1],[.2,.05],[.26,-.5],[.1,-.72],[0,-.7]],.04),P.A,0,H-.15,.32);
  cyl(R,.38,.38,.12,P.T,0,H+.31,0,0,0,0,24);cyl(R,.24,.24,.13,P.D,0,H+.32,0,0,0,0,20);
+ /* jump-jet pack on the back of the pelvis: a cream housing with two big bell nozzles pointing straight down (the jump thrust, seen from behind) */
+ box(R,.9,.7,.4,P.D,0,H-.1,-.62,0,0,0,.06);add(R,xG(.3,[[-.48,.38],[.48,.38],[.42,-.3],[-.42,-.3]],.04),P.A,0,H-.1,-.86);for(let i=0;i<3;i++)box(R,.6,.04,.05,P.D,0,H+.12-i*.1,-1.02,0,0,0,.01);
+ for(const x of[-.24,.24]){const jn=grp(R,x,H-.5,-.66,.25);cyl(jn,.15,.24,.36,P.T,0,-.12,0,0,0,0,16);cyl(jn,.1,.1,.37,P.D,0,-.12,0,0,0,0,12)}
  for(const s of[-1,1]){
   const hp=grp(R,s*.78,H-.05,0);cyl(hp,.3,.3,.32,P.D,0,0,0,0,0,Math.PI/2,20);add(hp,new T.CylinderGeometry(.36,.36,.1,8),P.A,s*.2,0,0,0,0,Math.PI/2);
   box(hp,.26,.34,.6,P.D,s*.42,.05,-.1,0,0,0,.05);add(hp,wdG(.18,[[.25,.21],[-.3,.21],[-.4,-.13],[.25,-.16]],.03),P.A,s*.58,.05,0);
