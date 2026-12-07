@@ -1840,13 +1840,15 @@ function legSculpt(n){const v2=!!(window.HP_TEST&&WIP.leg2Model&&MD.w_legion2),L
   if(v2){/* dark floor inside the silo, seen when the lids open */const fl=new THREE.Mesh(new THREE.CylinderGeometry(.21,.21,.02,20),new THREE.MeshLambertMaterial({color:0x1a1512}));fl.position.set(LEG.silo[0],LEG.silo[1]-.05,LEG.silo[2]);G.add(fl);
     for(const [k,sd] of [['lL',1],['lR',-1]]){const h=new THREE.Group();h.position.set(sd*LEG.hx,LEG.silo[1],LEG.silo[2]);G.add(h);const m=new THREE.Mesh(wpGeo(ID,k),wpMat(ID));m.position.set(-sd*LEG.hx,-LEG.silo[1],-LEG.silo[2]);h.add(m);h.userData.sd=sd;lids.push(h)}}
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
+    /* v2: the shoulder-rail guns lie on their side, drum outward, so they rest on the rail even while the drum is out for a reload */
+    if(v2&&i>=2)a.w.rotation.z=a.s*Math.PI/2;
     const B=visBox(a.g,upper),sd=a.s;
     if(i<2){const t=at(LEG.arm);a.g.position.set(sd>0?t.x-B.min.x:-t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)}
     else{const t=at(LEG.rail);a.g.position.set(sd*t.x-(B.min.x+B.max.x)/2,t.y-B.min.y-.02,t.z-B.min.z)}});
   if(turretG){const t=at(LEG.silo);turretG.position.copy(t);turretG.userData.leg={y:t.y,up:0,lids};
     /* the Sentry gun is a Squall light gatling on a short swivel post that rises out of the silo */
     const w=new THREE.Group(),fa={s:1,mz:new THREE.Object3D()};w.add(fa.mz);
-    if(tempestModel(fa,w,true)){for(const c of turretG.children)c.visible=false;turretG.add(w);w.position.set(0,.25,-.55);
+    if(gun2Model(fa,w,true)||tempestModel(fa,w,true)){for(const c of turretG.children)c.visible=false;turretG.add(w);w.position.set(0,.25,-.55);
       cyl(.2,.7,MK.dk,0,-.3,0,turretG);cyl(.28,.12,MK.gm,0,.02,0,turretG);cbox(.36,.2,.5,MK.gm,0,.12,-.05,turretG,.04);
       turretBar=fa.bar;turretMz=fa.mz;turretG.userData.gun=w}}
   upper.userData.legion=G}
@@ -1864,22 +1866,28 @@ function cerbSculpt(n){cerbD=null;const v2=!!(window.HP_TEST&&WIP.cerb2Model&&MD
   /* heat leaking out of the seam between the closed back doors */const seamM=new THREE.MeshBasicMaterial({color:0xff8a30,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});const seam=new THREE.Mesh(new THREE.BoxGeometry(.03,.46,.02),seamM);seam.position.set(0,0,CG.hz-CG.core[2]-.055);core.add(seam);
   const lt=new THREE.PointLight(0xff6a20,0,7);lt.position.set(0,0,-.45);core.add(lt);
   const doors=[];for(const [nm,s] of [['dL',1],['dR',-1]]){const h=new THREE.Group();h.position.set(s*CG.hinge,0,CG.hz);G.add(h);const m=new THREE.Mesh(wpGeo(CID,nm),M);m.position.set(-s*CG.hinge,0,-CG.hz);h.add(m);doors.push({h,s})}
-  cerbD={doors,heart,heartM,ringM,rings,glow,sparks,seamM,lt,open:0,t:0,inner:CG.v2?core.children.filter(c=>c!==seam&&c!==glow&&c!==lt):null};if(cerbD.inner)for(const c of cerbD.inner)c.visible=false;
+  cerbD={M,doors,heart,heartM,ringM,rings,glow,sparks,seamM,lt,open:0,t:0,inner:CG.v2?core.children.filter(c=>c!==seam&&c!==glow&&c!==lt):null};if(cerbD.inner)for(const c of cerbD.inner)c.visible=false;
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
-    const B=visBox(a.g,upper),m=CG.m[i]||CG.m[1];
+    const m=CG.m[i]||CG.m[1];/* v2: the shoulder guns lie on their side, drum outward, so they rest on the mount even while the drum is out for a reload (the middle one stays upright: there is no room) */
+    if(CG.v2&&Math.abs(m[0])>.01)a.w.rotation.z=Math.sign(m[0])*Math.PI/2;
+    const B=visBox(a.g,upper);a.cB=B;
     a.g.position.set(m[0]*CG.s-(B.min.x+B.max.x)/2,CG.y+(m[1]-.14)*CG.s-B.min.y,m[2]*CG.s-.55-B.min.z)});
+  /* v2: the side guns (now wider lying down) move out until they clear the middle gun; they still rest on their mount */
+  if(CG.v2){const mid=arms.find((a,i)=>i===1&&a.g.parent===upper&&a.cB),hw=mid?Math.max(-mid.cB.min.x,mid.cB.max.x)+.06:0;
+    arms.forEach((a,i)=>{if(a.g.parent!==upper||!a.cB)return;const m=CG.m[i]||CG.m[1];if(Math.abs(m[0])<.01)return;const sd=Math.sign(m[0]);
+      const inner=sd>0?a.g.position.x+a.cB.min.x:-(a.g.position.x+a.cB.max.x);if(inner<hw)a.g.position.x+=sd*(hw-inner)})}
   if(ovStk)ovStk=CG.stk.map(q=>new V(q[0]*CG.s,CG.y+q[1]*CG.s,q[2]*CG.s));
   upper.userData.cerb=G}
 // door / core animation, called every frame from the overload ability update
-function cerbTick(dt,h){const D=cerbD;if(!D)return;const want=P.stun>0&&cfg.A==='overload'?1:0;
+function cerbTick(dt,h){const D=cerbD;if(!D)return;const want=((CG.v2&&P.ovW)||P.stun>0)&&cfg.A==='overload'?1:0;/* v2: the back doors open as soon as the overload starts (the core heats up in view) and close after the vent */
   D.open+=(want-D.open)*Math.min(1,dt*(want?14:4));const e=D.open*D.open*(3-2*D.open);for(const d of D.doors)d.h.rotation.y=-d.s*1.75*e;
   /* heat h 0..1: dull embers when cold, white-hot and spinning fast at full overload */
   const sp=.6+h*9;D.t+=dt*sp;D.rings.forEach((r,i)=>{r.rotation.y+=dt*sp*(.5+i*.25);r.rotation.x+=dt*sp*.2*(i-1)});
   const pul=1+Math.sin(now*(5+h*18))*(.05+.12*h);D.heart.scale.setScalar((1+h*.5)*pul);
   D.heartM.color.setRGB(.35+.65*h,.16+.7*h*h,.06+.6*h*h*h);D.ringM.color.setRGB(.55+.45*h,.22+.45*h,.06+.1*h);
-  D.glow.material.opacity=.25+.7*h;D.glow.scale.setScalar((.4+.6*h)*pul);
+  D.glow.material.opacity=.2+.8*h;D.glow.scale.setScalar((.4+(CG.v2?1.1:.6)*h)*pul);
   for(const q of D.sparks){const a=D.t*1.9+q.ph,R=.14;q.m.position.set(Math.cos(a)*R*Math.cos(q.tl),Math.sin(a)*R,Math.cos(a)*R*Math.sin(q.tl));q.m.visible=h>.05}
-  D.seamM.opacity=h*.9*(1-D.open);D.lt.intensity=h*2.2+D.open*1.5;if(D.inner){const v=D.open>.05;for(const c of D.inner)c.visible=v&&(c.visible||!D.sparks.some(q=>q.m===c)||h>.05)}}
+  D.seamM.opacity=h*.9*(1-D.open);D.lt.intensity=h*(CG.v2?2.6:2.2)+D.open*(CG.v2?.8:1.5);if(CG.v2&&D.M.emissiveMap)D.M.emissiveIntensity=1+h*2.2*pul;if(D.inner){const v=D.open>.05;for(const c of D.inner)c.visible=v&&(c.visible||!D.sparks.some(q=>q.m===c)||h>.05)}}
 function cerbVent(){if(!cerbD)return false;for(let k=0;k<26;k++){t3.set((rnd()-.5)*.5*CG.s,CG.y+(CG.core[1]+(rnd()-.5)*.4)*CG.s,(CG.hz-.05)*CG.s);upper.localToWorld(t3);puff(t3,1.2+rnd(),0xd8d2c8,2.5+rnd()*3)}
   t3.set(0,CG.y+CG.core[1]*CG.s,CG.hz*CG.s);upper.localToWorld(t3);spark(t3,10,10);return true}
 // Quake legs (made in Meshy) on the Grasshopper frame: thigh / shin / foot hang on the hip, knee and ankle joints, which move to the model's joint
@@ -2346,19 +2354,46 @@ function jug2Sculpt(){const D=MD.w_jug2,S=JG2.s,Y0=-D.bmin[1]*S+.1,fl=new Set();
   const JG=new THREE.Group();JG.position.z=JG2.dz*S;legsRoot.add(JG);const m=new THREE.Mesh(wpGeo('jug2','body'),wpMat('jug2'));m.scale.setScalar(S);m.position.y=Y0;JG.add(m);
   for(const f of flames.slice())if(f.parent===legsRoot){legsRoot.remove(f);flames.splice(flames.indexOf(f),1)}
   jugStk=JG2.noz.map(n=>{const o=new THREE.Object3D();o.position.set(n[0]*S,Y0+n[1]*S,n[2]*S);JG.add(o);return o});
+  /* the track belts (parts bL / bR, cut offline) run round the loop D.trk.path (side view, z,y): each vertex keeps its distance along the loop and its
+     offset from it, and trackUpdate slides them along, so the links really travel round the wheels */
+  /* cyan engine flames out of the two rear nozzles (the drive's reactor colour, as Bastion's barrier), longer while ramming */
+  jugFl=jugStk.map(o=>{const g=new THREE.Group();g.rotation.x=Math.PI/2;o.add(g);const ms=[];
+    for(const [c,w,l,op] of[[0x30c8ff,1.25,1.3,.5],[0x9ff0ff,.75,.8,.75],[0xffffff,.35,.45,.8]]){const m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:op,blending:THREE.AdditiveBlending,depthWrite:false}),cn=new THREE.Mesh(flameCone,m);
+      cn.rotation.x=Math.PI;cn.scale.set(w*1.3,l,w*1.3);cn.position.y=-.6*l;cn.renderOrder=5;g.add(cn);ms.push(m)}
+    const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex('120,220,255'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.6}));gl.scale.setScalar(1.1);g.add(gl);return {g,ms,gl}});
+  jugBelt=null;if(D.trk&&D.parts.bL){const PT=D.trk.path,N=PT.length,L=D.trk.L,ds=L/N,th=new Float32Array(N);for(let k=0;k<N;k++){const a=PT[k],b=PT[(k+1)%N];th[k]=Math.atan2(b[1]-a[1],b[0]-a[0])}
+    jugBelt={PT,N,L,ds,th,S,sides:[]};
+    for(const nm of['bL','bR']){const g=wpGeo('jug2',nm).clone(),pa=g.attributes.position,na=g.attributes.normal,n=pa.count,s0=new Float32Array(n),o0=new Float32Array(n),t0=new Float32Array(n),nb=new Float32Array(na.array);
+      for(let v=0;v<n;v++){const z=pa.getZ(v),y=pa.getY(v);let bd=1e9,bs=0,bo=0,bk=0;
+        for(let k=0;k<N;k++){const a=PT[k],b=PT[(k+1)%N],ez=b[0]-a[0],ey=b[1]-a[1],l2=ez*ez+ey*ey,t=Math.max(0,Math.min(1,((z-a[0])*ez+(y-a[1])*ey)/l2)),pz=a[0]+ez*t,py=a[1]+ey*t,dd=(z-pz)*(z-pz)+(y-py)*(y-py);
+          if(dd<bd){bd=dd;bs=(k+t)*ds;bk=k;const l=Math.sqrt(l2);bo=((z-pz)*-ey+(y-py)*ez)/l}}
+        s0[v]=bs;o0[v]=bo;t0[v]=th[bk]}
+      const m=new THREE.Mesh(g,wpMat('jug2'));m.scale.setScalar(S);m.position.y=Y0;JG.add(m);jugBelt.sides.push({g,s0,o0,t0,nb})}}
   return Y0+JG2.top*S}
-let jugStk=null,jugSmT=0,tkSh=null;
+/* slide the belt vertices round the loop by the distance each track has run (T[0] left = bL, T[1] right = bR, in world units) */
+function jugBeltUpd(T){const B=jugBelt;if(!B)return;B.sides.forEach((sd,si)=>{const off=T[si]/B.S,pa=sd.g.attributes.position,na=sd.g.attributes.normal,A=pa.array,NA=na.array,n=pa.count;
+  for(let v=0;v<n;v++){let s=(sd.s0[v]+off)%B.L;if(s<0)s+=B.L;const f=s/B.ds,k=f|0,t=f-k,a=B.PT[k%B.N],b=B.PT[(k+1)%B.N],th=B.th[k%B.N],cz=Math.cos(th),sy=Math.sin(th),o=sd.o0[v];
+    A[v*3+2]=a[0]+(b[0]-a[0])*t-sy*o;A[v*3+1]=a[1]+(b[1]-a[1])*t+cz*o;
+    const dth=th-sd.t0[v],c=Math.cos(dth),sn=Math.sin(dth),ny=sd.nb[v*3+1],nz=sd.nb[v*3+2];NA[v*3+2]=nz*c-ny*sn;NA[v*3+1]=nz*sn+ny*c}
+  pa.needsUpdate=true;na.needsUpdate=true;sd.g.computeBoundingSphere()})}
+let jugStk=null,jugSmT=0,tkSh=null,jugBelt=null,jugFl=null;
 // Juggernaut tackle: an energy shield curves across the front of the drive while ramming and stops attacks from the front
 // (a blast still half wraps round it, as with Lancelot's tower shield)
-function tkShBuild(hy){tkSh=null;if(WIP.tkShield&&!window.HP_TEST)return;const g=new THREE.Group();g.position.y=hy*.62;legsRoot.add(g);
+function tkShBuild(hy){tkSh=null;if(WIP.tkShield&&!window.HP_TEST)return;
+  if(window.HP_TEST&&WIP.jug2Model&&MD.w_jug2){/* test build: Tackle raises a barrier round the whole machine (blocks from every side) */
+    const g=new THREE.Group();g.position.y=3.1;legsRoot.add(g);const fm=new THREE.MeshBasicMaterial({color:0x7fe0ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),
+      wm=new THREE.MeshBasicMaterial({color:0xbff4ff,wireframe:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+    g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(4.1,2),fm));g.add(new THREE.Mesh(new THREE.IcosahedronGeometry(4.13,1),wm));g.scale.set(1,.92,1.08);g.visible=false;tkSh={g,fm,wm,k:0,hit:0,all:1};return}
+  const g=new THREE.Group();g.position.y=hy*.62;legsRoot.add(g);
   const geo=new THREE.CylinderGeometry(2.7,2.7,3.0,28,4,true,-1.0,2.0),fm=new THREE.MeshBasicMaterial({color:0x7fe0ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}),
     wm=new THREE.MeshBasicMaterial({color:0xbff4ff,wireframe:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
   g.add(new THREE.Mesh(geo,fm));const w=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,3.0,10,3,true,-1.0,2.0),wm);g.add(w);g.visible=false;tkSh={g,fm,wm,k:0,hit:0}}
 function tkShTick(dt){if(!tkSh)return;const on=AB.leg.act>0&&cfg.G==='tank';tkSh.k+=((on?1:0)-tkSh.k)*Math.min(1,dt*(on?10:5));tkSh.hit=Math.max(0,tkSh.hit-dt*3);
-  tkSh.g.visible=tkSh.k>.02;if(!tkSh.g.visible)return;const f=(.5+.5*Math.sin(now*14))*.05;tkSh.fm.opacity=(.14+f+tkSh.hit*.35)*tkSh.k;tkSh.wm.opacity=(.16+tkSh.hit*.5)*tkSh.k}
-function tkShBlock(d,dir,at,atk,ex){if(!tkSh||ex||!(AB.leg.act>0&&cfg.G==='tank'))return d;t3.set(Math.sin(P.legA||0),0,Math.cos(P.legA||0));if(t3.dot(dir)<.35)return d;
-  if(atk==='EN')return d;/* an energy shield, like the Aegis barrier: energy goes straight through */spark(tv.set(P.pos.x+dir.x*2.6,(at&&at.y)||P.y+1.5,P.pos.z+dir.z*2.6),5,10);tkSh.hit=1;if(now-(P.bks||0)>.12){SFX.block();P.bks=now}return 0}
-function jugSmoke(dt){if(!jugStk||!mech||!mech.visible)return;const ram=AB.leg.act>0;jugSmT-=dt;if(jugSmT>0)return;jugSmT=ram?.03:.09;
+  tkSh.g.visible=tkSh.k>.02;if(!tkSh.g.visible)return;if(tkSh.all)tkSh.g.rotation.y+=dt*.8;const f=(.5+.5*Math.sin(now*14))*.05;tkSh.fm.opacity=(.14+f+tkSh.hit*.35)*tkSh.k;tkSh.wm.opacity=(.16+tkSh.hit*.5)*tkSh.k}
+function tkShBlock(d,dir,at,atk,ex){if(!tkSh||ex||!(AB.leg.act>0&&cfg.G==='tank'))return d;t3.set(Math.sin(P.legA||0),0,Math.cos(P.legA||0));if(!tkSh.all&&t3.dot(dir)<.35)return d;
+  if(atk==='EN')return d;/* an energy shield, like the Aegis barrier: energy goes straight through */spark(tv.set(P.pos.x+dir.x*(tkSh.all?4:2.6),(at&&at.y)||P.y+1.5,P.pos.z+dir.z*(tkSh.all?4:2.6)),5,10);tkSh.hit=1;if(now-(P.bks||0)>.12){SFX.block();P.bks=now}return 0}
+function jugSmoke(dt){if(!jugStk||!mech||!mech.visible)return;const ram=AB.leg.act>0;
+  if(jugFl){const v=Math.min(1,Math.hypot(P.vel.x,P.vel.z)/10),L=(.45+.45*v+(ram?.9:0))*(.88+.12*Math.sin(now*47)+.06*Math.sin(now*29));for(const f of jugFl){f.g.scale.set(1,L,1);f.gl.material.opacity=.4+.35*v+(ram?.3:0)}}jugSmT-=dt;if(jugSmT>0)return;jugSmT=ram?.03:.09;
   for(const k of Array.isArray(jugStk)?jugStk:[jugStk]){k.getWorldPosition(tv);puff(tv,(ram?.7:.45)+rnd()*.3,ram?0x2e2a26:0x55524e,1.6+rnd()*.8)}}
 let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=0;q<48;q++){const a=q/48*TAU;P.push([z+Math.cos(a)*(r+.04),y+Math.sin(a)*(r+.04)])}
   P.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
@@ -2367,7 +2402,7 @@ let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=
 function trackPosH(u,o){const T=TRKH;u=((u%T.L)+T.L)%T.L;let i=0,j=T.H.length;while(j-i>1){const m=(i+j)>>1;if(T.cum[m]<=u)i=m;else j=m}const a=T.H[i],b=T.H[(i+1)%T.H.length],k=(u-T.cum[i])/((T.cum[i+1]-T.cum[i])||1);
   o.set(0,a[1]+(b[1]-a[1])*k,a[0]+(b[0]-a[0])*k);return -Math.atan2(b[1]-a[1],b[0]-a[0])}
 /* each side runs on its own: equal when driving straight, opposite when the tank pivots on the spot (left = treadL[0]) */
-function trackUpdate(du,duR){if(duR==null)duR=du;const T=P.trs||(P.trs=[0,0]);T[0]+=du;T[1]+=duR;P.tr=(T[0]+T[1])/2;const TP=TRKH?TRKH.L:TRK_P,F=TRKH?trackPosH:trackPos;treadL.forEach((links,si)=>links.forEach((l,q)=>{const r=F(T[si]+q*TP/links.length,l.position);l.rotation.x=r}));for(const w of wheelL){const sd=Math.sign(w.position.x||(w.parent&&w.parent.position.x)||1);w.rotation.x=-T[sd<0?0:1]/.3}}
+function trackUpdate(du,duR){if(duR==null)duR=du;const T=P.trs||(P.trs=[0,0]);T[0]+=du;T[1]+=duR;P.tr=(T[0]+T[1])/2;const TP=TRKH?TRKH.L:TRK_P,F=TRKH?trackPosH:trackPos;treadL.forEach((links,si)=>links.forEach((l,q)=>{const r=F(T[si]+q*TP/links.length,l.position);l.rotation.x=r}));for(const w of wheelL){const sd=Math.sign(w.position.x||(w.parent&&w.parent.position.x)||1);w.rotation.x=-T[sd<0?0:1]/.3}if(jugBelt)jugBeltUpd(T)}
 let fortRx=null,hnBcn=null;
 // barrier reactor: idle = calm blue core; barrier up = spins faster and faster; barrier over = core shrinks and dims while the
 // ability recharges, slowly growing back with the charge; recharge complete = it flares back to full size with a pulse
@@ -2386,7 +2421,7 @@ function buildMech(){
   if(mech)scene.remove(mech);for(const m of liveBeams)scene.remove(m);liveBeams=[];for(const a of arms||[]){if(a.hm)scene.remove(a.hm);if(a.cab)scene.remove(a.cab)}
   mech=new THREE.Group();scene.add(mech);legsRoot=new THREE.Group();mech.add(legsRoot);legParts=[];
   const fort=cfg.B==='fort',P_=MK.paint,G_=MK.gm,D_=MK.dk;
-  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;DW=null;tarH=0;jugStk=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
+  flames=[];wingL=[];treadL=[];wheelL=[];TRKH=null;DW=null;tarH=0;jugStk=null;jugBelt=null;jugFl=null;tkSh=null;anchorG=null;legZ=0;hipY=buildLegs(cfg.G,P_,G_,D_);
   upper=new THREE.Group();upper.position.set(0,hipY,legZ);mech.add(upper);
   const cw=fort?1.7:cfg.B==='lite'?1.0:cfg.B==='quad'?1.4:cfg.B==='rapt'?1.2:1.32;
   // pelvis + skirt armour (not on tracked chassis)
@@ -5281,7 +5316,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=285;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=286;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6607,7 +6642,7 @@ function update(dt){
   else if(mv>.6){P.legA=la(P.legA,Math.atan2(P.vel.x,P.vel.z),dt*10);legsRoot.rotation.y=P.legA}
   if(cfg.G==='rex'){P.rxK=(P.rxK||0)+((AB.leg.act>0?1:0)-(P.rxK||0))*Math.min(1,dt*7);/* Prowl: weapons hit 35% harder while it lasts */const on=AB.leg.act>0;if(on!==!!P.rxOn){P.rxOn=on;WPX=on?1.35:1;applyLv()}}
   if(!(P.dash>0||P.hov>.25))P.ph+=mv*dt*(cfg.G==='rev'?.7:cfg.G==='spider'?.9:cfg.G==='horse'?(AB.leg.act>0?.62:.5):.75);
-  if(treadL.length){const fwd=P.vel.x*Math.sin(P.legA)+P.vel.z*Math.cos(P.legA),hw=1.05*(P.tw||0);trackUpdate(-(fwd+hw)*dt,-(fwd-hw)*dt)}
+  if(treadL.length||jugBelt){const fwd=P.vel.x*Math.sin(P.legA)+P.vel.z*Math.cos(P.legA),hw=1.05*(P.tw||0);trackUpdate(-(fwd+hw)*dt,-(fwd-hw)*dt)}
   {const wd=P.dash>0||P.vy>3||P.hov>.25?1:0;P.wd=(P.wd||0)+(wd-(P.wd||0))*Math.min(1,dt*(wd?14:4));for(const w of wingL){const k=w.userData.k;w.rotation.set(-1.45+1.0*P.wd*k,-w.userData.s*1.2*P.wd*k,0)}}
   if(cfg.G==='spider'){P.anc=P.anc||0;if(P.anc===1){P.ancT+=dt;P.ancK=Math.min(1,P.ancT/1.0);if(P.ancT>=1){P.anc=2;play('stake',{v:1});for(const l of legParts)if(l.userData.tip){l.userData.tip.getWorldPosition(tv);tv.y=.2;spark(tv,6,8);puff(tv,.9,0x6a5a48,.4);puff(tv,.7,0x6a5a48,.3)}shake=Math.max(shake,.6);const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,.08,P.pos.z);g.t=0;g.s=1.3;g.m.visible=true;for(let k=0;k<12;k++)puff(tv.set(P.pos.x+(rnd()-.5)*4,.3,P.pos.z+(rnd()-.5)*4),1.1,0x6a5a48,.3);spark(tv.set(P.pos.x,.2,P.pos.z),12,7)}}
     else if(P.anc===3){P.ancT+=dt;P.ancK=Math.max(0,1-P.ancT/.8);if(P.ancT>=.8){P.anc=0;P.ancK=0;AB.leg.cd=LEGS.spider.ab.cd}}else P.ancK=P.anc===2?1:0;
