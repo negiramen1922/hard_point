@@ -24,7 +24,7 @@ Tripo Max プラン（25000クレジット）の1か月で、まとめて作る�
 - [ ] Lancelot の盾（`w_lsh`）
 
 ### ドライブ（6）
-- [ ] Strider（`bip`・`w_vlegs`）… 図形 v4 と Gemini 決定済み（羽は別パーツで後から作る）。Tripo 待ち
+- [ ] Strider（`bip`・`w_vlegs`）… 図形 v4 と Gemini 決定済み（羽は別パーツで後から作る）。Tripo でできた（`docs/design/tripo/strider_v4_hd.glb`）→ `tools/split-legs.py` で腰・太もも・すねに分けて `w_vlegs2` としてテスト版で差し替え中（`WIP.str2Model`、`SL2`）。今は羽を隠している
 - [x] Dragonfly（`drone`・`w_dfly`）… **今のモデルのまま使う**（Phantom とセットで見た目がそろっている）
 - [x] Tarantula（`spider`・`w_tar`）… **今のモデルのまま使う**（新しい Cerberus と色がそろっている）
 - [ ] Quake（`rev`・`w_qk`）
