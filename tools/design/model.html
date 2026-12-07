@@ -20,6 +20,6 @@ window.mshot=async(id,W,H,useO,rc)=>{window.USE_O=useO;window.RECOL=rc||0;const 
  const bb=new THREE.Box3().setFromObject(G),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3()),R=Math.max(sz.x,sz.y,sz.z)*.62;
  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.outputEncoding=THREE.sRGBEncoding;r.setClearColor(0xffffff);
  const out=document.createElement('canvas');out.width=W*2;out.height=H*2;const o=out.getContext('2d');
- const views=[[0,0,1],[-1,0,0],[0,0,-1],[.7,.45,.8]];views.forEach((v,i)=>{const cam=new THREE.OrthographicCamera(-R*W/H,R*W/H,R,-R,.01,100);const dir=new THREE.Vector3(...v).normalize();cam.position.copy(c).addScaledVector(dir,20);cam.lookAt(c);r.render(S,cam);o.drawImage(r.domElement,(i%2)*W,(i>>1)*H)});
+ const views=window.VIEWS||[[0,0,1],[-1,0,0],[0,0,-1],[.7,.45,.8]];views.forEach((v,i)=>{const cam=new THREE.OrthographicCamera(-R*W/H,R*W/H,R,-R,.01,100);const dir=new THREE.Vector3(...v).normalize();cam.position.copy(c).addScaledVector(dir,20);cam.lookAt(c);r.render(S,cam);o.drawImage(r.domElement,(i%2)*W,(i>>1)*H)});
  return out.toDataURL('image/png')};
 </script></body></html>
