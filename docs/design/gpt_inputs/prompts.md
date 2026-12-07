@@ -377,7 +377,7 @@ Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only
 Key layout (must match the blockout):
 - THREE long round rocket pods, like helicopter rocket pods, arranged in a triangle (ONE on top, TWO below), all pointing forward and parallel.
 - Each pod: a cream tube with a dark clamp band at each end and one orange band a little behind the middle. The front face is dark with EXACTLY SEVEN rocket tubes (one in the centre, six in a ring around it), each with an orange rocket nose peeking out.
-- The back of each pod is a cream end cap with a dark round boss in the middle (no tubes at the back).
+- The back of each pod is OPEN like a real helicopter rocket pod: a dark ring with SEVEN open tube holes in the same pattern as the front, dark exhaust nozzles visible inside.
 - In the middle, between the three pods, a small dark hub block with an orange top plate, joined to each pod by a short strut.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
