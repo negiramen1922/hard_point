@@ -390,7 +390,7 @@ function mkDf(){pal('std');const R=new T.Group(),H=1.6;
   cyl(R,.04,.04,.5,P.T,sx*.45,H-.85,sz*.45)}
  box(R,1.3,.06,.08,P.D,0,H-1.1,.45,0,0,0,.02);box(R,1.3,.06,.08,P.D,0,H-1.1,-.45,0,0,0,.02);return R}
 /* Dragonfly v2 (GPT pipeline, pairs with Phantom): the ducted fans become jets. A flat lifting-body hull (cream top, dark belly) with the HP ring on top,
-   a short swept stub wing on each side carrying a big vectoring lift-jet nacelle (pointing down, it tilts on an axle for forward flight),
+   four big vectoring lift jets, one at each corner on a swept pylon (pointing down, each tilts on an axle for forward flight),
    two small cruise nozzles at the back, landing skids underneath. Exhaust glow amber. */
 function mkDf2(){pal('std');const R=new T.Group(),H=1.6,AMB=GL(0xffb040,0xff8a20);
  /* hull: side profile (z,y) across x, the nose a little lower than the tail; dark belly underneath */
@@ -400,15 +400,15 @@ function mkDf2(){pal('std');const R=new T.Group(),H=1.6,AMB=GL(0xffb040,0xff8a20
  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;cyl(R,.035,.035,.04,P.T,Math.cos(a)*.47,H-.05,Math.sin(a)*.47,0,0,0,8)}
  box(R,.5,.05,.05,P.O,0,H-.2,.9,0,0,0,.01);for(const s of[-1,1])box(R,.12,.06,.06,AMB,s*.42,H-.3,.93,0,0,0,.01);
  /* a small sensor blister under the nose */sph(R,.12,P.D,0,H-.75,.55);
+ /* four big lift jets, one at each corner (front-left, front-right, back-left, back-right), each on a swept pylon from the hull, on a thick axle so it can tilt */
+ for(const [sx,sz] of[[-1,1],[1,1],[-1,-1],[1,-1]]){const px=sx*1.5,pz=sz*1.05;
+  const pl=grp(R,sx*.5,H-.34,sz*.35,0,Math.atan2(px-sx*.5,pz-sz*.35),0),L=Math.hypot(px-sx*.5,pz-sz*.35)-.4;box(pl,.5,.14,L,P.A,0,0,L/2,0,0,0,.04);box(pl,.3,.08,L,P.D,0,-.1,L/2,0,0,0,.02);box(pl,.06,.03,L*.7,P.O,0,.085,L*.45,0,0,0,.005);
+  cyl(R,.11,.11,.36,P.D,px-sx*.42,H-.36,pz,0,0,Math.PI/2,12);
+  const n=grp(R,px,H-.36,pz,sz*.08,0,0);cyl(n,.42,.42,1.05,P.A,0,0,0,0,0,0,28);cyl(n,.39,.39,.06,P.D,0,.54,0,0,0,0,28);cyl(n,.13,.13,.08,P.T,0,.55,0,0,0,0,12);
+  for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(n,.74,.02,.04,P.T,0,.56,0,0,a,0,.005)}
+  cyl(n,.425,.425,.08,P.O,0,.28,0,0,0,0,28);for(const q of[0,1,2,3])box(n,.03,.5,.06,P.D,Math.cos(q*Math.PI/2)*.42,-.05,Math.sin(q*Math.PI/2)*.42,0,q*Math.PI/2,0,.005);
+  cyl(n,.33,.4,.38,P.T,0,-.71,0,0,0,0,28);cyl(n,.28,.28,.02,AMB,0,-.91,0,0,0,0,24);box(n,.08,.08,.08,AMB,sx*.43,.2,0,0,0,0,.01)}
  for(const s of[-1,1]){
-  /* stub wing: swept back, slight anhedral */
-  const w=grp(R,s*.55,H-.32,-.05,0,0,s*.06);add(w,new T.ExtrudeGeometry((()=>{const q=new T.Shape();q.moveTo(0,.4);q.lineTo(s*.75,.15);q.lineTo(s*.75,-.3);q.lineTo(0,-.45);q.lineTo(0,.4);return q})(),{depth:.1,bevelEnabled:true,bevelThickness:.025,bevelSize:.025,bevelSegments:1}),P.A,0,-.05,0,Math.PI/2,0,0);
-  /* lift-jet nacelle on an axle at the wing tip: cream barrel with a dark intake on top, a metal nozzle bell under it with the amber glow inside */
-  cyl(R,.09,.09,.3,P.D,s*1.32,H-.36,-.05,0,0,Math.PI/2,12);
-  const n=grp(R,s*1.62,H-.36,-.05,.12,0,0);cyl(n,.3,.3,.8,P.A,0,0,0,0,0,0,24);cyl(n,.27,.27,.06,P.D,0,.41,0,0,0,0,24);cyl(n,.1,.1,.08,P.T,0,.42,0,0,0,0,12);
-  for(let i=0;i<6;i++){const a=i/6*Math.PI*2;box(n,.42,.02,.04,P.T,0,.43,0,0,a,0,.005)}
-  cyl(n,.24,.3,.3,P.T,0,-.55,0,0,0,0,24);cyl(n,.2,.2,.02,AMB,0,-.71,0,0,0,0,20);cyl(n,.305,.305,.06,P.O,0,.22,0,0,0,0,24);
-  box(n,.1,.4,.1,P.D,s*.3,-.05,0,0,0,0,.02);
   /* small cruise nozzle at the back */
   cyl(R,.15,.15,.35,P.D,s*.3,H-.4,-.95,Math.PI/2,0,0,16);cyl(R,.15,.12,.2,P.T,s*.3,H-.4,-1.2,Math.PI/2,0,0,16);cyl(R,.1,.1,.02,AMB,s*.3,H-.4,-1.3,Math.PI/2,0,0,14);
   /* landing skid */

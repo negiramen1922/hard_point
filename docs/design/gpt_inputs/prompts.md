@@ -190,8 +190,8 @@ Lights are warm amber only: a warm amber glow deep inside each jet nozzle and a 
 
 Key layout (must match the blockout):
 - A flat lifting-body hull, wider than it is tall, cream on top and a dark belly underneath, with a round dark mounting ring on top in the middle, where the upper body sits.
-- A short swept-back stub wing on each side.
-- At each wing tip, on a thick pivot axle, a big cylindrical lift-jet engine standing upright: a dark intake with guide vanes on top, a cream armored barrel with an orange band, and a heavy metal exhaust nozzle pointing straight down, with the amber glow inside. It can tilt on its axle.
+- FOUR big lift-jet engines, one at each corner (front-left, front-right, back-left, back-right), each at the end of a short swept armored pylon from the hull. They are large: each engine is almost as tall as the hull is long.
+- Each engine is a big upright cylinder on a thick pivot axle: a dark intake with guide vanes on top, a cream armored barrel with an orange band and a small amber light, and a heavy metal exhaust nozzle pointing straight down, with the amber glow inside. It can tilt on its axle.
 - Two small cruise jet nozzles at the back of the hull, side by side, with amber glow inside.
 - A small dark sensor blister under the nose.
 - Two landing skids under the belly on short struts.
