@@ -806,7 +806,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={impl:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,fort2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={impl:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -1457,7 +1457,7 @@ function tpGeo(k,sd){const key=k+(sd||'');if(TPG[key])return TPG[key];if(!TPD)TP
 // applied in the shader — light neutral areas take the paint colour, dark neutral ones the gunmetal colour, orange ones the accent colour,
 // keeping the texture's shading. Off for the default Bone paint (the texture as made).
 const PNT={uP:{value:new THREE.Color()},uG:{value:new THREE.Color()},uA:{value:new THREE.Color()},uOn:{value:0}};
-const PAINT_IDS=new Set(['vang','vang2','vlegs2','tem2','sq2','cerb2','fort2','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
+const PAINT_IDS=new Set(['vang','vang2','vlegs2','tem2','sq2','cerb2','fort2','jug2','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
 function paintMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,PNT);sh.fragmentShader='uniform vec3 uP,uG,uA;uniform float uOn;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   if(uOn>.5){vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/(mx+.001);
     float neu=1.-smoothstep(.16,.34,sa),wL=neu*smoothstep(.3,.5,l),wD=neu*(1.-smoothstep(.22,.4,l)),wA=smoothstep(.45,.65,sa)*step(c.b*1.5,c.r)*step(c.g,c.r);
@@ -2310,7 +2310,7 @@ function buildLegs(k,P_,G_,D_){
 // The road wheels are separate parts (w0..w3 on each side, pivot at their hub) and spin; a tread of links runs round them (the loop is the hull
 // around the wheels, walked by arc length — trackHull/trackPosH).
 const JUG_R=[.18,.165,.17,.19];
-function jugSculpt(){if((WIP.jugModel&&!window.HP_TEST)||!MD.w_jug)return 0;const S=2.0,Y0=-MD.w_jug.bmin[1]*S+.1,fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
+function jugSculpt(){if(window.HP_TEST&&WIP.jug2Model&&MD.w_jug2)return jug2Sculpt();if((WIP.jugModel&&!window.HP_TEST)||!MD.w_jug)return 0;const S=2.0,Y0=-MD.w_jug.bmin[1]*S+.1,fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
   legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});treadL.length=0;wheelL.length=0;const M=wpMat('jug');
   /* everything is shifted forward so the turntable (model z -0.194) sits right under the upper body */const JG=new THREE.Group(),ZS=.194*S;JG.position.z=ZS;legsRoot.add(JG);
   const m=new THREE.Mesh(wpGeo('jug','body'),M);m.scale.setScalar(S);m.position.y=Y0;JG.add(m);const W=[];
@@ -2322,6 +2322,15 @@ function jugSculpt(){if((WIP.jugModel&&!window.HP_TEST)||!MD.w_jug)return 0;cons
   trackUpdate(0);/* the model has no rear thrusters: drop the procedural tackle jets (the stack smokes harder instead) */for(const f of flames.slice())if(f.parent===legsRoot){legsRoot.remove(f);flames.splice(flames.indexOf(f),1)}
   /* exhaust stack at the back right: smoke rises from its top all the time (thicker while ramming) */jugStk=new THREE.Object3D();jugStk.position.set(-.397*S,Y0+.47*S,-.825*S);JG.add(jugStk);
   return Y0+.36*S}
+// Juggernaut v5 (made in Tripo, test build): one mesh, tracks included (they do not run yet); the hull's dome is the mount for the upper body,
+// smoke comes out of the two round nozzles on top of the back (the reactor drum below them is painted on the texture)
+const JG2={s:2.0,dz:-.05,top:.576,noz:[[.22,.41,-.95],[-.22,.41,-.95]]};
+function jug2Sculpt(){const D=MD.w_jug2,S=JG2.s,Y0=-D.bmin[1]*S+.1,fl=new Set();for(const f of flames)f.traverse(o=>fl.add(o));
+  legsRoot.traverse(o=>{if(o.isMesh&&!fl.has(o))o.visible=false});treadL.length=0;wheelL.length=0;TRKH=null;
+  const JG=new THREE.Group();JG.position.z=JG2.dz*S;legsRoot.add(JG);const m=new THREE.Mesh(wpGeo('jug2','body'),wpMat('jug2'));m.scale.setScalar(S);m.position.y=Y0;JG.add(m);
+  for(const f of flames.slice())if(f.parent===legsRoot){legsRoot.remove(f);flames.splice(flames.indexOf(f),1)}
+  jugStk=JG2.noz.map(n=>{const o=new THREE.Object3D();o.position.set(n[0]*S,Y0+n[1]*S,n[2]*S);JG.add(o);return o});
+  return Y0+JG2.top*S}
 let jugStk=null,jugSmT=0,tkSh=null;
 // Juggernaut tackle: an energy shield curves across the front of the drive while ramming and stops attacks from the front
 // (a blast still half wraps round it, as with Lancelot's tower shield)
@@ -2333,8 +2342,8 @@ function tkShTick(dt){if(!tkSh)return;const on=AB.leg.act>0&&cfg.G==='tank';tkSh
   tkSh.g.visible=tkSh.k>.02;if(!tkSh.g.visible)return;const f=(.5+.5*Math.sin(now*14))*.05;tkSh.fm.opacity=(.14+f+tkSh.hit*.35)*tkSh.k;tkSh.wm.opacity=(.16+tkSh.hit*.5)*tkSh.k}
 function tkShBlock(d,dir,at,atk,ex){if(!tkSh||ex||!(AB.leg.act>0&&cfg.G==='tank'))return d;t3.set(Math.sin(P.legA||0),0,Math.cos(P.legA||0));if(t3.dot(dir)<.35)return d;
   if(atk==='EN')return d;/* an energy shield, like the Aegis barrier: energy goes straight through */spark(tv.set(P.pos.x+dir.x*2.6,(at&&at.y)||P.y+1.5,P.pos.z+dir.z*2.6),5,10);tkSh.hit=1;if(now-(P.bks||0)>.12){SFX.block();P.bks=now}return 0}
-function jugSmoke(dt){if(!jugStk||!mech||!mech.visible)return;const ram=AB.leg.act>0;jugSmT-=dt;if(jugSmT>0)return;jugSmT=ram?.03:.09;jugStk.getWorldPosition(tv);
-  puff(tv,(ram?.7:.45)+rnd()*.3,ram?0x2e2a26:0x55524e,1.6+rnd()*.8)}
+function jugSmoke(dt){if(!jugStk||!mech||!mech.visible)return;const ram=AB.leg.act>0;jugSmT-=dt;if(jugSmT>0)return;jugSmT=ram?.03:.09;
+  for(const k of Array.isArray(jugStk)?jugStk:[jugStk]){k.getWorldPosition(tv);puff(tv,(ram?.7:.45)+rnd()*.3,ram?0x2e2a26:0x55524e,1.6+rnd()*.8)}}
 let TRKH=null;function trackHull(W){const P=[];for(const [z,y,r] of W)for(let q=0;q<48;q++){const a=q/48*TAU;P.push([z+Math.cos(a)*(r+.04),y+Math.sin(a)*(r+.04)])}
   P.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),lo=[],up=[];
   for(const p of P){while(lo.length>1&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}for(const p of P.slice().reverse()){while(up.length>1&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
@@ -5256,7 +5265,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=279;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=280;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5266,8 +5275,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(!(WIP.lancModel&&!window.HP_TEST)&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],vang2Model:['w_vang2'],str2Model:['w_vlegs2'],gun2Model:['w_tem2','w_sq2'],cerb2Model:['w_cerb2'],fort2Model:['w_fort2'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],vang2Model:['w_vang2'],str2Model:['w_vlegs2'],gun2Model:['w_tem2','w_sq2'],cerb2Model:['w_cerb2'],fort2Model:['w_fort2'],jug2Model:['w_jug2'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_jug2","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
