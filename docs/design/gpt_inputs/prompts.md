@@ -302,21 +302,21 @@ Clean, even studio lighting, no strong shadows, no large text, no logos.
 
 # 武器（2026-12-07〜）
 
-付ける画像は2枚：① `<名前>_blockout.png`（形を見直す武器）か `<名前>_current.png`（今の形のまま作り直す武器。今のゲームのモデルを4方向から撮ったもの）②`style_vanguard.webp`（仕上げの見本。**銃の画像を見本にすると形までまねされる**ので、Tempest ではなく Vanguard を使う。2026-12-08 Behemoth で Tempest のドラムとホース・2連の銃身がそのまま出た）。
+付ける画像は2枚：① `<名前>_blockout.png`（形を見直す武器）か `<名前>_current.png`（今の形のまま作り直す武器。今のゲームのモデルを4方向から撮ったもの）のみ（**見本の画像は付けない**。2026-12-08 Behemoth で、Tempest を付けるとドラム・ホース・2連の銃身をまね、Vanguard を付けると脚と胴の付いたロボになった。仕上げは文章だけで指定する）。
 Tripo は **10k ポリゴン・2K テクスチャ**。光はぜんぶアンバー。Arc Chain の電撃・Solar Lance のビームなど「撃ったときの光」はゲームの演出で出すので、絵には描かせない。
 
 共通の頭と仕上げ（各武器のプロンプトに入れてある）：
 - 頭：`Concept art turnaround sheet of ... 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right).`
 - 仕上げ：`cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), ...`
 
-## Behemoth（重・榴弾砲。今の形のまま。画像は behemoth_blockout.png と style_vanguard.webp）
+## Behemoth（重・榴弾砲。今の形のまま。画像は behemoth_blockout.png）
 
 ```
 Concept art turnaround sheet of a heavy howitzer cannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, recoil buffers.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - ONE single long barrel (only one muzzle, NOT twin barrels), about twice as long as the receiver, with a thick recoil sleeve where it leaves the receiver, one collar halfway along, and a heavy squared muzzle brake with side slots at the tip.
@@ -328,14 +328,14 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Hammerhead（重・3連射のショットガン。今の形のまま。画像は hammerhead_current.png と style_vanguard.webp）
+## Hammerhead（重・3連射のショットガン。今の形のまま。画像は hammerhead_current.png）
 
 ```
 Concept art turnaround sheet of a heavy burst-fire shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, heat shields on the barrels.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - Three short, very thick shotgun barrels bundled in a triangle, pointing forward.
@@ -347,14 +347,14 @@ Key layout (must match the first image):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Gemini（重・連装砲。今の形のまま。画像は gemini_current.png と style_vanguard.webp）
+## Gemini（重・連装砲。今の形のまま。画像は gemini_current.png）
 
 ```
 Concept art turnaround sheet of a heavy twin-barrel autocannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, feed chutes.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - A compact receiver with an orange top plate.
@@ -365,14 +365,14 @@ Key layout (must match the first image):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Trident（重・ロケットポッド。今の形のまま。画像は trident_current.png と style_vanguard.webp）
+## Trident（重・ロケットポッド。今の形のまま。画像は trident_current.png）
 
 ```
 Concept art turnaround sheet of a heavy triple rocket pod launcher for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, clamp bands.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame (the pods may stay dark gunmetal with cream end caps), orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame (the pods may stay dark gunmetal with cream end caps), orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - Three long round rocket pods arranged in a triangle (one on top, two below), joined by a central frame.
@@ -383,14 +383,14 @@ Key layout (must match the first image):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Inferno（軽・火炎放射。今の形のまま。画像は inferno_current.png と style_vanguard.webp）
+## Inferno（軽・火炎放射。今の形のまま。画像は inferno_current.png）
 
 ```
 Concept art turnaround sheet of a light flamethrower for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the nozzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, valves, pressure gauges, hoses, heat-blackened metal near the nozzle.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the first image):
 - Four fat fuel tanks at the back in a 2x2 bundle, painted dark red with warning stripes.
@@ -401,14 +401,14 @@ Key layout (must match the first image):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Breacher（軽・ショットガン。少し見直し。画像は breacher_blockout.png と style_vanguard.webp）
+## Breacher（軽・ショットガン。少し見直し。画像は breacher_blockout.png）
 
 ```
 Concept art turnaround sheet of a light pump-action combat shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches, grip texture on the pump.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - ONE single thick barrel (only one muzzle hole, NOT a double barrel).
@@ -421,14 +421,14 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Volley（軽・直進ロケット8発。少し見直し。画像は volley_blockout.png と style_vanguard.webp）
+## Volley（軽・直進ロケット8発。少し見直し。画像は volley_blockout.png）
 
 ```
 Concept art turnaround sheet of a light rocket launcher box for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - A wide, low box launcher with EXACTLY EIGHT launch tubes in two rows of four (4 x 2).
@@ -440,14 +440,14 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Swarm（軽・追尾ミサイル12発。少し見直し。画像は swarm_blockout.png と style_vanguard.webp）
+## Swarm（軽・追尾ミサイル12発。少し見直し。画像は swarm_blockout.png）
 
 ```
 Concept art turnaround sheet of a light homing missile launcher for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the cells (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, hinges, small hatches.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - A squarish box launcher with EXACTLY TWELVE missile cells in three rows of four (4 x 3), orange missile noses showing.
@@ -459,14 +459,14 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Solar Lance（重・チャージビーム。形から考え直し。画像は solar_lance_blockout.png と style_vanguard.webp）
+## Solar Lance（重・チャージビーム。形から考え直し。画像は solar_lance_blockout.png）
 
 ```
 Concept art turnaround sheet of a heavy charged beam cannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy energy weapon and ADD plenty of surface detail: panel lines, bolts, power cables, armor plate edges, small hatches, insulator collars.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - The back half is a thick round capacitor drum ringed by a row of big flat cooling fins (like a heat sink), with a cream armor plate along its top.
@@ -478,14 +478,14 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Smelter（重・照射レーザー。形から考え直し。画像は smelter_blockout.png と style_vanguard.webp）
+## Smelter（重・照射レーザー。形から考え直し。画像は smelter_blockout.png）
 
 ```
 Concept art turnaround sheet of a heavy continuous-beam laser projector for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the dish (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy energy weapon and ADD plenty of surface detail: panel lines, bolts, coolant pipes, armor plate edges, small hatches, heat-discolored metal.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled heat warning markings, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled heat warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - At the front, a big round CONCAVE focusing dish (like a searchlight reflector) opening forward, with a thick dark rim.
@@ -498,14 +498,14 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Arc Chain（軽・テスラ。形から考え直し。画像は arc_chain_blockout.png と style_vanguard.webp）
+## Arc Chain（軽・テスラ。形から考え直し。画像は arc_chain_blockout.png）
 
 ```
 Concept art turnaround sheet of a light tesla arc gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the electrodes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon and ADD plenty of surface detail: panel lines, bolts, thick power cables, armor plate edges, small hatches.
 
-The SECOND attached image is a mech from the same game. Use it ONLY for the level of detail, colors and wear. Do NOT copy any of its shapes: no ammo drum, no feed hose, no rotary barrels unless listed below. Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+This is a single hand-held-style WEAPON object on its own, NOT a robot or mech: no legs, no arms, no torso, no head. Finish (high detail, like AAA game concept art): cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
 - At the back, a boxy dark body with a cream top plate, and a round cream capacitor canister sticking out of the rear (it is pulled out to reload), with an orange band.
