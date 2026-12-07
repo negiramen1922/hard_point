@@ -384,19 +384,19 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Inferno（軽・火炎放射。今の形のまま。画像は inferno_blockout.png だけ。今のモデルをなぞった図形 `χ`）
+## Inferno（軽・火炎放射。少し見直し：タンクは外側だけ、長いホース。画像は inferno_blockout.png だけ。図形 `χ`）
 
 ```
 Concept art turnaround sheet of a light flamethrower for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the nozzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, valves, pressure gauges, hoses, heat-blackened metal near the nozzle.
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout, do NOT trace it: redraw it as a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, valves, pressure gauges, hose fittings, heat-blackened metal near the nozzle.
 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled flammable warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- At the back, FOUR fat fuel tanks in a 2 x 2 bundle (two on top, two below), lying lengthwise, painted dark red with a dark band at each end and one orange band, held together by a dark cross-shaped frame between them.
-- In front of the tanks, a small cream valve block with an orange top plate and two short valve handles.
-- A LONG thin nozzle tube pointing forward from the valve block, with four evenly spaced ring collars, ending in a short flared, scorched tip.
+- On the axis: a slim dark receiver with an orange top plate, a small cream valve block in front of it, and a LONG thin nozzle tube pointing forward with four evenly spaced ring collars, ending in a short flared, scorched tip.
+- Fuel tanks on ONE side only (the left side in the front view): TWO fat dark-red fuel tanks stacked one above the other, lying lengthwise beside the receiver, held by dark strap bands and a flat side frame. Nothing on the other side.
+- ONE long, thick, flexible ribbed fuel hose coming out of the front of the tanks, sagging down and forward along the side, and plugging into the nozzle tube at its second collar.
 - A thin igniter pipe running under the nozzle tube, ending just below the tip in a tiny warm orange pilot flame (NOT blue).
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
