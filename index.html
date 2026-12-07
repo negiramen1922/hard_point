@@ -1741,9 +1741,9 @@ function buildMount(i,t){
 }
 // Vanguard upper body (made in Meshy): replaces the procedural chest, pelvis, shoulder pads and missile pod; weapons and missile launch points move onto the model
 const VG={s:2.05,x:-.1,y:1.5,z:0,hand:{1:[1.11,.84,.7],'-1':[-1.04,.84,.7]},pod:[-1.18,2.63,-.2]};
-// Vanguard v5 (made in Tripo from the v5 concept sheet; test build only while WIP.vang2Model): weapons bolt onto the rails on the outside of the forearms,
-// the missile box sits in the model's pod on the right shoulder. z shifts the model back so the mount port under the waist sits over the drive's centre
-const VG2={s:2.05,y:1.45,z:-.34,arm:[.76,-.5,.05],pod:[-.38,.63,-.32],podR:-.15,podS:1.15};
+// Vanguard v6 (made in Tripo from the v6 GPT sheet; test build only while WIP.vang2Model): weapons bolt onto the outside of the forearm blocks under the shoulders,
+// the missile box sits in the model's launcher on the right shoulder. z shifts the model back so the mount port under the waist sits over the drive's centre
+const VG2={s:2.05,y:1.45,z:-.34,arm:[.83,-.62,.16],pod:[-.38,.63,-.32],podR:-.15,podS:1.15};
 function vang2Sculpt(n){for(let i=0;i<n;i++)upper.children[i].visible=false;
   const G=new THREE.Group();G.scale.setScalar(VG2.s);G.position.set(0,VG2.y,VG2.z*VG2.s);upper.add(G);G.add(new THREE.Mesh(wpGeo('vang2','body'),wpMat('vang2')));
   const X=v=>v*VG2.s,Y=v=>VG2.y+v*VG2.s,Z=v=>(v+VG2.z)*VG2.s;
@@ -1985,7 +1985,7 @@ function qkLeg(leg,knee,ank,s){if(window.HP_TEST&&WIP.qk2Model&&MD.w_qk2)return 
   for(const [nm,par] of[['t',leg],['k',knee],['a',ank]]){const m=new THREE.Mesh(wpGeo('qk',nm+sd),M);m.scale.setScalar(S);par.add(m)}
   /* the jump jets fire from the soles */for(const f of flames.slice())if(f.parent===legsRoot&&Math.sign(f.position.x)===Math.sign(s)){legsRoot.remove(f);flames.splice(flames.indexOf(f),1)}
   flameAt(ank,0,-.6,-.1,0,0,.95);flameAt(ank,0,-.6,.75,0,0,.8)}
-// Strider v4 (made in Tripo; test build only while WIP.str2Model): wide-set legs on a pelvis block whose top ring takes the body.
+// Strider v5 (made in Tripo from the v5 GPT sheet; test build only while WIP.str2Model): wide-set legs on a pelvis block whose top ring takes the body.
 // The mesh is split into pelvis + thigh/shin per side (tools/split-legs.py); the hips move out to the model's legs and the returned height puts the body on the ring
 const SL2={s:2.06,top:.45};let strH=0;
 const SLD={s:1.9,top:0,toe:.45,heel:-.2};/* Slider v1 model: scale, extra body height, sole front/back z (model units) */
@@ -5354,7 +5354,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=289;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=290;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
