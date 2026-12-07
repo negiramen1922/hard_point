@@ -48,7 +48,7 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 | Hammerhead（`burst`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | 図形 `τ`（今の形をなぞった：三角に並んだ銃身3本、後ろにVツインのエンジン、下に弾薬箱）。GPT 待ち |
 | Breacher（`shot`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Inferno（`flame`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
-| Gemini（`twin`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
+| Gemini（`twin`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | 図形 `υ`（今の形をなぞった：2本の段付き銃身、上に V に傾いたドラム2つ）。GPT 待ち |
 | Swarm（`msl`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Solar Lance（`beam`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |
 | Smelter（`melt`） | ✅ | 🔶 | ⬜ | ⬜ | ⬜ | |

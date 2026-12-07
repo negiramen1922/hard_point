@@ -347,19 +347,19 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Gemini（重・連装砲。今の形のまま。画像は gemini_current.png）
+## Gemini（重・連装砲。今の形のまま。画像は gemini_blockout.png だけ。今のモデルをなぞった図形 `υ`）
 
 ```
 Concept art turnaround sheet of a heavy twin-barrel autocannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is the CURRENT simple game model of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout exactly, but redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, feed chutes.
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, feed chutes.
 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
-Key layout (must match the first image):
-- A compact receiver with an orange top plate.
-- Two long, thin barrels side by side pointing forward, with small slotted muzzle tips.
-- Two round drum magazines on top of the receiver, one on each side, tilted outward in a V, each feeding one barrel.
+Key layout (must match the blockout):
+- A compact boxy receiver with an orange top plate, cream side plates and a small block under it.
+- TWO barrels side by side (exactly two muzzles), each stepped: a thick recoil sleeve at the receiver, a small square block, then a LONG thin barrel with one collar, ending in a squared muzzle block with a side slot. The barrels are about twice as long as the receiver.
+- Two round, flat drum magazines (cream with a dark face, an orange hub and a dark rim) sitting on top of the rear of the receiver, one on each side, tilted outward in a V like two ears, each with a short feed neck down into the receiver.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
