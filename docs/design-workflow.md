@@ -1,105 +1,127 @@
-# 機体デザインの見直し手順（引き継ぎメモ）
+# 機体デザインの見直し手順（引き継ぎメモ・2026-12-07 版）
 
-2026-12-06 に初期機体（Vanguard）のボディを見直したときのやり方のまとめ。別のチャットで続きをするときは、このファイルを読ませる。
+全部のモデルを GPT のデザインで作り直している。**別のチャットで続きをするときは、まずこのファイルと `docs/redesign-list.md`（進み具合のチェックリスト）を読ませる。**
+形・色の決まりは `docs/design-rules.md`、機体の設定は `docs/lore.md`、プロンプトの実例は `docs/design/gpt_inputs/prompts.md`。
 
-## 全体の流れ
+---
 
-1. 今のゲームの機体を白背景で撮影し、現状を確認する（`tools/design/inject_spin.py`）
-2. **図形（箱・くさび・円柱・球）だけ**で three.js 上にボディを組み直す（`tools/design/shapes.html`）
-3. 正面・横・背面・斜めの4方向を撮影する（`tools/design/render.js`）。ユーザーの感想を聞いて直し、また撮影する。これを繰り返す
-4. 決まったら 1024px・白背景で書き出し、Tripo で3D化する
-5. Tripo のモデル（GLB）を `tools/compress-models.py` で軽量化し、`models/` に入れる。まず `WIP_MODELS` でテスト版だけに出す
+## 1. 流れ（1体ずつ。この順番は飛ばさない）
 
-## ユーザーの好み・決まったこと
+| # | やること | 誰が | できるもの |
+|---|---|---|---|
+| 1 | **図形モデル**（箱・くさび・円柱）で形を決める。**必ずやる** | Claude → ユーザーが見て直す | `docs/design/gpt_inputs/<名前>_blockout.png` |
+| 2 | GPT Image 2.5 用の**プロンプトを全文**で渡す | Claude | `prompts.md` に追記 |
+| 3 | GPT で 2x2 の三面図を描く | ユーザー | 画像を**ファイルとして添付**してもらう |
+| 4 | 4枚に切り分ける（正面・横・背面・斜め） | Claude | `docs/design/gemini/<名前>_vN_{front,right,back,q}.png` |
+| 5 | Tripo で3D化（マルチビュー） | ユーザー | GLB を添付してもらう |
+| 6 | ゲームに取り込み、テスト版に出す | Claude | `models/w_<id>2.json`、`WIP` のフラグ |
+| 7 | テスト版で確認 →「公開」の合図で本番へ | ユーザー | |
 
-- ChatGPT や Gemini の画像生成は「センスが終わってる」ので使わない。デザイン画はこちらで図形で作る
-- 一から考えた4案は全部ボツになった
-  - A：重装、B：細身の高機動、C：丸いモノアイ、D：角ばった軍用（オリーブ色）
-- そこで「今の機体を図形だけで再現 → そこから直す」に切り替えた
-- **ボディだけ**を作る。脚と武器は入れない
-- 指摘されて直した点
-  - 肩が薄い → 大きく厚く（幅1.4・高さ1.25・奥行1.75、角を大きく面取り）
-  - **斜めの装甲**を足す
-    - 胸の前面は、上が奥へ下がり下が張り出すくさび形
-    - 胸の中央と両わきに斜めの板
-    - 肩の上に外へ傾いた板、肩の前に斜めの板
-  - **頭はいらない**（外した。首元の黒いブロックだけ残す）
-  - **胸の水色（バイザー状の発光）がいちばんいらない** → 消した。代わりに通気口とオレンジのライン
-- この状態で「まぁまぁいいんじゃない？」→ `docs/design/vanguard_body_v1_sheet.jpg`（`shapes.html` の `mkV`）
-- 色はゲームと同じ
-  - クリーム装甲 `0xe9dfca`／`0xd3c7ae`
-  - 黒鉄 `0x33373c`
-  - オレンジ `0xff6a1a`
+1体終わるごとに `docs/redesign-list.md` の表を更新する（どの段階まで進んだかを共有するため）。
 
-## Tripo について
+### 1-1. 図形モデル（`tools/design/shapes.html`）
+- `mkXxx()` を足して `window.shots` の表に1文字のキーで登録する（使用済みのキーとぶつけない。最近は `A`=Phantom v4、`B`=Phantom＋Dragonfly、`C`=Dragonfly v2）
+- 撮影：`python3 -m http.server 8791 &` のあと `node tools/design/render.js <キー> 1024 1024` → `tools/design/out/<キー>_front|side|back|q.png` と `_sheet.png`
+- **ボディはセットのドライブと一緒に見直す**（Vanguard／Strider、Phantom／Dragonfly、Legion／Quake、Dragoon／Slider、Bastion／Juggernaut、Lancelot／Chariot、Cerberus／Tarantula）。つないだ姿も撮って見せる
+- 決まったら sheet を `docs/design/gpt_inputs/<名前>_blockout.png` に置く
+- 向き：正面が +z、上が +y、**機体の右手側が -x**
 
-- 無料プラン（80クレジットあり）では **「マルチビューから3Dへ」が使えない**（アップグレード画面が出る）
-- 無料なら **1枚の画像から3D**を使う。斜めの画像（`*_q.png`）1枚を入れるのがよい
-  - 背面は Tripo が想像で作るので、崩れたら角度を変えて撮り直す
-- Tripo 内の画像生成ボタンの場所はユーザーも分からなかった。使わない前提でよい
+### 1-2. プロンプト（GPT Image 2.5）
+- ユーザーには**毎回プロンプトの全文**を渡す（`prompts.md` にも残す）。英語で書く
+- 付ける画像は2枚：①図形モデル（「なぞらせない、形の目安だけ」と書く）②作り込みの見本（決定した Vanguard `style_vanguard.webp`、またはセットの相手の GPT 画像）
+- 型（`prompts.md` の各機体を写して直す）：
+  - `Concept art turnaround sheet of ... 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.`
+  - `Do NOT trace it` ＋ 細部を足させる一文
+  - 仕上げ：`cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime`
+  - 光の色（下の表）と `NO cyan or blue`（シアンの機体以外）
+  - `Key layout (must match the blockout):` で部品を箇条書き。左右は「機体から見て」と「画像のどちら側か」を両方書く（GPT は左右を間違えやすい）
+  - 最後に `Clean, even studio lighting, no strong shadows, no large text, no logos.`
+- 汚れを足し直すだけなら「Edit the attached ... Keep EVERYTHING ... Only change the surface finish and the lights」の型（`prompts.md` の Vanguard 作り直し）
 
-## ツールの使い方
+### 1-3. 切り分け
+- 画像はチャットに**ファイルとして添付**してもらう（本文に貼った画像はファイルにならない）
+- 原本を `docs/design/gemini/<名前>_vN_gpt.webp`（または `_sheet.jpg`）に置き、
+  `python3 tools/design/split-sheet.py <原本> <名前>_vN docs/design/gemini`
+  - 「touch edge」が出たら部品が切れている → `XT`／`XB`／`YM` で切れ目をずらす
+- **横の図の向き**：機体の正面が画像の右を向いていれば RIGHT（Tripo の Right の枠）。左向きなら `_left.png` に名前を変えて Left の枠
 
-```
-# リポジトリ直下で
-python3 -m http.server 8791 &
-node tools/design/render.js V 1024 1024   # → tools/design/out/V_front.png など（git 管理外）
-# ポートを変えるときは: PORT=8795 node tools/design/render.js V 1024 1024
-```
+### 1-4. Tripo の設定（ユーザーが操作）
+- マルチビューから3D：正面・背面・横（Right か Left）・斜め の4枚
+- **H3.5、テクスチャ 2K、ライティング除去オン、ポリゴン 20000**。パーツ分け・ウルトラメッシュ・PBR はオフ。1回 40クレジット（Pro プラン 2000クレジット）
+- 書き出しは GLB
 
-### `tools/design/shapes.html`
+### 1-5. ゲームへの取り込み（Claude）
+1. GLB を `docs/design/tripo/<名前>_vN_hd.glb` に保存
+2. `python3 tools/glb2model.py <glb> <作業フォルダ>/w_<id>2.json`（1つの `body` になる）
+3. 位置を測る：`python3 tools/design/grid-view.py <json> front|side|back|top <png>`（0.1 刻みのグリッド付き）で関節・武器の付け根・腰の取り付け口を読む
+4. 動く部品を切り分ける（必要なとき）
+   | 道具 | 使いどころ | 使った例 |
+   |---|---|---|
+   | `tools/split-legs.py` | 2脚：腰＋太もも・すね | Strider v5 `.65 0 .12 .1 .55 .3 .3 .05` |
+   | `tools/split-rev.py` | 逆関節：腰＋太もも・すね・中足 | Quake v1 |
+   | `tools/split-wheel-legs.py` | 車輪付き2脚：骨ごと＋車輪 | Slider v1（設定は 4 章） |
+   | `tools/split-jets.py` | 4隅のジェット | Dragonfly v2 `0.575 0.09` |
+   | `tools/split-gun.py` | 銃：本体・銃身・ドラム | Tempest／Squall |
+   | `tools/split-box.py` | 箱の中の三角形を別部品に（扉・ビーコンなど） | Phantom のビーコン `body bcn -0.1,0.1,0.44,1,-0.45,-0.2 0,0.44,-0.33` |
+5. 光らせる：`python3 tools/add-glow.py <json> amber|red|cyan 1.2`（光の色は下の表）。GPT が水色で描いたライトは、先にテクスチャをアンバーに塗り替える（Vanguard v6 でやった）
+6. 軽量化（**1回だけ**。もう一度かけると画質が落ちる）：作業フォルダに新しいファイルだけを置いて `python3 tools/compress-models.py <作業フォルダ> <出力フォルダ> 80 80` → `models/` へコピー
+7. `index.html` に登録：`MODEL_ALL`、`WIP_MODELS`（フラグ → id）、`PAINT_IDS`、`const WIP` にフラグ `xxx2Model:true`
+8. コードを書く：ボディは `xxxSculpt(n)` で古い形を隠してモデルを足す（`VG2` などの定数に 大きさ・高さ・武器の位置）。ドライブは脚のビルダーで関節の位置を合わせ、腰の高さを返す。`HP_TEST&&WIP.xxx2Model&&MD.w_xxx2` のときだけ新しいモデルを使う
+9. 見る：`node tools/design/ingame-shot.js '{"B":"std","G":"bip","L":"twin","R":"twin"}' <出力の頭>`（4方向。`PRE` で脚を曲げるなどもできる。使い方はファイルの頭）。**浮いた部品がないか、武器の付く位置、腰とボディのつながり**を見る
+10. 動作チェック：`node tools/design/check-play.js '<同じcfg>' <出力フォルダ>` → PC とスマホ横向きの両方で `"st":"play"` と `no errors`
+11. `BUILD` を1つ上げ、`CHANGES.md` の「未公開 → テスト版だけのもの」に1行、`docs/redesign-list.md` の表を更新 → 作業ブランチに commit → `test` に merge して push
+12. ユーザーにテスト版の画像を送って報告。**本番（main）へは「公開」の合図があるまで出さない**。公開するときは `WIP` のフラグを外し、古いモデル（`w_vang` など）と置き換える
 
-`window.shots(id,W,H)` が正面・横・背面・斜めの PNG（dataURL）を返す。正面・横・背面は正投影、斜めは透視。
+---
 
-- 部品を作る関数
+## 2. 見た目の決まり（ユーザーと決めたこと）
 
-  | 関数 | 作るもの |
-  |---|---|
-  | `box(親,w,h,d,色,x,y,z,rx,ry,rz,面取り)` | 角を面取りした箱 |
-  | `add(親,wdG(幅,[[z,y],...]),色,x,y,z,...)` | 横から見た輪郭を左右に押し出したくさび。斜め装甲はこれで作る |
-  | `cyl` | 円柱 |
-  | `sph` | 球 |
-  | `grp` | グループ |
-  | `tube` | パイプ |
-  | `pod` | ミサイルポッド |
-  | `gatDouble` | 武器（2連ガトリング） |
-  | `gatSingle` | 武器（ガトリング） |
+- 仕上げ：**クリームの装甲＋暗いガンメタルの骨組み＋オレンジのアクセント**、汚れは「ほどほど」（使い込んだ量産機。壊れてはいない）
+- 大きなロゴは描かせない（ロゴはゲーム側のシール `LOGO_POS`）
+- **浮いた部品を作らない**。どの部品も何かにつながっている
+- 光の色は機体の能力の色：
 
-- 色：`P.A`＝クリーム、`P.B`＝くすんだクリーム、`P.D`＝黒鉄、`P.O`＝オレンジ、`P.G`＝発光
-- 輪郭線は自動で付く
-- 機体の向き：正面が +z。機体の右手側が -x。`mkV` は腰の下端が y=0
-- 新しい案は `mkX()` を足し、`shots` の `{A:mkA,...}` に登録する
+| 光 | 機体 |
+|---|---|
+| シアン | Bastion・Juggernaut だけ（バリア） |
+| 赤橙 | Cerberus（オーバーロード） |
+| 赤 | Dragoon（頭部熱線） |
+| アンバー（オレンジ系） | それ以外ぜんぶ（Vanguard・Strider・Phantom・Dragonfly・Legion・Quake・Slider・武器） |
 
-### 作業中に気づいた注意
+---
 
-- 色は `convertSRGBToLinear` しないと白く飛ぶ（`LC()` で対応済み）
-- 胸の通気口など斜面に貼る部品は、面の傾きに合わせて `rx` を付ける。付けないと装甲に埋もれて見えない
-- ゲーム本体を撮るときの注意（`inject_spin.py` の `__spin`）
-  - `N=1` にすると角度が NaN になり何も写らない。`N=2` で撮って1枚目を使う
+## 3. はまりどころ
 
-## Vanguard ボディ v3（2026-12-06 決定）
+- `split-sheet.py`：翼の先などが真ん中をまたぐと隣の図に入る → `XT`／`XB`／`YM`
+- `add-glow.py` の amber が少ししか光らない機体がある（Phantom で 0.03%）。式はゆるめてあるが、足りなければ gain を上げる
+- ヘッドレスのブラウザは時間の進みが遅い。ポーズの途中を撮るときは `PRE` でポーズを直接入れる
+- ロックされたボディ・ドライブは `ingame-shot.js` が自動で解除する（`UNL`）
+- 脚のビルダーで `strH` のような共有の変数を使うと、次に組み立てる機体に残る → 高さは戻り値で返す
+- 一時ファイルを `models/_*.json` に置いたら必ず消す
+- ゲーム内の脚の間の黒い筒は街のボラード（機体の部品ではない）
 
-`docs/design/vanguard_body_v3_*.png`（`shapes.html` の `mkV(2)`、`render.js X`）。「かなりいいんじゃない？」で決まり。v2 → v3 で直したこと：
-- ミサイルポッド：肩に被って見えた → 肩の後ろへ、背中から支柱と油圧シリンダー2本で持ち上げる。横・後ろ・上にクリームの板
-- ロゴ：機体から見た右肩（ポッド側）だけ。肩の外側に大、肩の前の板に小
-- 黒い箱を減らす：腰（くさび形の前の装甲・斜めの横板）、背中（面取りしたクリームの装甲・噴射口2つ・通気口・配管）
-- 重さ：肩の下から肘へ油圧シリンダー左右2本ずつ。肩の横のボルトはロゴと並ぶと顔に見えたので外した
-- 前の目印：胸の上に、光らない黒いガラスの細い窓と丸いレンズ1つ
+---
 
-## Vanguard ボディ v5（2026-12-06 決定）と Gemini・Tripo
+## 4. 機体ごとのメモ（コードの入口）
 
-- 図形 v4：肩を「箱＋斜めの板」から段になった肩当てに。噴射口は背負い物の下側に埋め込み、斜め下の後ろへ（浮いたオレンジの円盤はやめた）
-- 図形 v5：腰の下の真ん中に HP規格の取り付け口（平らな接続面＋輪＋ボルト6本）。股関節はドライブ側の部品にする。前腕の外側に武器レール（上下の挟み金具・オレンジのボルト）
-  - 脚と武器を付けた姿：`docs/design/vanguard_full_v5_*`（`render.js F`。脚は仮）
-- Gemini：三面図は1枚ずつではなく、**2x2 の1枚で4方向をまとめて描かせる**と向きごとの差が出にくい。v5 の出来は「かなりいい」→ `docs/design/gemini/vanguard_v5_sheet.jpg`（切り分けたものが `_front/_side/_back/_q.png`）
-  - 1枚ずつ描かせたとき（v3）は、後ろ側だけ噴射口がおかしくなった
-- Tripo：斜めの1枚から3D化した結果は、正面と斜めは良いが、後ろ側が想像でのっぺりした箱になった → 三面図から作る（有料）
-  - **無料版は書き出しができない**。Max プラン（初月 7,200円・25000クレジット、翌月から 14,400円）を月払いで契約する方針。1か月で集中して作り切る。続けないなら更新日の前に解約
-  - ポリゴン数は最低 20k。今のゲームのモデルは約1万（Vanguard 9,971、Strider 10,104）。自機のパーツは 20k のままでよい。数の多い雑魚は、取り込むときにこちらで減らす
-  - 書き出しは GLB、テクスチャはできれば 2048
-  - 公式の Tripo Studio MCP は API キーではなく Tripo アカウントでのログイン（OAuth）で使い、クレジットは Studio と共通。claude.ai のコネクタに追加すれば、Claude が直接3D化・ダウンロードできるかもしれない（未確認）
+| 機体 | モデル id | WIP フラグ | 定数・関数 |
+|---|---|---|---|
+| Vanguard v6 | `w_vang2` | `vang2Model` | `VG2`、`vang2Sculpt` |
+| Strider v5 | `w_vlegs2` | `str2Model` | `SL2`、`str2Leg` |
+| Phantom v4 | `w_phan2` | `phan2Model` | `PG2`、`phan2Sculpt`（背中のビーコン `bcn` が回る） |
+| Dragonfly v2 | `w_dfly2` | `dfly2Model` | `DF2`、`dfly2Sculpt`、`dfTick`（4つのジェットが進む向きに傾く） |
+| Cerberus v2 | `w_cerb2` | `cerb2Model` | `CG2`、`cerbSculpt`（背中の扉2枚） |
+| Legion v6 | `w_legion2` | `leg2Model` | `LEG2`、`legSculpt`（サイロのふた） |
+| Quake v1 | `w_qk2` | `qk2Model` | `qk2Leg` |
+| Dragoon v14 | `w_drag2` | `drag2Model` | `DRG2`、`dragSculpt` |
+| Slider v1 | `w_sl2` | `sl2Model` | `SLD`、脚ビルダーの `skate` の分岐 |
+| Bastion v4 | `w_fort2` | `fort2Model` | `fortSculpt` |
+| Juggernaut v5 | `w_jug2` | `jug2Model` | `jug2Sculpt` |
+| Tempest v4／Squall v4 | `w_tem2`・`w_sq2` | `gun2Model` | `gun2Model()` |
 
-## 次にやること
+- Slider の `split-wheel-legs.py` の設定：`{"hip":[0.75,-0.12],"knee":[0.05,0.0],"mid":[-0.41,-0.31],"ank":[-0.82,-0.11],"lx":0.475,"kw":[-0.11,0.3,0.18],"tw":[-0.87,-0.35,0.13],"wx":0.17,"pelX":0.3,"pelY":0.42,"pelTop":0.9,"footY":-0.8,"force":[["k",-0.1,0.21,0.19,0.6],["f",-0.8,-0.62,-0.6,-0.2]]}`
 
-- Vanguard を三面図から Tripo で3D化 → GLB を受け取り、軽くして `WIP_MODELS` でテスト版の Vanguard と差し替え。レール・ミサイル発射口・腰の取り付け口の位置を合わせる
-- 続けて Strider → Tempest → Squall → DEAD CITY の雑魚7種 →（メーカーごとに）ほかのパーツ → ボス
+## 5. これまでの経緯（短く）
+
+- 2026-12-06：最初は図形だけでデザインし、Gemini で三面図 → Tripo にしていた（Vanguard v5 など。資料は `docs/design/` に残っている）
+- 2026-12-07：全部を GPT Image 2.5 で作り直す方針に変更。図形モデルは形の目安として必ず作り、GPT に清書させる
