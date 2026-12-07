@@ -806,7 +806,7 @@ const PAINT={bone:{n:'Bone',c:[0xcfc6b4,0x3b3e46,0xff5a1f]},desert:{n:'Desert',c
   abyss:{n:'Abyss',c:[0x1e3a5a,0x0e1a28,0x3ae0d0],ach:'boss_crab'},radiant:{n:'Radiant',c:[0xf0ead8,0xb89a4a,0x4ab0ff],ach:'boss_whale'},ghost:{n:'Ghost Ship',c:[0x4a5a58,0x1a2220,0x9affd0],ach:'boss_naglfar'}};
 function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c[0]);MK.gm.color.setHex(P.c[1]);MK.acc.color.setHex(P.c[2]);PNT.uOn.value=cfg.P&&cfg.P!=='bone'?1:0;PNT.uP.value.setHex(P.c[0]);PNT.uG.value.setHex(P.c[1]);PNT.uA.value.setHex(P.c[2]);try{localStorage.setItem('rg_paint',cfg.P)}catch(e){}}
 // not released yet: only on the test site (remove from this list to release)
-const WIP={impl:true,tar2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={impl:true,tar2Model:true,lanc2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll','skate'],ranModel:true,harborModel:true};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(window.HP_TEST&&WIP.tar2Model)LEGS.spider.ty='6脚';
 if(!(WIP.hrsModel&&!window.HP_TEST))LEGS.horse.n='Chariot';
@@ -1457,7 +1457,7 @@ function tpGeo(k,sd){const key=k+(sd||'');if(TPG[key])return TPG[key];if(!TPD)TP
 // applied in the shader — light neutral areas take the paint colour, dark neutral ones the gunmetal colour, orange ones the accent colour,
 // keeping the texture's shading. Off for the default Bone paint (the texture as made).
 const PNT={uP:{value:new THREE.Color()},uG:{value:new THREE.Color()},uA:{value:new THREE.Color()},uOn:{value:0}};
-const PAINT_IDS=new Set(['tar2','vang','vang2','vlegs2','tem2','sq2','cerb2','fort2','jug2','legion2','qk2','drag2','sl2','phan2','dfly2','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
+const PAINT_IDS=new Set(['tar2','lanc2','lsh2','vang','vang2','vlegs2','tem2','sq2','cerb2','fort2','jug2','legion2','qk2','drag2','sl2','phan2','dfly2','vlegs','lanc','lsh','cerb','fort','phan','legion','drag','jug','qk','tar','hrs','dfly','shot','melt','beam','cannon','burst','rkt','msl','tesla','flame','twin','pod','harp']);
 function paintMat(m){m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,PNT);sh.fragmentShader='uniform vec3 uP,uG,uA;uniform float uOn;\n'+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
   if(uOn>.5){vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.59,.11)),mx=max(c.r,max(c.g,c.b)),mn=min(c.r,min(c.g,c.b)),sa=(mx-mn)/(mx+.001);
     float neu=1.-smoothstep(.16,.34,sa),wL=neu*smoothstep(.3,.5,l),wD=neu*(1.-smoothstep(.22,.4,l)),wA=smoothstep(.45,.65,sa)*step(c.b*1.5,c.r)*step(c.g,c.r);
@@ -1799,7 +1799,22 @@ const LG={s:2.0,y:1.6,fitTop:{x:-1.22,y:2.3,z:-.32},fitArm:{x:-1.42,y:1.0,z:-.2}
 // bounding box of the visible meshes under g, in the local space of ref
 function visBox(g,ref){ref.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(ref.matrixWorld).invert(),B=new THREE.Box3(),m=new THREE.Matrix4();
   g.traverse(o=>{if(!o.isMesh)return;for(let q=o;q&&q!==ref;q=q.parent)if(!q.visible)return;o.geometry.computeBoundingBox();B.union(o.geometry.boundingBox.clone().applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)))});return B}
-function lancSculpt(n){if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
+/* Lancelot v2 (test build): no left forearm — an L-shaped arm ends in a vertical hinge at the front of the forearm block,
+   and the kite shield only swings on that hinge (open = along the left side, closed = in front of the left half) */
+const LG2={s:2.1,y:.95,fitTop:{x:-1.72,y:1.73,z:-.32},fitArm:{x:-1.89,y:-.3,z:-.25},hinge:{x:1.89,y:.43,z:.6}};
+function lanc2On(){return !!(window.HP_TEST&&WIP.lanc2Model&&MD.w_lanc2&&MD.w_lsh2)}
+function lanc2Sculpt(n){const L=LG2;
+  for(let i=0;i<n;i++){const c=upper.children[i];if(c!==lancSh)c.visible=false}
+  const G=new THREE.Group();G.scale.setScalar(L.s);G.position.y=L.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('lanc2','body'),wpMat('lanc2')));
+  arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
+    const B=visBox(a.g,upper),t=i===0?L.fitTop:L.fitArm;a.g.position.set(t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)});
+  if(lancSh){const sg=lancSh.children[0];if(sg){for(const c of sg.children)c.visible=false;
+    /* from just above the feet up to the shoulder line; sg sits in front of the hinge pin */
+    const bot=-hipY+.45,top=2.45,H=top-bot,m=new THREE.Mesh(wpGeo('lsh2','body'),wpMat('lsh2'));m.scale.setScalar(H/2);sg.add(m);sg.position.set(0,(top+bot)/2-L.hinge.y,0)}
+    lancSh.userData.h2=L.hinge;lancArm=null;poseShield(P.blk||0)}
+  upper.userData.lanc=G}
+function lancGlow(){if(!lanc2On()||cfg.B!=='lanc')return;const M=wpMat('lsh2');if(M.emissiveMap)M.emissiveIntensity=.4+2.6*(P.blk||0)*(cfg.A==='bulwark'?1:.3)}
+function lancSculpt(n){if(lanc2On())return lanc2Sculpt(n);if((WIP.lancModel&&!window.HP_TEST)||!MD.w_lanc)return;
   for(let i=0;i<n;i++){const c=upper.children[i];if(c!==lancSh)c.visible=false}
   const G=new THREE.Group();G.scale.setScalar(LG.s);G.position.y=LG.y;upper.add(G);G.add(new THREE.Mesh(wpGeo('lanc','body'),wpMat('lanc')));
   /* weapons are fitted by their visible bounds: the heavy one (slot 0) bolts onto the outer face of the right pauldron,
@@ -5371,7 +5386,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=292;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=293;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -5381,8 +5396,8 @@ function dqModel(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.for
   for(const k in o){const v=o[k];if(v&&typeof v==='object')dqModel(v)}}
 // models used only by test-site work in progress (WIP flags): production does not download them
 if(!(WIP.lancModel&&!window.HP_TEST)&&BODY.lanc)BODY.lanc.sn=['右肩','右腕'];/* Lancelot model: heavy on the shoulder, light beside the torso */
-const WIP_MODELS={tar2Model:['w_tar2'],dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],vang2Model:['w_vang2'],str2Model:['w_vlegs2'],gun2Model:['w_tem2','w_sq2'],cerb2Model:['w_cerb2'],fort2Model:['w_fort2'],jug2Model:['w_jug2'],leg2Model:['w_legion2'],drag2Model:['w_drag2'],sl2Model:['w_sl2'],phan2Model:['w_phan2'],dfly2Model:['w_dfly2'],qk2Model:['w_qk2'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
-const MODEL_ALL=["w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_jug2","w_legion2","w_drag2","w_sl2","w_phan2","w_dfly2","w_qk2","w_tar2","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
+const WIP_MODELS={tar2Model:['w_tar2'],lanc2Model:['w_lanc2','w_lsh2'],dflyModel:['w_dfly'],hrsModel:['w_hrs'],tarModel:['w_tar'],qkModel:['w_qk'],jugModel:['w_jug'],skoModel:['w_sko'],ranModel:['w_ran'],lancModel:['w_lanc','w_lsh'],dragModel:['w_drag'],legModel:['w_legion'],cerbModel:['w_cerb'],fortModel:['w_fort'],hornetV2:['w_phan'],desModel:['w_sur','w_hru','logi','dval','w_drk','w_dmp','w_dmt','w_dbh','w_dba','w_dbt','w_dbf','w_drib','w_dtrk','w_ddrm'],nidModel:['w_nid'],harborModel:['w_kol','w_dri','w_mjo','w_aeg','w_bal','w_nag','w_hcrn','w_hwh','w_hcon','w_hice','w_hfk'],vangModel:['w_vang','w_vlegs'],vang2Model:['w_vang2'],str2Model:['w_vlegs2'],gun2Model:['w_tem2','w_sq2'],cerb2Model:['w_cerb2'],fort2Model:['w_fort2'],jug2Model:['w_jug2'],leg2Model:['w_legion2'],drag2Model:['w_drag2'],sl2Model:['w_sl2'],phan2Model:['w_phan2'],dfly2Model:['w_dfly2'],qk2Model:['w_qk2'],tempestModel:['tempest'],bugModel:['bug'],jellyModel:['jelly'],snipModel:['snip'],mortModel:['mort'],shldModel:['shld','shldS','shldN'],fenrirModel:['fenrir'],armaModel:['arma','w_jcu']};
+const MODEL_ALL=["w_lanc2","w_lsh2","w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_dfly","w_hrs","w_tar","w_qk","w_jug","w_sko","w_ran","w_drag","w_legion","w_cerb","w_lanc","w_lsh","w_phan","w_fort","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_pod","w_nid","w_twin","w_flame","w_tesla","w_vlegs","w_vang","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_jug2","w_legion2","w_drag2","w_sl2","w_phan2","w_dfly2","w_qk2","w_tar2","w_msl","w_rkt","w_shot", "w_melt", "w_beam", "w_cannon", "w_burst", "drone", "tempest", "bug", "fenrir", "jelly", "snip", "arma", "mort", "shld", "shldS", "shldN", "logi", "dval", "hound", "spider"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+BUILD).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([im(d.tex),d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldProg()}));
 function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
@@ -6400,7 +6415,7 @@ function pickTargets(n){
 const cloakMat=new THREE.MeshLambertMaterial({color:0x9cc4d4,transparent:true,opacity:.12,emissive:0x0c2430,depthWrite:false});
 function cloakSet(on){P.clk=on;if(!mech)return;mech.traverse(o=>{if(!o.isMesh)return;if(on){if(!o.userData.om&&!o.material.transparent){o.userData.om=o.material;o.material=cloakMat}}else if(o.userData.om){o.material=o.userData.om;o.userData.om=null}});
   upper.getWorldPosition(tv);for(let q=0;q<10;q++)spark(tv.set(P.pos.x+(rnd()-.5)*2.4,P.y+1+rnd()*3.4,P.pos.z+(rnd()-.5)*2.4),1,4);play('bup',{v:.5,rate:on?1.5:.8})}
-function poseShield(u){if(!lancSh)return;const e=u*u*(3-2*u);lancSh.position.set(1.8-1.55*e,.15*Math.sin(Math.PI*e),.1+1.45*e);lancSh.rotation.set(0,Math.PI/2*(1-e)-.06*e,0);if(lancArm)lancArm.rotation.set(-1.15*e,-.55*e,0)}
+function poseShield(u){if(!lancSh)return;const e=u*u*(3-2*u),h=lancSh.userData.h2;if(h){/* open: along the left side by the hinge; closed: slides round to the middle of the chest, covering the body */lancSh.position.set(h.x+.45-(h.x+.35)*e+.7*Math.sin(Math.PI*e),h.y,h.z-.1+1.1*e);lancSh.rotation.set(0,Math.PI/2*(1-e),0);return}lancSh.position.set(1.8-1.55*e,.15*Math.sin(Math.PI*e),.1+1.45*e);lancSh.rotation.set(0,Math.PI/2*(1-e)-.06*e,0);if(lancArm)lancArm.rotation.set(-1.15*e,-.55*e,0)}
 const _fq=new V();
 function poseFold(a,u){const sm=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)},r=sm(u/.6),th=-Math.PI/2*(1-r),k=sm((u-.6)/.4);
   a.g.rotation.set(th,0,0);_fq.copy(a.fq).applyAxisAngle(_ax,th);
@@ -6472,7 +6487,7 @@ function bodyTick(dt){const act=cfg.A==='bulwark'?!!(P.shUp&&!P.shB):AB.body.act
   if(cfg.A==='deploy'){const g=act?1:0,pd=P.dep||0;if(g>pd&&pd===0)play('clankH',{v:.6,rate:1.2});P.dep=pd+Math.sign(g-pd)*Math.min(Math.abs(g-pd),dt*2.4);poseDeploy(P.dep)}
   if(cfg.A==='cloak'){if(P.clk&&!act)cloakSet(false);if(P.clk){const mv=Math.hypot(P.vel.x,P.vel.z);cloakMat.opacity=.06+Math.min(.14,mv*.012)+Math.sin(now*9)*.02}}
   if(cfg.A==='glare')glareTick(dt,act);if(cfg.A==='maingun')mgTick(dt);if(cfg.A==='flock'||flockD.some(d=>d.st))flockTick(dt,act&&cfg.A==='flock');
-  if(lancSh){const pb=P.blk||0;P.blk=pb+((act?1:0)-pb)*Math.min(1,dt*9);if(act&&pb<.05)play('clankH',{v:.6,rate:.9});poseShield(P.blk)}}
+  if(lancSh){const pb=P.blk||0;P.blk=pb+((act?1:0)-pb)*Math.min(1,dt*9);if(act&&pb<.05)play('clankH',{v:.6,rate:.9});poseShield(P.blk)}lancGlow()}
 /* fire: soft, lumpy flame puffs (a few variants) instead of round glow dots; tinted white-hot -> yellow -> orange -> deep red as they burn out */
 const FIRETX=[0,1,2].map(()=>{const c=document.createElement('canvas');c.width=c.height=96;const g=c.getContext('2d');g.globalCompositeOperation='lighter';
   for(let k=0;k<10;k++){const a=Math.random()*TAU,r=Math.random()*17,x=48+Math.cos(a)*r,y=50+Math.sin(a)*r*.8,R=12+Math.random()*20,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,'rgba(255,255,255,.32)');gr.addColorStop(.55,'rgba(255,240,220,.16)');gr.addColorStop(1,'rgba(255,220,200,0)');g.fillStyle=gr;g.fillRect(0,0,96,96)}

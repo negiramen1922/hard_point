@@ -28,9 +28,9 @@
 | | Slider（`skate`・B から前倒し） | ✅ | ✅ | ✅ | ✅ | ⬜ | v1（`w_sl2`）。骨ごとに分けて膝とかかとの車輪が回る。歩き→ひざまずきの動きはまだ見ていない |
 | Helix | Bastion（`fort`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v4（`w_fort2`）。輪の中の炉はコードで回す、シアンの光 |
 | | Juggernaut（`tank`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v5（`w_jug2`）。130%、キャタピラが回る、タックルでバリア |
-| Knight Rounds | Lancelot（`lanc`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | v2。大兜（T字ののぞき穴・オレンジのとさか）、稜線の胸当て、重ね板の肩当て、草摺。右腕に武器レール・右肩に武器台、左は前腕なしの L字の盾アーム（縦の蝶番で盾が開閉するだけ）。図形は shapes.html の `δ`（`κ`・`λ` は Strider に載せた姿）。GPT は3枚から選んだ `lancelot_v2_gpt.webp`（L字の腕が真ん中をまたぐので `XT=628 XB=565 YM=510` で切った）。Tripo 待ち |
-| | Lancelot の盾（`w_lsh`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | v2。縦長のカイトシールド（Strider に載せると膝のあたりまで）、ふちの内側のアンバーの線が Bulwark で光る。図形 `ε`・`ι`（光る）。GPT は `lancelot_shield_v2_gpt.webp`。Tripo 待ち |
-| | Chariot（`horse`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | v2。頭と首なし（胸の装甲板）、今のモデルと同じ2段の脚と広がったひづめ、お尻の噴射口（Gallop）、節のしっぽ。図形 `ζ`・`θ`（Gallop）、`η` は Lancelot を載せた姿。GPT は3枚から選んだ `chariot_v2_gpt.webp`（`XT=440 XB=440 YM=497` で切った）。Tripo 待ち |
+| Knight Rounds | Lancelot（`lanc`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v2。大兜（T字ののぞき穴・オレンジのとさか）、稜線の胸当て、重ね板の肩当て、草摺。右腕に武器レール・右肩に武器台、左は前腕なしの L字の盾アーム（縦の蝶番で盾が開閉するだけ）。図形は shapes.html の `δ`（`κ`・`λ` は Strider に載せた姿）。GPT は3枚から選んだ `lancelot_v2_gpt.webp`（L字の腕が真ん中をまたぐので `XT=628 XB=565 YM=510` で切った）。Tripo `lancelot_v2_hd.glb` → `w_lanc2`（WIP `lanc2Model`、`LG2` で位置合わせ）。テスト版で確認待ち |
+| | Lancelot の盾（`w_lsh`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v2。縦長のカイトシールド（Strider に載せると膝のあたりまで）、ふちの内側のアンバーの線が Bulwark で光る。図形 `ε`・`ι`（光る）。GPT は `lancelot_shield_v2_gpt.webp`。Tripo → `w_lsh2`。蝶番の先で開閉するだけだと体を守れないので、構えると脇から胸の正面へ回り込む動き（`poseShield` の `h2`）。テスト版で確認待ち |
+| | Chariot（`horse`） | ✅ | ✅ | 🔶 | ⬜ | ⬜ | v2。頭と首なし（胸の装甲板）、今のモデルと同じ2段の脚と広がったひづめ、お尻の噴射口（Gallop）、節のしっぽ。図形 `ζ`・`θ`（Gallop）、`η` は Lancelot を載せた姿。GPT は3枚から選んだ `chariot_v2_gpt.webp`（`XT=440 XB=440 YM=497` で切った）。Tripo `chariot_v2_hd.glb` 受け取り済み、組み込み中 |
 
 ### 武器（13）
 | 武器 | 図形 | GPT | 3D | テスト版 | 公開 | メモ |
