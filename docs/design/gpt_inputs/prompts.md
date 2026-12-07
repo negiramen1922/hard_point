@@ -1,0 +1,112 @@
+# GPT Image 2.5 作り直し用の資料（2026-12-07）
+
+方針：全部 GPT で作り直す。エイリアンと戦う世界なので SF 寄り、汚れはある程度あり。
+光の色は機体の能力の色：水色＝バリア（Bastion だけ）。Vanguard／Strider と武器はオレンジ系。Cerberus（オーバーロード）は赤橙、Dragoon（頭部熱線）は赤。
+
+各モデルに付ける画像は2枚：
+1. `<名前>_blockout.png`（形の目安。なぞらせない）
+2. `style_vanguard.webp`（作り込みと汚れの見本。決定した Vanguard）
+
+出てきた画像は原寸で貼ってもらい、4方向に切り分けて Tripo へ。
+
+---
+
+## Tempest（重武器・上下2連ガトリング）
+
+```
+Concept art turnaround sheet of a heavy twin gatling gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, cooling fins.
+
+Match the SECOND attached image for the level of detail and finish (it is the mech that carries this gun): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A boxy cream receiver with two rotary barrel clusters stacked one above the other, both pointing forward.
+- One big round ammo drum under the back half of the receiver, feeding up into the gun.
+- A thick flexible ammo feed hose curving from the drum up the side of the receiver.
+- The rear of the receiver is a flat armored cap (no holes, no muzzles at the back).
+- Gun only: no mech, no hands, no mount.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Squall（軽武器・6連ミニガン）
+
+```
+Concept art turnaround sheet of a light six-barrel minigun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish (it is the mech that carries this gun): cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A compact cream receiver with ONE long rotary cluster of six thin barrels pointing forward, held by a barrel clamp near the muzzle.
+- A round ammo drum under the receiver.
+- The rear of the receiver is a flat armored cap with a small handle (no holes at the back).
+- Gun only: no mech, no hands, no mount.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Cerberus（ボディ・オーバーロード＝赤橙）
+
+```
+Concept art turnaround sheet of a mech UPPER BODY for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), left side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, cables, pistons, small hatches.
+
+Match the SECOND attached image for the level of detail and finish only (NOT its light color): cream armor plates on a dark gunmetal frame, orange accent stripes, small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+All lights are hot red-orange, like overheating metal (this machine's ability is a weapon overload): three red-orange eyes on the chest, thin red-orange strips in the vents. NO cyan or blue.
+
+Key layout (must match the blockout):
+- A broad, hunched armored chest leaning forward, with three small round eyes in a row low on the front.
+- Three gun mounts on top: one in the middle and one on each shoulder, each on a short dark neck rising from the hull, each mount an empty flat mounting box (no guns).
+- Vented side cheeks on both sides of the chest.
+- On the back: a pair of closed armored double doors over a reactor bay (doors shut, nothing visible inside), with heavy hinges.
+- A pelvis block with a round mounting ring underneath.
+- Upper body only: no legs, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Legion（ボディ）
+
+```
+Concept art turnaround sheet of a mech UPPER BODY for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), left side view (top-right), back view (bottom-left), 3/4 rear view from above-left (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable war machine and ADD plenty of surface detail: panel lines, bolts, vents, weld seams, exposed joints, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish: this machine is the same frame as the second image, rebuilt in the field by front-line engineers. Cream armor plates on a dark gunmetal frame, orange accent stripes, small warm amber lights only (NO cyan or blue), stenciled warning markings, heavier wear: scratches, chipped edges, grime, a few welded patch plates.
+
+Key layout (must match the blockout):
+- The chest front is covered by two thick, large angled armor plates meeting in the middle.
+- A row of five square work lights across the top of the chest.
+- Shoulder pods smaller than the second image's, each with a short weapon rail bolted on top; short arms below them.
+- On the back: a vertical missile silo block with two flat hatch lids on top, and a turret column folded down beside it. The silo must be clearly visible in the side view and the 3/4 view.
+- A pelvis block with a round mounting ring underneath.
+- Upper body only: no legs, no weapons in the hands, no missile launcher on the shoulder.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Dragoon（ボディ・頭部熱線＝赤）
+
+```
+Concept art turnaround sheet of a mech UPPER BODY for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish only (NOT its light color): cream armor plates on a dark gunmetal frame, orange accent stripes, stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Lights are red (this machine fires a heat ray from its head): the camera eye glows red, plus a few small red indicator lights. NO cyan or blue.
+
+Key layout (must match the blockout):
+- A boxy chest with a hatch on the front and a thick waist.
+- A white dome set to the LEFT of center on top, with a black and orange camera eye inside.
+- A dark L-shaped rail mounted on the RIGHT shoulder: it runs up from the back and over the top of the shoulder.
+- A heavy weapon carriage stowed on the back at the bottom of that rail (it slides up the rail to deploy over the shoulder). Show it stowed, as an empty carriage box (no gun).
+- Short arms below boxy shoulder pods.
+- A pelvis block with a round mounting ring underneath.
+- Upper body only: no legs, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
