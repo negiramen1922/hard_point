@@ -1320,8 +1320,8 @@ const _hzG=new THREE.Color(0x8c8c8c),hzOK=k=>!!MD['w_'+k]&&!(WIP.harborModel&&!w
 function hzFlush(){if(!HCI)return;const L=HCI;HCI=null;const by={};for(const c of L)(by[c.mi]=by[c.mi]||[]).push(c);const q=new THREE.Quaternion(),e=new THREE.Euler(),mt=new THREE.Matrix4(),sc=new THREE.Vector3();
   for(const mi in by){const a=by[mi],M=wpMat('hcon').clone();M.color.copy(LM[mi].color).lerp(_hzG,.35).multiplyScalar(1.6);const im=new THREE.InstancedMesh(wpGeo('hcon','body'),M,a.length);
     a.forEach((c,i)=>{e.set(0,c.ry,0);q.setFromEuler(e);sc.setScalar(c.S);mt.compose(tv.set(c.x,c.y,c.z),q,sc);im.setMatrixAt(i,mt)});im.instanceMatrix.needsUpdate=true;levelG.add(im)}}
-// containers are scaled up (CK) so they stand at about half the mech's height: 9.6m x 4m x 4.2m per box
-const CK=2;
+// containers are scaled up (CK): 7.2m x 3m x 3.15m per box
+const CK=1.5;
 function container(x,z,alongX,lv,col){const L=4.8*CK,W=2.0*CK,H=2.1*CK,ry=alongX?Math.PI/2:0;let top=0;
   if(!PROPON&&hzOK('hcon')){HCI=HCI||[];const S=L/1.9,r0=alongX?0:Math.PI/2;for(let k=0;k<lv;k++){HCI.push({x:x+(rnd()-.5)*.25,y:k*H,z:z+(rnd()-.5)*.25,ry:r0+(rnd()<.5?Math.PI:0)+(rnd()-.5)*.04,S,mi:CONT[Math.floor(rnd()*CONT.length)]});top=(k+1)*H}
     snowCap(W*.9,L*.97,.22,x,top+.03,z,ry);if(rnd()<.7){const s=alongX?[0,W/2+.15]:[W/2+.15,0];snowDrift(x+s[0],z+s[1],L*1.05,1.3+rnd()*.6,.3+.15*lv,ry)}
@@ -5224,7 +5224,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=272;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=273;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
