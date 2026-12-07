@@ -844,6 +844,79 @@ function mkTar(anc=0){pal('std');const R=new T.Group(),HY=1.85,AMB=GL(0xffb040,0
   if(ext)segC(L,at(2.7),at(2.75+ext),.12,P.T,12);
   const tl=Ls-2.75,c=at(2.75+ext+tl/2);add(L,new T.ConeGeometry(.23,tl,12),P.D,0,c[1],c[2],Math.atan2(-u[2],-u[1])+Math.PI,0,0)}
  R.userData.top=HY+.6;return R}
+/* segment helpers in a plane x = const: a box (length along the segment) and a cylinder between two points [x,y,z] */
+const segB=(p,a,b,w,h,m,bv=.06)=>{const dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dy,dz);return box(p,w,h,L,m,a[0],(a[1]+b[1])/2,(a[2]+b[2])/2,-Math.atan2(dy,dz),0,0,bv)};
+const segC=(p,a,b,r,m,seg=14)=>{const dy=b[1]-a[1],dz=b[2]-a[2],L=Math.hypot(dy,dz);return cyl(p,r,r,L,m,a[0],(a[1]+b[1])/2,(a[2]+b[2])/2,Math.atan2(dz,dy),0,0,seg)};
+/* ===== Lancelot v1 (Knight Rounds knight body: heavy weapon on the right arm, light weapon on the right shoulder, big shield on the left arm).
+   Great helm with a T visor and an orange crest, ridged breastplate, layered pauldrons, faulds round the waist. Lights amber. ===== */
+function mkLc(o={}){pal('std');const R=new T.Group(),AMB=GL(0xffb040,0xff8a20);
+ box(R,1.3,.6,1.0,P.D,0,.42,0,0,0,0,.08);box(R,.95,.12,.95,P.D,0,.06,0,0,0,0,.03);cyl(R,.36,.36,.12,P.T,0,-.04,0,0,0,0,24);
+ for(let r=0;r<2;r++)box(R,1.3-r*.12,.32,.12,P.A,0,.66-r*.28,.56+r*.05,.2,0,0,.03);box(R,.9,.04,.05,P.O,0,.5,.64,.2,0,0,.01);
+ for(const s of[-1,1])for(let r=0;r<2;r++)box(R,.12,.34,.85,P.A,s*(.72+r*.05),.64-r*.28,0,0,0,s*.2,.03);
+ for(let r=0;r<2;r++)box(R,1.25-r*.1,.32,.12,P.B,0,.66-r*.28,-.56-r*.05,-.2,0,0,.03);
+ cyl(R,.5,.56,.45,P.D,0,.97,0,0,0,0,20);
+ box(R,1.7,1.25,1.15,P.D,0,1.78,-.05,0,0,0,.1);
+ for(const s of[-1,1])box(R,.98,1.25,.32,P.A,s*.43,1.8,.42,0,s*.38,0,.06);
+ box(R,.07,1.15,.07,P.O,0,1.8,.63,0,0,0,.02);box(R,1.45,.24,.34,P.B,0,1.12,.42,.18,0,0,.04);
+ cyl(R,.42,.58,.32,P.A,0,2.52,0,0,0,0,16);
+ box(R,1.3,1.05,.5,P.D,0,1.85,-.78,0,0,0,.08);for(const s of[-1,1]){for(let i=0;i<4;i++)box(R,.36,.06,.06,P.T,s*.36,1.55+i*.18,-1.05,0,0,0,.01);box(R,.1,.1,.06,AMB,s*.55,2.25,-1.05,0,0,0,.01)}
+ const H=grp(R,0,2.98,.05);cyl(H,.2,.24,.35,P.D,0,-.38,0);box(H,.64,.72,.68,P.A,0,0,0,0,0,0,.12);sph(H,.34,P.A,0,.33,0,.95,.6,1.0);
+ box(H,.52,.08,.06,P.D,0,.1,.34,0,0,0,.01);box(H,.44,.035,.03,AMB,0,.1,.37,0,0,0,.005);box(H,.09,.36,.06,P.D,0,-.1,.34,0,0,0,.01);box(H,.035,.3,.03,AMB,0,-.1,.37,0,0,0,.005);
+ for(let i=0;i<3;i++)for(const s of[-1,1])box(H,.05,.05,.03,P.D,s*(.16+i*.04),-.2+i*.03,.35,0,0,0,.005);
+ for(let i=0;i<8;i++){const t=.95-i*.32;box(H,.07,.3,.2,P.O,0,.25+.42*Math.cos(t),.42*Math.sin(t),-t,0,0,.02)}
+ for(const s of[-1,1]){const g=grp(R,s*1.18,2.32,-.05);sph(g,.48,P.D,0,0,0);
+  box(g,.9,.3,1.12,P.A,s*.12,.3,0,0,0,s*-.2,.06);for(let i=1;i<4;i++)box(g,.88-i*.04,.2,1.08-i*.06,P.A,s*(.3+i*.07),.3-i*.2,0,0,0,s*(-.42-i*.12),.04);
+  box(g,.06,.04,1.0,P.O,s*.5,.38,0,0,0,s*-.2,.01);
+  const A=grp(R,s*1.38,1.95,0);cyl(A,.21,.21,.75,P.D,0,-.38,0);cyl(A,.22,.22,.5,P.T,0,-.8,.05,0,0,Math.PI/2);
+  box(A,.5,.95,.52,P.A,0,-1.28,.2,-.28,0,0,.06);box(A,.06,.7,.05,P.O,0,-1.25,.47,-.28,0,0,.01);box(A,.38,.35,.4,P.D,0,-1.8,.38,-.28,0,0,.05);
+  if(s<0){/* right arm: heavy weapon rail on the outside of the forearm; light weapon mount on top of the right pauldron */
+   box(A,.14,.8,.34,P.D,-.3,-1.28,.2,-.28,0,0,.03);for(const y of[-1.0,-1.5])cyl(A,.05,.05,.12,P.O,-.38,y,.2+(y+1.28)*-.28,0,0,Math.PI/2,8);
+   cyl(R,.3,.34,.14,P.T,-1.3,2.72,-.1,0,0,0,20);box(R,.6,.18,.75,P.D,-1.3,2.86,-.1,0,0,0,.04)}
+  else{/* left arm: shield bracket with two hydraulic arms pointing out */
+   box(A,.16,.85,.55,P.D,.3,-1.28,.2,-.28,0,0,.04);for(const y of[-1.05,-1.5]){const zz=.2+(y+1.28)*-.28;cyl(A,.07,.07,.35,P.T,.52,y,zz,0,0,Math.PI/2,10);cyl(A,.1,.1,.12,P.D,.42,y,zz,0,0,Math.PI/2,10)}}}
+ if(o.shield){const S=mkShd(o.act);S.position.set(1.95,.85,.45);S.rotation.y=.45;R.add(S)}
+ return R}
+/* ===== Lancelot's kite shield v1: cream rim, dark field, orange chevrons, a round boss; an amber line inside the rim lights up in Bulwark (act=1).
+   Face = +z. Back: a grip plate with two hydraulic sockets for the arm ===== */
+function mkShd(act=0){const R=new T.Group(),AMB=GL(0xffb040,0xff8a20);AMB.emissiveIntensity=act?3:.3;if(!act)AMB.color=LC(0x8a5a2a);
+ const sh=new T.Shape();sh.moveTo(-.85,1.35);sh.quadraticCurveTo(0,1.55,.85,1.35);sh.lineTo(.85,.4);sh.quadraticCurveTo(.8,-.8,0,-1.7);sh.quadraticCurveTo(-.8,-.8,-.85,.4);sh.closePath();
+ const G=d=>new T.ExtrudeGeometry(sh,{depth:d,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:1});
+ add(R,G(.14),P.A,0,0,-.07);add(R,G(.06),AMB,0,.04,.06,0,0,0,.9,.9,1);add(R,G(.06),P.D,0,.07,.1,0,0,0,.82,.82,1);
+ for(const [y,k] of[[-.45,1],[-.8,.8]])for(const s of[-1,1])box(R,.62*k,.13,.05,P.O,s*.25*k,y,.22,0,0,s*.55,.02);
+ cyl(R,.2,.24,.1,P.A,0,.6,.2,Math.PI/2,0,0,20);cyl(R,.08,.08,.06,P.T,0,.6,.27,Math.PI/2,0,0,12);
+ box(R,.7,1.0,.14,P.D,0,.25,-.18,0,0,0,.04);for(const y of[.0,.5])cyl(R,.12,.12,.18,P.T,0,y,-.3,Math.PI/2,0,0,12);
+ return R}
+/* ===== Chariot v1 (Knight Rounds horse drive): armoured barrel with barding, a real armoured horse head on a thick neck (chanfron, amber eye slits),
+   horse legs with a backward hock on the hind legs and heavy armoured hooves, two thrusters on the haunches (Gallop: gal=1), a segmented cable tail,
+   a mount ring on the withers where the knight sits ===== */
+function mkCh(gal=0){pal('std');const R=new T.Group(),HY=2.45,AMB=GL(0xffb040,0xff8a20),FL=GL(0xffd080,0xff9a30);
+ box(R,1.25,1.0,2.9,P.D,0,HY,-.25,0,0,0,.1);
+ add(R,wdG(1.5,[[-1.75,HY+.5],[1.05,HY+.5],[1.35,HY+.15],[1.2,HY-.45],[-1.5,HY-.45],[-1.8,HY+.05]],.07),P.A,0,0,0);
+ box(R,1.1,.3,2.3,P.D,0,HY-.62,-.25,0,0,0,.06);
+ for(const s of[-1,1]){box(R,.05,.07,2.7,P.O,s*.78,HY+.28,-.3,0,0,0,.01);box(R,.14,.6,.9,P.B,s*.78,HY-.2,.45,0,0,0,.04);box(R,.14,.6,.9,P.B,s*.78,HY-.2,-.55,0,0,0,.04)}
+ for(const s of[-1,1]){cyl(R,.62,.62,.14,P.B,s*.8,HY-.05,-1.3,0,0,Math.PI/2,24);cyl(R,.5,.5,.03,P.O,s*.88,HY-.05,-1.3,0,0,Math.PI/2,24);cyl(R,.44,.44,.04,P.B,s*.89,HY-.05,-1.3,0,0,Math.PI/2,24)}
+ cyl(R,.48,.52,.14,P.T,0,HY+.6,.55,0,0,0,24);cyl(R,.32,.32,.15,P.D,0,HY+.62,.55,0,0,0,20);
+ for(const s of[-1,1])box(R,.18,.18,1.0,P.B,s*.62,HY+.62,.5,0,0,0,.04);
+ /* haunch thrusters (Gallop) */
+ for(const s of[-1,1]){const n=grp(R,s*.5,HY+.35,-2.0,-.15,0,0);cyl(n,.17,.25,.5,P.D,0,0,0,Math.PI/2,0,0,16);cyl(n,.11,.11,.04,gal?FL:AMB,0,0,-.26,Math.PI/2,0,0,16);
+  if(gal)add(n,new T.ConeGeometry(.2,1.2,12),FL,0,0,-.9,-Math.PI/2,0,0)}
+ /* tail: segmented cable */
+ const tp=[[0,HY+.25,-1.95],[0,HY-.1,-2.25],[0,HY-.6,-2.4],[0,HY-1.1,-2.35]];tube(R,tp,.07,P.D);for(let i=1;i<6;i++){const c=new T.CatmullRomCurve3(tp.map(a=>new T.Vector3(...a))).getPoint(i/6);cyl(R,.1,.1,.08,P.A,0,c.y,c.z,0,0,0,10)}
+ /* neck + head */
+ const N0=[0,HY+.25,1.05],N1=[0,HY+.95,1.75];segB(R,N0,N1,.6,.7,P.D,.08);for(let i=0;i<4;i++){const t=.15+i*.22;box(R,.5,.12,.3,P.A,0,N0[1]+(N1[1]-N0[1])*t+.32,N0[2]+(N1[2]-N0[2])*t-.16,-.78,0,0,.03)}
+ const Hd=grp(R,0,HY+1.1,1.95,.55,0,0);add(Hd,wdG(.5,[[-.35,.3],[.2,.3],[.9,.02],[.9,-.22],[.62,-.32],[-.35,-.32]],.06),P.D,0,0,0);
+ add(Hd,wdG(.44,[[-.3,.38],[.2,.38],[.96,.08],[.9,.0],[.15,.3],[-.3,.3]],.04),P.A,0,0,0);box(Hd,.06,.04,.8,P.O,0,.3,.42,-.4,0,0,.01);
+ for(const s of[-1,1]){box(Hd,.04,.06,.22,AMB,s*.27,.08,.15,0,0,0,.01);box(Hd,.08,.3,.5,P.A,s*.26,-.05,-.05,0,0,0,.03);add(Hd,wdG(.08,[[-.32,.3],[-.12,.3],[-.25,.68]],.02),P.A,s*.16,0,0,0,0,s*.15)}
+ /* legs: front (shoulder, elbow, fetlock, hoof) and hind (hip, stifle, hock, fetlock, hoof) */
+ const hoof=(x,y,z)=>{cyl(R,.22,.3,.32,P.A,x,y+.16,z,0,0,0,14);cyl(R,.31,.31,.06,P.O,x,y+.2,z,0,0,0,14);cyl(R,.3,.3,.06,P.D,x,y+.03,z,0,0,0,14)};
+ for(const s of[-1,1]){const x=s*.62;
+  cyl(R,.28,.28,.4,P.D,x,HY-.1,.85,0,0,Math.PI/2,16);segB(R,[x,HY-.1,.85],[x,1.35,.68],.42,.48,P.A,.07);cyl(R,.2,.2,.42,P.T,x,1.35,.68,0,0,Math.PI/2,12);
+  segB(R,[x,1.35,.68],[x,.55,.75],.3,.3,P.D,.05);segB(R,[x,1.3,.78],[x,.65,.84],.3,.12,P.A,.03);cyl(R,.16,.16,.34,P.T,x,.55,.75,0,0,Math.PI/2,12);segB(R,[x,.55,.75],[x,.25,.88],.26,.26,P.D,.04);hoof(x,0,.9);
+  cyl(R,.32,.32,.4,P.D,x,HY,-1.4,0,0,Math.PI/2,16);segB(R,[x,HY,-1.4],[x,1.5,-1.0],.5,.7,P.A,.08);cyl(R,.22,.22,.44,P.T,x,1.5,-1.0,0,0,Math.PI/2,12);
+  segB(R,[x,1.5,-1.0],[x,.95,-1.6],.32,.36,P.D,.05);cyl(R,.17,.17,.36,P.T,x,.95,-1.6,0,0,Math.PI/2,12);segB(R,[x,.95,-1.6],[x,.5,-1.5],.28,.28,P.D,.04);segB(R,[x,.9,-1.52],[x,.55,-1.44],.28,.1,P.A,.03);
+  cyl(R,.15,.15,.32,P.T,x,.5,-1.5,0,0,Math.PI/2,12);segB(R,[x,.5,-1.5],[x,.25,-1.38],.25,.25,P.D,.04);hoof(x,0,-1.35);
+  /* hydraulic on the hind thigh */segC(R,[x+s*.3,HY-.3,-1.0],[x+s*.3,1.3,-.75],.07,P.T)}
+ R.userData.top=HY+.68;return R}
 const RR=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});RR.outputEncoding=T.sRGBEncoding;RR.toneMapping=T.ACESFilmicToneMapping;RR.toneMappingExposure=.95;
 
 /* EBB-13 Bastion + EBD-5 Juggernaut (Helix). Faithful copy of the current models; g = glow level
@@ -1001,7 +1074,7 @@ function mkBs(g,f='',jv=0,tv=0,rv=0,fv=0,ev=0){const fd=f[0]==='d',mt=f[1]||'1',
  return R}
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={'.':()=>mkBs(2,'d1',2,2,2,1,1),',':()=>mkBs(2,'d1',2,2,2,1,2),'$':()=>mkBs(2,'d1x',2,2,2,1,2),z:()=>mkQk(0),'}':()=>mkQk(0,1.35),'\\':()=>mkQk(0,1.7),"'":()=>{const G=new T.Group(),Q=mkQk(0);G.add(Q);const B=mkLg(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'"':()=>mkBs(2,'d1ry'),'`':()=>mkBs(2,'d1y'),'-':()=>mkBs(2,'d1',2,2,2,1,3),';':()=>mkBs(2,'d1',2,2,2,1),':':()=>mkBs(2,'d1',2,2,2,2),'|':()=>mkBs(2,'d1',2,2,2,3),'<':()=>mkBs(2,'d1',2,2,1),'>':()=>mkBs(2,'d1',2,2,2),'?':()=>mkBs(2,'d1',2,2,3),'[':()=>mkBs(2,'d1',2,1),']':()=>mkBs(2,'d1',2,2),'{':()=>mkBs(2,'d1',2,3),'+':()=>mkBs(2,'d1',1),'=':()=>mkBs(2,'d1',2),'~':()=>mkBs(2,'d1',3),'*':()=>mkBs(2,'d'),'(':()=>mkBs(2,'d1'),')':()=>mkBs(2,'d2'),'_':()=>mkBs(2,'d3'),'%':()=>mkBs(2,'a'),'^':()=>mkBs(2,'b'),'&':()=>mkBs(2,'c'),'0':()=>mkBs(0),'!':()=>mkBs(1),'@':()=>mkBs(2),'#':()=>mkBs(3),v:()=>mkDgL(0,0),w:()=>mkDgL(0,1),x:()=>mkDgL(.55,1),y:()=>mkDgL(1,1),'1':()=>mkDgX('a',1,-1),'2':()=>mkDgX('b',1,-1),'3':()=>mkDgX('c',1,-1),'4':()=>mkDgX('a',1,1),'5':()=>mkDgX('a',2,0),'6':()=>mkDgX('a',2,1),'7':()=>mkDgX('a',3,0),'8':()=>mkDgX('a',3,1),'9':()=>mkDgX('a',1,0),t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkSl(0),n:()=>mkSl(1),o:()=>{const G=new T.Group(),Q=mkSl(0);G.add(Q);const B=mkDgL(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),A:()=>mkPh3(),C:()=>mkDf2(),B:()=>{const G=new T.Group(),D=mkDf2();G.add(D);const B=mkPh3();B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);D.updateMatrixWorld(true);const db=new T.Box3().setFromObject(D);B.position.y=db.max.y-bb.min.y-.05;G.add(B);return G},b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1),'α':()=>mkTar(0),'β':()=>mkTar(1),'γ':()=>{const G=new T.Group(),Q=mkTar(0);Q.scale.setScalar(1.35);Q.userData.top*=1.35;G.add(Q);const B=mkCb(1,0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G}}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={'.':()=>mkBs(2,'d1',2,2,2,1,1),',':()=>mkBs(2,'d1',2,2,2,1,2),'$':()=>mkBs(2,'d1x',2,2,2,1,2),z:()=>mkQk(0),'}':()=>mkQk(0,1.35),'\\':()=>mkQk(0,1.7),"'":()=>{const G=new T.Group(),Q=mkQk(0);G.add(Q);const B=mkLg(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'"':()=>mkBs(2,'d1ry'),'`':()=>mkBs(2,'d1y'),'-':()=>mkBs(2,'d1',2,2,2,1,3),';':()=>mkBs(2,'d1',2,2,2,1),':':()=>mkBs(2,'d1',2,2,2,2),'|':()=>mkBs(2,'d1',2,2,2,3),'<':()=>mkBs(2,'d1',2,2,1),'>':()=>mkBs(2,'d1',2,2,2),'?':()=>mkBs(2,'d1',2,2,3),'[':()=>mkBs(2,'d1',2,1),']':()=>mkBs(2,'d1',2,2),'{':()=>mkBs(2,'d1',2,3),'+':()=>mkBs(2,'d1',1),'=':()=>mkBs(2,'d1',2),'~':()=>mkBs(2,'d1',3),'*':()=>mkBs(2,'d'),'(':()=>mkBs(2,'d1'),')':()=>mkBs(2,'d2'),'_':()=>mkBs(2,'d3'),'%':()=>mkBs(2,'a'),'^':()=>mkBs(2,'b'),'&':()=>mkBs(2,'c'),'0':()=>mkBs(0),'!':()=>mkBs(1),'@':()=>mkBs(2),'#':()=>mkBs(3),v:()=>mkDgL(0,0),w:()=>mkDgL(0,1),x:()=>mkDgL(.55,1),y:()=>mkDgL(1,1),'1':()=>mkDgX('a',1,-1),'2':()=>mkDgX('b',1,-1),'3':()=>mkDgX('c',1,-1),'4':()=>mkDgX('a',1,1),'5':()=>mkDgX('a',2,0),'6':()=>mkDgX('a',2,1),'7':()=>mkDgX('a',3,0),'8':()=>mkDgX('a',3,1),'9':()=>mkDgX('a',1,0),t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkSl(0),n:()=>mkSl(1),o:()=>{const G=new T.Group(),Q=mkSl(0);G.add(Q);const B=mkDgL(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),A:()=>mkPh3(),C:()=>mkDf2(),B:()=>{const G=new T.Group(),D=mkDf2();G.add(D);const B=mkPh3();B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);D.updateMatrixWorld(true);const db=new T.Box3().setFromObject(D);B.position.y=db.max.y-bb.min.y-.05;G.add(B);return G},b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1),'α':()=>mkTar(0),'β':()=>mkTar(1),'γ':()=>{const G=new T.Group(),Q=mkTar(0);Q.scale.setScalar(1.35);Q.userData.top*=1.35;G.add(Q);const B=mkCb(1,0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'δ':()=>mkLc(),'ε':()=>mkShd(0),'ζ':()=>mkCh(0),'θ':()=>mkCh(1),'ι':()=>mkShd(1),'η':()=>{const G=new T.Group(),Q=mkCh(0);G.add(Q);const B=mkLc({shield:1});B.position.set(0,Q.userData.top+.02,.55);G.add(B);const g=gatDouble(B,.8);g.position.set(-2.0,.75,.9);const l=gatSingle(B,.8);l.position.set(-1.3,3.35,.1);return G}}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);
