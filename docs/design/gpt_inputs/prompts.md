@@ -110,3 +110,23 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Quake（ドライブ・Legion とセット。画像は quake_blockout.png と style_legion.webp）
+
+```
+Concept art turnaround sheet of a mech LOWER BODY (pelvis and two reverse-jointed legs) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), left side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable jumping war machine and ADD plenty of surface detail: panel lines, bolts, vents, weld seams, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for style: it is the upper body that sits on these legs. These legs are a standard walker frame that front-line engineers rebuilt into reverse-jointed jumping legs. Same cream armor plates on a dark gunmetal frame, orange accent stripes, small warm amber indicator lights only (NO cyan or blue), stenciled warning markings and hazard stripes, heavy wear: scratches, chipped edges, grime, a few welded patch plates.
+
+Key layout (must match the blockout):
+- A wide pelvis block with a round dark mounting ring on top, where the upper body sits, and a short side thruster pod on the outer side of each hip.
+- Reverse-jointed (digitigrade, bird-like) legs: a short thick thigh angled forward to the knee, a long shin running back and down to a high backward-pointing hock joint, then a long metatarsal raking forward and down to the foot.
+- A fat jump piston behind each metatarsal.
+- Big, wide feet: three splayed armored toes forward and a heel spur pointing back.
+- On the back of the pelvis: a jump-jet pack with two large bell nozzles pointing straight down, clearly visible in the back view.
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
