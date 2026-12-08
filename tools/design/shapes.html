@@ -1144,7 +1144,8 @@ function mkSmelt(){wpal();const R=new T.Group(),HOT=GL(0xff5a2a,0xff3010),WHT=GL
    - insulator stack: white ceramic discs on the column (they keep the high voltage off the frame)
    - spinning coils: three copper coil rings around the column (they spin up while firing)
    - electrode head: a hexagonal head with three straight jointed electrode arms at 120 degrees, each ending in a copper ball electrode (the arcs jump between the balls) */
-function mkArc(){wpal();const R=new T.Group(),CU=M(0xc07a40,.3,.85),BL=GL(0x9fd4ff,0x2a7cff),CE=M(0xf2f0ea,.25,0);
+// Arc Chain 案C（二股フォーク）。比べるために残している
+function mkArcFork(){wpal();const R=new T.Group(),CU=M(0xc07a40,.3,.85),BL=GL(0x9fd4ff,0x2a7cff),CE=M(0xf2f0ea,.25,0);
  box(R,.5,.54,.75,P.D,0,0,-.35);box(R,.54,.07,.65,P.A,0,.3,-.35);box(R,.18,.03,.65,P.O,0,.35,-.35);for(const sx of[-1,1])for(let k=0;k<4;k++)box(R,.03,.035,.4,P.T,sx*.26,-.12+k*.07,-.4);
  for(const sx of[-1,1]){box(R,.03,.14,.22,P.T,sx*.26,.14,-.12);for(let k=0;k<3;k++)sph(R,.02,BL,sx*.28,.14,-.19+k*.07)}
  cyl(R,.18,.18,.45,P.A,0,0,-.95,Math.PI/2,0,0,16);cyl(R,.19,.19,.06,P.O,0,0,-.8,Math.PI/2,0,0,16);cyl(R,.11,.11,.05,P.D,0,0,-1.19,Math.PI/2,0,0,16);box(R,.22,.05,.04,P.D,0,0,-1.23);
@@ -1157,6 +1158,20 @@ function mkArc(){wpal();const R=new T.Group(),CU=M(0xc07a40,.3,.85),BL=GL(0x9fd4
   box(R,.22,.2,.2,P.D,0,sy*.36,1.75);sph(R,.08,BL,0,sy*.27,1.78)}
  cyl(R,.05,.05,.25,P.D,0,0,.8,Math.PI/2);sph(R,.07,BL,0,0,.95);
  box(R,.1,.36,.5,P.D,.3,-.04,-.35);return R}
+function mkArc(){wpal();const R=new T.Group(),CU=M(0xc07a40,.3,.85),BL=GL(0x9fd4ff,0x2a7cff),CE=M(0xf2f0ea,.25,0);
+ box(R,.5,.5,.75,P.D,0,0,-.35);box(R,.54,.07,.65,P.A,0,.28,-.35);box(R,.18,.03,.65,P.O,0,.33,-.35);for(const sx of[-1,1])for(let k=0;k<4;k++)box(R,.03,.035,.4,P.T,sx*.26,-.12+k*.07,-.45);
+ for(const sx of[-1,1]){box(R,.03,.12,.2,P.T,sx*.26,.14,-.1);for(let k=0;k<3;k++)sph(R,.02,BL,sx*.28,.14,-.16+k*.06);
+  cyl(R,.09,.09,.55,P.A,sx*.3,-.17,-.3,Math.PI/2,0,0,12);cyl(R,.095,.095,.04,P.O,sx*.3,-.17,-.12,Math.PI/2,0,0,12);cyl(R,.05,.05,.04,P.D,sx*.3,-.17,.0,Math.PI/2,0,0,12);tube(R,[[sx*.3,-.17,.02],[sx*.25,-.12,.12],[sx*.12,-.08,.18]],.025,P.D)}
+ cyl(R,.18,.18,.45,P.A,0,0,-.95,Math.PI/2,0,0,16);cyl(R,.19,.19,.06,P.O,0,0,-.8,Math.PI/2,0,0,16);cyl(R,.11,.11,.05,P.D,0,0,-1.19,Math.PI/2,0,0,16);box(R,.22,.05,.04,P.D,0,0,-1.23);
+ cyl(R,.24,.24,.12,P.T,0,0,.08,Math.PI/2,0,0,8);
+ for(let k=0;k<3;k++)cyl(R,.2,.2,.05,CE,0,0,.18+k*.08,Math.PI/2,0,0,16);
+ cyl(R,.22,.22,.08,P.A,0,0,.42,Math.PI/2,0,0,16);cyl(R,.16,.16,.8,P.D,0,0,.86,Math.PI/2,0,0,16);for(let k=0;k<16;k++)add(R,new T.TorusGeometry(.17,.018,6,20),CU,0,0,.5+k*.047);cyl(R,.22,.22,.08,P.A,0,0,1.3,Math.PI/2,0,0,16);
+ for(const sy of[-1,1])box(R,.05,.04,.95,P.T,0,sy*.21,.86);for(const sx of[-1,1])box(R,.04,.05,.95,P.T,sx*.21,0,.86);
+ cyl(R,.12,.08,.2,P.D,0,0,1.44,Math.PI/2,0,0,8);
+ add(R,new T.TorusGeometry(.4,.1,12,32),P.A,0,0,1.5);add(R,new T.TorusGeometry(.4,.035,8,32),BL,0,0,1.6);add(R,new T.TorusGeometry(.5,.02,6,32),P.O,0,0,1.5);
+ for(let q=0;q<3;q++){const an=q/3*Math.PI*2+Math.PI/2,g=grp(R,0,0,1.5,0,0,an-Math.PI/2);box(g,.06,.3,.06,P.D,0,.17,0);box(g,.08,.08,.12,P.D,0,.4,.1);sph(g,.06,BL,0,.4,.18)}
+ cyl(R,.03,.03,.35,P.T,0,0,1.7,Math.PI/2);sph(R,.08,BL,0,0,1.88);
+ box(R,.1,.36,.5,P.D,.31,-.04,-.35);return R}
 /* Behemoth (heavy howitzer, same layout as the current model): blocky receiver, 6-round revolver cylinder on the outer side, one long barrel with recoil sleeve, collar and a squared muzzle brake */
 function mkBehe(){wpal();const R=new T.Group();
  box(R,.85,.85,1.15,P.D,0,0,0);box(R,.89,.12,.9,P.O,0,.47,-.05);box(R,.9,.5,.08,P.A,0,.05,.57);box(R,.5,.25,.7,P.D,0,-.55,0);box(R,.06,.4,.8,P.A,.46,0,0);
