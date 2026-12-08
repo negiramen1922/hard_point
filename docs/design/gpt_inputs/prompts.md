@@ -443,20 +443,21 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Swarm（軽・追尾ミサイル12発。少し見直し。画像は swarm_blockout.png）
+## Swarm（軽・追尾ミサイル12発。今の見た目のまま、前のフタを左右開きに（上のセンサーとかぶらないように）。画像は swarm_blockout.png）
 
 ```
-Concept art turnaround sheet of a light homing missile launcher for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the cells (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a light homing-missile launcher box for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the cells (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, hinges, small hatches.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: dark gunmetal armor box with bright orange armor plates on both sides, chamfered edges, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- A squarish box launcher with EXACTLY TWELVE missile cells in three rows of four (4 x 3), orange missile noses showing.
-- An armored front hatch split in two halves, shown OPEN: the top half hinged up and the bottom half hinged down, like a mouth.
-- One small round lock-on sensor eye on top, glowing warm amber (NOT cyan).
-- Flat closed back plate, cream side plates. Nothing sticking out of the sides except a slim mounting rail.
+- A wide, chamfered launcher box.
+- Front face: EXACTLY TWELVE square missile cells in a 4 x 3 grid (four across, three rows), each with an orange missile nose inside.
+- The armored front hatch is split into TWO doors, LEFT and RIGHT, hinged on the left and right vertical edges of the front face, shown swung wide OPEN outward like cabinet doors so all twelve cells are visible. The doors open sideways, NOT up and down.
+- On top: a seeker head with one round amber lens facing forward and a thin short antenna. Nothing covers it.
+- A mounting block underneath the box. Plain armored back panel.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.

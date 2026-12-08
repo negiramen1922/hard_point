@@ -1099,12 +1099,16 @@ function mkVolley(){wpal();const R=new T.Group(),W=.8,H=.8,D=1.4,sp=.23;
   cyl(R,.08,.06,.06,P.T,x,y,-D/2-.32,Math.PI/2,0,0,12)}
  box(R,W-.1,H-.1,.4,P.D,0,0,-D/2-.1);box(R,W-.06,.06,.42,P.T,0,H/2-.08,-D/2-.1);
  box(R,.1,.4,.7,P.D,W/2+.07,-.05,0);sph(R,.03,P.G,-.25,H/2+.1,-.3);return R}
-/* Swarm: 3 x 4 = 12 cells, armored front hatch split in two and hinged open (up / down), one amber lock-on eye on top */
-function mkSwarm(){wpal();const R=new T.Group(),c=4,r=3,w=1.15,h=.9,d=1.0;
- box(R,w,h,d,P.D,0,0,0);box(R,w+.06,.1,d,P.A,0,h/2+.02,0);for(const s of[-1,1])box(R,.06,h,d,P.A,s*(w/2+.03),0,0);
- for(let i=0;i<c;i++)for(let j=0;j<r;j++){const x=(i-(c-1)/2)*w/c*.92,y=(j-(r-1)/2)*h/r*.9;box(R,w/c*.7,h/r*.68,.06,P.T,x,y,d/2+.01,0,0,0,.02);add(R,new T.ConeGeometry(.07,.16,10),P.O,x,y,d/2+.07,Math.PI/2)}
- const t=grp(R,0,h/2+.02,d/2);box(t,w,.05,.42,P.A,0,.2,.12,-1.2);const b=grp(R,0,-h/2-.02,d/2);box(b,w,.05,.36,P.A,0,-.17,.1,1.2);
- box(R,.34,.18,.34,P.D,-.2,h/2+.14,-.1);sph(R,.09,P.G,-.2,h/2+.2,.05,1,1,.6);box(R,.12,.5,.6,P.D,w/2+.12,0,-.1);box(R,w*.9,h*.8,.06,P.D,0,0,-d/2-.03);return R}
+/* Swarm (light, 12 homing missiles; same look as the current model): dark chamfered launcher box, orange armor plates on both sides, 4 x 3 = 12 cells,
+   armored front hatch split in two LEFT / RIGHT doors hinged at the side edges and swung open outward (so the sensor on top stays clear),
+   seeker head with one amber lens and a short antenna on top, mount block underneath */
+function mkSwarm(){wpal();const R=new T.Group(),c=4,r=3,w=1.15,h=.85,d=1.0;
+ box(R,w,h,d,P.D,0,0,0);box(R,w-.1,h-.1,.04,P.T,0,0,d/2+.01);
+ for(const sx of[-1,1]){box(R,.06,h-.2,d-.2,P.O,sx*(w/2+.03),0,0);for(const y of[-.25,.25])sph(R,.025,P.T,sx*(w/2+.07),y,.3)}
+ for(let i=0;i<c;i++)for(let j=0;j<r;j++){const x=(i-(c-1)/2)*w/c*.92,y=(j-(r-1)/2)*h/r*.9;box(R,w/c*.72,h/r*.7,.06,P.D,x,y,d/2+.03);add(R,new T.ConeGeometry(.07,.16,10),P.O,x,y,d/2+.09,Math.PI/2)}
+ for(const sx of[-1,1]){const g=grp(R,sx*(w/2+.09),0,d/2+.02,0,sx*1.85,0);box(g,w/2,h-.04,.05,P.D,-sx*w/4,0,.02);box(g,w/2-.12,h-.2,.03,P.O,-sx*w/4,0,.055);for(const y of[-.3,0,.3])cyl(g,.03,.03,.1,P.T,0,y,0)}
+ box(R,.4,.2,.42,P.D,0,h/2+.1,.15);cyl(R,.09,.09,.05,P.D,0,h/2+.12,.37,Math.PI/2);sph(R,.08,P.G,0,h/2+.12,.39,1,1,.6);cyl(R,.015,.015,.35,P.D,.13,h/2+.37,.0);
+ box(R,.36,.3,.5,P.D,0,-h/2-.15,-.05);box(R,w-.1,h-.1,.05,P.T,0,0,-d/2-.02);sph(R,.03,P.G,.35,h/2+.02,-.3);return R}
 /* Solar Lance (heavy): thick capacitor body ringed with cooling fins at the back, forked twin-rail muzzle at the front; glows amber between the rails when charged */
 function mkSolar(){wpal();const R=new T.Group();
  cyl(R,.42,.42,1.3,P.D,0,0,-.35,Math.PI/2);box(R,.7,.22,1.1,P.A,0,.38,-.35);
