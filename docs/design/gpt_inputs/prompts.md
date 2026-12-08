@@ -602,3 +602,24 @@ Not gory and not creepy: NO wet flesh, NO veins, NO slime, NO extra eyes. It sho
 
 Clean, even studio lighting, no strong shadows, no text, no logos.
 ```
+
+## Surtling v3 / Garm v3（最初に作ったときの元絵から三面図）— 2026-12-08
+ユーザーが今のモデルを作ったときの元絵を見つけた（`surtling_concept.webp`／`garm_concept.webp`、どちらも斜め1枚）。**これをそのまま使う**。GPT には元絵1枚だけ添付して、同じデザインの 2x2 三面図にさせる。
+
+### Surtling v3（`surtling_concept.webp` を添付）
+```
+The attached image is the official concept art of an enemy from my game. Make a turnaround sheet of EXACTLY this creature: 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. The 3/4 front view should match the attached image.
+
+Keep the design 100% identical to the attached image: the same shapes, proportions, number of legs, faceted purple armour plates, the glowing orange honeycomb sac showing between the plates, the cyan glowing lines and eyes, the small head with fangs, the same colours and the same painted, stylized game-art finish. Do NOT add, remove or redesign anything. For the sides you cannot see in the attached image, continue the same design logically (the body is left-right symmetrical).
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
+
+### Garm v3（`garm_concept.webp` を添付）
+```
+The attached image is the official concept art of an enemy from my game. Make a turnaround sheet of EXACTLY this creature: 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. In the right side view the head points to the RIGHT of the image. The 3/4 front view should match the attached image.
+
+Keep the design 100% identical to the attached image: the same lean long-legged shape and proportions, the hook-shaped jaws, the yellow-green eye, the row of spikes along the spine, the long segmented tail curling up with cyan lights, the faceted purple armour plates over black body, the glowing cyan ribs and seams, the same colours and the same finish. Do NOT add, remove or redesign anything. For the sides you cannot see in the attached image, continue the same design logically (the body is left-right symmetrical).
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
