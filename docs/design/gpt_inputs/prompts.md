@@ -403,21 +403,21 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Breacher（軽・ショットガン。少し見直し。画像は breacher_blockout.png）
+## Breacher（軽・ポンプ式ショットガン。作り直し v2：外の予備弾をやめ、ちゃんとしたポンプ式に。画像は breacher_blockout.png）
 
 ```
 Concept art turnaround sheet of a light pump-action combat shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches, grip texture on the pump.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches.
 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
 
-Key layout (must match the blockout):
-- ONE single thick barrel (only one muzzle hole, NOT a double barrel).
-- A tube magazine under the barrel, a little shorter than it, with an orange end cap.
-- A chunky pump fore-end around the barrel and tube near the middle.
-- A boxy receiver at the back with a cream top plate and a flat armored rear cap.
-- On the outer side of the receiver, a shell holder with SIX spare shotgun shells lying flat, pointing forward, in two rows of three (orange shells with brass bases). The shells must NOT stand upright.
+Key layout (must match the blockout). It must read clearly as a classic PUMP-ACTION shotgun:
+- ONE single barrel (only one muzzle hole, NOT a double barrel) with a vented cream heat shield over its top half and a squared muzzle.
+- A full-length tube magazine directly under the barrel, almost as long as the barrel, joined to it by a clamp band near the muzzle, with an orange end cap. All shells are stored INSIDE this tube: NO spare shells on the outside of the gun.
+- The pump fore-end: a chunky ribbed cream sleeve that wraps around the tube magazine only (not the barrel), just in front of the receiver, with two thin action bars running back from it into the receiver. It is clearly a part that slides back and forth along the tube.
+- A long boxy receiver with cream side armor and an orange stripe on top, a rectangular ejection port on one side (a single spent orange shell visible inside it), a loading gate underneath, and a flat rear cap.
+- On the other side, a mounting plate and a small hydraulic ram running alongside the magazine tube, connected to the pump fore-end: the mech racks the pump with this ram.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
