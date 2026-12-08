@@ -484,22 +484,23 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Smelter（重・熱線。相手を熱して溶かすので白基調をやめた「炉」：黒い肋骨の中で赤く溶けた炉心＋銅の放熱板＋段々に細くなるノズル＋赤いレンズ帯3つ。画像は smelter_blockout.png。お椀の案は音響兵器に回した＝sonic_idea_blockout.png）
+## Smelter（重・熱線。相手を熱して溶かすので白基調をやめた「閉じた炉」：黒い装甲の殻と肋骨で炉心を隠し、すき間から赤い光が漏れる＋段々に細くなるノズル＋赤いレンズ帯3つ。画像は smelter_blockout.png。お椀の案は音響兵器に回した＝sonic_idea_blockout.png）
 
 ```
 Concept art turnaround sheet of a heavy heat-ray weapon that cooks and melts its target, for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines have organic, bone-like curves. 2x2 grid on plain white background: front view looking at the nozzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD plenty of detail: heat-resistant plating, rivets, small vents, scorch marks, heat haze glow.
 
-Finish: dark graphite and black heat-resistant ceramic metal, burnished copper heat-sink fins, molten orange-red glowing core, heat-tinted metal (gold to purple-blue temper colors) near the nozzle tip, soot and scorch marks. NOT white, no white armor.
+Finish: dark graphite and black heat-resistant ceramic metal, molten orange-red glow, heat-tinted metal (gold to purple-blue temper colors) near the nozzle tip, soot and scorch marks. NOT white, no white armor.
 
-Key layout (must match the blockout). It looks like a furnace:
-- In the middle, a big glowing molten orange-red core (egg-shaped), clearly visible.
-- The core is held inside a dark rib cage: SIX thick curved dark ribs wrapped around it like bones, open at the bottom, joined by a spine bar along the top and a flat dark belly plate underneath.
-- Burnished copper heat-sink fins fanning out from both sides of the rib cage.
+Key layout (must match the blockout). It looks like a closed furnace:
+- The body is a dark egg-shaped armored shell. The molten core inside is HIDDEN by the shell; it is NOT exposed.
+- SIX thick curved dark ribs wrap around the shell like bones (open at the bottom), joined by a spine bar along the top and a flat dark belly plate underneath.
+- Between the ribs, only THIN slits glow molten orange-red, as if the heat inside is leaking out.
 - A dark rounded rear cap.
 - In front, a short heavy dark nozzle with an octagonal cross-section that narrows in THREE steps; at each step a red-glowing lens band. The last step is heat-tinted (gold to purple-blue), ending in a white-hot glowing emitter.
 - A small dark mounting block on one side.
+- NO copper fins or anything sticking out diagonally from the sides.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
