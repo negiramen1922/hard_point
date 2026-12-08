@@ -9,7 +9,8 @@
 
 ### 公開すると本番にも出るもの
 
-- ドライブごとに、前進に対する横移動・後退の速さを設定（今までは全方向同じ速さ）：Strider・Grasshopper（Quake）・Rex・Slider（歩行）横90%・後退75%／Tarantula 横100%・後退90%／Dragonfly 横100%・後退85%／Centaur 横60%・後退50%／Juggernaut 後退 60%→70%（横には動けない）／Slider のタイヤ走行は今まで通り（前進180%・横なし・後退63%）
+- 作り直した機体のロゴ（ステッカー）の位置が本番では古いモデル用のままだったのを修正（Vanguard・Phantom・Cerberus・Legion・Bastion・Lancelot・Dragoon／Strider・Quake・Juggernaut・Tarantula・Chariot・Slider・Dragonfly）
+- Juggernaut：後退の速さ 前進の60%→70%
 - 出撃の降下演出：着地したあと、ビーコンのドームが機体の足元に約3秒残っていたのを、地面に沈んで消えるように
 - Dragonfly の音を、プロペラの音 → キーーンと鳴るジェットエンジンの音に（止まっているときは低め、動くと上がり、Flight 中はさらに高く。音の高さはゆっくり上がり下がりする）
 
