@@ -484,21 +484,21 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Smelter（重・照射レーザー。形から考え直し。画像は smelter_blockout.png）
+## Smelter（重・熱線。Helix 製：ソーラーランスの兄弟。短く太い「目」：白い殻＋背中の放熱エラ＋八角形の集光ベル＋赤いレンズ3枚。画像は smelter_blockout.png）
 
 ```
-Concept art turnaround sheet of a heavy continuous-beam laser projector for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the dish (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a heavy heat-ray emitter for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the dish (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy energy weapon and ADD plenty of surface detail: panel lines, bolts, coolant pipes, armor plate edges, small hatches, heat-discolored metal.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled heat warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, thin glowing cyan light lines, red-hot orange-red glow for the heat parts, light wear and scratches (not heavily rusted).
 
 Key layout (must match the blockout):
-- At the front, a big round CONCAVE focusing dish (like a searchlight reflector) opening forward, with a thick dark rim.
-- In the centre of the dish, a short emitter spike held by three thin struts, with a warm amber glowing lens at the bottom of the dish.
-- Behind the dish, a short thick neck, then a boxy rear body wrapped in a stack of thin vertical radiator plates (like a heat sink), with an orange top plate.
-- It must NOT look like a drill or a cone: the front is a wide open dish.
-- No beam or energy effects in the air: just the weapon, with its amber lights.
+- At the back, a smooth, rounded, beetle-like white shell (curved, organic, almost seamless), with a thin glowing cyan slit along each side, a dark rounded rear cap and a dark curved belly.
+- Across the top of the shell, FIVE dark curved heat-sink gills (like ribs or fish gills), with red-hot orange-red glow showing in the gaps between them.
+- A short, thick dark octagonal neck leads forward into a wide OCTAGONAL bell: a concave white focusing dish that opens toward the front, with a thick dark octagonal rim and a thin cyan line just inside the rim.
+- In the centre of the dish, a short dark stalk pointing forward, carrying THREE stacked round red-glowing lens discs (largest at the back, smallest at the front) and a small white-hot glowing emitter tip at the very front.
+- A small dark mounting block on one side of the shell.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.

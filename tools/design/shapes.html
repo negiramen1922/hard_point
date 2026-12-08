@@ -1120,14 +1120,18 @@ function mkSolar(){wpal();const R=new T.Group(),CY=GL(0x9ff2ff,0x30c8ff),WH=P.W;
  cyl(R,.035,.035,2.3,CY,0,0,2.55,Math.PI/2);
  for(let k=0;k<3;k++){const z=2.0+k*.55,r=.36-k*.05;add(R,new T.TorusGeometry(r,.055,6,8),P.D,0,0,z,0,0,Math.PI/8);add(R,new T.TorusGeometry(r-.05,.015,6,8),CY,0,0,z,0,0,Math.PI/8)}
  sph(R,.1,CY,0,0,3.82);box(R,.12,.35,.7,P.D,.36,-.05,.3);return R}
-/* Smelter (heavy): big concave focusing dish at the front with the emitter at its centre, stacked radiator plates behind that glow red-hot as it fires */
-function mkSmelt(){wpal();const R=new T.Group();
- box(R,.8,.8,1.1,P.D,0,0,-.4);box(R,.84,.16,.9,P.A,0,.42,-.4);
- for(let k=0;k<6;k++){const z=-.85+k*.15;box(R,1.2,1.05,.05,P.T,0,0,z)}box(R,.5,.06,.9,P.O,0,.53,-.47);
- cyl(R,.3,.3,.4,P.D,0,0,.35,Math.PI/2);add(R,new T.CylinderGeometry(.62,.32,.4,24,1,true),P.A,0,0,.72,Math.PI/2).material.side=T.DoubleSide;
- cyl(R,.32,.32,.04,P.G,0,0,.54,Math.PI/2);add(R,new T.TorusGeometry(.63,.05,8,32),P.D,0,0,.92);
- cyl(R,.05,.08,.4,P.T,0,0,.75,Math.PI/2);sph(R,.07,P.G,0,0,.95);for(let k=0;k<3;k++){const a=k/3*Math.PI*2+Math.PI/2;cyl(R,.025,.025,.5,P.D,Math.cos(a)*.35,Math.sin(a)*.35,.75,Math.PI/2+.0,0,0)}
- box(R,.14,.5,.7,P.D,.48,-.05,-.4);return R}
+/* Smelter (heavy heat ray, Helix Biodynamics = sci-fi, organic; sibling of the Solar Lance but short and heavy):
+   a smooth white beetle-like shell with a cyan slit on each side, five dark heat-sink gills across its back that glow red-hot between them (they heat up as it fires),
+   a short dark neck into a wide octagonal white bell (a concave focusing dish) with a dark rim and cyan inner line,
+   a stalk in the centre of the bell carrying three stacked red lens discs (they glow hotter as it fires) and a white-hot emitter tip */
+function mkSmelt(){wpal();const R=new T.Group(),CY=GL(0x9ff2ff,0x30c8ff),HOT=GL(0xff6a3a,0xff3010),WH=P.W;
+ sph(R,.48,WH,0,0,-.25,1,.85,1.5);sph(R,.3,P.D,0,-.22,-.3,1.2,.7,1.8);sph(R,.25,P.D,0,0,-.95,1,1,.5);for(const sx of[-1,1])sph(R,.05,CY,sx*.47,.02,-.2,.3,1,7);
+ for(let k=0;k<5;k++){const z=-.65+k*.2;box(R,.86,.05,.1,P.D,0,.36+Math.sin(k/4*Math.PI)*.05,z);box(R,.8,.04,.06,HOT,0,.32+Math.sin(k/4*Math.PI)*.05,z+.1)}
+ cyl(R,.24,.28,.35,P.D,0,0,.55,Math.PI/2,0,0,8);
+ const bg=new T.CylinderGeometry(.58,.26,.5,8,1,true);bg.rotateY(Math.PI/8);bg.rotateX(Math.PI/2);const bell=add(R,bg,WH,0,0,.95);bell.material=bell.material.clone();bell.material.side=T.DoubleSide;
+ add(R,new T.TorusGeometry(.6,.055,6,8),P.D,0,0,1.2,0,0,Math.PI/8);add(R,new T.TorusGeometry(.53,.015,6,8),CY,0,0,1.19,0,0,Math.PI/8);
+ cyl(R,.05,.05,.8,P.D,0,0,1.15,Math.PI/2);for(let k=0;k<3;k++)cyl(R,.2-k*.04,.2-k*.04,.035,HOT,0,0,.95+k*.18,Math.PI/2,0,0,16);sph(R,.07,GL(0xfff2d0,0xffd090),0,0,1.56);
+ box(R,.12,.35,.6,P.D,.5,-.05,-.3);return R}
 /* Arc Chain (light): rear capacitor canister (pulled out to reload), a column of white ceramic insulator discs, three thick electrodes at the front with an amber ring at their root */
 function mkArc(){wpal();const R=new T.Group();
  box(R,.5,.55,.7,P.D,0,0,-.35);box(R,.54,.12,.6,P.A,0,.3,-.35);cyl(R,.2,.2,.55,P.A,0,0,-.95,Math.PI/2);cyl(R,.22,.22,.06,P.O,0,0,-.75,Math.PI/2);cyl(R,.12,.12,.06,P.D,0,0,-1.24,Math.PI/2);
