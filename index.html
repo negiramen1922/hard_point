@@ -716,7 +716,7 @@ function mkRng(a){a>>>=0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|
 const hs=str=>{let h=2166136261;for(let i=0;i<str.length;i++)h=Math.imul(h^str.charCodeAt(i),16777619);return h>>>0};
 // fixed layouts / spawns: change a seed here to re-roll that layout
 let MAP='deadcity';// the map being played (also drives the home / hangar backdrop)
-const SEEDS={deadcity:{ruins:[0,1,2,3],boss:[0,1,2,3]},desert:{ruins:[0,0,0,0],boss:[0,0,0,0]},harbor:{ruins:[0,0,0,0],boss:[0,0,0,0]}};
+const SEEDS={deadcity:{ruins:[0,1,2,3],boss:[0,1,2,3]},desert:{ruins:[0,0,0,0],boss:[0,0,0,0]},harbor:{ruins:[0,0,0,0],boss:[0,0,0,0]},canyon:{ruins:[0,0,0,0],boss:[0,0,0,0]}};
 const seedOf=(what,n,k)=>hs(`${MAP}:${what}:${n}:${k||0}`);
 const M_SCALE=2.5; // world unit -> displayed metres (mech is about 13m tall, War Robots scale)
 const fmt=n=>Math.max(0,Math.ceil(n*100)).toLocaleString();const dN=n=>Math.round(n*100).toLocaleString();/* damage as shown in game (x100, like HP) */
@@ -923,6 +923,7 @@ let reliefK=null;function setRelief(kind){if(reliefK===kind+'|'+ARENA)return;rel
   for(let i=0;i<P.count;i++){const x=P.getX(i),z=-P.getY(i),r=Math.hypot(x,z);let h=0;
     if(kind==='desert'&&r>r0){const k=Math.min(1,(r-r0)/(r1-r0)),kk=k*k*(3-2*k),n=.5+.25*Math.sin(x*.021+1.3)*Math.cos(z*.017-.4)+.15*Math.sin(x*.047-z*.039+2)+.1*Math.sin(z*.083+x*.011),
       w=x*.8+z*.6+18*Math.sin(z*.013+x*.009),cr=Math.abs(Math.sin(w*.045)),rd=Math.pow(1-cr,2.2)*(.5+n);h=kk*(1.5+7*n+5*rd)}
+    if(kind==='canyon'&&r>r0){const k=Math.min(1,(r-r0)/(r1-r0)),n=.5+.3*Math.sin(x*.03+.7)*Math.cos(z*.025-1.1)+.2*Math.sin(x*.07-z*.05);const hh=k*(28+22*n);h=Math.floor(hh/6)*6+Math.min(1,(hh%6)/1.2)*1.2}
     P.setZ(i,h)}
   P.needsUpdate=true;ground.geometry.computeVertexNormals();ground.geometry.computeBoundingSphere()}
 const grid=new THREE.GridHelper(600,150,0x4a3a2a,0x3d2f22);grid.position.y=.01;scene.add(grid);
@@ -933,7 +934,8 @@ const blds=[];let levelG=null;
 const LM=[M(0x6a6258),M(0x56524c),M(0x76675a),M(0x221e1b),M(0x5e5246),M(0x7a3a1e),M(0x9a5030),M(0x4a3426),M(0x7e7262),M(0x8a2a12),
   /*10- desert*/M(0xc29563),M(0xb07e4c),M(0x7e5838),M(0xe0d4b8),M(0x48423b),M(0x3a2c26),new THREE.MeshBasicMaterial({color:0xff6a1a}),M(0xb98a58),M(0x9a6c42),
   /*19- harbor*/M(0xe9eff3),M(0xa8d2e4),M(0xa8402e),M(0x2e5c8c),M(0xcfa232),M(0x3e6e52),M(0x505860),M(0x9aa2a8),M(0xd8a224),M(0x6e7880),
-  /*29 sea*/M(0x1a3244),/*30 the ground's own material (dunes)*/mat.ground];
+  /*29 sea*/M(0x1a3244),/*30 the ground's own material (dunes)*/mat.ground,
+  /*31- canyon*/M(0x9a5a3a),M(0x5e3a2a),M(0xb87a48),M(0x5a5e62),M(0x3a3430),M(0xd8a028),new THREE.MeshBasicMaterial({color:0x58e0ff}),M(0x6a4a30)];
 const _m4=new THREE.Matrix4(),_eu=new THREE.Euler(),_q=new THREE.Quaternion(),_sc=new V(1,1,1),_ps=new V();let SB=null;
 function sgeo(g,mi,x,y,z,rx,ry,rz){g=g.index?g.toNonIndexed():g;_eu.set(rx||0,ry||0,rz||0);_q.setFromEuler(_eu);_m4.compose(_ps.set(x,y,z),_q,_sc);g.applyMatrix4(_m4);SB[mi].push(g)}
 function sbox(w,h,d,mi,x,y,z,rx,ry,rz){sgeo(new THREE.BoxGeometry(w,h,d),mi,x,y,z,rx,ry,rz)}
@@ -1018,6 +1020,7 @@ function propsAoe(pos,r,dmg){for(const pr of props){if(!pr.alive)continue;const 
 const THEME={deadcity:{bg:0x3a1c12,bgB:0x2e100a,gr:0x3b2e23,grB:0x3a2620,grid:false,fog:[60,235],hemi:[0xffd2b0,0x2a1810,.8],hemiB:[0xffb890,0x2a120a,.8],sun:[0xff9a5a,1.05],sunB:[0xff7a3a,1.1]},
   desert:{bg:0xcdae80,bgB:0x6a3e2a,gr:0xa67c50,grB:0x4e3428,grid:false,fog:[80,290],fogB:[60,220],hemi:[0xffeedd,0x7a5a3c,.6],hemiB:[0xffc89a,0x3a2018,.8],sun:[0xfff0d2,.7],sunB:[0xff9a5a,.95]}};
 THEME.harbor={bg:0xb9c7d2,bgB:0x56687a,gr:0xa3b2bd,grB:0x9ab8cc,grid:false,fog:[60,240],fogB:[50,200],hemi:[0xf0f6ff,0x6a7a88,.8],hemiB:[0xc8dcff,0x24303c,.85],sun:[0xf4f8ff,.7],sunB:[0xb0c8ff,.8]};
+THEME.canyon={bg:0xb07a58,bgB:0x6a3a28,gr:0x8a5a3c,grB:0x5a3424,grid:false,fog:[70,260],fogB:[55,210],hemi:[0xffe2c8,0x6a3a24,.7],hemiB:[0xffb890,0x3a1a10,.8],sun:[0xffd8a8,.8],sunB:[0xff9a5a,.95]};
 let WXF=230;
 // ===== DEAD CITY dressing: gradient dusk sky with a smoke-dimmed sun, two layers of distant skyline (lit windows, smoke, fires), city-block ground =====
 const DC={sky:null,line:[],gtex:null,lines:{},gt:{}};
@@ -1053,6 +1056,11 @@ function skyLines(id){if(DC.lines[id])return DC.lines[id];const L=[];
     L.push(skyBand(330,85,-8,x=>{const rn=mkRng(22);x.fillStyle='rgba(150,98,64,.95)';for(let px=0;px<2100;){const w=60+rn()*180,h=25+rn()*110,b=256;
       x.beginPath();x.moveTo(px,b);let y=b-h;x.lineTo(px+w*.1,y);for(let k=1;k<5;k++)x.lineTo(px+w*(.1+k*.2),y+(rn()-.5)*10);x.lineTo(px+w*.95,y);x.lineTo(px+w,b);x.fill();
       x.fillStyle='rgba(120,74,48,.9)';x.fillRect(px+w*.1,y+h*.35,w*.85,3);x.fillStyle='rgba(150,98,64,.95)';px+=w+rn()*120}}))
+  }else if(id==='canyon'){ // far canyon rims in layers, a haze of dust in the gorge
+    L.push(skyBand(368,120,0,x=>{const rn=mkRng(41);x.fillStyle='rgba(176,110,80,.9)';for(let px=-40;px<2100;){const w=120+rn()*260,h=70+rn()*110,b=256;x.beginPath();x.moveTo(px,b);let y=b-h;x.lineTo(px+w*.05,y);for(let k=1;k<6;k++){y+=(rn()-.5)*16;x.lineTo(px+w*(k/6),y)}x.lineTo(px+w,y+10);x.lineTo(px+w,b);x.fill();px+=w*(.7+rn()*.3)}
+      const g=x.createLinearGradient(0,100,0,256);g.addColorStop(0,'rgba(220,160,120,0)');g.addColorStop(1,'rgba(220,160,120,.4)');x.fillStyle=g;x.fillRect(0,100,2048,156)}));
+    L.push(skyBand(332,92,-8,x=>{const rn=mkRng(42);for(let px=0;px<2100;){const w=80+rn()*200,h=40+rn()*120,b=256;x.fillStyle='rgba(122,64,42,.95)';x.fillRect(px,b-h,w,h);
+      x.fillStyle='rgba(90,46,30,.9)';for(let yy=b-h+12;yy<b;yy+=14+rn()*10)x.fillRect(px,yy,w,3);px+=w+rn()*40}}))
   }else if(id==='harbor'){ // icy mountains far away, then the dark line of cranes and warehouses with a few lit windows
     L.push(skyBand(368,120,0,x=>{const rn=mkRng(31);for(let px=-80;px<2150;){const w=160+rn()*300,h=60+rn()*140,b=256,pk=px+w*(.35+rn()*.3);
       x.fillStyle='rgba(150,170,190,.9)';x.beginPath();x.moveTo(px,b);x.lineTo(pk,b-h);x.lineTo(px+w,b);x.fill();
@@ -1198,7 +1206,8 @@ mat.ground.customProgramCacheKey=()=>'gworld';
 // per-map dress: sky colours (horizon / middle / top / sun direction + colour), skyline bands, ground texture + tint
 const DRESS={deadcity:{n:[0x7a3418,0x2a1410,0x0c0810],b:[0x8a2a10,0x2a0e08,0x0c0608],sd:[-.55,.1,-.83],sc:0xff6a2a,g:()=>dcGround(),gt:[0xffffff,0xa89080],mk:'city',mkk:.7},
   desert:{n:[0xe6c899,0xc0a27c,0x6d8aa6],b:[0x8a4a2a,0x4a2418,0x1a0c0a],sd:[.4,.55,-.73],sc:0xfff0c0,sbc:0xff7a3a,g:()=>GROUND.sand(),gb:()=>GROUND.basalt(),gt:[0xffffff,0xffffff],mk:'sand',mkk:1},
-  harbor:{n:[0xc4d0da,0x9eacba,0x5a6c80],b:[0x7a8a9a,0x4a5866,0x1e2630],sd:[.6,.18,-.78],sc:0xe8f0ff,g:()=>GROUND.snow(),gt:[0xffffff,0xc8d4e0],mk:'snow',mkk:1}};
+  harbor:{n:[0xc4d0da,0x9eacba,0x5a6c80],b:[0x7a8a9a,0x4a5866,0x1e2630],sd:[.6,.18,-.78],sc:0xe8f0ff,g:()=>GROUND.snow(),gt:[0xffffff,0xc8d4e0],mk:'snow',mkk:1},
+  canyon:{n:[0xd8a07a,0xa86a4a,0x5a6a86],b:[0x9a4a2a,0x4a2418,0x1a0c0a],sd:[-.5,.45,-.74],sc:0xffe0b0,sbc:0xff8a4a,g:()=>GROUND.sand(),gt:[0xb89078,0x8a5a44],mk:'sand',mkk:1}};
 function mapDress(id,boss){setRelief(id);const D=DRESS[id],sky=D?dcSky():DC.sky;if(sky)sky.visible=!!D;for(const k in DC.lines)for(const c of DC.lines[k])c.visible=false;
   if(!D){mat.ground.map=null;GMK.value=0;mat.ground.needsUpdate=true;return}for(const c of skyLines(id))c.visible=true;
   const U=DC.sky.material.uniforms,C=boss?D.b:D.n;U.hor.value.setHex(C[0]);U.mid.value.setHex(C[1]);U.top.value.setHex(C[2]);U.sd.value.set(D.sd[0],D.sd[1],D.sd[2]).normalize();U.sc.value.setHex(boss&&D.sbc||D.sc);
@@ -1206,7 +1215,7 @@ function mapDress(id,boss){setRelief(id);const D=DRESS[id],sky=D?dcSky():DC.sky;
 function applyTheme(id,boss){const T=THEME[id]||THEME.deadcity,f=boss&&T.fogB||T.fog,h=boss&&T.hemiB||T.hemi,su=boss&&T.sunB||T.sun,bg=boss?T.bgB:T.bg;
   scene.fog.color.setHex(bg);scene.background.setHex(bg);scene.fog.near=f[0];scene.fog.far=f[1];WXF=f[1];mat.ground.color.setHex(boss?T.grB:T.gr);grid.visible=T.grid;
   hemi.color.setHex(h[0]);hemi.groundColor.setHex(h[1]);hemi.intensity=h[2];sun.color.setHex(su[0]);sun.intensity=su[1];
-  mapDress(id,boss);if(id==='deadcity'){sun.position.set(-55,30,-80);/* low red sun behind the smoke */}else if(id==='harbor')sun.position.set(60,18,-78);else sun.position.set(20,40,12)}
+  mapDress(id,boss);if(id==='deadcity'){sun.position.set(-55,30,-80);/* low red sun behind the smoke */}else if(id==='harbor')sun.position.set(60,18,-78);else if(id==='canyon')sun.position.set(-50,45,-70);else sun.position.set(20,40,12)}
 // ===== SCORCHED DUNES: sandstone buttes, giant fossils, crashed hulls, low dunes; the boss arenas are volcanic basalt =====
 function mesa(x,z,R,h,col,dark){const sides=6+Math.floor(rnd()*3),L=2+Math.floor(rnd()*3),cs=dark?[15,12,15]:[11,18,10];let y=0,r=R;
   for(let k=0;k<L;k++){const hh=h/L*(.8+rnd()*.4),top=r*(.8+rnd()*.12);sgeo(new THREE.CylinderGeometry(top,r,hh,sides),cs[k%3],x+(rnd()-.5)*.5,y+hh/2,z+(rnd()-.5)*.5,0,rnd()*3,0);y+=hh;r=top*(.93+rnd()*.05)}
@@ -1379,6 +1388,53 @@ function buildHarbor(boss,free){harborShip(levelG);
     for(let i=0;i<8;i++){const a=rnd()*TAU,rr=16+rnd()*(ARENA-26),x=Math.cos(a)*rr,z=Math.sin(a)*rr;if(!free(x,z,5.2,5.2,6)||Math.hypot(x,z+50)<18||Math.hypot(x,z-30)<16)continue;const ax=rnd()<.5;propBegin();container(x,z,ax,1,false);propEnd(x,z,ax?2.4*CK:1*CK,ax?1*CK:2.4*CK,2.1*CK,900,'wall')}
   }
 }
+// ===== RUST CANYON (name not final; test build only while MAPS rel:false): an abandoned open-pit mine in a canyon. Placeholder shapes until the models come.
+// Stepped quarry terraces for cover, rail lines with ore carts, conveyor towers, scaffolds, ore heaps with glowing crystals and a drill derrick;
+// the field is ringed by tall terraced canyon walls (setRelief). Boss arenas are the floor of the pit.
+const CY_C={rk:31,rd:32,och:33,st:34,rl:35,yl:36,ore:37,wd:38};
+function cyTerrace(x,z,w,d,h,ry,col){const T=2+Math.floor(rnd()*2);let y=0,ww=w,dd=d;
+  for(let k=0;k<T;k++){const hh=h/T;sbox(ww,hh,dd,k%2?CY_C.rk:CY_C.och,x,y+hh/2,z,0,ry,0);sbox(ww+.3,.25,dd+.3,CY_C.rd,x,y+hh-.1,z,0,ry,0);y+=hh;ww*=.72;dd*=.72}
+  for(let k=0;k<4;k++){const a=rnd()*TAU,R=.8+rnd()*1.6;sgeo(new THREE.DodecahedronGeometry(R,0),CY_C.rd,x+Math.cos(a)*(w*.55),R*.4,z+Math.sin(a)*(d*.55),rnd(),rnd(),rnd())}
+  if(col){const c=Math.abs(Math.cos(ry)),s=Math.abs(Math.sin(ry));blds.push({x,z,hw:(w*c+d*s)/2,hd:(w*s+d*c)/2,h:y})}}
+function cyRail(x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz),ry=Math.atan2(dx,dz),n=Math.floor(L/2.2);
+  for(const o of[-.75,.75])sbox(.18,.18,L,CY_C.rl,(x0+x1)/2+Math.cos(ry)*o,.12,(z0+z1)/2-Math.sin(ry)*o,0,ry,0);
+  for(let i=0;i<=n;i++){const t=i/n;sbox(2.3,.12,.4,CY_C.wd,x0+dx*t,.06,z0+dz*t,0,ry,0)}
+  return {ry}}
+function cyCart(x,z,ry,full){propBegin();sbox(2.2,1.3,3.2,CY_C.st,x,1.05,z,0,ry,0);sbox(2.4,.15,3.4,CY_C.rl,x,1.75,z,0,ry,0);
+  for(const [a,b] of[[-.8,-1],[.8,-1],[-.8,1],[.8,1]]){const c=Math.cos(ry),s=Math.sin(ry);sgeo(new THREE.CylinderGeometry(.38,.38,.25,10),CY_C.rl,x+c*a+s*b,.38,z-s*a+c*b,0,ry,Math.PI/2)}
+  if(full)for(let k=0;k<4;k++)sgeo(new THREE.DodecahedronGeometry(.55,0),k===2?CY_C.ore:CY_C.rd,x+(rnd()-.5)*1.2,1.8,z+(rnd()-.5)*1.8,rnd(),rnd(),0);
+  propEnd(x,z,1.4,1.7,2,300,'car')}
+function cyScaffold(x,z,h,ry){propBegin();const c=Math.cos(ry),s=Math.sin(ry),at=(a,b)=>[x+c*a+s*b,z-s*a+c*b];
+  for(const [a,b] of[[-1.6,-1.6],[1.6,-1.6],[-1.6,1.6],[1.6,1.6]]){const [px,pz]=at(a,b);sbox(.22,h,.22,CY_C.yl,px,h/2,pz,0,ry,0)}
+  for(let y=2.5;y<h;y+=2.8){sbox(3.4,.2,3.4,CY_C.wd,x,y,z,0,ry,0);const [p,q]=at(0,-1.6);sbox(3.4,.12,.12,CY_C.yl,p,y+1,q,0,ry,0)}
+  propEnd(x,z,1.8,1.8,h,520,'pillar')}
+function cyConveyor(x,z,ry,L,h){const c=Math.cos(ry),s=Math.sin(ry),tilt=Math.atan2(h,L);
+  sbox(1.6,.35,Math.hypot(L,h),CY_C.st,x+s*L/2,h/2+1,z+c*L/2,-tilt,ry,0);sbox(1.3,.1,Math.hypot(L,h),CY_C.rd,x+s*L/2,h/2+1.2,z+c*L/2,-tilt,ry,0);
+  for(let k=1;k<=3;k++){const t=k/4,hh=h*t+1;sbox(.3,hh,.3,CY_C.yl,x+s*L*t,hh/2,z+c*L*t,0,ry,0)}
+  sbox(3,3,3,CY_C.st,x+s*L,h+2.2,z+c*L,0,ry,0);blds.push({x:x+s*L,z:z+c*L,hw:1.6,hd:1.6,h:h+3.7})}
+function cyOre(x,z,R){propBegin();sgeo(new THREE.DodecahedronGeometry(R,0),CY_C.rd,x,R*.45,z,rnd(),rnd(),rnd());sgeo(new THREE.DodecahedronGeometry(R*.6,0),CY_C.rk,x+R*.7,R*.3,z-R*.3,rnd(),rnd(),0);
+  for(let k=0;k<5;k++){const a=rnd()*TAU,l=.8+rnd()*1.4;sgeo(new THREE.CylinderGeometry(0,.3,l,5),CY_C.ore,x+Math.cos(a)*R*.5,R*.6+l*.3,z+Math.sin(a)*R*.5,(rnd()-.5)*1.2,0,(rnd()-.5)*1.2)}
+  propEnd(x,z,R*.9,R*.9,R*1.1,300+R*120,'ruin')}
+function cyDerrick(x,z,h){const w=5;for(const [a,b] of[[-1,-1],[1,-1],[-1,1],[1,1]])sbox(.4,h,.4,CY_C.yl,x+a*w/2*.6,h/2,z+b*w/2*.6,a*.08,0,-b*.08);
+  for(let y=3;y<h;y+=3.5){sbox(w*.6,.25,.25,CY_C.yl,x,y,z-w*.3);sbox(w*.6,.25,.25,CY_C.yl,x,y,z+w*.3);sbox(.25,.25,w*.6,CY_C.yl,x-w*.3,y,z);sbox(.25,.25,w*.6,CY_C.yl,x+w*.3,y,z)}
+  sbox(w,1.6,w,CY_C.st,x,1.3,z);sgeo(new THREE.CylinderGeometry(.45,.45,h*.9,8),CY_C.rl,x,h*.45,z);blds.push({x,z,hw:w/2,hd:w/2,h})}
+function buildCanyon(boss,free){
+  /* far rim: stacked rock slabs beyond the walls */
+  for(let i=0;i<26;i++){const a=i/26*TAU+rnd()*.15,rr=ARENA+50+rnd()*50,x=Math.cos(a)*rr,z=Math.sin(a)*rr;cyTerrace(x,z,18+rnd()*22,14+rnd()*16,24+rnd()*26,a,false)}
+  if(!boss){
+    /* hand placed: open drop plaza; north: three big quarry terraces with gaps between; east: rail yard with carts; west: conveyor and scaffolds; south: ore heaps and a derrick */
+    for(const [x,z,w,d,h,ry] of[[-38,62,26,16,12,.2],[8,74,22,18,15,-.1],[50,58,24,14,10,.5],[-70,10,16,22,9,1.2],[78,-30,14,20,8,-.4]])cyTerrace(x,z,w,d,h,ry,true);
+    for(const [x0,z0,x1,z1] of[[30,-90,40,40],[46,-90,56,40],[-100,-20,100,-28]])cyRail(x0,z0,x1,z1);
+    for(const [x,z,ry,f] of[[33,-40,.08,1],[37,-6,.08,0],[50,18,.08,1],[-60,-22,1.6,1],[10,-25,1.6,0],[72,-27,1.6,1]])cyCart(x,z,ry,f);
+    cyConveyor(-58,48,Math.PI*.9,22,10);cyConveyor(-84,-50,.4,20,8);
+    for(const [x,z,h,ry] of[[-45,-8,9,.3],[-30,30,12,-.2],[-62,-60,10,.7],[22,40,8,0]])cyScaffold(x,z,h,ry);
+    for(const [x,z,R] of[[-10,-55,2.6],[18,-62,2],[-35,-80,3],[60,-62,2.4],[-80,40,2.2],[86,20,2.6],[-18,40,1.8],[40,-20,1.6]])cyOre(x,z,R);
+    cyDerrick(-4,-92,22);
+    for(const [x,z] of[[14,-40],[-50,10],[60,-10],[-25,62],[70,40]])dsDrum(x,z,dcH(x,z)*TAU);
+  }else{/* the floor of the pit: a few rock stacks and ore heaps to dodge round */
+    for(const [x,z,w,d,h,ry] of[[-40,30,12,9,7,.4],[42,24,10,12,6,-.3],[0,52,14,8,8,0]])cyTerrace(x,z,w,d,h,ry,true);
+    for(const [x,z,R] of[[-55,-20,2.4],[55,-25,2.2],[-20,-5,1.6],[25,5,1.8]])cyOre(x,z,R);
+  }}
 function buildLevel(kind){const keep=RNG;RNG=mkRng(seedOf(kind,cl(stage,1,3),((SEEDS[MAP]||SEEDS.deadcity)[kind]||[])[cl(stage,1,3)]||0));try{buildLevel0(kind)}finally{RNG=keep}}
 function buildLevel0(kind){
   if(levelG)scene.remove(levelG);levelG=new THREE.Group();scene.add(levelG);blds.length=0;props.length=0;SB=LM.map(()=>[]);
@@ -1389,6 +1445,7 @@ function buildLevel0(kind){
   if(MAP==='deadcity')dcLandmark(levelG);
   if(MAP==='desert'){buildDesert(boss,free);flushSB();return}
   if(MAP==='harbor'){HCI=null;buildHarbor(boss,free);hzFlush();flushSB();return}
+  if(MAP==='canyon'){buildCanyon(boss,free);flushSB();return}
   if(MAP==='deadcity'&&!(WIP.dcLayout&&!window.HP_TEST)){buildDeadCity(boss);flushSB();return}
   for(let i=0;i<70;i++){const a=rnd()*TAU,rr=ARENA+10+rnd()*80,w=3+rnd()*7,d=3+rnd()*7,h=6+rnd()*(boss?18:30);ruin(Math.cos(a)*rr,Math.sin(a)*rr,w,d,h,false)}
   let tries=0;
@@ -3133,7 +3190,7 @@ home:{vol:1.35,bpm:122,key:38,kv:.6,loop:1,order:['I','A','A','B','B'],sec:{
 };
 const MUS={on:false,lvl:0,next:0,step:0,song:'home',E:null};
 // which song the current scene wants: home/hangar menus -> home, a boss fight -> boss, otherwise the map's song
-function musWant(){if(state==='demo'||state==='menu')return'home';if(phase==='train')return'city';if(phase==='boss'||arenaBoss)return'boss';return MAP==='desert'?'desert':MAP==='harbor'?'harbor':'city'}
+function musWant(){if(state==='demo'||state==='menu')return'home';if(phase==='train')return'city';if(phase==='boss'||arenaBoss)return'boss';return MAP==='desert'||MAP==='canyon'?'desert':MAP==='harbor'?'harbor':'city'}
 function musStart(){if(!AC||MUS.on)return;MUS.on=true;MUS.E=MTL.make(AC,musG,revIn);MUS.song=musWant();MUS.E.vol.gain.value=MSONGS[MUS.song].vol||1;MUS.next=AC.currentTime+.15;MUS.step=0;setInterval(musTick,25)}
 function musTick(){if(!AC||AC.state!=='running'||!MUS.E)return;let S=MSONGS[MUS.song];if(MUS.next<AC.currentTime-.2)MUS.next=AC.currentTime+.05;
   while(MUS.next<AC.currentTime+.15){
@@ -3787,7 +3844,7 @@ function bossJump(e,p,d,dt){if(e.kind==='quad'||!e.kind)return false;
 // ===== STAGE 3 boss: armoured armadillo — side turrets, rolling charge, explosive leap =====
 const ENAME={kolga:'Kólga',drifa:'Drífa',mjoll:'Mjöll',tentacle:'NAGLFARの触手',manta:'Rán',skoll:'Skoll',logi:'Logi',dvalin:'Dvalin',drone:'Surtling',shooter:'Draugr',hound:'Garm',flyer:'Huginn',mortar:'Muspel',sniper:'Ullr',guard:'Svalinn'},BNAME={quad:'FENRIR',spider:'NORN QUEEN',arma:'JORMUNGANDR',turtle:'SURTR',hrungnir:'HRUNGNIR',nidhogg:'NIDHOGG',crab:'AEGIR',whale:'BALDR',naglfar:'NAGLFAR'};
 const eName=e=>e.type==='boss'?BNAME[e.kind||'quad']||'BOSS':ENAME[e.type]||'';
-const BOSSES={harbor:[0,'crab','whale','naglfar'],deadcity:[0,'quad','spider','arma'],desert:[0,'hrungnir','nidhogg','turtle']};let BK_OVR=null;const bossKind=()=>BK_OVR||(BOSSES[MAP]||BOSSES.deadcity)[cl(stage,1,3)];
+const BOSSES={canyon:[0,'arma','spider','hrungnir'],/* canyon: stand-ins until its own bosses exist */harbor:[0,'crab','whale','naglfar'],deadcity:[0,'quad','spider','arma'],desert:[0,'hrungnir','nidhogg','turtle']};let BK_OVR=null;const bossKind=()=>BK_OVR||(BOSSES[MAP]||BOSSES.deadcity)[cl(stage,1,3)];
 function makeArma(mt){const A=2.15,cy=3.3,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy*A;g.scale.setScalar(A);root.add(g);
   const body=new THREE.Group();body.position.y=cy;g.add(body);const plate=new THREE.MeshLambertMaterial({color:0x8a7458}),dkp=legMat;
   ell(body,dkp,2.5,1.3,3.6,0,-.55,0);
@@ -4810,6 +4867,7 @@ function nextWave(){
   for(let i=0;i<28+wave*9;i++)toSpawn.push('drone');
   if(wave>=2)mix('flyer',2+Math.floor(wave*.8));if(stage>=2)mix('mortar',1+Math.floor(stage*.7));if(stage>=3){/* Ullr come as a team of three (they stay together in one squad) */for(let g=0;g<Math.max(1,Math.floor(stage*.6));g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'sniper','sniper','sniper');mix('guard',2+Math.floor(stage*.8))}
   if(MAP==='harbor'){mix('manta',1+Math.floor(wave*.35));mix('drifa',4+Math.floor(wave*1.2));mix('mjoll',3+Math.floor(wave*.8));mix('kolga',1+Math.floor(wave*.45))}
+  if(MAP==='canyon'){/* RUST CANYON: stand-ins until Galar / Fjalar / Mótsognir / Andvari exist */mix('skoll',3+Math.floor(wave*.8));mix('dvalin',1+Math.floor(wave*.4));mix('flyer',2+Math.floor(wave*.6))}
   if(MAP==='desert'){mix('skoll',3+Math.floor(wave*.9));mix('logi',1+Math.floor(wave*.5));if(stage>=2)mix('dvalin',2+Math.floor(wave*.4))}
   for(let i=0;i<5+Math.floor(wave*2);i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'shooter');
   if(stage>=2&&MAP==='deadcity')for(let i=0;i<4+Math.floor(wave*1.3);i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'hound');
@@ -4853,7 +4911,7 @@ function updateSupply(dt){repairTick(dt);const q=supply;if(!q)return;q.t+=dt;con
 const SCR_DROP={drone:[.3,1],shooter:[.5,3],hound:[.5,2],flyer:[.55,3],mortar:[.7,5],sniper:[.6,4],guard:[.75,6],skoll:[.5,2],logi:[.6,3],dvalin:[.7,5],drifa:[.35,1],mjoll:[.5,3],kolga:[.8,8],manta:[.8,8],boss:[1,60]};
 const scraps=[],scrM=new THREE.MeshLambertMaterial({color:0x9a8a78,emissive:0x2a1a08}),scrG=glowTex('255,190,110');
 /* alien shards: every boss leaves some (more on HARD / NIGHTMARE), red elites one, any other alien a rare one */
-const XS_MAP={deadcity:1,desert:1.4,harbor:1.8};/* later maps pay more shards */
+const XS_MAP={deadcity:1,desert:1.4,harbor:1.8,canyon:2.2};/* later maps pay more shards */
 function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DIF<1)return;const k=XS_MAP[MAP]||1,n=e.elite?(rnd()<.35*k?1:0):rnd()<.002*k?1:0;if(!n)return;xsGain(n)}
 function xsGain(n){XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
 function dropScrap(e){const d=SCR_DROP[e.type];if(!d||(!e.elite&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
@@ -5329,14 +5387,14 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 const STG=[{n:'外縁区画',d:'崩れたビル群の外周。小型の群れが中心'},{n:'旧市街',d:'猟犬型と迫撃型が出現'},{n:'工業区',d:'狙撃型と装甲型が加わる'},{n:'中央塔',d:'全種が入り乱れる激戦区'},{n:'深部',d:'異形の巣。終わりなき防衛線'},{n:'最深部',d:'ここから先は無限に続く'}];
 let best=1;try{best=Math.max(1,+localStorage.getItem('rg_best')||1)}catch(e){}
 let ssFrom='home';
-const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'deadcity'},{id:'harbor',n:'FROST HARBOR',need:'desert',rel:false}];// rel:false = not released yet: production shows a COMING SOON card, the test site plays it
+const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'deadcity'},{id:'harbor',n:'FROST HARBOR',need:'desert',rel:false},{id:'canyon',n:'RUST CANYON',need:'harbor',rel:false}];// rel:false = not released yet: production shows a COMING SOON card, the test site plays it
 // ===== difficulty (per map): NORMAL -> HARD (after clearing NORMAL on that map) -> NIGHTMARE (after HARD).
 // hp/dm multiply enemy HP and the damage they deal; sh = how many stages earlier the stronger squads arrive (fixed wave tables);
 // cnt multiplies squad sizes; scr multiplies scrap; early = boss phase changes come sooner
 /* each map is one recommended level up: its enemies hit 10% harder and have 10% more HP per map */
-const MAPK={deadcity:1,desert:1,harbor:1},/* later maps already field tougher enemies by design; no extra map multiplier */mapK=()=>(TUT||TEST||demo)?1:MAPK[MAP]||1;
+const MAPK={deadcity:1,desert:1,harbor:1,canyon:1},/* later maps already field tougher enemies by design; no extra map multiplier */mapK=()=>(TUT||TEST||demo)?1:MAPK[MAP]||1;
 /* recommended machine level per map (row, MAPS order) and difficulty (NORMAL/HARD/NIGHTMARE) */
-const RECLV={deadcity:[1,2,4],desert:[2,3,5],harbor:[3,4,6]};
+const RECLV={deadcity:[1,2,4],desert:[2,3,5],harbor:[3,4,6],canyon:[4,5,7]};
 /* machine level = average level of the equipped body, drive and weapons */
 function mechLv(){const L=[lvOf('B',cfg.B),lvOf('G',cfg.G),...BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).filter(w=>w!=='none').map(w=>lvOf('W',w))];return L.reduce((a,b)=>a+b,0)/L.length}
 const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.6,hpB:1.6,dm:1.3,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:2.5,hpB:2.5,dm:1.6,sh:1,cnt:1,scr:2.5,early:1}];
@@ -5380,7 +5438,7 @@ $('sdAll').addEventListener('click',()=>{if(SS.m)openRank(SS.m,DIF)});
 $('ssBack').addEventListener('click',()=>{if(SS.m){openStages(ssFrom);return}$('stsel').classList.add('hide')});
 function launch(n,map){if(map&&!mapRel(map))return;endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});sortie(n)}
 // TEST ONLY: a home-screen button that drops you straight into any boss fight (no ruins waves)
-if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR'},b=document.createElement('button');b.textContent='ボス戦テスト';
+if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR',canyon:'RUST CANYON'},b=document.createElement('button');b.textContent='ボス戦テスト';
   b.style.cssText='position:fixed;left:10px;bottom:28px;z-index:40;background:#2a1a12;color:#ffb070;border:1px solid #ff7a3a;font:700 13px "Zen Kaku Gothic New",sans-serif;padding:8px 14px;display:none';
   const ov=document.createElement('div');ov.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(10,8,6,.92);display:none;overflow:auto;padding:24px;color:#fff;font:14px "Zen Kaku Gothic New",sans-serif';
   let h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b style="font-size:20px;color:#ffb070">ボス戦テスト</b><button data-x="1" style="background:none;border:1px solid #666;color:#fff;padding:8px 16px">閉じる</button></div>';
@@ -5396,7 +5454,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=297;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=298;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
