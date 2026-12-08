@@ -506,21 +506,22 @@ Key layout (must match the blockout). The basic form is simply a BOX with a SQUA
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Arc Chain v4（軽・テスラ・ATLAS、二股フォーク、青い電気の光。画像は arc_chain_blockout.png）
+## Arc Chain v5（軽・テスラ・ATLAS、案B テスラコイル型、青い電気の光。画像は arc_chain_blockout.png ＝ arc_chain_B_blockout.png）
 
 ```
-Concept art turnaround sheet of a light tesla arc gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the fork (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a light tesla coil arc gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the discharge ring (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon made by a heavy-industry arms maker: angular, chamfered, symmetric, pressed-steel plates, bolted and rugged. ADD surface detail: panel lines, bolts, thick insulated power cables, armor plate edges, small hatches.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, bare copper on the coils and rail faces. ALL lights and energy are a vivid ELECTRIC BLUE (blue-white at the hottest points); this electric blue is the main eye-catching colour of the weapon. No amber or yellow lights. Small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, bare copper wire on the big coil. ALL lights and energy are a vivid ELECTRIC BLUE (blue-white at the hottest points). No amber or yellow lights. Small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout). Every part has a job:
 - REAR: a round cream battery canister plugged into the back of the body with an orange locking band and a pull handle on its end cap. It is pulled out and swapped to reload.
 - BODY: a chamfered dark transformer box with a cream top plate and an orange stripe, cooling slots on both sides, and a charge gauge on each side: three small electric-blue lamps in a row.
-- In front of the body, a tall dark frame plate that holds the fork.
-- THE FORK: TWO long, thick, straight electrode prongs, one ABOVE and one BELOW the centre line, parallel, reaching far forward with an open gap between them. Each prong is a cream armored beam with an orange stripe on its outer face; its INNER face (facing the gap) is a bare copper rail with a thin glowing electric-blue strip along it. Each prong is held to the frame by a stack of white glazed ceramic insulator discs. Each prong ends in a heavy dark chamfered tip block with a glowing electric-blue ball electrode on its inner side.
-- In the gap, on the centre line: a short dark core rod with THREE bare-copper coil rings around it (they spin when firing) and a glowing electric-blue ball at its front end. Arcs jump between the two rails and this ball.
+- Under both sides of the body: a cream capacitor can with an orange band, each connected by a thick black cable to the base of the coil.
+- MIDDLE: a short stack of white glazed ceramic insulator discs, then a cream collar, then a LONG thick cylinder tightly wound with many turns of bare copper wire (the secondary coil that steps up the voltage), between two cream end collars and guarded by four thin steel bars running along it. The copper wire is clean and clearly visible; it is NOT glowing (it will glow blue only while firing).
+- FRONT: a short dark neck, then a LARGE round doughnut-shaped discharge ring (a tesla coil top-load), standing upright across the axis, much wider than the body: a smooth cream torus with an orange stripe around its outer edge and a glowing electric-blue ring on its front face. Three short dark spokes hold it to the neck. Three small dark studs with glowing electric-blue tips sit on the ring at top, lower left and lower right.
+- A thin dark rod sticks forward out of the centre of the ring and ends in a glowing electric-blue ball. Arcs jump from the ring studs and this ball.
 - A dark mounting block on the right side of the body.
 - No lightning or sparks in the air: just the weapon, with its glowing blue parts.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
