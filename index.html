@@ -278,7 +278,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .lvc .lvTag{font:700 13px "Chakra Petch";letter-spacing:.3em;color:var(--acc);margin-bottom:6px}.lvc .lvL{font:700 22px "Chakra Petch";color:var(--ink);margin:4px 0}.lvc .lvL b{color:#5fe08a}.lvc .lvS{font:700 18px "Chakra Petch","Zen Kaku Gothic New";color:var(--dim);margin:6px 0 14px}.lvc .lvS b{color:#5fe08a;display:inline-block;min-width:5.5em;text-align:left}.lvc .lvS b::before{content:'▲ ';font-size:.8em}.lvc .lvS b.pop{animation:lvpop .35s ease-out}@keyframes lvpop{0%{transform:scale(1.35)}100%{transform:scale(1)}}.lvc .bth img{animation:lvpop .5s ease-out}
 .bth{display:flex;justify-content:center;margin-bottom:10px}.bth img{width:160px;height:120px;object-fit:cover;background:radial-gradient(#4a3c30,#1c1510);border:1px solid var(--line)}.bth .sw{width:160px;height:60px;border:1px solid var(--line)}
 .bcost{display:flex;justify-content:center;align-items:center;gap:6px;font:700 26px "Chakra Petch";color:#ffcf8a}.bcost svg,.bhave svg{width:26px;height:26px}
-.bhave{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 14px;font:700 15px "Chakra Petch";color:var(--dim)}.bhave b{color:var(--ink)}.bhave svg{width:18px;height:18px}
+.bhave{display:flex;justify-content:center;align-items:center;gap:8px;margin:6px 0 14px;font:700 15px "Chakra Petch";color:var(--dim)}.bhave b{color:var(--ink)}.bhave.ng,.bhave.ng b{color:#ff7a6a}#buyW .row .pbtn{flex:1;padding-left:6px;padding-right:6px;white-space:nowrap}#buyY:disabled{opacity:.5}.bhave svg{width:18px;height:18px}
 .card.buy .row{display:flex;gap:10px}.card.buy .row .pbtn{flex:1;justify-content:center}
 
 .card.a2{width:min(92vw,420px);text-align:center}.a2i{width:64px;height:64px;border-radius:14px;margin:0 auto 6px;display:block}.card.a2 h2{font:700 20px "Zen Kaku Gothic New";margin:0 0 6px}.card.a2 p{margin:0 0 10px;color:var(--dim);font-size:13px;line-height:1.6}
@@ -648,7 +648,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div id="nmW" class="ovl hide" style="z-index:15"><div class="card buy"><h2>パイロット名</h2><input id="nmIn" maxlength="12" placeholder="12文字まで" style="width:100%;box-sizing:border-box;padding:10px;font:700 18px 'Zen Kaku Gothic New';background:#1a1410;color:var(--ink);border:1px solid var(--line);margin-bottom:12px"><div class="row"><p id="nmMsg" style="color:#ff7a5a;font-size:13px;margin:-4px 0 10px;min-height:1em"></p><button class="pbtn main" id="nmOk">決定</button><button class="pbtn" id="nmNo">やめる</button></div></div></div>
 <div id="rushW" class="ovl hide" style="z-index:13"><div class="card buy"><h2 id="rushT"></h2><div class="bth" id="rushI"></div><p class="rq" id="rushC"></p><div class="bhave" id="rushH"></div><div class="row"><button class="pbtn main" id="rushY">完了させる</button><button class="pbtn" id="rushN">やめる</button></div></div></div>
 <div id="lvW" class="ovl hide" style="z-index:14"><div class="card buy lvc"><div class="lvTag">LEVEL UP</div><div class="bth" id="lvI"></div><h2 id="lvN"></h2><div class="lvL" id="lvL"></div><div class="lvS" id="lvS"></div><div class="row"><button class="pbtn main" id="lvOk">OK</button></div></div></div>
-<div id="buyW" class="ovl hide" style="z-index:12"><div class="card buy"><h2 id="buyT"></h2><div class="bth" id="buyI"></div><div class="bdesc" id="buyD"></div><div class="bcost" id="buyC"></div><div class="bhave" id="buyH"></div><div class="row"><button class="pbtn main" id="buyY">はい</button><button class="pbtn" id="buyN">いいえ</button></div></div></div>
+<div id="buyW" class="ovl hide" style="z-index:12"><div class="card buy"><h2 id="buyT"></h2><div class="bth" id="buyI"></div><div class="bdesc" id="buyD"></div><div class="bcost" id="buyC"></div><div class="bhave" id="buyH"></div><div class="row"><button class="pbtn main" id="buyY">はい</button><button class="pbtn" id="buyTry">試験場で試す</button><button class="pbtn" id="buyN">いいえ</button></div></div></div></div>
 <div id="a2W" class="ovl hide" style="z-index:13"><div class="card a2"><img src="icon-192.png" alt="" class="a2i"><h2>ホーム画面に追加しよう</h2><p>アプリのようにホーム画面からすぐ起動でき、<br>全画面で遊べます。オフラインでも動きます。</p>
 <div id="a2How"></div><div class="row"><button class="pbtn main" id="a2Go">追加する</button><button class="pbtn" id="a2Later">あとで</button></div></div></div>
 <div id="newsW" class="ovl hide" style="z-index:9"><div class="win" style="width:min(640px,96vw)"><h3><button class="bk" id="newsBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span>お知らせ</span></h3><div id="newsList"></div></div></div>
@@ -5101,7 +5101,8 @@ function clearScraps(){for(const o of scraps){o.on=false;o.g.visible=false}}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 function clearField(){DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals)scene.remove(q.g);portals.length=0;for(const e of enemies){scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
 // ===== チュートリアル（訓練施設 → 格納庫） =====
-let TUT=null,GT=null,TEST=null;const TOUCH=matchMedia('(pointer:coarse)').matches;
+let TUT=null,GT=null,TEST=null,TRY=null;/* TRY: the real loadout (JSON) while a not-owned part is being tried in the test range */
+function tryEnd(){if(TRY){Object.assign(cfg,JSON.parse(TRY));TRY=null}}const TOUCH=matchMedia('(pointer:coarse)').matches;
 const TSTEPS=[
  {k:'intro',t:'ハードフレーム',d:()=>'これが君の機体、ハードフレームだ。「HardPoint」という世界共通の接続規格によって、どの企業のパーツとも連結できる',hi:()=>null},
  {k:'cam',t:'カメラ操作',d:()=>TOUCH?'まずは周囲を見渡せ。画面の右半分をドラッグして、視点をぐるっと一周させろ':'まずは周囲を見渡せ。画面をクリックしてから、マウスを動かして視点をぐるっと一周させろ（右ドラッグ、Q・Eキーでも回せる）',hi:()=>null},
@@ -5264,7 +5265,7 @@ function sortie(n){if(!modelsOK){if(!modelsP)return;ldOpen(true);modelsP.then(()
   cam.clearViewOffset();menuOff=0;closeSheet();
   initAudio();
   try{const de=document.documentElement;if(de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
-  fixW();buildMech();clearField();
+  fixW(!!TRY);buildMech();clearField();
   const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
   resetU();impStart();P.shp=shMax();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
@@ -5357,7 +5358,7 @@ function openSheet(k){
 }
 $('menu').addEventListener('click',e=>{const k=e.target.closest('.slot')?.dataset.k;if(k==='I')openImp('gar');else if(k)openSheet(k)});
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b||b.disabled)return;const v=b.dataset.v;showDet(shK,v);if(shK==='P'&&!b.classList.contains('lk'))for(const t in TH)delete TH[t];
-  if(b.classList.contains('lk')){const c=+b.dataset.cost;if(SCRAP<c){b.classList.remove('ng');void b.offsetWidth;b.classList.add('ng');play('clankL',{v:.4});return}
+  if(b.classList.contains('lk')){const c=+b.dataset.cost;
     buyAsk(b,c,()=>doBuy(b,c,v));return}if((shK[0]==='w'?cfg.W[+shK[1]]:cfg[shK])!==v)bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;if(shK==='P'&&v!=='bone')achGet('paint');renderMenu();buildMech();
   for(const x of $('opts').querySelectorAll('.op'))x.classList.toggle('sel',x===b);play('ui',{v:.4})});
 function doBuy(b,c,v){if(SCRAP<c)return;SCRAP-=c;UNL.push(b.dataset.kk+':'+v);achGet('buy');bmEv('part');saveScrap();play('ui',{v:.7});SFX.clank(true);if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;renderMenu();buildMech();const sc2=$('opts').parentElement.scrollTop;openSheet(shK);$('opts').parentElement.scrollTop=sc2}
@@ -5366,8 +5367,14 @@ let buyCb=null;function buyAsk(b,c,cb){const nm=(b.querySelector('b')?.childNode
   /* what the part is: its type and description (the same text as in the parts list) */{const K=b.dataset.kk,id=b.dataset.v,o=({B:BODY,G:LEGS,W:WP,A:ABIL,P:PAINT}[K]||{})[id];
     $('buyD').innerHTML=o&&o.d?`<i>${K==='W'?(o.c?o.c+'武器　':''):''}${o.ty||''}</i>${o.d}`:''}
   $('buyC').innerHTML=`${SCRI}${c.toLocaleString()}`;$('buyH').innerHTML=`所持 ${SCRI}<b>${SCRAP.toLocaleString()}</b> → <b>${(SCRAP-c).toLocaleString()}</b>`;
+  const ng=SCRAP<c;$('buyY').disabled=ng;$('buyY').textContent=ng?'足りない':'購入';$('buyH').classList.toggle('ng',ng);if(ng)$('buyH').innerHTML=`所持 ${SCRI}<b>${SCRAP.toLocaleString()}</b>（あと <b>${(c-SCRAP).toLocaleString()}</b>）`;
+  const tk=b.dataset.kk;$('buyTry').classList.toggle('hide',!(tk==='B'||tk==='G'||tk==='W'));buyTryV=[shK,b.dataset.v];
   buyCb=cb;$('buyW').classList.remove('hide');play('ui',{v:.4})}
-$('buyY').addEventListener('click',()=>{$('buyW').classList.add('hide');const f=buyCb;buyCb=null;f&&f()});$('buyN').addEventListener('click',()=>{$('buyW').classList.add('hide');buyCb=null});
+let buyTryV=null;/* try a part you don't own: the test range with it mounted; the real loadout comes back on return */
+$('buyTry').addEventListener('click',()=>{if(!buyTryV)return;const[k,v]=buyTryV;$('buyW').classList.add('hide');buyCb=null;
+  if(!TRY)TRY=JSON.stringify({B:cfg.B,G:cfg.G,A:cfg.A,P:cfg.P,W:cfg.W.slice()});if(k[0]==='w')cfg.W[+k[1]]=v;else cfg[k]=v;fixW(true);
+  closeSheet();TEST={log:[],rt:0,try:1};sortie(1);setTimeout(()=>{if(TEST&&TRY)toast('お試し中：'+(({B:BODY,G:LEGS}[k]||WP)[v]||{}).n+'（格納庫に戻ると元の装備に戻ります）')},2600)});
+$('buyY').addEventListener('click',()=>{if($('buyY').disabled)return;$('buyW').classList.add('hide');const f=buyCb;buyCb=null;f&&f()});$('buyN').addEventListener('click',()=>{$('buyW').classList.add('hide');buyCb=null});
 function lockH(c){return `<span class="lkc${SCRAP<c?' short':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${SCRI}<span>${c.toLocaleString()}</span></span>`}
 const STI={hp:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',wt:'<path d="M9 8a3 3 0 0 1 6 0"/><path d="M6 9h12l2 11H4z"/>',turn:'<path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M17 2v4h4"/>',spd:'<path d="M5 6l6 6-6 6M13 6l6 6-6 6"/>',cap:'<path d="M4 20h16"/><path d="M7 20V9h10v11"/><path d="M9 9V5h6v4"/>'};
 const stI=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${STI[n]}</svg>`;
@@ -5804,7 +5811,7 @@ $('xfB').addEventListener('click',e=>{if(e.target.id!=='xfGo')return;const c=$('
     for(const k in o.d)if(/^rg_/.test(k))localStorage.setItem(k,o.d[k]);xfShow('引き継ぎ完了','データを引き継ぎました。ゲームを読み込み直します。');setTimeout(()=>location.reload(),1200)}).catch(()=>xfShow('コードを入力','通信できませんでした。もう一度お試しください。'))});
 const HH=()=>!(WIP.hangarHome&&!window.HP_TEST);/* the hangar is the home screen (no demo battle); WIP.hangarHome:true would bring back the old demo-battle home in production */
 const onHome=()=>!$('home').classList.contains('hide')||($('menu').classList.contains('hh')&&!$('menu').classList.contains('hide'));
-function goHome(){lgEdHide();for(const d of flockD){d.m.visible=false;d.st=0}if(IMPT.wm){IMPT={};applyLv()}/* implant boosts only last for the sortie *//* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
+function goHome(){tryEnd();lgEdHide();for(const d of flockD){d.m.visible=false;d.st=0}if(IMPT.wm){IMPT={};applyLv()}/* implant boosts only last for the sortie *//* home screen (its background is a demo battle, so check the panel, not the state) */setTimeout(()=>{if(onHome()){lbCheck();if($('lbW').classList.contains('hide'))lvPop()}},900);setTimeout(dqDot,50);if(achHold){achHold=false;setTimeout(achFlush,700)}TUT=null;TEST=null;$('dpsH').classList.add('hide');if(!GT)tutHide();hideAll();stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;joy.x=joy.y=0;try{document.pointerLockElement&&document.exitPointerLock()}catch(e){}if(HH()){openGarage();$('menu').classList.add('hh');$('menu').querySelector('header h1').innerHTML='HARD <span>POINT</span>';$('hhNav').classList.remove('hide');hhId();}else startDemo();$('ver').textContent='ver '+(window.HP_TEST?'1.3.':'1.2.')+String(BUILD).padStart(3,'0')}
 function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=SCRI+SCRAP.toLocaleString()+(ADMIN?' <small>管理者</small>':'');$('hCur').innerHTML=`現在の機体<b>${BODY[c.B].n} ／ ${LEGS[c.G].n}</b>${BODY[c.B].slots.map((x,i)=>WP[c.W[i]].n).join('・')} ／ ${ABIL[c.A].n}`}
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
@@ -5830,7 +5837,7 @@ function demoCam(dt){const d=demo;d.sw-=dt;if(d.sw<=0){d.sw=6+rnd()*3;d.shot=(d.
   t2.set(P.pos.x,P.y+2.8,P.pos.z);if(lockT&&enemies.includes(lockT)&&d.shot!==1)t2.lerp(lockT.m.position,.3);
   if(!d.look||d.cut)d.look=t2.clone();else d.look.lerp(t2,Math.min(1,dt*4));d.cut=false;cam.lookAt(d.look);
   cam.fov=50;cam.updateProjectionMatrix();cam.setViewOffset(innerWidth,innerHeight,-innerWidth*.15,0,innerWidth,innerHeight);shake=Math.max(0,shake-dt*2.5)}
-function openGarage(){TEST=null;$('menu').classList.remove('hh');for(const id of['hhNav','hhNavR','hhId','hhProf','hhRes','hhVer'])$(id).classList.add('hide');$('menu').querySelector('header h1').innerHTML='格納庫 <span>HANGAR</span>';$('dpsH').classList.add('hide');endDemo();hideAll();clearField();buildLevel('ruins');placePlayer(0,0);state='menu';MUS.lvl=0;renderMenu();buildMech();$('menu').classList.remove('hide');lgBtnShow()}
+function openGarage(){TEST=null;tryEnd();$('menu').classList.remove('hh');for(const id of['hhNav','hhNavR','hhId','hhProf','hhRes','hhVer'])$(id).classList.add('hide');$('menu').querySelector('header h1').innerHTML='格納庫 <span>HANGAR</span>';$('dpsH').classList.add('hide');endDemo();hideAll();clearField();buildLevel('ruins');placePlayer(0,0);state='menu';MUS.lvl=0;renderMenu();buildMech();$('menu').classList.remove('hide');lgBtnShow()}
 
 // ===== mission history, result mech viewer & SNS share =====
 const SITE_URL='https://negiramen1922.github.io/hard_point/';
