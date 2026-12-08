@@ -573,3 +573,32 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Surtling v2 / Garm v2（今の形のまま清書）— 2026-12-08
+v1（新しい形を図形から起こした）は「今とぜんぜん違う・キモい」で不採用。**今のゲームのモデルを4方向から撮った画像**（`surtling_current.png`／`garm_current.png`）を添付して、形はそのまま、表面だけ清書させる。肉・ぬめり・小さい目の集まりは禁止。
+
+### Surtling v2（`surtling_current.png` を添付）
+```
+The attached image shows 4 views (front, right side, back, 3/4) of a 3D model of a small alien bomb bug from my game. Redraw it as a clean, detailed concept art turnaround sheet, 2x2 grid on plain white background in the same order: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views.
+
+Keep EXACTLY the same design: the same silhouette and proportions, the big rounded egg-shaped body with the small pointed top, the small head low at the front, the same number of legs in the same places with the same knuckled, bent shape and pointed tips, the same pose. Do NOT add new parts, do NOT remove parts, do NOT change the shape. Only make the surface clean and readable.
+
+Surface: smooth, hard, glossy dark purple chitin shell made of a few large, clearly separated plates (replace the current noisy, blotchy texture). Keep the current colour scheme: dark purple shell with glowing orange cracks / seams between the plates, and a few small cyan glowing dots. The glow should look like the volatile fuel inside showing through the seams.
+
+Not gory and not creepy: NO wet flesh, NO veins, NO slime, NO clusters of small eyes, NO hairy or spidery details. It should look like a clean, solid video game enemy.
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
+
+### Garm v2（`garm_current.png` を添付）
+```
+The attached image shows 4 views (front, right side, back, 3/4) of a 3D model of an alien hound from my game. Redraw it as a clean, detailed concept art turnaround sheet, 2x2 grid on plain white background in the same order: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. In the right side view the head points to the RIGHT of the image.
+
+Keep EXACTLY the same design: the same lean, long-legged silhouette and proportions, the same row of backward-swept spikes along the spine, the same very long segmented tail curling up at the end, the same long head with the large curved hook-shaped jaws, the same four legs with clawed feet, the same pose. Do NOT add new parts, do NOT remove parts, do NOT change the shape. Only make the surface clean and readable.
+
+Surface: hard, glossy dark purple-black chitin armour made of clearly separated plates (replace the current noisy, blotchy texture). Keep the current colour scheme: dark purple-black armour with a few small cyan glowing seams and spots.
+
+Not gory and not creepy: NO wet flesh, NO veins, NO slime, NO extra eyes. It should look like a clean, solid video game enemy.
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
