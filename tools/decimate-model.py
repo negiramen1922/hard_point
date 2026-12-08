@@ -36,9 +36,24 @@ def red(name,p):
         # score: distance plus a penalty when the original triangle faces another way
         dist=np.take_along_axis(dd,cand,1);dot=(nn[s:s+256,None,:]*on[cand]).sum(-1);sc=dist+(1-dot)*ext*ext*.002
         best[s:s+256]=cand[np.arange(len(cand)),sc.argmin(1)]
-    Fb=F[best];uv=np.zeros((len(fc),3,2))
+    # UV islands of the original (its vertices are split at the seams, so connected triangles = one island)
+    par=np.arange(len(P))
+    def fd(a):
+        while par[a]!=a:par[a]=par[par[a]];a=par[a]
+        return a
+    for a,b,c in F:
+        ra,rb,rc=fd(a),fd(b),fd(c);par[rb]=ra;par[fd(c)]=ra
+    isl=np.array([fd(a) for a in F[:,0]])
+    # each corner takes its UV from the nearest original triangle on the SAME island as its face, so a new triangle never
+    # stretches across two islands of the texture
+    uv=np.zeros((len(fc),3,2));K2=24
     for k,pt in enumerate([na,nb,nc]):
-        bc=bary(pt,P[Fb[:,0]],P[Fb[:,1]],P[Fb[:,2]]);uv[:,k]=bc[:,0:1]*U[Fb[:,0]]+bc[:,1:2]*U[Fb[:,1]]+bc[:,2:3]*U[Fb[:,2]]
+        for s in range(0,len(fc),256):
+            q=pt[s:s+256];dd=((q[:,None,:]-oc[None,:,:])**2).sum(-1);cand=np.argpartition(dd,K2,axis=1)[:,:K2]
+            ok=isl[cand]==isl[best[s:s+256]][:,None];cand=np.where(ok,cand,best[s:s+256][:,None])
+            Fc=F[cand];a,b,c=P[Fc[...,0]],P[Fc[...,1]],P[Fc[...,2]];bc=bary(q[:,None,:],a,b,c)
+            rp=bc[...,0:1]*a+bc[...,1:2]*b+bc[...,2:3]*c;dist=((rp-q[:,None,:])**2).sum(-1);j=dist.argmin(1);r=np.arange(len(q))
+            t=Fc[r,j];w=bc[r,j];uv[s:s+256,k]=w[:,0:1]*U[t[:,0]]+w[:,1:2]*U[t[:,1]]+w[:,2:3]*U[t[:,2]]
     # vertices = (position, uv) pairs, shared when equal
     vp=fc.reshape(-1);vu=uv.reshape(-1,2);kk=np.concatenate([vp[:,None].astype('f8'),np.round(vu*4096)],1)
     _,first,idx=np.unique(kk,axis=0,return_index=True,return_inverse=True);idx=idx.reshape(-1)
