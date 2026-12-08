@@ -484,22 +484,22 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Smelter（重・熱線。Helix 製：ソーラーランスの兄弟。熱を一点に絞るので先ほど細い「針」：白い殻＋背中の放熱エラ＋節のある白い角＋赤いレンズ3つ。画像は smelter_blockout.png。前の「集光ベル」案は音響兵器に回した＝sonic_idea_blockout.png）
+## Smelter（重・熱線。相手を熱して溶かすので白基調をやめた「炉」：黒い肋骨の中で赤く溶けた炉心＋銅の放熱板＋段々に細くなるノズル＋赤いレンズ帯3つ。画像は smelter_blockout.png。お椀の案は音響兵器に回した＝sonic_idea_blockout.png）
 
 ```
-Concept art turnaround sheet of a heavy heat-ray emitter for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking at the tip (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a heavy heat-ray weapon that cooks and melts its target, for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines have organic, bone-like curves. 2x2 grid on plain white background: front view looking at the nozzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD plenty of detail: heat-resistant plating, rivets, small vents, scorch marks, heat haze glow.
 
-Finish: smooth off-white chalky armor shell on a dark graphite inner frame, thin glowing cyan light lines, red-hot orange-red glow for the heat parts, light wear and scratches (not heavily rusted).
+Finish: dark graphite and black heat-resistant ceramic metal, burnished copper heat-sink fins, molten orange-red glowing core, heat-tinted metal (gold to purple-blue temper colors) near the nozzle tip, soot and scorch marks. NOT white, no white armor.
 
-Key layout (must match the blockout). It focuses heat into a single point, so it NARROWS toward the front:
-- At the back, a smooth, rounded, beetle-like white shell (curved, organic, almost seamless), with a thin glowing cyan slit along each side, a dark rounded rear cap and a dark curved belly.
-- Across the top of the shell, FIVE dark curved heat-sink gills (like ribs or fish gills), with red-hot orange-red glow showing in the gaps between them.
-- In front, a long segmented white horn with an octagonal cross-section that tapers steadily to a sharp point, like an insect's stinger. It is made of FOUR segments, each narrower than the one behind it.
-- Between the segments, THREE dark octagonal collars, each with a red-glowing lens band, getting smaller toward the tip.
-- The horn ends in a short dark needle with a tiny white-hot glowing point.
-- A small dark mounting block on one side of the shell.
+Key layout (must match the blockout). It looks like a furnace:
+- In the middle, a big glowing molten orange-red core (egg-shaped), clearly visible.
+- The core is held inside a dark rib cage: SIX thick curved dark ribs wrapped around it like bones, open at the bottom, joined by a spine bar along the top and a flat dark belly plate underneath.
+- Burnished copper heat-sink fins fanning out from both sides of the rib cage.
+- A dark rounded rear cap.
+- In front, a short heavy dark nozzle with an octagonal cross-section that narrows in THREE steps; at each step a red-glowing lens band. The last step is heat-tinted (gold to purple-blue), ending in a white-hot glowing emitter.
+- A small dark mounting block on one side.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
