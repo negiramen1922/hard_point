@@ -297,3 +297,236 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+---
+
+# 武器（2026-12-07〜）
+
+付ける画像は1枚：① `<名前>_blockout.png`（形を見直す武器）か `<名前>_current.png`（今の形のまま作り直す武器。今のゲームのモデルを4方向から撮ったもの）のみ（**見本の画像は付けない**。2026-12-08 Behemoth で、Tempest を付けるとドラム・ホース・2連の銃身をまね、Vanguard を付けると脚と胴の付いたロボになった。仕上げは文章だけで指定する）。
+Tripo は **10k ポリゴン・2K テクスチャ**。光はぜんぶアンバー。Arc Chain の電撃・Solar Lance のビームなど「撃ったときの光」はゲームの演出で出すので、絵には描かせない。
+
+共通の頭と仕上げ（各武器のプロンプトに入れてある）：
+- 頭：`Concept art turnaround sheet of ... 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right).`
+- 仕上げ：`cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), ...`
+
+## Behemoth（重・榴弾砲。今の形のまま。画像は behemoth_blockout.png）
+
+```
+Concept art turnaround sheet of a heavy howitzer cannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, recoil buffers.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- ONE single long barrel (only one muzzle, NOT twin barrels), about twice as long as the receiver, with a thick recoil sleeve where it leaves the receiver, one collar halfway along, and a heavy squared muzzle brake with side slots at the tip.
+- A big blocky breech/receiver at the back with an orange top plate and cream side plates and a small mounting block under it.
+- A six-round revolver cylinder bolted along the OUTER side of the receiver (on the left of the front view), parallel to the barrel; from the back you see six brass round bases in a ring (it swings out on a crane arm to reload).
+- NO ammo drum underneath and NO feed hose.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Hammerhead（重・3連射のショットガン。今の形のまま。画像は hammerhead_blockout.png だけ。今のモデルをなぞった図形 `τ`）
+
+```
+Concept art turnaround sheet of a heavy burst-fire shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, heat shields on the barrels.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- THREE short, very thick shotgun barrels bundled in a triangle (ONE on top, TWO below), pointing forward, each with a collar ring near the receiver. Exactly three muzzles.
+- A boxy dark receiver in the middle with an orange top plate and one small orange valve stem on top.
+- At the back, a small V-twin engine block: two cream cylinder heads angled outward in a V on top, each with TWO short exhaust stacks sticking up and outward (four stacks in total, dark caps); cooling fins along the lower engine block; three round pulleys on the back face, linked by a drive belt.
+- A closed tan ammunition box under the receiver, with a flat lid. NO shells sticking out of it anywhere.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Gemini（重・連装砲。今の形のまま。画像は gemini_blockout.png だけ。今のモデルをなぞった図形 `υ`）
+
+```
+Concept art turnaround sheet of a heavy twin-barrel autocannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches, feed chutes.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A compact boxy receiver with an orange top plate, cream side plates and a small block under it.
+- TWO barrels side by side (exactly two muzzles), each stepped: a thick recoil sleeve at the receiver, a small square block, then a LONG thin barrel with one collar, ending in a squared muzzle block with a side slot. The barrels are about twice as long as the receiver.
+- Two round, flat drum magazines (cream with a dark face, an orange hub and a dark rim) sitting on top of the rear of the receiver, one on each side, tilted outward in a V like two ears, each with a short feed neck down into the receiver.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Trident（重・ロケットポッド。今の形のまま。画像は trident_blockout.png だけ。今のモデルをなぞった図形 `φ`。ポッドは今の黒からクリームに）
+
+```
+Concept art turnaround sheet of a heavy triple rocket pod launcher for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout (it matches the current game model), do NOT trace it: redraw it as a finished, believable heavy weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, clamp bands.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- THREE long round rocket pods, like helicopter rocket pods, arranged in a triangle (ONE on top, TWO below), all pointing forward and parallel.
+- Each pod: a cream tube with a dark clamp band at each end and one orange band a little behind the middle. The front face is dark with EXACTLY SEVEN rocket tubes in three horizontal rows: TWO on top, THREE in the middle (one in the exact centre), TWO at the bottom. Each tube has an orange rocket nose peeking out.
+- The back of each pod is OPEN like a real helicopter rocket pod: a flat dark face with SEVEN open tube holes in EXACTLY the same 2-3-2 rows as the front, dark exhaust nozzles visible inside. Nothing sticks out of the back of the pods (no caps, no bosses), in the side view too.
+- In the middle, between the three pods, a small dark hub block with an orange top plate, joined to each pod by a short strut.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Inferno（軽・火炎放射。少し見直し：タンクは外側だけ、長いホース。画像は inferno_blockout.png だけ。図形 `χ`）
+
+```
+Concept art turnaround sheet of a light flamethrower for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the nozzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. KEEP its silhouette, proportions and part layout, do NOT trace it: redraw it as a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, valves, pressure gauges, hose fittings, heat-blackened metal near the nozzle.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled flammable warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- On the axis: a slim dark receiver with an orange top plate, a small cream valve block in front of it, and a LONG thin nozzle tube pointing forward with four evenly spaced ring collars, ending in a TAPERED tip that narrows to a thin, scorched spout (NOT flared).
+- Fuel tanks on ONE side only (the left side in the front view): TWO fat dark-red fuel tanks stacked one above the other, lying lengthwise beside the receiver, held by dark strap bands and a flat side frame. Nothing on the other side.
+- ONE long, thick, flexible ribbed fuel hose coming out of the front of the tanks, sagging down and forward along the side, and plugging into the nozzle tube at its second collar.
+- A thin igniter pipe running straight under the nozzle tube; past the end of the spout it hooks UP in front of it, so its tiny warm orange pilot flame (NOT blue) burns right in front of the spout's mouth.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Breacher（軽・ポンプ式ショットガン。作り直し v2：外の予備弾をやめ、ちゃんとしたポンプ式に。画像は breacher_blockout.png）
+
+```
+Concept art turnaround sheet of a light pump-action combat shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as a classic PUMP-ACTION shotgun:
+- ONE single barrel (only one muzzle hole, NOT a double barrel) with a vented cream heat shield over its top half and a squared muzzle.
+- A full-length tube magazine directly under the barrel, almost as long as the barrel, joined to it by a clamp band near the muzzle, with an orange end cap. All shells are stored INSIDE this tube: NO spare shells on the outside of the gun.
+- The pump fore-end: a chunky ribbed cream sleeve that wraps around the tube magazine only (not the barrel), just in front of the receiver, with two thin action bars running back from it into the receiver. It is clearly a part that slides back and forth along the tube.
+- A long boxy receiver with cream side armor and an orange stripe on top, a rectangular ejection port on one side (a single spent orange shell visible inside it), a loading gate underneath, and a flat rear cap.
+- On the other side, a mounting plate and a small hydraulic ram running alongside the magazine tube, connected to the pump fore-end: the mech racks the pump with this ram.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Volley（軽・直進ロケット8発。今の見た目のまま、前面を3×3＝ロケット8＋中央に照準レンズ。画像は volley_blockout.png）
+
+```
+Concept art turnaround sheet of a light rocket launcher box for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches.
+
+Finish: dark gunmetal armor box with a bright orange top cover, chamfered edges, side vent slots, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A compact, square-section launcher box, longer than it is wide, with chamfered corners and a raised orange top cover.
+- Front face: a 3 x 3 grid. EIGHT rocket tubes around the edge, each with an orange rocket nose cone sticking out, and in the CENTRE (no rocket) a round amber targeting lens.
+- A narrower reload block attached to the back of the box.
+- Back face of the reload block: EIGHT exhaust ports in the same 3 x 3 positions as the front rockets (centre position is a small closed plug), so front and back counts match.
+- A mounting block on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Swarm v4（軽・追尾ミサイル12発。扉なし。画像は swarm_blockout.png）
+
+扉は Tripo が箱の側面と取り違えて箱が薄くなったのでやめた。扉がほしければゲーム側で別パーツにして、撃つときだけ開く。
+
+```
+Concept art turnaround sheet of a light homing-missile launcher box for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the cells (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
+
+Finish: dark gunmetal armor box with bright orange armor plates on both sides, chamfered edges, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout):
+- A wide, DEEP, chamfered launcher box: it is almost as deep (front to back) as it is tall, like a solid block, not a thin panel. The side view must clearly show this depth.
+- Front face: EXACTLY TWELVE square missile cells in a 4 x 3 grid (four across, three rows), each with an orange missile nose inside. The cells are open: there are NO doors, NO hatches and NO covers in front of them.
+- Each side wall carries one large flat bolted orange armor plate.
+- On top: a seeker head with one round amber lens facing forward and a thin short antenna. Nothing covers it.
+- A mounting block underneath the box. Plain armored back panel with a vent grille and a reload hatch.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Solar Lance（重・チャージビーム。Helix 製なので SF 感強め：白い卵形の殻＋開いた槍＋八角形リング3つ、シアンの光。画像は solar_lance_blockout.png）
+
+```
+Concept art turnaround sheet of a heavy charge-beam lance cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, glowing cyan light lines and cyan energy core, a tiny orange accent or two, light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- At the back, a smooth, elongated egg-shaped capacitor shell (curved, organic, almost seamless), with a thin glowing cyan slit along each side, a dark rounded rear cap and a dark curved belly under it.
+- At the front end of the shell, FOUR curved petal-like vanes in an X (top-left, top-right, bottom-left, bottom-right), white with a dark underside and a cyan edge line, lying close along the shell like folded wings.
+- In front, an OPEN lance instead of a solid barrel: two long, curved white rails, one above and one below, that bow outward slightly and close in to meet at the tip, with a thin glowing cyan energy rod running down the middle between them.
+- THREE separate dark octagonal rings with a glowing cyan inner edge float around the lance, evenly spaced and slightly smaller toward the tip.
+- At the very tip, where the rails meet, a small glowing cyan energy orb.
+- A small dark mounting block on one side of the shell.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Smelter（重・熱線。基本形は「箱（炉）＋四角錐（熱を一点に絞るノズル）」。飾りは全部役割つき：のぞき窓＝熱で光る、放熱板5枚、冷却管、集光レンズ帯3つ、電源の差し込み口。画像は smelter_blockout.png。お椀の案は音響兵器に回した＝sonic_idea_blockout.png）
+
+```
+Concept art turnaround sheet of a heavy heat-ray weapon that cooks and melts its target, for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking at the nozzle tip (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial-scifi weapon and ADD plenty of detail: heat-resistant plating, rivets, small vents, warning stencils, scorch marks.
+
+Finish: dark graphite and black heat-resistant metal, molten orange-red glow, heat-tinted metal (gold to purple-blue temper colors) near the nozzle tip, soot and scorch marks. NOT white, no white armor.
+
+Key layout (must match the blockout). The basic form is simply a BOX with a SQUARE PYRAMID on the front; every add-on has a job:
+- The box is the furnace: a chamfered, heavy, heat-resistant housing with thick top and bottom rims.
+- On each side of the furnace, one round bolted inspection window of thick glass, showing the molten orange-red core inside.
+- The radiator: FIVE tall flat cooling plates standing in a row across the top of the furnace, with a faint red glow at their roots.
+- Two coolant pipes run from the radiator down to a collar at the base of the nozzle.
+- The nozzle: a long square pyramid on the front of the box that squeezes the heat into one point. THREE glowing orange-red focusing-lens bands go across it, getting smaller toward the tip. The front part is heat-tinted (gold to purple-blue) and ends in a small white-hot glowing emitter.
+- At the back, a flat rear plate with a ribbed power-cable socket in the middle.
+- A small dark mounting block on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Arc Chain v5（軽・テスラ・ATLAS、案B テスラコイル型、青い電気の光。画像は arc_chain_blockout.png ＝ arc_chain_B_blockout.png）
+
+```
+Concept art turnaround sheet of a light tesla coil arc gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the discharge ring (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon made by a heavy-industry arms maker: angular, chamfered, symmetric, pressed-steel plates, bolted and rugged. ADD surface detail: panel lines, bolts, thick insulated power cables, armor plate edges, small hatches.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, bare copper wire on the big coil. ALL lights and energy are a vivid ELECTRIC BLUE (blue-white at the hottest points). No amber or yellow lights. Small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). Every part has a job:
+- REAR: a round cream battery canister plugged into the back of the body with an orange locking band and a pull handle on its end cap. It is pulled out and swapped to reload.
+- BODY: a chamfered dark transformer box with a cream top plate and an orange stripe, cooling slots on both sides, and a charge gauge on each side: three small electric-blue lamps in a row.
+- Under both sides of the body: a cream capacitor can with an orange band, each connected by a thick black cable to the base of the coil.
+- MIDDLE: a short stack of white glazed ceramic insulator discs, then a cream collar, then a LONG thick cylinder tightly wound with many turns of bare copper wire (the secondary coil that steps up the voltage), between two cream end collars and guarded by four thin steel bars running along it. The copper wire is clean and clearly visible; it is NOT glowing (it will glow blue only while firing).
+- FRONT: a short dark neck, then a LARGE round doughnut-shaped discharge ring (a tesla coil top-load), standing upright across the axis, much wider than the body: a smooth cream torus with an orange stripe around its outer edge and a glowing electric-blue ring on its front face. Three short dark spokes hold it to the neck. Three small dark studs with glowing electric-blue tips sit on the ring at top, lower left and lower right.
+- A thin dark rod sticks forward out of the centre of the ring and ends in a glowing electric-blue ball. Arcs jump from the ring studs and this ball.
+- A dark mounting block on the right side of the body.
+- No lightning or sparks in the air: just the weapon, with its glowing blue parts.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```

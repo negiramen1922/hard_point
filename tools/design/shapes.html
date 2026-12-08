@@ -1069,9 +1069,158 @@ function mkBs(g,f='',jv=0,tv=0,rv=0,fv=0,ev=0){const fd=f[0]==='d',mt=f[1]||'1',
   cyl(A,.2,.2,.1,P.D,s*.57,-.35,0,0,0,Math.PI/2,20);cyl(A,.11,.11,.12,g>=2?GW:GLS,s*.58,-.35,0,0,0,Math.PI/2,16);
   box(A,.95,.25,1.55,P.D,s*.12,-1.15,0,0,0,0,.06)}
  return R}
+/* ===== weapons v2 (2026-12-07): +z = muzzle, +x = mount side, -x = outer side. Lights amber. ===== */
+function wpal(){pal('std');P.G=GL(0xffb040,0xff8a20);P.W=M(0xf2eee4,.35,.05);P.Y=M(0xc89a40,.35,.7)}
+/* Breacher (pump shotgun, mech mounted): single barrel with vented heat shield, full-length tube magazine (holds the 6 shells, none outside), ribbed pump fore-end on the tube with action bars, ejection port on the outer side, hydraulic ram on the mount side that racks the pump */
+function mkBreach(){wpal();const R=new T.Group();
+ /* receiver: long box, cream side armor, ejection port on the outer side (-x) with a spent shell in it, loading gate underneath */
+ box(R,.4,.46,1.0,P.D,0,0,0);box(R,.42,.1,.9,P.A,0,.26,0);box(R,.3,.03,.7,P.O,0,.32,.0);for(const sx of[-1,1])box(R,.04,.34,.82,P.A,sx*.22,.02,-.02);
+ box(R,.05,.16,.34,P.D,-.24,.08,.18);cyl(R,.05,.05,.16,P.O,-.25,.08,.2,Math.PI/2);cyl(R,.052,.052,.04,P.Y,-.25,.08,.1,Math.PI/2);
+ box(R,.2,.06,.4,P.D,0,-.25,.1);box(R,.36,.36,.08,P.A,0,0,-.53);
+ /* single barrel with a vented cream heat shield over its top half, squared muzzle */
+ cyl(R,.1,.1,1.75,P.T,0,.1,1.37,Math.PI/2);box(R,.24,.1,1.2,P.A,0,.19,1.2);for(let k=0;k<5;k++)box(R,.25,.03,.08,P.D,0,.245,.75+k*.22);box(R,.24,.24,.16,P.D,0,.1,2.25);
+ /* tube magazine under the barrel, nearly full length, joined to the barrel by a band near the muzzle, orange end cap */
+ cyl(R,.08,.08,1.6,P.D,0,-.12,1.3,Math.PI/2);cyl(R,.09,.09,.06,P.O,0,-.12,2.12,Math.PI/2);box(R,.16,.34,.07,P.D,0,0,1.95);
+ /* pump fore-end: a ribbed sleeve around the magazine tube only, with two thin action bars running back into the receiver */
+ cyl(R,.14,.14,.5,P.A,0,-.12,.85,Math.PI/2,0,0,8);for(let k=0;k<3;k++)cyl(R,.147,.147,.04,P.D,0,-.12,.7+k*.15,Math.PI/2,0,0,8);for(const sx of[-1,1])box(R,.03,.04,.5,P.T,sx*.11,-.08,.45);
+ /* mech side (+x): mount plate and a small hydraulic ram that racks the pump */
+ box(R,.1,.32,.7,P.D,.26,0,-.05);cyl(R,.05,.05,.4,P.T,.24,-.15,.42,Math.PI/2);cyl(R,.025,.025,.3,P.W,.24,-.15,.75,Math.PI/2);
+ sph(R,.03,P.G,-.12,.32,-.3);return R}
+/* Volley (light, 8 straight rockets; same look as the current model): chamfered square launcher box with an orange top cover, side vent panels,
+   a narrower reload block at the back. Front face: 3 x 3 grid = 8 rocket tubes around a centre amber targeting lens. Back: 8 exhaust ports in the same grid + centre plug */
+function mkVolley(){wpal();const R=new T.Group(),W=.8,H=.8,D=1.4,sp=.23;
+ box(R,W,H,D,P.D,0,0,.1);for(const sx of[-1,1])box(R,.04,H-.2,D-.3,P.T,sx*(W/2+.01),0,.1);
+ box(R,W-.06,.1,D-.1,P.O,0,H/2+.04,.1);box(R,W-.3,.06,.6,P.O,0,H/2+.11,.3);
+ for(const sx of[-1,1])for(let k=0;k<4;k++)box(R,.03,.03,.22,P.D,sx*(W/2+.03),.12-k*.06,-.1);
+ box(R,W-.08,H-.08,.06,P.T,0,0,D/2+.12);
+ for(let i=0;i<3;i++)for(let j=0;j<3;j++){const x=(i-1)*sp,y=(j-1)*sp;
+  if(i===1&&j===1){cyl(R,.09,.09,.06,P.D,x,y,D/2+.16,Math.PI/2,0,0,16);sph(R,.07,P.G,x,y,D/2+.18,1,1,.6);cyl(R,.06,.06,.04,P.D,x,y,-D/2-.32,Math.PI/2);continue}
+  cyl(R,.1,.1,.06,P.D,x,y,D/2+.16,Math.PI/2,0,0,8);add(R,new T.ConeGeometry(.075,.16,12),P.O,x,y,D/2+.24,Math.PI/2);
+  cyl(R,.08,.06,.06,P.T,x,y,-D/2-.32,Math.PI/2,0,0,12)}
+ box(R,W-.1,H-.1,.4,P.D,0,0,-D/2-.1);box(R,W-.06,.06,.42,P.T,0,H/2-.08,-D/2-.1);
+ box(R,.1,.4,.7,P.D,W/2+.07,-.05,0);sph(R,.03,P.G,-.25,H/2+.1,-.3);return R}
+/* Swarm (light, 12 homing missiles; same look as the current model): dark chamfered launcher box, orange armor plates on both sides, 4 x 3 = 12 cells,
+   armored front hatch split in two LEFT / RIGHT doors hinged at the side edges and swung open outward (so the sensor on top stays clear),
+   seeker head with one amber lens and a short antenna on top, mount block underneath */
+function mkSwarm(){wpal();const R=new T.Group(),c=4,r=3,w=1.15,h=.85,d=1.0;
+ box(R,w,h,d,P.D,0,0,0);box(R,w-.1,h-.1,.04,P.T,0,0,d/2+.01);
+ for(const sx of[-1,1]){box(R,.06,h-.2,d-.2,P.O,sx*(w/2+.03),0,0);for(const y of[-.25,.25])sph(R,.025,P.T,sx*(w/2+.07),y,.3)}
+ for(let i=0;i<c;i++)for(let j=0;j<r;j++){const x=(i-(c-1)/2)*w/c*.92,y=(j-(r-1)/2)*h/r*.9;box(R,w/c*.72,h/r*.7,.06,P.D,x,y,d/2+.03);add(R,new T.ConeGeometry(.07,.16,10),P.O,x,y,d/2+.09,Math.PI/2)}
+ box(R,.4,.2,.42,P.D,0,h/2+.1,.15);cyl(R,.09,.09,.05,P.D,0,h/2+.12,.37,Math.PI/2);sph(R,.08,P.G,0,h/2+.12,.39,1,1,.6);cyl(R,.015,.015,.35,P.D,.13,h/2+.37,.0);
+ box(R,.36,.3,.5,P.D,0,-h/2-.15,-.05);box(R,w-.1,h-.1,.05,P.T,0,0,-d/2-.02);sph(R,.03,P.G,.35,h/2+.02,-.3);return R}
+/* Solar Lance (heavy charge beam, Helix Biodynamics = sci-fi, organic): a smooth white egg-shaped capacitor shell with few seams and a cyan glow slit along each side,
+   four dark curved ribs at the front of the shell (the fins that flare open while firing), then an open "lance": two curved white rails above and below a thin cyan core rod,
+   three dark octagonal rings with cyan inner glow floating around it (they spin while charging, like Bastion's ring), the rails close in on a cyan orb at the tip */
+function mkSolar(){wpal();const R=new T.Group(),CY=GL(0x9ff2ff,0x30c8ff),WH=P.W;
+ sph(R,.4,WH,0,0,.35,.85,.85,2.4);sph(R,.25,P.D,0,0,-.55,1,1,.6);for(const sx of[-1,1])sph(R,.05,CY,sx*.33,0,.4,.3,1,9);
+ add(R,new T.TorusGeometry(.33,.03,8,24),P.D,0,0,.9);sph(R,.22,P.D,0,-.25,.2,1,.7,2.2);
+ for(let q=0;q<4;q++){const an=q*Math.PI/2+Math.PI/4,g=grp(R,0,0,1.1,0,0,an-Math.PI/2);sph(g,.3,P.D,0,.34,0,.32,.1,1.5);sph(g,.3,WH,0,.37,.02,.26,.07,1.35);sph(g,.3,CY,0,.42,.02,.04,.04,1.2)}
+ for(const sy of[-1,1])tube(R,[[0,sy*.2,1.25],[0,sy*.26,1.9],[0,sy*.22,2.8],[0,sy*.12,3.5],[0,sy*.04,3.8]],.065,WH);
+ cyl(R,.035,.035,2.3,CY,0,0,2.55,Math.PI/2);
+ for(let k=0;k<3;k++){const z=2.0+k*.55,r=.36-k*.05;add(R,new T.TorusGeometry(r,.055,6,8),P.D,0,0,z,0,0,Math.PI/8);add(R,new T.TorusGeometry(r-.05,.015,6,8),CY,0,0,z,0,0,Math.PI/8)}
+ sph(R,.1,CY,0,0,3.82);box(R,.12,.35,.7,P.D,.36,-.05,.3);return R}
+/* Smelter (heavy heat ray that cooks and melts the target; dark, not white). Base form: a box (the furnace) + a square pyramid in front (the nozzle that squeezes the heat into one point).
+   Every add-on has a job:
+   - furnace box: chamfered heat-resistant housing; a round inspection window on each side shows the molten core (it glows with the weapon's heat)
+   - radiator: five tall cooling plates standing across the top of the furnace (they dump heat; they glow red as it overheats)
+   - coolant lines: two pipes from the radiator down to the nozzle's base collar
+   - nozzle: square pyramid; three focusing-lens bands across it (they glow hotter as it fires), heat-tinted at the front, white-hot emitter at the tip
+   - power intake: a ribbed cable socket on the rear plate; mounting block on one side */
+function mkSmelt(){wpal();const R=new T.Group(),HOT=GL(0xff5a2a,0xff3010),WHT=GL(0xfff0c0,0xffc060),GR=M(0x2a2d31,.55,.5),SH=M(0x3c3f44,.45,.55),TMP=M(0x5a4060,.35,.8);
+ box(R,.8,.72,1.1,SH,0,0,-.15);box(R,.84,.08,1.14,GR,0,-.38,-.15);box(R,.84,.06,1.14,GR,0,.37,-.15);
+ for(const sx of[-1,1]){cyl(R,.2,.2,.06,GR,sx*.41,0,-.15,0,0,Math.PI/2,20);cyl(R,.15,.15,.07,HOT,sx*.42,0,-.15,0,0,Math.PI/2,20);for(let k=0;k<6;k++){const an=k/6*Math.PI*2;sph(R,.02,GR,sx*.45,Math.cos(an)*.18,-.15+Math.sin(an)*.18)}}
+ for(let k=0;k<5;k++){const z=-.55+k*.18;box(R,.7,.32,.05,GR,0,.56,z);box(R,.62,.04,.03,HOT,0,.42,z+.06)}
+ box(R,.62,.42,.08,GR,0,0,-.74);cyl(R,.1,.1,.18,GR,0,-.05,-.84,Math.PI/2,0,0,12);for(let k=0;k<3;k++)cyl(R,.115,.115,.025,SH,0,-.05,-.78-k*.05,Math.PI/2,0,0,12);
+ box(R,.74,.66,.12,GR,0,0,.46);
+ const pg=new T.ConeGeometry(.5,1.5,4,1);pg.rotateY(Math.PI/4);pg.rotateX(Math.PI/2);add(R,pg,SH,0,0,1.27);
+ for(let k=0;k<3;k++){const z=.75+k*.33,h=.5*(1-(z-.52)/1.5)*Math.SQRT2;box(R,h+.03,h+.03,.05,k<2?HOT:HOT,0,0,z)}
+ const tg=new T.ConeGeometry(.17,.5,4,1);tg.rotateY(Math.PI/4);tg.rotateX(Math.PI/2);add(R,tg,TMP,0,0,1.78);sph(R,.06,WHT,0,0,2.05);
+ for(const sx of[-1,1])tube(R,[[sx*.3,.5,.2],[sx*.34,.42,.42],[sx*.3,.3,.52]],.035,GR);
+ box(R,.12,.4,.6,GR,.47,-.1,-.25);return R}
+/* Arc Chain (light tesla, ATLAS Corp = angular, chamfered, symmetrical, pressed steel). Base form: box + insulated column + three electrode arms. Every part has a job:
+   - battery: a cream cylinder canister plugged into the back of the box with a pull handle and an orange band (pulled out and swapped to reload)
+   - capacitor box: chamfered gunmetal box with a cream top plate and orange stripe, vent slits on the sides, a small charge gauge with amber lights
+   - insulator stack: white ceramic discs on the column (they keep the high voltage off the frame)
+   - spinning coils: three copper coil rings around the column (they spin up while firing)
+   - electrode head: a hexagonal head with three straight jointed electrode arms at 120 degrees, each ending in a copper ball electrode (the arcs jump between the balls) */
+// Arc Chain 案C（二股フォーク）。比べるために残している
+function mkArcFork(){wpal();const R=new T.Group(),CU=M(0xc07a40,.3,.85),BL=GL(0x9fd4ff,0x2a7cff),CE=M(0xf2f0ea,.25,0);
+ box(R,.5,.54,.75,P.D,0,0,-.35);box(R,.54,.07,.65,P.A,0,.3,-.35);box(R,.18,.03,.65,P.O,0,.35,-.35);for(const sx of[-1,1])for(let k=0;k<4;k++)box(R,.03,.035,.4,P.T,sx*.26,-.12+k*.07,-.4);
+ for(const sx of[-1,1]){box(R,.03,.14,.22,P.T,sx*.26,.14,-.12);for(let k=0;k<3;k++)sph(R,.02,BL,sx*.28,.14,-.19+k*.07)}
+ cyl(R,.18,.18,.45,P.A,0,0,-.95,Math.PI/2,0,0,16);cyl(R,.19,.19,.06,P.O,0,0,-.8,Math.PI/2,0,0,16);cyl(R,.11,.11,.05,P.D,0,0,-1.19,Math.PI/2,0,0,16);box(R,.22,.05,.04,P.D,0,0,-1.23);
+ box(R,.44,.62,.18,P.T,0,0,.1);
+ cyl(R,.08,.08,.55,P.T,0,0,.45,Math.PI/2);for(let k=0;k<3;k++)add(R,new T.TorusGeometry(.13,.035,8,20),CU,0,0,.3+k*.13);
+ for(const sy of[-1,1]){
+  for(let k=0;k<3;k++)cyl(R,.1-k*0,.1,.05,CE,0,sy*.3,.24+k*.08,Math.PI/2,0,0,12);
+  box(R,.26,.16,1.5,P.A,0,sy*.36,.95);box(R,.27,.04,1.3,P.O,0,sy*.45,.95);box(R,.2,.08,.35,P.D,0,sy*.32,.3);
+  box(R,.12,.05,1.25,CU,0,sy*.27,1.05);box(R,.07,.025,1.2,BL,0,sy*.245,1.07);
+  box(R,.22,.2,.2,P.D,0,sy*.36,1.75);sph(R,.08,BL,0,sy*.27,1.78)}
+ cyl(R,.05,.05,.25,P.D,0,0,.8,Math.PI/2);sph(R,.07,BL,0,0,.95);
+ box(R,.1,.36,.5,P.D,.3,-.04,-.35);return R}
+function mkArc(){wpal();const R=new T.Group(),CU=M(0xc07a40,.3,.85),BL=GL(0x9fd4ff,0x2a7cff),CE=M(0xf2f0ea,.25,0);
+ box(R,.5,.5,.75,P.D,0,0,-.35);box(R,.54,.07,.65,P.A,0,.28,-.35);box(R,.18,.03,.65,P.O,0,.33,-.35);for(const sx of[-1,1])for(let k=0;k<4;k++)box(R,.03,.035,.4,P.T,sx*.26,-.12+k*.07,-.45);
+ for(const sx of[-1,1]){box(R,.03,.12,.2,P.T,sx*.26,.14,-.1);for(let k=0;k<3;k++)sph(R,.02,BL,sx*.28,.14,-.16+k*.06);
+  cyl(R,.09,.09,.55,P.A,sx*.3,-.17,-.3,Math.PI/2,0,0,12);cyl(R,.095,.095,.04,P.O,sx*.3,-.17,-.12,Math.PI/2,0,0,12);cyl(R,.05,.05,.04,P.D,sx*.3,-.17,.0,Math.PI/2,0,0,12);tube(R,[[sx*.3,-.17,.02],[sx*.25,-.12,.12],[sx*.12,-.08,.18]],.025,P.D)}
+ cyl(R,.18,.18,.45,P.A,0,0,-.95,Math.PI/2,0,0,16);cyl(R,.19,.19,.06,P.O,0,0,-.8,Math.PI/2,0,0,16);cyl(R,.11,.11,.05,P.D,0,0,-1.19,Math.PI/2,0,0,16);box(R,.22,.05,.04,P.D,0,0,-1.23);
+ cyl(R,.24,.24,.12,P.T,0,0,.08,Math.PI/2,0,0,8);
+ for(let k=0;k<3;k++)cyl(R,.2,.2,.05,CE,0,0,.18+k*.08,Math.PI/2,0,0,16);
+ cyl(R,.22,.22,.08,P.A,0,0,.42,Math.PI/2,0,0,16);cyl(R,.16,.16,.8,P.D,0,0,.86,Math.PI/2,0,0,16);for(let k=0;k<16;k++)add(R,new T.TorusGeometry(.17,.018,6,20),CU,0,0,.5+k*.047);cyl(R,.22,.22,.08,P.A,0,0,1.3,Math.PI/2,0,0,16);
+ for(const sy of[-1,1])box(R,.05,.04,.95,P.T,0,sy*.21,.86);for(const sx of[-1,1])box(R,.04,.05,.95,P.T,sx*.21,0,.86);
+ cyl(R,.12,.08,.2,P.D,0,0,1.44,Math.PI/2,0,0,8);
+ add(R,new T.TorusGeometry(.4,.1,12,32),P.A,0,0,1.5);add(R,new T.TorusGeometry(.4,.035,8,32),BL,0,0,1.6);add(R,new T.TorusGeometry(.5,.02,6,32),P.O,0,0,1.5);
+ for(let q=0;q<3;q++){const an=q/3*Math.PI*2+Math.PI/2,g=grp(R,0,0,1.5,0,0,an-Math.PI/2);box(g,.06,.3,.06,P.D,0,.17,0);box(g,.08,.08,.12,P.D,0,.4,.1);sph(g,.06,BL,0,.4,.18)}
+ cyl(R,.03,.03,.35,P.T,0,0,1.7,Math.PI/2);sph(R,.08,BL,0,0,1.88);
+ box(R,.1,.36,.5,P.D,.31,-.04,-.35);return R}
+/* Behemoth (heavy howitzer, same layout as the current model): blocky receiver, 6-round revolver cylinder on the outer side, one long barrel with recoil sleeve, collar and a squared muzzle brake */
+function mkBehe(){wpal();const R=new T.Group();
+ box(R,.85,.85,1.15,P.D,0,0,0);box(R,.89,.12,.9,P.O,0,.47,-.05);box(R,.9,.5,.08,P.A,0,.05,.57);box(R,.5,.25,.7,P.D,0,-.55,0);box(R,.06,.4,.8,P.A,.46,0,0);
+ cyl(R,.36,.36,.85,P.T,-.55,-.05,-.08,Math.PI/2,0,0,12);for(let k=0;k<6;k++){const a=k/6*Math.PI*2;cyl(R,.08,.08,.04,P.Y,-.55+Math.cos(a)*.21,-.05+Math.sin(a)*.21,-.52,Math.PI/2)}cyl(R,.1,.1,.9,P.D,-.55,-.05,-.08,Math.PI/2);
+ cyl(R,.24,.24,.5,P.D,0,.05,.8,Math.PI/2);cyl(R,.13,.13,2.2,P.T,0,.05,2.0,Math.PI/2);cyl(R,.19,.19,.28,P.D,0,.05,1.6,Math.PI/2,0,0,8);
+ box(R,.36,.36,.38,P.D,0,.05,3.1);for(const s of[-1,1])box(R,.38,.06,.06,P.T,0,.05+s*.1,3.1);sph(R,.04,P.G,.3,.3,-.3);return R}
+/* Hammerhead (heavy burst shotgun, same layout as the current model): 3 thick barrels in a triangle (one on top, two below), receiver with an orange top plate,
+   a V-twin engine block at the back (two cream cylinder heads in a V, two exhaust stacks on each, pulleys on the back), tan shell box under the receiver (closed: no shells sticking out) */
+function mkHammer(){wpal();const R=new T.Group(),TAN=M(0xa88a50,.6,.15),RED=M(0xb02a20,.5,.2);
+ for(let q=0;q<3;q++){const an=q/3*Math.PI*2+Math.PI/2,x=Math.cos(an)*.2,y=Math.sin(an)*.2;cyl(R,.17,.17,1.7,P.D,x,y,1.4,Math.PI/2);cyl(R,.18,.18,.08,P.T,x,y,.9,Math.PI/2);cyl(R,.07,.07,.02,P.T,x,y,2.26,Math.PI/2)}
+ box(R,.48,.48,.2,P.T,0,0,.6);
+ box(R,.78,.8,.8,P.D,0,0,.1);box(R,.82,.12,.6,P.O,0,.44,.15);cyl(R,.03,.03,.2,P.O,0,.6,-.1);box(R,.08,.06,.08,P.D,0,.72,-.1);
+ box(R,.66,.62,.75,P.D,0,-.05,-.7);for(let k=0;k<6;k++)box(R,.7,.03,.7,P.T,0,-.3+k*.07,-.72);
+ for(const s of[-1,1]){const h=grp(R,s*.24,.38,-.65,0,0,-s*.5);box(h,.34,.26,.7,P.A,0,0,0);for(const z of[-.2,.15]){cyl(h,.065,.065,.42,P.W,0,.3,z);cyl(h,.075,.075,.06,P.D,0,.52,z)}}
+ for(const [x,y,r] of[[0,.05,.15],[-.17,-.2,.1],[.17,-.2,.11]])cyl(R,r,r,.08,P.W,x,y,-1.1,Math.PI/2);add(R,new T.TorusGeometry(.24,.02,4,24),P.D,0,-.1,-1.15,0,0,0,1,.75,1);
+ box(R,.62,.42,.62,TAN,0,-.6,.15);return R}
+/* Gemini (heavy twin autocannon, same layout as the current model): receiver with an orange top plate, two barrels side by side
+   (thick sleeve -> square block -> long thin barrel with a collar -> muzzle block), two round drum magazines tilted outward in a V on top of the rear */
+function mkGemini(){wpal();const R=new T.Group();
+ box(R,.8,.6,1.05,P.D,0,0,.3);box(R,.64,.46,.5,P.D,0,-.02,1.0);box(R,.82,.07,.9,P.O,0,.34,.3);box(R,.36,.26,.5,P.D,0,-.4,.25);for(const s of[-1,1])box(R,.04,.4,.7,P.A,s*.42,0,.3);
+ for(const x of[-.19,.19]){const z0=1.15;cyl(R,.15,.15,.55,P.D,x,.04,z0+.27,Math.PI/2);box(R,.22,.22,.24,P.T,x,.04,z0+.6);cyl(R,.085,.085,1.85,P.T,x,.04,z0+1.6,Math.PI/2);cyl(R,.11,.11,.12,P.D,x,.04,z0+1.0,Math.PI/2);box(R,.24,.2,.36,P.D,x,.04,z0+2.6);box(R,.26,.04,.12,P.T,x,.04,z0+2.6)}
+ const mg=grp(R,0,.3,-.2);for(const sx of[-1,1]){const dr=grp(mg,sx*.5,.02,0,-.3,0,-sx*.85);cyl(dr,.36,.36,.2,P.A,0,0,0,0,0,0,24);cyl(dr,.27,.27,.23,P.D,0,0,0,0,0,0,24);cyl(dr,.09,.09,.26,P.O,0,0,0);add(dr,new T.TorusGeometry(.36,.035,5,20),P.T,0,.1,0,Math.PI/2);box(dr,.2,.3,.22,P.D,0,-.22,0)}
+ sph(R,.035,P.G,.3,.38,.7);return R}
+/* Trident (heavy rocket pods, same layout as the current model): three 7-tube pods (helicopter style, open at the back: 7 holes front and back) on struts around a small central hub, pointing forward */
+function mkTrident(){wpal();const R=new T.Group(),PR=.27,PL=1.45,OFF=.5;
+ box(R,.46,.46,.7,P.D,0,0,.25);box(R,.48,.06,.5,P.O,0,.25,.25);cyl(R,.12,.12,.3,P.D,0,0,.75,Math.PI/2);
+ for(let pi=0;pi<3;pi++){const an=Math.PI/2+pi*Math.PI*2/3,x=Math.cos(an)*OFF,y=Math.sin(an)*OFF;
+  box(R,.1,OFF,.36,P.D,x*.5,y*.5,.75,0,0,an-Math.PI/2);cyl(R,PR+.02,PR+.02,.02,P.D,x,y,.36,Math.PI/2,0,0,20);
+  cyl(R,PR,PR,PL,P.A,x,y,1.1,Math.PI/2,0,0,20);for(const z of[1.82,.42])cyl(R,PR+.02,PR+.02,.08,P.D,x,y,z,Math.PI/2,0,0,20);cyl(R,PR+.015,PR+.015,.05,P.O,x,y,1.0,Math.PI/2,0,0,20);
+  const H=[[0,0]];for(let k=0;k<6;k++)H.push([Math.cos(k*Math.PI/3)*.15,Math.sin(k*Math.PI/3)*.15]);
+  for(const [hx,hy] of H){cyl(R,.06,.06,.04,P.T,x+hx,y+hy,.34,Math.PI/2);cyl(R,.055,.055,.04,P.T,x+hx,y+hy,1.86,Math.PI/2);add(R,new T.ConeGeometry(.045,.1,10),P.O,x+hx,y+hy,1.9,Math.PI/2)}}
+ sph(R,.03,P.G,.15,.29,.1);return R}
+/* Inferno (light flamethrower): two red fuel tanks stacked on the OUTER side only, one long fuel hose sagging forward into the nozzle,
+   a long nozzle tube with ring collars and a flared scorched tip, a thin igniter pipe underneath ending in a small amber pilot flame */
+function mkInferno(){wpal();const R=new T.Group(),RED=M(0x8e2a20,.55,.2);
+ /* centre: a slim receiver and valve block on the axis, the nozzle in front */
+ box(R,.34,.4,1.0,P.D,0,0,.1);box(R,.36,.06,.8,P.O,0,.22,.1);box(R,.5,.42,.36,P.A,0,0,.72);box(R,.52,.06,.3,P.O,0,.23,.72);cyl(R,.035,.035,.3,P.T,.15,.05,.64,0,0,Math.PI/2);
+ cyl(R,.09,.09,1.9,P.T,0,0,1.85,Math.PI/2);for(const z of[1.15,1.55,1.95,2.35])cyl(R,.13,.13,.07,P.D,0,0,z,Math.PI/2);
+ /* the tip narrows to a thin spout; the igniter pipe runs under the tube and hooks up in front of the spout, so its pilot flame sits right at the mouth */
+ add(R,new T.CylinderGeometry(.045,.1,.3,14),P.D,0,0,2.92,Math.PI/2);cyl(R,.035,.035,1.75,P.T,0,-.16,1.85,Math.PI/2);
+ tube(R,[[0,-.16,2.72],[0,-.16,2.98],[0,-.1,3.12],[0,-.03,3.16]],.035,P.T);sph(R,.06,P.G,0,0,3.2);
+ /* fuel tanks only on the OUTER side (-x): two fat red tanks stacked, strapped to a side frame */
+ box(R,.06,.9,1.1,P.D,-.2,0,-.05);for(const y of[.21,-.21]){cyl(R,.2,.2,1.05,RED,-.45,y,-.05,Math.PI/2,0,0,20);for(const z of[-.57,.47])cyl(R,.21,.21,.06,P.D,-.45,y,z,Math.PI/2,0,0,20);cyl(R,.21,.21,.04,P.O,-.45,y,.2,Math.PI/2,0,0,20)}
+ for(const y of[.21,-.21])for(const z of[-.3,.25])cyl(R,.215,.215,.05,P.T,-.45,y,z,Math.PI/2,0,0,20);
+ /* one long, thick flexible fuel hose: out of the front of the tanks, sagging down and forward along the outer side, into the nozzle at its second collar */
+ tube(R,[[-.45,0,.55],[-.5,-.15,.85],[-.42,-.3,1.2],[-.25,-.28,1.45],[-.1,-.12,1.58]],.06,P.D);cyl(R,.08,.08,.1,P.T,-.45,0,.55,Math.PI/2);
+ sph(R,.03,P.G,.12,.24,.4);return R}
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={'.':()=>mkBs(2,'d1',2,2,2,1,1),',':()=>mkBs(2,'d1',2,2,2,1,2),'$':()=>mkBs(2,'d1x',2,2,2,1,2),z:()=>mkQk(0),'}':()=>mkQk(0,1.35),'\\':()=>mkQk(0,1.7),"'":()=>{const G=new T.Group(),Q=mkQk(0);G.add(Q);const B=mkLg(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'"':()=>mkBs(2,'d1ry'),'`':()=>mkBs(2,'d1y'),'-':()=>mkBs(2,'d1',2,2,2,1,3),';':()=>mkBs(2,'d1',2,2,2,1),':':()=>mkBs(2,'d1',2,2,2,2),'|':()=>mkBs(2,'d1',2,2,2,3),'<':()=>mkBs(2,'d1',2,2,1),'>':()=>mkBs(2,'d1',2,2,2),'?':()=>mkBs(2,'d1',2,2,3),'[':()=>mkBs(2,'d1',2,1),']':()=>mkBs(2,'d1',2,2),'{':()=>mkBs(2,'d1',2,3),'+':()=>mkBs(2,'d1',1),'=':()=>mkBs(2,'d1',2),'~':()=>mkBs(2,'d1',3),'*':()=>mkBs(2,'d'),'(':()=>mkBs(2,'d1'),')':()=>mkBs(2,'d2'),'_':()=>mkBs(2,'d3'),'%':()=>mkBs(2,'a'),'^':()=>mkBs(2,'b'),'&':()=>mkBs(2,'c'),'0':()=>mkBs(0),'!':()=>mkBs(1),'@':()=>mkBs(2),'#':()=>mkBs(3),v:()=>mkDgL(0,0),w:()=>mkDgL(0,1),x:()=>mkDgL(.55,1),y:()=>mkDgL(1,1),'1':()=>mkDgX('a',1,-1),'2':()=>mkDgX('b',1,-1),'3':()=>mkDgX('c',1,-1),'4':()=>mkDgX('a',1,1),'5':()=>mkDgX('a',2,0),'6':()=>mkDgX('a',2,1),'7':()=>mkDgX('a',3,0),'8':()=>mkDgX('a',3,1),'9':()=>mkDgX('a',1,0),t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkSl(0),n:()=>mkSl(1),o:()=>{const G=new T.Group(),Q=mkSl(0);G.add(Q);const B=mkDgL(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),A:()=>mkPh3(),C:()=>mkDf2(),B:()=>{const G=new T.Group(),D=mkDf2();G.add(D);const B=mkPh3();B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);D.updateMatrixWorld(true);const db=new T.Box3().setFromObject(D);B.position.y=db.max.y-bb.min.y-.05;G.add(B);return G},b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1),'α':()=>mkTar(0),'β':()=>mkTar(1),'γ':()=>{const G=new T.Group(),Q=mkTar(0);Q.scale.setScalar(1.35);Q.userData.top*=1.35;G.add(Q);const B=mkCb(1,0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'δ':()=>mkLc(),'ε':()=>mkShd(0),'ζ':()=>mkCh(0),'θ':()=>mkCh(1),'ι':()=>mkShd(1),'η':()=>{const G=new T.Group(),Q=mkCh(0);G.add(Q);const B=mkLc({shield:1,down:1});B.position.set(0,Q.userData.top+.02,.55);G.add(B);const g=gatDouble(B,.8);g.position.set(-2.0,.75,.9);const l=gatSingle(B,.8);l.position.set(-1.3,3.05,.1);return G},'κ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1});B.position.y=sb.max.y-.02;G.add(B);return G},'λ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1,down:1});B.position.y=sb.max.y-.02;G.add(B);return G}}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={'.':()=>mkBs(2,'d1',2,2,2,1,1),',':()=>mkBs(2,'d1',2,2,2,1,2),'$':()=>mkBs(2,'d1x',2,2,2,1,2),z:()=>mkQk(0),'}':()=>mkQk(0,1.35),'\\':()=>mkQk(0,1.7),"'":()=>{const G=new T.Group(),Q=mkQk(0);G.add(Q);const B=mkLg(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'"':()=>mkBs(2,'d1ry'),'`':()=>mkBs(2,'d1y'),'-':()=>mkBs(2,'d1',2,2,2,1,3),';':()=>mkBs(2,'d1',2,2,2,1),':':()=>mkBs(2,'d1',2,2,2,2),'|':()=>mkBs(2,'d1',2,2,2,3),'<':()=>mkBs(2,'d1',2,2,1),'>':()=>mkBs(2,'d1',2,2,2),'?':()=>mkBs(2,'d1',2,2,3),'[':()=>mkBs(2,'d1',2,1),']':()=>mkBs(2,'d1',2,2),'{':()=>mkBs(2,'d1',2,3),'+':()=>mkBs(2,'d1',1),'=':()=>mkBs(2,'d1',2),'~':()=>mkBs(2,'d1',3),'*':()=>mkBs(2,'d'),'(':()=>mkBs(2,'d1'),')':()=>mkBs(2,'d2'),'_':()=>mkBs(2,'d3'),'%':()=>mkBs(2,'a'),'^':()=>mkBs(2,'b'),'&':()=>mkBs(2,'c'),'0':()=>mkBs(0),'!':()=>mkBs(1),'@':()=>mkBs(2),'#':()=>mkBs(3),v:()=>mkDgL(0,0),w:()=>mkDgL(0,1),x:()=>mkDgL(.55,1),y:()=>mkDgL(1,1),'1':()=>mkDgX('a',1,-1),'2':()=>mkDgX('b',1,-1),'3':()=>mkDgX('c',1,-1),'4':()=>mkDgX('a',1,1),'5':()=>mkDgX('a',2,0),'6':()=>mkDgX('a',2,1),'7':()=>mkDgX('a',3,0),'8':()=>mkDgX('a',3,1),'9':()=>mkDgX('a',1,0),t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkSl(0),n:()=>mkSl(1),o:()=>{const G=new T.Group(),Q=mkSl(0);G.add(Q);const B=mkDgL(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),A:()=>mkPh3(),C:()=>mkDf2(),B:()=>{const G=new T.Group(),D=mkDf2();G.add(D);const B=mkPh3();B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);D.updateMatrixWorld(true);const db=new T.Box3().setFromObject(D);B.position.y=db.max.y-bb.min.y-.05;G.add(B);return G},b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1),'α':()=>mkTar(0),'β':()=>mkTar(1),'γ':()=>{const G=new T.Group(),Q=mkTar(0);Q.scale.setScalar(1.35);Q.userData.top*=1.35;G.add(Q);const B=mkCb(1,0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'δ':()=>mkLc(),'ε':()=>mkShd(0),'ζ':()=>mkCh(0),'θ':()=>mkCh(1),'ι':()=>mkShd(1),'μ':()=>mkBreach(),'ν':()=>mkVolley(),'ξ':()=>mkSwarm(),'ο':()=>mkSolar(),'π':()=>mkSmelt(),'ρ':()=>mkArc(),'σ':()=>mkBehe(),'τ':()=>mkHammer(),'υ':()=>mkGemini(),'φ':()=>mkTrident(),'χ':()=>mkInferno(),'η':()=>{const G=new T.Group(),Q=mkCh(0);G.add(Q);const B=mkLc({shield:1,down:1});B.position.set(0,Q.userData.top+.02,.55);G.add(B);const g=gatDouble(B,.8);g.position.set(-2.0,.75,.9);const l=gatSingle(B,.8);l.position.set(-1.3,3.05,.1);return G},'κ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1});B.position.y=sb.max.y-.02;G.add(B);return G},'λ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1,down:1});B.position.y=sb.max.y-.02;G.add(B);return G}}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);

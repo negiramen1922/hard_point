@@ -47,7 +47,7 @@
 
 ### 1-4. Tripo の設定（ユーザーが操作）
 - マルチビューから3D：正面・背面・横（Right か Left）・斜め の4枚
-- **H3.5、テクスチャ 2K、ライティング除去オン、ポリゴン 20000**。パーツ分け・ウルトラメッシュ・PBR はオフ。1回 40クレジット（Pro プラン 2000クレジット）
+- **H3.5、テクスチャ 2K、ライティング除去オン、ポリゴン 20000**。**武器は ポリゴン 10000・テクスチャ 2K**（取り込みは `glb2model.py <glb> <json> 2048`）。パーツ分け・ウルトラメッシュ・PBR はオフ。1回 40クレジット（Pro プラン 2000クレジット）
 - 書き出しは GLB
 
 ### 1-5. ゲームへの取り込み（Claude）
@@ -64,8 +64,9 @@
    | `tools/split-wheel-legs.py` | 車輪付き2脚：骨ごと＋車輪 | Slider v1（設定は 4 章） |
    | `tools/split-jets.py` | 4隅のジェット | Dragonfly v2 `0.575 0.09` |
    | `tools/split-gun.py` | 銃：本体・銃身・ドラム | Tempest／Squall |
+   | `tools/wp-frame.py` | 武器：ゲームの武器の座標（銃口 +z、z -1〜0）に置き直し、動く部品を箱で切り出す | 作り直した武器11本（設定は 4 章） |
    | `tools/split-box.py` | 箱の中の三角形を別部品に（扉・ビーコンなど） | Phantom のビーコン `body bcn -0.1,0.1,0.44,1,-0.45,-0.2 0,0.44,-0.33` |
-5. 光らせる：`python3 tools/add-glow.py <json> amber|red|cyan 1.2`（光の色は下の表）。GPT が水色で描いたライトは、先にテクスチャをアンバーに塗り替える（Vanguard v6 でやった）
+5. 光らせる：`python3 tools/add-glow.py <json> amber|red|cyan|blue 1.2`（光の色は下の表）。GPT が水色で描いたライトは、先にテクスチャをアンバーに塗り替える（Vanguard v6 でやった）
 6. 軽量化（**1回だけ**。もう一度かけると画質が落ちる）：作業フォルダに新しいファイルだけを置いて `python3 tools/compress-models.py <作業フォルダ> <出力フォルダ> 80 80` → `models/` へコピー
 7. `index.html` に登録：`MODEL_ALL`、`WIP_MODELS`（フラグ → id）、`PAINT_IDS`、`const WIP` にフラグ `xxx2Model:true`
 8. コードを書く：ボディは `xxxSculpt(n)` で古い形を隠してモデルを足す（`VG2` などの定数に 大きさ・高さ・武器の位置）。ドライブは脚のビルダーで関節の位置を合わせ、腰の高さを返す。`HP_TEST&&WIP.xxx2Model&&MD.w_xxx2` のときだけ新しいモデルを使う
@@ -88,6 +89,7 @@
 | シアン | Bastion・Juggernaut だけ（バリア） |
 | 赤橙 | Cerberus（オーバーロード） |
 | 赤 | Dragoon（頭部熱線） |
+| 青（電気） | Arc Chain（テスラ）だけ（2026-12-08 ユーザー希望） |
 | アンバー（オレンジ系） | それ以外ぜんぶ（Vanguard・Strider・Phantom・Dragonfly・Legion・Quake・Slider・武器） |
 
 ---
@@ -121,7 +123,9 @@
 | Tarantula v1 | `w_tar2` | `tar2Model` | `TR2`、`tar2Sculpt`（6本、3本ずつ交互）、`tarPose`（`lift` は脚ごとの userData）、`tar2Glow` |
 | Juggernaut v5 | `w_jug2` | `jug2Model` | `jug2Sculpt` |
 | Tempest v4／Squall v4 | `w_tem2`・`w_sq2` | `gun2Model` | `gun2Model()` |
+| 作り直した武器11本 | `w_<t>2`（rkt・pod・tesla・cannon・burst・shot・flame・twin・msl・beam・melt） | `wp2Models` | `wpSculpt`（古いモデルと同じ置き方。動く部品：Arc Chain `ring` 回る・`coil` 撃つと青く光る、Breacher `fore` ポンプ、Behemoth `brl` 反動）。Solar Lance はテスト版で名前が Seraph |
 
+- 武器の `wp-frame.py` の設定（2026-12-08）：Arc Chain `{"parts":{"ring":{"box":[-0.2,-0.17,-0.2,0.2,0.2,-0.075],"o":[0,0.012,-0.15]},"coil":{"box":[-0.085,-0.07,-0.56,0.085,0.085,-0.21],"o":"c"}}}`、Breacher `{"parts":{"fore":{"box":[-0.13,-0.105,-0.61,0.13,-0.005,-0.4],"o":"c"}}}`、Behemoth `{"parts":{"brl":{"box":[-0.11,-0.07,-0.59,0.11,0.15,0.01],"o":"c"}}}`、ほかは `{}`。発光：Arc Chain blue 1.4、Seraph cyan 1.4、Smelter red 1.6、Volley・Inferno・Swarm amber 1.6、ほかはなし。テクスチャは 1024px に縮めてから圧縮
 - Slider の `split-wheel-legs.py` の設定：`{"hip":[0.75,-0.12],"knee":[0.05,0.0],"mid":[-0.41,-0.31],"ank":[-0.82,-0.11],"lx":0.475,"kw":[-0.11,0.3,0.18],"tw":[-0.87,-0.35,0.13],"wx":0.17,"pelX":0.3,"pelY":0.42,"pelTop":0.9,"footY":-0.8,"force":[["k",-0.1,0.21,0.19,0.6],["f",-0.8,-0.62,-0.6,-0.2]]}`
 
 ## 5. これまでの経緯（短く）

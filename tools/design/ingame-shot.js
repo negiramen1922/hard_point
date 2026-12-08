@@ -15,7 +15,7 @@ const cfgJ=process.argv[2]||'{"B":"std"}',out=process.argv[3]||'shot',prod=proce
   t=t.replace("const cfg={","window.__T=()=>({poseDeploy,skatePose,legsRoot,P,UNL,cfg,arms,sortie,modelsP,upper,mech,MD,R,scene});const cfg={");rt.fulfill({response:res,body:t})});
  p.on('pageerror',e=>errs.push(e.message));
  await p.goto(`http://localhost:${E.PORT||8791}/index.html`);await p.waitForTimeout(4000);
- const shots=await p.evaluate(async([cj,DIST,TY,EL,WT,PRE,ANG])=>{const T=__T();Object.assign(T.cfg,JSON.parse(cj));for(const k of['B','G'])if(T.cfg[k])T.UNL.push(k+':'+T.cfg[k]);
+ const shots=await p.evaluate(async([cj,DIST,TY,EL,WT,PRE,ANG])=>{const T=__T();Object.assign(T.cfg,JSON.parse(cj));for(const k of['B','G'])if(T.cfg[k])T.UNL.push(k+':'+T.cfg[k]);for(const w of T.cfg.W||[])if(w)T.UNL.push('W:'+w);
    await T.modelsP;T.sortie(1);const W8=ms=>new Promise(r=>setTimeout(r,ms));
    for(let k=0;k<20;k++){[...document.querySelectorAll("button")].filter(x=>/^(決定|受け取る|閉じる|OK)$/.test(x.textContent.trim())&&x.offsetParent).forEach(x=>x.click());await W8(400)}
    await W8(WT);const {R,scene,mech,upper}=__T();if(PRE)eval(PRE);mech.updateMatrixWorld(true);const yaw=mech.rotation.y,res=[];
