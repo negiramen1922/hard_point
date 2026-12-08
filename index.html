@@ -1595,7 +1595,7 @@ function wpSculpt(a,w,t){const t2=t+'2',nw=!!(window.HP_TEST&&WIP.wp2Models&&MD[
   w.traverse(o=>{if(o.isMesh&&o.visible&&o!==a.orb){o.geometry.computeBoundingBox();tb.copy(o.geometry.boundingBox).applyMatrix4(m4.multiplyMatrices(inv,o.matrixWorld));bb.union(tb)}});if(bb.isEmpty())return;
   for(const c of w.children)if(c!==a.mz&&c!==a.orb)c.visible=false;
   const G=new THREE.Group();G.scale.setScalar((bb.max.z-bb.min.z)*(WSC[t]||1));G.rotation.z=a.roll||0;G.position.set((bb.min.x+bb.max.x)/2,(bb.min.y+bb.max.y)/2,bb.max.z);w.add(G);
-  /* the redesigned models carry their mount block on +x: on the s>0 side mirror them so it faces the machine and the outer parts (Behemoth's cylinder, Inferno's tanks) face out. Gemini is rolled onto its side instead */if(nw&&a.s>0&&t!=='twin')G.scale.x=-G.scale.x;
+  /* the redesigned models carry their mount block on +x: on the s>0 side mirror them so it faces the machine and the outer parts (Behemoth's cylinder, Inferno's tanks) face out. Gemini is rolled onto its side instead */if(nw&&a.s>0&&t!=='twin')G.scale.x=-G.scale.x;a.nw=nw;
   let M=wpMat(mt);if(t==='melt'||t==='tesla'){M=paintMat(M.clone());a.smat=M}
   for(const nm in MD['w_'+mt].parts){const pt=MD['w_'+mt].parts[nm],o=pt.o;let pm=M;if(nm==='coil'){pm=a.scm=paintMat(new THREE.MeshLambertMaterial({map:M.map,emissive:0x000000}))}const ms=new THREE.Mesh(wpGeo(mt,nm),pm);
     if(nm==='body'){G.add(ms);continue}
@@ -1938,7 +1938,7 @@ function legSculpt(n){const v2=!!(window.HP_TEST&&WIP.leg2Model&&MD.w_legion2),L
     for(const [k,sd] of [['lL',1],['lR',-1]]){const h=new THREE.Group();h.position.set(sd*LEG.hx,LEG.silo[1],LEG.silo[2]);G.add(h);const m=new THREE.Mesh(wpGeo(ID,k),wpMat(ID));m.position.set(-sd*LEG.hx,-LEG.silo[1],-LEG.silo[2]);h.add(m);h.userData.sd=sd;lids.push(h)}}
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);a.g.rotation.set(0,0,0);
     /* v2: the shoulder-rail guns lie on their side, drum outward, so they rest on the rail even while the drum is out for a reload */
-    if(v2&&i>=2)a.w.rotation.z=a.wr0=a.s*Math.PI/2;
+    if(v2&&i>=2&&!a.nw)a.w.rotation.z=a.wr0=a.s*Math.PI/2;/* the redesigned weapons stand upright on the rail */
     const B=visBox(a.g,upper),sd=a.s;
     if(i<2){const t=at(LEG.arm);a.g.position.set(sd>0?t.x-B.min.x:-t.x-B.max.x,t.y-(B.min.y+B.max.y)/2,t.z-B.min.z)}
     else{const t=at(LEG.rail);a.g.position.set(sd*t.x-(B.min.x+B.max.x)/2,t.y-B.min.y-.02,t.z-B.min.z)}});
@@ -1966,7 +1966,7 @@ function cerbSculpt(n){cerbD=null;const v2=!!(window.HP_TEST&&WIP.cerb2Model&&MD
   cerbD={M,doors,heart,heartM,ringM,rings,glow,sparks,seamM,lt,open:0,t:0,inner:CG.v2?core.children.filter(c=>c!==seam&&c!==glow&&c!==lt):null};if(cerbD.inner)for(const c of cerbD.inner)c.visible=false;
   arms.forEach((a,i)=>{if(a.g.parent!==upper)return;a.fit=1;for(const c of a.g.children)if(c!==a.ap)c.visible=false;a.g.position.set(0,0,0);
     const m=CG.m[i]||CG.m[1];/* v2: the shoulder guns lie on their side, drum outward, so they rest on the mount even while the drum is out for a reload (the middle one stays upright: there is no room) */
-    a.noTilt=true;if(CG.v2&&Math.abs(m[0])>.01)a.w.rotation.z=a.wr0=Math.sign(m[0])*Math.PI/2;else if(CG.v2&&a.W.n==='Tempest')a.w.rotation.z=a.wr0=Math.PI;/* the middle Tempest is mounted upside down */
+    a.noTilt=true;if(CG.v2&&Math.abs(m[0])>.01&&!a.nw)a.w.rotation.z=a.wr0=Math.sign(m[0])*Math.PI/2;else if(CG.v2&&a.W.n==='Tempest')a.w.rotation.z=a.wr0=Math.PI;/* the middle Tempest is mounted upside down */
     const B=visBox(a.g,upper);a.cB=B;
     a.g.position.set(m[0]*CG.s-(B.min.x+B.max.x)/2,CG.y+(m[1]-.14)*CG.s-B.min.y,m[2]*CG.s-.55-B.min.z)});
   /* v2: the side guns (now wider lying down) move out until they clear the middle gun; they still rest on their mount */
@@ -5612,7 +5612,7 @@ const DEMO_L=[{B:'cerb',G:'tank',A:'overload',W:['cannon','twin','gat']},{B:'lan
 const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard'];
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
-const BUILD=303;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=304;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
