@@ -1086,13 +1086,19 @@ function mkBreach(){wpal();const R=new T.Group();
  /* mech side (+x): mount plate and a small hydraulic ram that racks the pump */
  box(R,.1,.32,.7,P.D,.26,0,-.05);cyl(R,.05,.05,.4,P.T,.24,-.15,.42,Math.PI/2);cyl(R,.025,.025,.3,P.W,.24,-.15,.75,Math.PI/2);
  sph(R,.03,P.G,-.12,.32,-.3);return R}
-/* Volley: 4 x 2 = 8 launch tubes; front covers + rocket tips, 8 matching nozzles at the back */
-function mkVolley(){wpal();const R=new T.Group(),c=4,r=2,w=1.1,h=.6,d=1.4;
- box(R,w,h,d,P.D,0,0,0);box(R,w+.06,.1,d-.1,P.A,0,h/2+.02,0);for(const s of[-1,1])box(R,.06,h-.08,d-.3,P.A,s*(w/2+.02),0,0);box(R,w+.07,.06,.5,P.O,0,h/2+.08,.2);
- for(let i=0;i<c;i++)for(let j=0;j<r;j++){const x=(i-(c-1)/2)*w/c,y=(j-(r-1)/2)*h/r;
-  cyl(R,.11,.11,.08,P.T,x,y,d/2+.02,Math.PI/2);add(R,new T.ConeGeometry(.08,.18,12),P.O,x,y,d/2+.1,Math.PI/2);
-  cyl(R,.1,.07,.12,P.T,x,y,-d/2-.05,Math.PI/2);cyl(R,.06,.06,.02,P.D,x,y,-d/2-.12,Math.PI/2)}
- box(R,.12,.4,.8,P.D,w/2+.1,0,0);sph(R,.035,P.G,-.3,h/2+.1,-.5);sph(R,.035,P.G,-.42,h/2+.1,-.5);return R}
+/* Volley (light, 8 straight rockets): a dark launcher cradle (rails below and on the mount side, a latch arm on top) holding a swappable cream rocket cassette:
+   8 tubes in 4 x 2 bundled by two clamp bands, rocket tips at the front, 8 matching exhaust nozzles at the back; a small sensor head on top front */
+function mkVolley(){wpal();const R=new T.Group(),c=4,r=2,TR=.13,sp=.28,L=1.3;
+ const cas=grp(R,0,0,0);for(let i=0;i<c;i++)for(let j=0;j<r;j++){const x=(i-(c-1)/2)*sp,y=(j-(r-1)/2)*sp;
+  cyl(cas,TR,TR,L,P.A,x,y,0,Math.PI/2,0,0,16);cyl(cas,TR+.01,TR+.01,.06,P.D,x,y,L/2,Math.PI/2,0,0,16);cyl(cas,TR*.7,TR*.7,.02,P.D,x,y,L/2+.03,Math.PI/2,0,0,16);add(cas,new T.ConeGeometry(.075,.18,12),P.O,x,y,L/2+.08,Math.PI/2);
+  cyl(cas,TR+.01,TR+.01,.06,P.D,x,y,-L/2,Math.PI/2,0,0,16);cyl(cas,.085,.06,.12,P.T,x,y,-L/2-.08,Math.PI/2,0,0,12)}
+ const W=c*sp+.04,H=r*sp+.04;for(const z of[.35,-.3]){box(cas,W,H,.1,P.D,0,0,z);box(cas,W+.01,.04,.11,P.O,0,H/2,z)}
+ /* cradle: bottom rails, mount-side frame, top latch arm */
+ box(R,W+.1,.1,L-.2,P.D,0,-H/2-.04,0);for(const sx of[-1,1])box(R,.06,.12,L-.2,P.T,sx*(W/2+.02),-H/2-.02,0);
+ box(R,.14,H+.1,L-.1,P.D,W/2+.1,-.03,0);box(R,.08,.3,.5,P.D,W/2+.21,-.05,-.1);
+ box(R,.12,.06,1.0,P.D,W/2-.05,H/2+.05,0);box(R,.14,.1,.12,P.T,W/2-.05,H/2+.08,-.45);
+ /* sensor head */
+ box(R,.24,.14,.22,P.D,-.25,H/2+.09,.45);sph(R,.05,P.G,-.25,H/2+.1,.57,1,1,.6);sph(R,.03,P.G,.0,H/2+.05,-.4);return R}
 /* Swarm: 3 x 4 = 12 cells, armored front hatch split in two and hinged open (up / down), one amber lock-on eye on top */
 function mkSwarm(){wpal();const R=new T.Group(),c=4,r=3,w=1.15,h=.9,d=1.0;
  box(R,w,h,d,P.D,0,0,0);box(R,w+.06,.1,d,P.A,0,h/2+.02,0);for(const s of[-1,1])box(R,.06,h,d,P.A,s*(w/2+.03),0,0);

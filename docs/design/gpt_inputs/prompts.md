@@ -423,20 +423,21 @@ Key layout (must match the blockout). It must read clearly as a classic PUMP-ACT
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Volley（軽・直進ロケット8発。少し見直し。画像は volley_blockout.png）
+## Volley（軽・直進ロケット8発。作り直し v2：差し替え式の8連ロケット弾倉＋受け台。画像は volley_blockout.png）
 
 ```
-Concept art turnaround sheet of a light rocket launcher box for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a light rocket launcher for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the tubes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+Finish: cream tubes and armor on a dark gunmetal frame, orange accent stripes, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- A wide, low box launcher with EXACTLY EIGHT launch tubes in two rows of four (4 x 2).
-- Front: eight tube mouths, each with an orange rocket nose cone showing.
+- A swappable rocket cassette: EXACTLY EIGHT separate cream launch tubes in two rows of four (4 x 2), bundled together by two dark clamp bands with orange edges. The individual round tubes must be visible from the side and from above (NOT one flat box).
+- Front: eight tube mouths, each with an orange rocket nose cone sticking out.
 - Back: EIGHT matching exhaust nozzles in the same 4 x 2 grid (same count and positions as the front).
-- Cream side armor plates and a cream top plate with an orange stripe.
+- The cassette sits in a dark launcher cradle: rails under it, a thick frame plate with a mounting block on one side, and a latch arm along the top that locks the cassette in (the whole cassette is pulled out and replaced to reload).
+- A small sensor head with one amber lens on the top front corner.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
