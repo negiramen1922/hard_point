@@ -58,7 +58,11 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin || url.hostname.endsWith('gstatic.com') || url.hostname.endsWith('googleapis.com')) {
     e.respondWith(
       caches.match(req, { cacheName: CACHE }).then(hit => hit || fetch(req).then(r => {
-        if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
+        if (r.ok || r.type === 'opaque') { const c = r.clone(); caches.open(CACHE).then(async x => {
+          // models/・tex/ は ?v=<中身のハッシュ> 付き：新しい版を入れるとき、同じファイルの古い版をキャッシュから消す（端末の容量を食わないように）
+          if (url.search && /\/(models|tex)\//.test(url.pathname)) for (const k of await x.keys()) { const u = new URL(k.url); if (u.pathname === url.pathname && u.search !== url.search) x.delete(k); }
+          x.put(req, c);
+        }); }
         return r;
       }))
     );

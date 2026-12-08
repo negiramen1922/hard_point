@@ -530,3 +530,96 @@ Key layout (must match the blockout). Every part has a job:
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Surtling v1（爆発虫 `drone`）— 2026-12-08
+添付：`surtling_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small alien suicide bug for a sci-fi mech shooter game, 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views.
+
+The attached image is a rough blockout made of simple shapes. Use it ONLY as a guide for the overall silhouette, proportions and part layout. Do NOT trace it: turn it into a detailed, believable bio-mechanical creature.
+
+Style: an alien that has absorbed scrap metal into its body. Glossy dark violet-black chitin shell with segmented plates, wet purple-magenta flesh in the joints, pale bone-coloured claw tips and mandibles, and a few pieces of rusty salvaged metal (bent pipes, riveted plate fragments, cables) growing out of the shell. Organic curved shapes, no flat panels, no paint, no text. Glow colours: toxic yellow-green for the explosive sac, small magenta-pink for the eyes. NO orange, NO cyan or blue.
+
+Key layout (must match the blockout):
+- Small, round and squat body, wider than it is tall. It must read as "small and round" from far away.
+- On its back: a big swollen translucent sac glowing toxic yellow-green, full of volatile fluid, held in by 3 arched chitin ribs that cross over it from side to side (the glow shows between the ribs). This sac is the bomb, the most visible part.
+- Front (facing the viewer in the front view): a small low head tucked under the front of the shell, a cluster of 5 tiny glowing magenta eyes, and two short curved bone mandibles pointing forward.
+- 6 short, thick, spiky legs, 3 on each side, spread out radially like a tick, with sharp hooked tips for latching onto a mech.
+- A salvaged metal plate fused to each side of the shell and one bent metal pipe sticking up-back from each rear shoulder.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Garm v1（猟犬 `hound`）— 2026-12-08
+添付：`garm_blockout.png` だけ
+
+```
+Concept art turnaround sheet of an alien hunting hound for a sci-fi mech shooter game, 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. In the right side view the head points to the RIGHT of the image.
+
+The attached image is a rough blockout made of simple shapes. Use it ONLY as a guide for the overall silhouette, proportions and part layout. Do NOT trace it: turn it into a detailed, believable, lean and dangerous bio-mechanical predator.
+
+Style: an alien that has absorbed scrap metal into its body. Glossy dark violet-black chitin armour plates, exposed wet purple-magenta muscle between them, pale bone claws and teeth, and pieces of rusty salvaged metal (spikes, a cable running along the spine, riveted plates on the shoulders) growing out of it. Organic curved shapes, no flat panels, no paint, no text. The only glow is the single eye: magenta-pink. NO orange, NO cyan or blue, NO green.
+
+Key layout (must match the blockout):
+- Low and long body, like a lean greyhound / hyena crossed with an insect. The back is low; the body is much longer than it is tall.
+- Long narrow head with NO normal eyes: ONE big round glowing magenta eye in the very front of the head, set in a metal socket ring.
+- A long jaw under the eye, slightly open, lined with jagged bone and metal teeth.
+- Deep chest covered by 3 curved chitin rib plates; a thin exposed-muscle waist; strong hips.
+- A row of 7 overlapping spine plates along the back, each with a salvaged metal spike pointing up and back, and a metal cable running along beside them.
+- Strong front legs with clawed paws (3 claws each) and a riveted metal plate on each shoulder.
+- Bent, powerful hind legs (knee forward, hock back like a dog) built for leaping, with 2 claws each.
+- A segmented whip tail ending in a metal blade.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Surtling v2 / Garm v2（今の形のまま清書）— 2026-12-08
+v1（新しい形を図形から起こした）は「今とぜんぜん違う・キモい」で不採用。**今のゲームのモデルを4方向から撮った画像**（`surtling_current.png`／`garm_current.png`）を添付して、形はそのまま、表面だけ清書させる。肉・ぬめり・小さい目の集まりは禁止。
+
+### Surtling v2（`surtling_current.png` を添付）
+```
+The attached image shows 4 views (front, right side, back, 3/4) of a 3D model of a small alien bomb bug from my game. Redraw it as a clean, detailed concept art turnaround sheet, 2x2 grid on plain white background in the same order: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views.
+
+Keep EXACTLY the same design: the same silhouette and proportions, the big rounded egg-shaped body with the small pointed top, the small head low at the front, the same number of legs in the same places with the same knuckled, bent shape and pointed tips, the same pose. Do NOT add new parts, do NOT remove parts, do NOT change the shape. Only make the surface clean and readable.
+
+Surface: smooth, hard, glossy dark purple chitin shell made of a few large, clearly separated plates (replace the current noisy, blotchy texture). Keep the current colour scheme: dark purple shell with glowing orange cracks / seams between the plates, and a few small cyan glowing dots. The glow should look like the volatile fuel inside showing through the seams.
+
+Not gory and not creepy: NO wet flesh, NO veins, NO slime, NO clusters of small eyes, NO hairy or spidery details. It should look like a clean, solid video game enemy.
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
+
+### Garm v2（`garm_current.png` を添付）
+```
+The attached image shows 4 views (front, right side, back, 3/4) of a 3D model of an alien hound from my game. Redraw it as a clean, detailed concept art turnaround sheet, 2x2 grid on plain white background in the same order: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. In the right side view the head points to the RIGHT of the image.
+
+Keep EXACTLY the same design: the same lean, long-legged silhouette and proportions, the same row of backward-swept spikes along the spine, the same very long segmented tail curling up at the end, the same long head with the large curved hook-shaped jaws, the same four legs with clawed feet, the same pose. Do NOT add new parts, do NOT remove parts, do NOT change the shape. Only make the surface clean and readable.
+
+Surface: hard, glossy dark purple-black chitin armour made of clearly separated plates (replace the current noisy, blotchy texture). Keep the current colour scheme: dark purple-black armour with a few small cyan glowing seams and spots.
+
+Not gory and not creepy: NO wet flesh, NO veins, NO slime, NO extra eyes. It should look like a clean, solid video game enemy.
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
+
+## Surtling v3 / Garm v3（最初に作ったときの元絵から三面図）— 2026-12-08
+ユーザーが今のモデルを作ったときの元絵を見つけた（`surtling_concept.webp`／`garm_concept.webp`、どちらも斜め1枚）。**これをそのまま使う**。GPT には元絵1枚だけ添付して、同じデザインの 2x2 三面図にさせる。
+
+### Surtling v3（`surtling_concept.webp` を添付）
+```
+The attached image is the official concept art of an enemy from my game. Make a turnaround sheet of EXACTLY this creature: 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. The 3/4 front view should match the attached image.
+
+Keep the design 100% identical to the attached image: the same shapes, proportions, number of legs, faceted purple armour plates, the glowing orange honeycomb sac showing between the plates, the cyan glowing lines and eyes, the small head with fangs, the same colours and the same painted, stylized game-art finish. Do NOT add, remove or redesign anything. For the sides you cannot see in the attached image, continue the same design logically (the body is left-right symmetrical).
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
+
+### Garm v3（`garm_concept.webp` を添付）
+```
+The attached image is the official concept art of an enemy from my game. Make a turnaround sheet of EXACTLY this creature: 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. In the right side view the head points to the RIGHT of the image. The 3/4 front view should match the attached image.
+
+Keep the design 100% identical to the attached image: the same lean long-legged shape and proportions, the hook-shaped jaws, the yellow-green eye, the row of spikes along the spine, the long segmented tail curling up with cyan lights, the faceted purple armour plates over black body, the glowing cyan ribs and seams, the same colours and the same finish. Do NOT add, remove or redesign anything. For the sides you cannot see in the attached image, continue the same design logically (the body is left-right symmetrical).
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```

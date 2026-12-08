@@ -1,6 +1,7 @@
 # HARD POINT 開発メモ（Claude 向け）
 
-ブラウザで遊べるメカTPS。ゲームの処理は `index.html` 1ファイル（three.js r128 同梱）。3Dモデル（敵・ボス・Tempest など）は `models/<id>.json` に分けてあり、起動後に裏で読み込む（`MODEL_IDS`。URL に `?v=BUILD` を付けているので更新すれば古いキャッシュは使われない）。新しいモデルを足すときは `models/` にファイルを置き、`MODEL_ALL` に id を加える
+ブラウザで遊べるメカTPS。ゲームの処理は `index.html` 1ファイル（three.js r128 同梱）。3Dモデル（敵・ボス・Tempest など）は `models/<id>.json` に分けてあり、起動後に裏で読み込む（`MODEL_IDS`。URL に `?v=<中身のハッシュ>` を付けている。変わったファイルだけ再ダウンロードされる）。新しいモデルを足すときは `models/` にファイルを置き、`MODEL_ALL` に id を加える
+- **`models/` か `tex/` のファイルを足す・変えたら必ず `python3 tools/asset-hash.py`**（`index.html` の `const AH` を書き直す。忘れると古いファイルが端末のキャッシュから使われ続ける）
 
 ### モデルの軽量化（新しいモデルを足したら必ず）
 - 新しいモデルのファイルだけを別フォルダに置いて `python3 tools/compress-models.py <そのフォルダ> models 80 80 <768pxに縮めてよいid>` で変換してから `models/` に入れる（座標・UVを uint16 に量子化＝`pq/pr`・`uq/ur`、テクスチャをJPEGに。ゲーム側は `dqModel` で元に戻す）。画面に小さく映る雑魚・小物は 768px、ボス・武器・建物は 1024px のまま
