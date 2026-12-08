@@ -506,21 +506,23 @@ Key layout (must match the blockout). The basic form is simply a BOX with a SQUA
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Arc Chain（軽・テスラ。形から考え直し。画像は arc_chain_blockout.png）
+## Arc Chain v2（軽・テスラ・ATLAS。画像は arc_chain_blockout.png）
 
 ```
 Concept art turnaround sheet of a light tesla arc gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the electrodes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon and ADD plenty of surface detail: panel lines, bolts, thick power cables, armor plate edges, small hatches.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon made by a heavy-industry arms maker: angular, chamfered, symmetric, pressed-steel plates, bolted and rugged. ADD surface detail: panel lines, bolts, thick insulated power cables, armor plate edges, small hatches.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, bare copper on the coils and electrode balls, a few small warm amber indicator lights (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
-Key layout (must match the blockout):
-- At the back, a boxy dark body with a cream top plate, and a round cream capacitor canister sticking out of the rear (it is pulled out to reload), with an orange band.
-- In the middle, a column of FIVE white glazed ceramic insulator discs stacked along the barrel, like a power-line insulator.
-- At the front, THREE thick curved metal electrodes spaced evenly around the axis, reaching forward and bending slightly inward, with ribbed collars and heavy rounded tips.
-- A warm amber glowing ring where the three electrodes meet the body.
-- No lightning or sparks in the air: just the weapon, with its amber lights.
+Key layout (must match the blockout). Every part has a job:
+- REAR: a round cream battery canister plugged into the back of the body with an orange locking band and a T-shaped pull handle on its end cap. It is pulled out and swapped to reload.
+- BODY: a chamfered dark capacitor box with a cream top plate and an orange stripe, cooling slots on both sides, and a small charge gauge on the left side: three amber lamps in a row that show the charge level.
+- MIDDLE: a thin dark rod running forward, carrying a stack of FOUR white glazed ceramic insulator discs (like a power-line insulator) that keep the high voltage away from the body.
+- Then THREE thick bare-copper coil rings around the rod (they spin when firing).
+- FRONT: a short hexagonal dark head with a cream collar. From it THREE jointed electrode arms, evenly spaced around the axis, angle outward then run straight forward; each arm has a cream base segment, a dark knuckle joint and a dark forward segment, ending in a heavy polished copper ball electrode. Arcs jump between the three balls.
+- A dark mounting block on the right side of the body.
+- No lightning or sparks in the air: just the weapon, with its small amber lights.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
