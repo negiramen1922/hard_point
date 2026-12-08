@@ -484,20 +484,21 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Smelter（重・熱線。Helix 製：ソーラーランスの兄弟。短く太い「目」：白い殻＋背中の放熱エラ＋八角形の集光ベル＋赤いレンズ3枚。画像は smelter_blockout.png）
+## Smelter（重・熱線。Helix 製：ソーラーランスの兄弟。熱を一点に絞るので先ほど細い「針」：白い殻＋背中の放熱エラ＋節のある白い角＋赤いレンズ3つ。画像は smelter_blockout.png。前の「集光ベル」案は音響兵器に回した＝sonic_idea_blockout.png）
 
 ```
-Concept art turnaround sheet of a heavy heat-ray emitter for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the dish (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a heavy heat-ray emitter for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking at the tip (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
 
 Finish: smooth off-white chalky armor shell on a dark graphite inner frame, thin glowing cyan light lines, red-hot orange-red glow for the heat parts, light wear and scratches (not heavily rusted).
 
-Key layout (must match the blockout):
+Key layout (must match the blockout). It focuses heat into a single point, so it NARROWS toward the front:
 - At the back, a smooth, rounded, beetle-like white shell (curved, organic, almost seamless), with a thin glowing cyan slit along each side, a dark rounded rear cap and a dark curved belly.
 - Across the top of the shell, FIVE dark curved heat-sink gills (like ribs or fish gills), with red-hot orange-red glow showing in the gaps between them.
-- A short, thick dark octagonal neck leads forward into a wide OCTAGONAL bell: a concave white focusing dish that opens toward the front, with a thick dark octagonal rim and a thin cyan line just inside the rim.
-- In the centre of the dish, a short dark stalk pointing forward, carrying THREE stacked round red-glowing lens discs (largest at the back, smallest at the front) and a small white-hot glowing emitter tip at the very front.
+- In front, a long segmented white horn with an octagonal cross-section that tapers steadily to a sharp point, like an insect's stinger. It is made of FOUR segments, each narrower than the one behind it.
+- Between the segments, THREE dark octagonal collars, each with a red-glowing lens band, getting smaller toward the tip.
+- The horn ends in a short dark needle with a tiny white-hot glowing point.
 - A small dark mounting block on one side of the shell.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
