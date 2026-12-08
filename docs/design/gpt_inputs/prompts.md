@@ -463,20 +463,22 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Solar Lance（重・チャージビーム。形から考え直し。画像は solar_lance_blockout.png）
+## Solar Lance（重・チャージビーム。ゲームの動く部品に合わせて作り直し：回る集束リング3つ、開く冷却フィン4枚、爪の銃口。画像は solar_lance_blockout.png）
 
 ```
-Concept art turnaround sheet of a heavy charged beam cannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a heavy charge-beam cannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable heavy energy weapon and ADD plenty of surface detail: panel lines, bolts, power cables, armor plate edges, small hatches, insulator collars.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber glow (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber energy glow (NO cyan or blue anywhere), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- The back half is a thick round capacitor drum ringed by a row of big flat cooling fins (like a heat sink), with a cream armor plate along its top.
-- A squarish cream housing in the middle with an orange stripe.
-- The front is a FORKED muzzle: two long, flat parallel rails (one above, one below) with an open gap between them, and a warm amber glowing strip along the inner face of each rail.
-- No beam, no lightning, no energy effects in the air: just the weapon, with its amber lights.
+- At the back, a long boxy capacitor body with chamfered edges: cream side armor with a long glowing amber window on each side, an orange top plate, a dark capacitor pack underneath and a flat armored rear cap.
+- Four flat cooling fins arranged in an X around the front end of the body (top-left, top-right, bottom-left, bottom-right), lying almost flat along it, dark with orange edges.
+- From the body, one long thin dark barrel.
+- Around the barrel, THREE separate glowing amber focusing rings, evenly spaced, slightly smaller toward the muzzle, each held off the barrel by small spokes.
+- At the muzzle, a square emitter block with a glowing amber orb in the centre, gripped by FOUR short cream claw prongs that point forward around it.
+- A small mounting block on one side of the body.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
