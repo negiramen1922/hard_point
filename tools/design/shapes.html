@@ -1120,19 +1120,24 @@ function mkSolar(){wpal();const R=new T.Group(),CY=GL(0x9ff2ff,0x30c8ff),WH=P.W;
  cyl(R,.035,.035,2.3,CY,0,0,2.55,Math.PI/2);
  for(let k=0;k<3;k++){const z=2.0+k*.55,r=.36-k*.05;add(R,new T.TorusGeometry(r,.055,6,8),P.D,0,0,z,0,0,Math.PI/8);add(R,new T.TorusGeometry(r-.05,.015,6,8),CY,0,0,z,0,0,Math.PI/8)}
  sph(R,.1,CY,0,0,3.82);box(R,.12,.35,.7,P.D,.36,-.05,.3);return R}
-/* Smelter (heavy heat ray that cooks and melts the target; Helix Biodynamics = organic curves, but NOT white): a closed furnace.
-   A dark graphite egg-shaped armored shell hides the molten core; thick ribs wrap around it like bones (open at the bottom) and the core's red-hot glow
-   leaks out only through thin slits between the ribs; a spine along the top, a dark belly plate; in front, a short heavy dark nozzle that narrows in three steps,
-   each joint a red-glowing lens band (they glow hotter as it fires), heat-tinted metal at the tip around a white-hot emitter */
-function mkSmelt(){wpal();const R=new T.Group(),HOT=GL(0xff5a2a,0xff3010),WHT=GL(0xfff0c0,0xffc060),GR=M(0x2a2d31,.55,.5),SH=M(0x3a3d42,.45,.55);
- sph(R,.44,SH,0,0,-.2,1,1,1.75);
- for(let k=0;k<6;k++){const z=-.78+k*.22,r=.4+Math.sin((k+.5)/6*Math.PI)*.08;add(R,new T.TorusGeometry(r,.06,8,20,Math.PI*1.6),GR,0,0,z,0,0,-Math.PI*.3);
-  if(k<5)add(R,new T.TorusGeometry(r+.01,.018,6,20,Math.PI*1.5),HOT,0,0,z+.11,0,0,-Math.PI*.25)}
- box(R,.16,.12,1.5,GR,0,.52,-.2);box(R,.62,.1,1.3,GR,0,-.46,-.2);sph(R,.3,GR,0,0,-.95,1.1,1.1,.5);
- const seg=[[.3,.24,.35],[.22,.16,.3],[.14,.09,.28]];let z=.6;cyl(R,.32,.32,.12,GR,0,0,.55,Math.PI/2,0,0,8);
- seg.forEach(([r0,r1,L],k)=>{const g=new T.CylinderGeometry(r1,r0,L,8);g.rotateY(Math.PI/8);g.rotateX(Math.PI/2);add(R,g,k<2?GR:M(0x5a4060,.35,.8),0,0,z+L/2);z+=L;
-  cyl(R,r1+.015,r1+.015,.06,HOT,0,0,z+.03,Math.PI/2,0,0,8);z+=.06});
- sph(R,.07,WHT,0,0,z+.05);box(R,.12,.35,.6,GR,.55,-.15,-.3);return R}
+/* Smelter (heavy heat ray that cooks and melts the target; dark, not white). Base form: a box (the furnace) + a square pyramid in front (the nozzle that squeezes the heat into one point).
+   Every add-on has a job:
+   - furnace box: chamfered heat-resistant housing; a round inspection window on each side shows the molten core (it glows with the weapon's heat)
+   - radiator: five tall cooling plates standing across the top of the furnace (they dump heat; they glow red as it overheats)
+   - coolant lines: two pipes from the radiator down to the nozzle's base collar
+   - nozzle: square pyramid; three focusing-lens bands across it (they glow hotter as it fires), heat-tinted at the front, white-hot emitter at the tip
+   - power intake: a ribbed cable socket on the rear plate; mounting block on one side */
+function mkSmelt(){wpal();const R=new T.Group(),HOT=GL(0xff5a2a,0xff3010),WHT=GL(0xfff0c0,0xffc060),GR=M(0x2a2d31,.55,.5),SH=M(0x3c3f44,.45,.55),TMP=M(0x5a4060,.35,.8);
+ box(R,.8,.72,1.1,SH,0,0,-.15);box(R,.84,.08,1.14,GR,0,-.38,-.15);box(R,.84,.06,1.14,GR,0,.37,-.15);
+ for(const sx of[-1,1]){cyl(R,.2,.2,.06,GR,sx*.41,0,-.15,0,0,Math.PI/2,20);cyl(R,.15,.15,.07,HOT,sx*.42,0,-.15,0,0,Math.PI/2,20);for(let k=0;k<6;k++){const an=k/6*Math.PI*2;sph(R,.02,GR,sx*.45,Math.cos(an)*.18,-.15+Math.sin(an)*.18)}}
+ for(let k=0;k<5;k++){const z=-.55+k*.18;box(R,.7,.32,.05,GR,0,.56,z);box(R,.62,.04,.03,HOT,0,.42,z+.06)}
+ box(R,.62,.42,.08,GR,0,0,-.74);cyl(R,.1,.1,.18,GR,0,-.05,-.84,Math.PI/2,0,0,12);for(let k=0;k<3;k++)cyl(R,.115,.115,.025,SH,0,-.05,-.78-k*.05,Math.PI/2,0,0,12);
+ box(R,.74,.66,.12,GR,0,0,.46);
+ const pg=new T.ConeGeometry(.5,1.5,4,1);pg.rotateY(Math.PI/4);pg.rotateX(Math.PI/2);add(R,pg,SH,0,0,1.27);
+ for(let k=0;k<3;k++){const z=.75+k*.33,h=.5*(1-(z-.52)/1.5)*Math.SQRT2;box(R,h+.03,h+.03,.05,k<2?HOT:HOT,0,0,z)}
+ const tg=new T.ConeGeometry(.17,.5,4,1);tg.rotateY(Math.PI/4);tg.rotateX(Math.PI/2);add(R,tg,TMP,0,0,1.78);sph(R,.06,WHT,0,0,2.05);
+ for(const sx of[-1,1])tube(R,[[sx*.3,.5,.2],[sx*.34,.42,.42],[sx*.3,.3,.52]],.035,GR);
+ box(R,.12,.4,.6,GR,.47,-.1,-.25);return R}
 /* Arc Chain (light): rear capacitor canister (pulled out to reload), a column of white ceramic insulator discs, three thick electrodes at the front with an amber ring at their root */
 function mkArc(){wpal();const R=new T.Group();
  box(R,.5,.55,.7,P.D,0,0,-.35);box(R,.54,.12,.6,P.A,0,.3,-.35);cyl(R,.2,.2,.55,P.A,0,0,-.95,Math.PI/2);cyl(R,.22,.22,.06,P.O,0,0,-.75,Math.PI/2);cyl(R,.12,.12,.06,P.D,0,0,-1.24,Math.PI/2);

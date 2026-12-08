@@ -484,23 +484,23 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Smelter（重・熱線。相手を熱して溶かすので白基調をやめた「閉じた炉」：黒い装甲の殻と肋骨で炉心を隠し、すき間から赤い光が漏れる＋段々に細くなるノズル＋赤いレンズ帯3つ。画像は smelter_blockout.png。お椀の案は音響兵器に回した＝sonic_idea_blockout.png）
+## Smelter（重・熱線。基本形は「箱（炉）＋四角錐（熱を一点に絞るノズル）」。飾りは全部役割つき：のぞき窓＝熱で光る、放熱板5枚、冷却管、集光レンズ帯3つ、電源の差し込み口。画像は smelter_blockout.png。お椀の案は音響兵器に回した＝sonic_idea_blockout.png）
 
 ```
-Concept art turnaround sheet of a heavy heat-ray weapon that cooks and melts its target, for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines have organic, bone-like curves. 2x2 grid on plain white background: front view looking at the nozzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a heavy heat-ray weapon that cooks and melts its target, for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking at the nozzle tip (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD plenty of detail: heat-resistant plating, rivets, small vents, scorch marks, heat haze glow.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial-scifi weapon and ADD plenty of detail: heat-resistant plating, rivets, small vents, warning stencils, scorch marks.
 
-Finish: dark graphite and black heat-resistant ceramic metal, molten orange-red glow, heat-tinted metal (gold to purple-blue temper colors) near the nozzle tip, soot and scorch marks. NOT white, no white armor.
+Finish: dark graphite and black heat-resistant metal, molten orange-red glow, heat-tinted metal (gold to purple-blue temper colors) near the nozzle tip, soot and scorch marks. NOT white, no white armor.
 
-Key layout (must match the blockout). It looks like a closed furnace:
-- The body is a dark egg-shaped armored shell. The molten core inside is HIDDEN by the shell; it is NOT exposed.
-- SIX thick curved dark ribs wrap around the shell like bones (open at the bottom), joined by a spine bar along the top and a flat dark belly plate underneath.
-- Between the ribs, only THIN slits glow molten orange-red, as if the heat inside is leaking out.
-- A dark rounded rear cap.
-- In front, a short heavy dark nozzle with an octagonal cross-section that narrows in THREE steps; at each step a red-glowing lens band. The last step is heat-tinted (gold to purple-blue), ending in a white-hot glowing emitter.
+Key layout (must match the blockout). The basic form is simply a BOX with a SQUARE PYRAMID on the front; every add-on has a job:
+- The box is the furnace: a chamfered, heavy, heat-resistant housing with thick top and bottom rims.
+- On each side of the furnace, one round bolted inspection window of thick glass, showing the molten orange-red core inside.
+- The radiator: FIVE tall flat cooling plates standing in a row across the top of the furnace, with a faint red glow at their roots.
+- Two coolant pipes run from the radiator down to a collar at the base of the nozzle.
+- The nozzle: a long square pyramid on the front of the box that squeezes the heat into one point. THREE glowing orange-red focusing-lens bands go across it, getting smaller toward the tip. The front part is heat-tinted (gold to purple-blue) and ends in a small white-hot glowing emitter.
+- At the back, a flat rear plate with a ribbed power-cable socket in the middle.
 - A small dark mounting block on one side.
-- NO copper fins or anything sticking out diagonally from the sides.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
