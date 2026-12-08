@@ -54,7 +54,7 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 | Smelter（`melt`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v6：箱（炉）＋四角錐ノズル、白はやめる。のぞき窓は熱で光らせる。`smelter_v6_*`（`XB=420` で切った）。GLB 受け取り済み（`tripo/smelter_v6_hd.glb`）、テスト版に組み込み済み（`w_melt2`、WIP `wp2Models`、2026-12-08） |
 
 ### 雑魚（12）・ボス（6）— まだ手を付けていない
-- [ ] Surtling（`drone`）・[ ] Draugr（`bug`）・[ ] Garm（`hound`）・[ ] Huginn（`jelly`）
+- [ ] Surtling（`drone`）※図形・プロンプトまで（`surtling_blockout.png`、prompts.md「Surtling v1」、GPT 待ち）・[ ] Draugr（`bug`）・[ ] Garm（`hound`）※図形・プロンプトまで（`garm_blockout.png`、prompts.md「Garm v1」、GPT 待ち）・[ ] Huginn（`jelly`）
 - [ ] Muspel（`mort`）・[ ] Ullr（`snip`）・[ ] Svalinn（`shld`）＋盾2枚（`shldS`・`shldN`）
 - [ ] Skoll（`w_sko`）・[ ] Logi（`logi`）・[ ] Dvalin（`dval`）
 - [ ] FENRIR（`fenrir`）・[ ] NORN QUEEN（`spider`）・[ ] JORMUNGANDR（`arma`）

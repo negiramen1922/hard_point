@@ -530,3 +530,46 @@ Key layout (must match the blockout). Every part has a job:
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Surtling v1（爆発虫 `drone`）— 2026-12-08
+添付：`surtling_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small alien suicide bug for a sci-fi mech shooter game, 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views.
+
+The attached image is a rough blockout made of simple shapes. Use it ONLY as a guide for the overall silhouette, proportions and part layout. Do NOT trace it: turn it into a detailed, believable bio-mechanical creature.
+
+Style: an alien that has absorbed scrap metal into its body. Glossy dark violet-black chitin shell with segmented plates, wet purple-magenta flesh in the joints, pale bone-coloured claw tips and mandibles, and a few pieces of rusty salvaged metal (bent pipes, riveted plate fragments, cables) growing out of the shell. Organic curved shapes, no flat panels, no paint, no text. Glow colours: toxic yellow-green for the explosive sac, small magenta-pink for the eyes. NO orange, NO cyan or blue.
+
+Key layout (must match the blockout):
+- Small, round and squat body, wider than it is tall. It must read as "small and round" from far away.
+- On its back: a big swollen translucent sac glowing toxic yellow-green, full of volatile fluid, held in by 3 arched chitin ribs that cross over it from side to side (the glow shows between the ribs). This sac is the bomb, the most visible part.
+- Front (facing the viewer in the front view): a small low head tucked under the front of the shell, a cluster of 5 tiny glowing magenta eyes, and two short curved bone mandibles pointing forward.
+- 6 short, thick, spiky legs, 3 on each side, spread out radially like a tick, with sharp hooked tips for latching onto a mech.
+- A salvaged metal plate fused to each side of the shell and one bent metal pipe sticking up-back from each rear shoulder.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Garm v1（猟犬 `hound`）— 2026-12-08
+添付：`garm_blockout.png` だけ
+
+```
+Concept art turnaround sheet of an alien hunting hound for a sci-fi mech shooter game, 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same scale and same height in all four views. In the right side view the head points to the RIGHT of the image.
+
+The attached image is a rough blockout made of simple shapes. Use it ONLY as a guide for the overall silhouette, proportions and part layout. Do NOT trace it: turn it into a detailed, believable, lean and dangerous bio-mechanical predator.
+
+Style: an alien that has absorbed scrap metal into its body. Glossy dark violet-black chitin armour plates, exposed wet purple-magenta muscle between them, pale bone claws and teeth, and pieces of rusty salvaged metal (spikes, a cable running along the spine, riveted plates on the shoulders) growing out of it. Organic curved shapes, no flat panels, no paint, no text. The only glow is the single eye: magenta-pink. NO orange, NO cyan or blue, NO green.
+
+Key layout (must match the blockout):
+- Low and long body, like a lean greyhound / hyena crossed with an insect. The back is low; the body is much longer than it is tall.
+- Long narrow head with NO normal eyes: ONE big round glowing magenta eye in the very front of the head, set in a metal socket ring.
+- A long jaw under the eye, slightly open, lined with jagged bone and metal teeth.
+- Deep chest covered by 3 curved chitin rib plates; a thin exposed-muscle waist; strong hips.
+- A row of 7 overlapping spine plates along the back, each with a salvaged metal spike pointing up and back, and a metal cable running along beside them.
+- Strong front legs with clawed paws (3 claws each) and a riveted metal plate on each shoulder.
+- Bent, powerful hind legs (knee forward, hock back like a dog) built for leaping, with 2 claws each.
+- A segmented whip tail ending in a metal blade.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
