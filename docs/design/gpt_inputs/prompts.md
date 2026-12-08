@@ -506,23 +506,22 @@ Key layout (must match the blockout). The basic form is simply a BOX with a SQUA
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Arc Chain v2（軽・テスラ・ATLAS。画像は arc_chain_blockout.png）
+## Arc Chain v3（軽・テスラ・ATLAS、青い電気の光。画像は arc_chain_blockout.png）
 
 ```
 Concept art turnaround sheet of a light tesla arc gun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the electrodes (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable industrial high-voltage weapon made by a heavy-industry arms maker: angular, chamfered, symmetric, pressed-steel plates, bolted and rugged. ADD surface detail: panel lines, bolts, thick insulated power cables, armor plate edges, small hatches.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, bare copper on the coils and electrode balls, a few small warm amber indicator lights (NO cyan or blue anywhere), small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, bare copper coils. ALL lights and energy are a vivid ELECTRIC BLUE (blue-white at the hottest points); this electric blue is the main eye-catching colour of the weapon. No amber or yellow lights. Small stenciled high-voltage warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout). Every part has a job:
-- REAR: a round cream battery canister plugged into the back of the body with an orange locking band and a T-shaped pull handle on its end cap. It is pulled out and swapped to reload.
-- BODY: a chamfered dark capacitor box with a cream top plate and an orange stripe, cooling slots on both sides, and a small charge gauge on the left side: three amber lamps in a row that show the charge level.
-- MIDDLE: a thin dark rod running forward, carrying a stack of FOUR white glazed ceramic insulator discs (like a power-line insulator) that keep the high voltage away from the body.
-- Then THREE thick bare-copper coil rings around the rod (they spin when firing).
-- FRONT: a short hexagonal dark head with a cream collar. From it THREE jointed electrode arms, evenly spaced around the axis, angle outward then run straight forward; each arm has a cream base segment, a dark knuckle joint and a dark forward segment, ending in a heavy polished copper ball electrode. Arcs jump between the three balls.
+- REAR: a round cream battery canister plugged into the back of the body with an orange locking band and a pull handle on its end cap. It is pulled out and swapped to reload.
+- BODY: a chamfered dark transformer box with a cream top plate and an orange stripe, cooling slots on both sides, and a charge gauge on each side: three small electric-blue lamps in a row.
+- MIDDLE (the heart of the weapon): a thick clear glass capacitor tube between two heavy octagonal dark end flanges, held by four steel tie rods. Inside the glass, a glowing electric-blue plasma core runs along the axis, so you can see the charge through the glass. THREE bare-copper coil rings wrap around the outside of the glass (they spin when firing).
+- FRONT: a short cream octagonal head that narrows forward, with a glowing electric-blue emitter ball at its centre. From it THREE jointed electrode arms, evenly spaced around the axis, angle outward then run straight forward; each arm has a dark base segment, a knuckle joint, a cream forward segment, ending in a glowing electric-blue ball electrode. Arcs jump between the three balls and the centre ball.
 - A dark mounting block on the right side of the body.
-- No lightning or sparks in the air: just the weapon, with its small amber lights.
+- No lightning or sparks in the air: just the weapon, with its glowing blue parts.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.

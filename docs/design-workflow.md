@@ -88,6 +88,7 @@
 | シアン | Bastion・Juggernaut だけ（バリア） |
 | 赤橙 | Cerberus（オーバーロード） |
 | 赤 | Dragoon（頭部熱線） |
+| 青（電気） | Arc Chain（テスラ）だけ（2026-12-08 ユーザー希望） |
 | アンバー（オレンジ系） | それ以外ぜんぶ（Vanguard・Strider・Phantom・Dragonfly・Legion・Quake・Slider・武器） |
 
 ---
