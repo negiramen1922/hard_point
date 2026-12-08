@@ -443,7 +443,9 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Swarm（軽・追尾ミサイル12発。今の見た目のまま、前のフタを左右開きに（上のセンサーとかぶらないように）。画像は swarm_blockout.png）
+## Swarm v4（軽・追尾ミサイル12発。扉なし。画像は swarm_blockout.png）
+
+扉は Tripo が箱の側面と取り違えて箱が薄くなったのでやめた。扉がほしければゲーム側で別パーツにして、撃つときだけ開く。
 
 ```
 Concept art turnaround sheet of a light homing-missile launcher box for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the cells (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
@@ -453,11 +455,11 @@ The FIRST attached image is only a ROUGH grey-box blockout showing proportions a
 Finish: dark gunmetal armor box with bright orange armor plates on both sides, chamfered edges, only a few small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
 
 Key layout (must match the blockout):
-- A wide, chamfered launcher box.
-- Front face: EXACTLY TWELVE square missile cells in a 4 x 3 grid (four across, three rows), each with an orange missile nose inside.
-- The armored front hatch is split into TWO doors, LEFT and RIGHT, hinged on the left and right vertical edges of the front face, shown swung wide OPEN outward like cabinet doors so all twelve cells are visible. The doors open sideways, NOT up and down.
+- A wide, DEEP, chamfered launcher box: it is almost as deep (front to back) as it is tall, like a solid block, not a thin panel. The side view must clearly show this depth.
+- Front face: EXACTLY TWELVE square missile cells in a 4 x 3 grid (four across, three rows), each with an orange missile nose inside. The cells are open: there are NO doors, NO hatches and NO covers in front of them.
+- Each side wall carries one large flat bolted orange armor plate.
 - On top: a seeker head with one round amber lens facing forward and a thin short antenna. Nothing covers it.
-- A mounting block underneath the box. Plain armored back panel.
+- A mounting block underneath the box. Plain armored back panel with a vent grille and a reload hatch.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
