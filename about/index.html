@@ -230,6 +230,14 @@ footer a{color:var(--ink)}
 footer .cred p{margin:4px 0}
 footer .cred b{color:var(--ink);font-weight:700;margin-right:6px}
 footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-top:16px}
+.wv{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#3a2a1c 0%,#1a130d 60%,#0e0b08 100%)}
+.wv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.wv .wvl{position:absolute;left:14px;bottom:12px;pointer-events:none;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.wv .wvl b{display:block;font:700 24px/1.1 var(--hd);color:var(--ink);letter-spacing:.03em}
+.wv .wvl span{font:700 12px var(--tx);color:var(--acc2)}
+.wv .wvl i{font-style:normal;display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid currentColor;font:700 11px var(--hd)}
+.wv .wvb{position:absolute;left:0;bottom:0;height:2px;background:var(--acc);width:0}
+.wv .wvs{position:absolute;right:12px;top:10px;font:600 12px var(--hd);color:var(--mute);letter-spacing:.1em}
 </style>
 </head>
 <body>
@@ -404,6 +412,7 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
       </article>
 
       <article class="panel">
+        <div class="ph wv" id="wv" role="img" aria-label="武器の3Dモデル（自動で切り替わります）"><canvas></canvas><div class="wvs" id="wvS"></div><div class="wvl"><b id="wvN"></b><span id="wvT"></span></div><div class="wvb" id="wvB"></div></div>
         <div class="bd">
           <div class="num">02 / WEAPONS</div>
           <h3>ガトリングからビームまで。弾種で戦い方が変わる</h3>
@@ -414,7 +423,7 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
             <div class="en"><b>EN</b><span><em>エネルギー</em>ビーム・レーザー・火炎・テスラ。バリアを素通りする</span></div>
           </div>
           <div class="lbl">HEAVY</div>
-          <ul class="names"><li>Tempest</li><li>Behemoth</li><li>Solar Lance</li><li>Smelter</li><li>Gemini</li><li>Hammerhead</li><li>Trident</li></ul>
+          <ul class="names"><li>Tempest</li><li>Behemoth</li><li>Seraph</li><li>Smelter</li><li>Gemini</li><li>Hammerhead</li><li>Trident</li></ul>
           <div class="lbl">LIGHT</div>
           <ul class="names"><li>Breacher</li><li>Volley</li><li>Squall</li><li>Swarm</li><li>Inferno</li><li>Arc Chain</li></ul>
         </div>
@@ -668,6 +677,39 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
       return '<details><summary><div class="meta"><span>'+esc(String(x.date).replace(/-/g,'.'))+'</span>'+(x.tag?'<span class="tg '+tagCls(x.tag)+'">'+esc(x.tag)+'</span>':'')+'</div><h3>'+esc(x.title)+'</h3></summary><div class="body">'+esc(x.body)+'</div></details>';
     }).join('');
   }).catch(function(){$('newsList').innerHTML='<p class="empty">お知らせを読み込めませんでした。ゲーム内のお知らせ（ホーム右上のメールマーク）でも確認できます。</p>'});
+})();
+</script>
+<script>
+/* weapons panel: the game's weapon models, turning slowly, switching every few seconds (loaded only when the panel comes into view) */
+(function(){
+  var box=document.getElementById('wv');if(!box)return;
+  var L=[['w_tem2','Tempest','重','ダブルガトリング'],['w_cannon2','Behemoth','重','大砲'],['w_beam2','Seraph','重','ビーム'],['w_melt2','Smelter','重','レーザー'],['w_twin2','Gemini','重','連装砲'],['w_burst2','Hammerhead','重','バーストショットガン'],['w_pod2','Trident','重','ロケットポッド'],
+         ['w_shot2','Breacher','軽','ショットガン'],['w_rkt2','Volley','軽','ロケット'],['w_sq2','Squall','軽','ガトリング'],['w_msl2','Swarm','軽','ミサイル'],['w_flame2','Inferno','軽','火炎放射'],['w_tesla2','Arc Chain','軽','テスラ']];
+  var HOLD=4200,started=false;
+  function go(){if(started)return;started=true;var sc=document.createElement('script');sc.src='../vendor/three.min.js';sc.onload=run;document.head.appendChild(sc)}
+  if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();go()}},{rootMargin:'300px'});io.observe(box)}else go();
+  function dq(s,r,n){var bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(var i=0,j=0;i<N;i++,j+=2){var c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
+  function b2(x,T){var bin=atob(x),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)}
+  function run(){
+    var T=window.THREE,cv=box.querySelector('canvas'),R;try{R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){box.style.display='none';return}
+    R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));if(R.outputEncoding!==undefined)R.outputEncoding=T.sRGBEncoding;
+    var S=new T.Scene(),C=new T.PerspectiveCamera(30,16/9,.05,50);C.position.set(0,.9,5.2);C.lookAt(0,0,0);
+    S.add(new T.HemisphereLight(0xffe6cc,0x2a1c12,1.1));var d=new T.DirectionalLight(0xffffff,1.1);d.position.set(3,4,5);S.add(d);var d2=new T.DirectionalLight(0xff8a4a,.6);d2.position.set(-4,1,-3);S.add(d2);
+    var cache={},cur=null,k=0,t0=0,spin=0,nm=document.getElementById('wvN'),ty=document.getElementById('wvT'),bar=document.getElementById('wvB'),st=document.getElementById('wvS');
+    function size(){var w=box.clientWidth,h=box.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix();C.position.z=C.aspect<1.3?6.6:5.2}
+    window.addEventListener('resize',size);size();
+    function load(i){if(cache[i])return cache[i];var id=L[i][0];return cache[i]=fetch('../models/'+id+'.json').then(function(r){return r.json()}).then(function(m){
+      var tl=new T.TextureLoader();function tx(src){var t=tl.load(src);t.flipY=false;if(t.encoding!==undefined)t.encoding=T.sRGBEncoding;return t}
+      var M=new T.MeshLambertMaterial(m.em?{map:tx(m.tex),emissive:0xffffff,emissiveMap:tx(m.em)}:{map:tx(m.tex)}),G=new T.Group();
+      for(var n in m.parts){var q=m.parts[n],g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(q.pq?dq(q.pq,q.pr,3):b2(q.p,Float32Array),3));g.setAttribute('uv',new T.BufferAttribute(q.uq?dq(q.uq,q.ur,2):b2(q.u,Float32Array),2));g.setIndex(new T.BufferAttribute(b2(q.i,Uint16Array),1));g.computeVertexNormals();
+        var ms=new T.Mesh(g,M);if(q.o)ms.position.set(q.o[0],q.o[1],q.o[2]);G.add(ms)}
+      var bb=new T.Box3().setFromObject(G),c=bb.getCenter(new T.Vector3()),z=bb.getSize(new T.Vector3()),W=new T.Group();G.position.sub(c);W.add(G);W.scale.setScalar(2.05/Math.max(z.x,z.y,z.z));return W})}
+    function show(i){load(i).then(function(W){if(cur)S.remove(cur);cur=W;S.add(W);k=i;t0=performance.now();nm.textContent=L[i][1];ty.innerHTML='<i>'+L[i][2]+'</i>'+L[i][3];st.textContent=(i+1)+' / '+L.length;load((i+1)%L.length)})}
+    show(0);
+    function loop(t){requestAnimationFrame(loop);if(!cur)return;var e=t-t0;if(e>HOLD&&cache[(k+1)%L.length]){show((k+1)%L.length);e=0}
+      var a=Math.min(1,e/300),b=Math.min(1,Math.max(0,(HOLD-e)/300));spin+=.008;cur.rotation.set(.18,spin,0);var s0=cur.userData.s||(cur.userData.s=cur.scale.x);cur.scale.setScalar(s0*(.85+.15*Math.min(a,b)));
+      bar.style.width=(Math.min(1,e/HOLD)*100)+'%';R.render(S,C)}
+    requestAnimationFrame(loop)}
 })();
 </script>
 </body>
