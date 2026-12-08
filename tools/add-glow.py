@@ -3,6 +3,7 @@
 #   mode red   : red / red-orange lights (Cerberus, Dragoon); flat orange paint stripes are left out
 #        amber : warm amber / yellow lights
 #        cyan  : cyan lights (Bastion, Juggernaut)
+#        blue  : electric-blue lights (Arc Chain); the copper and orange paint stay unlit
 # The game reads 'em' (wpMat: emissive white x emissiveMap). The texture itself is not touched, so running it again just replaces 'em'.
 import json,base64,io,sys
 import numpy as np
@@ -14,6 +15,7 @@ r,g,b=a[...,0],a[...,1],a[...,2]
 if mode=='red':w=np.clip((r-1.6*g-.3*b)/70,0,1)*(r>90)
 elif mode=='amber':w=np.clip((np.minimum(r,g*1.2)-b-90)/50,0,1)*(r>225)*(g>165)   # bright yellow-amber lamps; the darker orange paint (g < 165) stays unlit
 elif mode=='cyan':w=np.clip((np.minimum(g,b)-r*1.3)/60,0,1)*(b>120)
+elif mode=='blue':w=np.clip((b-np.maximum(r*1.15,g*.9)-20)/50,0,1)*(b>150)
 else:raise SystemExit('mode?')
 w=np.asarray(Image.fromarray((w*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)/255
 e=np.clip(a*w[...,None]*gain,0,255).astype(np.uint8)

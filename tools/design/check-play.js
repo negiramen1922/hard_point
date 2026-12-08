@@ -13,7 +13,7 @@ const cfgJ=process.argv[2]||'{"B":"std"}',out=process.argv[3]||'.';
    t=t.replace("const cfg={","window.__T=()=>({UNL,cfg,sortie,modelsP,state:()=>state});const cfg={");rt.fulfill({response:res,body:t})});
   p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   await p.goto(`http://localhost:${process.env.PORT||8791}/index.html`);await p.waitForTimeout(5000);
-  const r=await p.evaluate(async cj=>{const T=__T();Object.assign(T.cfg,JSON.parse(cj));for(const k of['B','G'])if(T.cfg[k])T.UNL.push(k+':'+T.cfg[k]);
+  const r=await p.evaluate(async cj=>{const T=__T();Object.assign(T.cfg,JSON.parse(cj));for(const k of['B','G'])if(T.cfg[k])T.UNL.push(k+':'+T.cfg[k]);for(const w of T.cfg.W||[])if(w)T.UNL.push("W:"+w);
     await T.modelsP;T.sortie(1);const W8=ms=>new Promise(r=>setTimeout(r,ms));
     for(let k=0;k<12;k++){[...document.querySelectorAll("button")].filter(x=>/^(決定|受け取る|閉じる|OK)$/.test(x.textContent.trim())&&x.offsetParent).forEach(x=>x.click());await W8(400)}
     for(let k=0;k<30&&T.state()!=="play";k++)await W8(500);await W8(3000);return {st:T.state(),test:!!window.HP_TEST}},cfgJ);
