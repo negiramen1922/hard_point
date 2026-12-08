@@ -463,22 +463,22 @@ Key layout (must match the blockout):
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Solar Lance（重・チャージビーム。ゲームの動く部品に合わせて作り直し：回る集束リング3つ、開く冷却フィン4枚、爪の銃口。画像は solar_lance_blockout.png）
+## Solar Lance（重・チャージビーム。Helix 製なので SF 感強め：白い卵形の殻＋開いた槍＋八角形リング3つ、シアンの光。画像は solar_lance_blockout.png）
 
 ```
-Concept art turnaround sheet of a heavy charge-beam cannon for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a heavy charge-beam lance cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, cables, small hatches.
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
 
-Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, warm amber energy glow (NO cyan or blue anywhere), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, glowing cyan light lines and cyan energy core, a tiny orange accent or two, light wear and scratches (not heavily rusted).
 
 Key layout (must match the blockout):
-- At the back, a long boxy capacitor body with chamfered edges: cream side armor with a long glowing amber window on each side, an orange top plate, a dark capacitor pack underneath and a flat armored rear cap.
-- Four flat cooling fins arranged in an X around the front end of the body (top-left, top-right, bottom-left, bottom-right), lying almost flat along it, dark with orange edges.
-- From the body, one long thin dark barrel.
-- Around the barrel, THREE separate glowing amber focusing rings, evenly spaced, slightly smaller toward the muzzle, each held off the barrel by small spokes.
-- At the muzzle, a square emitter block with a glowing amber orb in the centre, gripped by FOUR short cream claw prongs that point forward around it.
-- A small mounting block on one side of the body.
+- At the back, a smooth, elongated egg-shaped capacitor shell (curved, organic, almost seamless), with a thin glowing cyan slit along each side, a dark rounded rear cap and a dark curved belly under it.
+- At the front end of the shell, FOUR curved petal-like vanes in an X (top-left, top-right, bottom-left, bottom-right), white with a dark underside and a cyan edge line, lying close along the shell like folded wings.
+- In front, an OPEN lance instead of a solid barrel: two long, curved white rails, one above and one below, that bow outward slightly and close in to meet at the tip, with a thin glowing cyan energy rod running down the middle between them.
+- THREE separate dark octagonal rings with a glowing cyan inner edge float around the lance, evenly spaced and slightly smaller toward the tip.
+- At the very tip, where the rails meet, a small glowing cyan energy orb.
+- A small dark mounting block on one side of the shell.
 - It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
