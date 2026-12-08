@@ -64,6 +64,8 @@
    | `tools/split-wheel-legs.py` | 車輪付き2脚：骨ごと＋車輪 | Slider v1（設定は 4 章） |
    | `tools/split-jets.py` | 4隅のジェット | Dragonfly v2 `0.575 0.09` |
    | `tools/split-gun.py` | 銃：本体・銃身・ドラム | Tempest／Squall |
+   | `tools/creature-model.py` | エイリアン：同じデザインの新しい GLB に、古いモデルの動き（rig：脚の重み・歩く位相・尻尾/袋・頭）を近い頂点から写す。`LEGS=old` で脚ごとに古い脚と同じ位相 | Surtling `drone2`（turn 0・5000）、Garm `hound2`（turn 90・6000・`LEGS=4`）、NORN QUEEN `spider2`（turn 0・`LEGS=old`） |
+   | `tools/decimate-model.py` | ポリゴンを減らす（テクスチャはそのまま。平らな面の多い物は模様が崩れやすいので見比べて決める） | DEAD CITY の小物、ビル・バリケードの遠景用 `w_<k>L` |
    | `tools/wp-frame.py` | 武器：ゲームの武器の座標（銃口 +z、z -1〜0）に置き直し、動く部品を箱で切り出す | 作り直した武器11本（設定は 4 章） |
    | `tools/split-box.py` | 箱の中の三角形を別部品に（扉・ビーコンなど） | Phantom のビーコン `body bcn -0.1,0.1,0.44,1,-0.45,-0.2 0,0.44,-0.33` |
 5. 光らせる：`python3 tools/add-glow.py <json> amber|red|cyan|blue 1.2`（光の色は下の表）。GPT が水色で描いたライトは、先にテクスチャをアンバーに塗り替える（Vanguard v6 でやった）
@@ -123,6 +125,7 @@
 | Tarantula v1 | `w_tar2` | `tar2Model` | `TR2`、`tar2Sculpt`（6本、3本ずつ交互）、`tarPose`（`lift` は脚ごとの userData）、`tar2Glow` |
 | Juggernaut v5 | `w_jug2` | `jug2Model` | `jug2Sculpt` |
 | Tempest v4／Squall v4 | `w_tem2`・`w_sq2` | `gun2Model` | `gun2Model()` |
+| エイリアン3体 | `drone2`・`hound2`・`spider2` | `alien2` | `AID(k)`（新しいモデルがあればその id）。NORN QUEEN v2 は口（ビームの出る所）の高さ `MY` が .575→.402 |
 | 作り直した武器11本 | `w_<t>2`（rkt・pod・tesla・cannon・burst・shot・flame・twin・msl・beam・melt） | `wp2Models` | `wpSculpt`（古いモデルと同じ置き方。動く部品：Arc Chain `ring` 回る・`coil` 撃つと青く光る、Breacher `fore` ポンプ、Behemoth `brl` 反動・`cyl` 回ってリロードで外へ振り出す、Hammerhead `eng` 揺れる、Seraph `rg0`〜`rg2` チャージで回る）。モデルは取り付け部が +x 側：s>0 の側では左右反転して付ける（Gemini は反転せず横に寝かせる）。Legion v2 のレール・Cerberus v2 の肩は機関銃を横倒しにするが、作り直した武器（`a.nw`）は立てたまま。Solar Lance はテスト版で名前が Seraph |
 
 - 武器の `wp-frame.py` の設定（2026-12-08）：Arc Chain `{"parts":{"ring":{"box":[-0.2,-0.17,-0.2,0.2,0.2,-0.075],"o":[0,0.012,-0.15]},"coil":{"box":[-0.085,-0.07,-0.56,0.085,0.085,-0.21],"o":"c"}}}`、Breacher `{"parts":{"fore":{"box":[-0.13,-0.105,-0.61,0.13,-0.005,-0.4],"o":"c"}}}`、Behemoth `{"parts":{"brl":{"box":[-0.11,-0.07,-0.59,0.11,0.15,0.01],"o":"c"},"cyl":{"box":[-0.2,-0.08,-0.86,-0.07,0.12,-0.62],"o":"c","hg":[-0.07,-0.085,-0.74]}}}`、Hammerhead `{"parts":{"eng":{"box":[-0.25,-0.16,-1.01,0.25,0.3,-0.75],"o":"c"}}}`、Seraph はリング3つ `rg0`〜`rg2`（z -0.455／-0.345／-0.24、`r` 0.088／0.082／0.072 でレールを外す）、ほかは `{}`。発光：Arc Chain blue 1.4、Seraph cyan 1.4、Smelter red 1.6、Volley・Inferno・Swarm amber 1.6、ほかはなし。テクスチャは 1024px に縮めてから圧縮

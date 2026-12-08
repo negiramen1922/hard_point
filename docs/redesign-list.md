@@ -54,10 +54,10 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 | Smelter（`melt`） | ✅ | ✅ | ✅ | ✅ | ⬜ | v6：箱（炉）＋四角錐ノズル、白はやめる。のぞき窓は熱で光らせる。`smelter_v6_*`（`XB=420` で切った）。GLB 受け取り済み（`tripo/smelter_v6_hd.glb`）、テスト版に組み込み済み（`w_melt2`、WIP `wp2Models`、2026-12-08） |
 
 ### 雑魚（12）・ボス（6）— まだ手を付けていない
-- [ ] Surtling（`drone`）※v1（新しい形）は不採用。最初の元絵 `surtling_concept.webp` から三面図にする v3（prompts.md「Surtling v3」）GPT 待ち・[ ] Draugr（`bug`）・[ ] Garm（`hound`）※最初の元絵 `garm_concept.webp` から三面図にする v3（prompts.md「Garm v3」）GPT 待ち・[ ] Huginn（`jelly`）
+- [x] Surtling（`drone`）※元絵 `surtling_concept.webp` を三面図なしで Tripo（`tripo/surtling_lava_hd.glb`）。テスト版に組み込み済み（`drone2`、WIP `alien2`、2026-12-08）・[ ] Draugr（`bug`）・[x] Garm（`hound`）※元絵 `garm_concept.webp` から Tripo（`tripo/garm_v3_hd.glb`）。テスト版に組み込み済み（`hound2`、WIP `alien2`、2026-12-08）・[ ] Huginn（`jelly`）
 - [ ] Muspel（`mort`）・[ ] Ullr（`snip`）・[ ] Svalinn（`shld`）＋盾2枚（`shldS`・`shldN`）
 - [ ] Skoll（`w_sko`）・[ ] Logi（`logi`）・[ ] Dvalin（`dval`）
-- [ ] FENRIR（`fenrir`）・[ ] NORN QUEEN（`spider`）・[ ] JORMUNGANDR（`arma`）
+- [ ] FENRIR（`fenrir`）・[x] NORN QUEEN（`spider`）※ユーザーが1万ポリゴンで作り直した（`tripo/norn_queen_v2_hd.glb`）。テスト版に組み込み済み（`spider2`、WIP `alien2`、2026-12-08）・[ ] JORMUNGANDR（`arma`）
 - [ ] HRUNGNIR（`w_hru`）・[ ] NIDHOGG（`w_nid`）・[ ] SURTR（`w_sur`）
 
 ---
