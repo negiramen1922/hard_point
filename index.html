@@ -1217,7 +1217,7 @@ function buildHangar(){const W=46,D=40,H=19,HS=9.2,G=new THREE.Group(),mat={},cm
   for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,10,10),cm(0x6a6e72));c.position.set(x*(HS/2-.8),-5.5,z*(HS/2-.8));pf.add(c)}
   HG.dL=dL;HG.dR=dR;HG.pf=pf;HG.HS=HS;HG.t=HG_GO?0:9;HG_GO=false;hgTick(0);
   /* the props (models): bay shutter on the back wall, weapon rack on the left wall, crates, drums and the tool cart in the corners */
-  hgModel('hsh',0,-D/2+.5,0,17);if(MD.w_htw)for(const sx of[-1,1])hgModel('htw',sx*13.6,0,sx*Math.PI/2,3.83);hgModel('hrk',-W/2+1.4,-7,Math.PI/2,8);hgModel('hct',16.5,6,-Math.PI/2+.25,3.2);
+  hgModel('hsh',0,-D/2+.5,0,17);if(MD.w_htw)for(const sx of[-1,1])hgModel('htw',sx*13.6,0,-sx*Math.PI/2,3.83);hgModel('hrk',-W/2+1.4,-7,Math.PI/2,8);hgModel('hct',16.5,6,-Math.PI/2+.25,3.2);
   hgModel('hcr',-17,-14,.15,4);hgModel('hcr',17.5,13.5,-.4,3.6);hgModel('hcr',-18,12.5,.6,3.4);hgModel('hdr',16.5,-14,.3,2.6);hgModel('hdr',-11.5,16,-.2,2.4);
   /* indoor light: warm ceiling light, no sky */
   scene.background.setHex(0x26282b);scene.fog.color.setHex(0x26282b);scene.fog.near=60;scene.fog.far=220;hemi.color.setHex(0xfff0dc);hemi.groundColor.setHex(0x5a4e44);hemi.intensity=1.05;sun.color.setHex(0xffe6c8);sun.intensity=.55;sun.position.set(8,40,18)}
