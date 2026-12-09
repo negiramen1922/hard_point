@@ -42,7 +42,7 @@
   --cut:14px;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:64px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:104px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 var(--tx);overflow-x:hidden;
   background-image:linear-gradient(rgba(255,90,31,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,31,.025) 1px,transparent 1px);background-size:32px 32px}
 img,svg{display:block;max-width:100%}
@@ -63,9 +63,9 @@ h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.15;letter-spacing:.02em}
 .bar nav span{color:var(--mute);opacity:.55;cursor:default}
 .bar .mini{margin-left:10px;font:700 16px/1 var(--hd);letter-spacing:.1em;color:#fff;background:var(--acc);text-decoration:none;padding:12px 24px;white-space:nowrap;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
 .bar .mini:hover{background:var(--acc2)}
-@media(max-width:560px){.logo{font-size:16px}.bar nav a,.bar nav span{padding:0 6px;font-size:12px;letter-spacing:.04em}.bar .mini{padding:10px 14px;font-size:14px}.bar .wrap{gap:6px}}
-@media(max-width:400px){.logo{font-size:14px;letter-spacing:.02em}.bar nav a,.bar nav span{padding:0 5px;font-size:11px;letter-spacing:.02em}.bar .mini{padding:9px 11px;font-size:13px}}
-@media(max-width:375px){.bar .wrap{gap:4px;padding:0 10px}.logo{font-size:13px;letter-spacing:0}.bar nav a,.bar nav span{padding:0 4px;letter-spacing:0}.bar .mini{margin-left:4px;padding:8px 9px;font-size:12px}}
+@media(max-width:600px){.bar .wrap{flex-wrap:wrap;height:auto;gap:0 8px;padding-top:6px}.bar .mini{margin-left:auto;padding:10px 18px;font-size:15px}
+  .bar nav{order:3;width:100%;margin:6px -6px 0;height:38px;justify-content:space-between;overflow-x:auto;scrollbar-width:none}.bar nav::-webkit-scrollbar{display:none}
+  .bar nav a,.bar nav span{padding:0 6px;font-size:12px;letter-spacing:.06em}}
 
 /* ---------- buttons ---------- */
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;padding:12px 20px;border:0;cursor:pointer;text-decoration:none;
@@ -248,7 +248,7 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
 <header class="bar">
   <div class="wrap">
     <a class="logo" href="./">HARD <b>POINT</b></a>
-    <nav aria-label="サイト"><a href="./" aria-current="page">ABOUT</a><a href="bodies.html">BODY</a><span title="準備中">DRIVE</span><span title="準備中">ENEMY</span></nav>
+    <nav aria-label="サイト"><a href="./" aria-current="page">ABOUT</a><a href="bodies.html">BODY</a><span title="準備中">DRIVE</span><span title="準備中">ENEMY</span><a href="#maps">MAP</a><a href="#news">NEWS</a></nav>
     <a class="mini" id="barCta" href="../">PLAY</a>
   </div>
 </header>
@@ -259,8 +259,8 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
   <div class="wrap">
     <div class="eyebrow">BROWSER MECH TPS</div>
     <h1>HARD <b>POINT</b></h1>
-    <p class="tag">自分だけのメカで、<br>エイリアンの群れを殲滅せよ。</p>
-    <p class="lead">傭兵パイロットとして、ボディ・ドライブ・武装を組み替えた機体で出撃。押し寄せる異形の群れと、街を揺らす巨大ボスを打ち倒すメカTPS。</p>
+    <p class="tag">ハードフレームをカスタマイズし、<br>エイリアンの群れを殲滅せよ。</p>
+    <p class="lead">傭兵パイロットとして、複数のパーツを組み替えた機体で出撃。押し寄せるエイリアンの群れと、巨大ボスを打ち倒すメカTPS。</p>
     <ul class="chips">
       <li><b>FREE</b> 基本無料</li><li>ログイン不要</li><li>ブラウザで遊べる</li><li>スマホ（横持ち）・PC</li>
     </ul>
@@ -611,7 +611,6 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
     var h='';
     if(standalone){
       h='<a class="btn pulse" href="'+GAME+'">'+ICON_PLAY+'プレイ</a>';
-      $('barCta').textContent='PLAY';
     }else if(installed){
       h='<div class="done"><b>ホーム画面に追加しました。</b><br>ホーム画面（アプリ一覧）の「HARD POINT」アイコンから起動して遊んでください。</div>'
        +'<a class="btn sub" href="'+GAME+'">このままブラウザで開く</a>';
@@ -627,13 +626,12 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
       h='<a class="btn pulse" href="#install">'+ICON_DL+'<span class="t">ホーム画面に追加する方法<small>Safari で1分・全画面で快適に</small></span></a>'
         +'<a class="btn sub" href="'+GAME+'">追加せずにブラウザで遊ぶ</a>'
         +'<p class="note">スマホのブラウザのままだと画面がせまく、とても遊びにくくなります。<b>ホーム画面に追加してから</b>遊ぶのがおすすめです。</p>';
-      $('barCta').textContent='追加方法';$('barCta').href='#install';
     }else{
       h='<a class="btn pulse" href="'+GAME+'">'+ICON_PLAY+'<span class="t">今すぐプレイ<small>無料・ログイン不要・ブラウザですぐ</small></span></a>'
         +'<p class="note">PC はマウス＋キーボードで、そのままブラウザで快適に遊べます。スマホの方は<a href="#install">ホーム画面に追加</a>してからどうぞ。</p>';
     }
-    if(plat==='and'&&!standalone&&!installed&&!deferred){$('barCta').textContent='追加方法';$('barCta').href='#install'}
-    if(plat==='and'&&deferred){$('barCta').textContent='PLAY';$('barCta').href=GAME}
+    /* the bar's button always says PLAY: on a phone that has not added the game yet it leads to the add-to-home-screen guide first */
+    $('barCta').textContent='PLAY';$('barCta').href=(plat!=='pc'&&!standalone&&!installed)?'#install':GAME;
     $('cta').innerHTML=h;
     if(isIOS&&!standalone&&(inApp||iosOther)){
       $('cta').insertAdjacentHTML('afterbegin','<div class="callout" style="margin:0"><p><b>'+(inApp?'アプリ内ブラウザで開いています':'Safari 以外のブラウザで開いています')+'</b></p><p>ホーム画面への追加は <b>Safari</b> で行うのが確実です。メニューの「Safariで開く」からこのページを開き直してください。</p></div>');
