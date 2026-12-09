@@ -815,3 +815,9 @@ Top-down texture of volcanic basalt ground: dark grey-black cracked rock plates,
 ```
 Top-down texture of packed snow on a frozen harbour quay: compacted white-blue snow with footprint-like dents, thin ice patches, a little dirty slush and grit. Cold, bright but not blown out.
 ```
+
+### T-8. リフトの縦穴の内側（1枚で 横9m × 高さ10m、真正面から。Tripo を使わずテクスチャで作る）— 2026-12-09
+```
+Front-on texture of the inner wall of a deep square mech lift pit in an industrial hangar: dark gunmetal steel plates with bolted seams, vertical reinforcing ribs, a tall vertical steel guide rail running down the middle, two horizontal service ledges with a row of small warm amber caution lamps along each, yellow-and-black hazard band along the top edge, hydraulic pipes and cable bundles running down the wall, oil streaks and grime. Flat orthographic view, the wall fills the whole image. The left edge must continue seamlessly into the right edge (four of these walls meet at the corners of the pit). Even lighting, no shadows from a light source, no perspective, no text, no logos. Square 1024x1024.
+```
+
