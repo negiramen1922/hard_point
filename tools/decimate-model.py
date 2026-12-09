@@ -1,12 +1,16 @@
 # Reduce the polygon count of a game model (models/<id>.json, already compressed: pq/pr, uq/ur).
 # Usage: python3 tools/decimate-model.py <in.json> <out.json> <target triangles per part | ratio 0-1> [part,part,...]
 #   e.g. python3 tools/decimate-model.py models/w_lamp.json /tmp/w_lamp.json 1500
+#   python3 tools/decimate-model.py models/bug.json models/bugL.json 2000 --notex   (light version for far away: no texture, the game uses the full model's)
+# A model without parts (the creatures) is reduced as a whole. Per-vertex rig weights ('g', 'g2': 4 bytes each) are copied from the
+# nearest original vertex, so the walk animation still works.
 # Every part with an index ('i') is reduced (or only the listed parts). The texture is kept as it is.
 # How: weld the vertices by position (Tripo meshes are split at every UV seam), simplify the shape (fast-simplification),
 # then give every corner of every new triangle the UV of the nearest point on the original surface that faces the same way.
 import json,base64,sys,numpy as np,fast_simplification as fs
-src,dst,tgt=sys.argv[1],sys.argv[2],float(sys.argv[3])
-only=set(sys.argv[4].split(',')) if len(sys.argv)>4 else None
+av=[a for a in sys.argv[1:] if a!='--notex'];notex='--notex' in sys.argv
+src,dst,tgt=av[0],av[1],float(av[2])
+only=set(av[3].split(',')) if len(av)>3 else None
 d=json.load(open(src))
 def dq(s,r,n):
     q=np.frombuffer(base64.b64decode(s),'<u2').reshape(-1,n).astype('f8');lo=np.array(r[:n]);hi=np.array(r[n:])
@@ -58,8 +62,17 @@ def red(name,p):
     vp=fc.reshape(-1);vu=uv.reshape(-1,2);kk=np.concatenate([vp[:,None].astype('f8'),np.round(vu*4096)],1)
     _,first,idx=np.unique(kk,axis=0,return_index=True,return_inverse=True);idx=idx.reshape(-1)
     NP=pts[vp[first]];NU=vu[first]
+    for ga in ('g','g2'):
+        if ga in p:
+            G=np.frombuffer(base64.b64decode(p[ga]),'u1').reshape(-1,4);near=np.zeros(len(NP),'i8')
+            for s in range(0,len(NP),512):near[s:s+512]=((NP[s:s+512,None,:]-P[None,:,:])**2).sum(-1).argmin(1)
+            p[ga]=base64.b64encode(G[near].tobytes()).decode()
     p['pq'],p['pr']=qz(NP,3);p['uq'],p['ur']=qz(NU,2);p['i']=base64.b64encode(idx.astype('<u2').tobytes()).decode()
     print('%s: %d -> %d tris, %d verts'%(name,n0,len(fc),len(NP)))
-for k,p in d['parts'].items():
-    if isinstance(p,dict) and 'i' in p and 'pq' in p and (only is None or k in only):red(k,p)
+if 'parts' in d and isinstance(d['parts'],dict) and d['parts']:
+    for k,p in d['parts'].items():
+        if isinstance(p,dict) and 'i' in p and 'pq' in p and (only is None or k in only):red(k,p)
+else:red('model',d)
+if notex:
+    for k in ('tex','em'):d.pop(k,None)
 json.dump(d,open(dst,'w'),separators=(',',':'))
