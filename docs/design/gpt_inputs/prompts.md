@@ -682,4 +682,42 @@ Keep the same design as in the concept art: a cream-colored horizontally segment
 Battle-worn industrial finish: scratches, chipped paint, grime and oil streaks. Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-#### 2-4. 小物（あとで）：武器の棚、工具ワゴン、木箱の山、ドラム缶
+#### 2-4. 小物（1つずつ作る。どれも `hangar_concept_gpt.webp` を添付）
+#### 2-4a. 武器の棚（左の壁）
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of the weapon rack on the left wall of that picture, as one object: a tall dark steel rack (about 6 m wide, 5 m tall, 1.5 m deep) holding three spare mech gatling guns standing upright side by side in padded cradles, with orange clamp arms, small labels and cables.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: scratches, chipped paint, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-4b. 工具ワゴン
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of the orange tool cart on the floor of that picture, as one object: a rolling workshop cart (about 1.6 m long, 1.2 m tall) painted orange, with drawers, a top tray with tools, a hose reel on the side and four heavy caster wheels.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: scratches, chipped paint, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-4c. 木箱の山
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of the stack of supply crates on the floor of that picture, as one object: a pile of olive-drab military supply crates (about 3 m wide, 2.5 m tall) of a few sizes stacked on a steel pallet, with stenciled small numbers, metal corner caps, handles and a cargo strap over the top.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: scratches, chipped paint, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-4d. ドラム缶
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of a group of the orange fuel drums on the floor of that picture, as one object: three standard orange steel drums standing together on a low steel spill pallet, with dented ribs, a hazard label, and a hand pump on the top of one drum.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: scratches, chipped paint, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+ドラム缶と木箱は形が単純なので、うまくいかなければゲーム側の図形＋絵のテクスチャで作る。天井のクレーンもあとで（2-5）。
+
