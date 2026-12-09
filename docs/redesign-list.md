@@ -68,6 +68,7 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 - ドライブ：[ ] Rex（`rex`）・[ ] Rumble（`roll`）（Slider は A の表へ）
 - 武器：[ ] Longinus（`harpoon`）・[ ] Gauss（`gauss`）・[ ] Ion（`ion`）・[ ] Nova（`nova`）・[ ] Talon（`dbl`）・[ ] Chainsaw（`csaw`）
 - FROST HARBOR の敵：[ ] Rán（`w_ran`）・[ ] Kólga（`w_kol`）・[ ] Drífa（`w_dri`）・[ ] Mjöll（`w_mjo`）・[ ] AEGIR（`w_aeg`）・[ ] BALDR（`w_bal`）・[ ] NAGLFAR（`w_nag`）
+- ホームの格納庫（新規・2026-12-09）：🔶 図形 ✅（`gpt_inputs/hangar_blockout.png`、`shapes.html` の `mkHangar`）→ 部屋全体の絵の GPT プロンプトを渡した（`prompts.md`「格納庫」）、ユーザー待ち。次は部品ごと（足場の塔・床のリフトと扉・奥の大扉の壁・小物）の三面図 → Tripo。床が開いて機体がせり上がる演出はゲーム側で作る
 
 ---
 
