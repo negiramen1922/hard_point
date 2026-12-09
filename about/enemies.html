@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ENEMY｜HARD POINT</title>
+<meta name="description" content="HARD POINT に現れるエイリアンとボスを、マップごとに動く映像つきで紹介。">
+<meta name="theme-color" content="#140f0b">
+<link rel="canonical" href="https://negiramen1922.github.io/hard_point/about/enemies.html">
+<link rel="icon" href="../icon-192.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="HARD POINT">
+<meta property="og:title" content="ENEMY｜HARD POINT">
+<meta property="og:description" content="エイリアンとボスをマップごとに動く映像つきで紹介。">
+<meta property="og:url" content="https://negiramen1922.github.io/hard_point/about/enemies.html">
+<meta property="og:image" content="https://negiramen1922.github.io/hard_point/about/img/og.jpg?v=3">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#140f0b;--bg2:#1f1812;--panel:#261d15;--line:#3a2d21;
+  --ink:#efe8da;--dim:#a99b86;--mute:#7a6d5c;
+  --acc:#ff5a1f;--acc2:#ff8a4a;--cy:#7fe0ff;
+  --hd:"Chakra Petch",system-ui,sans-serif;
+  --tx:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --cut:14px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:104px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 var(--tx);overflow-x:hidden;
+  background-image:linear-gradient(rgba(255,90,31,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,90,31,.025) 1px,transparent 1px);background-size:32px 32px}
+a{color:var(--acc2)}
+h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.15;letter-spacing:.02em}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+
+.bar{position:sticky;top:0;z-index:30;background:rgba(20,15,11,.9);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:12px;height:52px}
+.logo{font:700 19px/1 var(--hd);letter-spacing:.06em;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo b{color:var(--acc)}
+.bar nav{display:flex;gap:2px;margin-left:auto;align-items:stretch;height:100%}
+.bar nav a,.bar nav span{display:flex;align-items:center;padding:0 10px;color:var(--dim);text-decoration:none;font:600 13px var(--hd);letter-spacing:.1em;border-bottom:2px solid transparent;white-space:nowrap}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
+.bar nav span{color:var(--mute);opacity:.55;cursor:default}
+.bar .mini{margin-left:10px;font:700 16px/1 var(--hd);letter-spacing:.1em;color:#fff;background:var(--acc);text-decoration:none;padding:12px 24px;white-space:nowrap;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.bar .mini:hover{background:var(--acc2)}
+@media(max-width:600px){.bar .wrap{flex-wrap:wrap;height:auto;gap:0 8px;padding-top:6px}.bar .mini{margin-left:auto;padding:10px 18px;font-size:15px}
+  .bar nav{order:3;width:100%;margin:6px -6px 0;height:38px;justify-content:space-between;overflow-x:auto;scrollbar-width:none}.bar nav::-webkit-scrollbar{display:none}
+  .bar nav a,.bar nav span{padding:0 6px;font-size:12px;letter-spacing:.06em}}
+
+.top{padding:44px 0 18px}
+.en{font:600 12px var(--hd);letter-spacing:.3em;color:var(--acc)}
+.top h1{font-size:clamp(30px,6vw,46px);margin:8px 0 12px}
+.top p{color:var(--dim);margin:0;max-width:720px}
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 0;padding:0;list-style:none}
+.jump a{display:block;padding:7px 10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);text-decoration:none;font:600 13px/1 var(--hd);letter-spacing:.04em}
+.jump a:hover{border-color:var(--acc)}
+
+.bd{display:grid;grid-template-columns:1fr;gap:0;margin:22px 0;background:var(--panel);border-top:2px solid var(--acc);
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.bd .vid{position:relative;aspect-ratio:16/9;background:#0e0b08 center/cover no-repeat}
+.bd video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.bd .tx{padding:18px 18px 20px}
+.bd .no{font:600 12px var(--hd);letter-spacing:.2em;color:var(--acc)}
+.bd h2{font-size:30px;margin:4px 0 2px}
+.bd .ty{font:700 13px var(--tx);color:var(--acc2)}
+.bd p{margin:10px 0 0;color:var(--dim)}
+.spec{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}
+.spec dt{font:600 12px var(--hd);letter-spacing:.12em;color:var(--mute);padding-top:3px}
+.spec dd{margin:0}
+.sl{display:inline-flex;gap:4px;vertical-align:middle}
+.sl i{font-style:normal;display:inline-block;min-width:24px;text-align:center;padding:2px 5px;font:700 12px/1.3 var(--tx);border:1px solid}
+.sl .h{color:#ffb03a;border-color:#ffb03a}
+.sl .l{color:var(--ink);border-color:var(--dim)}
+.hp{display:flex;align-items:center;gap:8px}
+.hp b{font:700 15px var(--hd);min-width:64px}
+.hp span{flex:1;max-width:220px;height:6px;background:#0e0b08;border:1px solid var(--line)}
+.hp span i{display:block;height:100%;background:var(--acc)}
+.ab b{font-family:var(--hd);color:var(--ink);margin-right:6px}
+.ab small{display:block;color:var(--dim);font-size:13px;line-height:1.6;margin-top:2px}
+.cap{font-size:12px;color:var(--mute);margin-top:12px}
+@media (min-width:860px){
+  .bd{grid-template-columns:1.25fr 1fr}
+  .bd:nth-of-type(even){grid-template-columns:1fr 1.25fr}
+  .bd:nth-of-type(even) .vid{order:2}
+  .bd .vid{aspect-ratio:auto;min-height:100%}
+  .bd .tx{padding:22px 24px}
+}
+
+.map{margin:34px 0 0}
+.map>h2{font-size:clamp(24px,5vw,32px);margin:0}.map>.jp{color:var(--acc2);font:700 13px var(--tx);margin:2px 0 0}
+.sub{font:600 12px var(--hd);letter-spacing:.3em;color:var(--acc);margin:20px 0 0}
+.grid{display:grid;grid-template-columns:1fr;gap:14px;margin:10px 0 0}
+@media(min-width:600px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:960px){.grid{grid-template-columns:1fr 1fr 1fr}}
+.ec{background:var(--panel);border-top:2px solid var(--line)}
+.ec .vid{position:relative;aspect-ratio:16/9;background:#0e0b08 center/cover no-repeat}
+.ec video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.ec .tx{padding:12px 14px 14px}.ec h3{font-size:20px}.ec .ty{font:700 12px var(--tx);color:var(--acc2)}
+.ec p{margin:6px 0 0;color:var(--dim);font-size:13px;line-height:1.7}
+.atk{margin-top:8px;font-size:13px}.atk b{font:600 11px var(--hd);letter-spacing:.12em;color:var(--mute);margin-right:8px}
+.end{text-align:center;padding:30px 0 60px}
+.btn{display:inline-block;padding:14px 30px;background:var(--acc);color:#140f0b;text-decoration:none;font:700 17px/1 var(--hd);letter-spacing:.08em;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.end p{color:var(--dim);margin:14px 0 0;font-size:14px}
+footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--mute);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="logo" href="./">HARD <b>POINT</b></a>
+    <nav aria-label="サイト"><a href="./">ABOUT</a><a href="bodies.html">BODY</a><a href="drives.html">DRIVE</a><a href="enemies.html" aria-current="page">ENEMY</a><a href="./#maps">MAP</a><a href="./#news">NEWS</a></nav>
+    <a class="mini" id="barCta" href="../">PLAY</a>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <section class="top">
+    <div class="en">16 ALIENS</div>
+    <h1>ENEMY</h1>
+    <p>マップごとに違うエイリアンが群れで押し寄せ、ステージの最後にはボスが現れます。</p>
+    <ul class="jump" id="jump"></ul>
+  </section>
+
+  <div id="list"></div>
+  <p class="cap">映像は敵の動きを見せるため、1体だけを出して撮ったものです。</p>
+
+  <section class="end">
+    <a class="btn" href="../">今すぐプレイ</a>
+    <p>倒したエイリアンはゲーム内のエイリアン図鑑に記録されます。</p>
+  </section>
+</div>
+</main>
+
+<footer>© HARD POINT</footer>
+
+<script>
+(function(){
+  /* PLAY: a phone that is not running the installed app goes to the add-to-home-screen guide first */
+  var ua=navigator.userAgent,mob=/iPhone|iPad|iPod|Android/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+      sa=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(mob&&!sa)document.getElementById('barCta').href='./#install';
+})();
+(function(){
+  /* from the game's alien encyclopedia (DEXE): id, name, kind, description, attacks */
+  var M=[
+    {id:'deadcity',n:'DEAD CITY',j:'廃都',f:[
+      ['drone','Surtling','爆発虫','群れで押し寄せ、取り付いて自爆する小型個体。とにかく数が多い。','自爆'],
+      ['shooter','Draugr','射撃型','中距離を保って酸弾を撃つ虫型エイリアン。','酸弾'],
+      ['hound','Garm','猟犬型','一つ目の高速個体。距離を詰めて飛びかかる。','飛びかかり・噛みつき'],
+      ['flyer','Huginn','浮遊型','クラゲのように漂い、上空から撃ってくる。','光弾'],
+      ['mortar','Muspel','迫撃型','遠くから緑の砲弾を山なりに撃ち込んでくる個体。','迫撃弾'],
+      ['sniper','Ullr','狙撃型','レーザーで狙いを定めてから、ビームを数秒照射する個体。','狙撃ビーム'],
+      ['guard','Svalinn','装甲型','正面の甲殻でほとんどの弾を弾く。盾を構えたまま素早く迫り、体当たりしてくる。','盾突進']],
+     b:[
+      ['quad','FENRIR','四足獣','巨大な四足獣。角を突き出して何度も突進し、肩の大砲から砲弾を連射する。','突進・肩砲の連射'],
+      ['spider','NORN QUEEN','女王蜘蛛','背の巨砲から極太ビームを放つ女王蜘蛛。ビームを撃っている間は動けない。巨体で跳躍し直接の攻撃も狙ってくる。','極太ビーム・跳躍'],
+      ['arma','JORMUNGANDR','装甲転獣','両脇の砲塔で砲撃し、丸まって転がり突進する。尾を噛む大蛇の名を持つ。','砲撃・ローリング・跳躍']]},
+    {id:'desert',n:'SCORCHED DUNES',j:'灼熱砂漠',f:[
+      ['skoll','Skoll','砂蠍','灼熱砂漠を素早く這い回る蠍型エイリアン。距離を詰めると一気に突進し、毒針で刺してくる。','突進・毒針'],
+      ['logi','Logi','火蜥蜴','喉に溶岩を溜めた蜥蜴型エイリアン。距離を取って溶岩の塊を放物線で吐きかけてくる。','溶岩弾'],
+      ['dvalin','Dvalin','潜地獣','砂の中を潜って近づき、近くまで来ると飛び出して地上を走って襲いかかる。潜っている間は背中しか見えず、攻撃も当たらない。','爪']],
+     b:[
+      ['hrungnir','HRUNGNIR','巨蠍','灼熱砂漠の入口を守る巨大な蠍。巨体で連続で突っ込んでくる。尾を叩きつけて毒だまりを残し、鋏で砂を浴びせる。','突撃・尾撃・砂かけ・毒弾'],
+      ['nidhogg','NIDHOGG','大砂蟲','砂の海を泳ぐ巨大な蟲。潜っている間は一切の攻撃を受け付けず、足元から突き上げてくる。','奇襲・岩石弾'],
+      ['turtle','SURTR','火山甲獣','灼熱砂漠の主。背負った火山を噴火させ、溶岩弾を雨のように降らせる。近づくと甲羅を叩きつけて衝撃波を放つ。','噴火爆撃・衝撃波・火炎弾']]}
+  ];
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function vid(e){return '<div class="vid" style="background-image:url(img/enemy/'+e[0]+'.jpg)"><video muted loop playsinline preload="none" poster="img/enemy/'+e[0]+'.jpg" aria-label="'+esc(e[1])+'の映像"><source src="img/enemy/'+e[0]+'.mp4" type="video/mp4"></video></div>'}
+  document.getElementById('jump').innerHTML=M.map(function(m){return '<li><a href="#'+m.id+'">'+m.n+'</a></li>'}).join('');
+  document.getElementById('list').innerHTML=M.map(function(m){
+    return '<section class="map" id="'+m.id+'"><h2>'+m.n+'</h2><div class="jp">'+m.j+'</div>'+
+      '<div class="sub">ALIENS</div><div class="grid">'+m.f.map(function(e){
+        return '<article class="ec">'+vid(e)+'<div class="tx"><h3>'+esc(e[1])+'</h3><div class="ty">'+esc(e[2])+'</div><p>'+esc(e[3])+'</p><div class="atk"><b>攻撃</b>'+esc(e[4])+'</div></div></article>'}).join('')+'</div>'+
+      '<div class="sub">BOSS</div>'+m.b.map(function(e,i){
+        return '<article class="bd" id="'+e[0]+'">'+vid(e)+'<div class="tx"><div class="no">STAGE '+(i+1)+' BOSS</div><h2>'+esc(e[1])+'</h2><div class="ty">'+esc(e[2])+'</div><p>'+esc(e[3])+'</p><dl class="spec"><dt>攻撃</dt><dd>'+esc(e[4])+'</dd></dl></div></article>'}).join('')+
+      '</section>';
+  }).join('');
+  /* play only the clips on screen (they load when first scrolled near) */
+  var vs=[].slice.call(document.querySelectorAll('.bd video,.ec video'));
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.25});
+    vs.forEach(function(v){io.observe(v)});
+  }else vs.forEach(function(v){v.autoplay=true;v.preload='auto'});
+})();
+</script>
+</body>
+</html>
