@@ -651,3 +651,35 @@ Layout (must match the blockout):
 
 Mood: clean, readable and bright enough for a game menu background, warm white ceiling light with a slightly warm orange ambience, light haze in the air. NO cyan or blue lights, no people, no large text, no logos.
 ```
+
+### 2. 部品の三面図（`hangar_concept_gpt.webp`＝1でできた絵を添付）— 2026-12-09
+1の絵はよくできた（ユーザー OK 待ち）。3D にする部品を1つずつ三面図にする。床・壁・天井の平らな面はゲーム側で作る（色と模様は1の絵に合わせる）。
+
+#### 2-1. 足場の塔（左右に1つずつ。同じ物を反転して置く）
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of ONE of the tall maintenance gantry towers standing beside the mech in that picture: 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+Keep the same design and finish as in the concept art: a tall narrow tower (about 12 m tall, 3 m wide, 4 m deep) of dark gunmetal steel columns and cross bracing, two walkway platforms (at about 4 m and 8 m) and a top platform, each with orange safety railings, a ladder running up the side, small warm-white work lamps under the platforms, an orange control box with a small screen on the lower level, and a few thick black cables hanging down in loops. The "front" is the side that faces the mech: the platforms stick out a little toward it.
+
+Battle-worn industrial finish: scratches, chipped paint, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-2. 床のリフト（黄黒の枠・リフトの台・左右に開く床の扉）
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of the square mech lift set into the floor in the middle of that picture, shown on its own as a flat square object: 2x2 grid on plain white background: top view (top-left), front view (top-right), side view (bottom-left), 3/4 view from above (bottom-right). Same object and same scale in all four views.
+
+It is a 9 m square: a thick raised frame painted with yellow-and-black hazard stripes around the edge, and inside it two heavy dark steel floor doors that meet in the middle (a straight seam across the center) and slide sideways to open. The doors have anti-slip tread plates, bolted edges, small orange guide lights along the seam and worn yellow paint marks where the mech's feet stand. About 0.5 m thick. NO mech on it.
+
+Battle-worn industrial finish: scratches, scuffs, tire marks, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-3. 奥の大扉（シャッターと両脇の柱・上の梁）
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of the huge bay shutter door on the back wall of that picture, with its frame, as one object: 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+Keep the same design as in the concept art: a cream-colored horizontally segmented shutter (about 15 m wide, 13 m tall) with a big orange square marking at the upper left and a small dark vent panel at the upper right, framed by two heavy dark steel pillars with yellow-and-black hazard stripes at the bottom, and a thick steel beam across the top with the shutter's roller housing. The back side is plain dark steel with bracing (it is against the wall). About 1.5 m deep.
+
+Battle-worn industrial finish: scratches, chipped paint, grime and oil streaks. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-4. 小物（あとで）：武器の棚、工具ワゴン、木箱の山、ドラム缶
