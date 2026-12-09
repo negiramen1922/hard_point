@@ -719,7 +719,26 @@ The attached image is the official concept art of the mech hangar in my game. Ma
 Battle-worn industrial finish matching the concept art: scratches, chipped paint, grime and oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-ドラム缶と木箱は形が単純なので、うまくいかなければゲーム側の図形＋絵のテクスチャで作る。天井のクレーンもあとで（2-5）。
+ドラム缶と木箱は形が単純なので、うまくいかなければゲーム側の図形＋絵のテクスチャで作る。
+
+#### 2-5. リフトの油圧ピストン（リフトの台の四隅の下に4本。同じ物を4つ置く）— 2026-12-09
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of ONE heavy hydraulic lift ram that pushes the mech lift platform up from the pit under the floor, as one object standing upright: a thick dark gunmetal outer cylinder (about 1.2 m across) on a heavy bolted base flange, a polished chrome inner rod coming out of the top (rod about half the length of the cylinder), a bolted mounting plate on top of the rod, hydraulic hoses and a small valve block on one side, yellow-and-black hazard bands near the top of the cylinder. Total height about 10 m, tall and narrow.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale and same height, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: scratches, oil streaks running down the cylinder, grime. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-6. 天井のクレーン（部屋の幅いっぱいに渡る橋形クレーン）— 2026-12-09
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of the yellow overhead bridge crane under the ceiling of that picture, as one object: a long yellow box-girder bridge (about 40 m long, 1.5 m tall, 1.5 m wide) with a dark steel end truck with wheels at each end (they run on rails along the side walls), a dark gunmetal trolley with a motor housing and cable drum sitting on top of the girder a little off centre, steel wire ropes hanging down from the trolley to a heavy orange hook block with a big steel hook, a yellow-and-black hazard stripe on the hook block, small warning lamps and a cable festoon along the girder. The hook hangs about 6 m below the girder.
+
+2x2 grid on plain white background: front view (top-left, the long side of the girder), side view (top-right, looking along the girder), top view (bottom-left), 3/4 view from below (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: chipped yellow paint, grime, oil and rust streaks. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+2-6 はとても細長いので、絵の中でクレーンが小さくなりすぎたら「the girder may be shortened to about 20 m in the picture」と足す（ゲームで長さ方向に伸ばす）。
 
 
 ## テクスチャ（シームレスに並べる地面・床・壁）— 2026-12-09
