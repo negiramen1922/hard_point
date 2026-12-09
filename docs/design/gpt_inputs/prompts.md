@@ -721,3 +721,40 @@ Battle-worn industrial finish matching the concept art: scratches, chipped paint
 
 ドラム缶と木箱は形が単純なので、うまくいかなければゲーム側の図形＋絵のテクスチャで作る。天井のクレーンもあとで（2-5）。
 
+
+## テクスチャ（シームレスに並べる地面・床・壁）— 2026-12-09
+今の地面（`tex/ground_*.jpg`、`tools/ground-gen.js` で手作り）と格納庫の床・壁（単色の図形）を、GPT Image で作った絵に差し替える。
+どれも **1024×1024・真上（壁は真正面）から・影なし・継ぎ目なく並べられる** 絵にする。継ぎ目が残ったら Claude がつなぎ目をぼかして直す（並べたときの大きさは各プロンプトの「1枚で何 m」）。
+共通の最後の段落：
+```
+Seamless tileable texture: the left edge must continue into the right edge and the top edge into the bottom edge, with no visible seam when repeated. Flat, even lighting with no shadows or highlights from a light source, no perspective, no vignette, no text, no logos. Square 1024x1024.
+```
+
+### T-1. 格納庫の床（1枚で 10m 四方）
+```
+Top-down texture of the concrete floor of a military mech maintenance hangar: large smooth grey concrete slabs (about 2.5 m square, so 4x4 slabs in the image) with thin dark expansion joints, scuffed by heavy machine traffic: faint tire marks, oil stains, a few small cracks and patches, worn dust. Cool neutral grey, matching cream-and-gunmetal mechs and orange safety markings.
+```
+### T-2. 格納庫の壁（1枚で 横8m × 高さ8m、真正面から）
+```
+Front-on texture of an industrial hangar wall: vertical ribbed corrugated steel panels painted light warm grey, with every other rib slightly darker, horizontal seams with rows of bolts, grime streaks running down from the seams, scratches and a few dents. Flat orthographic view.
+```
+### T-3. 格納庫の天井（1枚で 6m 四方、下から）
+```
+Texture of a dark industrial hangar ceiling seen from below: dark gunmetal steel deck panels with a grid of I-beam lines, cable trays and small pipes, dusty and slightly rusty. Very dark, low contrast.
+```
+### T-4. DEAD CITY の地面（1枚で 40m 四方。今の `ground_city`）
+```
+Top-down texture of a destroyed city street ground: broken dark asphalt with faded lane paint fragments, cracks, potholes, scattered concrete rubble, debris and ash, burn marks, patches of dirt. Muted brownish grey under a dusky red sky. No buildings, no cars, only the ground surface.
+```
+### T-5. SCORCHED DUNES の砂（1枚で 37m 四方。今の `ground_sand`）
+```
+Top-down texture of desert sand: warm ochre sand with soft wind ripples, small scattered pebbles and a few darker coarse patches. Even, natural, not too contrasty.
+```
+### T-6. 火山の玄武岩（1枚で 50m 四方。今の `ground_basalt`、砂漠のボス戦）
+```
+Top-down texture of volcanic basalt ground: dark grey-black cracked rock plates, fine volcanic ash and gravel in the cracks, a few faint dull-orange cooled lava veins. Dark and moody.
+```
+### T-7. FROST HARBOR の雪（1枚で 50m 四方。今の `ground_snow`）
+```
+Top-down texture of packed snow on a frozen harbour quay: compacted white-blue snow with footprint-like dents, thin ice patches, a little dirty slush and grit. Cold, bright but not blown out.
+```
