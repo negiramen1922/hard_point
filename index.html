@@ -3907,7 +3907,7 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
 function introCam(dt){const I=intro,t=I.t,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},e=I.e,p=e.m.position,u=I.u,sd=new V(u.z,0,-u.x);
   const A=new V(P.pos.x-u.x*7+sd.x*5,6,P.pos.z-u.z*7+sd.z*5),LA=I.mode==='walk'?new V(p.x,3.4,p.z):I.mode==='swim'?new V(p.x,p.y,p.z):new V(I.pos.x,I.mode==='worm'?(I.t<3.4?2:12):I.mode==='fog'?7:I.H*.9+(e.kind==='whale'?10:0),I.pos.z);
   const qn=e.kind==='spider',B=new V(p.x-u.x*(I.R*(qn?1.45:1.9))+sd.x*I.R*(qn?.45:.7),qn?5.5:Math.max(2.5,I.H*.35)+(e.kind==='whale'?18:0),p.z-u.z*(I.R*(qn?1.45:1.9))+sd.z*I.R*(qn?.45:.7)),LB=new V(p.x-u.x*(qn?3:0),qn?7.5:I.mode==='worm'?(t<3.4?2:13):Math.max(3,I.H*.55)+(e.kind==='whale'?20:0),p.z-u.z*(qn?3:0));
-  const C=new V(P.pos.x-u.x*CAMD()+sd.x*SHO_X,6,P.pos.z-u.z*CAMD()+sd.z*SHO_X),LC=new V(P.pos.x+u.x*12,4,P.pos.z+u.z*12);
+  const C=new V(P.pos.x-u.x*CAMD()+sd.x*SHO_X*camSide,6,P.pos.z-u.z*CAMD()+sd.z*SHO_X*camSide),LC=new V(P.pos.x+u.x*12,4,P.pos.z+u.z*12);
   const gm=I.mode==='gate',fl=e.kind==='whale'?14:0,ke=gm?sm((t-1.1)/1.1):0,E=new V(I.pos.x-u.x*I.R*2.5+sd.x*I.R*.85,Math.max(3,I.H*.38)+fl,I.pos.z-u.z*I.R*2.5+sd.z*I.R*.85),LE=new V(I.pos.x,Math.max(3,I.H*.42)+fl,I.pos.z);
   /* AEGIR walking in: a low camera ahead of where it stops, across from the side it comes from, then a close-up picked where no container blocks the view */
   let kw=0;if(I.mode==='walk'&&I.F){if(!I.cW){const F=I.F,clr=(c,y)=>{for(let q=1;q<10;q++){const f=q/10;tv.set(c.x+(F.x-c.x)*f,c.y+(y-c.y)*f,c.z+(F.z-c.z)*f);if(inBld(tv,.5))return false}return true},R=I.R;
@@ -7647,7 +7647,7 @@ function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(sh
   for(let k=0;k<18;k++){const q=debris[dbi++%debris.length];q.m.position.set(p.x+(rnd()-.5)*2,.4,p.z+(rnd()-.5)*2);const an=rnd()*TAU,sp=7+rnd()*9;q.v.set(Math.cos(an)*sp,6+rnd()*9,Math.sin(an)*sp);q.av.set(rnd()*12,rnd()*12,rnd()*12);q.life=2+rnd();q.m.scale.set(.15+rnd()*.35,.12+rnd()*.25,.15+rnd()*.35);q.m.visible=true}
   spark(tv.set(p.x,.3,p.z),18,10);boomL.position.set(p.x,2,p.z);boomL.intensity=Math.max(boomL.intensity,5);
   for(const e of enemies.slice()){if(e.m.position.distanceTo(p)<12){e.hp-=300;if(e.hp<=0)kill(e)}}}
-const SHO_X=3.1,CAMD0=12,CAMD=()=>CAMD0*(SET.camd||100)/100;/* CAMD: how far behind the machine the camera sits (10.5 -> 12 when the new, bigger models came in) */// 肩越しカメラ：自機を画面左寄りに置き、右肩の後ろから見る
+let camSide=0;/* -1..1: the camera slides to the side the machine is strafing to (straight = right behind it), so the arm weapons on that side show */const SHO_X=3.1,CAMD0=12,CAMD=()=>CAMD0*(SET.camd||100)/100;/* CAMD: how far behind the machine the camera sits (10.5 -> 12 when the new, bigger models came in) */// 肩越しカメラ：自機を画面左寄りに置き、右肩の後ろから見る
 function camUpdate(dt){
   if(state==='demo'&&demo){demoCam(dt);return}
   if(state==='menu'){
@@ -7667,11 +7667,11 @@ function camUpdate(dt){
     else if(e<.8){cam.position.copy(top);t2.set(mp.x,mp.y+1.5,mp.z);d.look.lerp(t2,Math.min(1,dt*8))}
     else if(e<2.4){const v=sm((e-.8)/1.1);tv.copy(P.pos).addScaledVector(fw,8.5).addScaledVector(rt,1.6);tv.y=hy;cam.position.lerpVectors(top,tv,v);cam.position.x+=d.cam.x*0*v;t2.set(P.pos.x,hipY*.75+v*.3,P.pos.z);d.look.lerp(t2,Math.min(1,dt*6))}
     else{const v=sm((e-2.4)/.8),th=v*Math.PI,R=8.5+2*v;tv.copy(P.pos).addScaledVector(fw,Math.cos(th)*R).addScaledVector(rt,1.6*Math.cos(th)+Math.sin(th)*R*.9);tv.y=hy+v*(3.8+(hipY-3.15)*.8+10.5*Math.sin(camPitch)-hy);
-      t3.copy(P.pos).addScaledVector(fw,-CAMD()*Math.cos(camPitch)).addScaledVector(rt,SHO_X);t3.y=3.8+(hipY-3.15)*.8+10.5*Math.sin(camPitch);cam.position.lerpVectors(tv,t3,v*v*v);
-      t2.copy(P.pos).addScaledVector(fw,12*v).addScaledVector(rt,SHO_X*v);t2.y=hipY*.75+.3+v*(3.9+(hipY-3.15)*.8-hipY*.75-.3);d.look.lerp(t2,Math.min(1,dt*8))}
+      t3.copy(P.pos).addScaledVector(fw,-CAMD()*Math.cos(camPitch)).addScaledVector(rt,SHO_X*camSide);t3.y=3.8+(hipY-3.15)*.8+10.5*Math.sin(camPitch);cam.position.lerpVectors(tv,t3,v*v*v);
+      t2.copy(P.pos).addScaledVector(fw,12*v).addScaledVector(rt,SHO_X*camSide*v);t2.y=hipY*.75+.3+v*(3.9+(hipY-3.15)*.8-hipY*.75-.3);d.look.lerp(t2,Math.min(1,dt*8))}
     camPos.copy(cam.position);
     cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(d.look);shake=Math.max(0,shake-dt*2.5);return}
-  const big=cfg.B==='kngt'?1.3:1,dist=CAMD()*big,c=Math.cos(camPitch),s=Math.sin(camPitch),SH=SHO_X*big,hk=(hipY-3.15)*.8+(big-1)*4;
+  const big=cfg.B==='kngt'?1.3:1,dist=CAMD()*big,c=Math.cos(camPitch),s=Math.sin(camPitch),SH=SHO_X*big*(camSide+=(Math.max(-1,Math.min(1,(P.vel.x*rt.x+P.vel.z*rt.z)/7))-camSide)*Math.min(1,dt*1.8)),hk=(hipY-3.15)*.8+(big-1)*4;
   tv.copy(P.pos).addScaledVector(fw,-dist*c).addScaledVector(rt,SH);tv.y=3.8+hk+dist*s+P.y+Math.min(4,P.y*.12);
   {const hx=P.pos.x,hy=P.y+3.2,hz=P.pos.z;let tm=1;for(const b of blds){const t=segBox(hx,hy,hz,tv.x,tv.y,tv.z,b);if(t<tm)tm=t}if(tm<1){const L=Math.hypot(tv.x-hx,tv.y-hy,tv.z-hz)||1,k=Math.min(1,tm+1.5/L);tv.set(hx+(tv.x-hx)*k,hy+(tv.y-hy)*k,hz+(tv.z-hz)*k)}}
   camPos.lerp(tv,Math.min(1,dt*(P.dash>0?5:12)));
