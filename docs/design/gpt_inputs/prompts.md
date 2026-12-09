@@ -760,6 +760,25 @@ Dark gunmetal steel, battle-worn industrial finish matching the concept art: chi
 ```
 2-7・2-8 は1区間だけ作り、ゲームで同じ物を並べる（梁は 46m の幅に約6個、レールは 39m に約6〜7個 × 左右）。Tripo は右下の斜めの絵1枚から。
 
+
+#### 2-9. 壁の下の帯（4面の壁の足元。1区間を作って、ゲームで横に並べてつなぐ）— 2026-12-09
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of ONE straight section of the heavy base of the hangar side wall, the part along the floor, designed to be repeated end to end: about 8 m long, 2 m tall, 1 m deep, standing against the wall. A thick dark gunmetal steel kick plate with a sloped top edge, a row of yellow-and-black hazard stripes along it, two horizontal pipes (one thick, one thin) on brackets running along the full length, a small electrical junction box with a warm amber lamp, a floor drain grate in front, bolts, scuffs and oil stains at the bottom. The back side is flat (it touches the wall). Both ends are cut straight and look exactly the same, so the section can be placed end to end with no visible break.
+
+2x2 grid on plain white background: front view (top-left), end view (top-right), top view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Battle-worn industrial finish matching the concept art: chipped paint, grime, oil stains. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-10. リフトの縦穴の内側（4面の壁を作るための1枚。高さ約10m、1面分を作って4つ並べる）— 2026-12-09
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of ONE inner wall of the deep square lift pit under the mech lift, as one object: a flat wall panel about 9 m wide and 10 m tall made of dark steel plates with vertical reinforcing ribs, a tall vertical guide rail in the middle (the lift platform slides along it), horizontal service ledges at two heights, warm amber caution lamps in a row along each ledge, yellow-and-black hazard bands at the top edge, hydraulic pipes and cable bundles running down the wall, oil streaks and grime. The back side is plain flat steel. The left and right edges are straight so four of these panels can be joined into a square pit.
+
+2x2 grid on plain white background: front view (top-left), side view (top-right), top view (bottom-left), 3/4 front view (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Dark gunmetal steel, battle-worn industrial finish matching the concept art. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+2-10 は平らな面が多いので、Tripo で形がつぶれたら正面の絵をテクスチャにして貼る。
 ## テクスチャ（シームレスに並べる地面・床・壁）— 2026-12-09
 今の地面（`tex/ground_*.jpg`、`tools/ground-gen.js` で手作り）と格納庫の床・壁（単色の図形）を、GPT Image で作った絵に差し替える。
 どれも **1024×1024・真上（壁は真正面）から・影なし・継ぎ目なく並べられる** 絵にする。継ぎ目が残ったら Claude がつなぎ目をぼかして直す（並べたときの大きさは各プロンプトの「1枚で何 m」）。
