@@ -741,6 +741,25 @@ Battle-worn industrial finish matching the concept art: chipped yellow paint, gr
 2-6 はとても細長いので、絵の中でクレーンが小さくなりすぎたら「the girder may be shortened to about 20 m in the picture」と足す（ゲームで長さ方向に伸ばす）。
 
 
+#### 2-7. 天井の梁（部屋の幅いっぱいに渡る鉄骨トラス。1区間を作って、ゲームで横に並べてつなぐ）— 2026-12-09
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of ONE straight section of the dark steel roof truss under the ceiling of that picture, designed to be repeated end to end: a flat Warren truss about 8 m long and 1.5 m tall, made of a top chord and a bottom chord (I-beams) joined by diagonal angle-iron braces in a zigzag, with bolted gusset plates at every joint, a cable tray and a small conduit pipe running along the bottom chord. Both ends are cut straight and look exactly the same, so the section can be placed end to end in a line with no visible break. Nothing hangs from it (no lamps).
+
+2x2 grid on plain white background: front view (top-left, the long side), end view (top-right, looking along the truss), bottom view (bottom-left), 3/4 view from below (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Dark gunmetal steel, battle-worn industrial finish matching the concept art: chipped paint, grime, a little rust at the bolts. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+#### 2-8. クレーンのレール（左右の壁ぎわを奥から手前へ走る。1区間を作って、ゲームで縦に並べてつなぐ）— 2026-12-09
+```
+The attached image is the official concept art of the mech hangar in my game. Make a turnaround sheet of ONE straight section of the crane runway that the yellow overhead crane rolls on, high up along the side wall, designed to be repeated end to end: a heavy dark steel box girder about 6 m long (about 1 m tall, 0.8 m wide) with a steel crane rail on top, held by one triangular wall bracket at the middle of the section that bolts to the wall (the back side of the bracket is a flat wall plate), a cable festoon track under the girder, small yellow-and-black hazard marks on the bracket and a few bolts and rivets. Both ends of the girder are cut straight and look exactly the same, so the section can be placed end to end in a line with no visible break.
+
+2x2 grid on plain white background: front view (top-left, the long side seen from the room), end view (top-right, looking along the rail, showing the bracket profile against the wall), top view (bottom-left), 3/4 view from below (bottom-right). All four views at the same scale, the whole object visible in each view, nothing else in the picture.
+
+Dark gunmetal steel, battle-worn industrial finish matching the concept art: chipped paint, grime, oil streaks, a little rust. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+2-7・2-8 は1区間だけ作り、ゲームで同じ物を並べる（梁は 46m の幅に約6個、レールは 39m に約6〜7個 × 左右）。Tripo は右下の斜めの絵1枚から。
+
 ## テクスチャ（シームレスに並べる地面・床・壁）— 2026-12-09
 今の地面（`tex/ground_*.jpg`、`tools/ground-gen.js` で手作り）と格納庫の床・壁（単色の図形）を、GPT Image で作った絵に差し替える。
 どれも **1024×1024・真上（壁は真正面）から・影なし・継ぎ目なく並べられる** 絵にする。継ぎ目が残ったら Claude がつなぎ目をぼかして直す（並べたときの大きさは各プロンプトの「1枚で何 m」）。
