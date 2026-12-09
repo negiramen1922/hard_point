@@ -95,7 +95,7 @@ X や Discord はカードをキャッシュするので、差し替え直後は
 ## クレジット
 
 - 制作：[@Negi_RLabo](https://x.com/Negi_RLabo)
-- 3Dモデル：敵キャラクターの3Dモデルの一部は [Meshy](https://www.meshy.ai/) で生成したものです（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）。ゲーム用に軽量化し、アニメーション用の加工を加えています。
+- 3Dモデル：敵キャラクターの3Dモデルの一部は [Meshy](https://www.meshy.ai/) と [Tripo](https://www.tripo3d.ai/) で生成したものです（[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)）。ゲーム用に軽量化し、アニメーション用の加工を加えています。
 - 3Dエンジン：[three.js](https://threejs.org/)（MIT License、`vendor/three.LICENSE`）
 - フォント：Chakra Petch／Zen Kaku Gothic New（Google Fonts、SIL Open Font License）
 
