@@ -170,7 +170,8 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--mute);fo
       ['turtle','SURTR','火山甲獣','灼熱砂漠の主。背負った火山を噴火させ、溶岩弾を雨のように降らせる。近づくと甲羅を叩きつけて衝撃波を放つ。','噴火爆撃・衝撃波・火炎弾']]}
   ];
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  function vid(e){return '<div class="vid" style="background-image:url(img/enemy/'+e[0]+'.jpg)"><video muted loop playsinline preload="none" poster="img/enemy/'+e[0]+'.jpg" aria-label="'+esc(e[1])+'の映像"><source src="img/enemy/'+e[0]+'.mp4" type="video/mp4"></video></div>'}
+  const VER={hound:2,guard:2};/* bump when a clip is reshot so cached copies are replaced */
+  function vid(e){const q='?v='+(VER[e[0]]||1);return '<div class="vid" style="background-image:url(img/enemy/'+e[0]+'.jpg'+q+')"><video muted loop playsinline preload="none" poster="img/enemy/'+e[0]+'.jpg'+q+'" aria-label="'+esc(e[1])+'の映像"><source src="img/enemy/'+e[0]+'.mp4'+q+'" type="video/mp4"></video></div>'}
   document.getElementById('jump').innerHTML=M.map(function(m){return '<li><a href="#'+m.id+'">'+m.n+'</a></li>'}).join('');
   document.getElementById('list').innerHTML=M.map(function(m){
     return '<section class="map" id="'+m.id+'"><h2>'+m.n+'</h2><div class="jp">'+m.j+'</div>'+
