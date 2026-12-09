@@ -2728,7 +2728,16 @@ function ebHit(b){if(b.at==='HE')explode(b.m.position,.75);else spark(b.m.positi
 function ebTail(b){if(!b.tl)return;const on=b.on&&b.m.visible&&b.at==='EN';b.tl.visible=on;if(!on)return;b.tl.position.copy(b.m.position);_tlv.copy(b.v).normalize();
   b.tl.quaternion.setFromUnitVectors(up,_tlv);const s=b.m.scale.x/1.5;b.tl.scale.set(s,3.2*s,s)}
 const _tlv=new THREE.Vector3();let ebSpin=0;
-for(let i=0;i<320;i++){const m=new THREE.Sprite(ebMats.red);m.visible=false;scene.add(m);eb.push({m,v:new V(),life:0,dmg:0,on:false})}
+/* enemy bullets: one instanced camera-facing quad per bullet look (colour x shape), instead of one sprite = one draw call per bullet.
+   b.m is a plain Object3D (position / scale / visible) and b.m.material names the look (still the SpriteMaterial: its map and rotation are used) */
+const bbGeo=new THREE.PlaneGeometry(1,1),EBIM=new Map();
+function ebIM(sm){let q=EBIM.get(sm);if(q)return q;const mt=new THREE.MeshBasicMaterial({map:sm.map,transparent:true,depthWrite:false}),U={value:0};
+  mt.onBeforeCompile=sh=>{sh.uniforms.uRot=U;sh.vertexShader='uniform float uRot;\n'+sh.vertexShader.replace('#include <project_vertex>','vec4 mvPosition=modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.);vec2 bsc=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));float bc=cos(uRot),bs=sin(uRot);mvPosition.xy+=vec2(bc*position.x-bs*position.y,bs*position.x+bc*position.y)*bsc;gl_Position=projectionMatrix*mvPosition;')};
+  const im=new THREE.InstancedMesh(bbGeo,mt,320);im.count=0;im.frustumCulled=false;scene.add(im);q={im,U,sm};EBIM.set(sm,q);return q}
+for(const k in EBC)for(const M_ of[ebMats,ebHE,ebEN])ebIM(M_[k]);
+function ebFlush(){for(const q of EBIM.values())q.n=0;for(const b of eb){const m=b.m;if(!m.visible)continue;const q=EBIM.get(m.material);if(!q)continue;m.updateMatrix();q.im.setMatrixAt(q.n++,m.matrix)}
+  for(const q of EBIM.values()){q.im.count=q.n;q.U.value=q.sm.rotation||0;if(q.n)q.im.instanceMatrix.needsUpdate=true}}
+for(let i=0;i<320;i++){const m=new THREE.Object3D();m.material=ebMats.red;m.visible=false;eb.push({m,v:new V(),life:0,dmg:0,on:false})}
 const spGeo=new THREE.BoxGeometry(.14,.14,.14),spMat=new THREE.MeshBasicMaterial({color:0xffb040});
 /* sparks and debris are drawn as one instanced mesh each (they used to be one mesh = one draw call per particle: a big fight with many explosions
    added several hundred draw calls). Each particle keeps a plain Object3D (position / scale / rotation / visible); imFlush copies the visible ones in every frame */
@@ -2764,7 +2773,12 @@ let bi=0,ei=0,si=0,oi=0;
 function spark(p,n,spd){for(let k=0;k<n;k++){const s=sparks[si++%sparks.length];s.m.position.copy(p);s.v.set(rnd()-.5,rnd()*.9,rnd()-.5).normalize().multiplyScalar(spd*(.4+rnd()));s.life=.2+rnd()*.35;s.m.visible=true;s.m.scale.setScalar(.6+rnd()*1.2)}}
 const smokes=[],debris=[],rings=[];
 const smGeo=new THREE.IcosahedronGeometry(1,0),dbGeo=new THREE.BoxGeometry(1,1,1),dbMat=M(0x2a2420),dbMat2=M(0x6a3a22);
-for(let i=0;i<70;i++){const mt=new THREE.MeshBasicMaterial({color:0x3a3430,transparent:true,opacity:0,depthWrite:false});const m=new THREE.Mesh(smGeo,mt);m.visible=false;scene.add(m);smokes.push({m,mt,v:new V(),t:1,life:1,s:1})}
+/* smoke puffs: one instanced mesh; each puff keeps its own colour and opacity (instance colour + an instance alpha the shader multiplies in) */
+const smMat=new THREE.MeshBasicMaterial({transparent:true,depthWrite:false});smMat.onBeforeCompile=sh=>{sh.vertexShader='attribute float iA;\nvarying float vA;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvA=iA;');
+  sh.fragmentShader='varying float vA;\n'+sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse, opacity*vA );')};
+const smIM=new THREE.InstancedMesh(smGeo,smMat,70);smIM.count=0;smIM.frustumCulled=false;smIM.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(70*3),3);const smA=new THREE.InstancedBufferAttribute(new Float32Array(70),1);smGeo.setAttribute('iA',smA);scene.add(smIM);
+for(let i=0;i<70;i++){const m=new THREE.Object3D();m.visible=false;smokes.push({m,mt:{color:new THREE.Color(0x3a3430),opacity:0},v:new V(),t:1,life:1,s:1})}
+function smFlush(){let n=0;for(const o of smokes){if(!o.m.visible)continue;o.m.updateMatrix();smIM.setMatrixAt(n,o.m.matrix);smIM.setColorAt(n,o.mt.color);smA.array[n]=o.mt.opacity;n++}smIM.count=n;if(n){smIM.instanceMatrix.needsUpdate=true;smIM.instanceColor.needsUpdate=true;smA.needsUpdate=true}}
 const dbIM=[new THREE.InstancedMesh(dbGeo,dbMat,110),new THREE.InstancedMesh(dbGeo,dbMat2,110)];for(const im of dbIM){im.count=0;im.frustumCulled=false;scene.add(im)}
 for(let i=0;i<110;i++){const m=new THREE.Object3D();m.visible=false;debris.push({m,k:i%3?0:1,v:new V(),av:new V(),life:0})}
 for(let i=0;i<6;i++){const mt=new THREE.MeshBasicMaterial({color:0xffb070,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false});const m=new THREE.Mesh(new THREE.RingGeometry(.85,1,48),mt);m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);rings.push({m,mt,t:1,s:1})}
@@ -7372,7 +7386,7 @@ function fx(dt){
   for(const b of booms){if(!b.m.visible)continue;b.t+=dt;if(b.t<0){b.m.scale.setScalar(.001);continue}const q=b.t/.5;b.m.scale.setScalar(b.s*(.6+Math.sqrt(q)*2.4));b.mt.opacity=Math.max(0,1-q*q);b.mt.color.setHSL(b.g==='b'?.56+q*.03:b.g?.3+q*.03:.07+q*.02,1,.72-q*.35);if(q>=1)b.m.visible=false}
   for(const s of smokes){if(!s.m.visible)continue;s.t+=dt/s.life;s.m.position.addScaledVector(s.v,dt);s.v.multiplyScalar(1-dt*.6);s.m.scale.setScalar(s.s*(.6+s.t*1.8));s.mt.opacity=.55*(1-s.t)*Math.min(1,s.t*8);if(s.t>=1)s.m.visible=false}
   for(const d of debris){if(!d.m.visible)continue;d.life-=dt;if(d.m.position.y>.1){d.v.y-=24*dt;d.m.position.addScaledVector(d.v,dt);d.m.rotation.x+=d.av.x*dt;d.m.rotation.y+=d.av.y*dt;if(rnd()<.15)spark(d.m.position,1,1)}else{d.m.position.y=.1;d.v.set(0,0,0)}if(d.life<=0)d.m.visible=false}
-  imFlush(spIM,sparks);imFlush(dbIM[0],debris,0);imFlush(dbIM[1],debris,1);
+  imFlush(spIM,sparks);smFlush();ebFlush();imFlush(dbIM[0],debris,0);imFlush(dbIM[1],debris,1);
   for(const g of rings){if(!g.m.visible)continue;g.t+=dt/.7;g.m.scale.setScalar(g.s*(1+g.t*9));g.mt.opacity=.7*(1-g.t);if(g.t>=1)g.m.visible=false}
   boomL.intensity=Math.max(0,boomL.intensity-dt*12);
   for(const b of beams){if(b.t>=1)continue;b.t+=dt/.4;b.mt.opacity=Math.max(0,1-b.t);const w=b.w*(1-b.t*.6);b.m.scale.x=b.m.scale.z=w;if(b.t>=1)b.m.visible=false}
