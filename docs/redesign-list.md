@@ -68,7 +68,7 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 - ドライブ：[ ] Rex（`rex`）・[ ] Rumble（`roll`）（Slider は A の表へ）
 - 武器：[ ] Longinus（`harpoon`）・[ ] Gauss（`gauss`）・[ ] Ion（`ion`）・[ ] Nova（`nova`）・[ ] Talon（`dbl`）・[ ] Chainsaw（`csaw`）
 - FROST HARBOR の敵：[ ] Rán（`w_ran`）・[ ] Kólga（`w_kol`）・[ ] Drífa（`w_dri`）・[ ] Mjöll（`w_mjo`）・[ ] AEGIR（`w_aeg`）・[ ] BALDR（`w_bal`）・[ ] NAGLFAR（`w_nag`）
-- ホームの格納庫（新規・2026-12-09）：🔶 図形 ✅（`gpt_inputs/hangar_blockout.png`、`shapes.html` の `mkHangar`）→ 部屋全体の絵 ✅ → 部品の三面図 ✅（塔・シャッター・リフト：`design/hangar_*_v1_sheet.png`、＋武器の棚 `hangar_rack_v1`・工具ワゴン `cart`・ドラム缶 `drums`・木箱 `crates`（この3つは自由な配置の絵だったので、見出しの文字を避けて1枚ずつ切り出した）。切り分け済み `design/gemini/hangar_*_v1_*.png`）→ Tripo ✅ シャッター `w_hsh`・武器の棚 `w_hrk`・工具ワゴン `w_hct`・木箱 `w_hcr`・ドラム缶 `w_hdr`（小物3つは4000三角形に減らした）→ ゲームに組み込み ✅（`buildHangar`、テスト版だけ `WIP.hangarRoom`、BUILD 339）。足場の塔は Tripo 待ち（今は図形の仮）。リフトがせり上がる演出はまだ。リフトは真上の図をテクスチャにしてゲーム側で作る。床が開いて機体がせり上がる演出はゲーム側で作る
+- ホームの格納庫（新規・2026-12-09）：🔶 図形 ✅（`gpt_inputs/hangar_blockout.png`、`shapes.html` の `mkHangar`）→ 部屋全体の絵 ✅ → 部品の三面図 ✅（塔・シャッター・リフト：`design/hangar_*_v1_sheet.png`、＋武器の棚 `hangar_rack_v1`・工具ワゴン `cart`・ドラム缶 `drums`・木箱 `crates`（この3つは自由な配置の絵だったので、見出しの文字を避けて1枚ずつ切り出した）。切り分け済み `design/gemini/hangar_*_v1_*.png`）→ Tripo ✅ シャッター `w_hsh`・武器の棚 `w_hrk`・工具ワゴン `w_hct`・木箱 `w_hcr`・ドラム缶 `w_hdr`（小物3つは4000三角形に減らした）→ ゲームに組み込み ✅（`buildHangar`、テスト版だけ `WIP.hangarRoom`、BUILD 339）。足場の塔 `w_htw` ✅（9,690三角形・1024px）。リフトがせり上がる演出 ✅（`hgTick`、BUILD 340）。次：壁・床・天井のテクスチャ（`prompts.md` の T-1〜T-3）リフトは真上の図をテクスチャにしてゲーム側で作る。床が開いて機体がせり上がる演出はゲーム側で作る
 
 ---
 
