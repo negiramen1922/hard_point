@@ -5574,7 +5574,7 @@ let buyCb=null;function buyAsk(b,c,cb){const nm=(b.querySelector('b')?.childNode
 /* the part on its own in 3D (purchase dialog): built like the parts-list thumbnails, kept per part, drawn by its own small renderer; drag to turn */
 let pvR=null,pvS=null,pvC=null,pvP=null,pvOn=false,pvYaw=.6,pvPit=.18,pvD=null,pvT=0,pvLast=0;const PVC={};
 function pvBuild(k,id){if(PVC[k+id])return PVC[k+id];let root,obj;
-  if(k==='W'){const keepB=cfg.B,keepU=upper;cfg.B='std';upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;root=upper;obj=a.w;upper=keepU;cfg.B=keepB}
+  if(k==='W'){const keepB=cfg.B,keepU=upper;cfg.B='std';upper=new THREE.Group();const a=buildMount(0,id);/* the weapon alone: hide the stand-in shoulder pad and joint it was built on */for(const c of a.g.children)if(c!==a.ap)c.visible=false;if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;root=upper;obj=a.w;upper=keepU;cfg.B=keepB}
   else{const keep=JSON.stringify(cfg);if(k==='B'){cfg.B=id;cfg.G='bip';cfg.A=BODY[id].ab;cfg.W=BODY[id].slots.map(c=>dfW(c,id))}else Object.assign(cfg,{B:'std',G:id,A:'missile',W:['gat','mini']});
     buildMech();scene.remove(mech);for(const f of flames)f.visible=false;root=mech;root.position.set(0,0,0);root.rotation.set(0,0,0);if(k==='B')legsRoot.visible=false;else upper.visible=false;obj=k==='B'?upper:legsRoot;
     Object.assign(cfg,JSON.parse(keep));buildMech()}
@@ -5703,7 +5703,7 @@ function thShot(obj,dir,mg,main){const bb=visBox(obj),c=bb.getCenter(new V()),r=
     const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d'),im=g.createImageData(W,H);for(let y=0;y<H;y++)im.data.set(px.subarray((H-1-y)*W*4,(H-y)*W*4),y*W*4);g.putImageData(im,0,0);return cv.toDataURL('image/png')}
   thR.render(thS,thC);return thR.domElement.toDataURL('image/png')}
 function genThumbs(k,ids){const need=ids.filter(id=>!TH[k+id]);if(need.length){if(!thR)thInit();
-  if(k==='w'){/* weapons are shot on a plain Vanguard arm mount, whatever body is fitted, so every icon is framed the same way */const keepB=cfg.B;cfg.B='std';for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
+  if(k==='w'){/* weapons are shot on a plain Vanguard arm mount, whatever body is fitted, so every icon is framed the same way */const keepB=cfg.B;cfg.B='std';for(const id of need){const keepU=upper;upper=new THREE.Group();const a=buildMount(0,id);/* the weapon alone: hide the stand-in shoulder pad and joint it was built on */for(const c of a.g.children)if(c!==a.ap)c.visible=false;if(a.bm){scene.remove(a.bm,a.bc);liveBeams=liveBeams.filter(m=>m!==a.bm&&m!==a.bc)}if(a.orb)a.orb.visible=false;
       thS.add(upper);TH[k+id]=thShot(a.w,new V(1.3,.55,.75),1.28);thS.remove(upper);upper=keepU}cfg.B=keepB}
   else{const keep=JSON.stringify(cfg);
     for(const id of need){if(k==='B'){cfg.B=id;cfg.G='bip';cfg.A=BODY[id].ab;cfg.W=BODY[id].slots.map(c=>dfW(c,id))}else if(k==='G'){Object.assign(cfg,{B:'std',G:id,A:'missile',W:['gat','mini']})}else{Object.assign(cfg,{B:'std',G:'bip',A:id,W:['gat','mini']})}
