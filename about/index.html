@@ -175,7 +175,12 @@ section.s{padding:56px 0 8px}
 
 /* maps */
 .maps{display:grid;gap:14px}
-@media(min-width:760px){.maps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){
+  .map:not(.soon) .ph{aspect-ratio:21/9}
+  .map:not(.soon) .bd{position:absolute;left:0;right:0;bottom:0;padding:60px 26px 22px;background:linear-gradient(180deg,rgba(14,11,8,0) 0%,rgba(14,11,8,.78) 45%,rgba(14,11,8,.95) 100%)}
+  .map:not(.soon) h3{font-size:26px}.map:not(.soon) p{font-size:14px;color:var(--ink);opacity:.85;max-width:40em}
+  .map.soon{display:grid;grid-template-columns:280px 1fr}.map.soon .ph{aspect-ratio:auto;min-height:130px}.map.soon .bd{align-self:center;padding:18px 24px}
+}
 .map{position:relative;border:1px solid var(--line);background:var(--bg2);overflow:hidden}
 .map .ph{aspect-ratio:16/9;background:#0e0b08 center/cover no-repeat;position:relative}
 .map .st{position:absolute;top:10px;left:10px;font:700 11px/1 var(--tx);padding:6px 8px;background:var(--acc);color:#fff;letter-spacing:.06em}
@@ -244,7 +249,7 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
 .more{display:inline-block;margin-top:14px;padding:9px 14px;border:1px solid var(--acc);color:var(--acc2);text-decoration:none;font:700 14px/1 var(--tx)}
 .more:hover{background:var(--acc);color:#140f0b}
 .story{position:relative;overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.story .sbg{position:absolute;inset:0;background:url(img/battle.jpg) center/cover no-repeat}
+.story .sbg{position:absolute;inset:0;background:url(img/battle_v.jpg) center/cover no-repeat}.story .sbg video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .story .sbg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,15,11,.92) 0%,rgba(20,15,11,.75) 45%,rgba(20,15,11,.25) 100%)}
 .story .wrap{position:relative;padding-top:72px;padding-bottom:72px}
 .story .en{font:600 12px/1 var(--hd);letter-spacing:.3em;color:var(--acc)}
@@ -283,7 +288,7 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
 
 <!-- ================= story ================= -->
 <section class="story" id="story">
-  <div class="sbg" role="img" aria-label="廃墟の街でエイリアンの群れと戦うメカ"></div>
+  <div class="sbg"><video id="storyV" muted loop playsinline preload="none" poster="img/battle_v.jpg" aria-label="廃墟の街でエイリアンの群れと戦うメカ"><source src="img/battle.mp4" type="video/mp4"></video></div>
   <div class="wrap">
     <p>突如地球に現れた地球外生命体<br>奴らに対抗するために生み出された共通の兵器規格Hard Point<br>君はHard Frameに乗る傭兵のパイロットだ<br>世界中の戦場を駆け回って君の名声を轟かせよう</p>
   </div>
@@ -695,10 +700,10 @@ footer .cp{font:600 12px var(--hd);letter-spacing:.1em;color:var(--mute);margin-
 })();
 </script>
 <script>
-/* drive clip: plays only while on screen */
-(function(){var v=document.querySelector('.row video');if(!v)return;
+/* clips: play only while on screen */
+(function(){document.querySelectorAll('.row video,#storyV').forEach(function(v){
   if('IntersectionObserver' in window)new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var p=v.play();if(p&&p.catch)p.catch(function(){})}else v.pause()})},{threshold:.25}).observe(v);
-  else{v.autoplay=true;v.preload='auto'}})();
+  else{v.autoplay=true;v.preload='auto'}})})();
 </script>
 </body>
 </html>
