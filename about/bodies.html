@@ -39,8 +39,16 @@ h1,h2,h3{font-family:var(--hd);margin:0;line-height:1.15;letter-spacing:.02em}
 .bar .wrap{display:flex;align-items:center;gap:12px;height:52px}
 .logo{font:700 19px/1 var(--hd);letter-spacing:.06em;color:var(--ink);text-decoration:none;white-space:nowrap}
 .logo b{color:var(--acc)}
-.back{margin-left:auto;color:var(--dim);text-decoration:none;font:600 13px var(--hd);letter-spacing:.06em;white-space:nowrap}
-.mini{display:inline-block;padding:8px 14px;background:var(--acc);color:#140f0b;text-decoration:none;font:700 13px/1 var(--hd);letter-spacing:.08em;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
+.bar nav{display:flex;gap:2px;margin-left:auto;align-items:stretch;height:100%}
+.bar nav a,.bar nav span{display:flex;align-items:center;padding:0 10px;color:var(--dim);text-decoration:none;font:600 13px var(--hd);letter-spacing:.1em;border-bottom:2px solid transparent;white-space:nowrap}
+.bar nav a:hover{color:var(--ink)}
+.bar nav a[aria-current]{color:var(--ink);border-bottom-color:var(--acc)}
+.bar nav span{color:var(--mute);opacity:.55;cursor:default}
+.bar .mini{margin-left:10px;font:700 16px/1 var(--hd);letter-spacing:.1em;color:#fff;background:var(--acc);text-decoration:none;padding:12px 24px;white-space:nowrap;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.bar .mini:hover{background:var(--acc2)}
+@media(max-width:560px){.logo{font-size:16px}.bar nav a,.bar nav span{padding:0 6px;font-size:12px;letter-spacing:.04em}.bar .mini{padding:10px 14px;font-size:14px}.bar .wrap{gap:6px}}
+@media(max-width:400px){.logo{font-size:14px;letter-spacing:.02em}.bar nav a,.bar nav span{padding:0 5px;font-size:11px;letter-spacing:.02em}.bar .mini{padding:9px 11px;font-size:13px}}
+@media(max-width:375px){.bar .wrap{gap:4px;padding:0 10px}.logo{font-size:13px;letter-spacing:0}.bar nav a,.bar nav span{padding:0 4px;letter-spacing:0}.bar .mini{margin-left:4px;padding:8px 9px;font-size:12px}}
 
 .top{padding:44px 0 18px}
 .en{font:600 12px var(--hd);letter-spacing:.3em;color:var(--acc)}
@@ -92,7 +100,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--mute);fo
 <header class="bar">
   <div class="wrap">
     <a class="logo" href="./">HARD <b>POINT</b></a>
-    <a class="back" href="./#features">← 紹介ページへ</a>
+    <nav aria-label="サイト"><a href="./">ABOUT</a><a href="bodies.html" aria-current="page">BODY</a><span title="準備中">DRIVE</span><span title="準備中">ENEMY</span></nav>
     <a class="mini" href="../">PLAY</a>
   </div>
 </header>
