@@ -530,7 +530,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #over .rs h2{margin:4px 0 4px;font:700 40px/1.05 "Zen Kaku Gothic New";color:#ff7a55;text-align:left}#over .rs h2 small{font-size:15px;color:var(--dim);margin-left:14px}
 #over.win .rs h2{margin:2px 0 6px;padding-right:150px}#over.win .rs h2 .mc{font-size:16px;letter-spacing:.42em}#over.win .rs h2 .mc2{font-size:clamp(30px,4.6vw,50px)}
 #over .rs #res{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:0 0 10px;color:var(--ink);text-align:left}
-#over .rs .dc{grid-column:1/-1;display:block;color:#7fe0ff;font-size:16px;margin:0}
+#over .rs .otip{grid-column:1/-1}#over .rs .dc{grid-column:1/-1;display:block;color:#7fe0ff;font-size:16px;margin:0}
 #over .rs .bx{display:block;background:rgba(255,255,255,.05);padding:7px 12px 8px;min-width:0}
 #over .rs .bx .tl{display:block;font:700 11px "Chakra Petch";letter-spacing:.05em;color:var(--dim);margin:0}
 #over .rs .bx b{display:block;font:700 32px/1.1 "Chakra Petch";color:var(--ink);white-space:nowrap}#over.win .rs .bx b.ct{color:#ffd24a}
@@ -5699,9 +5699,9 @@ function lvBox0(k,id){if(!isUnl(k,id))return'';const l=lvOf(k,id),a=lvStat(k,id,
   const ok=SCRAP>=c&&XSH>=x&&!LVQ,miss=LVQ?'':lvShort(c,x);return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${a.n} ${a.v} → ${b.v}</span>${abl}<button class="lvu${ok?'':' ng'}" data-k="${k}" data-id="${id}">${SCRI}${c.toLocaleString()}${x?` ${XNI}${x}`:''}　強化（${lvMin(LVT[l])}）</button>${miss?`<em class="lvs">${miss}</em>`:''}</div>`}
 setInterval(()=>{if(lvTick()){if(typeof renderMenu==='function'&&state==='menu'){renderMenu();const d=$('shDet');if(d&&!d.classList.contains('hide')&&d.dataset.k)showDet(d.dataset.k,d.dataset.id)}}const t=document.querySelector('#shDet .lvt');if(t)t.textContent='強化中　残り '+fmtLeft(+t.dataset.end-Date.now())},1000);
 function showDet(k,id){const d=$('shDet');if(!d)return;d.dataset.k=k;d.dataset.id=id;d.classList.remove('hide');
-  if(k[0]==='w'&&WP[id]){const W=WP[id];d.innerHTML=`${mkTag('W',id)}<div class="pmd">${W.d}</div>${wInfo(id)}${lvBox('W',id)}`}
-  else if(k==='B'&&BODY[id]){const B=BODY[id],A=ABIL[B.ab];d.innerHTML=`${mkTag('B',id)}<div class="pmd">${B.d}</div><div class="pab">${abI(A.ic)}<div><b>${A.n}<i>リキャスト ${A.cd}秒</i></b>${A.d}</div></div>${lvBox('B',id)}`}
-  else if(k==='G'&&LEGS[id]){const L=LEGS[id];d.innerHTML=`${mkTag('G',id)}<div class="pmd">${L.d}<br><span class="ldc">適正積載 ${L.cap}（ボディ＋武器の重さ）</span></div><div class="pab">${abI(L.ab.ic)}<div><b>${L.ab.n}<i>リキャスト ${L.ab.cd}秒</i></b></div></div>${lvBox('G',id)}`}
+  if(k[0]==='w'&&WP[id]){const W=WP[id];d.innerHTML=`${wInfo(id)}${lvBox('W',id)}${mkTag('W',id)}<div class="pmd">${W.d}</div>`}
+  else if(k==='B'&&BODY[id]){const B=BODY[id],A=ABIL[B.ab];d.innerHTML=`${lvBox('B',id)}${mkTag('B',id)}<div class="pmd">${B.d}</div><div class="pab">${abI(A.ic)}<div><b>${A.n}<i>リキャスト ${A.cd}秒</i></b>${A.d}</div></div>`}
+  else if(k==='G'&&LEGS[id]){const L=LEGS[id];d.innerHTML=`${lvBox('G',id)}${mkTag('G',id)}<div class="pmd">${L.d}<br><span class="ldc">適正積載 ${L.cap}（ボディ＋武器の重さ）</span></div><div class="pab">${abI(L.ab.ic)}<div><b>${L.ab.n}<i>リキャスト ${L.ab.cd}秒</i></b></div></div>`}
   else d.innerHTML='';if(PM&&PM.id===id&&!$('pmW').classList.contains('hide'))pmHead()}
 /* ===== part window: model, name, level, type, description, level up, equip / buy ===== */
 let PM=null;
