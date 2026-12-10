@@ -617,7 +617,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   <div id="me"><div class="nm">[HARD POINT] PILOT</div><div class="hpb"><i id="apB"></i><span id="apT"></span></div><div class="hpb bb hide" id="bbW"><i id="bbB"></i><span id="bbT"></span></div><div class="hpb bb sb hide" id="sbW"><i id="sbB"></i><span id="sbT"></span></div></div>
   <div id="mid"><div class="pl" id="waveT">WAVE 1</div><div id="pips"></div></div>
   <div id="score"><small>SCORE</small><span id="scoreT">0</span></div>
-  <div id="bossW" class="hide"><span id="bossN">BOSS</span><div class="hpb"><i id="bossB"></i><b class="tk" style="left:60%"></b><b class="tk" style="left:20%"></b></div><div id="bossG" class="hpb gb hide"><i id="bossGi"></i><span>GUARD</span></div></div>
+  <div id="bossW" class="hide"><span id="bossN">BOSS</span><div class="hpb"><i id="bossB"></i><b class="tk" style="left:70%"></b><b class="tk" style="left:30%"></b></div><div id="bossG" class="hpb gb hide"><i id="bossGi"></i><span>GUARD</span></div></div>
   <div id="marks"></div>
   <div id="cross"></div><svg id="gauge" viewBox="0 0 140 140"></svg><div id="aimP"></div><div id="lock"><b id="lockD"></b></div><div id="locks"></div>
   <div id="banner"></div><div id="toast"></div><div id="dpsH" class="hide"></div>
@@ -4605,7 +4605,7 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
       if(!e.rhit&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<e.r+2.2&&P.y<5){e.rhit=true;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?260:220,t2,P.pos.clone().setY(2),'AEGIRの横ばい突進',1);P.vel.addScaledVector(t2,-24);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1)}}
     else if(e.ct>2.8){e.cs='guard';e.ct=0}}
   else if(e.cs==='attack'){/* each slash: the claw winds up while red lanes show where the blades will fly (locked a moment before release), then the slash(es) go */
-    e.sT-=dt;/* always an odd number of blades, so the centre lane is never a safe gap: 1, then 3 from PHASE 2, then 5 *//* HARD: 3 from the start (5 in the final phase); NIGHTMARE: 3, 5, then 7 */const B5=[-.5,-.25,0,.25,.5],B3=[-.3,0,.3],OF=NM()?(ph>=2?[-.6,-.4,-.2,0,.2,.4,.6]:ph>=1?B5:B3):DIF>=1?(ph>=2?B5:B3):ph>=2?B5:ph>=1?B3:[0];
+    e.sT-=dt;/* always an odd number of blades, so the centre lane is never a safe gap: 1, then 3 from PHASE 2, then 5 *//* HARD: 3, then 5 from PHASE 2; NIGHTMARE: 3, 5, then 7 */const B5=[-.5,-.25,0,.25,.5],B3=[-.3,0,.3],OF=NM()?(ph>=2?[-.6,-.4,-.2,0,.2,.4,.6]:ph>=1?B5:B3):DIF>=1?(ph>=1?B5:B3):ph>=2?B5:ph>=1?B3:[0];
     if(e.sT<=0&&e.sn>0&&!e.sL){e.sn--;e.sF=ph>=2?.6:.75;e.sA=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);e.sO=OF;e.sL=OF.map(()=>makeLine(4.2))}
     if(e.sL){e.sF-=dt;if(e.sF>.22)e.sA=la(e.sA,Math.atan2(P.pos.x-p.x,P.pos.z-p.z),dt*3);if(e.sF<.22&&e.sw<=0)e.sw=.45;
       e.sL.forEach((L,i)=>{const a=e.sA+e.sO[i];L.position.set(p.x+Math.sin(a)*e.r,.1,p.z+Math.cos(a)*e.r);L.rotation.y=a;L.scale.z=.8;L.userData.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*14));lineHot(L,Math.max(0,1-e.sF/.25))});
@@ -4784,7 +4784,7 @@ const _ta=new V(),_tb=new V(),_tc=new V(),_td=new V();
 function tentaclePose(e){const X=e.ex,B=e.base,T=e.tipP,H=e.arc;_tc.set((B.x+T.x)/2,Math.max(B.y,T.y)+H,(B.z+T.z)/2);const mid=bez(B,_tc,T,.55,_td);e.m.position.copy(mid);e.y=mid.y;e.m.rotation.set(0,0,0);e.m.updateMatrixWorld();
   const N=X.segs.length;for(let k=0;k<N;k++){const t=k/(N-1)*(X.tube?1:.96);bez(B,_tc,T,t,_ta);X.segs[k].position.copy(e.m.worldToLocal(_ta.clone()))}bez(B,_tc,T,1,_ta);bezT(B,_tc,T,1,_tb);X.tip.position.copy(e.m.worldToLocal(_ta.clone()));X.tip.quaternion.setFromUnitVectors(_wz,_tb);if(X.tube)tentacleTube(X)}
 function tentacleAI(e,p,d,dt){if(!e.base){e.base=p.clone().setY(-1);e.tipP=e.base.clone();e.arc=0;e.ts='rise';e.tt=0;e.slams=0}
-  const par=e.par&&enemies.includes(e.par)?e.par:null;if(e.lhp==null)e.lhp=e.hp;const dmg=e.lhp-e.hp;if(dmg>0&&par){/* only a third of a tentacle's damage reaches the ship (it was 80%: shooting only the tentacles was the best plan) */par.hp-=dmg*.35;par.flash=.05;if(par.hp<=0)kill(par)}e.lhp=e.hp;
+  const par=e.par&&enemies.includes(e.par)?e.par:null;if(e.lhp==null)e.lhp=e.hp;const dmg=e.lhp-e.hp;if(dmg>0&&par){/* only half of a tentacle's damage reaches the ship (it was 80%: shooting only the tentacles was the best plan) */par.hp-=dmg*.5;par.flash=.05;if(par.hp<=0)kill(par)}e.lhp=e.hp;
   e.tt+=dt;const B=e.base;
   if(e.ts==='rise'){const k=Math.min(1,e.tt/.9);e.tipP.set(B.x+Math.sin(now+e.ph)*2,-1+26*k,B.z-4*k);e.arc=2*k;if(rnd()<.6)puff(t3.set(B.x+(rnd()-.5)*4,.3,B.z+(rnd()-.5)*4),1.4,0xe8f2f8,2);if(k>=1){e.ts=e.sw?'swAim':'aim';e.tt=0}}
   else if(e.ts==='aim'){if(!e.tg){/* once per slam (it used to run every frame for the first 0.05 s and leave the extra red lines behind) */dropFx(e.wl);const tx=P.pos.x+P.vel.x*.5,tz=Math.min(SHORE-3,P.pos.z+P.vel.z*.5),dx=tx-B.x,dz=tz-B.z,L=/* always the same reach: it aims at the player but the slam never shortens */66;e.tg=new V(B.x+dx/Math.hypot(dx,dz)*L,0,B.z+dz/Math.hypot(dx,dz)*L);
@@ -5104,16 +5104,16 @@ let megaSrc=null;
 function megaLoop(on){if(!AC)return;if(on&&!megaSrc&&SBK.beamLoop&&!muted){const s=AC.createBufferSource();s.buffer=SBK.beamLoop[0];s.loop=true;s.playbackRate.value=.42;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=AC.createGain();g.gain.value=1.1;s.connect(f);f.connect(g);g.connect(sfxG);s.start();megaSrc={s,g}}
   if(!on&&megaSrc){try{megaSrc.g.gain.setTargetAtTime(0,AC.currentTime,.08);megaSrc.s.stop(AC.currentTime+.5)}catch(e){}megaSrc=null}}
 
-function bossPhase(e,p,dt){const f=e.fin0?0:e.hp/e.max,ea=difNow().early?.15:0,tg=e.fin0?2:f<.2+ea?2:f<.6+ea?1:0;
+function bossPhase(e,p,dt){/* phases at 70% and 30% of the HP, on every difficulty */const f=e.fin0?0:e.hp/e.max,PH1=.7,PH2=.3,tg=e.fin0?2:f<PH2?2:f<PH1?1:0;
   /* the phase waits for a move to finish: meanwhile the HP stops at the bar's tick (the damage past it is kept and dealt the moment the phase begins), so the bar and the phase stay in step */
-  if(tg>(e.phs||0)&&(e.js||e.bs||e.as||e.ts||e.hs)&&!e.fin0){const th=((e.phs||0)<1?.6:.2)+ea,lo=th*e.max;if(e.hp<lo&&e.hp>0){e.pov=(e.pov||0)+(lo-e.hp);e.hp=lo;if(e.lhp!=null)e.lhp=Math.max(e.lhp,lo);if(e.ghp!=null)e.ghp=Math.max(e.ghp,lo);if(e.chp!=null)e.chp=Math.max(e.chp,lo)}}
+  if(tg>(e.phs||0)&&(e.js||e.bs||e.as||e.ts||e.hs)&&!e.fin0){const th=(e.phs||0)<1?PH1:PH2,lo=th*e.max;if(e.hp<lo&&e.hp>0){e.pov=(e.pov||0)+(lo-e.hp);e.hp=lo;if(e.lhp!=null)e.lhp=Math.max(e.lhp,lo);if(e.ghp!=null)e.ghp=Math.max(e.ghp,lo);if(e.chp!=null)e.chp=Math.max(e.chp,lo)}}
   if(tg>(e.phs||0)&&!e.js&&!e.bs&&!e.as&&!e.ts&&!e.hs){if(e.pov){e.hp-=e.pov;e.pov=0;if(e.hp<1)e.hp=1}e.phs=tg;e.ptr=.5;banner(tg===2?'FINAL PHASE':'PHASE 2');bossVoice(e,null,1.5,0,tg===2?.85:.95);shake=Math.max(shake,1.2);hstopT=Math.max(hstopT,.6);if(SET.slow)slowT=Math.max(slowT,1.05);
     const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=3;g.m.visible=true;for(let k=0;k<16;k++)puff(tv.set(p.x+(rnd()-.5)*10,.6,p.z+(rnd()-.5)*10),2,0x5a3a30,1);
     e.spd*=1.2;
     if(e.kind==='arma'&&tg===1&&e.tur.length>1){const t=e.tur.shift();t.g.getWorldPosition(t3);explode(t3.clone(),2.2);t.g.visible=false;e.heavy=e.tur[0];e.heavy.g.scale.setScalar(1.35)}
     if(e.kind==='arma'&&tg===2){e.rcd=1}
     if(e.kind==='turtle')turtlePhase(e,tg);
-    /* FINAL: its HP doubles, and the bar keeps showing where it was (not jumping back up to the threshold when the phase begins late, after a call or a move) */if(tg===2){e.fthr=.2+ea;e.fin0=e.max*e.fthr*2;e.hp*=2;e.php=e.hp;e.lhp=e.hp;if(e.ghp!=null)e.ghp=e.hp}}
+    /* FINAL: its HP doubles, and the bar keeps showing where it was (not jumping back up to the threshold when the phase begins late, after a call or a move) */if(tg===2){e.fthr=PH2;e.fin0=e.max*e.fthr*2;e.hp*=2;e.php=e.hp;e.lhp=e.hp;if(e.ghp!=null)e.ghp=e.hp}}
   if(e.ptr>0){e.ptr-=dt;if(rnd()<.5)spark(tv.set(p.x+(rnd()-.5)*5,p.y+2,p.z+(rnd()-.5)*5),2,8);return true}return false}
 function bossRing(e,c,n,spd,col,sz,dmg,y){curVol=++eVol;const o=rnd()*TAU;for(let j=0;j<n;j++){const q=o+j/n*TAU;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),spd,dmg||70,col||'mag',sz||2.2,new V(c.x,y||2,c.z))}curVol=0}
 function bossBarrage(e,c,n,spd){curVol=++eVol;for(let j=0;j<n;j++){const q=j/n*TAU+now;eShoot(e,t2.set(Math.sin(q),0,Math.cos(q)),spd,70,'mag',2.2,new V(c.x,2,c.z))}curVol=0}
@@ -7632,7 +7632,7 @@ let TKF=0;function update(dt){TKF++;
 }
 
 // ---------- HUD ----------
-let hurtT=0,pipS='',hudTkE=0;const marks=$('marks'),indP=[],ehP=[],emP=[];
+let hurtT=0,pipS='';const marks=$('marks'),indP=[],ehP=[],emP=[];
 function mk(arr,cls,html){const el=document.createElement('div');el.className=cls;if(html)el.innerHTML=html;marks.appendChild(el);arr.push(el);return el}
 const dnP=[];let dni=0,hudLast=0;
 function popE(e,v,cls){if(SET.dmgM!=='lock')return;const o=e._dn;if(o&&o.on&&o.e===e&&now-o.t0<.9){o.v+=v;o.t0=now;o.el.textContent=fmt(o.v);if(cls)o.el.className='dn '+cls;return}
@@ -7660,7 +7660,7 @@ function hudUpdate(){
   const tkS=tkOn();$('bbW').classList.toggle('hide',!(P.bar>0||tkS));$('scrapH').classList.toggle('bbOn',P.bar>0||tkS||cfg.A==='bulwark');if(tkS&&!(P.bar>0)){$('bbB').style.width=(P.thp/TK_CAP*100)+'%';$('bbT').textContent=fmt(P.thp)}$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';$('sbT').textContent=P.shB?'盾 破損':'盾 '+fmt(P.shp||0);$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*abLB()*(1+U.abBar*.6))*100)+'%';$('bbT').textContent=fmt(P.bhp)}
   $('waveT').textContent=stageLabel();$('scoreT').textContent=score.toLocaleString();{const te=$('tmr');te.textContent=TUT||TEST?'':fmtT(RUN.t);{const v=String(Math.round(P.kmh||0));if($('spdN').textContent!==v)$('spdN').textContent=v}const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
   const left=enemies.length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0),ps='残り '+left;if(ps!==pipS){$('pips').textContent=ps;pipS=ps}
-  const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){/* the phase ticks sit where the phases really begin (NIGHTMARE starts each one 15% early) */const ea=difNow().early?.15:0;if(hudTkE!==ea){hudTkE=ea;const T=$('bossW').querySelectorAll('.tk');T[0].style.left=(.6+ea)*100+'%';T[1].style.left=(.2+ea)*100+'%'}const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?(boss.fthr||.2)*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);{const g=boss.gbar;$('bossG').classList.toggle('hide',g==null);if(g!=null){$('bossG').classList.toggle('brk',g<0);if(g>=0)$('bossGi').style.width=(g*100).toFixed(1)+'%'}}const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
+  const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?(boss.fthr||.2)*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);{const g=boss.gbar;$('bossG').classList.toggle('hide',g==null);if(g!=null){$('bossG').classList.toggle('brk',g<0);if(g>=0)$('bossGi').style.width=(g*100).toFixed(1)+'%'}}const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
   $('hurt').style.opacity=hurtT>0&&SET.hurt?.8:0;
   const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2;let ii=0,hi=0,mi=0;
   for(const e of enemies){if(e.hid)continue;
