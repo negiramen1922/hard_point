@@ -2746,7 +2746,7 @@ function tkShBuild(hy){tkSh=null;if(WIP.tkShield&&!window.HP_TEST)return;
     wm=new THREE.MeshBasicMaterial({color:0xbff4ff,wireframe:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
   g.add(new THREE.Mesh(geo,fm));const w=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,3.0,10,3,true,-1.0,2.0),wm);g.add(w);g.visible=false;tkSh={g,fm,wm,k:0,hit:0}}
 /* Tackle's barrier has its own HP (TK_CAP, shown under the HP bar); once it is used up the barrier drops but the charge goes on */
-const TK_CAP=450;const tkOn=()=>!!(tkSh&&AB.leg.act>0&&cfg.G==='tank'&&P.thp>0);
+const TK_CAP=450,tkCap=()=>TK_CAP*(U.tackle?1.8:1);const tkOn=()=>!!(tkSh&&AB.leg.act>0&&cfg.G==='tank'&&P.thp>0);
 function tkShTick(dt){if(!tkSh)return;const on=tkOn();tkSh.k+=((on?1:0)-tkSh.k)*Math.min(1,dt*(on?10:5));tkSh.hit=Math.max(0,tkSh.hit-dt*3);
   tkSh.g.visible=tkSh.k>.02;if(!tkSh.g.visible)return;if(tkSh.all)tkSh.g.rotation.y+=dt*.8;const f=(.5+.5*Math.sin(now*14))*.05;tkSh.fm.opacity=(.14+f+tkSh.hit*.35)*tkSh.k;tkSh.wm.opacity=(.16+tkSh.hit*.5)*tkSh.k}
 function tkShBlock(d,dir,at,atk,ex){if(ex||!tkOn())return d;t3.set(Math.sin(P.legA||0),0,Math.cos(P.legA||0));if(!tkSh.all&&t3.dot(dir)<.35)return d;
@@ -6825,7 +6825,7 @@ const UP=[
  {id:'dash2',n:'予備スラスター',d:'Thrusterを2回分ストック',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
  {id:'jump2',n:'予備ジャンプユニット',d:'Jumpを2回分ストック',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
  {id:'stomp',n:'衝撃波ユニット',d:'着地の衝撃波の威力+40%、さらに広い範囲へ追加の爆風',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stomp=1},max:1},
- {id:'tackle',n:'衝角',d:'Tackleの威力2倍・持続+2秒',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tackle=1},max:1},
+ {id:'tackle',n:'衝角',d:'Tackleの威力2倍・シールド量1.8倍',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tackle=1},max:1},
  {id:'anc',n:'深層アンカー',d:'Anchor中の被ダメージをさらに-15%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.anc=(U.anc||0)+1},max:2},
  {id:'gal',n:'強化蹄鉄',d:'Gallopの持続+1.5秒・蹴散らし威力2倍',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:1},
  {id:'dfl',n:'大容量バッテリー',d:'Flightの滞空+3秒',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.dfl=(U.dfl||0)+1},max:2},
@@ -7010,7 +7010,7 @@ function useLeg(){
   if(cfg.G==='tank'&&st.act>0){if((st.lock||0)>now)return;const used=1-st.act/(st.full||A.dur);st.act=0;st.cd=Math.max(1.5,A.cd*U.cd*used);SFX.clank(false);return}
   if(cfg.G==='spider'){if(!P.anc&&st.cd>0)return}else{if(st.ch==null)st.ch=legStock();if(st.ch<=0||(st.lock||0)>now)return}
   if(cfg.G==='bip'){P.dash=.45;P.dashDir.copy(P.last);play('dash',{v:1});shake=Math.max(shake,.25);for(let k=0;k<6;k++)puff(tv.set(P.pos.x+(rnd()-.5)*2,.4,P.pos.z+(rnd()-.5)*2),.9,0x6a5a48,.3)}
-  else if(cfg.G==='tank'){st.act=st.full=A.dur+(U.tackle?2:0);P.thp=TK_CAP;SFX.thrust(false)}
+  else if(cfg.G==='tank'){st.act=st.full=A.dur;P.thp=tkCap();SFX.thrust(false)}
   else if(cfg.G==='spider'){if(P.anc===2){P.anc=3;P.ancT=0;play('unlock',{v:.85})}else if(!P.anc){P.anc=1;P.ancT=0;P.vel.set(0,0,0);play('hydra',{v:.8})}return}
   else if(cfg.G==='horse'){st.act=A.dur+(U.gal?1.5:0);SFX.thrust(false);play('roar',{v:.5,rate:1.6});play('dash',{v:.6,rate:.8});shake=Math.max(shake,.25);for(let q=0;q<10;q++)puff(tv.set(P.pos.x+(rnd()-.5)*3,.4,P.pos.z+(rnd()-.5)*3),1+rnd(),0x8a7a68,1.2)}
   else if(cfg.G==='hover'){st.act=A.dur;SFX.thrust(true);shake=Math.max(shake,.2)}
@@ -7656,7 +7656,7 @@ function hudUpdate(){
   $('plh').classList.toggle('on',state==='play'&&document.pointerLockElement!==cv&&now-(P.t0||0)<9999);
   $('apT').textContent=fmt(P.hp);{const t=String(P.runScrap||0);if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
   $('apB').style.background=P.hp/P.max<.3?'linear-gradient(#ff8a5a,#d8321e)':'';
-  const tkS=tkOn();$('bbW').classList.toggle('hide',!(P.bar>0||tkS));$('scrapH').classList.toggle('bbOn',P.bar>0||tkS||cfg.A==='bulwark');if(tkS&&!(P.bar>0)){$('bbB').style.width=(P.thp/TK_CAP*100)+'%';$('bbT').textContent=fmt(P.thp)}$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';$('sbT').textContent=P.shB?'盾 破損':'盾 '+fmt(P.shp||0);$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*abLB()*(1+U.abBar*.6))*100)+'%';$('bbT').textContent=fmt(P.bhp)}
+  const tkS=tkOn();$('bbW').classList.toggle('hide',!(P.bar>0||tkS));$('scrapH').classList.toggle('bbOn',P.bar>0||tkS||cfg.A==='bulwark');if(tkS&&!(P.bar>0)){$('bbB').style.width=(P.thp/tkCap()*100)+'%';$('bbT').textContent=fmt(P.thp)}$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';$('sbT').textContent=P.shB?'盾 破損':'盾 '+fmt(P.shp||0);$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(ABIL.barrier.cap*abLB()*(1+U.abBar*.6))*100)+'%';$('bbT').textContent=fmt(P.bhp)}
   $('waveT').textContent=stageLabel();$('scoreT').textContent=score.toLocaleString();{const te=$('tmr');te.textContent=TUT||TEST?'':fmtT(RUN.t);{const v=String(Math.round(P.kmh||0));if($('spdN').textContent!==v)$('spdN').textContent=v}const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
   const left=enemies.length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0),ps='残り '+left;if(ps!==pipS){$('pips').textContent=ps;pipS=ps}
   const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?(boss.fthr||.2)*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);{const g=boss.gbar;$('bossG').classList.toggle('hide',g==null);if(g!=null){$('bossG').classList.toggle('brk',g<0);if(g>=0)$('bossGi').style.width=(g*100).toFixed(1)+'%'}}const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
