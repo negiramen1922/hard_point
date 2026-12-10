@@ -4081,7 +4081,7 @@ function fenTwin(e,p,dt,yawTo){const X=e.tw,NM=DIF>=2,CH=1.2,FT=NM?3.2:1.9,op=.6
   else if(e.fs==='tfire'){shake=Math.max(shake,.35);if(e.ft>=FT){for(const L of X.L)dropFx(L);for(const B of X.B)if(B){dropFx(B[0]);dropFx(B[1])}e.tw=null;megaLoop(false);e.fs=null;e.fcd=(DIF>=2?3.5:4.5)+rnd()*2;e.cd=Math.max(e.cd,1)}}}
 function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e.phs||0,u=e.ru;
   if(!e.fs){if(e.fcd==null){e.fcd=4;e.fk=0}e.fcd-=dt;if(e.fcd>0||e.bs)return false;e.fk++;e.fs=DIF>0&&e.fk%3===0&&d<90?'tcharge':(e.fk%2&&d>10)||d>34?'paw':'aim';e.ft=0;e.fn=0;if(e.fs==='tcharge')fenTwinStart(e,p);
-    if(e.fs==='paw'){e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14);mimi('FENRIR の突進です！ 赤い線から離れてください（建物にぶつけるとふらつきます）');bossVoice(e,p,.9,.6);bossDanger(e)}else{mimi('FENRIR の肩砲が来ます！ 赤い円から離れてください');SFX.bossCrouch(p)}}
+    if(e.fs==='paw'){e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14);mimi('FENRIR の突進です！ 赤い線から離れてください（ガスタンクにぶつけるとふらつきます）');bossVoice(e,p,.9,.6);bossDanger(e)}else{mimi('FENRIR の肩砲が来ます！ 赤い円から離れてください');SFX.bossCrouch(p)}}
   e.ft+=dt;const yawTo=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
   if(e.fs==='paw'){const T=ph>=2?1.1:1.5;e.fd.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.yaw=yawTo;e.m.rotation.set(0,yawTo,0);
     if(u){u.uP.value+=dt*11;u.uU.value=Math.min(1,e.ft/T)*.6;u.uA.value*=.8}const n=Math.floor(e.ft*11/Math.PI);if(n!==e.pn){e.pn=n;if(n%2){tv.set(p.x+e.fd.x*e.r*.8,.4,p.z+e.fd.z*e.r*.8);for(let k=0;k<4;k++)puff(t3.set(tv.x+(rnd()-.5)*3,.4,tv.z+(rnd()-.5)*3),1.3,0x5a4a3a,.8);spark(tv,3,6);SFX.bossStep(tv)}}
@@ -4094,7 +4094,7 @@ function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e
     if(gt){hitProp(gt,1e9);e.fs='stun';e.ft=0;dropFx(e.wl);e.wl=null;const dm=e.max*.05;e.hp-=dm;e.flash=.2;if(e.hp<=0){kill(e);return true}
       mimi('FENRIR がガスタンクに激突！ 今がチャンスです！');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);if(u){u.uA.value=0;u.uU.value=0;u.uP.value=0}return true}
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(e.wl){e.wl.position.set(p.x,.1,p.z)}
-    if(bossSmash(t3.set(p.x+e.fd.x*(e.r+1.5),0,p.z+e.fd.z*(e.r+1.5)),1)){/* rams a building: it comes down on its head and FENRIR reels for a moment (its CHANCE; a gas tank stuns it longer) */if(NM())bossBarrage(e,p,ph>=2?26:20,12);e.fs='stun';e.ft=0;e.fst=ph>=2?2:2.6;dropFx(e.wl);e.wl=null;if(u){u.uA.value=0;u.uU.value=0;u.uP.value=0}mimi('FENRIR が建物に激突してふらついています！ 今がチャンスです！');bossVoice(e,p,1.2,0,.8);shake=Math.max(shake,1.2);return true}
+    if(bossSmash(t3.set(p.x+e.fd.x*(e.r+1.5),0,p.z+e.fd.z*(e.r+1.5)),1)){/* rams a building: it comes down and the charge ends there (no stun: only a gas tank stuns it, its CHANCE) */if(NM())bossBarrage(e,p,ph>=2?26:20,12);e.fs='rec';e.ft=0;dropFx(e.wl);e.wl=null;if(e.ru)e.ru.uU.value=.6;e.fn=9;return true}
     if(!e.hitP&&d<e.r+2.5&&P.y<5){e.hitP=true;t2.copy(e.fd).negate();damage(ph>=2?340:280,t2,P.pos.clone().setY(2),'FENRIRの角突進',1);P.vel.addScaledVector(e.fd,30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2)}
     const out=Math.hypot(p.x,p.z)>R;if(out||e.ft>1.6){if(out){const k=R/Math.hypot(p.x,p.z);p.x*=k;p.z*=k;explode(p.clone().setY(2),2,true);SFX.bossLand(p);shake=Math.max(shake,1)}
       if(NM()){/* NIGHTMARE: every charge ends in a ring of shots */bossBarrage(e,p,ph>=2?26:20,12);const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=3;g.m.visible=true}
@@ -4164,7 +4164,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
         if(e.k%3===0){for(let q=0;q<2;q++){const to=new V(P.pos.x+P.vel.x*1.2+(rnd()-.5)*8,0,P.pos.z+P.vel.z*1.2+(rnd()-.5)*8);lobShell(t3.clone(),to,'JORMUNGANDRの重砲弾')}}
         else for(let q=0;q<4;q++)setTimeout(()=>{if(!enemies.includes(e)||state!=='play')return;t.mz.getWorldPosition(t3);tv.set(P.pos.x+P.vel.x*.3-t3.x,P.y+2.4-t3.y,P.pos.z+P.vel.z*.3-t3.z).normalize();tv.x+=(rnd()-.5)*.06;tv.z+=(rnd()-.5)*.06;eShoot(e,tv,24,75,'org',2.3,t3.clone());SFX.enemyShot(t3)},q*110)}
       e.cd=(e.k%3===0?2.4:1.7)*.85}
-    if(e.rcd<=0&&!e.js){e.as='curl';e.at=0;e.bn=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z);if(e.bdir.lengthSq()<.01)e.bdir.set(Math.sin(e.m.rotation.y),0,Math.cos(e.m.rotation.y));e.bdir.normalize();e.wl=makeLine(8);mimi(eName(e)+' のローリング突進です！ 赤い線から離れてください（建物にぶつけると転がります）');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);bossDanger(e)}
+    if(e.rcd<=0&&!e.js){e.as='curl';e.at=0;e.bn=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z);if(e.bdir.lengthSq()<.01)e.bdir.set(Math.sin(e.m.rotation.y),0,Math.cos(e.m.rotation.y));e.bdir.normalize();e.wl=makeLine(8);mimi(eName(e)+' のローリング突進です！ 赤い線から離れてください（ガスタンクにぶつけると横倒しになります）');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);bossDanger(e)}
     return true}
   e.at+=dt;
   if(e.as==='curl'){const k=Math.min(1,e.at/.6);e.bodyG.scale.setScalar(1-.55*k);e.bodyG.visible=k<.85;e.ball.visible=k>.3;e.ball.scale.setScalar(.5+.5*k);for(const L of e.legs)L.hip.visible=k<.6;
@@ -4178,8 +4178,8 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     const hb=DIF>0&&(e.bn||0)<1,armaBounce=(nx,nz)=>{const dp=e.bdir.x*nx+e.bdir.z*nz;e.bdir.x-=2*dp*nx;e.bdir.z-=2*dp*nz;e.bdir.normalize();e.bn=(e.bn||0)+1;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);bossBarrage(e,p,DIF>=2?24:16,DIF>=2?14:12)};
     const bp=hb?props.find(pr=>pr.alive&&pr.kind==='bld'&&Math.abs(p.x+e.bdir.x*(e.r+2)-pr.x)<pr.hw+.5&&Math.abs(p.z+e.bdir.z*(e.r+2)-pr.z)<pr.hd+.5):null;
     if(hb&&(bp||inBld(t3)||rr>ARENA-3)){/* HARD+: bounce once instead of smashing through or stopping */let nx,nz;if(rr>ARENA-3){nx=-p.x/rr;nz=-p.z/rr}else{const bx=bp?bp.x:t3.x,bz=bp?bp.z:t3.z,hx=bp?bp.hw:1,hz=bp?bp.hd:1,ox=(p.x-bx)/hx,oz=(p.z-bz)/hz;if(Math.abs(ox)>Math.abs(oz)){nx=Math.sign(ox)||1;nz=0}else{nx=0;nz=Math.sign(oz)||1}}armaBounce(nx,nz)}
-    else if(bossSmash(_pv.set(p.x+e.bdir.x*(e.r+2),0,p.z+e.bdir.z*(e.r+2)),.5)){/* rolls into a building: smashes it and is thrown out of the ball, dazed for a moment (its CHANCE) */p.y=e.y;shake=Math.max(shake,1.2);armaStun(e,(e.phs||0)>=2?2:2.6);mimi(eName(e)+' が建物に激突して転がりました！ 今がチャンスです！');bossVoice(e,p,1.2,0,.8)}
-    else if((inBld(t3)||rr>ARENA-3)&&DIF>0){/* HARD+: its one bounce is spent: it slams into the wall and is knocked out of the ball */p.y=e.y;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);armaStun(e,(e.phs||0)>=2?2:2.6);mimi(eName(e)+' が壁に激突しました！ 今がチャンスです！')}
+    else if(bossSmash(_pv.set(p.x+e.bdir.x*(e.r+2),0,p.z+e.bdir.z*(e.r+2)),.5)){/* rolls into a building: smashes it and stops rolling (only a gas tank stuns it, its CHANCE) */e.as='uncurl';e.at=0;p.y=e.y;shake=Math.max(shake,1.2)}
+    else if((inBld(t3)||rr>ARENA-3)&&DIF>0){/* HARD+: its one bounce is spent: it stops against the wall */e.as='uncurl';e.at=0;p.y=e.y;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3)}
     else if(inBld(t3)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.8;e.bdir.normalize();explode(t3.clone().setY(2),1.8);shake=Math.max(shake,.9);SFX.bossLand(t3);if((e.phs||0)>=2)bossBarrage(e,p,14,12)}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
     p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;
@@ -4267,7 +4267,7 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
       /* a rock or pillar in the way shatters and the charge ends there; a fuel drum blows up and leaves it reeling */
       const gd=propAt(t3.x,t3.z,2.6,q=>q.kind==='gas'),rk=!gd&&propAt(t3.x,t3.z,2.2,q=>SOLID[q.kind]);
       if(gd){hitProp(gd,1e9);stop=true;e.hk=0;gasStun(e)}
-      else if(rk){hitProp(rk,1e6);stop=true;e.hk=0;/* charging head-first into a pillar leaves it dazed (its CHANCE) */e.stn=ph>=2?2:2.6;mimi('HRUNGNIR が岩柱に激突してふらついています！ 今がチャンスです！');explode(t3.clone().setY(3),3);shake=Math.max(shake,1.2);SFX.bossLand(t3);for(let k=0;k<10;k++)puff(t3.set(rk.x+(rnd()-.5)*5,1+rnd()*5,rk.z+(rnd()-.5)*5),2+rnd()*2,0x9a7048,.8)}
+      else if(rk){hitProp(rk,1e6);stop=true;e.hk=0;explode(t3.clone().setY(3),3);shake=Math.max(shake,1.2);SFX.bossLand(t3);for(let k=0;k<10;k++)puff(t3.set(rk.x+(rnd()-.5)*5,1+rnd()*5,rk.z+(rnd()-.5)*5),2+rnd()*2,0x9a7048,.8)}
       else if(inBld(t3,1)||Math.hypot(t3.x,t3.z)>ARENA-3){stop=true;explode(t3.clone().setY(2),2);shake=Math.max(shake,.9);SFX.bossLand(t3)}else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
       propsAoeX(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*4,.4,p.z-e.bdir.z*4+(rnd()-.5)*4),1.8,0x9a7048,.6);
       if(ph>=2||DIF>=1){/* HARD+: venom trail from the first form */e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
@@ -4277,7 +4277,7 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
   e.tyaw=la(e.tyaw,ty,dt*1.5);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
   p.x+=(ux*want-uz*sd*.8)*e.spd*1.5*dt;p.z+=(uz*want+ux*sd*.8)*e.spd*1.5*dt;
   if(e.rcd==null)e.rcd=2.5;e.rcd-=dt;
-  if(e.rcd<=0&&d>12&&!(e.tsl>0)&&!e.hsp){e.hs='aim';e.ht=0;e.hk=ph>=2?3:ph>=1?2:1;e.bdir=new V(ux,0,uz);e.wl=makeLine(7);mimi(e.hk>1?'HRUNGNIR の連続突撃です！ 赤い線から離れてください（岩柱にぶつけるとふらつきます）':'HRUNGNIR の突撃です！ 赤い線から離れてください（岩柱にぶつけるとふらつきます）');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);bossDanger(e);return true}
+  if(e.rcd<=0&&d>12&&!(e.tsl>0)&&!e.hsp){e.hs='aim';e.ht=0;e.hk=ph>=2?3:ph>=1?2:1;e.bdir=new V(ux,0,uz);e.wl=makeLine(7);mimi(e.hk>1?'HRUNGNIR の連続突撃です！ 赤い線から離れてください（ドラム缶にぶつけるとふらつきます）':'HRUNGNIR の突撃です！ 赤い線から離れてください（ドラム缶にぶつけるとふらつきます）');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);bossDanger(e);return true}
   // TAIL SPIN: hugging it is punished — a ring around it, then the tail sweeps a full circle low over the sand (jump it or back off)
   if(e.hsp){const S=e.hsp;S.t+=dt;if(S.t<.9){if(e.warn){e.warn.position.set(p.x,.07,p.z);const W=e.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-S.t/.9));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*16))}if(e.tail)e.tail.rotation.x=-.35;return true}
     if(e.warn){dropWarn(e.warn);e.warn=null;SFX.thrust(true);play('screech',sp(p,.8,.5))}const k=Math.min(1,(S.t-.9)/.6);e.tyaw=S.y0+k*TAU*S.dr;const ta=e.tyaw+Math.PI;
