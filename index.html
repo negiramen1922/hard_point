@@ -5930,7 +5930,8 @@ const MAPK={deadcity:1,desert:1,harbor:1,canyon:1},/* later maps already field t
 const RECLV={deadcity:[1,2,4],desert:[2,3,5],harbor:[3,4,6],canyon:[4,5,7]};
 /* machine level = average level of the equipped body, drive and weapons */
 function mechLv(){const L=[lvOf('B',cfg.B),lvOf('G',cfg.G),...BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).filter(w=>w!=='none').map(w=>lvOf('W',w))];return L.reduce((a,b)=>a+b,0)/L.length}
-const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.6,hpB:1.6,dm:1.3,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:2.5,hpB:2.5,dm:1.6,sh:1,cnt:1,scr:2.5,early:1}];
+/* minions and bosses scale apart: minions come in greater numbers (and NIGHTMARE elites have 2x HP on top), so each one gains less HP but hits harder; bosses gain more HP (a longer fight with the extra moves) but their big telegraphed hits grow less, so they don't one-shot */
+const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,dmB:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.3,hpB:1.8,dm:1.35,dmB:1.2,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:1.8,hpB:2.8,dm:1.7,dmB:1.4,sh:1,cnt:1,scr:2.5,early:1}];
 let DIF=0;try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}
 const difNow=()=>(TUT||TEST||demo)?DIFS[0]:DIFS[DIF];
 const difKey=id=>'rg_difc_'+id;// highest difficulty cleared on a map (0 none, 1 NORMAL, 2 HARD, 3 NIGHTMARE)
@@ -6907,7 +6908,8 @@ function barrierRipple(dir){let r=RIPS.find(x=>x.t>=1);if(!r){if(RIPS.length>8)r
 function rippleTick(dt){for(const r of RIPS){if(r.t>=1)continue;r.t=Math.min(1,r.t+dt/.45);const R=3.7*(bubble&&bubble.scale.x||1);
   r.m.position.set(P.pos.x+r.d.x*R,P.y+3,P.pos.z+r.d.z*R);r.m.lookAt(P.pos.x+r.d.x*(R+5),P.y+3,P.pos.z+r.d.z*(R+5));r.m.scale.setScalar(1+r.t*2.2);r.m.material.opacity=(1-r.t)*.9;if(r.t>=1)r.m.visible=false}}
 function shieldWrap(dir){if(!lancSh)return;lancSh.getWorldPosition(tv);const sx=-dir.z,sz=dir.x;for(const s of[-1,1])for(let k=0;k<3;k++){t3.set(tv.x+sx*s*(1.4+rnd()*.5)+dir.x*.4,tv.y-1+rnd()*2.5,tv.z+sz*s*(1.4+rnd()*.5)+dir.z*.4);puff(t3,.8+rnd()*.5,k?0x5a4a40:0xff8a30,.6);if(!k)spark(t3,3,8)}}
-function damage(d,dir,at,by,ex){if(TUT||TEST)return;d*=difNow().dm*mapK();
+let BNL=null;const byBoss=by=>{if(!by)return false;BNL=BNL||Object.values(BNAME);return BNL.some(n=>by.startsWith(n))};
+function damage(d,dir,at,by,ex){if(TUT||TEST)return;{const D=difNow();d*=(byBoss(by)?D.dmB||D.dm:D.dm)*mapK()}
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
