@@ -607,7 +607,49 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #hhNav button,#hhNavR button{position:relative;width:52px;height:52px;padding:0;justify-content:center;display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(20,16,12,.72);border:1px solid var(--line);border-bottom:2px solid var(--acc);color:var(--ink);cursor:pointer}#hhNav svg,#hhNavR svg{width:28px;height:28px}#hhNav small,#hhNavR small{white-space:nowrap;letter-spacing:-.03em;font:700 10px "Zen Kaku Gothic New";color:var(--dim)}#menu.hh #colL,#menu.hh #colR,#menu.hh #stats,#menu.hh #goT,#menu.hh .hint,#menu.hh #mdrag{display:none!important}#menu.hh header p{visibility:hidden}#menu.hh #scrapG{visibility:visible}#hhId{position:absolute;left:50%;bottom:max(4vh,16px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;pointer-events:auto;text-shadow:0 1px 4px #000}#hhId b{font:700 22px "Zen Kaku Gothic New";color:var(--ink);cursor:pointer}#hhId span{font:700 15px "Chakra Petch";color:var(--cy)}#hhId small{font:500 12px "Zen Kaku Gothic New";color:var(--dim)}
 #hhNav .dot,#hhNavR .dot{position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;background:#ff3b2a;box-shadow:0 0 6px #ff3b2a}#colL{top:104px;gap:4px}#colR{top:52px;gap:4px}
 @media (max-height:500px){#hhNav,#hhNavR{top:76px;gap:4px}#hhNav button,#hhNavR button{width:46px;height:46px}#hhNav svg,#hhNavR svg{width:20px;height:20px}#menu.hh #go{min-height:54px;min-width:160px;font-size:21px}#hhRes{right:calc(max(16px,env(safe-area-inset-right)) + 172px);top:18px}}
-#hhVer{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(1.6vh,8px);font:600 11px/1 "Chakra Petch";letter-spacing:.08em;color:rgba(235,225,210,.55);pointer-events:none}</style>
+#hhVer{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(1.6vh,8px);font:600 11px/1 "Chakra Petch";letter-spacing:.08em;color:rgba(235,225,210,.55);pointer-events:none}
+/* ===== hangar layout: a slim top bar, the mech's numbers on the left, every slot on the right; a slot opens its list over the slots (tabs: owned / to buy) ===== */
+#colS{display:none}
+#menu:not(.hh){--gt:60px;--gl:max(14px,env(safe-area-inset-left));--gr:max(14px,env(safe-area-inset-right));--sw:270px;--cw:330px}
+#menu:not(.hh) #gBack{left:var(--gl);top:10px;min-height:40px;padding:0 14px}
+#menu:not(.hh) header{left:calc(var(--gl) + 104px);top:13px}#menu:not(.hh) header h1{font-size:22px;line-height:32px;margin:0}
+#menu:not(.hh) header p{visibility:hidden;margin:0;height:0}#menu:not(.hh) #scrapG{visibility:visible;top:10px;right:calc(var(--gr) + 296px);font-size:16px!important;line-height:28px;padding:6px 12px}
+#menu:not(.hh) #go{top:10px;bottom:auto;right:var(--gr);min-width:136px;min-height:40px;font-size:17px}
+#menu:not(.hh) #goT{top:10px;bottom:auto;right:calc(var(--gr) + 146px);width:142px;min-height:40px;padding:0;font-size:14px}
+#menu:not(.hh) #stats{left:var(--gl);top:var(--gt);bottom:12px;width:var(--sw);max-width:none!important;box-sizing:border-box;flex-direction:column;flex-wrap:nowrap;gap:14px;padding:12px 14px;background:rgba(22,17,13,.84);border:1px solid var(--line);border-left:3px solid var(--acc);overflow:hidden}
+#menu:not(.hh) #stats .st{font-size:11px}#menu:not(.hh) #stats .st b{font-size:20px;line-height:1.3}
+#stats .ar{color:var(--dim);font-weight:400;margin:0 5px;font-size:.75em}#stats .sUp{color:#6fe08a}#stats .sDn{color:#ff6a5a}#stats .nw{color:#ffcf8a}#stats .st b em{font-style:normal;font-size:.7em;margin-left:5px}#stats.df .mul,#stats.df .ldt{display:none}
+#stats .stLg{margin-top:auto;padding-top:6px;border-top:1px solid var(--line);font:500 11px "Zen Kaku Gothic New";color:var(--dim)}
+#menu:not(.hh) #colS{display:flex;flex-direction:column;gap:6px;position:absolute;right:var(--gr);top:var(--gt);bottom:12px;width:var(--cw);overflow-y:auto;overscroll-behavior:contain}
+#menu:not(.hh) #colS .col{position:static;gap:6px}
+#colS .slot{display:grid;grid-template-columns:56px minmax(0,1fr);column-gap:10px;align-items:center;width:100%;min-width:0;min-height:56px;padding:5px 30px 5px 6px}
+#colS .slot::after{content:"›";font-size:24px;right:12px;font-weight:400}
+#colS .sth{width:56px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28)}#colS .sth img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+#colS .sth .sw{display:flex;width:38px;height:24px;overflow:hidden}#colS .sth .sw i{flex:3}#colS .sth .sw i:last-child{flex:1}#colS .sth svg{width:24px;height:24px;color:var(--dim)}#colS .sth>b{font:700 22px "Chakra Petch";color:var(--dim)}
+#colS .stx{min-width:0}#colS .stx b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#colS .slv{font:700 12px "Chakra Petch";font-style:normal;color:var(--acc);margin-left:8px}
+#sheet{top:60px;right:max(14px,env(safe-area-inset-right));bottom:12px;width:330px}
+#sheet .sh{display:flex;flex-direction:column;background:#1a140f;border:1px solid var(--acc);border-left-width:3px}#sheet #shHint,#sheet #shSum,#shScrap{display:none!important}
+.sh h3{flex-wrap:wrap;justify-content:flex-start;gap:8px;font-size:16px;padding-bottom:0}
+#shClose{width:38px;min-height:34px;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}#shClose svg{width:20px;height:20px}
+#shTabs{flex-basis:100%;display:flex;margin:0 -12px;border-top:1px solid var(--line)}#shTabs button{flex:1;padding:7px 0 6px;background:none;border:0;border-bottom:2px solid transparent;color:var(--dim);font:700 15px "Zen Kaku Gothic New";cursor:pointer}#shTabs button.on{color:var(--acc);border-bottom-color:var(--acc)}#shTabs small{margin-left:5px;font:600 12px "Chakra Petch"}
+#opts{flex:1 0 auto;align-content:start;gap:4px}#opts.tb .op:not(.lk),#opts:not(.tb) .op.lk{display:none!important}.shE{margin:18px 0;text-align:center;color:var(--dim);font-size:13px}.shE:empty{display:none}
+#opts .op{position:relative;overflow:hidden;grid-template-columns:60px minmax(0,1fr);column-gap:10px;align-items:center;padding:5px 8px;min-height:0;font-size:12px;line-height:1.35}
+#opts .op .th{width:60px;height:44px}#opts .op>*{min-width:0}#opts .op b{font-size:15px!important;margin:0 0 1px;padding-right:44px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}#opts .op b .lvn{margin-left:6px;padding:0 4px;font-size:11px}
+#opts .op .srw,#opts .op .wi{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;font-size:12px;gap:4px 10px}#opts .op .abl{display:none}#opts .op em{margin-top:1px;font-size:11px}#opts .op .lkc{grid-column:2;margin-top:1px}
+#opts .op.sel{border-color:var(--line);background:#2a2019;box-shadow:none}#opts .op.sel::after{content:"装備中";position:absolute;right:8px;top:6px;font:700 11px "Zen Kaku Gothic New";color:#7fe0ff}
+#opts .op.opk{border-color:var(--acc);background:#3a2a1e;box-shadow:inset 0 0 0 1px var(--acc)}
+#shBar{position:sticky;bottom:-10px;z-index:3;display:flex;gap:8px;margin:8px -12px -10px;padding:8px 12px 10px;background:rgba(26,20,15,.98);border-top:1px solid var(--line)}#shBar.hide{display:none}
+#shBar button{flex:1;min-height:44px;border:1px solid var(--line);background:none;color:var(--ink);font:700 15px "Zen Kaku Gothic New";cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px}#shBar #shEq{background:var(--acc);border-color:var(--acc);color:#1a1410}#shBar button:disabled{opacity:.4;cursor:default}
+@media (max-height:500px){#menu:not(.hh){--gt:46px;--sw:206px;--cw:250px}
+  #menu:not(.hh) #gBack{top:6px;min-height:34px;padding:0 10px}#menu:not(.hh) header{left:calc(var(--gl) + 90px);top:8px}#menu:not(.hh) header h1{font-size:18px;line-height:30px}
+  #menu:not(.hh) #scrapG{top:6px;right:calc(var(--gr) + 236px);font-size:13px!important;line-height:22px;padding:5px 10px}
+  #menu:not(.hh) #go{top:6px;min-height:34px;min-width:104px;font-size:15px}#menu:not(.hh) #goT{top:6px;min-height:34px;width:120px;right:calc(var(--gr) + 112px);font-size:12px}
+  #menu:not(.hh) #stats{gap:5px;padding:7px 10px;bottom:8px}#menu:not(.hh) #stats .st{font-size:10px}#menu:not(.hh) #stats .st b{font-size:14px;line-height:1.25}#stats .stLg{font-size:10px;padding-top:4px}
+  #menu:not(.hh) #colS{gap:4px;bottom:8px}#menu:not(.hh) #colS .col{gap:4px}#colS .slot{grid-template-columns:42px minmax(0,1fr);column-gap:8px;min-height:44px;padding:3px 24px 3px 4px}#colS .sth{width:42px;height:32px}#colS .stx b{font-size:13px}#colS .slot small{font-size:10px}#colS .slot::after{font-size:20px;right:8px}
+  #sheet{top:46px;bottom:8px;width:250px}.sh h3{font-size:13px;gap:6px}#shClose{width:32px;min-height:30px}#shTabs button{font-size:13px;padding:4px 0}
+  #opts .op{grid-template-columns:44px minmax(0,1fr);column-gap:8px;padding:3px 6px}#opts .op .th{width:44px;height:32px}#opts .op b{font-size:13px!important}#opts .op .srw,#opts .op .wi{font-size:11px}
+  #shBar{margin-top:6px;padding:6px 12px 8px}#shBar button{min-height:36px;font-size:13px}}
+</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -703,13 +745,12 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   <nav id="hhNavR" class="hide"><button data-to="IMP" id="hhImp" aria-label="インプラント" title="インプラント"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg><i class="dot hide" id="hhDotI"></i></button><button data-to="newsB" aria-label="お知らせ" title="お知らせ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg><i class="dot hide" id="hhNN"></i></button><button data-to="hSet" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></nav>
   <div id="hhRes" class="hide"></div><div id="hhLvq" class="hide"></div>
   <div id="hhTag" class="hide"><b id="hhTagN"></b><i id="hhTagL"></i></div><div id="hhId" class="hide"><span id="hhWarn" class="hide"></span><small>機体をタップしてカスタマイズ</small></div><div id="hhVer" class="hide"></div>
-  <div class="col" id="colL"></div>
-  <div class="col" id="colR"></div>
+  <div id="colS"><div class="col" id="colL"></div><div class="col" id="colR"></div></div>
   <p class="hint">PCで遊ぶ場合：左上の <b>?</b> ボタン か Hキー で操作方法を確認できます</p>
   <div id="stats"></div><div id="mdrag">ドラッグで機体を回転</div>
   <button id="goT">訓練場で試す</button><button id="go">出撃</button>
 </div>
-<div id="sheet" class="hide"><div class="sh"><h3><span id="shT"></span><span id="shScrap" class="scrapIn"></span><button id="shClose">決定</button></h3><div id="shHint">タップすると機体に反映されます（左側で見た目を確認）</div><div id="shSum"></div><div id="shDet" class="hide"></div><div id="opts"></div></div></div>
+<div id="sheet" class="hide"><div class="sh"><h3><button id="shClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="shT"></span><span id="shScrap" class="scrapIn"></span><span id="shTabs"><button data-t="own">所持<small id="shNo"></small></button><button data-t="buy">購入<small id="shNb"></small></button></span></h3><div id="shHint">タップすると機体に反映されます（左側で見た目を確認）</div><div id="shSum"></div><div id="shDet" class="hide"></div><div id="opts"></div><div id="shBar"><button id="shMore">詳しく</button><button id="shEq">装備</button></div></div></div>
 <div id="help" class="hide"><div class="hp"><h3><span>操作方法</span><button id="helpClose" class="hcl" style="background:none;border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 16px;font:700 13px 'Zen Kaku Gothic New'">閉じる</button></h3>
 <div class="hcols">
 <div><h4>PC（キーボード＋マウス）</h4><table>
@@ -5431,13 +5472,13 @@ const TSTEPS=[
  {k:'leg',t:'ドライブアビリティ',d:()=>`ドライブ（脚）にもアビリティがある。${TOUCH?'右下の左側のボタン':keyName(KB.leg[0])+'キー'}で「${LEGS[cfg.G].ab.n}」を使ってみせろ`,hi:()=>'#abil .ab:nth-child(1)'}];
 const GSTEPS=[
  {t:'格納庫',d:'ここが格納庫だ。機体はここで組み替える。まずは「ボディ」をタップしてみろ',sel:'.slot[data-k=B]',wait:1},
- {t:'パーツを選ぶ',d:'パーツをタップすると詳しい説明が開く。「装備」で機体に付け替えられる。鍵マークのパーツは購入しなくても装備して訓練場で試せる',sel:'#opts'},
+ {t:'パーツを選ぶ',d:'パーツをタップすると、左に今との性能の違いが出る。「詳しく」で説明、「装備」で付け替え。「購入」タブのパーツは「詳しく」から購入しなくても装備して訓練場で試せる',sel:'#opts'},
  {t:'パーツの強化',d:()=>`パーツを強化してみるんだ。${GT.sc?'スクラップを200渡しておく。':''}「強化」を押せ。強化には時間がかかるから注意するように`,sel:'#shDet .lvu',wait:()=>!!document.querySelector('#shDet .lvu:not(.ng)'),
   on:()=>{try{if(localStorage.getItem('rg_tutsc')!=='1'){localStorage.setItem('rg_tutsc','1');SCRAP+=200;saveScrap();GT.sc=1}}catch(e){}if($('sheet').classList.contains('hide'))openSheet('B');renderMenu();pmOpen('B',cfg.B)}},
- {t:'スクラップ',d:'これが所持スクラップだ。出撃して敵を倒せば手に入る',sel:'#shScrap',on:()=>pmClose()},
- {t:'ゼノシャード',d:'その隣の紫の結晶がゼノシャードだ。パーツの強化に使うほか、強化の時間を縮めるのにも使える',sel:'#shScrap'},
- {t:'決定',d:'「決定」で閉じろ',sel:'#shClose',wait:1},
- {t:'武器スロット',d:'右側は武器。重スロットには重武器、軽スロットには軽武器を積める。ドライブ・塗装も同じように換装できる',sel:'#colR'},
+ {t:'スクラップ',d:'これが所持スクラップだ。出撃して敵を倒せば手に入る',sel:'#scrapG',on:()=>pmClose()},
+ {t:'ゼノシャード',d:'その隣の紫の結晶がゼノシャードだ。パーツの強化に使うほか、強化の時間を縮めるのにも使える',sel:'#scrapG'},
+ {t:'一覧を閉じる',d:'左上の「‹」で一覧を閉じろ',sel:'#shClose',wait:1},
+ {t:'武器スロット',d:'右の列の下は武器。重スロットには重武器、軽スロットには軽武器を積める。ドライブ・塗装も同じように換装できる',sel:'#colR'},
  {t:'出撃',d:'準備ができたら「出撃」だ。チュートリアルは「設定」からいつでも見直せる',sel:'#go',last:1}];
 function tutDone(){try{if(localStorage.getItem('rg_tut')!=='1')hpEv('hp_tutorial_done')}catch(e){}try{localStorage.setItem('rg_tut','1')}catch(e){}}
 function startTutorial(){$('tutW').classList.add('hide');GT=null;endDemo();hideAll();TUT={i:0,p:0};sortie(1)}
@@ -5556,8 +5597,8 @@ const navGar=()=>[{rect:navMech,auto:()=>!$('menu').classList.contains('hh')&&!$
 function navGarage(steps){const go=()=>navStart(HH()&&onHome()?[...navGar(),...steps]:steps);if(HH()){if(!onHome()){goHome();setTimeout(go,600)}else go()}else{openGarage();setTimeout(go,300)}}
 function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
   if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミ：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミ：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミ：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミ：準備ができたら「出撃」！'}]));
-  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#opts .op.sel',t:'ミミ：装備中の武器をタップします'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
-  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップしてみましょう'},{sel:'#pmEq',t:'ミミ：「装備」を押すと付け替えられます',end:'ミミ：付け替え完了です。「決定」で閉じましょう'}])}
+  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shMore',t:'ミミ：「詳しく」を押します'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
+  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップしてみましょう'},{sel:'#shEq',t:'ミミ：「装備」を押すと付け替えられます',end:'ミミ：付け替え完了です。「‹」で閉じましょう'}])}
   else if(q.k==='dclaim'){DTAB='d';openDaily();mimi('デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
 let a2Evt=null;const a2Std=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
@@ -5657,21 +5698,36 @@ function spec(k,id){
   const W=WP[id],wt=`重量 ${W.wt}　${W.am?'弾種 '+W.am+'　':''}${W.fo?'威力減衰 '+Math.round(W.fo[0]*M_SCALE)+'m〜'+Math.round(W.fo[1]*M_SCALE)+'m（最低'+Math.round(W.fo[2]*100)+'%）　':''}${W.tr?'腕旋回 '+W.tr+'°/秒　':''}`;if(W.kind==='harpoon')return wt+`威力 ${dN(W.dmg)}・戻り${dN(W.dmg*.6)}（貫通）　射程${Math.round(W.range*M_SCALE)}m`;if(W.cannon)return wt+`威力 ${dN(W.dmg)}（範囲爆発）　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='gun')return wt+`火力 ${dN(W.rate*W.dmg*(W.pel||1)*(W.burst||1))}${W.rmax?'→'+dN(W.rmax*W.dmg):''}/秒　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='beam')return wt+`照射 最大${W.maxT}秒　${dN(W.dps)}/秒　貫通`;if(W.kind==='saw')return wt+`${dN(W.dps)}/秒　近接（範囲${Math.round(W.range*M_SCALE)}m）`;if(W.kind==='laser')return wt+`${dN(W.dps)}/秒　溶解で被ダメ最大+60%　連続${W.heatT}秒`;if(W.kind==='flame')return wt+`${dN(W.dps)}/秒＋炎上${dN(W.burn)}/秒　燃料${W.fuelT}秒　射程${Math.round(W.range*M_SCALE)}m`;if(W.kind==='tesla')return wt+`${dN(W.dmg)}×最大${W.chain+1}体連鎖　射程${Math.round(W.range*M_SCALE)}m`;return wt+`正面ダメージ ${W.cut*100}%カット`}
 function rankBar(src,id,key,label,low){const ids=Object.keys(src),vals=ids.map(k=>src[k][key]),v=src[id][key],sorted=[...vals].sort((a,b)=>low?a-b:b-a),r=sorted.indexOf(v)+1,mn=Math.min(...vals),mx=Math.max(...vals);let f=(v-mn)/((mx-mn)||1);if(low)f=1-f;
   return `<span class="rk"><b>${label}</b><i><s style="width:${(12+88*f).toFixed(0)}%"></s></i><u>${r}位</u></span>`}
-function card(k,label,name){return `<button class="slot${k[0]==='w'?' w':''}" data-k="${k}"><small>${label}</small>${name}</button>`}
+function card(k,label,name,th,lv){return `<button class="slot${k[0]==='w'?' w':''}" data-k="${k}"><span class="sth">${th||''}</span><span class="stx"><small>${label}</small><b>${name}${lv?`<i class="slv">Lv.${lv}</i>`:''}</b></span></button>`}
+/* the small picture on a hangar slot: the part's thumbnail, the paint's colours, a dash for an empty weapon slot */
+function slotTh(k,id){if(k==='P'){const c=(PAINT[id]||PAINT.bone).c.map(x=>'#'+x.toString(16).padStart(6,'0'));return `<span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>`}
+  if(k==='I')return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg>`;
+  if(id==='none'||!id)return '<b>-</b>';let u='';try{u=genThumbs(k==='B'||k==='G'?k:'w',[id])[id]||''}catch(e){}return u?`<img src="${u}" alt="">`:''}
 function ldHTML(){const r=ldR(),c=r>1.05?'ov':r>=.9?'ok':'lt',t=r>1.05?'過積載':r>=.9?'適正':'軽量';return `<span class="ldg ${c}"><s style="width:${Math.min(100,r/1.3*100).toFixed(0)}%"></s><u></u></span>${payload()}/${LEGS[cfg.G].cap}<i class="ldt ${c}">${t}</i>`}
 function renderMenu(){
   fixW(!!TRY);saveCfg();
-  $('colL').innerHTML=card('B','ボディ（内蔵アビリティ）',BODY[cfg.B].n+' ／ '+ABIL[BODY[cfg.B].ab].n)+card('G','ドライブ',LEGS[cfg.G].n)+card('P','塗装',(PAINT[cfg.P]||PAINT.bone).n)+(IMP_ON()?card('I','インプラント',impCard()):'')
-  $('colR').innerHTML=BODY[cfg.B].slots.map((c,i)=>card('w'+i,`${sln(i)}<em class="sk ${c==='重'?'h':'l'}"><i class="${c==='重'?'h':'l'}"></i>${c==='固'?'固有':c}武器</em>`,wpOf(cfg.W[i]).n)).join('');
-  const dps=t=>{const W=WP[t];if(!W)return 0;if(W.kind==='laser')return W.dps;if(W.kind==='harpoon')return W.dmg*1.6/(W.range/W.vel+W.range/W.rv+W.cd);return W.kind==='gun'?(W.rmax?(W.rate+W.rmax)/2:W.rate)*W.dmg*(W.pel||1)*(W.burst||1):W.kind==='beam'?W.dps*W.maxT/(W.charge+W.maxT+W.cd):W.kind==='saw'?W.dps:W.kind==='tesla'?W.dmg*2/W.cd:W.kind==='flame'?W.dps+W.burn:0};
-  const tot=BODY[cfg.B].slots.reduce((s,c,i)=>s+dps(cfg.W[i]),0);
-  const sh=[['HP',fmt(BODY[cfg.B].hp+LEGS[cfg.G].hp)],['総火力/秒',dN(tot)],['積載',ldHTML()],['速度',kmh(LEGS[cfg.G].spd*wtMul())+'<small class="mul">（×'+wtMul().toFixed(2)+'）</small>'],['旋回',Math.round(BODY[cfg.B].turn*trnMul())+'°/s<small class="mul">（×'+trnMul().toFixed(2)+'）</small>'],['アビリティ',ABIL[BODY[cfg.B].ab].n+'／'+LEGS[cfg.G].ab.n]].map(x=>`<div class="st">${x[0]}<b>${x[1]}</b></div>`).join('');$('stats').innerHTML=sh;$('shSum').innerHTML=sh;if($('scrapG'))$('scrapG').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString()+(ADMIN?' <small>管理者</small>':'');if($('shScrap'))$('shScrap').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString();
+  $('colL').innerHTML=card('B','ボディ',BODY[cfg.B].n,slotTh('B',cfg.B),lvOf('B',cfg.B))+card('G','ドライブ',LEGS[cfg.G].n,slotTh('G',cfg.G),lvOf('G',cfg.G))
+  $('colR').innerHTML=BODY[cfg.B].slots.map((c,i)=>card('w'+i,`${sln(i)}<em class="sk ${c==='重'?'h':'l'}"><i class="${c==='重'?'h':'l'}"></i>${c==='固'?'固有':c}武器</em>`,wpOf(cfg.W[i]).n,slotTh('w',cfg.W[i]),WP[cfg.W[i]]?lvOf('W',cfg.W[i]):0)).join('')+card('P','塗装',(PAINT[cfg.P]||PAINT.bone).n,slotTh('P',cfg.P))+(IMP_ON()?card('I','インプラント',impCard(),slotTh('I')):'');
+  stRender();if($('scrapG'))$('scrapG').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString()+(ADMIN?' <small>管理者</small>':'');if($('shScrap'))$('shScrap').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString();
 }
-let shK='B';
+/* the mech's numbers in the hangar (left column). While a part is picked in the list, each line shows now -> with that part, green when it gets better, red when worse */
+const wDps=t=>{const W=WP[t];if(!W)return 0;if(W.kind==='laser')return W.dps;if(W.kind==='harpoon')return W.dmg*1.6/(W.range/W.vel+W.range/W.rv+W.cd);return W.kind==='gun'?(W.rmax?(W.rate+W.rmax)/2:W.rate)*W.dmg*(W.pel||1)*(W.burst||1):W.kind==='beam'?W.dps*W.maxT/(W.charge+W.maxT+W.cd):W.kind==='saw'?W.dps:W.kind==='tesla'?W.dmg*2/W.cd:W.kind==='flame'?W.dps+W.burn:0};
+function stNow(){const B=BODY[cfg.B],L=LEGS[cfg.G];return {hp:B.hp+L.hp,dps:B.slots.reduce((s,c,i)=>s+wDps(cfg.W[i]),0),ld:ldHTML(),pl:payload(),cap:L.cap,r:ldR(),spd:Math.round(L.spd*wtMul()*M_SCALE*3.6),sm:wtMul(),turn:Math.round(B.turn*trnMul()),tm:trnMul(),abB:ABIL[B.ab].n,abG:L.ab.n}}
+function stWith(k,v){const keep=JSON.stringify(cfg);try{if(k[0]==='w')cfg.W[+k[1]]=v;else cfg[k]=v;fixW(true);return stNow()}finally{Object.assign(cfg,JSON.parse(keep))}}
+function stRender(){const a=stNow(),pk=!$('sheet').classList.contains('hide')&&SHP!=null&&shK!=='P'&&shK!=='A'&&SHP!==pmCur(shK)&&({W:WP,B:BODY,G:LEGS}[pmKK(shK)][SHP]||SHP==='none');let b=null;if(pk)try{b=stWith(shK,SHP)}catch(e){b=null}
+  const nd=(x,y,f,u)=>{if(!b||x===y)return '';const up=y>x;return `<span class="ar">→</span><span class="${up?'sUp':'sDn'}">${f(y)}</span><em class="${up?'sUp':'sDn'}">${up?'▲':'▼'}${f(Math.abs(y-x)).replace(u||'','')}</em>`};
+  const rows=[['HP',fmt(a.hp)+nd(a.hp,b&&b.hp,fmt)],['総火力/秒',dN(a.dps)+nd(a.dps,b&&b.dps,dN)],
+    ['積載',a.ld+(b&&(b.pl!==a.pl||b.cap!==a.cap)?`<span class="ar">→</span><span class="${b.r<a.r?'sUp':b.r>a.r?'sDn':''}">${b.pl}/${b.cap}</span>`:'')],
+    ['速度',a.spd+'km/h<small class="mul">（×'+a.sm.toFixed(2)+'）</small>'+nd(a.spd,b&&b.spd,v=>v+'km/h','km/h')],
+    ['旋回',a.turn+'°/s<small class="mul">（×'+a.tm.toFixed(2)+'）</small>'+nd(a.turn,b&&b.turn,v=>v+'°/s','°/s')],
+    ['アビリティ',[['abB'],['abG']].map(([q])=>a[q]+(b&&b[q]!==a[q]?`<span class="ar">→</span><span class="nw">${b[q]}</span>`:'')).join('／')]];
+  const h=rows.map(x=>`<div class="st">${x[0]}<b>${x[1]}</b></div>`).join('');$('stats').innerHTML=h+(b?'<div class="stLg"><span class="sUp">緑</span>＝上がる　<span class="sDn">赤</span>＝下がる</div>':'');$('stats').classList.toggle('df',!!b);$('shSum').innerHTML=h}
+let shK='B',SHT='own',SHP=null;
 function openSheet(k){
+  const re=shK===k&&!$('sheet').classList.contains('hide');
   shK=k;let src,title;
-  if(k==='B'){src=BODY;title='ボディを換装'}else if(k==='G'){src=LEGS;title='ドライブを換装'}else if(k==='A'){src=ABIL;title='背部アビリティを換装'}else if(k==='P'){src=PAINT;title='塗装を変更'}
-  else{const i=+k[1];src=WP;title=`${sln(i)}の${BODY[cfg.B].slots[i]}武器を換装`}
+  if(k==='B'){src=BODY;title='ボディを選ぶ'}else if(k==='G'){src=LEGS;title='ドライブを選ぶ'}else if(k==='A'){src=ABIL;title='背部アビリティを換装'}else if(k==='P'){src=PAINT;title='塗装を選ぶ'}
+  else{const i=+k[1];src=WP;title=`${sln(i)}の${BODY[cfg.B].slots[i]}武器を選ぶ`}
   const cur=k[0]==='w'?cfg.W[+k[1]]:cfg[k],sc=k[0]==='w'?BODY[cfg.B].slots[+k[1]]:null;
   $('shT').textContent=title;
   const tk=k[0]==='w'?'w':k,tu=k==='P'?{}:genThumbs(tk,Object.keys(src));showDet(k,cur);
@@ -5681,16 +5737,29 @@ function openSheet(k){
     const kk=k[0]==='w'?'W':k,lk=!isUnl(kk,id),cst=lk?COST[kk][id]:0;
     if(k==='B'||k==='G'||k==='P')return partCard(k,id,cur,lk,cst,tu[id]);
     if(sc)return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<span class="lvn">Lv.${lvOf('W',id)}</span></b>${wInfo(id)}${lk?lockH(cst):''}</button>`;
-    return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる。物理シールドを1.3倍削る':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない。物理シールドに当たると、盾と本体の両方にダメージが入る':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、バリア（エネルギーシールド）を素通りする。物理シールドには止められる（0.8倍削る）':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('');
-  $('sheet').classList.remove('hide');menuFocus=k;detPlace();
+    return `<button class="op${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${kk}"`:''}${dis?' disabled':''}><img class="th" src="${tu[id]||''}" alt=""><b>${o.n}<i>${o.c?o.c+'・':''}${o.ty||''}</i></b>${dis?(sc==='軽'?'重スロット専用':'軽スロット専用'):o.d+(o.am==='AP'?'<br><span class="amt ap">AP</span>実弾。威力は高めだが、遠くの敵には威力が落ちる。物理シールドを1.3倍削る':o.am==='HE'?'<br><span class="amt he">HE</span>爆発弾。周りの敵も巻き込む。遠くでも威力が落ちない。物理シールドに当たると、盾と本体の両方にダメージが入る':o.am==='EN'?'<br><span class="amt en">EN</span>エネルギー兵器。遠くでも威力が落ちず、バリア（エネルギーシールド）を素通りする。物理シールドには止められる（0.8倍削る）':'')}<em>${spec(k[0]==='w'?'w':k,id)}</em>${lk?lockH(cst):''}</button>`}).join('')+'<p class="shE"></p>';
+  if(!re||SHP==null)SHP=cur;if(!$('opts').querySelector(`.op[data-v="${SHP}"]`))SHP=cur;{const r=$('opts').querySelector(`.op[data-v="${SHP}"]`);SHT=r&&r.classList.contains('lk')?'buy':'own'}
+  $('sheet').classList.remove('hide');menuFocus=k;detPlace();shSync();
 }
+/* the list's tabs (owned / to buy), the picked row, and the buttons under the list */
+function shSync(){const o=$('opts'),rows=[...o.querySelectorAll('.op')],buy=rows.filter(r=>r.classList.contains('lk')),cur=pmCur(shK),r=rows.find(x=>x.dataset.v===SHP),lk=r&&r.classList.contains('lk');
+  o.classList.toggle('tb',SHT==='buy');$('shNo').textContent=rows.length-buy.length;$('shNb').textContent=buy.length;for(const b of $('shTabs').children)b.classList.toggle('on',b.dataset.t===SHT);
+  for(const x of rows)x.classList.toggle('opk',x===r);const e=o.querySelector('.shE');if(e)e.textContent=SHT==='buy'&&!buy.length?'購入できるパーツはありません':'';
+  const mo=$('shMore'),eq=$('shEq');mo.disabled=!r||SHP==='none'||shK==='P';
+  if(lk){const c=+r.dataset.cost;eq.innerHTML=`${SCRI}${c.toLocaleString()}　購入`;eq.disabled=r.disabled}else{eq.textContent=r&&SHP===cur?'装備中':'装備';eq.disabled=!r||SHP===cur}
+  $('shBar').classList.toggle('hide',shK==='P'&&SHT==='own');stRender()}
+$('shTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===SHT)return;SHT=b.dataset.t;if(SHT==='own')SHP=pmCur(shK);else{const f=[...$('opts').querySelectorAll('.op.lk')].find(r=>!r.disabled);SHP=f?f.dataset.v:null}shSync();$('opts').parentElement.scrollTop=0;play('ui',{v:.4})});
+$('shMore').addEventListener('click',()=>{if(!SHP||SHP==='none'||$('shMore').disabled)return;pmOpen(shK,SHP);play('ui',{v:.4})});
+$('shEq').addEventListener('click',()=>{const r=$('opts').querySelector(`.op[data-v="${SHP}"]`);if(!r||$('shEq').disabled)return;const v=SHP;
+  if(r.classList.contains('lk')){const c=+r.dataset.cost;buyAsk(r,c,()=>doBuy(r,c,v));return}
+  if(pmCur(shK)===v)return;bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;trialSync();renderMenu();buildMech();pmRelist();play('ui',{v:.5});SFX.clank(false)});
 /* the selected part's details (maker, text, level up) open right under its card in the list, not above the list (they pushed the list down) */
 function detPlace(){/* the details live in the part window (pmW) now */const d=$('shDet'),w=$('pmDet');if(d&&w&&d.parentElement!==w)w.appendChild(d)}
 $('menu').addEventListener('click',e=>{const k=e.target.closest('.slot')?.dataset.k;if(k==='I')openImp('gar');else if(k)openSheet(k)});
-$('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b||b.disabled)return;const v=b.dataset.v;if(shK!=='P'&&v!=='none'){pmOpen(shK,v);play('ui',{v:.4});return}showDet(shK,v);if(shK==='P'&&!b.classList.contains('lk'))for(const t in TH)delete TH[t];
-  if(b.classList.contains('lk')){detPlace(b);const c=+b.dataset.cost;
-    buyAsk(b,c,()=>doBuy(b,c,v));return}if((shK[0]==='w'?cfg.W[+shK[1]]:cfg[shK])!==v)bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;if(shK==='P'&&v!=='bone')achGet('paint');renderMenu();buildMech();
-  for(const x of $('opts').querySelectorAll('.op'))x.classList.toggle('sel',x===b);detPlace(b);play('ui',{v:.4})});
+/* a tap on a row picks it (the left column shows the change); paint you own goes on at once */
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b||b.disabled)return;const v=b.dataset.v;SHP=v;
+  if(shK==='P'&&!b.classList.contains('lk')){for(const t in TH)delete TH[t];if(cfg.P!==v)bmEv('part');cfg.P=v;if(v!=='bone')achGet('paint');renderMenu();buildMech();for(const x of $('opts').querySelectorAll('.op'))x.classList.toggle('sel',x===b)}
+  shSync();play('ui',{v:.4})});
 function doBuy(b,c,v){if(SCRAP<c)return;SCRAP-=c;UNL.push(b.dataset.kk+':'+v);achGet('buy');bmEv('part');saveScrap();play('ui',{v:.7});play('lvUp',{v:.7});if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;renderMenu();buildMech();const sc2=$('opts').parentElement.scrollTop;openSheet(shK);$('opts').parentElement.scrollTop=sc2}
 let buyCb=null;function buyAsk(b,c,cb){const nm=(b.querySelector('b')?.childNodes[0]?.textContent||'').trim(),im=b.querySelector('img.th'),sw=b.querySelector('.sw,.pnt,[style*="background"]');
   $('buyT').innerHTML=`<b>${nm}</b> を購入しますか？`;$('buyI').innerHTML=im&&im.getAttribute('src')?`<img src="${im.src}" alt="">`:sw?`<div class="sw" style="${sw.getAttribute('style')||''}"></div>`:'';
@@ -5822,7 +5891,7 @@ $('nmOk').addEventListener('click',()=>{const v=$('nmIn').value.replace(/[<>&"'`
 $('ntfN').addEventListener('click',()=>{ntfSet('off');$('ntfW').classList.add('hide')});
 $('ntfY').addEventListener('click',()=>{$('ntfW').classList.add('hide');Notification.requestPermission().then(p=>{ntfSet(p==='granted'?'on':'off');if(p==='granted'){ntfSchedule(LVQ);toast('強化の完了を通知します')}}).catch(()=>{})});$('rushN').addEventListener('click',()=>$('rushW').classList.add('hide'));
 $('shDet').addEventListener('click',ev=>{const dg=window.HP_TEST&&ev.target.closest('.lvdbg button');if(dg){const w=dg.parentElement,k=w.dataset.k,id=w.dataset.id;lvSet(dg.dataset.op,k,id);play('ui',{v:.5});renderMenu();buildMech();const sc=$('opts').parentElement.scrollTop;openSheet(shK);showDet(k==='W'?shK:k,id);$('opts').parentElement.scrollTop=sc;return}if(ev.target.closest('.lvr')){rushAsk();return}const b=ev.target.closest('.lvu');if(!b)return;const k=b.dataset.k,id=b.dataset.id;if(LVQ){rushAsk();return}if(!lvUp(k,id)){{const l=lvOf(k,id),m=l<LVMAX?lvShort(LVC[l],LVX[l]):'';if(m)toast(m)}b.classList.remove('ng');void b.offsetWidth;b.classList.add('ng');play('clankL',{v:.4});return}play('ui',{v:.7});play('lvUp',{v:.55,rate:.85});renderMenu();buildMech();const sc=$('opts').parentElement.scrollTop;openSheet(shK);showDet(k==='W'?shK:k,id);$('opts').parentElement.scrollTop=sc})
-function closeSheet(){$('sheet').classList.add('hide');menuFocus=null}
+function closeSheet(){$('sheet').classList.add('hide');menuFocus=null;SHP=null;stRender()}
 $('shClose').addEventListener('click',closeSheet);
 // ---- part thumbnails: rendered once into images with a small second renderer ----
 const TH={};let thR=null,thS=null,thC=null;
@@ -7892,7 +7961,7 @@ function camUpdate(dt){
     menuA+=dt;const FY={B:.55,G:.7,A:Math.PI+.55,w0:1.15,w1:-1.15,w2:1.0,w1x:0,w3:-1.0};
     if(LGED){}else if(menuFocus&&now-mUserT>1.2){const t=FY[menuFocus]!=null?FY[menuFocus]:.55,d=((t-menuYaw+Math.PI)%TAU+TAU)%TAU-Math.PI;menuYaw+=d*Math.min(1,dt*4)}
     else if(!menuFocus&&now-mUserT>4&&mDragX==null)menuYaw+=dt*.18;
-    let tx=innerWidth/2;if(menuFocus){const L=$('colL').getBoundingClientRect().right,Rr=$('sheet').getBoundingClientRect().left;tx=(L+Rr)/2}
+    let tx=innerWidth/2;if(!$('menu').classList.contains('hh')&&!LGED){const L=$('stats').getBoundingClientRect().right,Rr=$('colS').getBoundingClientRect().left;if(Rr>L)tx=(L+Rr)/2}
     menuOff+=((innerWidth/2-tx)-menuOff)*Math.min(1,dt*6);if(Math.abs(menuOff)>.5)cam.setViewOffset(innerWidth,innerHeight,menuOff,0,innerWidth,innerHeight);else cam.clearViewOffset();
     const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:LGED?7:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);/* lookAt reads the world matrix, so bring it up to date first (else the aim lags a frame and the name tag jumps while turning) */cam.updateMatrixWorld();cam.lookAt(0,(hh?4.3:2.9)+(bg-1)*4,0);
     if(upper){hgTick(dt);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,HG.pf&&hh?HG.y:0,0);mech.rotation.set(0,0,0);cam.fov=62;cam.updateProjectionMatrix();arms.forEach(a=>{if(a.bar){a.bar.rotation.z+=dt*4;if(a.bar2)a.bar2.rotation.z=-a.bar.rotation.z}})}return;
