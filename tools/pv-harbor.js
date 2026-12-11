@@ -31,7 +31,7 @@ fs.mkdirSync(OUT,{recursive:true});
  let fn=0;const dt=1/FPS;
  const shot=async()=>{await p.screenshot({path:path.join(OUT,'f'+String(fn++).padStart(5,'0')+'.jpg'),type:'jpeg',quality:88})};
  /* run n frames: js(i,n) runs in the page before each step (autopilot / camera), cam(i,n) after it (custom camera re-render) */
- const run=async(n,pre,post,rec=true)=>{for(let i=0;i<n;i++){await p.evaluate(([i,n,pre,post,dt])=>{const T=__T();if(pre)(new Function('T','i','n','dt',pre))(T,i,n,dt);T.step(dt);if(post)(new Function('T','i','n','dt',post))(T,i,n,dt)},[i,n,pre,post,dt]);if(rec)await shot()}};
+ const run=async(n,pre,post,rec=true)=>{for(let i=0;i<n;i++){await p.evaluate(([i,n,pre,post,dt])=>{const T=__T();/* a supply drop: take the first crate so the fight goes on */if(T.state==='pick'){const pc=document.querySelector('#pkC .pc');if(pc)pc.click()}if(pre)(new Function('T','i','n','dt',pre))(T,i,n,dt);T.step(dt);if(post)(new Function('T','i','n','dt',post))(T,i,n,dt)},[i,n,pre,post,dt]);if(rec)await shot()}};
  const ff=async(sec,pre)=>{await run(Math.round(sec/.05),pre,null,false)};/* fast-forward without recording (big steps) */
  const ui=(sel,html,op)=>p.evaluate(([s,h,o])=>{const d=document.getElementById(s);if(h!=null)d.innerHTML=h;if(o!=null)d.style.opacity=o},[sel,html,op]);
  const fadeIO=(len)=>`const f=document.getElementById('pvF');f.style.opacity=Math.max(0,1-i/${len},(i-(n-${len}))/${len});`;
@@ -48,7 +48,7 @@ fs.mkdirSync(OUT,{recursive:true});
 
  for(const sc of LIST){console.log('scene',sc,new Date().toISOString());await p.evaluate(()=>{window.__cp=null;window.__cl=null});
   if(sc==='aerial'){/* the field from high above, circling; then the boss ice floor */
-   await startMap(1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo()});await ff(4);await hud(false);
+   await startMap(1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo()});await ff(7);await hud(false);
    await ui('pvT','<div class="k">NEW MAP</div><div class="t">FROST HARBOR</div><div class="s">凍結港湾</div>',null);
    await run(Math.round(FPS*6),`const o=document.getElementById('pvT');o.style.opacity=Math.min(1,Math.max(0,(i-${FPS*.6})/${FPS*.6}))*Math.min(1,Math.max(0,(n-i-${FPS*.5})/${FPS*.6}));`+fadeIO(Math.round(FPS*.5)),ORBIT(120,58,0,1.6));
    await ui('pvT',null,0);
@@ -81,9 +81,9 @@ fs.mkdirSync(OUT,{recursive:true});
   if(sc==='ship'){/* NAGLFAR: only its black silhouette against the fog, then the title */
    await startMap(3,0);await hud(false);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('ruins',3);T.nextWave()});
    for(let k=0;k<900;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;return !!T.enemies.find(o=>o.type==='boss')});if(s)break;await p.evaluate(()=>__T().step(.05))}
-   await ff(9,'T.P.hp=T.P.max;');
+   await ff(12,'T.P.hp=T.P.max;');
    await p.evaluate(()=>{const T=__T();const e=T.enemies.find(o=>o.type==='boss');const M=new THREE.MeshBasicMaterial({color:0x06080c});e.m.traverse(o=>{if(o.isMesh||o.isSprite){if(o.material&&(o.material.blending===2||o.isSprite))o.visible=false;else o.material=M}});for(const o of T.enemies)if(o!==e)o.m.visible=false;const b=document.getElementById('banner');if(b)b.style.visibility='hidden';for(const id of['mimi','bossbar','bossBar'])if(document.getElementById(id))document.getElementById(id).style.visibility='hidden'});
-   await run(Math.round(FPS*4.5),fadeIO(Math.round(FPS*.6))+'T.P.hp=T.P.max;',`const e=T.enemies.find(o=>o.type==='boss');const c=T.cam;const tg=e?e.m.position:new T.V(0,0,80);c.position.set(tg.x-14+i*.03,4,tg.z-52+i*.05);c.lookAt(tg.x,10,tg.z);T.R.render(T.scene,c);`);
+   await run(Math.round(FPS*4.5),fadeIO(Math.round(FPS*.6))+'T.P.hp=T.P.max;for(const o of T.enemies)if(o.type!=="boss")o.m.visible=false;',`const e=T.enemies.find(o=>o.type==='boss');for(const o of T.enemies)if(o!==e)o.m.visible=false;const c=T.cam;const tg=e?e.m.position:new T.V(0,0,80);c.position.set(tg.x-14+i*.03,4,tg.z-52+i*.05);c.lookAt(tg.x,10,tg.z);T.R.render(T.scene,c);`);
    await p.evaluate(()=>{document.querySelector('canvas').style.filter=''});
    await ui('pvT','<div class="t" style="font-size:'+Math.round(H*.075)+'px">新マップ FROST HARBOR に挑戦</div><div class="s" style="color:#ff7a2a">12.11 17:00 公開</div><div class="k" style="margin-top:1.2em;color:#fff">HARD POINT</div>',0);
    await p.evaluate(()=>{document.getElementById('pvF').style.opacity=1});
