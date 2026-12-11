@@ -88,6 +88,22 @@ fs.mkdirSync(OUT,{recursive:true});
    await ui('pvT','<div class="t" style="font-size:'+Math.round(H*.075)+'px">新マップ FROST HARBOR に挑戦</div><div class="s" style="color:#ff7a2a">12.11 17:00 公開</div><div class="k" style="margin-top:1.2em;color:#fff">HARD POINT</div>',0);
    await p.evaluate(()=>{document.getElementById('pvF').style.opacity=1});
    for(let i=0;i<FPS*4;i++){await p.evaluate(o=>{document.getElementById('pvT').style.opacity=o},Math.min(1,i/(FPS*.6)));await shot()}}
+
+  /* ---- clips for the about pages (no HUD, no captions) ---- */
+  if(sc==='amap'){/* the field in a real fight, the game's own camera */
+   await startMap(1,0);await p.evaluate(()=>{window.__RNG=22;window.__PIT=.2});await ff(6,AUTO);await hud(false);
+   await run(Math.round(FPS*6),AUTO,null)}
+  if(sc.startsWith('e:')){/* one creature kind, close up: e:<type>[:dist:height] */
+   const [,ty,D,Hh]=sc.split(':');await startMap(2,0);await hud(false);
+   await p.evaluate(ty=>{const T=__T();T.enemies.length=0;T.clearTo();const P=T.P.pos,V=T.V;for(const [x,z] of [[0,34],[-9,44],[10,48]])T.spawn(ty,new V(P.x+x,0,P.z+z));T.setYaw(0,.2)},ty);
+   const keep=`T.P.hp=T.P.max;T.clearTo();for(const o of T.enemies)if(o.type!=='${ty}')o.m.visible=false;else{o.hp=Math.max(o.hp,o.max*.9)}`;
+   await ff(+(process.env.EWAIT||2.5),keep);
+   const ECAM=`{let t=null,bd=1e9;for(const o of T.enemies)if(o.type==='${ty}'){const d=o.m.position.distanceTo(T.P.pos);if(d<bd){bd=d;t=o}}if(t){const q=t.m.position,P=T.P.pos,dx=P.x-q.x,dz=P.z-q.z,L=Math.hypot(dx,dz)||1,c=T.cam,qy=Math.max(q.y||0,t.y||0);const want=new T.V(q.x+dx/L*${D||9}+dz/L*${(+D||9)*.6},qy+${Hh||3},q.z+dz/L*${D||9}-dx/L*${(+D||9)*.6});window.__cp=window.__cp||want.clone();window.__cp.lerp(want,.06);c.position.copy(window.__cp);const lk=new T.V(q.x,qy+1,q.z);window.__cl=window.__cl||lk.clone();window.__cl.lerp(lk,.12);c.lookAt(window.__cl);T.R.render(T.scene,c)}}`;
+   await run(Math.round(FPS*3.4),keep,ECAM)}
+  if(sc.startsWith('b:')){/* a boss in its fight: b:<stage>:<dif>:<wait s>:<dist>:<height> */
+   const [,st,df,wt,D,Hh]=sc.split(':');await startMap(+st,+df);await toBoss();await hud(false);await p.evaluate(()=>{window.__RNG=20;window.__PIT=.15});
+   for(let k=0;k<900;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;const e=T.enemies.find(o=>o.type==='boss');return !!e&&!(e.mat>0)&&!e.intro&&!e.call});if(s)break;await p.evaluate(()=>__T().step(.05))}
+   await ff(+wt,AUTO);await run(Math.round(FPS*3.4),AUTO,CHASE(+D,+Hh))}
  }
  console.log('frames',fn,'errs',errs.slice(0,5));await b.close();
  if(!E.ONLY_FRAMES){execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${OUT}/f%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart ${OUT}/pv.mp4`);console.log('wrote',OUT+'/pv.mp4')}
