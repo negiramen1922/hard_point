@@ -5713,7 +5713,7 @@ function card(k,label,name,th,lv){return `<button class="slot${k[0]==='w'?' w':'
 /* the small picture on a hangar slot: the part's thumbnail, the paint's colours, a dash for an empty weapon slot */
 function slotTh(k,id){if(k==='P'){const c=(PAINT[id]||PAINT.bone).c.map(x=>'#'+x.toString(16).padStart(6,'0'));return `<span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>`}
   if(k==='I')return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg>`;
-  if(id==='none'||!id)return '<b>-</b>';let u='';try{u=genThumbs(k==='B'||k==='G'?k:'w',[id])[id]||''}catch(e){}return u?`<img src="${u}" alt="">`:''}
+  if(id==='none'||!id)return '<b>-</b>';let u='';try{u=genThumbs(k==='B'||k==='G'?k:'w',[id],true)[id]||''}catch(e){}return u?`<img src="${u}" alt="">`:''}
 function ldHTML(){const r=ldR(),c=r>1.05?'ov':r>=.9?'ok':'lt',t=r>1.05?'過積載':r>=.9?'適正':'軽量';return `<span class="ldg ${c}"><s style="width:${Math.min(100,r/1.3*100).toFixed(0)}%"></s><u></u></span>${payload()}/${LEGS[cfg.G].cap}<i class="ldt ${c}">${t}</i>`}
 function renderMenu(){
   fixW(!!TRY);saveCfg();
@@ -5741,7 +5741,7 @@ function openSheet(k){
   else{const i=+k[1];src=WP;title=`${sln(i)}の${BODY[cfg.B].slots[i]}武器を選ぶ`}
   const cur=k[0]==='w'?cfg.W[+k[1]]:cfg[k],sc=k[0]==='w'?BODY[cfg.B].slots[+k[1]]:null;
   $('shT').textContent=title;
-  const tk=k[0]==='w'?'w':k,tu=k==='P'?{}:genThumbs(tk,Object.keys(src));showDet(k,cur);
+  const tk=k[0]==='w'?'w':k,tu=k==='P'?{}:genThumbs(tk,Object.keys(src),true);showDet(k,cur);
   const lone=sc&&BODY[cfg.B].slots.every((c,i)=>i===+k[1]||cfg.W[i]==='none');
   /* the details box may sit inside the list (under the chosen card): take it out first, or rebuilding the list deletes it */{const d=$('shDet'),o=$('opts');if(d&&d.parentElement===o)o.before(d)}
   $('opts').innerHTML=(sc&&sc!=='固'?`<button class="op${cur==='none'?' sel':''}" data-v="none"${lone?' disabled':''}><span class="th nw">-</span><b>なし<i>武器を積まない</i></b>${lone?'武器がひとつもなくなるので選べません':'このスロットを空にする。積載が軽くなる'}<em>重量 0</em></button>`:'')+Object.keys(src).filter(id=>!sc||src[id].c===sc).map(id=>{const o=src[id],dis=false;
