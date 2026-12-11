@@ -698,7 +698,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 /* the part window: 戻る at the top left (no ×), like the other screens */
 .card.pm .pmX{justify-self:start;margin:0 0 -6px;border-radius:0;border:1px solid var(--line);background:#1f1812;color:var(--ink);font:700 14px "Zen Kaku Gothic New";line-height:1;padding:0 14px 0 8px;min-height:38px}
 @media (max-height:500px){.card.pm .pmX{min-height:32px;font-size:13px}}
-</style>
+/* REPLAY CSS */#rpW{position:fixed;inset:0;z-index:40;pointer-events:none;font-family:"Zen Kaku Gothic New";color:var(--ink)}#rpW.hide{display:none}#rpW button,#rpW input{pointer-events:auto}.rpTop{position:absolute;left:calc(env(safe-area-inset-left,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);top:calc(env(safe-area-inset-top,0px) + 12px);display:flex;align-items:center;gap:12px}.rpTop .bk{background:rgba(20,16,12,.62)}#rpDl{margin-left:auto}#rpDl svg,.rpTop .bk svg{width:18px;height:18px}.rpTag{font:700 13px "Chakra Petch";letter-spacing:.2em;color:#fff;background:var(--acc);padding:3px 9px}#rpInfo{font:600 13px "Zen Kaku Gothic New";color:var(--ink);text-shadow:0 1px 3px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rpHud{position:absolute;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 62px);display:flex;flex-direction:column;align-items:center;gap:6px;width:min(460px,60vw)}.rpHpW,#rpBs{width:100%;background:rgba(15,10,7,.66);border:1px solid var(--line);padding:5px 10px;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font:700 12px "Chakra Petch","Zen Kaku Gothic New"}.rpHpW i,#rpBs i{grid-column:1/-1;display:block;height:5px;background:#2a211a}.rpHpW b,#rpBs b{display:block;height:100%;background:var(--cy)}#rpBs b{background:var(--acc)}#rpSt{color:var(--dim)}#rpHp{text-align:right}#rpBsN{grid-column:1/-1}#rpBs.hide{display:none}.rpBot{position:absolute;left:calc(env(safe-area-inset-left,0px) + 14px);right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);display:flex;flex-direction:column;gap:8px}.rpCam{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#rpCm{display:flex;background:rgba(15,10,7,.66);border:1px solid var(--line)}#rpCm button{background:none;border:0;color:var(--dim);font:700 13px "Zen Kaku Gothic New";padding:0 14px;min-height:38px;cursor:pointer}#rpCm button.on{background:var(--acc);color:#1a1008}.rpFw{display:flex;align-items:center;gap:6px}.rpFw button{background:rgba(15,10,7,.66);border:1px solid var(--line);color:var(--ink);font:700 18px "Chakra Petch";min-width:38px;min-height:38px;cursor:pointer}#rpFn{font:700 13px "Zen Kaku Gothic New";text-shadow:0 1px 3px #000;min-width:3em;text-align:center}#rpFn.hide{display:none}.rpBar{display:flex;align-items:center;gap:8px;background:rgba(15,10,7,.66);border:1px solid var(--line);padding:4px 10px}.rpBar button{background:none;border:0;color:var(--ink);font:700 13px "Chakra Petch";min-width:38px;min-height:38px;cursor:pointer;display:grid;place-items:center}.rpBar button svg{width:20px;height:20px}#rpSk{flex:1;min-width:60px;accent-color:var(--acc);height:28px}#rpT{font:700 13px "Chakra Petch";white-space:nowrap;color:var(--ink)}#rpSp{color:var(--cy)!important}.rpHint{font:500 11px "Zen Kaku Gothic New";color:var(--dim);text-shadow:0 1px 2px #000;text-align:center}@media (max-height:500px){.rpHud{top:calc(env(safe-area-inset-top,0px) + 54px);width:min(380px,46vw)}.rpBot{gap:5px}#rpCm button{min-height:32px;padding:0 10px;font-size:12px}.rpFw button,.rpBar button{min-height:32px;min-width:32px}.rpHint{display:none}.rpTop .bk{min-height:34px}}.rpImp{margin-left:auto}.rpImp.hide{display:none}/* REPLAY CSS END */</style>
 </head>
 <body>
 <canvas id="c"></canvas>
@@ -774,7 +774,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <div id="a2W" class="ovl hide" style="z-index:13"><div class="card a2"><img src="icon-192.png" alt="" class="a2i"><h2>ホーム画面に追加しよう</h2><p>アプリのようにホーム画面からすぐ起動でき、<br>全画面で遊べます。オフラインでも動きます。</p>
 <div id="a2How"></div><div class="row"><button class="pbtn main" id="a2Go">追加する</button><button class="pbtn" id="a2Later">あとで</button></div></div></div>
 <div id="newsW" class="ovl hide" style="z-index:9"><div class="win" style="width:min(640px,96vw)"><h3><button class="bk" id="newsBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span>お知らせ</span></h3><div id="newsList"></div></div></div>
-<div id="histW" class="ovl hide" style="z-index:9"><div class="win" style="width:min(900px,96vw)"><h3><button class="bk" id="histBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span id="histT">戦歴</span><em id="histCnt" style="font:700 12px Chakra Petch;color:var(--dim);font-style:normal"></em></h3><div id="histList"></div><div id="histD" class="hide"></div></div></div>
+<div id="histW" class="ovl hide" style="z-index:9"><div class="win" style="width:min(900px,96vw)"><h3><button class="bk" id="histBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span id="histT">戦歴</span><em id="histCnt" style="font:700 12px Chakra Petch;color:var(--dim);font-style:normal"></em><button class="bk rpImp" id="rpImp">リプレイを開く</button><input type="file" id="rpFile" accept=".hpr,application/gzip,application/octet-stream" hidden></h3><div id="histList"></div><div id="histD" class="hide"></div></div></div>
 <div id="shrW" class="ovl hide" style="z-index:14"><div class="card shr"><h2>結果を共有</h2><div class="shrI" id="shrI"><span>画像を作成中…</span></div><p class="shrB hide" id="shrBonus">「共有する」か「Xでポスト」で <b>スクラップ +100</b>（1日1回）</p><p class="shrG hide" id="shrGot"></p><p class="shrN" id="shrN"></p><div class="row" id="shrBtns"><button class="pbtn main" id="shrGo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>共有する</button><button class="pbtn" id="shrX"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.8zm-1.1 16.2h1.7L7.4 4.7H5.5z"/></svg>Xでポスト</button><button class="pbtn" id="shrSave"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>画像を保存</button><button class="pbtn" id="shrClose">閉じる</button></div></div></div>
 <div id="pauseW" class="ovl hide" style="z-index:8"><div class="card"><h2>PAUSE</h2>
 <div class="pgrid"><div class="pvol"><div class="pvh">サウンド</div>
@@ -827,7 +827,8 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <p class="hnote">照準は画面中央付近の敵に自動でロックします。胴体がその敵の方を向ききると正確に当たります。ビームは長押しでチャージ→離して照射。</p></div>
 </div></div></div>
 <div id="pick" class="hide"><div class="pk"><h3 id="pkT"></h3><div id="pkC"></div></div></div>
-<div id="over" class="hide"><div class="card rs"><div class="rsL" id="rMech"><div class="mvH" id="rMV"><span class="mvHint">ドラッグで回転</span></div><span class="rsTag" id="rTag"></span></div><div class="rsR"><h2>機体大破</h2><p id="res"></p><div class="loH" id="rLoH">LOADOUT</div><dl class="lo" id="rLo"></dl><div class="upl" id="upl"></div><div class="row"><button class="pbtn main" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6M7 17h10"/></svg>格納庫へ</button><button class="pbtn" id="overHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホームへ</button><button class="pbtn hide" id="ovHBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戦歴へ</button><button class="pbtn hide" id="ovHUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6M7 17h10"/></svg><span>この機体を使う</span></button><button class="pbtn" id="overShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>共有</button></div></div></div></div>
+<div id="rpW" class="hide"><div class="rpTop"><button class="bk" id="rpBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戻る</button><span class="rpTag">REPLAY</span><span id="rpInfo"></span><button class="bk" id="rpDl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>ダウンロード</button></div><div class="rpHud"><div class="rpHpW"><span id="rpSt"></span><span id="rpHp"></span><i><b id="rpHpB"></b></i></div><div id="rpBs" class="hide"><span id="rpBsN"></span><i><b id="rpBsB"></b></i></div></div><div class="rpBot"><div class="rpCam"><div id="rpCm"><button data-m="pov">自分視点</button><button data-m="free">自由</button><button data-m="follow">追従</button><button data-m="top">上から</button></div><span class="rpFw"><button id="rpPrev" aria-label="前">‹</button><span id="rpFn" class="hide"></span><button id="rpNext" aria-label="次">›</button></span></div><div class="rpBar"><button id="rpB5" aria-label="5秒戻す">-5</button><button id="rpPl" aria-label="再生"></button><button id="rpF5" aria-label="5秒送る">+5</button><input type="range" id="rpSk" min="0" max="1000" value="0"><span id="rpT"></span><button id="rpSp">×1</button></div><div class="rpHint">ドラッグで視点を回す・ホイール／2本指で寄る</div></div></div>
+<div id="over" class="hide"><div class="card rs"><div class="rsL" id="rMech"><div class="mvH" id="rMV"><span class="mvHint">ドラッグで回転</span></div><span class="rsTag" id="rTag"></span></div><div class="rsR"><h2>機体大破</h2><p id="res"></p><div class="loH" id="rLoH">LOADOUT</div><dl class="lo" id="rLo"></dl><div class="upl" id="upl"></div><div class="row"><button class="pbtn hide" id="rpOv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg>リプレイ</button><button class="pbtn main" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6M7 17h10"/></svg>格納庫へ</button><button class="pbtn" id="overHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホームへ</button><button class="pbtn hide" id="ovHBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戦歴へ</button><button class="pbtn hide" id="ovHUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6M7 17h10"/></svg><span>この機体を使う</span></button><button class="pbtn" id="overShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>共有</button></div></div></div></div>
 <div id="rot"><svg viewBox="0 0 84 84" fill="none" stroke="#efe8da" stroke-width="4"><rect x="26" y="8" width="32" height="56" rx="5"/><path d="M14 58a34 34 0 0 0 42 18" stroke="#ff5a1f"/><path d="M50 70l7 6-8 4" stroke="#ff5a1f"/></svg><p>スマホを横持ちにしてください</p></div>
 
 <script src="vendor/three.min.js"></script>
@@ -932,7 +933,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 /* FROST HARBOR opens by the clock: from 2026-12-11 17:00 JST production shows the map and downloads its models (decided when the page loads; a page left open past the time asks for a reload) */
 const HB_AT=Date.parse('2026-12-11T17:00:00+09:00'),HB_OPEN=Date.now()>=HB_AT;
-const WIP={alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={replay:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl'],G:['rex','roll'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(WIP.wp2Models){WP.beam.n='Seraph';WP.beam.s='Seraph'}/* Solar Lance is renamed with its new model */
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(WIP.tar2Model)LEGS.spider.ty='6脚';
@@ -6568,7 +6569,7 @@ function histDetail(i){const r=histList()[i];if(!r)return;const ov=$('over');$('
     :`<span class="dc">${esc(r.map)} ― ${esc(r.st)} まで到達</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(r.time,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${r.score.toLocaleString()}</b></span><span class="meta">${scr}${r.s0>1?`<span>STAGE ${r.s0} から出撃</span>`:''}</span>`;
   const ups=upNames(r);$('upl').textContent=ups.length?'取得した強化：'+ups.join('、'):'';
   const u=$('ovHUse'),ok=canUse(r.cfg);u.disabled=!ok;u.querySelector('span').textContent=ok?'この機体を使う':'未解禁パーツあり';u.onclick=()=>{if(canUse(r.cfg))useLoadout(r.cfg)};
-  ov.classList.remove('hide');showRunMech(r,true);$('over').querySelector('.rsR').scrollTop=0}
+  ov.classList.remove('hide');showRunMech(r,true);$('over').querySelector('.rsR').scrollTop=0;if(typeof rpHist==='function')rpHist(r.t)}
 function closeHistDetail(){$('over').classList.add('hide');ovMode(false);openHist()}
 $('ovHBack').addEventListener('click',closeHistDetail);
 // load a past loadout into the hangar (only parts still unlocked)
@@ -8147,10 +8148,333 @@ function camUpdate(dt){
 }
 const portrait=matchMedia('(orientation:portrait) and (pointer:coarse)');
 let last=performance.now();
+/* ===== REPLAY BEGIN ===== battle replay (test only while WIP.replay): the scene is recorded while fighting
+   (every object's position / rotation / scale / visibility 20 times a second, material colours and shader values,
+   objects appearing and disappearing, sounds, HP), then played back here in 3D with a free camera.
+   Level, player mech and enemies are rebuilt by the game's own code (buildLevel / buildMech / spawn with the same seed),
+   everything else (bullets, sparks, boss effects) is copied: its geometry, material and texture are written into the replay. */
+const RP_HZ=20,RP_VER=1;
+const RPS={rec:null,last:null,v:null,quiet:0};
+const rpOk=()=>!(WIP.replay&&!window.HP_TEST);
+function rpCtx(){return{MAP,stage,DIF,BK:BK_OVR,ph:phase,ab:arenaBoss,sub,wave}}
+function rpSetCtx(c){MAP=c.MAP;stage=c.stage;DIF=c.DIF;BK_OVR=c.BK;phase=c.ph;arenaBoss=c.ab;sub=c.sub;wave=c.wave}
+const RP_SLOTS=['map','emissiveMap','alphaMap','normalMap','bumpMap','lightMap','aoMap','specularMap','envMap'];
+const RP_TYPES={F32:Float32Array,U8:Uint8Array,U16:Uint16Array,U32:Uint32Array,I8:Int8Array,I16:Int16Array,I32:Int32Array,U8C:Uint8ClampedArray};
+function rpTyName(a){for(const k in RP_TYPES)if(a instanceof RP_TYPES[k])return k;return 'F32'}
+function rpB64(u8){let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+function rpUnB64(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+/* typed arrays stay binary: in memory as they are, in a file as one block after the JSON (no base64) */
+function rpArr(a){return{ty:rpTyName(a),d:a.slice()}}
+function rpUnArr(o){if(ArrayBuffer.isView(o.d))return o.d;const u=rpUnB64(o.d),T=RP_TYPES[o.ty]||Float32Array;return new T(u.buffer,0,u.byteLength/T.BYTES_PER_ELEMENT)}
+function rpBin(D){const parts=[];let off=0;const js=JSON.stringify(D,(k,v)=>{if(ArrayBuffer.isView(v)){off+=(8-off%8)%8;const r={__b:off,n:v.length,t:rpTyName(v)};parts.push([off,v]);off+=v.byteLength;return r}return v});
+  const head=new TextEncoder().encode(js),h0=8+head.length,bs=h0+((8-h0%8)%8),out=new Uint8Array(bs+off);out.set([72,80,82,50]);new DataView(out.buffer).setUint32(4,head.length,true);out.set(head,8);
+  for(const [o,v] of parts)out.set(new Uint8Array(v.buffer,v.byteOffset,v.byteLength),bs+o);return out}
+function rpUnBin(buf){const u=new Uint8Array(buf);if(!(u[0]===72&&u[1]===80&&u[2]===82&&u[3]===50))return JSON.parse(new TextDecoder().decode(u));const n=new DataView(buf).getUint32(4,true),h0=8+n,bs=h0+((8-h0%8)%8);
+  return JSON.parse(new TextDecoder().decode(u.subarray(8,h0)),(k,v)=>{if(v&&typeof v==='object'&&v.__b!=null&&v.t){const T=RP_TYPES[v.t]||Float32Array;return new T(buf,bs+v.__b,v.n)}return v})}
+/* a growing typed array */
+class RpBuf{constructor(T,n){this.T=T;this.a=new T(n||16);this.n=0}push(v){if(this.n>=this.a.length){const b=new this.T(this.a.length*2);b.set(this.a);this.a=b}this.a[this.n++]=v}get(){return this.a.subarray(0,this.n)}}
+/* one keyed track (position 3 / rotation 4 / scale 3): keys only where the motion stops being a straight line */
+class RpTrack{constructor(w,eps){this.w=w;this.eps=eps;this.fr=new RpBuf(Uint32Array);this.v=new RpBuf(Float32Array,16*w);this.lf=-1;this.last=new Float32Array(w);this.has=false}
+  key(f,a){this.fr.push(f);for(let i=0;i<this.w;i++)this.v.push(a[i])}
+  feed(f,a){const w=this.w;if(!this.has){this.has=true;this.key(f,a);this.lf=f;this.last.set(a);return}
+    /* predict from the last two keys (a straight line through them) */const n=this.fr.n;let dev=0;
+    if(n>=2){const f1=this.fr.a[n-1],f0=this.fr.a[n-2],k=(f-f1)/(f1-f0),V=this.v.a,o1=(n-1)*w,o0=(n-2)*w;for(let i=0;i<w;i++){const p=V[o1+i]+(V[o1+i]-V[o0+i])*k;dev=Math.max(dev,Math.abs(p-a[i]))}}
+    else{const V=this.v.a,o1=(n-1)*w;for(let i=0;i<w;i++)dev=Math.max(dev,Math.abs(V[o1+i]-a[i]))}
+    if(dev>this.eps){/* the frame before keeps the line honest */if(this.lf>this.fr.a[n-1])this.key(this.lf,this.last);this.key(f,a)}
+    this.lf=f;this.last.set(a)}
+  out(){const v=this.v.get();if(this.w===4){const q=new Int16Array(v.length);for(let i=0;i<v.length;i++)q[i]=Math.round(Math.max(-1,Math.min(1,v[i]))*32767);return{f:rpArr(this.fr.get()),v:rpArr(q),q:1}}return{f:rpArr(this.fr.get()),v:rpArr(this.v.get())}}}
+const _rpa3=new Float32Array(3),_rpa4=new Float32Array(4);
+function rpNewRec(R,o,id){const r={id,o,par:-2,vis:null,P:new RpTrack(3,.008),Q:new RpTrack(4,.003),S:new RpTrack(3,.004),V:new RpBuf(Uint32Array),st:0,dead:false};R.obj.set(o,r);R.recs.push(r);return r}
+/* ---------- resources (geometry / material / texture): written once, the first time an object uses them ---------- */
+/* the game's own caches (prop / weapon models and their materials) are referred to by name: the viewer has them too */
+const RPC={n:-1,g:new Map(),m:new Map(),t:new Map()};
+function rpCaches(){const n=Object.keys(WGC).length+Object.keys(WPT).length*1000;if(n===RPC.n)return;RPC.n=n;RPC.g.clear();RPC.m.clear();RPC.t.clear();
+  for(const k in WGC)if(WGC[k])RPC.g.set(WGC[k],k);for(const k in WPT){const m=WPT[k];if(!m)continue;RPC.m.set(m,k);for(const s of RP_SLOTS)if(m[s]&&m[s].isTexture&&!RPC.t.has(m[s]))RPC.t.set(m[s],[k,s])}}
+function rpTexDef(R,t){if(!t)return -1;let id=R.tex.get(t);if(id!=null)return id;id=R.texN++;R.tex.set(t,id);let d=R.aTex.get(t);
+  if(!d)for(const k in MESH){const g=MESH[k];if(g&&g.userData){if(g.userData.map===t){d={md:k,k:'map'};break}if(g.userData.em===t){d={md:k,k:'em'};break}}}
+  if(!d){rpCaches();const w=RPC.t.get(t);if(w)d={wx:w[0],s:w[1]}}
+  if(!d){d={};const im=t.image;try{if(t.isDataTexture&&im&&im.data){d.dt=rpArr(im.data);d.w=im.width;d.h=im.height;d.fm=t.format;d.ty=t.type}
+    else if(im&&(im.width||im.videoWidth)){let c=im;if(!(im instanceof HTMLCanvasElement)){c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').drawImage(im,0,0)}
+      const big=c.width*c.height>256*256;d.img=c.toDataURL(big?'image/webp':'image/png',.85)}}catch(e){}
+    Object.assign(d,{ws:t.wrapS,wt:t.wrapT,rp:[t.repeat.x,t.repeat.y],of:[t.offset.x,t.offset.y],fy:t.flipY,mi:t.minFilter,ma:t.magFilter,en:t.encoding})}
+  R.ev.push([R.f,'T',id,d]);return id}
+function rpGeoDef(R,g){let id=R.geo.get(g);if(id!=null)return id;id=R.geoN++;R.geo.set(g,id);let d=R.aGeo.get(g);
+  if(!d&&g.userData&&g.userData.id&&MESH[g.userData.id]===g)d={md:g.userData.id};
+  if(!d){rpCaches();const k=RPC.g.get(g);if(k)d={wg:k}}
+  if(!d&&g.parameters&&THREE[g.type]){let ok=true;for(const k in g.parameters){const v=g.parameters[k];if(v!=null&&typeof v==='object')ok=false}if(ok){d={ty:g.type,p:g.parameters};/* attributes the game added on top of the primitive (e.g. per-instance alpha) */
+    for(const k in g.attributes){if(k==='position'||k==='normal'||k==='uv')continue;const at=g.attributes[k];if(at.isInterleavedBufferAttribute)continue;(d.xa=d.xa||{})[k]={s:at.itemSize,n:at.normalized?1:0,x:rpArr(at.array),in:at.isInstancedBufferAttribute?1:0}}
+    if(d.xa)R.dyn.push({g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
+  if(!d){d={a:{}};let sz=0;for(const k in g.attributes){const at=g.attributes[k];if(at.isInterleavedBufferAttribute)continue;sz+=at.array.byteLength;d.a[k]={s:at.itemSize,n:at.normalized?1:0,x:rpArr(at.array),in:at.isInstancedBufferAttribute?1:0}}
+    if(g.index){sz+=g.index.array.byteLength;d.ix=rpArr(g.index.array)}if(g.groups.length)d.gr=g.groups;if(sz>3e6)d={skip:1}
+    else{R.dyn.push({g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
+  if(g.drawRange&&(g.drawRange.start||g.drawRange.count!==Infinity))d.dr=[g.drawRange.start,g.drawRange.count];
+  R.ev.push([R.f,'G',id,d]);return id}
+const RP_MP=['transparent','opacity','blending','side','depthWrite','depthTest','wireframe','vertexColors','fog','toneMapped','alphaTest','size','sizeAttenuation','linewidth','flatShading','rotation','shininess','emissiveIntensity','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','colorWrite','reflectivity','skinning','dashSize','gapSize','scale'];
+function rpUniOut(R,u){const o={};for(const k in u){const v=u[k]&&u[k].value;if(typeof v==='number'||typeof v==='boolean')o[k]=v;else if(v&&v.isColor)o[k]={c:[v.r,v.g,v.b]};else if(v&&(v.isVector2||v.isVector3||v.isVector4))o[k]={v:v.toArray()};else if(v&&v.isTexture)o[k]={t:rpTexDef(R,v)};else if(v&&v.isMatrix4)o[k]={m:v.toArray()}}return o}
+function rpMatDef(R,m){let id=R.mat.get(m);if(id!=null)return id;id=R.matN++;R.mat.set(m,id);let d=R.aMat.get(m);if(!d){rpCaches();const k=RPC.m.get(m);if(k)d={wm:k}}
+  if(!d){d={ty:m.type};for(const k of RP_MP)if(m[k]!==undefined&&typeof m[k]!=='object')d[k]=m[k];for(const k of['color','emissive','specular'])if(m[k]&&m[k].isColor)d[k]=[m[k].r,m[k].g,m[k].b];
+    for(const s of RP_SLOTS)if(m[s]&&m[s].isTexture)d[s]=rpTexDef(R,m[s]);
+    if(m.isShaderMaterial){d.vs=m.vertexShader;d.fs=m.fragmentShader;d.u=rpUniOut(R,m.uniforms);if(m.defines)d.df=m.defines;if(m.extensions)d.ex=m.extensions}}
+  R.ev.push([R.f,'M',id,d]);rpMatWatch(R,m,id);return id}
+/* uniforms a material changes over time: shader uniforms, the rig values (ru) and any {value} kept in userData */
+function rpUniList(m){const L=[];const add=(o,p)=>{for(const k in o){const u=o[k];if(u&&typeof u==='object'&&'value'in u&&(typeof u.value==='number'||(u.value&&(u.value.isColor||u.value.isVector2||u.value.isVector3))))L.push([p+k,u])}};
+  if(m.isShaderMaterial)add(m.uniforms,'');if(m.userData)for(const k in m.userData){const v=m.userData[k];if(v&&typeof v==='object'){if('value'in v&&typeof v.value==='number')L.push(['@'+k,v]);else add(v,'@'+k+'.')}}return L}
+function rpMatWatch(R,m,id){R.mats.push({m,id,u:rpUniList(m),last:''})}
+function rpMatState(w){const m=w.m,a=[m.visible?1:0,+(m.opacity??1).toFixed(3)];for(const k of['color','emissive'])if(m[k]&&m[k].isColor)a.push(+m[k].r.toFixed(3),+m[k].g.toFixed(3),+m[k].b.toFixed(3));if(m.emissiveIntensity!=null)a.push(+m.emissiveIntensity.toFixed(3));
+  if(m.map&&m.map.isTexture)a.push(+m.map.offset.x.toFixed(4),+m.map.offset.y.toFixed(4),+m.map.repeat.x.toFixed(4),+m.map.repeat.y.toFixed(4));if(m.size!=null)a.push(+m.size.toFixed(3));
+  for(const [,u] of w.u){const v=u.value;if(typeof v==='number')a.push(+v.toFixed(4));else if(v.isColor)a.push(+v.r.toFixed(3),+v.g.toFixed(3),+v.b.toFixed(3));else a.push(...v.toArray().map(x=>+x.toFixed(3)))}return a}
+/* a subtree the game itself rebuilds in the viewer: ids go to its nodes in traversal order, its resources are referred to by node */
+function rpAnchor(R,root,info){const nodes=[];root.traverse(o=>nodes.push(o));info.i=R.id;info.n=nodes.length;
+  for(const o of nodes){const old=R.obj.get(o);if(old)old.dead=true;const r=rpNewRec(R,o,R.id++);r.an=1;
+    if(o.geometry&&!R.aGeo.has(o.geometry))R.aGeo.set(o.geometry,{an:r.id});
+    const ms=Array.isArray(o.material)?o.material:o.material?[o.material]:[];ms.forEach((m,x)=>{if(!R.aMat.has(m))R.aMat.set(m,{an:r.id,x});for(const s of RP_SLOTS)if(m[s]&&m[s].isTexture&&!R.aTex.has(m[s]))R.aTex.set(m[s],{an:r.id,x,s})});
+    r.mi=ms.map(m=>rpMatDef(R,m))}
+  R.ev.push([R.f+1,'A',info])}
+function rpDefObj(R,o){const p=o.parent;if(p&&p!==scene&&!R.obj.has(p))rpDefObj(R,p);const r=rpNewRec(R,o,R.id++),d={i:r.id,t:o.isInstancedMesh?'InstancedMesh':o.type};
+  if(o.geometry)d.g=rpGeoDef(R,o.geometry);if(o.material)d.m=Array.isArray(o.material)?o.material.map(m=>rpMatDef(R,m)):rpMatDef(R,o.material);
+  if(o.isInstancedMesh){d.n=o.instanceMatrix.count;if(o.instanceColor)d.ic=1;r.inst=o}if(o.renderOrder)d.ro=o.renderOrder;if(!o.frustumCulled)d.fc=0;if(o.castShadow)d.cs=1;if(o.isLight){d.c=o.color.getHex();d.in=o.intensity;if(o.distance!=null)d.di=o.distance;if(o.decay!=null)d.de=o.decay;if(o.angle!=null)d.an=o.angle;if(o.penumbra!=null)d.pe=o.penumbra}
+  if(o.isSprite&&o.center)d.ce=[o.center.x,o.center.y];
+  R.ev.push([R.f,'O',d]);return r}
+const _rpm=new THREE.Matrix4(),_rpP=new THREE.Vector3(),_rpQ=new THREE.Quaternion(),_rpS=new THREE.Vector3();
+function rpInstPack(o){const n=o.count,a=o.instanceMatrix.array,q=new Int16Array(n*8);for(let i=0;i<n;i++){_rpm.fromArray(a,i*16);_rpm.decompose(_rpP,_rpQ,_rpS);const k=i*8,c=x=>Math.max(-32767,Math.min(32767,Math.round(x)));q[k]=c(_rpP.x*64);q[k+1]=c(_rpP.y*64);q[k+2]=c(_rpP.z*64);q[k+3]=c(_rpQ.x*32767);q[k+4]=c(_rpQ.y*32767);q[k+5]=c(_rpQ.z*32767);q[k+6]=c(_rpQ.w*32767);q[k+7]=c((_rpS.x+_rpS.y+_rpS.z)/3*512)}return rpArr(q)}
+function rpInstSet(o,n,d){const q=rpUnArr(d);n=Math.min(n,o.instanceMatrix.count,q.length/8|0);for(let i=0;i<n;i++){const k=i*8,s=q[k+7]/512;_rpP.set(q[k]/64,q[k+1]/64,q[k+2]/64);_rpQ.set(q[k+3],q[k+4],q[k+5],q[k+6]).normalize();_rpS.set(s,s,s);_rpm.compose(_rpP,_rpQ,_rpS);_rpm.toArray(o.instanceMatrix.array,i*16)}o.count=n;o.instanceMatrix.needsUpdate=true}
+function rpStart(){RPS.rec=null;if(!rpOk()||TUT||TEST||demo)return;
+  const R=RPS.rec={f:-1,clk:0,id:1,obj:new Map(),recs:[],ev:[],tex:new Map(),geo:new Map(),mat:new Map(),texN:0,geoN:0,matN:0,aGeo:new Map(),aMat:new Map(),aTex:new Map(),mats:[],dyn:[],base:new Map(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
+  scene.traverse(o=>{if(o===scene)return;if(o.isLight&&o.parent===scene){R.lights.push({o,k:o.type,P:new RpTrack(3,.01),last:''});return}R.base.set(o,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),v:o.visible,m:o.matrix.clone()})})}
+function rpVisW(o){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;return true}
+/* one recorded frame */
+function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);
+  const skip=o=>o===ground||(typeof SNOW!=='undefined'&&o===SNOW)||o.isLight&&o.parent===scene||o.isCamera;
+  const visit=par=>{for(const c of par.children){if(skip(c))continue;let r=R.obj.get(c);
+    if(!r){const b=R.base.get(c);if(b){const same=c.visible===b.v&&c.position.equals(b.p)&&c.quaternion.equals(b.q)&&c.scale.equals(b.s)&&(c.matrixAutoUpdate||c.matrix.equals(b.m));
+        if(same&&!(R.first&&c.visible&&(c.isMesh||c.isSprite||c.isPoints||c.isLine)&&rpVisW(c))){visit(c);continue}}
+      r=rpDefObj(R,c)}
+    if(r.dead)continue;r.st=st;const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
+    const o=c;let pp=o.position,qq=o.quaternion,ss=o.scale;if(!o.matrixAutoUpdate){/* placed by its matrix (blob shadows…): read the matrix */o.matrix.decompose(_rpP,_rpQ,_rpS);pp=_rpP;qq=_rpQ;ss=_rpS}
+    _rpa3[0]=pp.x;_rpa3[1]=pp.y;_rpa3[2]=pp.z;r.P.feed(f,_rpa3);
+    _rpa4[0]=qq.x;_rpa4[1]=qq.y;_rpa4[2]=qq.z;_rpa4[3]=qq.w;r.Q.feed(f,_rpa4);
+    _rpa3[0]=ss.x;_rpa3[1]=ss.y;_rpa3[2]=ss.z;r.S.feed(f,_rpa3);
+    if(r.vis!==o.visible){r.vis=o.visible;r.V.push(f*2+(o.visible?1:0))}
+    if(o.isLight){const s=o.intensity.toFixed(3)+','+o.color.getHex();if(s!==r.ls){r.ls=s;R.ev.push([f,'L',r.id,o.intensity,o.color.getHex()])}}
+    if(r.inst&&(f&1)===0){const at=o.instanceMatrix;if(at.version!==r.iv||o.count!==r.ic){r.iv=at.version;r.ic=o.count;R.ev.push([f,'I',r.id,o.count,rpInstPack(o)])}const ic=o.instanceColor;if(ic&&ic.version!==r.icv){r.icv=ic.version;const c=new Uint8Array(o.count*3);for(let i=0;i<c.length;i++)c[i]=Math.round(Math.max(0,Math.min(1,ic.array[i]))*255);R.ev.push([f,'J',r.id,rpArr(c)])}}
+    if(o.isMesh||o.isSprite||o.isPoints||o.isLine){const ms=Array.isArray(o.material)?o.material:[o.material];const mi=ms.map(m=>R.mat.has(m)?R.mat.get(m):rpMatDef(R,m)).join(',');if(r.ms!==mi){if(r.ms!=null)R.ev.push([f,'S',r.id,mi]);r.ms=mi}
+      if(o.geometry){const gi=R.geo.has(o.geometry)?R.geo.get(o.geometry):rpGeoDef(R,o.geometry);if(r.gs!==gi){if(r.gs!=null)R.ev.push([f,'g',r.id,gi]);r.gs=gi}}}
+    visit(c)}};
+  visit(scene);R.first=false;
+  for(const r of R.recs)if(!r.dead&&r.st!==st&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}
+  for(const w of R.mats){const a=rpMatState(w),s=a.join(',');if(s!==w.last){w.last=s;R.ev.push([f,'m',w.id,a])}}
+  for(const d of R.dyn){let ch=null;for(const k in d.g.attributes){const at=d.g.attributes[k];if(at.version!==d.ver[k]){d.ver[k]=at.version;if(at.array.byteLength<4e5)(ch=ch||{})[k]=rpArr(at.array)}}const dr=d.g.drawRange.start+','+d.g.drawRange.count;if(dr!==d.dr){d.dr=dr;(ch=ch||{}).dr=[d.g.drawRange.start,d.g.drawRange.count]}if(ch)R.ev.push([f,'u',d.id,ch])}
+  for(const L of R.lights){const o=L.o;_rpa3[0]=o.position.x;_rpa3[1]=o.position.y;_rpa3[2]=o.position.z;L.P.feed(f,_rpa3);const s=o.intensity.toFixed(3)+','+o.color.getHex()+','+(o.visible?1:0);if(s!==L.last){L.last=s;R.ev.push([f,'l',R.lights.indexOf(L),o.intensity,o.color.getHex(),o.visible?1:0])}}
+  {const fg=scene.fog,bg=scene.background,s=(fg?[fg.color.getHex(),fg.near|0,fg.far|0].join(','):'')+'|'+(bg&&bg.isColor?bg.getHex():'')+'|'+(typeof SNOW!=='undefined'&&SNOW&&SNOW.visible?1:0)+'|'+(typeof SNOW!=='undefined'&&SNOW?SNOW.material.size.toFixed(2):'');if(s!==R.env){R.env=s;R.ev.push([f,'E',s])}}
+  _rpa3[0]=cam.position.x;_rpa3[1]=cam.position.y;_rpa3[2]=cam.position.z;R.cam.P.feed(f,_rpa3);_rpa4[0]=cam.quaternion.x;_rpa4[1]=cam.quaternion.y;_rpa4[2]=cam.quaternion.z;_rpa4[3]=cam.quaternion.w;R.cam.Q.feed(f,_rpa4);if(cam.fov!==R.fov){R.fov=cam.fov;R.ev.push([f,'C',cam.fov])}
+  {const boss=enemies.find(e=>e.type==='boss'),bw=$('bossB').style.width,h=[Math.round(P.hp),Math.round(P.max),boss?$('bossN').textContent:'',boss?parseFloat(bw)||0:-1,stageLabel(),score,+RUN.t.toFixed(1)],s=JSON.stringify(h);if(s!==R.hud){R.hud=s;R.ev.push([f,'H',h])}}}
+function rpTick(dt){const R=RPS.rec;if(!R)return;if(state==='over'||state==='menu'){rpEnd(state==='over');return}
+  if(!(state==='play'||state==='drop'||state==='intro'||state==='dead'||state==='trans'))return;R.clk+=dt;const want=Math.floor(R.clk*RP_HZ);if(want>R.f){try{rpSample(R)}catch(e){console.error('replay',e);RPS.rec=null}if(R.f>RP_HZ*60*40){rpEnd(false)}}}
+function rpSndRec(name,o){const R=RPS.rec;if(!R||R.f<0||RPS.quiet)return;R.snd.push([R.f+(R.clk*RP_HZ-R.f),name,o&&o.v!=null?+(+o.v).toFixed(3):1,o&&o.lp||0,o&&o.pan?+(+o.pan).toFixed(2):0,o&&o.rate||1])}
+/* the end: the result screen (or leaving): pack everything into one object */
+function rpEnd(show){const R=RPS.rec;RPS.rec=null;if(!R)return;if(R.f<RP_HZ*3){if(show){RPS.last=null;rpBtnSync()}return}
+  const objs=R.recs.map(r=>[r.id,r.P.has?r.P.out():null,r.Q.has?r.Q.out():null,r.S.has?r.S.out():null,rpArr(r.V.get())]);
+  const D={v:RP_VER,build:BUILD,date:R.t0,nf:R.f+1,hz:RP_HZ,c0:R.c0,cfg:R.cfg,name:(typeof PNAME!=='undefined'?PNAME:''),map:mapName(R.c0.MAP),res:LASTRUN&&LASTRUN.t>=R.t0?{win:LASTRUN.win,st:LASTRUN.st,score:LASTRUN.score,time:LASTRUN.time,ht:LASTRUN.t}:null,
+    lights:R.lights.map(L=>({k:L.k,P:L.P.has?L.P.out():null})),cam:{P:R.cam.P.out(),Q:R.cam.Q.out()},ev:R.ev,snd:R.snd,objs};
+  RPS.last=D;rpStore(D);if(show)rpBtnSync()}
+/* ---------- local copies: the last 5 replays stay on this device (IndexedDB) ---------- */
+const RP_DB='hp_replay'+(window.HP_TEST?'_t':''),RP_KEEP=5;
+function rpIdb(){return new Promise((ok,ng)=>{try{const q=indexedDB.open(RP_DB,1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)}catch(e){ng(e)}})}
+async function rpPack(D){const b=new Blob([rpBin(D)]);if(typeof CompressionStream==='undefined')return b;return await new Response(b.stream().pipeThrough(new CompressionStream('gzip'))).blob()}
+async function rpUnpack(blob){const u=new Uint8Array(await blob.slice(0,2).arrayBuffer());let buf;if(u[0]===0x1f&&u[1]===0x8b)buf=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();else buf=await blob.arrayBuffer();return rpUnBin(buf)}
+async function rpStore(D){try{const b=await rpPack(D),db=await rpIdb(),tx=db.transaction('r','readwrite'),st=tx.objectStore('r');const key=String(D.res&&D.res.ht||D.date);st.put({b,date:D.date,map:D.map,res:D.res,nf:D.nf,sz:b.size},key);
+  const ks=await new Promise(r=>{const q=st.getAllKeys();q.onsuccess=()=>r(q.result)});ks.sort();while(ks.length>RP_KEEP)st.delete(ks.shift());D._key=key;D._size=b.size}catch(e){console.warn('replay store',e)}}
+async function rpLoad(key){const db=await rpIdb();return await new Promise((ok,ng)=>{const q=db.transaction('r').objectStore('r').get(String(key));q.onsuccess=()=>ok(q.result);q.onerror=()=>ng(q.error)})}
+async function rpDownload(D){const b=await rpPack(D),a=document.createElement('a'),d=new Date(D.date),p=n=>String(n).padStart(2,'0');a.href=URL.createObjectURL(b);a.download=`hardpoint_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}.hpr`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+function rpBtnSync(){RPS.pick=null;const b=$('rpOv');if(b)b.classList.toggle('hide',!RPS.last||!rpOk())}
+/* a history entry: its replay (if this device still keeps it) */
+async function rpHist(ht){const b=$('rpOv');RPS.pick=null;b.classList.add('hide');if(!rpOk())return;try{const x=await rpLoad(ht);if(x&&x.b){RPS.pick=String(ht);b.classList.remove('hide')}}catch(e){}}
+/* ---------- the viewer ---------- */
+function rpDecode(D){const V={D,nf:D.nf,hz:D.hz,t:0,spd:1,play:true,objs:new Map(),res:{T:{},G:{},M:{}},cache:{T:{},G:{},M:{}},anchors:[],lv:[],ev:{},snd:D.snd,sndI:0,mode:'pov',yaw:0,pitch:.35,dist:22,tgt:new THREE.Vector3(),follow:0,lastF:-1};
+  const tr=t=>{if(!t)return null;let v=rpUnArr(t.v);if(t.q){const q=new Float32Array(v.length);for(let i=0;i<v.length;i++)q[i]=v[i]/32767;v=q}return{f:rpUnArr(t.f),v}};
+  for(const [id,P_,Q,S,Vv] of D.objs)V.objs.set(id,{id,P:tr(P_),Q:tr(Q),S:tr(S),V:rpUnArr(Vv),par:[],o:null,cur:-3,def:null,mats:[],g:[]});
+  const ob=id=>V.objs.get(id)||(V.objs.set(id,{id,P:null,Q:null,S:null,V:new Uint32Array(0),par:[],o:null,cur:-3,def:null,mats:[],g:[]}),V.objs.get(id));
+  V.mst={};V.gup={};V.inst={};V.instc={};V.lt=[];V.env=[];V.hud=[];V.fov=[];V.matsw={};V.lit={};
+  for(const e of D.ev){const f=e[0],k=e[1];
+    if(k==='T')V.res.T[e[2]]=e[3];else if(k==='G')V.res.G[e[2]]=e[3];else if(k==='M')V.res.M[e[2]]=e[3];
+    else if(k==='A'){const a=e[2];a.f=f;if(a.a==='lv')V.lv.push(a);V.anchors.push(a);for(let j=0;j<a.n;j++)ob(a.i+j).an=a}
+    else if(k==='O'){ob(e[2].i).def=e[2];ob(e[2].i).f0=f}
+    else if(k==='P')ob(e[2]).par.push(f,e[3]);
+    else if(k==='m')(V.mst[e[2]]=V.mst[e[2]]||[]).push(f,e[3]);
+    else if(k==='u')(V.gup[e[2]]=V.gup[e[2]]||[]).push(f,e[3]);
+    else if(k==='I')(V.inst[e[2]]=V.inst[e[2]]||[]).push(f,[e[3],e[4]]);else if(k==='J')(V.instc[e[2]]=V.instc[e[2]]||[]).push(f,e[3]);
+    else if(k==='S')(V.matsw[e[2]]=V.matsw[e[2]]||[]).push(f,e[3]);
+    else if(k==='g')(ob(e[2]).g).push(f,e[3]);
+    else if(k==='L')(V.lit[e[2]]=V.lit[e[2]]||[]).push(f,[e[3],e[4]]);
+    else if(k==='l')(V.lt[e[2]]=V.lt[e[2]]||[]).push(f,[e[3],e[4],e[5]]);
+    else if(k==='E')V.env.push(f,e[2]);else if(k==='H')V.hud.push(f,e[2]);else if(k==='C')V.fov.push(f,e[2])}
+  V.cam={P:tr(D.cam.P),Q:tr(D.cam.Q)};V.lights=(D.lights||[]).map(L=>({k:L.k,P:tr(L.P)}));V.list=[...V.objs.values()];return V}
+/* last entry of a [frame,value,frame,value…] list at or before frame f */
+function rpAt(L,f){if(!L||!L.length)return undefined;let lo=0,hi=L.length/2-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m*2]<=f){r=m;lo=m+1}else hi=m-1}return r<0?undefined:L[r*2+1]}
+function rpSeg(fr,f){let lo=0,hi=fr.length-1,r=-1;while(lo<=hi){const m=(lo+hi)>>1;if(fr[m]<=f){r=m;lo=m+1}else hi=m-1}return r}
+const _rpq0=new THREE.Quaternion(),_rpq1=new THREE.Quaternion();
+function rpEval(T,w,f,out){const fr=T.f,v=T.v,i=rpSeg(fr,f);if(i<0){for(let k=0;k<w;k++)out[k]=v[k];return}if(i>=fr.length-1){for(let k=0;k<w;k++)out[k]=v[i*w+k];return}
+  const f0=fr[i],f1=fr[i+1],u=Math.min(1,(f-f0)/(f1-f0)),a=i*w,b=a+w;
+  if(w===4){_rpq0.set(v[a],v[a+1],v[a+2],v[a+3]);_rpq1.set(v[b],v[b+1],v[b+2],v[b+3]);_rpq0.slerp(_rpq1,u);out[0]=_rpq0.x;out[1]=_rpq0.y;out[2]=_rpq0.z;out[3]=_rpq0.w;return}
+  /* a jump (a pooled object reused elsewhere): no sliding across the map */let jump=false;if(w===3){const dx=v[b]-v[a],dy=v[b+1]-v[a+1],dz=v[b+2]-v[a+2];jump=dx*dx+dy*dy+dz*dz>400&&f1-f0<=1}
+  for(let k=0;k<w;k++)out[k]=jump?(u<1?v[a+k]:v[b+k]):v[a+k]+(v[b+k]-v[a+k])*u}
+function rpVisAt(Vt,f){let r=null,lo=0,hi=Vt.length-1;while(lo<=hi){const m=(lo+hi)>>1;if((Vt[m]>>1)<=f){r=Vt[m]&1;lo=m+1}else hi=m-1}return r}
+function rpMkTex(V,id){if(id==null||id<0)return null;if(V.cache.T[id]!==undefined)return V.cache.T[id];const d=V.res.T[id];let t=null;
+  if(d){if(d.an!=null){const o=rpObj(V,d.an),ms=o&&(Array.isArray(o.material)?o.material:[o.material]);t=ms&&ms[d.x]?ms[d.x][d.s]:null}
+    else if(d.md){const g=meshData(d.md);t=g&&g.userData?(d.k==='em'?g.userData.em:g.userData.map):null}
+    else if(d.wx){try{const m=wpMat(d.wx);t=m&&m[d.s]||null}catch(e){t=null}}
+    else if(d.dt){t=new THREE.DataTexture(rpUnArr(d.dt),d.w,d.h,d.fm,d.ty);t.needsUpdate=true}
+    else if(d.img){const im=new Image();t=new THREE.Texture(im);im.onload=()=>{t.needsUpdate=true};im.src=d.img}
+    if(t&&!d.an&&!d.md&&!d.wx){t.wrapS=d.ws;t.wrapT=d.wt;t.repeat.set(...d.rp);t.offset.set(...d.of);t.flipY=d.fy;t.minFilter=d.mi;t.magFilter=d.ma;if(d.en)t.encoding=d.en}}
+  return V.cache.T[id]=t}
+function rpMkGeo(V,id){if(V.cache.G[id]!==undefined)return V.cache.G[id];const d=V.res.G[id];let g=null;
+  if(d&&!d.skip){if(d.an!=null){const o=rpObj(V,d.an);g=o&&o.geometry||null}else if(d.md)g=meshData(d.md);else if(d.wg){const i=d.wg.indexOf('|');try{g=wpGeo(d.wg.slice(0,i),d.wg.slice(i+1))}catch(e){g=null}}else if(d.ty){try{const P_=d.p,C=THREE[d.ty];g=new C(...Object.values(P_))}catch(e){g=null}if(g&&d.xa)for(const k in d.xa){const a=d.xa[k];g.setAttribute(k,new (a.in?THREE.InstancedBufferAttribute:THREE.BufferAttribute)(rpUnArr(a.x).slice(),a.s,!!a.n))}}
+    else if(d.a){g=new THREE.BufferGeometry();for(const k in d.a){const a=d.a[k];g.setAttribute(k,new (a.in?THREE.InstancedBufferAttribute:THREE.BufferAttribute)(rpUnArr(a.x).slice(),a.s,!!a.n))}if(d.ix)g.setIndex(new THREE.BufferAttribute(rpUnArr(d.ix).slice(),1));if(d.gr)for(const q of d.gr)g.addGroup(q.start,q.count,q.materialIndex);g.computeBoundingSphere()}
+    if(g&&d.dr&&!d.an&&!d.md&&!d.wg)g.setDrawRange(d.dr[0],d.dr[1])}
+  return V.cache.G[id]=g}
+function rpMkMat(V,id){if(V.cache.M[id]!==undefined)return V.cache.M[id];const d=V.res.M[id];let m=null;
+  if(d){if(d.an!=null){const o=rpObj(V,d.an),ms=o&&(Array.isArray(o.material)?o.material:[o.material]);m=ms?ms[d.x]||null:null}
+    else if(d.wm){try{m=wpMat(d.wm)}catch(e){m=null}}
+    else{const C=THREE[d.ty]||THREE.MeshBasicMaterial;if(d.ty==='ShaderMaterial'||d.ty==='RawShaderMaterial'){const u={};for(const k in d.u){const v=d.u[k];u[k]={value:typeof v!=='object'?v:v.c?new THREE.Color(...v.c):v.v?(v.v.length===2?new THREE.Vector2(...v.v):v.v.length===3?new THREE.Vector3(...v.v):new THREE.Vector4(...v.v)):v.t!=null?rpMkTex(V,v.t):v.m?new THREE.Matrix4().fromArray(v.m):null}}
+        m=new C({uniforms:u,vertexShader:d.vs,fragmentShader:d.fs,defines:d.df||{}});if(d.ex)m.extensions=d.ex}else m=new C();
+      for(const k of RP_MP)if(d[k]!==undefined&&k in m)m[k]=d[k];for(const k of['color','emissive','specular'])if(d[k]&&m[k]&&m[k].isColor)m[k].setRGB(...d[k]);for(const s of RP_SLOTS)if(d[s]!=null&&s in m)m[s]=rpMkTex(V,d[s]);m.needsUpdate=true}
+    if(m)V.matW[id]={m,u:rpUniList(m)}}
+  return V.cache.M[id]=m}
+/* make (or find) the viewer object for a recorded id */
+function rpObj(V,id){const r=V.objs.get(id);if(!r)return null;if(r.o)return r.o;
+  if(r.an){rpBuildAnchor(V,r.an);return r.o}
+  const d=r.def;if(!d)return null;let o;const g=d.g!=null?rpMkGeo(V,d.g):null,m=d.m!=null?(Array.isArray(d.m)?d.m.map(x=>rpMkMat(V,x)):rpMkMat(V,d.m)):null;
+  try{switch(d.t){case 'Mesh':o=new THREE.Mesh(g||undefined,m||undefined);break;case 'InstancedMesh':o=new THREE.InstancedMesh(g,m,Math.max(1,d.n||1));o.count=0;if(d.ic)o.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,d.n||1)*3),3);break;case 'Sprite':o=new THREE.Sprite(m||undefined);if(d.ce)o.center.set(...d.ce);break;case 'Points':o=new THREE.Points(g||undefined,m||undefined);break;
+    case 'Line':o=new THREE.Line(g||undefined,m||undefined);break;case 'LineSegments':o=new THREE.LineSegments(g||undefined,m||undefined);break;case 'LineLoop':o=new THREE.LineLoop(g||undefined,m||undefined);break;
+    case 'PointLight':o=new THREE.PointLight(d.c,d.in,d.di,d.de);break;case 'SpotLight':o=new THREE.SpotLight(d.c,d.in,d.di,d.an,d.pe,d.de);break;default:o=new THREE.Group()}}catch(e){o=new THREE.Group()}
+  if(g&&(!g.attributes||!g.attributes.position)&&(o.isMesh||o.isPoints||o.isLine))o.visible=false;
+  if(d.ro)o.renderOrder=d.ro;if(d.fc===0)o.frustumCulled=false;o.matrixAutoUpdate=true;r.o=o;return o}
+function rpBuildAnchor(V,a){if(a.built)return;a.built=true;let root=null;const keepC=rpCtx();RPS.quiet++;
+  try{rpSetCtx(a.c||V.D.c0);
+    if(a.a==='lv'){/* built when its stage comes: see rpLevel */return}
+    else if(a.a==='mech'){const kc=JSON.stringify(cfg),top0=new Set(scene.children);Object.assign(cfg,JSON.parse(a.cfg));const old=mech;buildMech();root=mech;rpStray(V,top0,root);mech=old;if(old&&!old.parent)scene.add(old);Object.assign(cfg,JSON.parse(kc));V.mechs.push(root)}
+    else if(a.a==='en'){const kp=P.pos.clone();P.pos.set(a.pp[0],0,a.pp[1]);const n0=enemies.length,top0=new Set(scene.children);const keep=RNG;RNG=mkRng(a.sd);
+      try{spawn(a.ty,a.pos?new THREE.Vector3(a.pos[0],0,a.pos[1]):null)}finally{RNG=keep;P.pos.copy(kp)}
+      const e=enemies.length>n0?enemies.pop():null;root=e&&e.m;rpStray(V,top0,root)}}
+  catch(err){console.warn('replay anchor',a,err)}finally{rpSetCtx(keepC);RPS.quiet--}
+  rpMapAnchor(V,a,root)}
+/* what a builder added to the scene besides its own root comes from the recording instead: take it out (and put it back when the replay closes) */
+function rpStray(V,top0,root){for(const c of scene.children.slice())if(!top0.has(c)){scene.remove(c);if(c!==root)V.stray.push(c)}}
+function rpMapAnchor(V,a,root){const nodes=[];if(root)root.traverse(o=>nodes.push(o));if(nodes.length!==a.n)console.warn('replay: node count',a.a,a.ty||'',nodes.length,'vs',a.n);
+  for(let j=0;j<a.n;j++){const r=V.objs.get(a.i+j);if(!r)continue;const o=nodes[j]||new THREE.Group();r.o=o;o.matrixAutoUpdate=true}}
+/* the level of the moment: rebuilt by the game (same map / stage → same seed → same buildings) */
+function rpLevel(V,f){let a=null;for(const L of V.lv)if(L.f<=f)a=L;if(!a||V.curLv===a)return;
+  if(V.curLv){for(let j=0;j<V.curLv.n;j++){const r=V.objs.get(V.curLv.i+j);if(r){r.o=null;r.cur=-3}}}
+  const keepC=rpCtx(),top0=new Set(scene.children);RPS.quiet++;try{rpSetCtx(a.c);buildLevel(a.k)}catch(e){console.warn('replay level',e)}finally{rpSetCtx(keepC);RPS.quiet--}
+  rpStray(V,top0,levelG);V.curLv=a;rpMapAnchor(V,a,levelG);a.built=true}
+const _rpv=new Float32Array(4);
+function rpApply(V,f){const fi=Math.floor(f);rpLevel(V,f);
+  for(const r of V.list){let pid;if(r.an&&r.an.a==='lv'&&V.curLv!==r.an)pid=-1;else{pid=rpAt(r.par,fi);if(pid===undefined)pid=-1}
+    if(pid===-1){if(r.o&&r.o.parent&&r.cur!==-1){r.o.parent.remove(r.o)}r.cur=-1;continue}
+    const o=rpObj(V,r.id);if(!o)continue;const p=pid===0?scene:rpObj(V,pid);if(!p)continue;if(o.parent!==p)p.add(o);r.cur=pid;
+    if(r.P){rpEval(r.P,3,f,_rpv);o.position.set(_rpv[0],_rpv[1],_rpv[2])}if(r.Q){rpEval(r.Q,4,f,_rpv);o.quaternion.set(_rpv[0],_rpv[1],_rpv[2],_rpv[3])}if(r.S){rpEval(r.S,3,f,_rpv);o.scale.set(_rpv[0],_rpv[1],_rpv[2])}
+    const vi=rpVisAt(r.V,fi);if(vi!=null)o.visible=!!vi;
+    if(r.g.length){const gi=rpAt(r.g,fi);if(gi!=null){const g=rpMkGeo(V,gi);if(g&&o.geometry!==g)o.geometry=g}}
+    const sw=V.matsw[r.id];if(sw){const s=rpAt(sw,fi);if(s!=null&&r.msw!==s){r.msw=s;const L=String(s).split(',').map(x=>rpMkMat(V,+x));o.material=L.length>1?L:L[0]}}
+    const li=V.lit[r.id];if(li&&o.isLight){const x=rpAt(li,fi);if(x){o.intensity=x[0];o.color.setHex(x[1])}}
+    const ins=V.inst[r.id];if(ins&&o.isInstancedMesh){const x=rpAt(ins,fi);if(x&&r.insv!==x){r.insv=x;rpInstSet(o,x[0],x[1])}const jc=V.instc[r.id],c=jc&&rpAt(jc,fi);if(c&&r.inc!==c&&o.instanceColor){r.inc=c;const u=rpUnArr(c),A=o.instanceColor.array;for(let i=0;i<Math.min(u.length,A.length);i++)A[i]=u[i]/255;o.instanceColor.needsUpdate=true}}}
+  for(const id in V.mst){const s=rpAt(V.mst[id],fi);if(!s)continue;const m=rpMkMat(V,+id);if(!m)continue;const w=V.matW[id]||(V.matW[id]={m,u:rpUniList(m)});if(w.ls===s)continue;w.ls=s;
+    let i=0;m.visible=!!s[i++];m.opacity=s[i++];for(const k of['color','emissive'])if(m[k]&&m[k].isColor){m[k].setRGB(s[i],s[i+1],s[i+2]);i+=3}if(m.emissiveIntensity!=null)m.emissiveIntensity=s[i++];
+    if(m.map&&m.map.isTexture){m.map.offset.set(s[i],s[i+1]);m.map.repeat.set(s[i+2],s[i+3]);i+=4}if(m.size!=null)m.size=s[i++];
+    for(const [,u] of w.u){const v=u.value;if(typeof v==='number')u.value=s[i++];else if(v.isColor){v.setRGB(s[i],s[i+1],s[i+2]);i+=3}else{const n=v.toArray().length;v.fromArray(s.slice(i,i+n));i+=n}}}
+  for(const id in V.gup){const L=V.gup[id];const g=rpMkGeo(V,+id);if(!g||!g.attributes)continue;let lo=-1;for(let j=0;j<L.length;j+=2){if(L[j]<=fi)lo=j;else break}const key=lo;if(V.gupI[id]===key)continue;V.gupI[id]=key;
+    /* replay the attribute updates up to now (each update carries the whole array) */const d0=V.res.G[id];const full={};if(d0&&d0.a)for(const k in d0.a)full[k]=d0.a[k].x;if(d0&&d0.xa)for(const k in d0.xa)full[k]=d0.xa[k].x;let dr=d0&&d0.dr;for(let j=0;j<=lo;j+=2){const ch=L[j+1];for(const k in ch)if(k==='dr')dr=ch.dr;else full[k]=ch[k]}
+    for(const k in full){const at=g.attributes[k];if(!at)continue;const a=rpUnArr(full[k]);if(a.length===at.array.length){at.array.set(a);at.needsUpdate=true}}if(dr)g.setDrawRange(dr[0],dr[1]);g.computeBoundingSphere()}
+  V.lights.forEach((L,i)=>{const o=V.vl[i];if(!o)return;if(L.P){rpEval(L.P,3,f,_rpv);o.position.set(_rpv[0],_rpv[1],_rpv[2])}const x=rpAt(V.lt[i],fi);if(x){o.intensity=x[0];o.color.setHex(x[1]);o.visible=!!x[2]}});
+  const env=rpAt(V.env,fi);if(env&&env!==V.envS){V.envS=env;const [fg,bg,sn,ss]=env.split('|');if(fg&&scene.fog){const [c,n,fa]=fg.split(',').map(Number);scene.fog.color.setHex(c);scene.fog.near=n;scene.fog.far=fa}if(bg&&scene.background&&scene.background.isColor)scene.background.setHex(+bg);V.snow=sn==='1';V.snowS=+ss||.28}
+  const fov=rpAt(V.fov,fi);if(fov&&cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}}
+function rpSnow(V,dt){if(!V.snow){if(typeof SNOW!=='undefined'&&SNOW)SNOW.visible=false;return}if(!SNOW){const n=1400,g=new THREE.BufferGeometry(),a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=(rnd()-.5)*90;a[i*3+1]=rnd()*40;a[i*3+2]=(rnd()-.5)*90}g.setAttribute('position',new THREE.BufferAttribute(a,3));SNOW=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.28,transparent:true,opacity:.85,depthWrite:false}));SNOW.frustumCulled=false;scene.add(SNOW)}
+  SNOW.visible=true;SNOW.material.size=V.snowS;SNOW.position.set(cam.position.x,0,cam.position.z);const A=SNOW.geometry.attributes.position.array;for(let i=0;i<A.length;i+=3){A[i+1]-=dt*(5+(i%7));A[i]+=dt*4*(.6+(i%5)*.1);if(A[i+1]<0){A[i+1]=40;A[i]=(rnd()-.5)*90;A[i+2]=(rnd()-.5)*90}if(A[i]>45)A[i]-=90}SNOW.geometry.attributes.position.needsUpdate=true}
+/* sounds between the last frame and this one (only when playing forward at a listenable speed) */
+function rpSounds(V,f0,f1){if(!V.play||V.spd>2||f1<f0||f1-f0>4){V.sndI=rpSndIdx(V,f1);return}const S=V.snd;while(V.sndI<S.length&&S[V.sndI][0]<=f1){const s=S[V.sndI++];if(s[0]>=f0)play(s[1],{v:s[2],lp:s[3]||0,pan:s[4]||0,rate:s[5]||1})}}
+function rpSndIdx(V,f){const S=V.snd;let lo=0,hi=S.length;while(lo<hi){const m=(lo+hi)>>1;if(S[m][0]<=f)lo=m+1;else hi=m}return lo}
+/* who the follow camera can look at: the player and every enemy alive now */
+function rpTargets(V){const L=[];for(const a of V.anchors){if(a.a==='lv')continue;const r=V.objs.get(a.i);if(r&&r.cur!==-1&&r.o&&r.o.parent)L.push({a,o:r.o})}return L}
+const _rpt=new THREE.Vector3(),_rpc=new THREE.Vector3();
+function rpCam(V,dt){const f=V.t*V.hz;
+  if(V.mode==='pov'){rpEval(V.cam.P,3,f,_rpv);cam.position.set(_rpv[0],_rpv[1],_rpv[2]);rpEval(V.cam.Q,4,f,_rpv);cam.quaternion.set(_rpv[0],_rpv[1],_rpv[2],_rpv[3]);return}
+  if(V.mode==='follow'){const T=rpTargets(V),me=T.filter(x=>x.a.a==='mech'),en=T.filter(x=>x.a.a==='en');const boss=en.filter(x=>x.a.ty==='boss');const list=[...me,...boss,...en.filter(x=>x.a.ty!=='boss')];
+    if(list.length){V.follow=((V.follow%list.length)+list.length)%list.length;const t=list[V.follow];t.o.updateWorldMatrix(true,false);_rpt.setFromMatrixPosition(t.o.matrixWorld);V.fName=t.a.a==='mech'?'自機':t.a.ty==='boss'?'ボス':'敵';
+      const k=Math.min(1,dt*6);V.tgt.lerp(_rpt,V.tgtInit?k:1);V.tgtInit=true}}
+  if(V.mode==='top'){rpEval(V.cam.P,3,f,_rpv);_rpt.set(_rpv[0],0,_rpv[2]);V.tgt.lerp(_rpt,Math.min(1,dt*3));cam.position.set(V.tgt.x,V.tgt.y+70*V.zoomT,V.tgt.z+18*V.zoomT);cam.lookAt(V.tgt);return}
+  const cp=Math.cos(V.pitch);_rpc.set(Math.sin(V.yaw)*cp,Math.sin(V.pitch),Math.cos(V.yaw)*cp).multiplyScalar(V.dist);cam.position.copy(V.tgt).add(_rpc);cam.lookAt(V.tgt.x,V.tgt.y+(V.mode==='follow'?3:0),V.tgt.z)}
+function rpFmt(s){s=Math.max(0,s);const m=Math.floor(s/60),x=Math.floor(s%60);return String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')}
+function rpUI(V){const T=V.nf/V.hz;$('rpT').textContent=rpFmt(V.t)+' / '+rpFmt(T);if(!V.drag)$('rpSk').value=Math.round(V.t/T*1000);if(V.plS!==V.play){V.plS=V.play;$('rpPl').innerHTML=V.play?RP_IC.pause:RP_IC.play}$('rpSp').textContent='×'+V.spd;
+  for(const b of $('rpCm').children)b.classList.toggle('on',b.dataset.m===V.mode);$('rpFn').textContent=V.mode==='follow'?(V.fName||''):'';$('rpFn').classList.toggle('hide',V.mode!=='follow');
+  const h=rpAt(V.hud,Math.floor(V.t*V.hz));if(h&&h!==V.hudS){V.hudS=h;$('rpHp').textContent='HP '+h[0].toLocaleString()+' / '+h[1].toLocaleString();$('rpHpB').style.width=Math.max(0,Math.min(100,h[0]/h[1]*100))+'%';$('rpSt').textContent=h[4];
+    $('rpBs').classList.toggle('hide',!h[2]);if(h[2]){$('rpBsN').textContent=h[2];$('rpBsB').style.width=Math.max(0,h[3])+'%'}}}
+const RP_IC={play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>'};
+async function rpOpen(D){if(!D)return;if(!modelsOK&&modelsP){ldOpen(true);await modelsP;ldClose()}
+  if(D.v>RP_VER){toast('このリプレイは新しいバージョンのものです');return}
+  const V=RPS.v=rpDecode(D);V.matW={};V.gupI={};V.mechs=[];V.stray=[];V.zoomT=1;V.keep={ctx:rpCtx(),st:state,lv:levelG,hidden:[]};
+  hideAll();$('over').classList.add('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}stopMotors&&stopMotors();
+  RPS.quiet++;try{clearField()}catch(e){}RPS.quiet--;
+  for(const c of scene.children)if(c!==ground&&!c.isLight&&c.visible){c.visible=false;V.keep.hidden.push(c)}
+  /* the lights of this device stand in for the recorded ones (same kinds, same order) */V.vl=[];{const mine=scene.children.filter(c=>c.isLight);const used=new Set();for(const L of V.lights){const o=mine.find(x=>x.type===L.k&&!used.has(x));if(o){used.add(o);V.vl.push(o)}else V.vl.push(null)}}
+  V.keepL=V.vl.map(o=>o&&{p:o.position.clone(),i:o.intensity,c:o.color.getHex(),v:o.visible});V.keepFog=scene.fog?[scene.fog.color.getHex(),scene.fog.near,scene.fog.far]:null;V.keepFov=cam.fov;
+  state='replay';$('rpW').classList.remove('hide');V.t=0;V.mode='pov';{rpEval(V.cam.P,3,0,_rpv);V.tgt.set(_rpv[0],0,_rpv[2])}
+  $('rpInfo').textContent=[D.map,D.res?(D.res.win?'CLEAR':D.res.st):'',new Date(D.date).toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})].filter(Boolean).join('　');
+  rpApply(V,0);rpUI(V)}
+function rpClose(){const V=RPS.v;if(!V)return;RPS.v=null;$('rpW').classList.add('hide');
+  for(const r of V.list)if(r.o&&r.o.parent)r.o.parent.remove(r.o);if(levelG&&levelG.parent)scene.remove(levelG);
+  for(const c of V.keep.hidden)c.visible=true;for(const c of V.stray)if(!c.parent&&c!==SNOW)scene.add(c);V.vl.forEach((o,i)=>{const k=V.keepL[i];if(o&&k){o.position.copy(k.p);o.intensity=k.i;o.color.setHex(k.c);o.visible=k.v}});if(V.keepFog&&scene.fog){scene.fog.color.setHex(V.keepFog[0]);scene.fog.near=V.keepFog[1];scene.fog.far=V.keepFog[2]}
+  cam.fov=V.keepFov;cam.updateProjectionMatrix();if(typeof SNOW!=='undefined'&&SNOW)SNOW.visible=false;rpSetCtx(V.keep.ctx);levelG=null;state='menu';goHome()}
+function rpFrame(dt){const V=RPS.v;if(!V)return;const T=V.nf/V.hz,f0=V.t*V.hz;if(V.play){V.t+=dt*V.spd;if(V.t>=T){V.t=T;V.play=false}}
+  const f=V.t*V.hz;rpApply(V,f);rpSounds(V,f0,f);rpSnow(V,dt);rpKeysMove(V,dt);rpCam(V,dt);rpUI(V)}
+/* a replay file chosen on this device */
+async function rpImport(file){try{const D=await rpUnpack(file);if(!D||!D.objs||!D.ev)throw 0;rpOpen(D)}catch(e){toast('リプレイを読み込めませんでした')}}
+{/* hooks: level, mech, enemies and sounds tell the recorder what they made */
+  const _bl=buildLevel;buildLevel=function(k){const r=_bl.apply(this,arguments);const R=RPS.rec;if(R&&!RPS.v&&levelG)rpAnchor(R,levelG,{a:'lv',k,c:rpCtx()});return r};
+  const _bm=buildMech;buildMech=function(){const r=_bm.apply(this,arguments);const R=RPS.rec;if(R&&!RPS.v&&mech)rpAnchor(R,mech,{a:'mech',cfg:JSON.stringify(cfg),c:rpCtx()});return r};
+  const _sp=spawn;spawn=function(type,pos){const R=RPS.rec;if(!R||RPS.v)return _sp.apply(this,arguments);const sd=(Math.random()*4294967296)>>>0,keep=RNG,n0=enemies.length,pp=[P.pos.x,P.pos.z],ps=pos?[pos.x,pos.z]:null;RNG=mkRng(sd);let r;try{r=_sp.apply(this,arguments)}finally{RNG=keep}
+    const e=enemies.length>n0?enemies[enemies.length-1]:null;if(e&&e.m)rpAnchor(R,e.m,{a:'en',ty:type,pos:ps,pp,sd,c:rpCtx()});return r};
+  const _pl=play;play=function(n,o){if(RPS.quiet)return;rpSndRec(n,o);return _pl.apply(this,arguments)};
+  const _so=sortie;sortie=function(n){if(modelsOK)rpStart();return _so.apply(this,arguments)};}
+/* ---------- viewer controls ---------- */
+{const W=()=>RPS.v,T=()=>W()?W().nf/W().hz:0;
+  const seek=t=>{const V=W();if(!V)return;V.t=Math.max(0,Math.min(T(),t));V.sndI=rpSndIdx(V,V.t*V.hz)};
+  $('rpBack').addEventListener('click',()=>{play('ui',{v:.4});rpClose()});
+  $('rpPl').addEventListener('click',()=>{const V=W();if(!V)return;if(!V.play&&V.t>=T()-.05)seek(0);V.play=!V.play;V.sndI=rpSndIdx(V,V.t*V.hz)});
+  $('rpSp').addEventListener('click',()=>{const V=W();if(!V)return;const L=[.5,1,2,4];V.spd=L[(L.indexOf(V.spd)+1)%L.length]});
+  $('rpB5').addEventListener('click',()=>{const V=W();if(V)seek(V.t-5)});$('rpF5').addEventListener('click',()=>{const V=W();if(V)seek(V.t+5)});
+  const sk=$('rpSk');sk.addEventListener('input',()=>{const V=W();if(!V)return;V.drag=true;seek(sk.value/1000*T())});sk.addEventListener('change',()=>{const V=W();if(V)V.drag=false});
+  $('rpCm').addEventListener('click',e=>{const b=e.target.closest('button');const V=W();if(!b||!V)return;const m=b.dataset.m;
+    if(m!=='pov'&&V.mode==='pov'){/* leave the recorded camera where it was looking */const d=new THREE.Vector3();cam.getWorldDirection(d);V.yaw=Math.atan2(-d.x,-d.z);V.pitch=Math.max(.08,Math.min(1.35,-Math.asin(d.y)));V.tgt.copy(cam.position).addScaledVector(d,V.dist);V.tgtInit=false}
+    if(m==='follow'&&V.mode==='follow')V.follow++;V.mode=m;play('ui',{v:.3})});
+  $('rpPrev').addEventListener('click',()=>{const V=W();if(V){V.follow--;V.mode='follow'}});$('rpNext').addEventListener('click',()=>{const V=W();if(V){V.follow++;V.mode='follow'}});
+  $('rpDl').addEventListener('click',()=>{const V=W();if(V){rpDownload(V.D);toast('リプレイを保存しました')}});
+  $('rpOv').addEventListener('click',async()=>{play('ui',{v:.4});if(RPS.pick){try{const x=await rpLoad(RPS.pick);if(x&&x.b){rpOpen(await rpUnpack(x.b));return}}catch(e){}toast('リプレイが見つかりません');return}if(RPS.last)rpOpen(RPS.last)});
+  /* a replay file from this device (from the history window) */
+  $('rpImp').addEventListener('click',()=>$('rpFile').click());$('rpFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f){$('histW').classList.add('hide');rpImport(f)}});
+  /* drag to turn the camera, wheel / pinch to zoom (free, follow and top views) */
+  const cv=$('c');let drag=null,pin=null;
+  const toFree=V=>{if(V.mode==='pov'){$('rpCm').querySelector('[data-m=free]').click()}};
+  cv.addEventListener('pointerdown',e=>{const V=W();if(!V)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId}});
+  addEventListener('pointermove',e=>{const V=W();if(!V||!drag||e.pointerId!==drag.id||pin)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)<2)return;toFree(V);drag.x=e.clientX;drag.y=e.clientY;
+    if(V.mode==='free'&&e.buttons===2||V.mode==='free'&&e.shiftKey){/* pan */const r=new THREE.Vector3(Math.cos(V.yaw),0,-Math.sin(V.yaw)),f=new THREE.Vector3(-Math.sin(V.yaw),0,-Math.cos(V.yaw));V.tgt.addScaledVector(r,-dx*V.dist*.003).addScaledVector(f,dy*V.dist*.003);return}
+    V.yaw-=dx*.006;V.pitch=Math.max(-.2,Math.min(1.45,V.pitch+dy*.005))});
+  addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id)drag=null});
+  cv.addEventListener('wheel',e=>{const V=W();if(!V)return;e.preventDefault();toFree(V);const k=Math.exp(e.deltaY*.0012);if(V.mode==='top')V.zoomT=Math.max(.25,Math.min(3,V.zoomT*k));else V.dist=Math.max(3,Math.min(160,V.dist*k))},{passive:false});
+  cv.addEventListener('touchstart',e=>{const V=W();if(!V||e.touches.length!==2)return;const [a,b]=e.touches;pin={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),d0:V.dist,z0:V.zoomT}},{passive:true});
+  cv.addEventListener('touchmove',e=>{const V=W();if(!V||!pin||e.touches.length!==2)return;const [a,b]=e.touches,k=pin.d/Math.max(10,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));toFree(V);if(V.mode==='top')V.zoomT=Math.max(.25,Math.min(3,pin.z0*k));else V.dist=Math.max(3,Math.min(160,pin.d0*k))},{passive:true});
+  cv.addEventListener('touchend',e=>{if(e.touches.length<2)pin=null},{passive:true});
+  /* free view on a keyboard: WASD moves the point it looks at */
+  const keys={};addEventListener('keydown',e=>{const V=W();if(!V)return;keys[e.code]=1;if(e.code==='Space'){e.preventDefault();$('rpPl').click()}else if(e.code==='ArrowLeft')seek(V.t-5);else if(e.code==='ArrowRight')seek(V.t+5);else if(e.code==='Escape')rpClose()});
+  addEventListener('keyup',e=>{keys[e.code]=0});
+  RPS.keys=keys;if(!rpOk())$('rpImp').classList.add('hide')}
+function rpKeysMove(V,dt){const k=RPS.keys||{};const fx=(k.KeyD?1:0)-(k.KeyA?1:0),fz=(k.KeyW?1:0)-(k.KeyS?1:0),fy=(k.KeyE?1:0)-(k.KeyQ?1:0);if(!fx&&!fz&&!fy)return;if(V.mode==='pov')$('rpCm').querySelector('[data-m=free]').click();if(V.mode!=='free')V.mode='free';
+  const s=dt*Math.max(10,V.dist*1.2),r=new THREE.Vector3(Math.cos(V.yaw),0,-Math.sin(V.yaw)),f=new THREE.Vector3(-Math.sin(V.yaw),0,-Math.cos(V.yaw));V.tgt.addScaledVector(r,fx*s).addScaledVector(f,fz*s);V.tgt.y=Math.max(0,V.tgt.y+fy*s)}
+/* ===== REPLAY END ===== */
 function loop(t){
   requestAnimationFrame(loop);
   const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
   if(portrait.matches)return;
+  if(state==='replay'){applyVol();rpFrame(dt);R.render(scene,cam);return}
   /* hit-stop (a boss phase change): the whole game holds still, the player included; then the slow-motion runs out */let sdt=slowT>0?dt*.3:dt;slowT-=dt;if(hstopT>0){hstopT-=dt;if(state==='play')sdt=dt*.02}
   applyVol();
   if(state!=='play'&&state!=='demo'){quietMotors();/* the red hurt edge is drawn only by the in-play HUD: clear it in the hangar and menus */if(hurtT>0||$('hurt').style.opacity!=='0'){hurtT=0;$('hurt').style.opacity=0}}
@@ -8160,7 +8484,7 @@ function loop(t){
   else if(state==='intro'){introTick(dt);hudUpdate()}
   else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta"><span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
-  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();R.render(scene,cam);
+  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();rpTick(dt);R.render(scene,cam);
 }
 applyCtl();helpKeys();resetU();buildLevel('ruins');renderMenu();buildMech();applyQuality();goHome();requestAnimationFrame(loop);tutWelcome();
 // before a big download (first visit, or many models changed) ask first: on mobile data it costs the player's data plan
