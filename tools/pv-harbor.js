@@ -104,6 +104,13 @@ fs.mkdirSync(OUT,{recursive:true});
    const [,st,df,wt,D,Hh]=sc.split(':');await startMap(+st,+df);await toBoss();await hud(false);await p.evaluate(()=>{window.__RNG=20;window.__PIT=.15});
    for(let k=0;k<900;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;const e=T.enemies.find(o=>o.type==='boss');return !!e&&!(e.mat>0)&&!e.intro&&!e.call});if(s)break;await p.evaluate(()=>__T().step(.05))}
    await ff(+wt,AUTO);await run(Math.round(FPS*3.4),AUTO,CHASE(+D,+Hh))}
+
+  if(sc==='nbar'){/* NAGLFAR's creeping barrage: wait for it to start, then a wide low shot from the pier toward the ship */
+   await startMap(3,1);await toBoss();await hud(false);
+   for(let k=0;k<900;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;const e=T.enemies.find(o=>o.type==='boss');return !!e&&!(e.mat>0)&&!e.intro&&!e.call});if(s)break;await p.evaluate(()=>__T().step(.05))}
+   for(let k=0;k<1200;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;const e=T.enemies.find(o=>o.type==='boss');if(e&&e.ccd>.6&&!e.wv)e.ccd=.6;return e&&e.wv>0});if(s)break;await p.evaluate(()=>__T().step(.05))}
+   const BCAM=`{const e=T.enemies.find(o=>o.type==='boss');if(e){const q=e.m.position,P=T.P.pos,dx=q.x-P.x,dz=q.z-P.z,L=Math.hypot(dx,dz)||1,ux=dx/L,uz=dz/L,c=T.cam;if(${+(process.env.BNEAR||0)}){c.position.set(q.x-ux*${+(process.env.BNEAR||0)}+uz*22,${process.env.BH||12},q.z-uz*${+(process.env.BNEAR||0)}-ux*22);c.lookAt(q.x-ux*L*.5,4,q.z-uz*L*.5)}else{c.position.set(P.x-ux*${process.env.BD||14}+uz*10,${process.env.BH||7},P.z-uz*${process.env.BD||14}-ux*10);c.lookAt(P.x+ux*L*.45,6,P.z+uz*L*.45)}T.R.render(T.scene,c)}}`;
+   await run(Math.round(FPS*(+(process.env.BLEN||4.2))),'T.P.hp=T.P.max;',BCAM)}
  }
  console.log('frames',fn,'errs',errs.slice(0,5));await b.close();
  if(!E.ONLY_FRAMES){execSync(`ffmpeg -y -loglevel error -framerate ${FPS} -i ${OUT}/f%05d.jpg -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart ${OUT}/pv.mp4`);console.log('wrote',OUT+'/pv.mp4')}
