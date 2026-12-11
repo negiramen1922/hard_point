@@ -20,7 +20,7 @@ fs.mkdirSync(OUT,{recursive:true});
  await p.evaluate(async()=>{const b=document.getElementById('dlOk');if(b&&b.offsetParent)b.click();await __T().modelsP});await p.waitForTimeout(1500);
  for(let k=0;k<6;k++){await p.evaluate(()=>[...document.querySelectorAll("button")].filter(x=>/^(決定|受け取る|閉じる|OK)$/.test(x.textContent.trim())&&x.offsetParent).forEach(x=>x.click()));await p.waitForTimeout(200)}
  /* overlay: captions + fade; hide the test-build marks and the mouse hint */
- await p.addStyleTag({content:`#plh,.lvdbg,#ver,#testMark,[class*=testb]{display:none!important}
+ await p.addStyleTag({content:`#plh,.lvdbg,#ver,#testMark,[class*=testb],#hurt{display:none!important}
   #pvF{position:fixed;inset:0;background:#000;opacity:0;z-index:99998;pointer-events:none}
   #pvT{position:fixed;inset:0;z-index:99999;pointer-events:none;display:flex;flex-direction:column;justify-content:center;align-items:center;color:#fff;font-family:'Segoe UI',sans-serif;text-shadow:0 2px 14px #000c;opacity:0}
   #pvT .k{font:700 ${Math.round(H*.03)}px sans-serif;letter-spacing:.5em;color:#ff7a2a}#pvT .t{font:900 ${Math.round(H*.1)}px sans-serif;letter-spacing:.08em}#pvT .s{font:700 ${Math.round(H*.04)}px sans-serif;margin-top:.3em}
@@ -36,16 +36,17 @@ fs.mkdirSync(OUT,{recursive:true});
  const ui=(sel,html,op)=>p.evaluate(([s,h,o])=>{const d=document.getElementById(s);if(h!=null)d.innerHTML=h;if(o!=null)d.style.opacity=o},[sel,html,op]);
  const fadeIO=(len)=>`const f=document.getElementById('pvF');f.style.opacity=Math.max(0,1-i/${len},(i-(n-${len}))/${len});`;
  /* autopilot: like the home demo — keep at range, circle, face and shoot the target */
- const AUTO=`const t=(T.lockT&&T.enemies.includes(T.lockT))?T.lockT:T.nearest(T.P.pos,140);T.P.hp=T.P.max=1e7;let mx=0,mz=0;if(t){const dx=t.m.position.x-T.P.pos.x,dz=t.m.position.z-T.P.pos.z,dd=Math.hypot(dx,dz)||1,ux=dx/dd,uz=dz/dd,want=window.__RNG||22,rad=Math.max(-1,Math.min(1,(dd-want)/10)),sg=Math.sin(i*.012)>0?1:-1;mx=ux*rad-uz*sg*.8;mz=uz*rad+ux*sg*.8;const ty=Math.atan2(dx,dz);T.setYaw(T.camYaw+Math.atan2(Math.sin(ty-T.camYaw),Math.cos(ty-T.camYaw))*.12,window.__PIT)}
+ const AUTO=`const t=T.enemies.find(o=>o.type==='boss')||((T.lockT&&T.enemies.includes(T.lockT))?T.lockT:T.nearest(T.P.pos,140));T.P.hp=T.P.max;let mx=0,mz=0;if(t){const dx=t.m.position.x-T.P.pos.x,dz=t.m.position.z-T.P.pos.z,dd=Math.hypot(dx,dz)||1,ux=dx/dd,uz=dz/dd,want=window.__RNG||22,rad=Math.max(-1,Math.min(1,(dd-want)/10)),sg=Math.sin(i*.012)>0?1:-1;mx=ux*rad-uz*sg*.8;mz=uz*rad+ux*sg*.8;const ty=Math.atan2(dx,dz);T.setYaw(T.camYaw+Math.atan2(Math.sin(ty-T.camYaw),Math.cos(ty-T.camYaw))*.12,window.__PIT)}
     const r=Math.hypot(T.P.pos.x,T.P.pos.z);if(r>T.ARENA*.6){mx-=T.P.pos.x/r;mz-=T.P.pos.z/r}const y=T.camYaw,fx=Math.sin(y),fz=Math.cos(y),rx=-Math.cos(y),rz=Math.sin(y);T.joy.x=Math.max(-1,Math.min(1,mx*rx+mz*rz));T.joy.y=Math.max(-1,Math.min(1,-(mx*fx+mz*fz)));T.inp.all=!!t&&!window.__HOLD;`;
  const startMap=async(stage,dif)=>{await p.evaluate(([s,d])=>{const T=__T();T.setDif(d);T.launch(s,'harbor')},[stage,dif]);for(let k=0;k<400;k++){const s=await p.evaluate(()=>__T().state);if(s==='play')break;await p.evaluate(()=>__T().step(.05))}
-   await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max=1e7})};
- const toBoss=async()=>{await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('ruins',3);T.nextWave()});for(let k=0;k<600;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max=1e7;return T.phase+'/'+T.state});if(s==='boss/play')break;await p.evaluate(()=>__T().step(.05));await p.waitForTimeout(5)}};
+   await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max})};
+ const toBoss=async()=>{await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('ruins',3);T.nextWave()});for(let k=0;k<600;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;return T.phase+'/'+T.state});if(s==='boss/play')break;await p.evaluate(()=>__T().step(.05));await p.waitForTimeout(5)}};
+ const CHASE=(D,Hh)=>`{const t=T.enemies.find(o=>o.type==='boss')||((T.lockT&&T.enemies.includes(T.lockT))?T.lockT:T.nearest(T.P.pos,160));if(t){const P=T.P.pos,q=t.m.position,dx=q.x-P.x,dz=q.z-P.z,L=Math.hypot(dx,dz)||1,c=T.cam;const want=new T.V(P.x-dx/L*${D}+dz/L*4,T.P.y+${Hh},P.z-dz/L*${D}-dx/L*4);window.__cp=window.__cp||want.clone();window.__cp.lerp(want,.08);c.position.copy(window.__cp);const qy=Math.max(q.y||0,t.y||0),ly=(qy+T.P.y)*.5+2;window.__cl=window.__cl||new T.V(q.x,ly,q.z);window.__cl.lerp(new T.V(P.x+dx*.55,ly,P.z+dz*.55),.1);c.lookAt(window.__cl);T.R.render(T.scene,c)}}`;
  const bossE=`const e=T.enemies.find(o=>o.type==='boss');`;
  const ORBIT=(R,Hh,a0,a1,lk)=>`const u=i/n,a=${a0}+(${a1}-${a0})*(u*u*(3-2*u)),c=T.cam;c.position.set(Math.sin(a)*${R},${Hh},Math.cos(a)*${R});c.lookAt(${lk||'0,0,0'});T.R.render(T.scene,c);`;
- const hud=on=>p.evaluate(o=>{for(const id of['hud','ctl'])document.getElementById(id).style.visibility=o?'':'hidden'},on);
+ const hud=on=>p.evaluate(o=>{document.getElementById('hud').style.visibility=o?'':'hidden';document.getElementById('ctl').style.setProperty('display','none','important');/* the on-screen pad and the ability buttons (PC shows them too) */const hid=el=>{if(!el)return;let e=el;while(e.parentElement&&e.parentElement!==document.body&&e.parentElement.id!=='hud')e=e.parentElement;if(e!==document.body&&e.id!=='hud')e.style.setProperty('display','none','important')};hid(document.getElementById('fireC'));hid([...document.querySelectorAll('body *')].find(x=>x.childElementCount===0&&x.textContent.trim()==='左Shift'))},on);
 
- for(const sc of LIST){console.log('scene',sc,new Date().toISOString());
+ for(const sc of LIST){console.log('scene',sc,new Date().toISOString());await p.evaluate(()=>{window.__cp=null;window.__cl=null});
   if(sc==='aerial'){/* the field from high above, circling; then the boss ice floor */
    await startMap(1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo()});await ff(4);await hud(false);
    await ui('pvT','<div class="k">NEW MAP</div><div class="t">FROST HARBOR</div><div class="s">凍結港湾</div>',null);
@@ -58,15 +59,15 @@ fs.mkdirSync(OUT,{recursive:true});
    await startMap(2,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();const P=T.P.pos,V=T.V;
      const put=(k,x,z)=>T.spawn(k,new V(P.x+x,0,P.z+z));put('kolga',-10,46);put('kolga',26,58);put('mjoll',-8,26);put('mjoll',6,30);put('mjoll',14,24);put('drifa',-14,34);put('drifa',10,40);put('drifa',0,44);put('manta',18,50);T.setYaw(0,.22)});
    await p.evaluate(()=>{window.__RNG=20;window.__PIT=.2});await ff(1.2,AUTO);
-   await ui('pvC','凍てつく港の新たな敵<small>Kólga ・ Drífa ・ Mjöll ・ Rán</small>',null);
-   await run(Math.round(FPS*7),AUTO+fadeIO(Math.round(FPS*.4))+`document.getElementById('pvC').style.opacity=Math.min(1,i/${FPS*.4})*Math.min(1,(n-i)/${FPS*.4});`+`if(T.enemies.length<6){const P=T.P.pos,V=T.V;T.spawn(['mjoll','drifa','kolga'][i%3],new V(P.x+(Math.random()-.5)*40,0,P.z+40))}`);
+   await hud(true);await ui('pvC','凍てつく港の新たな敵<small>Kólga ・ Drífa ・ Mjöll ・ Rán</small>',null);
+   await run(Math.round(FPS*7),AUTO+fadeIO(Math.round(FPS*.4))+`document.getElementById('pvC').style.opacity=Math.min(1,i/${FPS*.4})*Math.min(1,(n-i)/${FPS*.4});`+`if(T.enemies.length<6){const P=T.P.pos,V=T.V;T.spawn(['mjoll','drifa','kolga'][i%3],new V(P.x+(Math.random()-.5)*40,0,P.z+40))}`,CHASE(13,5));
    await ui('pvC',null,0)}
   if(sc==='crab'){/* AEGIR: its crescent slashes */
-   await startMap(1,1);await toBoss();await p.evaluate(()=>{window.__RNG=26;window.__PIT=.18});
+   await startMap(1,1);await toBoss();await p.evaluate(()=>{window.__RNG=16;window.__PIT=.18});
    for(let k=0;k<400;k++){const s=await p.evaluate(()=>{const T=__T();const e=T.enemies.find(o=>o.type==='boss');return !!e&&!(e.mat>0)&&!e.intro&&!e.call});if(s)break;await p.evaluate(()=>__T().step(.05))}
    await ff(1.5,AUTO);
-   await ui('pvC','AEGIR<small>氷殻蟹 ― STAGE 1 BOSS</small>',null);
-   await run(Math.round(FPS*8),AUTO+fadeIO(Math.round(FPS*.4))+`document.getElementById('pvC').style.opacity=Math.min(1,i/${FPS*.4})*Math.min(1,(n-i)/${FPS*.4});`);
+   await hud(true);await ui('pvC','AEGIR<small>氷殻蟹 ― STAGE 1 BOSS</small>',null);
+   await run(Math.round(FPS*8),AUTO+fadeIO(Math.round(FPS*.4))+`document.getElementById('pvC').style.opacity=Math.min(1,i/${FPS*.4})*Math.min(1,(n-i)/${FPS*.4});`,CHASE(15,6));
    await ui('pvC',null,0)}
   if(sc==='whale'){/* BALDR: the giant maw beam */
    await startMap(2,1);await toBoss();await p.evaluate(()=>{window.__RNG=30;window.__PIT=-.05});
@@ -74,14 +75,15 @@ fs.mkdirSync(OUT,{recursive:true});
    await p.evaluate(()=>{const T=__T();const e=T.enemies.find(o=>o.type==='boss');if(e)e.phs=1});
    /* wait until the maw beam starts charging, then record through it */
    for(let k=0;k<600;k++){const s=await p.evaluate(()=>{const T=__T();const e=T.enemies.find(o=>o.type==='boss');return e&&e.ws==='maw'});if(s)break;await p.evaluate(a=>{const T=__T();(new Function('T','i','n','dt',a))(T,0,1,.05);T.step(.05)},AUTO)}
-   await ui('pvC','BALDR<small>白鯨 ― STAGE 2 BOSS</small>',null);
-   await run(Math.round(FPS*7.5),AUTO+fadeIO(Math.round(FPS*.4))+`document.getElementById('pvC').style.opacity=Math.min(1,i/${FPS*.4})*Math.min(1,(n-i)/${FPS*.4});`);
+   await hud(true);await ui('pvC','BALDR<small>白鯨 ― STAGE 2 BOSS</small>',null);
+   await run(Math.round(FPS*7.5),AUTO+fadeIO(Math.round(FPS*.4))+`document.getElementById('pvC').style.opacity=Math.min(1,i/${FPS*.4})*Math.min(1,(n-i)/${FPS*.4});`,CHASE(26,15));
    await ui('pvC',null,0)}
-  if(sc==='ship'){/* NAGLFAR: only its silhouette in the fog, then the title */
+  if(sc==='ship'){/* NAGLFAR: only its black silhouette against the fog, then the title */
    await startMap(3,0);await hud(false);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('ruins',3);T.nextWave()});
-   for(let k=0;k<200;k++){const s=await p.evaluate(()=>{const T=__T();return T.phase+'/'+T.state});if(s.startsWith('boss/'))break;await p.evaluate(()=>__T().step(.05))}
-   await p.evaluate(()=>{document.querySelector('canvas').style.filter='brightness(.35) contrast(1.6) saturate(.2)'});
-   await run(Math.round(FPS*4),fadeIO(Math.round(FPS*.6)),`const e=T.enemies.find(o=>o.type==='boss');const c=T.cam;const tg=e?e.m.position:new T.V(0,0,80);c.position.set(tg.x*.2-6,7,tg.z-95+i*.06);c.lookAt(tg.x,10,tg.z);T.R.render(T.scene,c);`);
+   for(let k=0;k<900;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;return !!T.enemies.find(o=>o.type==='boss')});if(s)break;await p.evaluate(()=>__T().step(.05))}
+   await ff(9,'T.P.hp=T.P.max;');
+   await p.evaluate(()=>{const T=__T();const e=T.enemies.find(o=>o.type==='boss');const M=new THREE.MeshBasicMaterial({color:0x06080c});e.m.traverse(o=>{if(o.isMesh||o.isSprite){if(o.material&&(o.material.blending===2||o.isSprite))o.visible=false;else o.material=M}});for(const o of T.enemies)if(o!==e)o.m.visible=false;const b=document.getElementById('banner');if(b)b.style.visibility='hidden';for(const id of['mimi','bossbar','bossBar'])if(document.getElementById(id))document.getElementById(id).style.visibility='hidden'});
+   await run(Math.round(FPS*4.5),fadeIO(Math.round(FPS*.6))+'T.P.hp=T.P.max;',`const e=T.enemies.find(o=>o.type==='boss');const c=T.cam;const tg=e?e.m.position:new T.V(0,0,80);c.position.set(tg.x-14+i*.03,4,tg.z-52+i*.05);c.lookAt(tg.x,10,tg.z);T.R.render(T.scene,c);`);
    await p.evaluate(()=>{document.querySelector('canvas').style.filter=''});
    await ui('pvT','<div class="t" style="font-size:'+Math.round(H*.075)+'px">新マップ FROST HARBOR に挑戦</div><div class="s" style="color:#ff7a2a">12.11 17:00 公開</div><div class="k" style="margin-top:1.2em;color:#fff">HARD POINT</div>',0);
    await p.evaluate(()=>{document.getElementById('pvF').style.opacity=1});
