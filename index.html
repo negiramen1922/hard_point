@@ -3318,6 +3318,7 @@ const DEF=[
  ['reward',1,1.4,(c,o)=>{const b=chain(c,o,1,1.2,.25,7000),t=.01;
    const nt=(f,t0,d,v)=>{for(const [h,gv] of [[1,1],[2,.25],[3.01,.08]]){const x=c.createOscillator();x.type='sine';x.frequency.value=f*h;const g=c.createGain();g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(v*gv,t0+.004);g.gain.exponentialRampToValueAtTime(.001,t0+d/h);x.connect(g);g.connect(b);x.start(t0);x.stop(t0+d+.05)}};
    nt(1318.5,t,.12,.32);nt(1975.5,t+.09,1.1,.38);nt(2637,t+.09,.6,.06)}],
+ /* equipping a part: a soft air hiss, a light latch 'カチャ' and two rising notes (the metal 'ガン' clank was disliked) */['equip',1,.45,(c,o)=>{const b=chain(c,o,1.05,.6,.14,7000),t=.005;eN(c,b,t,{f:2500,f1:6500,q:.8,v:.16,a:.025,d:.07});eN(c,b,t+.07,{f:3400,q:2.2,v:.42,d:.01});eN(c,b,t+.1,{f:2500,q:2.2,v:.36,d:.012});eO(c,b,t+.07,{f:880,v:.13,a:.004,d:.12});eO(c,b,t+.13,{f:1320,v:.11,a:.004,d:.2})}],
  ['ui',1,.3,(c,o)=>{const b=chain(c,o,1.1),t=.005;eO(c,b,t,{type:'triangle',f:1100,f1:700,v:.3,d:.03});eN(c,b,t,{type:'highpass',f:4000,v:.3,d:.008})}],
  ['screech',4,1.1,(c,o)=>{const b=chain(c,o,1.6,1.3,.3,5000),t=.01,f0=600+rnd()*500;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1400*vr(.2),t);bp.frequency.linearRampToValueAtTime(700,t+.6);bp.Q.value=3;bp.connect(b);
    const o1=c.createOscillator();o1.type='sawtooth';o1.frequency.setValueAtTime(f0*1.4,t);o1.frequency.exponentialRampToValueAtTime(f0*.55,t+.6);const lf=c.createOscillator();lf.frequency.value=28+rnd()*20;const lg=c.createGain();lg.gain.value=f0*.18;lf.connect(lg);lg.connect(o1.frequency);
@@ -5890,7 +5891,7 @@ $('shDone').addEventListener('click',()=>{closeSheet();play('ui',{v:.4})});
 $('shMore').addEventListener('click',()=>{if(!SHP||SHP==='none'||$('shMore').disabled)return;pmOpen(shK,SHP);play('ui',{v:.4})});
 $('shEq').addEventListener('click',()=>{const r=$('opts').querySelector(`.op[data-v="${SHP}"]`);if(!r||$('shEq').disabled)return;const v=SHP;
   if(r.classList.contains('lk')){const c=+r.dataset.cost;buyAsk(r,c,()=>doBuy(r,c,v));return}
-  if(pmCur(shK)===v)return;bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;trialSync();renderMenu();buildMech();pmRelist();play('ui',{v:.5});SFX.clank(false);/* equipping goes straight back to the hangar (no need to press 戻る each time) */if(shK!=='P')setTimeout(closeSheet,250)});
+  if(pmCur(shK)===v)return;bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;trialSync();renderMenu();buildMech();pmRelist();play('equip',{v:.8});/* equipping goes straight back to the hangar (no need to press 戻る each time) */if(shK!=='P')setTimeout(closeSheet,250)});
 /* the selected part's details (maker, text, level up) open right under its card in the list, not above the list (they pushed the list down) */
 function detPlace(){/* the details live in the part window (pmW) now */const d=$('shDet'),w=$('pmDet');if(d&&w&&d.parentElement!==w)w.appendChild(d)}
 $('menu').addEventListener('click',e=>{if(e.target.closest('#stIm')){openImp('gar');play('ui',{v:.4});return}const k=e.target.closest('.slot')?.dataset.k;if(k==='I')openImp('gar');else if(k)openSheet(k)});
@@ -6001,7 +6002,7 @@ function pmRelist(){const sc=$('opts').parentElement.scrollTop;openSheet(shK);$(
 $('pmX').addEventListener('click',pmClose);/* any window: a tap on the dark backdrop outside it goes back (its back / close button), like the part window */document.addEventListener('click',e=>{const o=e.target;if(!o.classList||!o.classList.contains('ovl')||o.id==='pmW')return;const b=o.querySelector('.bk')||o.querySelector('#xfNo,#shrClose,#abX,#rushN,#buyN,#imaN,#nmNo,#tgN,#a2Later,#lvOk,#dlOk,#rfOk,#lbOk');if(b&&b.offsetParent&&!b.disabled)b.click()});$('pmW').addEventListener('click',e=>{if(e.target===$('pmW'))pmClose()});
 $('pmEq').addEventListener('click',()=>{if(!PM)return;const {k,id}=PM,kk=pmKK(k);if(pmCur(k)===id)return;
   if(!isUnl(kk,id)&&!TRY)TRY=JSON.stringify({B:cfg.B,G:cfg.G,A:cfg.A,P:cfg.P,W:cfg.W.slice()});
-  bmEv('part');if(k[0]==='w')cfg.W[+k[1]]=id;else cfg[k]=id;trialSync();renderMenu();buildMech();pmRelist();pmClose();if(k!=='P'&&!$('sheet').classList.contains('hide'))setTimeout(closeSheet,250);play('ui',{v:.5});SFX.clank(false)});
+  bmEv('part');if(k[0]==='w')cfg.W[+k[1]]=id;else cfg[k]=id;trialSync();renderMenu();buildMech();pmRelist();pmClose();if(k!=='P'&&!$('sheet').classList.contains('hide'))setTimeout(closeSheet,250);play('equip',{v:.8})});
 $('pmBuy').addEventListener('click',()=>{if(!PM)return;const {k,id}=PM,kk=pmKK(k);if(isUnl(kk,id))return;const c=COST[kk][id];if(SCRAP<c)return;
   SCRAP-=c;UNL.push(kk+':'+id);achGet('buy');saveScrap();play('ui',{v:.7});play('lvUp',{v:.7});trialSync();renderMenu();pmRelist();showDet(k,id);pmHead()});
 /* leaving the hangar with a part that is not owned: buy everything mounted, or put those parts back */
