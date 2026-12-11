@@ -643,8 +643,6 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #colS .cF{display:flex;align-items:center;gap:7px;padding:0 6px 6px 7px;min-width:0}
 #colS .cF b{flex:1;min-width:0;font:700 15px/1.2 "Zen Kaku Gothic New";color:var(--ink);overflow:hidden;text-overflow:ellipsis}
 #colS .slv{flex:none;position:relative;width:24px;height:24px;display:grid;place-items:center;font:700 12px/1 "Chakra Petch";font-style:normal;color:var(--acc)}#colS .slv::before{content:"";position:absolute;inset:4px;border:1.5px solid var(--acc);transform:rotate(45deg)}
-#colS .cUp{flex:none;width:32px;height:28px;display:grid;place-items:center;border-radius:3px;background:#3a3029;color:#75685b;font:700 18px/1 "Chakra Petch";cursor:pointer}
-#colS .cUp.ok{background:#35b05a;color:#fff}#colS .cUp.on{background:none;box-shadow:inset 0 0 0 1px #7fe0ff;color:#7fe0ff}
 #cBot .slot{width:auto;height:auto;flex-direction:row;align-items:center;gap:6px;padding:7px 14px;font:700 15px/1.2 "Zen Kaku Gothic New";color:var(--ink)}#cBot svg{width:20px;height:20px;flex:none}
 /* the list: tabs, a strip of pictures (swipe), and a panel under it with the picked part's name, numbers, ？ (details), 装備 and ↑ 強化 */
 #sheet{top:60px;left:calc(max(14px,env(safe-area-inset-left)) + 280px);right:max(14px,env(safe-area-inset-right));bottom:12px;width:auto}
@@ -681,7 +679,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #luY{min-height:46px;display:flex;align-items:center;justify-content:center;gap:10px;border:0;background:#35b05a;color:#fff;font:700 17px "Zen Kaku Gothic New";cursor:pointer}#luY:disabled{background:#3a4a3c;color:#a8b8aa;cursor:default}#luY .si{width:16px;height:16px}#luY span{display:inline-flex;align-items:center;gap:4px;font-family:"Chakra Petch"}
 #luX{position:absolute;right:6px;top:4px;width:36px;height:36px;background:none;border:0;color:var(--ink);font-size:24px;cursor:pointer}
 @media (max-height:500px){#menu:not(.hh) #colS{bottom:8px;--kw:128px;--kh:min(94px,calc((100vh - 80px) / 3));--kg:6px;--mw:150px}#cBot{top:0;bottom:auto}
-  #colS .cH{padding:2px 6px}#colS .cH small{font-size:10px}#colS .cH .cT{font-size:9px;padding:1px 3px}#colS .cF{gap:5px;padding:0 4px 4px 5px}#colS .cF b{font-size:12px}#colS .slv{width:19px;height:19px;font-size:10px}#colS .slv::before{inset:3px}#colS .cUp{width:24px;height:22px;font-size:15px}
+  #colS .cH{padding:2px 6px}#colS .cH small{font-size:10px}#colS .cH .cT{font-size:9px;padding:1px 3px}#colS .cF{gap:5px;padding:0 4px 4px 5px}#colS .cF b{font-size:12px}#colS .slv{width:19px;height:19px;font-size:10px}#colS .slv::before{inset:3px}
   #cBot .slot{padding:5px 10px;font-size:13px}#cBot svg{width:17px;height:17px}
   #sheet{top:46px;bottom:8px;left:calc(max(14px,env(safe-area-inset-left)) + 216px)}#sheet .sh{gap:5px;padding:5px 10px 7px}#sheet .sh h3{min-height:30px;font-size:13px;gap:6px}#sheet .sh h3 #shT{max-width:calc(50% - 116px)}#shClose{width:32px;min-height:30px}
   #shTabs button{min-width:78px;padding:4px 10px;font-size:13px}#opts{gap:6px;padding-bottom:4px}#opts .op{padding:4px}#opts .op::before{font-size:11px}#opts .op b{font-size:11px!important}#opts .op .lkc{font-size:10px}
@@ -5543,7 +5541,7 @@ const GSTEPS=[
  {t:'スクラップ',d:'これが所持スクラップだ。出撃して敵を倒せば手に入る',sel:'#scrapG',on:()=>pmClose()},
  {t:'ゼノシャード',d:'その隣の紫の結晶がゼノシャードだ。パーツの強化に使うほか、強化の時間を縮めるのにも使える',sel:'#scrapG'},
  {t:'一覧を閉じる',d:'左上の「‹」で一覧を閉じろ',sel:'#shClose',wait:1},
- {t:'武器スロット',d:'機体の左右のカードは武器。重スロットには重武器、軽スロットには軽武器を積める。緑の「↑」でその場で強化できる。右下の「塗装」で色も変えられる',sel:'#cWL'},
+ {t:'武器スロット',d:'機体の左右のカードは武器。重スロットには重武器、軽スロットには軽武器を積める。右下の「塗装」で色も変えられる',sel:'#cWL'},
  {t:'出撃',d:'準備ができたら「出撃」だ。チュートリアルは「設定」からいつでも見直せる',sel:'#go',last:1}];
 function tutDone(){try{if(localStorage.getItem('rg_tut')!=='1')hpEv('hp_tutorial_done')}catch(e){}try{localStorage.setItem('rg_tut','1')}catch(e){}}
 function startTutorial(){$('tutW').classList.add('hide');GT=null;endDemo();hideAll();TUT={i:0,p:0};sortie(1)}
@@ -5662,7 +5660,7 @@ const navGar=()=>[{rect:navMech,auto:()=>!$('menu').classList.contains('hh')&&!$
 function navGarage(steps){const go=()=>navStart(HH()&&onHome()?[...navGar(),...steps]:steps);if(HH()){if(!onHome()){goHome();setTimeout(go,600)}else go()}else{openGarage();setTimeout(go,300)}}
 function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
   if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミ：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミ：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミ：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミ：準備ができたら「出撃」！'}]));
-  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"] .cUp',t:'ミミ：武器のカードの緑の「↑」を押します'},{sel:'#luY',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「強化」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
+  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shUp',t:'ミミ：「強化」を押してください'},{sel:'#luY',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「強化」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
   else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップしてみましょう'},{sel:'#shEq',t:'ミミ：「装備」を押すと付け替えられます',end:'ミミ：付け替え完了です。「‹」で閉じましょう'}])}
   else if(q.k==='dclaim'){DTAB='d';openDaily();mimi('デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
@@ -5763,10 +5761,10 @@ function spec(k,id){
   const W=WP[id],wt=`重量 ${W.wt}　${W.am?'弾種 '+W.am+'　':''}${W.fo?'威力減衰 '+Math.round(W.fo[0]*M_SCALE)+'m〜'+Math.round(W.fo[1]*M_SCALE)+'m（最低'+Math.round(W.fo[2]*100)+'%）　':''}${W.tr?'腕旋回 '+W.tr+'°/秒　':''}`;if(W.kind==='harpoon')return wt+`威力 ${dN(W.dmg)}・戻り${dN(W.dmg*.6)}（貫通）　射程${Math.round(W.range*M_SCALE)}m`;if(W.cannon)return wt+`威力 ${dN(W.dmg)}（範囲爆発）　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='gun')return wt+`火力 ${dN(W.rate*W.dmg*(W.pel||1)*(W.burst||1))}${W.rmax?'→'+dN(W.rmax*W.dmg):''}/秒　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='beam')return wt+`照射 最大${W.maxT}秒　${dN(W.dps)}/秒　貫通`;if(W.kind==='saw')return wt+`${dN(W.dps)}/秒　近接（範囲${Math.round(W.range*M_SCALE)}m）`;if(W.kind==='laser')return wt+`${dN(W.dps)}/秒　溶解で被ダメ最大+60%　連続${W.heatT}秒`;if(W.kind==='flame')return wt+`${dN(W.dps)}/秒＋炎上${dN(W.burn)}/秒　燃料${W.fuelT}秒　射程${Math.round(W.range*M_SCALE)}m`;if(W.kind==='tesla')return wt+`${dN(W.dmg)}×最大${W.chain+1}体連鎖　射程${Math.round(W.range*M_SCALE)}m`;return wt+`正面ダメージ ${W.cut*100}%カット`}
 function rankBar(src,id,key,label,low){const ids=Object.keys(src),vals=ids.map(k=>src[k][key]),v=src[id][key],sorted=[...vals].sort((a,b)=>low?a-b:b-a),r=sorted.indexOf(v)+1,mn=Math.min(...vals),mx=Math.max(...vals);let f=(v-mn)/((mx-mn)||1);if(low)f=1-f;
   return `<span class="rk"><b>${label}</b><i><s style="width:${(12+88*f).toFixed(0)}%"></s></i><u>${r}位</u></span>`}
-/* a hangar card: place (and 重/軽), the part's picture, level, name, and a ↑ that is green when the part can be levelled up now */
+/* a hangar card: place (and 重/軽), the part's picture, level, name */
 const BUCKET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 9l7-6 8 8-7 7z"/><path d="M5 9c-1 3 1 6 4 8"/><path d="M12 3l-2-2"/><path d="M20 15s2 2.6 2 4a2 2 0 0 1-4 0c0-1.4 2-4 2-4z" fill="currentColor"/></svg>';
 function lvUpSt(kk,id){if(!id||!({W:WP,B:BODY,G:LEGS}[kk]||{})[id])return null;const l=lvOf(kk,id);if(l>=LVMAX)return 'max';if(LVQ&&LVQ.k===kk&&LVQ.id===id)return 'on';return !LVQ&&SCRAP>=LVC[l]&&XSH>=LVX[l]?'ok':'ng'}
-function card(k,label,name,th,lv,tag,up){return `<button class="slot${k[0]==='w'?' w':''}" data-k="${k}"><span class="cH"><small>${label}</small>${tag||''}</span><span class="sth">${th||''}</span><span class="cF">${lv?`<i class="slv">${lv}</i>`:''}<b>${name}</b>${up&&up!=='max'?`<span class="cUp ${up}" role="button" aria-label="強化">↑</span>`:''}</span></button>`}
+function card(k,label,name,th,lv,tag){return `<button class="slot${k[0]==='w'?' w':''}" data-k="${k}"><span class="cH"><small>${label}</small>${tag||''}</span><span class="sth">${th||''}</span><span class="cF">${lv?`<i class="slv">${lv}</i>`:''}<b>${name}</b></span></button>`}
 /* the small picture on a hangar slot: the part's thumbnail, the paint's colours, a dash for an empty weapon slot */
 function slotTh(k,id){if(k==='P'){const c=(PAINT[id]||PAINT.bone).c.map(x=>'#'+x.toString(16).padStart(6,'0'));return `<span class="sw">${c.map(x=>`<i style="background:${x}"></i>`).join('')}</span>`}
   if(k==='I')return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4z"/><path d="M12 8l3.5 2v4L12 16l-3.5-2v-4z"/></svg>`;
@@ -5774,10 +5772,10 @@ function slotTh(k,id){if(k==='P'){const c=(PAINT[id]||PAINT.bone).c.map(x=>'#'+x
 function ldHTML(){const r=ldR(),c=r>1.05?'ov':r>=.9?'ok':'lt',t=r>1.05?'過積載':r>=.9?'適正':'軽量';return `<span class="ldg ${c}"><s style="width:${Math.min(100,r/1.3*100).toFixed(0)}%"></s><u></u></span>${payload()}/${LEGS[cfg.G].cap}<i class="ldt ${c}">${t}</i>`}
 function renderMenu(){
   fixW(!!TRY);saveCfg();
-  $('colL').innerHTML=card('B','ボディ',BODY[cfg.B].n,slotTh('B',cfg.B),lvOf('B',cfg.B),'',lvUpSt('B',cfg.B))+card('G','ドライブ',LEGS[cfg.G].n,slotTh('G',cfg.G),lvOf('G',cfg.G),'',lvUpSt('G',cfg.G));
+  $('colL').innerHTML=card('B','ボディ',BODY[cfg.B].n,slotTh('B',cfg.B),lvOf('B',cfg.B),'')+card('G','ドライブ',LEGS[cfg.G].n,slotTh('G',cfg.G),lvOf('G',cfg.G),'');
   /* weapons: 左… on the left of the mech, 右… on the right (shoulders above arms); a slot named neither goes to the shorter side */
   const sl=BODY[cfg.B].slots.map((c,i)=>({c,i,n:sln(i)})),sd={L:[],R:[]};for(const o of sl.filter(o=>/[左右]/.test(o.n)))sd[/右/.test(o.n)?'R':'L'].push(o);for(const o of sl.filter(o=>!/[左右]/.test(o.n)))sd[sd.L.length<=sd.R.length?'L':'R'].push(o);
-  const wc=o=>{const id=cfg.W[o.i],ok=!!WP[id];return card('w'+o.i,o.n,wpOf(id).n,slotTh('w',id),ok?lvOf('W',id):0,`<em class="cT${o.c==='重'?' h':''}">${o.c==='固'?'固有':o.c}</em>`,ok?lvUpSt('W',id):null)};
+  const wc=o=>{const id=cfg.W[o.i],ok=!!WP[id];return card('w'+o.i,o.n,wpOf(id).n,slotTh('w',id),ok?lvOf('W',id):0,`<em class="cT${o.c==='重'?' h':''}">${o.c==='固'?'固有':o.c}</em>`)};
   for(const k of['L','R']){const a=sd[k].sort((x,y)=>(/肩|上/.test(y.n)?1:0)-(/肩|上/.test(x.n)?1:0)),el=$('cW'+k);el.innerHTML=a.map(wc).join('');el.classList.toggle('one',a.length<2)}
   $('cBot').innerHTML=`<button class="slot" data-k="P">${BUCKET}塗装 ›</button>`+(IMP_ON()?`<button class="slot" data-k="I">${slotTh('I')}インプラント ›</button>`:'');
   stRender();if($('scrapG'))$('scrapG').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString()+(ADMIN?' <small>管理者</small>':'');if($('shScrap'))$('shScrap').innerHTML=SCRI+SCRAP.toLocaleString()+' '+XNI+XSH.toLocaleString();
@@ -5831,7 +5829,7 @@ function shUpSync(id){const u=$('shUp'),kk=pmKK(shK);u.classList.toggle('hide',!
   if(st==='on'){u.dataset.end=LVQ.end;u.classList.add('on');u.innerHTML=`強化中<small>${fmtLeft(LVQ.end-Date.now())}</small>`;return}
   u.classList.toggle('ng',st!=='ok');u.textContent='↑ 強化'}
 $('shUp').addEventListener('click',()=>{const u=$('shUp');if(u.disabled||!SHP)return;luAsk(pmKK(shK),SHP)});
-/* level up on the spot (the ↑ on a card, 強化 in the list): what the next level gives, how long it takes, the price on the button. While another part is levelling up, the window to finish that one opens instead */
+/* level up from the list (強化): what the next level gives, how long it takes, the price on the button. While another part is levelling up, the window to finish that one opens instead */
 let LU=null;function luAsk(kk,id){if(LVQ){rushAsk();return}const T=lvT(kk),o=T[id];if(!o)return;const l=lvOf(kk,id);if(l>=LVMAX)return;LU={kk,id};
   let th='';try{th=genThumbs(kk==='W'?'w':kk,[id])[id]||''}catch(e){}$('luI').innerHTML=th?`<img src="${th}" alt="">`:'';
   $('luT').innerHTML=`<em>Lv.${l}</em>${esc(o.n)} をレベル${l+1}に強化`;
@@ -5852,7 +5850,7 @@ $('shEq').addEventListener('click',()=>{const r=$('opts').querySelector(`.op[dat
   if(pmCur(shK)===v)return;bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;trialSync();renderMenu();buildMech();pmRelist();play('ui',{v:.5});SFX.clank(false)});
 /* the selected part's details (maker, text, level up) open right under its card in the list, not above the list (they pushed the list down) */
 function detPlace(){/* the details live in the part window (pmW) now */const d=$('shDet'),w=$('pmDet');if(d&&w&&d.parentElement!==w)w.appendChild(d)}
-$('menu').addEventListener('click',e=>{const up=e.target.closest('#colS .cUp');if(up){const k=up.closest('.slot').dataset.k,kk=k[0]==='w'?'W':k,id=k[0]==='w'?cfg.W[+k[1]]:cfg[k];luAsk(kk,id);return}const k=e.target.closest('.slot')?.dataset.k;if(k==='I')openImp('gar');else if(k)openSheet(k)});
+$('menu').addEventListener('click',e=>{const k=e.target.closest('.slot')?.dataset.k;if(k==='I')openImp('gar');else if(k)openSheet(k)});
 /* a tap on a row picks it (the left column shows the change); paint you own goes on at once */
 $('opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(!b||b.disabled)return;const v=b.dataset.v;SHP=v;
   if(shK==='P'&&!b.classList.contains('lk')){for(const t in TH)delete TH[t];if(cfg.P!==v)bmEv('part');cfg.P=v;if(v!=='bone')achGet('paint');renderMenu();buildMech();for(const x of $('opts').querySelectorAll('.op'))x.classList.toggle('sel',x===b)}
