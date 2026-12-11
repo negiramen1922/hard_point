@@ -666,6 +666,9 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #colS .slot{display:flex;padding:18px 4px 3px;min-height:0;aspect-ratio:16/10;overflow:hidden}#colS .slot::after{content:none}
 #colS .sth{width:100%;height:100%;background:none}#colS .sth img{transform:scale(1.1)}#colS .slot.w .sth img{transform:none}#colS .sth .sw{width:60%;height:40%}#colS .sth svg{width:40%;height:40%}
 #colS .slot[data-k=P],#colS .slot[data-k=I]{grid-column:1/-1;aspect-ratio:auto;height:50px}#colS .stx{position:absolute;left:5px;right:5px;top:3px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}#colS .stx small{display:block;font:700 12px/1.2 "Zen Kaku Gothic New";color:var(--ink);white-space:nowrap}#colS .stx small em.sk{display:none}#colS .stx b{font-size:0;line-height:1}#colS .slv{margin:0;padding:0;font-size:13px}
+#shLv{flex-basis:100%;margin-top:-4px;font:600 12px "Chakra Petch","Zen Kaku Gothic New";color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#shLv b{color:#6fe08a}#shLv em{font-style:normal;color:var(--acc)}
+#shBar #shUp{flex-direction:column;gap:0;line-height:1.15;border-color:#ffd24a;color:#ffd24a}#shUp small{font:600 10px "Chakra Petch","Zen Kaku Gothic New";display:flex;align-items:center;gap:2px;white-space:nowrap}#shUp small .si{width:11px;height:11px}#shUp.ng{opacity:.55}#shUp.on{border-color:#7fe0ff;color:#7fe0ff}#shUp.shk{animation:ngs .3s}#shUp.hide,#shLv.hide{display:none}
+@media (max-height:500px){#shLv{font-size:10px}#shBar{gap:5px}#shBar button{font-size:12px}#shUp small{font-size:9px}}
 @media (max-height:500px){#menu:not(.hh) #colS .col{gap:4px}#colS .slot{padding:15px 3px 2px}#colS .slot[data-k=P],#colS .slot[data-k=I]{height:40px}#colS .stx small{font-size:10px}#colS .stx b{font-size:0}#colS .slv{font-size:11px}}
 </style>
 </head>
@@ -768,7 +771,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   <div id="stats"></div><div id="mdrag">ドラッグで機体を回転</div>
   <button id="goT">訓練場で試す</button><button id="go">出撃</button>
 </div>
-<div id="sheet" class="hide"><div class="sh"><h3><button id="shClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="shT"></span><span id="shScrap" class="scrapIn"></span><span id="shTabs"><button data-t="own">所持<small id="shNo"></small></button><button data-t="buy">購入<small id="shNb"></small></button></span></h3><div id="shHint">タップすると機体に反映されます（左側で見た目を確認）</div><div id="shSum"></div><div id="shDet" class="hide"></div><div id="opts"></div><div id="shBar"><div id="shPk"></div><button id="shMore">詳しく</button><button id="shEq">装備</button></div></div></div>
+<div id="sheet" class="hide"><div class="sh"><h3><button id="shClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="shT"></span><span id="shScrap" class="scrapIn"></span><span id="shTabs"><button data-t="own">所持<small id="shNo"></small></button><button data-t="buy">購入<small id="shNb"></small></button></span></h3><div id="shHint">タップすると機体に反映されます（左側で見た目を確認）</div><div id="shSum"></div><div id="shDet" class="hide"></div><div id="opts"></div><div id="shBar"><div id="shPk"></div><div id="shLv"></div><button id="shMore">詳しく</button><button id="shUp">強化</button><button id="shEq">装備</button></div></div></div>
 <div id="help" class="hide"><div class="hp"><h3><span>操作方法</span><button id="helpClose" class="hcl" style="background:none;border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 16px;font:700 13px 'Zen Kaku Gothic New'">閉じる</button></h3>
 <div class="hcols">
 <div><h4>PC（キーボード＋マウス）</h4><table>
@@ -5615,7 +5618,7 @@ const navGar=()=>[{rect:navMech,auto:()=>!$('menu').classList.contains('hh')&&!$
 function navGarage(steps){const go=()=>navStart(HH()&&onHome()?[...navGar(),...steps]:steps);if(HH()){if(!onHome()){goHome();setTimeout(go,600)}else go()}else{openGarage();setTimeout(go,300)}}
 function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
   if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミ：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミ：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミ：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミ：準備ができたら「出撃」！'}]));
-  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shMore',t:'ミミ：「詳しく」を押します'},{sel:'#shDet .lvu',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「レベルアップ」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
+  else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shUp',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「強化」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
   else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップしてみましょう'},{sel:'#shEq',t:'ミミ：「装備」を押すと付け替えられます',end:'ミミ：付け替え完了です。「‹」で閉じましょう'}])}
   else if(q.k==='dclaim'){DTAB='d';openDaily();mimi('デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
@@ -5764,9 +5767,20 @@ function shSync(){const o=$('opts'),rows=[...o.querySelectorAll('.op')],buy=rows
   o.classList.toggle('tb',SHT==='buy');$('shNo').textContent=rows.length-buy.length;$('shNb').textContent=buy.length;for(const b of $('shTabs').children)b.classList.toggle('on',b.dataset.t===SHT);
   for(const x of rows)x.classList.toggle('opk',x===r);const e=o.querySelector('.shE');if(e)e.textContent=SHT==='buy'&&!buy.length?'購入できるパーツはありません':'';
   $('shPk').innerHTML=r?`<b>${esc((r.querySelector('b')?.childNodes[0]?.textContent||'').trim())}</b>${r.querySelector('.lvn')?`<i>${r.querySelector('.lvn').textContent}</i>`:''}`:'';
+  shUpSync(r&&!lk&&SHP!=='none'&&shK!=='P'?SHP:null);
   const mo=$('shMore'),eq=$('shEq');mo.disabled=!r||SHP==='none'||shK==='P';
   if(lk){const c=+r.dataset.cost;eq.innerHTML=`${SCRI}${c.toLocaleString()}　購入`;eq.disabled=r.disabled}else{eq.textContent=r&&SHP===cur?'装備中':'装備';eq.disabled=!r||SHP===cur}
   $('shBar').classList.toggle('hide',shK==='P'&&SHT==='own');stRender()}
+/* level up right from the list: the picked part's level line and a 強化 button between 詳しく and 装備 */
+function shUpSync(id){const u=$('shUp'),L=$('shLv'),kk=pmKK(shK);u.classList.toggle('hide',!id);L.classList.toggle('hide',!id);delete u.dataset.end;if(!id)return;
+  const l=lvOf(kk,id),a=lvStat(kk,id,l);u.classList.remove('ng','on');
+  if(l>=LVMAX){L.innerHTML=`${a.n} ${a.v}　<em>最大レベル</em>`;u.disabled=true;u.textContent='最大';return}
+  const b=lvStat(kk,id,l+1);L.innerHTML=`Lv.${l} → ${l+1}　${a.n} ${a.v} → <b>${b.v}</b>`;u.disabled=false;
+  if(LVQ&&LVQ.k===kk&&LVQ.id===id){u.dataset.end=LVQ.end;u.classList.add('on');u.innerHTML=`強化中<small>${fmtLeft(LVQ.end-Date.now())}</small>`;return}
+  const c=LVC[l],x=LVX[l],ok=SCRAP>=c&&XSH>=x&&!LVQ;u.classList.toggle('ng',!ok);u.innerHTML=`強化<small>${SCRI}${c.toLocaleString()}${x?` ${XNI}${x}`:''}・${lvMin(LVT[l])}</small>`}
+$('shUp').addEventListener('click',()=>{const u=$('shUp');if(u.disabled||!SHP)return;const kk=pmKK(shK),id=SHP;if(LVQ){rushAsk();return}
+  if(!lvUp(kk,id)){const l=lvOf(kk,id),m=l<LVMAX?lvShort(LVC[l],LVX[l]):'';if(m)toast(m);u.classList.remove('shk');void u.offsetWidth;u.classList.add('shk');play('clankL',{v:.4});return}
+  play('ui',{v:.7});play('lvUp',{v:.55,rate:.85});renderMenu();buildMech();pmRelist()});
 $('shTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.dataset.t===SHT)return;SHT=b.dataset.t;if(SHT==='own')SHP=pmCur(shK);else{const f=[...$('opts').querySelectorAll('.op.lk')].find(r=>!r.disabled);SHP=f?f.dataset.v:null}shSync();$('opts').parentElement.scrollTop=0;play('ui',{v:.4})});
 $('shMore').addEventListener('click',()=>{if(!SHP||SHP==='none'||$('shMore').disabled)return;pmOpen(shK,SHP);play('ui',{v:.4})});
 $('shEq').addEventListener('click',()=>{const r=$('opts').querySelector(`.op[data-v="${SHP}"]`);if(!r||$('shEq').disabled)return;const v=SHP;
@@ -5856,7 +5870,7 @@ function lvBox0(k,id){if(!isUnl(k,id))return'';const l=lvOf(k,id),a=lvStat(k,id,
   if(LVQ&&LVQ.k===k&&LVQ.id===id){const n=rushN();return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${a.n} ${a.v} → ${b.v}</span>${abl}<em class="lvt" data-end="${LVQ.end}">強化中　残り ${fmtLeft(LVQ.end-Date.now())}</em><button class="lvr${XSH>=n?'':' ng'}">${XNI}${n}　今すぐ完了</button></div>`}
   const c=LVC[l],x=LVX[l];
   const ok=SCRAP>=c&&XSH>=x&&!LVQ,miss=LVQ?'':lvShort(c,x);return `<div class="lvb"><span class="lvn">Lv.${l} → ${l+1}</span><span>${a.n} ${a.v} → ${b.v}</span>${abl}<button class="lvu${ok?'':' ng'}" data-k="${k}" data-id="${id}">${SCRI}${c.toLocaleString()}${x?` ${XNI}${x}`:''}　強化（${lvMin(LVT[l])}）</button>${miss?`<em class="lvs">${miss}</em>`:''}</div>`}
-setInterval(()=>{if(lvTick()){if(typeof renderMenu==='function'&&state==='menu'){renderMenu();const d=$('shDet');if(d&&!d.classList.contains('hide')&&d.dataset.k)showDet(d.dataset.k,d.dataset.id)}}const t=document.querySelector('#shDet .lvt');if(t)t.textContent='強化中　残り '+fmtLeft(+t.dataset.end-Date.now())},1000);
+setInterval(()=>{if(lvTick()){if(typeof renderMenu==='function'&&state==='menu'){renderMenu();const d=$('shDet');if(d&&!d.classList.contains('hide')&&d.dataset.k)showDet(d.dataset.k,d.dataset.id)}}const t=document.querySelector('#shDet .lvt');if(t)t.textContent='強化中　残り '+fmtLeft(+t.dataset.end-Date.now());const u=$('shUp');if(u&&u.dataset.end){const s2=u.querySelector('small');if(s2)s2.textContent=fmtLeft(+u.dataset.end-Date.now())}},1000);
 function showDet(k,id){const d=$('shDet');if(!d)return;d.dataset.k=k;d.dataset.id=id;d.classList.remove('hide');
   if(k[0]==='w'&&WP[id]){const W=WP[id];d.innerHTML=`${wInfo(id)}${lvBox('W',id)}${mkTag('W',id)}<div class="pmd">${W.d}</div>`}
   else if(k==='B'&&BODY[id]){const B=BODY[id],A=ABIL[B.ab];d.innerHTML=`${lvBox('B',id)}${mkTag('B',id)}<div class="pmd">${B.d}</div>`}
