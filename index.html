@@ -8201,7 +8201,9 @@ function rpTexDef(R,t){if(!t)return -1;let id=R.tex.get(t);if(id!=null)return id
 function rpGeoDef(R,g){let id=R.geo.get(g);if(id!=null)return id;id=R.geoN++;R.geo.set(g,id);let d=R.aGeo.get(g);
   if(!d&&g.userData&&g.userData.id&&MESH[g.userData.id]===g)d={md:g.userData.id};
   if(!d){rpCaches();const k=RPC.g.get(g);if(k)d={wg:k}}
-  if(!d&&g.parameters&&THREE[g.type]){let ok=true;for(const k in g.parameters){const v=g.parameters[k];if(v!=null&&typeof v==='object')ok=false}if(ok){d={ty:g.type,p:g.parameters};/* attributes the game added on top of the primitive (e.g. per-instance alpha) */
+  if(!d&&g.parameters&&THREE[g.type]){let ok=true;for(const k in g.parameters){const v=g.parameters[k];if(v!=null&&typeof v==='object')ok=false}/* the game may have moved the vertices (translate / rotate): then the primitive is not what is drawn */
+    if(ok)try{const q=new THREE[g.type](...Object.values(g.parameters)),A=q.attributes.position.array,B=g.attributes.position&&g.attributes.position.array;if(!B||A.length!==B.length)ok=false;else for(let i=0;i<A.length;i++)if(Math.abs(A[i]-B[i])>1e-4){ok=false;break}q.dispose()}catch(e){ok=false}
+    if(ok){d={ty:g.type,p:g.parameters};/* attributes the game added on top of the primitive (e.g. per-instance alpha) */
     for(const k in g.attributes){if(k==='position'||k==='normal'||k==='uv')continue;const at=g.attributes[k];if(at.isInterleavedBufferAttribute)continue;(d.xa=d.xa||{})[k]={s:at.itemSize,n:at.normalized?1:0,x:rpArr(at.array),in:at.isInstancedBufferAttribute?1:0}}
     if(d.xa)R.dyn.push({g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
   if(!d){d={a:{}};let sz=0;for(const k in g.attributes){const at=g.attributes[k];if(at.isInterleavedBufferAttribute)continue;sz+=at.array.byteLength;d.a[k]={s:at.itemSize,n:at.normalized?1:0,x:rpArr(at.array),in:at.isInstancedBufferAttribute?1:0}}
@@ -8209,12 +8211,13 @@ function rpGeoDef(R,g){let id=R.geo.get(g);if(id!=null)return id;id=R.geoN++;R.g
     else{R.dyn.push({g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
   if(g.drawRange&&(g.drawRange.start||g.drawRange.count!==Infinity))d.dr=[g.drawRange.start,g.drawRange.count];
   R.ev.push([R.f,'G',id,d]);return id}
-const RP_MP=['transparent','opacity','blending','side','depthWrite','depthTest','wireframe','vertexColors','fog','toneMapped','alphaTest','size','sizeAttenuation','linewidth','flatShading','rotation','shininess','emissiveIntensity','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','colorWrite','reflectivity','skinning','dashSize','gapSize','scale'];
+const RP_MP=['transparent','opacity','blending','side','depthWrite','depthTest','wireframe','vertexColors','fog','toneMapped','alphaTest','size','sizeAttenuation','linewidth','flatShading','rotation','shininess','emissiveIntensity','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','colorWrite','reflectivity','skinning','dashSize','gapSize','scale','stencilWrite','stencilRef','stencilFunc','stencilFail','stencilZFail','stencilZPass'];
 function rpUniOut(R,u){const o={};for(const k in u){const v=u[k]&&u[k].value;if(typeof v==='number'||typeof v==='boolean')o[k]=v;else if(v&&v.isColor)o[k]={c:[v.r,v.g,v.b]};else if(v&&(v.isVector2||v.isVector3||v.isVector4))o[k]={v:v.toArray()};else if(v&&v.isTexture)o[k]={t:rpTexDef(R,v)};else if(v&&v.isMatrix4)o[k]={m:v.toArray()}}return o}
 function rpMatDef(R,m){let id=R.mat.get(m);if(id!=null)return id;id=R.matN++;R.mat.set(m,id);let d=R.aMat.get(m);if(!d){rpCaches();const k=RPC.m.get(m);if(k)d={wm:k}}
   if(!d){d={ty:m.type};for(const k of RP_MP)if(m[k]!==undefined&&typeof m[k]!=='object')d[k]=m[k];for(const k of['color','emissive','specular'])if(m[k]&&m[k].isColor)d[k]=[m[k].r,m[k].g,m[k].b];
     for(const s of RP_SLOTS)if(m[s]&&m[s].isTexture)d[s]=rpTexDef(R,m[s]);
-    if(m.isShaderMaterial){d.vs=m.vertexShader;d.fs=m.fragmentShader;d.u=rpUniOut(R,m.uniforms);if(m.defines)d.df=m.defines;if(m.extensions)d.ex=m.extensions}}
+    if(m.isShaderMaterial){d.vs=m.vertexShader;d.fs=m.fragmentShader;d.u=rpUniOut(R,m.uniforms);if(m.defines)d.df=m.defines;if(m.extensions)d.ex=m.extensions}
+    /* shader patches the game adds to a built-in material (e.g. smoke's per-puff alpha) go along as source */if(m.onBeforeCompile&&m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile)d.obc=m.onBeforeCompile.toString()}
   R.ev.push([R.f,'M',id,d]);rpMatWatch(R,m,id);return id}
 /* uniforms a material changes over time: shader uniforms, the rig values (ru) and any {value} kept in userData */
 function rpUniList(m){const L=[];const add=(o,p)=>{for(const k in o){const u=o[k];if(u&&typeof u==='object'&&'value'in u&&(typeof u.value==='number'||(u.value&&(u.value.isColor||u.value.isVector2||u.value.isVector3))))L.push([p+k,u])}};
@@ -8337,7 +8340,9 @@ function rpMkMat(V,id){if(V.cache.M[id]!==undefined)return V.cache.M[id];const d
     else if(d.wm){try{m=wpMat(d.wm)}catch(e){m=null}}
     else{const C=THREE[d.ty]||THREE.MeshBasicMaterial;if(d.ty==='ShaderMaterial'||d.ty==='RawShaderMaterial'){const u={};for(const k in d.u){const v=d.u[k];u[k]={value:typeof v!=='object'?v:v.c?new THREE.Color(...v.c):v.v?(v.v.length===2?new THREE.Vector2(...v.v):v.v.length===3?new THREE.Vector3(...v.v):new THREE.Vector4(...v.v)):v.t!=null?rpMkTex(V,v.t):v.m?new THREE.Matrix4().fromArray(v.m):null}}
         m=new C({uniforms:u,vertexShader:d.vs,fragmentShader:d.fs,defines:d.df||{}});if(d.ex)m.extensions=d.ex}else m=new C();
-      for(const k of RP_MP)if(d[k]!==undefined&&k in m)m[k]=d[k];for(const k of['color','emissive','specular'])if(d[k]&&m[k]&&m[k].isColor)m[k].setRGB(...d[k]);for(const s of RP_SLOTS)if(d[s]!=null&&s in m)m[s]=rpMkTex(V,d[s]);m.needsUpdate=true}
+      for(const k of RP_MP)if(d[k]!==undefined&&k in m)m[k]=d[k];for(const k of['color','emissive','specular'])if(d[k]&&m[k]&&m[k].isColor)m[k].setRGB(...d[k]);for(const s of RP_SLOTS)if(d[s]!=null&&s in m)m[s]=rpMkTex(V,d[s]);
+      if(d.obc)try{const fn=(0,eval)('('+d.obc+')');m.onBeforeCompile=function(sh,r){try{fn.call(this,sh,r)}catch(e){}};m.customProgramCacheKey=()=>d.obc}catch(e){}
+      m.needsUpdate=true}
     if(m)V.matW[id]={m,u:rpUniList(m)}}
   return V.cache.M[id]=m}
 /* make (or find) the viewer object for a recorded id */
@@ -8352,7 +8357,7 @@ function rpObj(V,id){const r=V.objs.get(id);if(!r)return null;if(r.o)return r.o;
 function rpBuildAnchor(V,a){if(a.built)return;a.built=true;let root=null;const keepC=rpCtx();RPS.quiet++;
   try{rpSetCtx(a.c||V.D.c0);
     if(a.a==='lv'){/* built when its stage comes: see rpLevel */return}
-    else if(a.a==='mech'){const kc=JSON.stringify(cfg),top0=new Set(scene.children);Object.assign(cfg,JSON.parse(a.cfg));const old=mech;buildMech();root=mech;rpStray(V,top0,root);mech=old;if(old&&!old.parent)scene.add(old);Object.assign(cfg,JSON.parse(kc));V.mechs.push(root)}
+    else if(a.a==='mech'){const kc=JSON.stringify(cfg),top0=new Set(scene.children);Object.assign(cfg,JSON.parse(a.cfg));const old=mech;buildMech();root=mech;try{mechStencil()}catch(e){}rpStray(V,top0,root);mech=old;if(old&&!old.parent)scene.add(old);Object.assign(cfg,JSON.parse(kc));V.mechs.push(root)}
     else if(a.a==='en'){const kp=P.pos.clone();P.pos.set(a.pp[0],0,a.pp[1]);const n0=enemies.length,top0=new Set(scene.children);const keep=RNG;RNG=mkRng(a.sd);
       try{spawn(a.ty,a.pos?new THREE.Vector3(a.pos[0],0,a.pos[1]):null)}finally{RNG=keep;P.pos.copy(kp)}
       const e=enemies.length>n0?enemies.pop():null;root=e&&e.m;rpStray(V,top0,root)}}
