@@ -229,6 +229,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pk{width:min(860px,98vw);max-height:100%;overflow:auto;touch-action:pan-y}
 .pk h3{margin:0 0 8px;text-align:center;font:700 clamp(18px,4vh,26px)/1.2 "Zen Kaku Gothic New";letter-spacing:.08em}
 .pk h3 small{display:block;font:700 12px "Chakra Petch";color:var(--acc);letter-spacing:.2em}
+#pkR{font:700 13px "Zen Kaku Gothic New";color:var(--ink);background:#2a2019;border:1px solid var(--line);padding:8px 18px;min-height:40px;cursor:pointer}#pkR:disabled{opacity:.4;cursor:default}.pkr{text-align:center;margin-top:10px}
 #pkC{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .pc{text-align:left;background:linear-gradient(#2a2019,#1d1611);border:1px solid var(--line);border-top:3px solid var(--acc);color:var(--dim);padding:10px 12px;min-height:44px;cursor:pointer;font:500 13px/1.45 "Zen Kaku Gothic New"}
 .pc:active{transform:scale(.98)}
@@ -826,7 +827,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 </table>
 <p class="hnote">照準は画面中央付近の敵に自動でロックします。胴体がその敵の方を向ききると正確に当たります。ビームは長押しでチャージ→離して照射。</p></div>
 </div></div></div>
-<div id="pick" class="hide"><div class="pk"><h3 id="pkT"></h3><div id="pkC"></div></div></div>
+<div id="pick" class="hide"><div class="pk"><h3 id="pkT"></h3><div id="pkC"></div><div class="pkr"><button id="pkR" type="button">引き直し（残り1）</button></div></div></div>
 <div id="over" class="hide"><div class="card rs"><div class="rsL" id="rMech"><div class="mvH" id="rMV"><span class="mvHint">ドラッグで回転</span></div><span class="rsTag" id="rTag"></span></div><div class="rsR"><h2>機体大破</h2><p id="res"></p><div class="loH" id="rLoH">LOADOUT</div><dl class="lo" id="rLo"></dl><div class="upl" id="upl"></div><div class="row"><button class="pbtn main" id="again"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6M7 17h10"/></svg>格納庫へ</button><button class="pbtn" id="overHome"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>ホームへ</button><button class="pbtn hide" id="ovHBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>戦歴へ</button><button class="pbtn hide" id="ovHUse"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10l9-6 9 6v10"/><path d="M7 20v-6h10v6M7 17h10"/></svg><span>この機体を使う</span></button><button class="pbtn" id="overShare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg>共有</button></div></div></div></div>
 <div id="rot"><svg viewBox="0 0 84 84" fill="none" stroke="#efe8da" stroke-width="4"><rect x="26" y="8" width="32" height="56" rx="5"/><path d="M14 58a34 34 0 0 0 42 18" stroke="#ff5a1f"/><path d="M50 70l7 6-8 4" stroke="#ff5a1f"/></svg><p>スマホを横持ちにしてください</p></div>
 
@@ -5487,7 +5488,7 @@ let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
 function refit(){for(const a of arms){if(a.brk)a.brk.rotation.x=0;if(a.W.mag)a.ammo=magOf(a);a.rl=0;a.rf=0;if(a.fuel!=null)a.fuel=1;a.heat=0;a.oh=false;a.cd=0;a.dumped=a.loaded=false;if(a.w)a.w.rotation.set(0,0,a.wr0||0);if(a.mag&&a.magHome){a.mag.position.copy(a.magHome);a.mag.visible=!a.sculpt}if(a.srd)a.srd.forEach(m=>m.visible=true)}
   for(const k of['body','leg']){const st=AB[k];if(!st)continue;st.cd=0;if(k==='leg')st.ch=legStock()}}
-function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop()}
+function startStage(n){arenaBoss=false;pkRR=1;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop()}
 function nextWave(){
   if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop()},`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
@@ -7133,17 +7134,25 @@ function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(
 function hitMul(e){let m=1;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
 function aoe(pos,r,dmg,src){propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0)continue;const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r));gTag(e,'HE',q);e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
-function openPick(rare,cb){
-  const pool=UP.filter(u=>!!u.rare===!!rare&&(!u.ok||u.ok())&&(PK[u.id]||0)<(u.max||2));
-  const extra=rare&&pool.length<3?UP.filter(u=>!u.rare&&(!u.ok||u.ok())&&(PK[u.id]||0)<(u.max||2)):[];
+let pkRR=1,pkRare=false,pkCh=[];/* one redraw of the three cards per stage (reset in startStage) */
+function pickDraw(rare,ex){const ok=u=>(!u.ok||u.ok())&&(PK[u.id]||0)<(u.max||2)&&!(ex&&ex.includes(u.id));
+  const pool=UP.filter(u=>!!u.rare===!!rare&&ok(u));
+  const extra=rare&&pool.length<3?UP.filter(u=>!u.rare&&ok(u)):[];
   const all=pool.concat(extra),ch=[];
   while(ch.length<3&&all.length){let tot=0;const w=all.map(u=>{const v=(u.tag!=='共通'&&!u.rare?1.6:1);tot+=v;return v});let x=rnd()*tot,i=0;while(i<w.length-1&&x>w[i]){x-=w[i];i++}ch.push(all.splice(i,1)[0])}
+  return ch}
+function pickShow(ch){pkCh=ch;
+  $('pkC').innerHTML=ch.map(u=>`<button class="pc${u.rare?' rare':''}" data-id="${u.id}"><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb"><i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}${PK[u.id]?`<br><em>取得済み ${PK[u.id]} / ${u.max||2}</em>`:`<br><em style="color:var(--dim)">最大 ${u.max||2} 回</em>`}</span></button>`).join('');
+  const r=$('pkR');if(r){r.textContent='引き直し（残り'+pkRR+'）';r.disabled=pkRR<=0}}
+function openPick(rare,cb){
+  const ch=pickDraw(rare);
   if(!ch.length){cb();return}
   state='pick';inp.all=false;inp.w.fill(false);mb=false;mb2=false;try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()}catch(e){}joy.x=joy.y=0;pickCb=cb;
   $('pkT').innerHTML=rare?'<small>PRIORITY SUPPLY</small>母艦より特別補給便 ― 1つ選んで装着':'<small>SUPPLY DROP</small>母艦より補給物資 ― 1つ選んで装着';
-  $('pkC').innerHTML=ch.map(u=>`<button class="pc${u.rare?' rare':''}" data-id="${u.id}"><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb"><i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}${PK[u.id]?`<br><em>取得済み ${PK[u.id]} / ${u.max||2}</em>`:`<br><em style="color:var(--dim)">最大 ${u.max||2} 回</em>`}</span></button>`).join('');
+  pkRare=rare;pickShow(ch);
   $('pick').classList.remove('hide');play('ui',{v:.6});
 }
+$('pkR').addEventListener('click',e=>{e.stopPropagation();if(state!=='pick'||pkRR<=0)return;const ex=pkCh.map(u=>u.id);let ch=pickDraw(pkRare,ex);if(ch.length<3){/* too few others left: keep some of the shown ones */const more=pickDraw(pkRare).filter(u=>!ch.includes(u));while(ch.length<3&&more.length)ch.push(more.shift())}if(!ch.length)return;pkRR--;play('ui',{v:.7});pickShow(ch)});
 $('pkC').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||state!=='pick')return;const u=UP.find(x=>x.id===b.dataset.id);PK[u.id]=(PK[u.id]||0)+1;u.f();$('pick').classList.add('hide');play('ui',{v:.7});state='play';if(matchMedia('(pointer:fine)').matches){try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(err){}}const cb=pickCb;pickCb=null;if(cb)cb()});
 const RLS={
  gat:{drop:['magRel',{v:1.4,rate:.95}],ins:['magIn',{v:1.5,rate:.95}],seq:[]},

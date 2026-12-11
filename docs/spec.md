@@ -219,6 +219,7 @@ python3 -m http.server 8000
 | 2026-12-11 | FROST HARBOR を時間で公開：`HB_AT`（2026-12-11 17:00 JST）を過ぎて読み込んだページは `MAPS` の harbor が `rel:true`、`WIP.harborModel`・`ranModel` が false（モデルも読む）。開いたまま時間を過ぎたらホームに案内。お知らせは `at` を過ぎるまで出さない（`newsLoad`） |
 | 2026-12-11 | 氷床 `iceTex` に描き足し：氷の板（320px のボロノイをぼかして色むら）、深い水のたまり、継ぎ目（太い線）、閉じ込められた鎖・影、泡の列、雪の筋。近くの質感は `iceDetTex`（512px、16回くり返し）を薄く重ねる（円1枚ぶん描画が増える） |
 | 2026-12-11 | 紹介ページに FROST HARBOR を追加：トップのマップ欄（`about/img/harbor.jpg`）、マップ（ステージ1〜3・映像 `img/map/harbor.*`）、敵（Mjöll・Drífa・Kólga・Rán・AEGIR・BALDR・NAGLFAR、映像 `img/enemy/{mjoll,drifa,kolga,manta,crab,whale,naglfar}.*`）。映像は `tools/pv-harbor.js` の `amap`・`e:<種類>`・`b:<ステージ>:…` で撮影 |
+| 2026-12-11 | 補給の強化カードに引き直し：`pkRR`（ステージごとに1回、`startStage` で1に戻す）。`pickDraw(rare,除外id)` で3枚を引き、`#pkR` ボタンで今の3枚を除いて引き直す |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
