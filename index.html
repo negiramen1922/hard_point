@@ -5703,7 +5703,7 @@ function navGarage(steps){const go=()=>navStart(HH()&&onHome()?[...navGar(),...s
 function bmGo(i){const q=BMQ[i];if(!q)return;$('dlyW').classList.add('hide');play('ui',{v:.5});const toHome=f=>{if(!onHome()){goHome();setTimeout(f,500)}else f()};
   if(q.k==='sortie'||q.k==='stage'||q.k==='kill'||q.k==='mclr')toHome(()=>navStart([{sel:['#hSortie','#go'],t:'ミミ：「出撃」を押してください'},{sel:'#ssList .sc[data-map="deadcity"]',t:'ミミ：DEAD CITY を選びましょう'},{sel:'#sdDif .sdD[data-d="0"]',t:'ミミ：難易度は NORMAL です'},{sel:'#sdGo',t:'ミミ：準備ができたら「出撃」！'}]));
   else if(q.k==='lv'){navGarage([{sel:'.slot[data-k="w0"]',t:'ミミ：装備している1番目の武器を開きます'},{sel:'#shUp',t:'ミミ：「強化」を押してください'},{sel:'#luY',t:()=>{let c=0;try{c=LVC[lvOf('W',cfg.W[0])]||0}catch(e){}return SCRAP<c?`ミミ：強化にはスクラップ ${c} が必要です。出撃して集めてから押しましょう`:'ミミ：「強化」を押してください'},ok:()=>!!LVQ,end:'ミミ：強化を開始しました。武器が強くなります'}])}
-  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップしてみましょう'},{sel:'#shEq',t:'ミミ：「装備」を押すと付け替えられます',end:'ミミ：付け替え完了です。左上の「戻る」で閉じましょう'}])}
+  else if(q.k==='part'){navGarage([{sel:'.slot[data-k="B"]',t:'ミミ：「ボディ」を開いてみましょう'},{sel:'#opts .op:not(.sel):not(.lk)',t:'ミミ：別のパーツをタップしてみましょう'},{sel:'#shEq',t:'ミミ：「装備」を押すと付け替えられます',end:'ミミ：付け替え完了です'}])}
   else if(q.k==='dclaim'){DTAB='d';openDaily();mimi('デイリーミッションを達成したら「受け取る」を押してください')}}
 // ===== add to home screen =====
 let a2Evt=null;const a2Std=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
@@ -5890,7 +5890,7 @@ $('shDone').addEventListener('click',()=>{closeSheet();play('ui',{v:.4})});
 $('shMore').addEventListener('click',()=>{if(!SHP||SHP==='none'||$('shMore').disabled)return;pmOpen(shK,SHP);play('ui',{v:.4})});
 $('shEq').addEventListener('click',()=>{const r=$('opts').querySelector(`.op[data-v="${SHP}"]`);if(!r||$('shEq').disabled)return;const v=SHP;
   if(r.classList.contains('lk')){const c=+r.dataset.cost;buyAsk(r,c,()=>doBuy(r,c,v));return}
-  if(pmCur(shK)===v)return;bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;trialSync();renderMenu();buildMech();pmRelist();play('ui',{v:.5});SFX.clank(false)});
+  if(pmCur(shK)===v)return;bmEv('part');if(shK[0]==='w')cfg.W[+shK[1]]=v;else cfg[shK]=v;trialSync();renderMenu();buildMech();pmRelist();play('ui',{v:.5});SFX.clank(false);/* equipping goes straight back to the hangar (no need to press 戻る each time) */if(shK!=='P')setTimeout(closeSheet,250)});
 /* the selected part's details (maker, text, level up) open right under its card in the list, not above the list (they pushed the list down) */
 function detPlace(){/* the details live in the part window (pmW) now */const d=$('shDet'),w=$('pmDet');if(d&&w&&d.parentElement!==w)w.appendChild(d)}
 $('menu').addEventListener('click',e=>{if(e.target.closest('#stIm')){openImp('gar');play('ui',{v:.4});return}const k=e.target.closest('.slot')?.dataset.k;if(k==='I')openImp('gar');else if(k)openSheet(k)});
@@ -6001,7 +6001,7 @@ function pmRelist(){const sc=$('opts').parentElement.scrollTop;openSheet(shK);$(
 $('pmX').addEventListener('click',pmClose);/* any window: a tap on the dark backdrop outside it goes back (its back / close button), like the part window */document.addEventListener('click',e=>{const o=e.target;if(!o.classList||!o.classList.contains('ovl')||o.id==='pmW')return;const b=o.querySelector('.bk')||o.querySelector('#xfNo,#shrClose,#abX,#rushN,#buyN,#imaN,#nmNo,#tgN,#a2Later,#lvOk,#dlOk,#rfOk,#lbOk');if(b&&b.offsetParent&&!b.disabled)b.click()});$('pmW').addEventListener('click',e=>{if(e.target===$('pmW'))pmClose()});
 $('pmEq').addEventListener('click',()=>{if(!PM)return;const {k,id}=PM,kk=pmKK(k);if(pmCur(k)===id)return;
   if(!isUnl(kk,id)&&!TRY)TRY=JSON.stringify({B:cfg.B,G:cfg.G,A:cfg.A,P:cfg.P,W:cfg.W.slice()});
-  bmEv('part');if(k[0]==='w')cfg.W[+k[1]]=id;else cfg[k]=id;trialSync();renderMenu();buildMech();pmRelist();pmClose();play('ui',{v:.5});SFX.clank(false)});
+  bmEv('part');if(k[0]==='w')cfg.W[+k[1]]=id;else cfg[k]=id;trialSync();renderMenu();buildMech();pmRelist();pmClose();if(k!=='P'&&!$('sheet').classList.contains('hide'))setTimeout(closeSheet,250);play('ui',{v:.5});SFX.clank(false)});
 $('pmBuy').addEventListener('click',()=>{if(!PM)return;const {k,id}=PM,kk=pmKK(k);if(isUnl(kk,id))return;const c=COST[kk][id];if(SCRAP<c)return;
   SCRAP-=c;UNL.push(kk+':'+id);achGet('buy');saveScrap();play('ui',{v:.7});play('lvUp',{v:.7});trialSync();renderMenu();pmRelist();showDet(k,id);pmHead()});
 /* leaving the hangar with a part that is not owned: buy everything mounted, or put those parts back */
