@@ -124,16 +124,7 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--mute);fo
   </section>
 
   <div id="list"></div>
-  <p class="cap">ステージごとのエイリアンは NORMAL のもの。映像の機体は DEAD CITY が Lancelot（Centaur）、SCORCHED DUNES が Legion（Strider）です。</p>
-
-  <section class="soon" id="harbor">
-    <div class="ph"><b>COMING SOON</b><span class="st">近日公開</span></div>
-    <div class="bd">
-      <h2>FROST HARBOR</h2>
-      <div class="jp">凍てつく港</div>
-      <p>氷霧に包まれた港。新たな脅威が海から迫る。</p>
-    </div>
-  </section>
+  <p class="cap">ステージごとのエイリアンは NORMAL のもの。映像の機体は DEAD CITY が Lancelot（Centaur）、SCORCHED DUNES が Legion（Strider）、FROST HARBOR が Vanguard（Strider）です。</p>
 
   <section class="dif" id="difficulty">
     <div class="en">DIFFICULTY</div>
@@ -170,10 +161,14 @@ footer{border-top:1px solid var(--line);padding:20px 0 30px;color:var(--mute);fo
     {id:'desert',n:'SCORCHED DUNES',j:'灼熱砂漠',d:'メサが立ち並ぶ灼熱の砂漠。素早い蠍型エイリアンと、火山を背負った主が待つ。',s:[
       ['Skoll の群れが主役。途中から Logi、終盤には Svalinn も現れる。','hrungnir','HRUNGNIR'],
       ['Dvalin が群れで加わり、Huginn と Muspel も少し現れる。','nidhogg','NIDHOGG'],
-      ['Svalinn が2〜3体ずつ、Ullr の3体チームも現れる。','turtle','SURTR']]}
+      ['Svalinn が2〜3体ずつ、Ullr の3体チームも現れる。','turtle','SURTR']]},
+    {id:'harbor',n:'FROST HARBOR',j:'凍結港湾',d:'雪と氷に閉ざされた港。ときどき吹雪が視界をさえぎる。氷の上を滑る鳥、空を舞う雪虫、バリアをまとった巨大な飛行体など、港だけのエイリアンが迫る。',s:[
+      ['Mjöll の群れが主役。Drífa と Kólga、上空には Rán も現れ、Surtling と Draugr も少し混じる。','crab','AEGIR'],
+      ['同じ顔ぶれで数が増え、Kólga と Rán も多くなる。','whale','BALDR'],
+      ['さらに数が増え、Kólga は1波に最大12体、Rán は最大5体まで現れる。','naglfar','NAGLFAR']]}
   ];
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-  document.getElementById('jump').innerHTML=M.map(function(m){return '<li><a href="#'+m.id+'">'+m.n+'</a></li>'}).join('')+'<li><a href="#harbor">FROST HARBOR</a></li><li><a href="#difficulty">難易度</a></li>';
+  document.getElementById('jump').innerHTML=M.map(function(m){return '<li><a href="#'+m.id+'">'+m.n+'</a></li>'}).join('')+'<li><a href="#difficulty">難易度</a></li>';
   document.getElementById('list').innerHTML=M.map(function(m){
     return '<section class="mp" id="'+m.id+'"><div class="hd"><div class="vid" style="background-image:url(img/map/'+m.id+'.jpg)"><video muted loop playsinline preload="none" poster="img/map/'+m.id+'.jpg" aria-label="'+m.n+'の戦闘の映像"><source src="img/map/'+m.id+'.mp4" type="video/mp4"></video><span class="st">公開中</span></div>'+
       '<div class="tx"><h2>'+m.n+'</h2><div class="jp">'+m.j+'</div><p>'+esc(m.d)+'</p></div></div>'+
