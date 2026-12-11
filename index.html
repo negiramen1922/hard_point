@@ -649,6 +649,17 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   #sheet{top:46px;bottom:8px;width:250px}.sh h3{font-size:13px;gap:6px}#shClose{width:32px;min-height:30px}#shTabs button{font-size:13px;padding:4px 0}
   #opts .op{grid-template-columns:44px minmax(0,1fr);column-gap:8px;padding:3px 6px}#opts .op .th{width:44px;height:32px}#opts .op b{font-size:13px!important}#opts .op .srw,#opts .op .wi{font-size:11px}
   #shBar{margin-top:6px;padding:6px 12px 8px}#shBar button{min-height:36px;font-size:13px}}
+
+/* the list as a grid of pictures only (the name of the picked one sits over the buttons; the left column shows its numbers) */
+#opts{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#opts .shE{grid-column:1/-1}
+#opts .op{display:flex!important;flex-direction:column;align-items:stretch;padding:4px;font-size:0;line-height:0;aspect-ratio:4/3.4}
+#opts .op .th{width:100%;height:auto;flex:1;min-height:0;object-fit:contain}#opts .op img.th{transform:scale(1.1)}#opts .op.pc2 img.th{transform:scale(1.45);transform-origin:50% 55%}#opts .op .th.nw{font-size:26px;line-height:1}#opts .op .th.sw{flex:1}
+#opts .op b{position:absolute;left:4px;top:4px;margin:0;padding:0;font-size:0!important;line-height:1}#opts .op b .lvn{margin:0;font-size:10px;background:rgba(20,16,12,.8)}#opts .op b i{display:none}
+#opts .op .srw,#opts .op .wi,#opts .op em,#opts .op .abl{display:none}
+#opts .op .lkc{margin:2px 0 0;justify-content:center;font-size:11px;line-height:1.2;white-space:nowrap;overflow:hidden}#opts .op .lkc svg{width:12px;height:12px}
+#opts .op.sel::after{content:"装備中";top:4px;right:4px;padding:1px 4px;background:rgba(20,16,12,.8);font-size:10px;line-height:1.3}
+#shBar{flex-wrap:wrap}#shPk{flex-basis:100%;display:flex;align-items:baseline;gap:8px;min-height:20px;white-space:nowrap;overflow:hidden}#shPk b{font:700 16px "Zen Kaku Gothic New";color:var(--ink);overflow:hidden;text-overflow:ellipsis}#shPk i{font:700 12px "Chakra Petch";font-style:normal;color:var(--acc)}
+@media (max-height:500px){#opts{gap:4px}#opts .op{padding:3px}#opts .op .lkc{font-size:10px}#shPk b{font-size:13px}#shPk{min-height:16px}}
 </style>
 </head>
 <body>
@@ -750,7 +761,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   <div id="stats"></div><div id="mdrag">ドラッグで機体を回転</div>
   <button id="goT">訓練場で試す</button><button id="go">出撃</button>
 </div>
-<div id="sheet" class="hide"><div class="sh"><h3><button id="shClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="shT"></span><span id="shScrap" class="scrapIn"></span><span id="shTabs"><button data-t="own">所持<small id="shNo"></small></button><button data-t="buy">購入<small id="shNb"></small></button></span></h3><div id="shHint">タップすると機体に反映されます（左側で見た目を確認）</div><div id="shSum"></div><div id="shDet" class="hide"></div><div id="opts"></div><div id="shBar"><button id="shMore">詳しく</button><button id="shEq">装備</button></div></div></div>
+<div id="sheet" class="hide"><div class="sh"><h3><button id="shClose" aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="shT"></span><span id="shScrap" class="scrapIn"></span><span id="shTabs"><button data-t="own">所持<small id="shNo"></small></button><button data-t="buy">購入<small id="shNb"></small></button></span></h3><div id="shHint">タップすると機体に反映されます（左側で見た目を確認）</div><div id="shSum"></div><div id="shDet" class="hide"></div><div id="opts"></div><div id="shBar"><div id="shPk"></div><button id="shMore">詳しく</button><button id="shEq">装備</button></div></div></div>
 <div id="help" class="hide"><div class="hp"><h3><span>操作方法</span><button id="helpClose" class="hcl" style="background:none;border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 16px;font:700 13px 'Zen Kaku Gothic New'">閉じる</button></h3>
 <div class="hcols">
 <div><h4>PC（キーボード＋マウス）</h4><table>
@@ -5745,6 +5756,7 @@ function openSheet(k){
 function shSync(){const o=$('opts'),rows=[...o.querySelectorAll('.op')],buy=rows.filter(r=>r.classList.contains('lk')),cur=pmCur(shK),r=rows.find(x=>x.dataset.v===SHP),lk=r&&r.classList.contains('lk');
   o.classList.toggle('tb',SHT==='buy');$('shNo').textContent=rows.length-buy.length;$('shNb').textContent=buy.length;for(const b of $('shTabs').children)b.classList.toggle('on',b.dataset.t===SHT);
   for(const x of rows)x.classList.toggle('opk',x===r);const e=o.querySelector('.shE');if(e)e.textContent=SHT==='buy'&&!buy.length?'購入できるパーツはありません':'';
+  $('shPk').innerHTML=r?`<b>${esc((r.querySelector('b')?.childNodes[0]?.textContent||'').trim())}</b>${r.querySelector('.lvn')?`<i>${r.querySelector('.lvn').textContent}</i>`:''}`:'';
   const mo=$('shMore'),eq=$('shEq');mo.disabled=!r||SHP==='none'||shK==='P';
   if(lk){const c=+r.dataset.cost;eq.innerHTML=`${SCRI}${c.toLocaleString()}　購入`;eq.disabled=r.disabled}else{eq.textContent=r&&SHP===cur?'装備中':'装備';eq.disabled=!r||SHP===cur}
   $('shBar').classList.toggle('hide',shK==='P'&&SHT==='own');stRender()}
