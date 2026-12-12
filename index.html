@@ -3167,6 +3167,13 @@ function sClick(c,b,t,v,f){v=v||1;f=f||3200;eN(c,b,t,{type:'highpass',f:5000,v:.
 function sClunk(c,b,t,v){v=v||1;eN(c,b,t,{type:'highpass',f:3000,v:.6*v,d:.004});eN(c,b,t,{f:900,q:3,v:.9*v,d:.02});modal(c,b,t,620,.08*v,.06,[1,1.7,2.6]);eO(c,b,t,{f:160,f1:90,v:.4*v,d:.04})}
 function sSlam(c,b,t,v){v=v||1;eN(c,b,t,{type:'highpass',f:2500,v:.9*v,d:.006});eN(c,b,t,{f:1400,q:1.5,v:v,d:.03});modal(c,b,t,1150,.18*v,.12,[1,1.48,2.31,3.1]);modal(c,b,t,2600,.08*v,.06,[1,1.7]);eO(c,b,t,{f:140,f1:70,v:.8*v,d:.06});eN(c,b,t,{buf:bB,type:'lowpass',f:500,v:.6*v,d:.05})}
 const sE1=[[.11,.3,5000],[.22,.14,3500]],sES=[[.08,.18,4000]];
+/* rough voice: noise buzzed at the pitch (like vocal folds) through moving formants -> growls and roars without a synth tone */
+function sRoar(c,d,t,o){const n=c.createBufferSource();n.buffer=o.buf||nB;n.loop=true;const am=c.createGain();am.gain.value=.5;const os=c.createOscillator();os.type=o.wave||'sawtooth';const P=o.p;os.frequency.setValueAtTime(P[0][1],t);for(const [tt,f] of P.slice(1))os.frequency.exponentialRampToValueAtTime(f,t+tt);
+  const og=c.createGain();og.gain.value=o.depth||.5;os.connect(og);og.connect(am.gain);
+  if(o.jit){const j=c.createBufferSource();j.buffer=nB;j.loop=true;const jl=c.createBiquadFilter();jl.type='lowpass';jl.frequency.value=o.jit[0];const jg=c.createGain();jg.gain.value=o.jit[1];j.connect(jl);jl.connect(jg);jg.connect(os.frequency);j.start(t);j.stop(t+o.d+.2)}
+  n.connect(am);const env=c.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(o.v,t+(o.a||.03));env.gain.setValueAtTime(o.v,t+o.d*(o.hold||.55));env.gain.linearRampToValueAtTime(0,t+o.d);am.connect(env);
+  for(const F of o.F){const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(F[0],t);if(F[3])for(const [tt,ff] of F[3])bp.frequency.exponentialRampToValueAtTime(ff,t+tt);bp.Q.value=F[1];const gg=c.createGain();gg.gain.value=F[2];env.connect(bp);bp.connect(gg);gg.connect(d)}
+  n.start(t);os.start(t);n.stop(t+o.d+.05);os.stop(t+o.d+.05)}
 function steady(c,d,node,v){const g=c.createGain();g.gain.value=v;node.connect(g);g.connect(d);node.start(0);return g}
 const DEF=[
  ['mfire',3,.5,(c,o)=>{const b=chain(c,o,1.4,1,.18,4000),t=.003;eN(c,b,t,{f:1100*vr(.1),f1:3200,fd:.1,q:.8,v:.85,a:.004,d:.09});eN(c,b,t,{buf:bB,type:'lowpass',f:520,v:.6,d:.08});eO(c,b,t,{f:120*vr(.08),f1:55,v:.45,d:.08});eN(c,b,t+.03,{f:2600,f1:900,fd:.3,q:.6,v:.35,a:.02,d:.2})}],
@@ -3308,10 +3315,13 @@ const DEF=[
  ['thrust',2,1.4,(c,o)=>{const b=chain(c,o,1.7,1.3,.25,3000),t=.005,fl=c.createGain();fl.gain.value=.75;fl.connect(b);const lf=c.createOscillator();lf.frequency.value=26;const lg=c.createGain();lg.gain.value=.25;lf.connect(lg);lg.connect(fl.gain);lf.start(0);
    eN(c,fl,t,{buf:bB,type:'lowpass',f:220,f1:2600,fd:.12,v:1,a:.02,h:.1,d:.5});eN(c,fl,t,{f:1500,q:.5,v:.45,a:.02,d:.4});eO(c,b,t,{f:90,f1:40,v:.8,d:.18})}],
  ['missile',3,1.3,(c,o)=>{const b=chain(c,o,1.4,1.2,.3,3500),t=.005;eN(c,b,t,{type:'highpass',f:1500,v:.6,d:.01});eO(c,b,t,{f:140,f1:60,v:.6,d:.08});eN(c,b,t,{f:350,f1:3200,fd:.5,q:1,v:.7,a:.03,d:.5});eN(c,b,t,{type:'highpass',f:4000,v:.2,a:.05,d:.6})}],
- ['beamFire',2,1.8,(c,o)=>{const b=chain(c,o,1.8,1.6,.4,4000),t=.005;eO(c,b,t,{type:'sawtooth',f:2600,f1:110,fd:.35,v:.22,d:.35});eN(c,b,t,{f:7000,f1:300,fd:.6,q:1.5,v:.7,d:.5});eO(c,b,t,{f:95,f1:28,fd:.7,v:1,d:.7});
-   for(let k=0;k<18;k++)eN(c,b,t+rnd()*.5,{type:'highpass',f:3000+rnd()*4000,v:.08+rnd()*.12,d:.01})}],
- ['hurt',2,1.2,(c,o)=>{const b=chain(c,o,2,1,.2,2500),t=.005;modal(c,b,t,170*vr(.08),.45,.7);eN(c,b,t,{f:900,q:.6,v:.8,d:.12});eO(c,b,t,{f:100,f1:40,v:1,d:.2});eN(c,b,t+.02,{type:'highpass',f:6000,v:.12,a:.02,d:.35})}],
- ['block',2,1.6,(c,o)=>{const b=chain(c,o,1.3,1.2,.3,5000),t=.005;modal(c,b,t,640*vr(.05),.4,1);eN(c,b,t,{type:'highpass',f:3000,v:.6,d:.01});eO(c,b,t,{f:300,f1:150,v:.3,d:.05})}],
+ /* Solar Lance: a charge whine, then a heavy 'ドォン' and a low beam that rumbles on (also used, slower, when a boss fires its big beam) */
+ ['beamFire',2,2.8,(c,o)=>{const b=chain(c,o,2,2.2,.4,4000,[[.25,.25,1800],[.5,.12,1200]]),t=.004;for(const m of[1,1.5])eO(c,b,t,{f:300*m,f1:1600*m,fd:.45,v:.08,a:.4,d:.02});eN(c,b,t,{f:500,f1:4000,fd:.45,q:3,v:.15,a:.42,d:.02});const T=t+.45;
+   eN(c,b,T,{type:'highpass',f:2500,v:1,d:.02});eO(c,b,T,{f:75,f1:30,v:.9,d:.7});eN(c,b,T,{buf:bB,type:'lowpass',f:1800,f1:150,fd:1.2,v:.9,d:.6,h:.3});
+   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(3200,T);lp.frequency.exponentialRampToValueAtTime(600,T+1.6);lp.connect(b);for(const m of[1,1.008,2.004])eO(c,lp,T,{type:'sawtooth',f:98*m,v:.12,a:.01,h:.9,d:.35})}],
+ /* hit on your own armour: a dull 'ガンッ' with a little static (no voice) */['hurt',2,1,(c,o)=>{const b=chain(c,o,2,.7,.12,5000),t=.003;eN(c,b,t,{type:'highpass',f:3000,v:.7,d:.006});eN(c,b,t,{f:800,q:1,v:1,d:.05});modal(c,b,t,420*vr(.06),.2,.12,[1,1.37,2.2]);eO(c,b,t,{f:110,f1:45,v:1,d:.12});
+   for(let k=0;k<6;k++)eN(c,b,t+.05+k*.03,{f:2000+rnd()*3000,q:3,v:.12,d:.01})}],
+ /* physical shield block: a high metal 'ガィン' with sparks */['block',2,1.2,(c,o)=>{const b=chain(c,o,2,.8,.16,7000),t=.003;eN(c,b,t,{type:'highpass',f:3000,v:.9,d:.006});modal(c,b,t,880*vr(.05),.2,.25,[1,1.47,2.09,2.66]);eO(c,b,t,{f:140,f1:70,v:.7,d:.06});for(let k=0;k<10;k++)eN(c,b,t+rnd()*.12,{f:4000+rnd()*4000,q:5,v:.15+rnd()*.15,d:.003})}],
  ['bhit',2,.9,(c,o)=>{const b=chain(c,o,1.2,1.2,.45,6000),t=.005;eO(c,b,t,{f:1500,f1:1100,v:.4,d:.3});eO(c,b,t,{f:2250,f1:1650,v:.2,d:.25});eN(c,b,t,{type:'highpass',f:5000,v:.25,d:.05})}],
  ['bup',1,1.4,(c,o)=>{const b=chain(c,o,1.3,1.1,.25,9000,sE1),t=.005;eO(c,b,t,{f:220,f1:880,fd:.3,v:.25,a:.03,h:.2,d:.25});eO(c,b,t,{type:'triangle',f:440,f1:1760,fd:.3,v:.07,a:.03,h:.2,d:.25});eN(c,b,t,{f:800,f1:5000,fd:.3,q:4,v:.2,a:.2,d:.1});rmod(c,b,t+.3,{f:880,m:12,v:.08,h:.2,d:.25})}],
  ['bdown',1,1.6,(c,o)=>{const b=chain(c,o,1.4,1.5,.5,4000),t=.01;eO(c,b,t,{type:'sawtooth',f:900,f1:80,fd:.6,v:.2,d:.6});eN(c,b,t,{f:3000,f1:200,fd:.5,v:.4,d:.5});for(let k=0;k<10;k++)eN(c,b,t+rnd()*.5,{type:'highpass',f:5000,v:.1,d:.01})}],
@@ -3348,6 +3358,13 @@ const DEF=[
    eO(c,b,t,{f:3100,v:.12,a:.002,h:.04,d:.35});rmod(c,b,t,{f:6200,f1:1400,fd:.3,m:180,v:.1,d:.15});eN(c,b,t+.01,{buf:bB,type:'lowpass',f:600,v:.6,d:.3})}],
  ['pulse',3,.7,(c,o)=>{const b=chain(c,o,1.7,.6,.12,7000,[[.08,.18,3500]]),t=.003;eN(c,b,t,{type:'highpass',f:4000,v:.6,d:.01});rmod(c,b,t,{f:3000*vr(.05),f1:700,fd:.05,m:400,v:.45,d:.04});eO(c,b,t,{f:1800,f1:500,fd:.05,v:.22,d:.04});eO(c,b,t,{f:150,f1:60,v:.5,d:.05})}],
  ['cannon',2,2.4,(c,o)=>{const b=chain(c,o,1.9,1.6,.3,3500,[[.22,.2,1500],[.45,.08,1000]]),t=.004;eN(c,b,t,{type:'highpass',f:2500,v:1,d:.012});eN(c,b,t,{f:1300,q:.8,v:.9,d:.06});eO(c,b,t,{f:95,f1:40,v:.9,d:.28});eN(c,b,t,{buf:bB,type:'lowpass',f:1600,f1:220,v:.8,d:.45})}],
+ /* hound: a low growl then a throaty bark 'ワゥッ' */
+ ['vHound',3,1.2,(c,o)=>{const b=chain(c,o,1.8,.6,.12,6000),t=.005;sRoar(c,b,t,{p:[[0,70],[.5,60]],d:.5,v:.6,a:.05,depth:.6,jit:[30,15],F:[[300,2,1],[900,3,.6],[2000,4,.25]]});
+   const T=t+.45,f0=180+rnd()*50;sRoar(c,b,T,{p:[[0,f0],[.05,f0*1.5],[.18,f0*.8]],d:.2,v:1,a:.01,hold:.3,depth:.8,F:[[600,2.5,1,[[.06,900],[.2,500]]],[1400,3.5,.6],[2800,4,.25]]})}],
+ /* Longinus: a short metal 'ピン' when the harpoon strikes */
+ ['hpPing',2,.8,(c,o)=>{const b=chain(c,o,1.6,.6,.12,9000),t=.003;eN(c,b,t,{type:'highpass',f:4000,v:.5,d:.004});modal(c,b,t+.002,2350*vr(.03),.12,.2,[1,2.76,5.4])}],
+ /* Solar Lance while firing: a low steady hum (whole cycles in 1 s so it loops cleanly) */
+ ['lanceLoop',1,1,(c,o)=>{const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=700;lp.Q.value=1.5;lp.connect(o);for(const f of[82,83,41]){const x=c.createOscillator();x.type='sawtooth';x.frequency.value=f;steady(c,lp,x,.16)}const s=c.createOscillator();s.frequency.value=41;steady(c,o,s,.22)}],
  ['blip',1,.3,(c,o)=>{const b=chain(c,o,1.1),t=.005;eO(c,b,t,{type:'triangle',f:1100,f1:700,v:.3,d:.03});eN(c,b,t,{type:'highpass',f:4000,v:.3,d:.008})}],
  ['screech',4,1.1,(c,o)=>{const b=chain(c,o,1.6,1.3,.3,5000),t=.01,f0=600+rnd()*500;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1400*vr(.2),t);bp.frequency.linearRampToValueAtTime(700,t+.6);bp.Q.value=3;bp.connect(b);
    const o1=c.createOscillator();o1.type='sawtooth';o1.frequency.setValueAtTime(f0*1.4,t);o1.frequency.exponentialRampToValueAtTime(f0*.55,t+.6);const lf=c.createOscillator();lf.frequency.value=28+rnd()*20;const lg=c.createGain();lg.gain.value=f0*.18;lf.connect(lg);lg.connect(o1.frequency);
@@ -3431,11 +3448,8 @@ const DEF=[
    for(const [f,v] of[[72,.42],[73.5,.3],[108,.22],[144,.12]])eO(c,am,t,{type:'sawtooth',f:f*.82,f1:f*1.08,fd:.5,v,a:.16,h:1.7,d:.7});eO(c,b,t,{f:46,f1:38,fd:2,v:.5,a:.2,h:1.6,d:.6});
    eN(c,lp,t,{buf:bB,type:'lowpass',f:1200,v:.55,a:.15,h:1.5,d:.7});eN(c,b,t,{type:'bandpass',f:1800,q:1.2,v:.12,a:.25,h:1.2,d:.6})}],
  // NORN QUEEN "GYURURURU": an insect trill - a buzzy saw chopped ~38 times a second through a narrow band, sliding down, with chitter clicks
- ['queenTrill',1,2.8,(c,o)=>{const b=chain(c,o,2,2,.38,6000,[[.22,.16,1500]]),t=.01,bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.setValueAtTime(1300,t);bp.frequency.linearRampToValueAtTime(1700,t+.35);bp.frequency.exponentialRampToValueAtTime(650,t+2.4);bp.Q.value=4;bp.connect(b);
-   const am=c.createGain();am.gain.value=.5;am.connect(bp);const lf=c.createOscillator();lf.type='square';lf.frequency.setValueAtTime(34,t);lf.frequency.linearRampToValueAtTime(44,t+.6);lf.frequency.linearRampToValueAtTime(30,t+2.4);const lg=c.createGain();lg.gain.value=.5;lf.connect(lg);lg.connect(am.gain);
-   const env=c.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.08);env.gain.setValueAtTime(1,t+1.9);env.gain.linearRampToValueAtTime(0,t+2.6);env.connect(am);lf.start(t);lf.stop(t+2.7);
-   for(const [f,v] of[[820,.6],[1240,.35],[410,.4]])eO(c,env,t,{type:'sawtooth',f,f1:f*.62,fd:2.4,v,a:.05,h:1.9,d:.6});
-   for(let k=0;k<26;k++)eN(c,b,t+rnd()*2.3,{type:'highpass',f:3200+rnd()*2500,v:.35+rnd()*.35,d:.006});eO(c,b,t,{type:'sawtooth',f:95,f1:70,fd:2,v:.18,a:.1,h:1.6,d:.6})}],
+ /* NORN QUEEN: a hoarse insect-queen shriek (buzzing breath through moving formants) with chitter */['queenTrill',1,2.8,(c,o)=>{const b=chain(c,o,1.6,2,.3,7000,[[.22,.18,3000]]),t=.01;sRoar(c,b,t,{p:[[0,90],[.4,140],[1.6,70]],d:1.7,v:.8,a:.15,depth:.6,jit:[50,30],F:[[1500,4,1,[[.4,2600],[1.6,1300]]],[3200,6,.6,[[.4,4200],[1.6,2600]]],[600,2,.4]]});
+   for(let k=0;k<30;k++)eN(c,b,t+rnd()*1.6,{f:3000+rnd()*3000,q:8,v:.15+rnd()*.2,d:.003})}],
  // JORMUNGANDR: a very low beast growl - sub saw stack, slow 17 Hz grit, an "u" formant, rumbling breath
  ['armaGrowl',1,3.2,(c,o)=>{const b=chain(c,o,2.6,2.6,.45,1600,[[.35,.2,600]]),t=.01,f1=c.createBiquadFilter();f1.type='bandpass';f1.frequency.setValueAtTime(240,t);f1.frequency.linearRampToValueAtTime(360,t+.6);f1.frequency.linearRampToValueAtTime(220,t+2.6);f1.Q.value=2.5;f1.connect(b);
    const am=c.createGain();am.gain.value=.55;am.connect(f1);const lf=c.createOscillator();lf.type='sawtooth';lf.frequency.value=17;const lg=c.createGain();lg.gain.value=.4;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+3);
@@ -3472,7 +3486,7 @@ const PLT={};function play(name,o){o=o||{};const L=SBK[name];if(!L||!(o.lim?okMe
   const t=AC.currentTime+(o.d||0);s.start(t);vq.push(t+b.duration/rt);if(o.lim){vqMe.push(t+b.duration/rt);musDuck(t)}}
 /* while you fire, the music dips about 3 dB so the shots stay on top, and comes back a moment after you stop */
 function musDuck(t){if(!duckG)return;const G=duckG.gain;if(t-(G._t||-1)<.08)return;G._t=t;G.cancelScheduledValues(t);G.setTargetAtTime(.7,t,.03);G.setTargetAtTime(1,t+.25,.3)}
-const DV={galar:['vGurgle',.7,.6],fjalar:['vHowl',1.4,.45],motso:['vBug',1.9,.3],motmid:['vBug',1.2,.5],andvari:['vHowl',1.8,.5],drone:['vBug',1.1,.35],drifa:['vBug',1.45,.4],hound:['vHowl',1,.6],shooter:['vGurgle',1,.6],tentacle:['vGurgle',.55,.9],flyer:['vWarble',1.2,.5],kolga:['vWarble',1.55,.5],manta:['vWarble',.6,.8],mortar:['vGrunt',.9,.6],sniper:['vGrunt',1.25,.5],guard:['vGrunt',.8,.7],skoll:['vClick',1,.6],logi:['vHiss',.9,.6],dvalin:['vSqueak',.75,.6],mjoll:['vSqueak',1.1,.6]};
+const DV={galar:['vGurgle',.7,.6],fjalar:['vHowl',1.4,.45],motso:['vBug',1.9,.3],motmid:['vBug',1.2,.5],andvari:['vHowl',1.8,.5],drone:['vBug',1.1,.35],drifa:['vBug',1.45,.4],hound:['vHound',1,.6],shooter:['vGurgle',1,.6],tentacle:['vGurgle',.55,.9],flyer:['vWarble',1.2,.5],kolga:['vWarble',1.55,.5],manta:['vWarble',.6,.8],mortar:['vGrunt',.9,.6],sniper:['vGrunt',1.25,.5],guard:['vGrunt',.8,.7],skoll:['vClick',1,.6],logi:['vHiss',.9,.6],dvalin:['vSqueak',.75,.6],mjoll:['vSqueak',1.1,.6]};
 function cry(e,v){const d=DV[e.type];if(!d)return;const o=sp(e.m.position,d[2]*(v||1),.15);o.rate=d[1];play(d[0],o)}
 const BV={grotti:['hornCall',1.3],colossus:['vChitterBig',1.3],spider:['queenTrill',1],hrungnir:['vChitterBig',.9],nidhogg:['vRumble',1],turtle:['roar',.62],crab:['vChitterBig',.7],whale:['whaleCall',1],naglfar:['hornCall',1],arma:['armaGrowl',1],quad:['fenRoar',1]};
 function bossVoice(e,p,v,mn,r){const q=BV[e.kind||'quad']||['roar',1],o=p?sp(p,v,mn==null?.4:mn):{v};if(e.kind==='arma')o.v*=1.8;o.rate=q[1]*(r||1);play(q[0],o)}
@@ -3496,7 +3510,7 @@ const SFX={
 // looped engines: gatling spin (pitch follows rpm), beam hum, tank engine — updated at ~14Hz, never per frame
 function motor(kind){return{kind,src:null,lt:0,lv:-1}}
 function motorSet(m,v){if(!m||!AC||!isFinite(v)||AC.state!=='running')return;
-  if(!m.src){const nm=m.kind==='gat'?'spinLoop':m.kind==='beam'?'beamLoop':m.kind==='melt'?'meltLoop':m.kind==='fire'?'fireLoop':m.kind==='arc'?'arcLoop':m.kind==='diesel'?'dieselLoop':m.kind==='jet'?'jetLoop':'engLoop',L=SBK[nm];if(!L)return;const s=AC.createBufferSource();s.buffer=L[0];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g);g.connect(sfxG);s.start();m.src={s,g}}
+  if(!m.src){const nm=m.kind==='gat'?'spinLoop':m.kind==='beam'?'lanceLoop':m.kind==='melt'?'meltLoop':m.kind==='fire'?'fireLoop':m.kind==='arc'?'arcLoop':m.kind==='diesel'?'dieselLoop':m.kind==='jet'?'jetLoop':'engLoop',L=SBK[nm];if(!L)return;const s=AC.createBufferSource();s.buffer=L[0];s.loop=true;const g=AC.createGain();g.gain.value=0;s.connect(g);g.connect(sfxG);s.start();m.src={s,g}}
   if(now-m.lt<.07&&Math.abs(v-m.lv)<.08&&m.fire===m.lf)return;m.lt=now;m.lv=v;m.lf=m.fire;
   let gv,rv;if(m.kind==='melt'){gv=v>0?.62:0;rv=.92+Math.max(0,v-1)*.35}else if(m.kind==='fire'){gv=v>0?.8:0;rv=.92}else if(m.kind==='arc'){gv=v>0?.5:0;rv=.95+v*.08}else if(m.kind==='gat'){gv=v<.02?0:Math.min(1,v*1.6)*(m.fire?.07:.26);rv=.5+v*1.25}else if(m.kind==='beam'){if(v>1.5){gv=.6;rv=1}else{gv=v>0?.06+v*.22:0;rv=.5+v*.9}}else if(m.kind==='diesel'){gv=.28+v*.3;rv=.75+v*.45}else if(m.kind==='jet'){gv=.2+v*.12;rv=.82+v*.18+(v>1.2?.25:0)}else{gv=.22+v*.25;rv=.8+v*.6}
   const t=AC.currentTime,G=m.src.g.gain,Rp=m.src.s.playbackRate;for(const pa of[G,Rp]){if(pa.cancelAndHoldAtTime)pa.cancelAndHoldAtTime(t);else pa.cancelScheduledValues(t)}G.setTargetAtTime(muted?0:gv,t,.05);Rp.setTargetAtTime(rv,t,m.kind==='jet'?.45:.06)}/* the jet turbine spools up and down slowly */
@@ -5293,7 +5307,7 @@ function makeLine(W){const g=new THREE.Group();const fill=new THREE.Mesh(lineGeo
   g.userData={fill,core};onTop(g);scene.add(g);bossFx.push(g);return g}
 function dropFx(o){if(!o)return;scene.remove(o);const i=bossFx.indexOf(o);if(i>=0)bossFx.splice(i,1)}
 let megaSrc=null;
-function megaLoop(on){if(!AC)return;if(on&&!megaSrc&&SBK.beamLoop&&!muted){const s=AC.createBufferSource();s.buffer=SBK.beamLoop[0];s.loop=true;s.playbackRate.value=.42;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=AC.createGain();g.gain.value=1.1;s.connect(f);f.connect(g);g.connect(sfxG);s.start();megaSrc={s,g}}
+function megaLoop(on){if(!AC)return;if(on&&!megaSrc&&SBK.beamLoop&&!muted){play('beamFire',{v:1.1,rate:.8});const s=AC.createBufferSource();s.buffer=SBK.beamLoop[0];s.loop=true;s.playbackRate.value=.42;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=1800;const g=AC.createGain();g.gain.value=1.1;s.connect(f);f.connect(g);g.connect(sfxG);s.start();megaSrc={s,g}}
   if(!on&&megaSrc){try{megaSrc.g.gain.setTargetAtTime(0,AC.currentTime,.08);megaSrc.s.stop(AC.currentTime+.5)}catch(e){}megaSrc=null}}
 
 function bossPhase(e,p,dt){/* phases at 70% and 30% of the HP, on every difficulty */const f=e.fin0?0:e.hp/e.max,PH1=.7,PH2=.3,tg=e.fin0?2:f<PH2?2:f<PH1?1:0;
@@ -7143,7 +7157,7 @@ const hpSteel=new THREE.MeshLambertMaterial({color:0xb8bcc2}),hpLine=new THREE.L
 function harpoonMesh(){const g=new THREE.Group();const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.9,8),MK.dk);sh.rotation.x=Math.PI/2;sh.position.z=-.55;g.add(sh);
   const hd=new THREE.Mesh(new THREE.ConeGeometry(.26,1.0,10),hpSteel);hd.rotation.x=Math.PI/2;hd.position.z=.85;g.add(hd);const cl=new THREE.Mesh(new THREE.CylinderGeometry(.2,.26,.3,10),MK.gm);cl.rotation.x=Math.PI/2;cl.position.z=.25;g.add(cl);
   for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.ConeGeometry(.08,.5,5),hpSteel);const a=k/4*TAU+.4;b.position.set(Math.cos(a)*.2,Math.sin(a)*.2,.35);b.rotation.x=-Math.PI/2;b.rotation.z=a;b.rotateX(.5);g.add(b)}return g}
-function harpoonHit(a,from,to,set,back){const W=a.W,R=1.1,bk=back?(U.hpB?1:.6):1;for(const e of enemies.slice()){if(set.has(e)||e.mat>0||e.hid)continue;if(!segHit(from,to,e.m.position,e.r+R))continue;set.add(e);
+function harpoonHit(a,from,to,set,back){const W=a.W,R=1.1,bk=back?(U.hpB?1:.6):1;for(const e of enemies.slice()){if(set.has(e)||e.mat>0||e.hid)continue;if(!segHit(from,to,e.m.position,e.r+R))continue;set.add(e);play('hpPing',{v:1.4,lim:1});
     const dm=W.dmg*bk*hitMul(e)*amBoss('AP',e)*twM()*fpM();e.hp-=dm;e.flash=.15;spark(e.m.position,5,14);explode(e.m.position.clone().setY(e.m.position.y+.5),.6,true);shake=Math.max(shake,.25);
     if(e.hp<=0)kill(e)}
   for(const pr of props)if(pr.alive&&segBox(from.x,1.2,from.z,to.x,1.2,to.z,pr)<1)hitProp(pr,W.dmg)}
