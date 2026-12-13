@@ -18,6 +18,9 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
     get cfg(){return cfg},get mech(){return mech},
     get state(){return state},get phase(){return phase},setSP(ph,s){phase=ph;sub=s},setDif(v){DIF=v},clearTo(){toSpawn=[]},get lockT(){return lockT},setLock(e){lockT=e},
     setYaw(y,pt){camYaw=y;if(pt!=null)camPitch=pt},get camYaw(){return camYaw},step(dt){window.__tt=(window.__tt||performance.now())+dt*1000;loop(window.__tt)}});const cfg={`);
+  /* no supply pods (and their landing marks) or repair drones in the PV: the next wave just starts */
+  t=t.replace("function supplyDrop(rare,cb){","function supplyDrop(rare,cb){if(window.__MAN){if(cb)setTimeout(cb,0);return}");
+  t=t.replace("function repairDrone(pct,fix){","function repairDrone(pct,fix){if(window.__MAN)return;");
   rt.fulfill({response:res,body:t})});
  p.on('pageerror',e=>errs.push(e.message));
  await p.goto(`http://localhost:${PORT}/index.html`);await p.waitForTimeout(3500);
@@ -26,7 +29,7 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
  await p.evaluate(()=>document.fonts.ready);
  /* overlay: captions + fade (vertical layout: big copy in the upper third, names in the lower third) */
  const F=`"Zen Kaku Gothic New",sans-serif`,FE=`"Chakra Petch","Zen Kaku Gothic New",sans-serif`;
- await p.addStyleTag({content:`#plh,.lvdbg,#ver,#testMark,[class*=testb],#hurt,#banner,#mimi{display:none!important}
+ await p.addStyleTag({content:`#plh,.lvdbg,#ver,#testMark,[class*=testb],#hurt,#banner,#mimi,#pick{display:none!important}
   #pvF{position:fixed;inset:0;background:#000;opacity:0;z-index:99998;pointer-events:none}
   #pvFl{position:fixed;inset:0;background:#fff;opacity:0;z-index:99997;pointer-events:none}
   #pvV{position:fixed;inset:0;z-index:99990;pointer-events:none;background:linear-gradient(#000a 0%,#0000 26%,#0000 70%,#000b 100%)}
