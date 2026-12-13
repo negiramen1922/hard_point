@@ -92,7 +92,7 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    await run(S(4.2),fade(S(.6),0)+show('pvT',S(.5),S(.2)),ORBIT(70,34,.4,1.3,'0,4,0'))}
   if(sc==='city'){/* 4-11 s: a real fight in DEAD CITY */
    await setCfg('std','bip',['gat','shot']);await startMap('deadcity',2,1);await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(6,AUTO);await hud(false);
-   await ui('pvC','',0);await ui('pvN','DEAD CITY',0);
+   await ui('pvC','エイリアンの群れを<br><em>殲滅せよ</em>',0);await ui('pvN','DEAD CITY',0);
    await run(S(6),AUTO+flash+show('pvC',S(.3),S(.2))+show('pvN',S(.3),S(.2)),CHASE(17,7.5,0,1.1,-.55));await ui('pvN',null,0)}
   if(sc==='custom'){/* 11-20 s: parts swapped on the spot, orbiting camera */
    await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0)});await hud(false);
