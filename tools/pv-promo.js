@@ -6,7 +6,7 @@
 // scenes: open,city,custom,desert,harbor,bosses,feat,end   env: FPS (30), W/H (540x960 CSS px, x DSF 2 = 1080x1920), PORT (8791),
 //   ONLY_FRAMES=1 (keep the jpgs, no mp4), BGM=<song id> (boss), STEP=n (record every n-th frame only, for a quick look)
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execSync}=require('child_process');
-const OUT=process.argv[2]||'/tmp/pvp',LIST=(process.argv[3]||'open,city,custom,cards,desert,harbor,bosses,feat,end').split(','),E=process.env,
+const OUT=process.argv[2]||'/tmp/pvp',LIST=(process.argv[3]||'open,city,custom,cards,harbor,bosses,feat,end').split(','),E=process.env,
   FPS=+(E.FPS||30),W=+(E.W||540),H=+(E.H||960),DSF=+(E.DSF||2),PORT=E.PORT||8791,STEP=+(E.STEP||1);
 fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\.jpg$/.test(f))fs.unlinkSync(path.join(OUT,f));
 (async()=>{const b=await chromium.launch({args:['--js-flags=--max-old-space-size=4096']});let c,p;const errs=[];
@@ -108,14 +108,15 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    await ui('pvN',null,0);await ui('pvC',null,0)}
   if(sc==='cards'){/* the roguelike part: a supply drop's three cards, one is picked */
    await setCfg('std','bip',['gat','shot']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=24;window.__PIT=.18});await ff(5,AUTO);await hud(false);
-   await run(S(1.3),AUTO+flash,CHASE(16,6,0,.5,.3));
+   await ui('pvN','SCORCHED DUNES',0);
+   await run(S(1.8),AUTO+flash+show('pvN',S(.3),S(.15)),CHASE(16,6,0,.5,.3));
    await p.evaluate(()=>{window.__NOPICK=1;document.body.classList.add('pvPick');const T=__T();T.inp.all=false;T.openPick(false,()=>{})});
-   await ui('pvN','SUPPLY DROP<small>ステージごとに強化カードを選ぶ</small>',0);await ui('pvC','選ぶカードで<br><em>毎回ちがう戦い方に</em>',0);
+   await ui('pvN','',0);await ui('pvC','選ぶカードで<br><em>毎回ちがう戦い方に</em>',0);
    const pk=S(3.6),hi=S(1.4),sel=S(2.6);
    await run(pk,`{const pc=[...document.querySelectorAll('#pkC .pc')],k=i<${hi}?-1:Math.min(pc.length-1,Math.floor((i-${hi})/${S(.4)}));pc.forEach((e,j)=>e.classList.toggle('pvHi',j===k));const pk=document.querySelector('#pick .pk');if(pk){const a=Math.min(1,i/${S(.25)});pk.style.transform='translateY('+(1-a)*40+'px) scale('+(0.94+0.06*a)+')';pk.style.opacity=a}}`+show('pvC',S(.3),-999)+(`if(i===${sel}){const pc=document.querySelectorAll('#pkC .pc');const e=pc[Math.min(2,pc.length-1)];if(e){e.classList.add('pvHi');e.querySelector('span').click()}}`),
     `{const pk=document.getElementById('pick');pk.style.opacity=i>${sel}?Math.max(0,1-(i-${sel})/${S(.3)}):1;}`);
    await p.evaluate(()=>{window.__NOPICK=0;document.body.classList.remove('pvPick');const pk=document.getElementById('pick');pk.style.opacity='';document.getElementById('pvC').style.opacity=0});
-   await run(S(1.6),AUTO+`{document.getElementById('pvFl').style.opacity=Math.max(0,.4-i*.1)}`,CHASE(15,5.5,0,-.6,.2));await ui('pvN',null,0);await ui('pvC',null,0)}
+   await run(S(4.5),AUTO+`{document.getElementById('pvFl').style.opacity=Math.max(0,.4-i*.1)}`,CHASE(16,4.5,0,-.9,.4));await ui('pvN',null,0);await ui('pvC',null,0)}
   if(sc==='desert'){/* 20-27 s: a heavy loadout in the dunes */
    await setCfg('fort','tank',['cannon','gat']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=28;window.__PIT=.18});await ff(6,AUTO);await hud(false);
    await ui('pvN','SCORCHED DUNES',0);
