@@ -7565,17 +7565,19 @@ function rwFxGet(){if(!rwFx){const gm=()=>new THREE.MeshBasicMaterial({color:0x5
 function rwGlow(on){const F=rwFxGet();for(const o of F.ov)if(o.parent)o.parent.remove(o);F.ov.length=0;if(!on||!mech)return;const L=[];mech.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.rwOv)L.push(o)});
   for(const o of L){const c=new THREE.Mesh(o.geometry,F.glow);c.userData.rwOv=1;c.scale.setScalar(1.05);c.renderOrder=5;o.add(c);F.ov.push(c)}}
 function rwGhost(){const F=rwFxGet();if(F.gh.length>=5)return;const g=mech.clone(true),m=F.gm();m.opacity=.35;g.traverse(o=>{if(o.isMesh)o.material=m;else if(o.isSprite||o.isPoints)o.visible=false});scene.add(g);F.gh.push({g,m,t:.6})}
-function rwEnd(){P.rwP=null;P.rwI=0;if(rwFx)rwGlow(false)}
+function rwEnd(){P.rwP=null;P.rwI=0;if(rwFx){rwFx.hT=0;rwFx.glow.color.setHex(0x5fd0ff);rwGlow(false)}}
 function rwTick(dt){if(cfg.A!=='rewind')return;const F=rwFx;
   if(F)for(let i=F.gh.length-1;i>=0;i--){const q=F.gh[i];q.t-=dt;q.m.opacity=.35*Math.max(0,q.t/.6);if(q.t<=0){scene.remove(q.g);q.m.dispose();F.gh.splice(i,1)}}
+  /* 時間修復 healed: the mech stays wrapped in green light for a moment */if(F&&F.hT>0){F.hT-=dt;F.glow.opacity=.55*Math.max(0,F.hT/.9);if(F.hT<=0){F.glow.color.setHex(0x5fd0ff);rwGlow(false)}}
   if(chronRing)chronRing.rotation.z-=dt*(P.rwP?-14:AB.body.cd>0?.7:2.6);
   const R=P.rwP;if(R){if(state!=='play')return;R.t+=dt;const h=R.h,k=Math.min(1,R.t/RW_PB),e=k*k*(3-2*k),tt=h[h.length-1].t-e*(h[h.length-1].t-h[0].t);
     while(R.i>0&&h[R.i-1].t>=tt)R.i--;const A=h[Math.max(0,R.i-1)],B=h[R.i],f=B.t>A.t?(tt-A.t)/(B.t-A.t):0;
     P.pos.set(A.x+(B.x-A.x)*f,0,A.z+(B.z-A.z)*f);P.y=A.y+(B.y-A.y)*f;P.vy=0;P.vel.set(0,0,0);camYaw=la(B.cy,A.cy,1-f);if(upper)upper.rotation.y=la(B.r,A.r,1-f);
     F.glow.opacity=.38+.14*Math.sin(now*26);if((R.gT=(R.gT||0)-dt)<=0){R.gT=.22;rwGhost()}
     if(rnd()<dt*40)spark(t3.set(P.pos.x+(rnd()-.5)*2,P.y+1+rnd()*3,P.pos.z+(rnd()-.5)*2),1,4);
-    if(k>=1){const s=h[0];P.pos.set(s.x,0,s.z);P.y=s.y;camYaw=s.cy;if(upper)upper.rotation.y=s.r;if(U.rwH&&s.hp>P.hp)P.hp=Math.min(P.max,P.hp+(s.hp-P.hp)*.3);
-      for(let q=0;q<10;q++)spark(t3.set(s.x+(rnd()-.5)*2.5,s.y+1+rnd()*3,s.z+(rnd()-.5)*2.5),3,10);play('bup',{v:.5,rate:1.4});shake=Math.max(shake,.2);rwEnd();RW.h.length=0}
+    if(k>=1){const s=h[0];P.pos.set(s.x,0,s.z);P.y=s.y;camYaw=s.cy;if(upper)upper.rotation.y=s.r;const heal=U.rwH&&s.hp>P.hp;if(heal)P.hp=Math.min(P.max,P.hp+(s.hp-P.hp)*.3);
+      for(let q=0;q<10;q++)spark(t3.set(s.x+(rnd()-.5)*2.5,s.y+1+rnd()*3,s.z+(rnd()-.5)*2.5),3,10);play('bup',{v:.5,rate:1.4});shake=Math.max(shake,.2);rwEnd();RW.h.length=0;
+      if(heal){F.glow.color.setHex(0x5cff8a);F.glow.opacity=.55;F.hT=.9;rwGlow(true);play('warp',{v:.35,rate:1.6})}}
     return}
   if(state!=='play')return;RW.t+=dt;const h=RW.h;
   h.push({t:RW.t,x:P.pos.x,z:P.pos.z,y:P.y||0,r:upper?upper.rotation.y:0,cy:camYaw,hp:P.hp});while(h.length>1&&RW.t-h[1].t>=5)h.shift();
