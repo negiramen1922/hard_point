@@ -232,6 +232,7 @@ python3 -m http.server 8000
 | 2026-12-13 | Strider 専用カード `thr` 大型スラスター（`useLeg` の `P.dash` .45→×1.4） |
 | 2026-12-13 | ヒート効果：`e.melt` を 0..5 の段階に（`HEATK`=.12/段、色 `HEATC`、`heatHud` で炎のマーク。Smelter 0.5秒/段、`burnTick` で燃えている敵は3段まで、`.4`秒後から1.4秒/段で冷める）。カード追加 `cN` ナパーム弾頭（`napalm`/`napTick`）・`hmR`・`vlM`・`mL`（`U.mT`・`U.mR`）・`tO`（`U.tD`）・`lC`・`ifS`（`U.burnT`）。`cA` を重炸薬弾頭にして `rkA` を廃止（ロケットも `U.cA`/`U.cD`）。`bW` 上限2、`gmR` は自動装填のみ |
 | 2026-12-13 | ボディ・ドライブのカード：`orbD` `abTK`（`kill0` で Sentry 稼働+0.5秒、`P.tkx` で1回+10秒まで）`bsF` `ovF`（`fpM`/`rtM`/`P.stun`）`unfF` `lnR`（盾で受けると `P.rvg`）`tkA` `ancF` `galS`（`e.gst`/`e.gsp` で2秒その場に止め `e.cd`/`e.bc` を保つ、星を出す。ボス以外）`skS` `dfF` `slR`（`SLAM_R`×1.35）。`jump2` 削除、`tackle` 名前「突撃ラム」。Aegis cap 600→450・dur 10→15、割れると `barShock()`（半径9＝22m、300×レベル、押し返し、青い輪） |
+| 2026-12-13 | 新ボディ Chronos（`chron`、WIP.B）：アビリティ `rewind`（cd25）。`RW.h` に毎フレームの位置・向き・HP を5秒分記録（`placePlayer` で消す）、記録が5秒に満たない間は `AB.body.cd` を残り秒数に保つ。`rwUse` で最古の記録へ戻る。カード `rwH`（HP差の30%回復）。見た目は仮：`buildMech` で `cfg.B` を一時的に `std` にして組み、背中に時計リング `chronRing` |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
