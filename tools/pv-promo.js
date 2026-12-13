@@ -9,7 +9,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{ex
 const OUT=process.argv[2]||'/tmp/pvp',LIST=(process.argv[3]||'open,city,custom,desert,harbor,bosses,feat,end').split(','),E=process.env,
   FPS=+(E.FPS||30),W=+(E.W||540),H=+(E.H||960),DSF=+(E.DSF||2),PORT=E.PORT||8791,STEP=+(E.STEP||1);
 fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\.jpg$/.test(f))fs.unlinkSync(path.join(OUT,f));
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DSF}),p=await c.newPage();const errs=[];
+(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DSF}),p=await c.newPage();const errs=[];p.setDefaultTimeout(180000);
  await p.addInitScript(()=>{for(const k of['rg_name','t_rg_name'])localStorage.setItem(k,'PILOT');for(const k of['rg_tut','t_rg_tut'])localStorage.setItem(k,'1')});
  await p.route(/\/index\.html$/,async rt=>{const res=await rt.fetch();let t=await res.text();
   t=t.replace("function loop(t){\n  requestAnimationFrame(loop);","function loop(t){\n  if(!window.__MAN)requestAnimationFrame(loop);");
@@ -81,12 +81,12 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    const L=[['std','bip',['gat','shot']],['fort','tank',['cannon','beam']],['quad','spider',['twin','rkt','shot','mini']],['lite','rev',['shot','twin']],['cerb','horse',['gat','melt','cannon']],['chim','skate',['twin','pod','rkt','burst']],['lanc','bip',['beam','shot']],['fort','spider',['burst','gat']]];
    await ui('pvC','ボディ・脚・武器を<br>組み替えて<br><em>自分だけの機体に</em>',0);
    const per=S(9.4/L.length);let k=0;
-   for(const [B,G,Wn] of L){const ws=await setCfg(B,G,Wn);await p.evaluate(()=>{const T=__T();T.buildMech();try{T.useBody();T.useLeg()}catch(e){}});
+   for(const [B,G,Wn] of L){const ws=await setCfg(B,G,Wn);await p.evaluate(()=>{const T=__T();T.buildMech();const bb=new THREE.Box3().setFromObject(T.mech),sz=bb.getSize(new THREE.Vector3());window.__fit={d:Math.max(sz.y*1.55,Math.hypot(sz.x,sz.z)*1.25,7),h:sz.y*.5,y0:bb.min.y}});
     const nm=await p.evaluate(ws=>{const T=__T();return [T.BODY[T.cfg.B].n,T.LEGS[T.cfg.G].n,ws.map(w=>T.WP[w].n).join(' / ')]},ws);
     await ui('pvN',`${nm[0]}<small>${nm[1]}　${nm[2]}</small>`,1);
     const a0=k*.55;
     await run(per,`T.P.hp=T.P.max;T.inp.all=false;T.joy.x=0;T.joy.y=0;{const o=document.getElementById('pvC'),g=${k}*${per}+i,N=${per*L.length};o.style.opacity=Math.min(1,Math.max(0,(g-${S(.3)})/${S(.3)}))*Math.min(1,(N-g)/${S(.3)});}`+(k===0?flash:'')+`{const fl=document.getElementById('pvFl');if(${k}>0)fl.style.opacity=Math.max(0,.35-i*.12);}`,
-     `const P=T.P.pos,c=T.cam,u=i/n,a=T.camYaw+Math.PI+${a0}+u*.5;c.position.set(P.x+Math.sin(a)*8.5,T.P.y+3.4,P.z+Math.cos(a)*8.5);c.lookAt(P.x,T.P.y+2.4,P.z);T.R.render(T.scene,c);`);k++}
+     `const P=T.P.pos,c=T.cam,u=i/n,F=window.__fit,a=T.camYaw+.7+${a0}+u*.5;c.position.set(P.x+Math.sin(a)*F.d,F.y0+F.h*1.25,P.z+Math.cos(a)*F.d);c.lookAt(P.x,F.y0+F.h*1.05,P.z);T.R.render(T.scene,c);`);k++}
    await ui('pvN',null,0);await ui('pvC',null,0)}
   if(sc==='desert'){/* 20-27 s: a heavy loadout in the dunes */
    await setCfg('fort','tank',['cannon','gat']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=24;window.__PIT=.18});await ff(6,AUTO);await hud(false);
