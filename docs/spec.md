@@ -169,6 +169,7 @@ python3 -m http.server 8000
 | 2026-12-09 | 公開：格納庫のホームを本番にも（`WIP.hangarRoom` を外した）。Tripo のクレジットを本番にも表示（BUILD 357） | 本番の最初のダウンロード 約31MB→約33MB（格納庫のモデル 約2.0MB・テクスチャ 約0.4MB） |
 | 2026-12-13 | RUST CANYON に雑魚 Brokkr（`brokkr`）：Surtling のモデル（`drone`）を1.7倍で流用、新しいモデルなし（テスト版のみ・BUILD 478） | 変化なし |
 | 2026-12-13 | RUST CANYON に雑魚 Ölvaldi（`olva`・錆スライム）：手で組んだ形（半透明の楕円体3つ＋鉄くずの箱5・歯車1）、新しいモデルファイルなし。毒だまりは HRUNGNIR と同じ仕組み（`addPool`）を流用（テスト版のみ・BUILD 481） | 変化なし |
+| 2026-12-13 | RUST CANYON：Ölvaldi の HP 260→600・速さ 4.2→3。ノーマルでは Mótsognir は1-2から・Ölvaldi はステージ2から・Fjalar は2-2から。Andvari は出さず図鑑からも外した（テスト版のみ・BUILD 482） | 変化なし |
 
 ---
 
@@ -386,11 +387,10 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 | <img src="spec/img/e_drifa.jpg" width="240"> | **Drífa**（`drifa`） | 雪虫 | FROST HARBOR | 70 | 9 | 1 | 自爆 最大 75（中心から 6m で 0） |
 | <img src="spec/img/e_mjoll.jpg" width="240"> | **Mjöll**（`mjoll`） | 滑走鳥 | FROST HARBOR | 230 | 20 | 1.3 | ブレード 38 |
 | <img src="spec/img/e_brokkr.jpg" width="240"> | **Brokkr**（`brokkr`） | 大爆発虫 | RUST CANYON | 250 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 220、爆風 110 |
-| <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 260 | 4.2 | 1.9 | 体当たり 25 |
+| <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 600 | 3 | 1.9 | 体当たり 25 |
 | <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 260 | 7 | 2.2 | 噛みつき 30、転がり 70 |
 | <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 200 | 7 | 2.6 | 結晶の針 20（弾速38） |
 | <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 55 | 13 | 1.4 | 集合体のレーザー 16（集合体 30） |
-| <img src="spec/img/e_andvari.jpg" width="240"> | **Andvari**（`andvari`） | 盗掘獣 | RUST CANYON | 140 | 17 | 2.8 | 盗む |
 | <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 300／秒、角突進 280（第2形態から 340）、肩砲 150（範囲5m） |
 | <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1.25 | 3.2 | — | 極太ビーム 480／秒 |
 | <img src="spec/img/e_boss_arma.jpg" width="240"> | **JORMUNGANDR**（`boss_arma`） | 装甲転獣 | DEAD CITY | ×1.5 | 3.2 | — | ローリング突進 380、高速回転突進 (e.phs||0)>=2?500:450 |
@@ -423,7 +423,6 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 - **Galar**（攻撃：転がり突進・噛みつき）：岩のような甲羅の虫。丸まって転がり、一直線に突っ込んでくる。転がっている間は硬いが、壁や障害物にぶつかると目を回して弱る。
 - **Fjalar**（攻撃：結晶の針・柱）：背に鉱石の結晶を生やした蜥蜴。結晶の柱を地面に立て、その陰から針を撃ってくる。柱は壊せる。
 - **Mótsognir**（攻撃：削岩レーザー）：エイリアンに乗っ取られた採掘ドローン。4機1組でまわりを回り、地面をなぞる削岩レーザーを撃つ。
-- **Andvari**（攻撃：盗む）：落ちているスクラップを拾って逃げる小さな獣。拾う物がないと機体から盗む。倒せば盗まれた分を取り返せる。
 - **FENRIR**（攻撃：突進・肩砲の連射）：巨大な四足獣。角を突き出して何度も突進し、肩の大砲から砲弾を連射する。
 - **NORN QUEEN**（攻撃：極太ビーム・跳躍・巨大弾）：背の巨砲から極太ビームを放つ女王蜘蛛。ビームを撃っている間は動けない。巨体で跳躍し直接の攻撃も狙ってくる。近くに張り付かれると跳んで離れる。後ろへ跳んでから巨大弾を3発撃ち込むこともある。
 - **JORMUNGANDR**（攻撃：砲撃・ローリング・高速回転突進・跳躍）：両脇の砲塔で砲撃し、丸まって転がり突進する。その場で高速回転してから、ものすごい速さで一直線に突っ込むこともある（止まると目を回す）。尾を噛む大蛇の名を持つ。
