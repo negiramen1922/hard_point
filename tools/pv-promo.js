@@ -9,7 +9,8 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{ex
 const OUT=process.argv[2]||'/tmp/pvp',LIST=(process.argv[3]||'open,city,custom,desert,harbor,bosses,feat,end').split(','),E=process.env,
   FPS=+(E.FPS||30),W=+(E.W||540),H=+(E.H||960),DSF=+(E.DSF||2),PORT=E.PORT||8791,STEP=+(E.STEP||1);
 fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\.jpg$/.test(f))fs.unlinkSync(path.join(OUT,f));
-(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DSF}),p=await c.newPage();const errs=[];p.setDefaultTimeout(180000);
+(async()=>{const b=await chromium.launch({args:['--js-flags=--max-old-space-size=4096']});let c,p;const errs=[];
+ const openPage=async()=>{if(c)await c.close();c=await b.newContext({viewport:{width:W,height:H},deviceScaleFactor:DSF});p=await c.newPage();p.setDefaultTimeout(180000);
  await p.addInitScript(()=>{for(const k of['rg_name','t_rg_name'])localStorage.setItem(k,'PILOT');for(const k of['rg_tut','t_rg_tut'])localStorage.setItem(k,'1')});
  await p.route(/\/index\.html$/,async rt=>{const res=await rt.fetch();let t=await res.text();
   t=t.replace("function loop(t){\n  requestAnimationFrame(loop);","function loop(t){\n  if(!window.__MAN)requestAnimationFrame(loop);");
@@ -42,7 +43,7 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
   #pvN small{display:block;font:700 ${Math.round(W*.04)}px ${F};color:#cfe6ff;letter-spacing:.1em;margin-top:.25em}
   #pvM{position:fixed;left:0;right:0;bottom:5%;z-index:99999;pointer-events:none;text-align:center;color:#fffc;font:700 ${Math.round(W*.04)}px ${FE};letter-spacing:.12em;text-shadow:0 2px 8px #000}`});
  await p.evaluate(()=>{for(const id of['pvV','pvFl','pvF','pvT','pvC','pvN','pvM']){const d=document.createElement('div');d.id=id;document.body.appendChild(d)}window.__MAN=true;for(const e of document.querySelectorAll('body *')){const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const af=getComputedStyle(e,'::after').content+getComputedStyle(e,'::before').content;if(own==='TEST'||/TEST/.test(af))e.style.setProperty('display','none','important')}});
- await p.waitForTimeout(300);
+ await p.waitForTimeout(300)};
  let fn=0,gi=0;const dt=1/FPS;
  const shot=async()=>{if(gi++%STEP===0)await p.screenshot({path:path.join(OUT,'f'+String(fn++).padStart(5,'0')+'.jpg'),type:'jpeg',quality:90})};
  const run=async(n,pre,post,rec=true)=>{for(let i=0;i<n;i++){await p.evaluate(([i,n,pre,post,dt])=>{const T=__T();if(T.state==='pick'){const pc=document.querySelector('#pkC .pc span');if(pc)pc.click()}if(pre)(new Function('T','i','n','dt',pre))(T,i,n,dt);T.step(dt);if(post)(new Function('T','i','n','dt',post))(T,i,n,dt)},[i,n,pre,post,dt]);if(rec)await shot()}};
@@ -67,9 +68,9 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    for(let k=0;k<900;k++){const s=await p.evaluate(()=>{const T=__T();T.P.hp=T.P.max;const e=T.enemies.find(o=>o.type==='boss');return !!e&&!(e.mat>0)&&!e.intro&&!e.call});if(s)break;await p.evaluate(()=>__T().step(.05))}};
  const S=x=>Math.round(FPS*x);
 
- for(const sc of LIST){console.log('scene',sc,new Date().toISOString());
+ for(const sc of LIST){console.log('scene',sc,new Date().toISOString());await openPage();
   if(sc==='open'){/* 0-4 s: the city from above, the logo */
-   await setCfg('std','bip',['gat','shot']);await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo()});await ff(5);await hud(false);
+   await setCfg('std','bip',['gat','shot']);await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0)});await ff(5);await hud(false);
    await ui('pvT','<div class="lg">HARD<br><b>POINT</b></div><div class="cp">ブラウザで遊べるメカTPS</div>',0);
    await run(S(4.2),fade(S(.6),0)+show('pvT',S(.5),S(.2)),ORBIT(70,34,.4,1.3,'0,4,0'))}
   if(sc==='city'){/* 4-11 s: a real fight in DEAD CITY */
@@ -77,16 +78,16 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    await ui('pvC','押し寄せる敵を<br><em>撃ち抜け</em>',0);
    await run(S(7),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(9,3.2,2.6))}
   if(sc==='custom'){/* 11-20 s: parts swapped on the spot, orbiting camera */
-   await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo()});await hud(false);
+   await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0)});await hud(false);
    const L=[['std','bip',['gat','shot']],['fort','tank',['cannon','beam']],['quad','spider',['twin','rkt','shot','mini']],['lite','rev',['shot','twin']],['cerb','horse',['gat','melt','cannon']],['chim','skate',['twin','pod','rkt','burst']],['lanc','bip',['beam','shot']],['fort','spider',['burst','gat']]];
    await ui('pvC','ボディ・脚・武器を<br>組み替えて<br><em>自分だけの機体に</em>',0);
    const per=S(9.4/L.length);let k=0;
-   for(const [B,G,Wn] of L){const ws=await setCfg(B,G,Wn);await p.evaluate(()=>{const T=__T();T.buildMech();const bb=new THREE.Box3().setFromObject(T.mech),sz=bb.getSize(new THREE.Vector3());window.__fit={d:Math.max(sz.y*1.55,Math.hypot(sz.x,sz.z)*1.25,7),h:sz.y*.5,y0:bb.min.y}});
+   for(const [B,G,Wn] of L){const ws=await setCfg(B,G,Wn);await p.evaluate(()=>{const T=__T();T.buildMech();const bb=new THREE.Box3().setFromObject(T.mech),sz=bb.getSize(new THREE.Vector3());window.__fit={d:Math.max(sz.y*1.05,Math.hypot(sz.x,sz.z)*.8,5),h:sz.y*.5,y0:bb.min.y}});
     const nm=await p.evaluate(ws=>{const T=__T();return [T.BODY[T.cfg.B].n,T.LEGS[T.cfg.G].n,ws.map(w=>T.WP[w].n).join(' / ')]},ws);
     await ui('pvN',`${nm[0]}<small>${nm[1]}　${nm[2]}</small>`,1);
     const a0=k*.55;
     await run(per,`T.P.hp=T.P.max;T.inp.all=false;T.joy.x=0;T.joy.y=0;{const o=document.getElementById('pvC'),g=${k}*${per}+i,N=${per*L.length};o.style.opacity=Math.min(1,Math.max(0,(g-${S(.3)})/${S(.3)}))*Math.min(1,(N-g)/${S(.3)});}`+(k===0?flash:'')+`{const fl=document.getElementById('pvFl');if(${k}>0)fl.style.opacity=Math.max(0,.35-i*.12);}`,
-     `const P=T.P.pos,c=T.cam,u=i/n,F=window.__fit,a=T.camYaw+.7+${a0}+u*.5;c.position.set(P.x+Math.sin(a)*F.d,F.y0+F.h*1.25,P.z+Math.cos(a)*F.d);c.lookAt(P.x,F.y0+F.h*1.05,P.z);T.R.render(T.scene,c);`);k++}
+     `const P=T.P.pos,c=T.cam,u=i/n,F=window.__fit,a=T.camYaw+.7+${a0}+u*.5;c.position.set(P.x+Math.sin(a)*F.d,F.y0+F.h*1.1,P.z+Math.cos(a)*F.d);c.lookAt(P.x,F.y0+F.h*1.2,P.z);T.R.render(T.scene,c);`);k++}
    await ui('pvN',null,0);await ui('pvC',null,0)}
   if(sc==='desert'){/* 20-27 s: a heavy loadout in the dunes */
    await setCfg('fort','tank',['cannon','gat']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=24;window.__PIT=.18});await ff(6,AUTO);await hud(false);
@@ -108,12 +109,12 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    await ui('pvC','スマホでもPCでも<br><em>インストール不要</em>',0);
    await run(S(5),AUTO+flash+show('pvC',S(.3),S(.1))+fade(0,S(.5)),CHASE(9,3.4,-3))}
   if(sc==='end'){/* 54-60 s: the end card over a slow orbit */
-   await setCfg('std','bip',['gat','shot']);await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.buildMech()});await ff(1);await hud(false);
+   await setCfg('std','bip',['gat','shot']);await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0);T.buildMech()});await ff(1);await hud(false);
    await ui('pvC','',0);await ui('pvT','<div class="lg">HARD<br><b>POINT</b></div><div class="cp">ブラウザで遊べるメカTPS</div><div class="sm">無料・登録不要ですぐ遊べる</div><div class="url">negiramen1922.github.io/hard_point</div><div class="go">今すぐプレイ</div>',0);
    await run(S(6),fade(S(.5),0)+show('pvT',S(.4),-999)+`{const fl=document.getElementById('pvF');if(i>=${S(.5)})fl.style.opacity=.45*Math.min(1,(i-${S(.5)})/${S(.5)});}`,
     `const P=T.P.pos,c=T.cam,u=i/n,a=T.camYaw+Math.PI+.5+u*.6;c.position.set(P.x+Math.sin(a)*8,T.P.y+2.6,P.z+Math.cos(a)*8);c.lookAt(P.x,T.P.y+3.4,P.z);T.R.render(T.scene,c);`)}
  }
- console.log('frames',fn,'errs',errs.slice(0,5));await b.close();
+ console.log('frames',fn,'errs',errs.slice(0,5));await c.close();await b.close();
  if(!E.ONLY_FRAMES){const fr=FPS/STEP;let au='';
   if(E.NOBGM!=='1'){const sec=Math.ceil(fn/fr)+1;execSync(`node ${__dirname}/pv-bgm.js ${E.BGM||'boss'} ${sec} ${OUT}/bgm.raw`,{stdio:'inherit'});au=`-f s16le -ar 44100 -ac 2 -i ${OUT}/bgm.raw -c:a aac -b:a 192k -shortest`}
   execSync(`ffmpeg -y -loglevel error -framerate ${fr} -i ${OUT}/f%05d.jpg ${au} -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart ${OUT}/pv.mp4`);console.log('wrote',OUT+'/pv.mp4')}
