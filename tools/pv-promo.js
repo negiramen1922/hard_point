@@ -45,7 +45,7 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
  await p.evaluate(()=>{for(const id of['pvV','pvFl','pvF','pvT','pvC','pvN','pvM']){const d=document.createElement('div');d.id=id;document.body.appendChild(d)}window.__MAN=true;for(const e of document.querySelectorAll('body *')){const own=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();const af=getComputedStyle(e,'::after').content+getComputedStyle(e,'::before').content;if(own==='TEST'||/TEST/.test(af))e.style.setProperty('display','none','important')}});
  await p.evaluate(()=>{const rc=new THREE.Raycaster();let hid=[];
   window.__occ=(T,c)=>{hid=[];const P=new THREE.Vector3(T.P.pos.x,T.P.y+2.5,T.P.pos.z),d=c.position.clone().sub(P),L=d.length();rc.set(P,d.normalize());rc.far=L;rc.camera=c;let hits=[];try{hits=rc.intersectObjects(T.scene.children,true)}catch(e){}
-   for(const h of hits){let o=h.object,m=false;for(let q=o;q;q=q.parent)if(q===T.mech){m=true;break}if(m||!o.visible||!o.isMesh)continue;const bs=o.geometry&&(o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere));if(bs&&bs.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>30){if(h.distance>3){c.position.copy(P).addScaledVector(d,h.distance*.85);c.updateMatrixWorld()}break}o.visible=false;hid.push(o)}};
+   for(const h of hits){let o=h.object,m=false;for(let q=o;q;q=q.parent)if(q===T.mech){m=true;break}if(m||!o.visible||!o.isMesh)continue;const bs=o.geometry&&(o.geometry.boundingSphere||(o.geometry.computeBoundingSphere(),o.geometry.boundingSphere));if(bs&&bs.radius*Math.max(o.scale.x,o.scale.y,o.scale.z)>150)continue;o.visible=false;hid.push(o)}};
   window.__occR=()=>{for(const o of hid)o.visible=true;hid=[]}});
  await p.waitForTimeout(300)};
  let fn=0,gi=0;const dt=1/FPS;
@@ -80,7 +80,7 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
   if(sc==='city'){/* 4-11 s: a real fight in DEAD CITY */
    await setCfg('std','bip',['gat','shot']);await startMap('deadcity',2,1);await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(6,AUTO);await hud(false);
    await ui('pvC','押し寄せる敵を<br><em>撃ち抜け</em>',0);
-   await run(S(7),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(12,5,1.2))}
+   await run(S(7),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(14,6,1))}
   if(sc==='custom'){/* 11-20 s: parts swapped on the spot, orbiting camera */
    await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0)});await hud(false);
    const L=[['std','bip',['gat','shot']],['fort','tank',['cannon','beam']],['quad','horse',['twin','rkt','shot','mini']],['lite','rev',['shot','twin']],['cerb','horse',['gat','melt','cannon']],['chim','skate',['twin','pod','rkt','burst']],['lanc','bip',['beam','shot']],['fort','spider',['burst','gat']]];
@@ -96,12 +96,12 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
   if(sc==='desert'){/* 20-27 s: a heavy loadout in the dunes */
    await setCfg('fort','tank',['cannon','gat']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=28;window.__PIT=.18});await ff(6,AUTO);await hud(false);
    await ui('pvC','砂漠、廃墟、凍った港<br><em>戦場は3つ</em>',0);
-   await run(S(6.5),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(13,5.5,1.2))}
+   await run(S(6.5),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(15,6.5,1))}
   if(sc==='harbor'){/* 27-33 s: the harbor's own creatures */
    await setCfg('quad','spider',['twin','rkt','shot','mini']);await startMap('harbor',2,0);
    await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();const P=T.P.pos,V=T.V;const put=(k,x,z)=>T.spawn(k,new V(P.x+x,0,P.z+z));put('kolga',-10,46);put('kolga',26,58);put('mjoll',-8,26);put('mjoll',6,30);put('mjoll',14,24);put('drifa',-14,34);put('drifa',10,40);put('drifa',0,44);put('manta',18,50);T.setYaw(0,.22)});
    await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(1.2,AUTO);await hud(false);
-   await run(S(5.5),AUTO+flash+`if(T.enemies.length<6){const P=T.P.pos,V=T.V;T.spawn(['mjoll','drifa','kolga'][i%3],new V(P.x+(Math.random()-.5)*40,0,P.z+40))}`,CHASE(12,5,1.2))}
+   await run(S(5.5),AUTO+flash+`if(T.enemies.length<6){const P=T.P.pos,V=T.V;T.spawn(['mjoll','drifa','kolga'][i%3],new V(P.x+(Math.random()-.5)*40,0,P.z+40))}`,CHASE(14,6,1))}
   if(sc==='bosses'){/* 33-49 s: four bosses, about 4 s each */
    const BS=[['deadcity',1,'FENRIR','DEAD CITY',['std','bip',['gat','shot']],16,15,5.5],['desert',1,'JORMUNGANDR','SCORCHED DUNES',['lanc','bip',['beam','shot']],22,15,6],['harbor',1,'AEGIR','FROST HARBOR',['cerb','horse',['gat','melt','cannon']],16,15,6],['harbor',2,'BALDR','FROST HARBOR',['fort','tank',['cannon','beam']],30,26,15]];
    let k=0;for(const [m,st,bn,mn,ld,rng,D,Hh] of BS){await setCfg(...ld);await startMap(m,st,1);await toBoss();await p.evaluate(r=>{window.__RNG=r;window.__PIT=.12},rng);await ff(2.5,AUTO);await hud(false);
@@ -111,7 +111,7 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
   if(sc==='feat'){/* 49-54 s: phone and PC, no install */
    await setCfg('chim','skate',['twin','pod','rkt','burst']);await startMap('desert',1,1);await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(5,AUTO);await hud(false);
    await ui('pvC','スマホでもPCでも<br><em>インストール不要</em>',0);
-   await run(S(5),AUTO+flash+show('pvC',S(.3),S(.1))+fade(0,S(.5)),CHASE(11,4.6,-1.2))}
+   await run(S(5),AUTO+flash+show('pvC',S(.3),S(.1))+fade(0,S(.5)),CHASE(14,6,-1))}
   if(sc==='end'){/* 54-60 s: the end card over a slow orbit */
    await setCfg('std','bip',['gat','shot']);await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0);T.buildMech()});await ff(1);await hud(false);
    await ui('pvC','',0);await ui('pvT','<div class="lg">HARD<br><b>POINT</b></div><div class="cp">ブラウザで遊べるメカTPS</div><div class="sm">無料・登録不要ですぐ遊べる</div><div class="url">negiramen1922.github.io/hard_point</div><div class="go">今すぐプレイ</div>',0);
