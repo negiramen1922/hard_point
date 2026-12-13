@@ -74,12 +74,12 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
    await ui('pvT','<div class="lg">HARD<br><b>POINT</b></div><div class="cp">ブラウザで遊べるメカTPS</div>',0);
    await run(S(4.2),fade(S(.6),0)+show('pvT',S(.5),S(.2)),ORBIT(70,34,.4,1.3,'0,4,0'))}
   if(sc==='city'){/* 4-11 s: a real fight in DEAD CITY */
-   await setCfg('std','bip',['gat','shot']);await startMap('deadcity',2,1);await p.evaluate(()=>{window.__RNG=18;window.__PIT=.2});await ff(6,AUTO);await hud(false);
+   await setCfg('std','bip',['gat','shot']);await startMap('deadcity',2,1);await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(6,AUTO);await hud(false);
    await ui('pvC','押し寄せる敵を<br><em>撃ち抜け</em>',0);
-   await run(S(7),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(9,3.2,2.6))}
+   await run(S(7),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(12,5,1.2))}
   if(sc==='custom'){/* 11-20 s: parts swapped on the spot, orbiting camera */
    await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0)});await hud(false);
-   const L=[['std','bip',['gat','shot']],['fort','tank',['cannon','beam']],['quad','spider',['twin','rkt','shot','mini']],['lite','rev',['shot','twin']],['cerb','horse',['gat','melt','cannon']],['chim','skate',['twin','pod','rkt','burst']],['lanc','bip',['beam','shot']],['fort','spider',['burst','gat']]];
+   const L=[['std','bip',['gat','shot']],['fort','tank',['cannon','beam']],['quad','horse',['twin','rkt','shot','mini']],['lite','rev',['shot','twin']],['cerb','horse',['gat','melt','cannon']],['chim','skate',['twin','pod','rkt','burst']],['lanc','bip',['beam','shot']],['fort','spider',['burst','gat']]];
    await ui('pvC','ボディ・脚・武器を<br>組み替えて<br><em>自分だけの機体に</em>',0);
    const per=S(9.4/L.length);let k=0;
    for(const [B,G,Wn] of L){const ws=await setCfg(B,G,Wn);await p.evaluate(()=>{const T=__T();T.buildMech();const bb=new THREE.Box3().setFromObject(T.mech),sz=bb.getSize(new THREE.Vector3());window.__fit={d:Math.max(sz.y*1.05,Math.hypot(sz.x,sz.z)*.8,5),h:sz.y*.5,y0:bb.min.y}});
@@ -90,24 +90,24 @@ fs.mkdirSync(OUT,{recursive:true});for(const f of fs.readdirSync(OUT))if(/^f\d+\
      `const P=T.P.pos,c=T.cam,u=i/n,F=window.__fit,a=T.camYaw+.7+${a0}+u*.5;c.position.set(P.x+Math.sin(a)*F.d,F.y0+F.h*1.1,P.z+Math.cos(a)*F.d);c.lookAt(P.x,F.y0+F.h*1.2,P.z);T.R.render(T.scene,c);`);k++}
    await ui('pvN',null,0);await ui('pvC',null,0)}
   if(sc==='desert'){/* 20-27 s: a heavy loadout in the dunes */
-   await setCfg('fort','tank',['cannon','gat']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=24;window.__PIT=.18});await ff(6,AUTO);await hud(false);
+   await setCfg('fort','tank',['cannon','gat']);await startMap('desert',2,1);await p.evaluate(()=>{window.__RNG=28;window.__PIT=.18});await ff(6,AUTO);await hud(false);
    await ui('pvC','砂漠、廃墟、凍った港<br><em>戦場は3つ</em>',0);
-   await run(S(6.5),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(11,4.2,3))}
+   await run(S(6.5),AUTO+flash+show('pvC',S(.3),S(.2)),CHASE(13,5.5,1.2))}
   if(sc==='harbor'){/* 27-33 s: the harbor's own creatures */
    await setCfg('quad','spider',['twin','rkt','shot','mini']);await startMap('harbor',2,0);
    await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();const P=T.P.pos,V=T.V;const put=(k,x,z)=>T.spawn(k,new V(P.x+x,0,P.z+z));put('kolga',-10,46);put('kolga',26,58);put('mjoll',-8,26);put('mjoll',6,30);put('mjoll',14,24);put('drifa',-14,34);put('drifa',10,40);put('drifa',0,44);put('manta',18,50);T.setYaw(0,.22)});
-   await p.evaluate(()=>{window.__RNG=20;window.__PIT=.2});await ff(1.2,AUTO);await hud(false);
-   await run(S(5.5),AUTO+flash+`if(T.enemies.length<6){const P=T.P.pos,V=T.V;T.spawn(['mjoll','drifa','kolga'][i%3],new V(P.x+(Math.random()-.5)*40,0,P.z+40))}`,CHASE(10,4,3))}
+   await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(1.2,AUTO);await hud(false);
+   await run(S(5.5),AUTO+flash+`if(T.enemies.length<6){const P=T.P.pos,V=T.V;T.spawn(['mjoll','drifa','kolga'][i%3],new V(P.x+(Math.random()-.5)*40,0,P.z+40))}`,CHASE(12,5,1.2))}
   if(sc==='bosses'){/* 33-49 s: four bosses, about 4 s each */
    const BS=[['deadcity',1,'FENRIR','DEAD CITY',['std','bip',['gat','shot']],16,15,5.5],['desert',1,'JORMUNGANDR','SCORCHED DUNES',['lanc','bip',['beam','shot']],22,15,6],['harbor',1,'AEGIR','FROST HARBOR',['cerb','horse',['gat','melt','cannon']],16,15,6],['harbor',2,'BALDR','FROST HARBOR',['fort','tank',['cannon','beam']],30,26,15]];
    let k=0;for(const [m,st,bn,mn,ld,rng,D,Hh] of BS){await setCfg(...ld);await startMap(m,st,1);await toBoss();await p.evaluate(r=>{window.__RNG=r;window.__PIT=.12},rng);await ff(2.5,AUTO);await hud(false);
     await ui('pvN',`${bn}<small>${mn} ― BOSS</small>`,0);if(k===0)await ui('pvC','巨大ボスとの<br><em>死闘</em>',0);
-    await run(S(4),AUTO+flash+show('pvN',S(.25),S(.15))+(k===0?show('pvC',S(.2),S(.1)):''),CHASE(D,Hh*.45+2,5));k++}
+    await run(S(4),AUTO+flash+show('pvN',S(.25),S(.15))+(k===0?show('pvC',S(.2),S(.1)):''),CHASE(D,Hh*.45+2.5,2));k++}
    await ui('pvN',null,0);await ui('pvC',null,0)}
   if(sc==='feat'){/* 49-54 s: phone and PC, no install */
-   await setCfg('chim','skate',['twin','pod','rkt','burst']);await startMap('desert',1,1);await p.evaluate(()=>{window.__RNG=18;window.__PIT=.2});await ff(5,AUTO);await hud(false);
+   await setCfg('chim','skate',['twin','pod','rkt','burst']);await startMap('desert',1,1);await p.evaluate(()=>{window.__RNG=26;window.__PIT=.2});await ff(5,AUTO);await hud(false);
    await ui('pvC','スマホでもPCでも<br><em>インストール不要</em>',0);
-   await run(S(5),AUTO+flash+show('pvC',S(.3),S(.1))+fade(0,S(.5)),CHASE(9,3.4,-3))}
+   await run(S(5),AUTO+flash+show('pvC',S(.3),S(.1))+fade(0,S(.5)),CHASE(11,4.6,-1.2))}
   if(sc==='end'){/* 54-60 s: the end card over a slow orbit */
    await setCfg('std','bip',['gat','shot']);await startMap('deadcity',1,0);await p.evaluate(()=>{const T=__T();T.enemies.length=0;T.clearTo();T.setSP('pvhold',0);T.buildMech()});await ff(1);await hud(false);
    await ui('pvC','',0);await ui('pvT','<div class="lg">HARD<br><b>POINT</b></div><div class="cp">ブラウザで遊べるメカTPS</div><div class="sm">無料・登録不要ですぐ遊べる</div><div class="url">negiramen1922.github.io/hard_point</div><div class="go">今すぐプレイ</div>',0);
