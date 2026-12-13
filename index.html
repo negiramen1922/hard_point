@@ -7277,17 +7277,17 @@ function pickDraw(rare,ex){const ok=u=>(!u.ok||u.ok())&&(PK[u.id]||0)<(u.max||2)
 function pickShow(ch){pkCh=ch;
   $('pkC').innerHTML=ch.map(u=>`<button class="pc${u.rare?' rare':''}" data-id="${u.id}"><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb"><i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}${PK[u.id]?`<br><em>取得済み ${PK[u.id]} / ${u.max||2}</em>`:`<br><em style="color:var(--dim)">最大 ${u.max||2} 回</em>`}</span></button>`).join('');
   const r=$('pkR');if(r){r.textContent='引き直し（残り'+pkRR+'）';r.disabled=pkRR<=0}pkTitle();
-  const k=$('pkS');if(k){k.textContent='スキップ（残り'+pkSK+'）';k.classList.toggle('hide',pkN>1||pkBon);k.disabled=pkSK<=0}}
+  const k=$('pkS');if(k){k.textContent='スキップ（残り'+pkSK+'）';k.classList.toggle('hide',pkN>1||pkBon||pkRare);k.disabled=pkSK<=0}}
 function pkTitle(m){$('pkT').innerHTML=(pkRare?'<small>PRIORITY SUPPLY</small>母艦より特別補給便':'<small>SUPPLY DROP</small>母艦より補給物資')+' ― '+(m?'あと1つ選んで装着':pkN>1?pkN+'つ選んで装着':'1つ選んで装着')}
 function openPick(rare,cb){
   const ch=pickDraw(rare);
   if(!ch.length){cb();return}
   state='pick';inp.all=false;inp.w.fill(false);mb=false;mb2=false;try{if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()}catch(e){}joy.x=joy.y=0;pickCb=cb;
-  pkN=pkBon?2:1;pkBon=false;pkRare=rare;pickShow(ch);
+  /* boss (priority) supplies: always 1 card and no skip; a pending bonus waits for the next normal supply */pkN=!rare&&pkBon?2:1;if(!rare)pkBon=false;pkRare=rare;pickShow(ch);
   $('pick').classList.remove('hide');play('uiOpen',{v:.5});
 }
 $('pkR').addEventListener('click',e=>{e.stopPropagation();if(state!=='pick'||pkRR<=0)return;const ex=pkCh.map(u=>u.id);let ch=pickDraw(pkRare,ex);if(ch.length<3){/* too few others left: keep some of the shown ones */const more=pickDraw(pkRare).filter(u=>!ch.includes(u));while(ch.length<3&&more.length)ch.push(more.shift())}if(!ch.length)return;pkRR--;play('uiOk',{v:.55});pickShow(ch)});
-$('pkS').addEventListener('click',e=>{e.stopPropagation();if(state!=='pick'||pkSK<=0||pkN>1)return;pkSK--;pkBon=true;pickClose()});
+$('pkS').addEventListener('click',e=>{e.stopPropagation();if(state!=='pick'||pkSK<=0||pkN>1||pkRare||pkBon)return;pkSK--;pkBon=true;pickClose()});
 $('pkC').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||state!=='pick')return;const u=UP.find(x=>x.id===b.dataset.id);PK[u.id]=(PK[u.id]||0)+1;u.f();
   /* a bonus pick (after a skip): stay open for the second card if any other shown card can still be taken */if(pkN>1){pkN--;b.classList.add('got');const left=pkCh.filter(x=>x!==u&&!$('pkC').querySelector('.pc.got[data-id="'+x.id+'"]')&&(!x.ok||x.ok())&&(PK[x.id]||0)<(x.max||2));pkCh=pkCh.filter(x=>x!==u);if(left.length){play('uiOk',{v:.55});pkTitle(1);return}}pickClose()});
 function pickClose(){$('pick').classList.add('hide');play('uiOk',{v:.55});state='play';if(matchMedia('(pointer:fine)').matches){try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(err){}}const cb=pickCb;pickCb=null;if(cb)cb()}
