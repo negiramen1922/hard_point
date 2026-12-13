@@ -917,7 +917,7 @@ const ABIL={
   glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。ロック中（なければ正面）の敵へ向けて薙ぎ払い、貫通して当たった敵を焼く'},
   maingun:{n:'Main Gun',ty:'主砲（HE）',sn:'Main Gun',cd:3,wt:8,ic:'maingun',d:'砲塔の主砲。射撃ボタンを押している間、装填が終わるたびに武器と一緒に自動で撃つ（アビリティボタンでも撃てる）。着弾で大爆発するHE弾。1発ごとに3秒の装填'},
   reap:{n:'Reaper Charge',ty:'突進',sn:'Charge',cd:10,dur:1.4,x:2.5,wt:8,ic:'reap',d:'1.4秒間、向いている方へ一気に突進する。突進中は左腕のチェンソーが全開で回り、触れた敵を2.5倍の威力で切り裂いて弾き飛ばす'},
-  rewind:{n:'Rewind',ty:'時間遡行',sn:'Rewind',cd:25,wt:8,ic:'rewind',d:'5秒前にいた場所と向きへ一瞬で戻る（HPは戻らない）。出撃した直後やボスのエリアに入った直後の5秒間は、戻る先がないので使えない'},
+  rewind:{n:'Rewind',ty:'時間遡行',sn:'Rewind',cd:25,wt:8,ic:'rewind',d:'青い光に包まれ、この5秒間に動いた道すじを逆再生して5秒前にいた場所と向きへ戻る（約1.2秒、その間は無敵。HPは戻らない）。出撃した直後やボスのエリアに入った直後の5秒間は、戻る先がないので使えない'},
   bulwark:{n:'Bulwark',ty:'物理シールド',sn:'Bulwark',cd:.5,wt:8,ic:'bulwark',toggle:1,d:'押すたびに、左腕の大盾を正面に構える／横に下ろすを切り替える。正面に構えている間は前からの攻撃を、下ろしている間は左側からの攻撃を盾が受け止める（構えている間は移動が遅くなる）。盾には耐久があり、AP弾は1.3倍削られ、HE弾は盾と本体の両方にそのままダメージが入り、EN兵器は止めて0.8倍削られる（物理シールド共通）。壊れるとそのステージの間は使えず、ステージクリアの回復ドローンで修理される'}
 };
 const WSD={harpoon:'撃ち出した銛を巻き戻す。行きも帰りも貫通ダメージ',gat:'上下2連。最高回転で凄まじい連射',cannon:'着弾で大爆発する榴弾砲。連射は遅い',beam:'溜めて放つ、敵を貫通するビーム',melt:'当て続けた敵の装甲を溶かす熱線',twin:'交互に撃ち込む連装砲。弾は時間で自動装填',shot:'近距離で絶大な威力の散弾',burst:'3連射のバースト式重ショットガン',pod:'3基のポッドからロケットを連射する',rkt:'群れをまとめて吹き飛ばすロケット弾',mini:'撃ち続けるほど連射が加速する',msl:'ロック中の敵を追う誘導ミサイル',shield:'正面からの攻撃を85%カット',saw:'周りの敵を切り刻む近接武器',tesla:'電撃を流し続け、敵から敵へ連鎖する',flame:'炎の塊を連射し、燃え続けさせる'};
@@ -5614,7 +5614,7 @@ function toast(t){$('toast').classList.remove('mi');$('toast').textContent=t;$('
 // MIMIR, the support AI, calls out boss attacks and openings in battle: her icon and name in a small comms box
 let mimiT=0,mimiH={};function mimi(t){const now=performance.now()/1000,ch=/チャンス|撃破|破壊|コア/.test(t);if(!ch&&(now-mimiT<3.2||now-(mimiH[t]||-99)<14))return;mimiT=now;mimiH[t]=now;const el=$('toast');el.classList.add('mi');el.innerHTML=`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`;el.style.opacity=1;toastT=2.4;play('uiComm',{v:.35})}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`)}
-function placePlayer(x,z){RW.h.length=0;RW.t=0;P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
+function placePlayer(x,z){RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
@@ -7347,7 +7347,7 @@ function rippleTick(dt){for(const r of RIPS){if(r.t>=1)continue;r.t=Math.min(1,r
 function shieldWrap(dir){if(!lancSh)return;lancSh.getWorldPosition(tv);const sx=-dir.z,sz=dir.x;for(const s of[-1,1])for(let k=0;k<3;k++){t3.set(tv.x+sx*s*(1.4+rnd()*.5)+dir.x*.4,tv.y-1+rnd()*2.5,tv.z+sz*s*(1.4+rnd()*.5)+dir.z*.4);puff(t3,.8+rnd()*.5,k?0x5a4a40:0xff8a30,.6);if(!k)spark(t3,3,8)}}
 let BNL=null;const byBoss=by=>{if(!by)return false;BNL=BNL||Object.values(BNAME);return BNL.some(n=>by.startsWith(n))};
 function damage(d,dir,at,by,ex){const T0=SND_T;SND_T='';try{damage0(d,dir,at,by,ex)}finally{SND_T=T0}}
-function damage0(d,dir,at,by,ex){if(TUT||TEST)return;if(byBoss(by)&&bossDown())return;{const D=difNow();d*=(byBoss(by)?D.dmB||D.dm:D.dm)*mapK()}
+function damage0(d,dir,at,by,ex){if(TUT||TEST)return;if(P.rwI)return;/* Rewind playback: untouchable */if(byBoss(by)&&bossDown())return;{const D=difNow();d*=(byBoss(by)?D.dmB||D.dm:D.dm)*mapK()}
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
@@ -7558,15 +7558,32 @@ function weatherTick(dt){/* a new level: no blizzard carried over from the last 
   for(let i=0;i<A.length;i+=3){A[i+1]-=dt*(5+(i%7));A[i]+=dt*wind*(.6+(i%5)*.1);if(A[i+1]<0){A[i+1]=40;A[i]=(rnd()-.5)*90;A[i+2]=(rnd()-.5)*90}if(A[i]>45)A[i]-=90}ps.needsUpdate=true;
   if(state==='play'&&!arenaBoss){WX.t-=dt;if(!WX.on&&WX.t<=0){WX.on=1;WX.t=12;banner('BLIZZARD');mimi('吹雪が来ます')}else if(WX.on&&WX.t<=0){WX.on=0;WX.t=30+rnd()*15}}else if(state==='play'&&arenaBoss){WX.on=0}
   WX.k+=((WX.on?1:0)-WX.k)*Math.min(1,dt*.7);scene.fog.far=WXF-(WXF-70)*WX.k;scene.fog.near=Math.min(60,scene.fog.far*.3);SNOW.material.size=.28+WX.k*.25}
-function rwTick(dt){if(cfg.A!=='rewind')return;if(chronRing)chronRing.rotation.z-=dt*(AB.body.cd>0?.7:2.6);if(state!=='play')return;RW.t+=dt;const h=RW.h;
+/* Rewind plays the last 5 s back in reverse over RW_PB seconds: the mech glows blue, retraces its own path (position, aim, camera) and takes no damage until it is back */
+const RW_PB=1.2;let rwFx=null;
+function rwFxGet(){if(!rwFx){const gm=()=>new THREE.MeshBasicMaterial({color:0x5fd0ff,transparent:true,opacity:.5,blending:THREE.AdditiveBlending,depthWrite:false});rwFx={gm,glow:gm(),ov:[],gh:[]}}return rwFx}
+/* blue light: every mesh of the mech gets a slightly larger additive twin as a child, so it follows every moving part */
+function rwGlow(on){const F=rwFxGet();for(const o of F.ov)if(o.parent)o.parent.remove(o);F.ov.length=0;if(!on||!mech)return;const L=[];mech.traverse(o=>{if(o.isMesh&&o.visible&&!o.userData.rwOv)L.push(o)});
+  for(const o of L){const c=new THREE.Mesh(o.geometry,F.glow);c.userData.rwOv=1;c.scale.setScalar(1.05);c.renderOrder=5;o.add(c);F.ov.push(c)}}
+function rwGhost(){const F=rwFxGet();if(F.gh.length>=5)return;const g=mech.clone(true),m=F.gm();m.opacity=.35;g.traverse(o=>{if(o.isMesh)o.material=m;else if(o.isSprite||o.isPoints)o.visible=false});scene.add(g);F.gh.push({g,m,t:.6})}
+function rwEnd(){P.rwP=null;P.rwI=0;if(rwFx)rwGlow(false)}
+function rwTick(dt){if(cfg.A!=='rewind')return;const F=rwFx;
+  if(F)for(let i=F.gh.length-1;i>=0;i--){const q=F.gh[i];q.t-=dt;q.m.opacity=.35*Math.max(0,q.t/.6);if(q.t<=0){scene.remove(q.g);q.m.dispose();F.gh.splice(i,1)}}
+  if(chronRing)chronRing.rotation.z-=dt*(P.rwP?-14:AB.body.cd>0?.7:2.6);
+  const R=P.rwP;if(R){if(state!=='play')return;R.t+=dt;const h=R.h,k=Math.min(1,R.t/RW_PB),e=k*k*(3-2*k),tt=h[h.length-1].t-e*(h[h.length-1].t-h[0].t);
+    while(R.i>0&&h[R.i-1].t>=tt)R.i--;const A=h[Math.max(0,R.i-1)],B=h[R.i],f=B.t>A.t?(tt-A.t)/(B.t-A.t):0;
+    P.pos.set(A.x+(B.x-A.x)*f,0,A.z+(B.z-A.z)*f);P.y=A.y+(B.y-A.y)*f;P.vy=0;P.vel.set(0,0,0);camYaw=la(B.cy,A.cy,1-f);if(upper)upper.rotation.y=la(B.r,A.r,1-f);
+    F.glow.opacity=.38+.14*Math.sin(now*26);if((R.gT=(R.gT||0)-dt)<=0){R.gT=.22;rwGhost()}
+    if(rnd()<dt*40)spark(t3.set(P.pos.x+(rnd()-.5)*2,P.y+1+rnd()*3,P.pos.z+(rnd()-.5)*2),1,4);
+    if(k>=1){const s=h[0];P.pos.set(s.x,0,s.z);P.y=s.y;camYaw=s.cy;if(upper)upper.rotation.y=s.r;if(U.rwH&&s.hp>P.hp)P.hp=Math.min(P.max,P.hp+(s.hp-P.hp)*.3);
+      for(let q=0;q<10;q++)spark(t3.set(s.x+(rnd()-.5)*2.5,s.y+1+rnd()*3,s.z+(rnd()-.5)*2.5),3,10);play('bup',{v:.5,rate:1.4});shake=Math.max(shake,.2);rwEnd();RW.h.length=0}
+    return}
+  if(state!=='play')return;RW.t+=dt;const h=RW.h;
   h.push({t:RW.t,x:P.pos.x,z:P.pos.z,y:P.y||0,r:upper?upper.rotation.y:0,cy:camYaw,hp:P.hp});while(h.length>1&&RW.t-h[1].t>=5)h.shift();
   const span=RW.t-h[0].t;if(span<5)AB.body.cd=Math.max(AB.body.cd,5-span)}
-function rwUse(){const h=RW.h;if(state!=='play'||!h.length||RW.t-h[0].t<4.9)return false;const s=h[0];
+function rwUse(){const h=RW.h;if(state!=='play'||P.rwP||!h.length||RW.t-h[0].t<4.9)return false;rwFxGet();
+  P.rwP={h:h.slice(),i:h.length-1,t:0};P.rwI=1;rwGlow(true);
   for(let k=0;k<10;k++)spark(t3.set(P.pos.x+(rnd()-.5)*2.5,(P.y||0)+1+rnd()*3,P.pos.z+(rnd()-.5)*2.5),3,10);
-  P.pos.set(s.x,0,s.z);P.y=s.y;P.vy=0;P.vel.set(0,0,0);if(upper)upper.rotation.y=s.r;camYaw=s.cy;
-  if(U.rwH&&s.hp>P.hp)P.hp=Math.min(P.max,P.hp+(s.hp-P.hp)*.3);h.length=0;
-  for(let k=0;k<10;k++)spark(t3.set(s.x+(rnd()-.5)*2.5,s.y+1+rnd()*3,s.z+(rnd()-.5)*2.5),3,10);
-  play('warp',{v:.7,rate:.75});play('bup',{v:.5,rate:1.4});shake=Math.max(shake,.25);return true}
+  play('warp',{v:.7,rate:.75});shake=Math.max(shake,.2);return true}
 function bodyTick(dt){rwTick(dt);const act=cfg.A==='bulwark'?!!(P.shUp&&!P.shB):AB.body.act>0;hailTick();
   if(cfg.A==='overload'){const u=act?1-AB.body.act/(ABIL.overload.dur+(U.abX.overload||0)):0;
     if(act){P.ovW=true;P.ovH=Math.max(P.ovH||0,u)}
