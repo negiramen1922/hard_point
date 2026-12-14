@@ -867,7 +867,7 @@ const WP={
   ion:{n:'Ion',s:'Ion',ty:'プラズマキャノン',c:'軽',wt:10,am:'EN',tr:170,kind:'gun',plasma:true,burst:3,bi:.09,rate:.9,dmg:75,spin:0,spread:.012,mag:18,rl:2.6,vel:75,rng:120,aoe:1.2,d:'青い電撃の弾を3点バーストで撃つプラズマキャノン。撃つたびに反動で砲身が下がる。弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった青い液体のボトルがマガジンで、撃つほど液が減っていく'},
   cres:{n:'Crescendo',s:'Cresc',ty:'バーストSMG',c:'軽',wt:9,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',burst:5,bi:.05,ramp:[.6,.8,1,1.3,1.8],rate:3.8,dmg:16,spin:0,spread:.025,mag:100,rl:2.6,vel:130,rng:100,d:'東方重工が Dragoon のために作ったブルパップのサブマシンガン。1回で5発続けて撃ち、後の弾ほど威力が上がる（最後の1発は最初の3倍）。上に載った透明なマガジンで残りの弾が見え、撃つたびに横のコッキングレバーが動く。押しっぱなしで約9秒で撃ち切る'},
   nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:.8,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
-  disc:{n:'Ricochet',s:'Ricochet',ty:'ディスクランチャー',c:'軽',wt:10,am:'AP',tr:170,kind:'gun',disc:true,rate:.9,dmg:200,spin:0,spread:0,mag:6,rl:2.6,vel:55,rng:80,aoe:3.5,bn:3,d:'回転する刃のディスクを1枚ずつ撃つ。照準の近くの敵をロックオンしてから撃ち、ロックした敵へ曲がって飛ぶ（ロックしていないと撃てない）。当たると周りも巻き込み、そのあと近くの別の敵へ3回まで跳ね返る（跳ねるたびに威力-25%）'},
+  disc:{n:'Ricochet',s:'Ricochet',ty:'ディスクランチャー',c:'軽',wt:10,am:'AP',tr:170,kind:'gun',disc:true,rate:.9,dmg:200,spin:0,spread:0,mag:6,rl:2.6,vel:55,rng:80,bn:3,d:'回転するオレンジの刃のディスクを1枚ずつ撃つ。照準の近くの敵をロックオンしてから撃ち、ロックした敵へ曲がって飛ぶ（ロックしていないと撃てない）。当たるとカキンと跳ね、近くの別の敵へ3回まで跳ね返る（跳ねるたびに威力-25%）'},
   harpoon:{n:'Longinus',s:'Longinus',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:220,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。銛は敵を貫通し、行きと帰りの両方で当たる。帰りは少し威力が落ちる。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
   csaw:{n:'Chainsaw',s:'Chainsaw',ty:'チェンソー',c:'固',fx:1,wt:0,am:'AP',kind:'saw',dps:560,range:9,d:'Gawain の左腕に固定されたチェンソー。外せない。押している間、刃を回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍'},
@@ -2107,7 +2107,7 @@ function buildMount(i,t){
     a.mag=cbox(.34,.22,.3,mat.mag,0,-.52,.9,w,.04);a.mz.position.set(0,.05,1.6);a.rear=new V(0,.05,.3);
   }else if(t==='disc'){ // Ricochet (blockout): flat launcher with a wide slot at the muzzle; the next disc spins in the slot (a.dsc), hidden while reloading
     cbox(.5,.42,1.5,G_,0,0,.55,w,.08);cbox(.9,.16,.7,P_,0,.02,1.25,w,.05);box(.92,.05,.5,MK.acc,0,.12,1.25,w);cbox(.24,.3,.5,D_,0,-.32,.2,w,.04);cyl(.16,.5,D_,0,.3,.3,w,'z');
-    const dg=new THREE.Group();dg.position.set(0,.02,1.3);w.add(dg);const dd=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.06,20),MK.gm);dg.add(dd);const de=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,6,24),cyMat);de.rotation.x=Math.PI/2;dg.add(de);a.dsc=dg;
+    const dg=new THREE.Group();dg.position.set(0,.02,1.3);w.add(dg);const dd=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.06,20),discMat());dg.add(dd);const de=new THREE.Mesh(new THREE.TorusGeometry(.34,.035,6,24),new THREE.MeshBasicMaterial({color:0xffa040}));de.rotation.x=Math.PI/2;dg.add(de);a.dsc=dg;
     a.mag=cbox(.3,.2,.34,mat.mag,0,-.36,.75,w,.04);a.mz.position.set(0,.02,1.65);
   }else if(t==='csaw'){ // Chainsaw (Gawain's fixed left arm): motor housing and a long guide bar; the chain teeth run round the bar (a.chain, moved in csawChain)
     cbox(.66,.66,1.1,G_,0,0,.25,w,.1);box(.68,.08,.9,MK.acc,0,.35,.25,w);cyl(.2,.3,D_,s*.36,.08,.2,w,'x');cyl(.12,.5,D_,0,-.1,-.35,w,'z');
@@ -3394,6 +3394,7 @@ const DEF=[
  /* hit on your own armour: a dull 'ガンッ' with a little static (no voice) */['hurt',2,1,(c,o)=>{const b=chain(c,o,2,.7,.12,5000),t=.003;eN(c,b,t,{type:'highpass',f:3000,v:.7,d:.006});eN(c,b,t,{f:800,q:1,v:1,d:.05});modal(c,b,t,420*vr(.06),.2,.12,[1,1.37,2.2]);eO(c,b,t,{f:110,f1:45,v:1,d:.12});
    for(let k=0;k<6;k++)eN(c,b,t+.05+k*.03,{f:2000+rnd()*3000,q:3,v:.12,d:.01})}],
  /* physical shield block: a high metal 'ガィン' with sparks */['block',2,1.2,(c,o)=>{const b=chain(c,o,2,.8,.16,7000),t=.003;eN(c,b,t,{type:'highpass',f:3000,v:.9,d:.006});modal(c,b,t,880*vr(.05),.2,.25,[1,1.47,2.09,2.66]);eO(c,b,t,{f:140,f1:70,v:.7,d:.06});for(let k=0;k<10;k++)eN(c,b,t+rnd()*.12,{f:4000+rnd()*4000,q:5,v:.15+rnd()*.15,d:.003})}],
+ /* Ricochet disc bouncing off a target: a short bright 'カキン' */['kakin',2,.6,(c,o)=>{const b=chain(c,o,2,.8,.16,9000),t=.003;eN(c,b,t,{type:'highpass',f:4500,v:.8,d:.004});modal(c,b,t,2300*vr(.04),.18,.3,[1,1.51,2.76]);eO(c,b,t,{f:3400,f1:3050,v:.1,d:.22});eO(c,b,t,{f:900,f1:600,v:.25,d:.03})}],
  /* barrier hit: the old 'ピィン' plus crackle and a buzzing 'ヴォン' (sci-fi deflector) */['bhit',2,1,(c,o)=>{const b=chain(c,o,1.6,1,.3,7000),t=.004;eO(c,b,t,{f:1500,f1:1100,v:.3,d:.25});eO(c,b,t,{f:2250,f1:1650,v:.14,d:.2});eN(c,b,t,{type:'highpass',f:5000,v:.5,d:.02});
    for(let k=0;k<12;k++)eN(c,b,t+rnd()*.12,{f:2500+rnd()*4500,q:4,v:.15+rnd()*.2,d:.002+rnd()*.006});sHum(c,b,t,{f:120,f1:95,fd:.25,v:.3,a:.01,h:.06,d:.1,lp:2200})}],
  ['bup',1,1.4,(c,o)=>{const b=chain(c,o,1.3,1.1,.25,9000,sE1),t=.005;eO(c,b,t,{f:220,f1:880,fd:.3,v:.25,a:.03,h:.2,d:.25});eO(c,b,t,{type:'triangle',f:440,f1:1760,fd:.3,v:.07,a:.03,h:.2,d:.25});eN(c,b,t,{f:800,f1:5000,fd:.3,q:4,v:.2,a:.2,d:.1});rmod(c,b,t+.3,{f:880,m:12,v:.08,h:.2,d:.25})}],
@@ -7232,7 +7233,7 @@ const UP=[
  {id:'tC',n:'連鎖増幅器',d:'Arc Chainの連鎖数+2',tag:'テスラ',ok:()=>has('tesla'),f:()=>{U.tC+=2},max:2},
  {id:'tR',n:'高速コンデンサ',d:'Arc Chainの放電間隔-30%',tag:'テスラ',ok:()=>has('tesla'),f:()=>{U.tR*=.7},max:2},
  {id:'dsB',n:'多段跳弾',d:'Ricochet の跳ね返り+1回',tag:'Ricochet',ok:()=>has('disc'),f:()=>{U.dsB=(U.dsB||0)+1},max:2},
- {id:'dsA',n:'炸裂ディスク',d:'Ricochet の爆発範囲+40%',tag:'Ricochet',ok:()=>has('disc'),f:()=>{U.dsA=1},max:1},
+ {id:'dsA',n:'研ぎ澄まし',d:'Ricochet が跳ね返っても威力が落ちない',tag:'Ricochet',ok:()=>has('disc'),f:()=>{U.dsA=1},max:1},
  {id:'unT',n:'ショルダーチャージ',d:'Tackle のダメージ+50%',tag:'Gyro',ok:()=>cfg.G==='uni',f:()=>{U.unT=1},max:1},
  {id:'unS',n:'ハイギア',d:'Gyro の最高速+12%',tag:'Gyro',ok:()=>cfg.G==='uni',f:()=>{U.unS=1},max:1},
  {id:'hvb',n:'噴射冷却',d:'Hover Dash の再使用時間-35%',tag:'Drifter',ok:()=>cfg.G==='hvt',f:()=>{U.hvb=1},max:1},
@@ -7643,15 +7644,15 @@ function empBurst(){const R=50*(U.emR?1.3:1),st=2.5+(U.emS?1.5:0);
 function empTick(dt){if(surgeOrb){const r=AB.body.cd<=0;surgeOrb.scale.setScalar((r?1.15:.6)+Math.sin(now*(r?18:5))*.12);surgeOrb.material.opacity=r?.95:.45}if(empFx&&empFx.m.visible){empFx.t+=dt;const k=Math.min(1,empFx.t/.55),e=1-(1-k)*(1-k),k2=Math.min(1,empFx.t/.9),e2=1-(1-k2)**3;empFx.m.position.set(P.pos.x,.4,P.pos.z);empFx.m.scale.setScalar(1+e*empFx.R);empFx.m.material.opacity=.95*(1-k*k);empFx.m2.position.set(P.pos.x,.3,P.pos.z);empFx.m2.scale.setScalar(1+e2*empFx.R*.8);empFx.m2.material.opacity=.45*(1-k2);if(k2>=1)empFx.m.visible=empFx.m2.visible=false}
   if(cfg.A==='emp'&&rnd()<dt*6)for(const e of enemies)if(e.empT>now&&rnd()<.5){const p=e.m.position;spark(tv.set(p.x+(rnd()-.5)*e.r,p.y+rnd()*e.r,p.z+(rnd()-.5)*e.r),2,6)}}
 /* Ricochet discs: home on their target, hit it and blast round it, then jump to the nearest enemy not hit yet (W.bn times, -25% each) */
-const discs=[];let discGeo=null;
+const discs=[];let discGeo=null,discM=null;const discMat=()=>discM||(discM=new THREE.MeshStandardMaterial({color:0xff7a1a,emissive:0x8a3000,metalness:.5,roughness:.35}));
 function discFire(from,dir,tgt,W){if(!discGeo)discGeo=new THREE.CylinderGeometry(.7,.7,.1,24);let d=discs.find(x=>!x.on);
-  if(!d){const g=new THREE.Group(),m=new THREE.Mesh(discGeo,MK.gm),e=new THREE.Mesh(new THREE.TorusGeometry(.7,.09,6,28),new THREE.MeshBasicMaterial({color:0x7fe0ff}));e.rotation.x=Math.PI/2;g.add(m,e);scene.add(g);d={g,p:new V(),v:new V(),hit:new Set()};discs.push(d)}
+  if(!d){const g=new THREE.Group(),m=new THREE.Mesh(discGeo,discMat()),e=new THREE.Mesh(new THREE.TorusGeometry(.7,.09,6,28),new THREE.MeshBasicMaterial({color:0xffa040}));e.rotation.x=Math.PI/2;g.add(m,e);scene.add(g);d={g,p:new V(),v:new V(),hit:new Set()};discs.push(d)}
   if(d.g.parent!==scene)scene.add(d.g);
   if(!tgt||tgt.hp<=0||tgt.hid){let b=null,bs=.94;for(const e of enemies){if(e.hid||e.hp<=0||e.mat>0)continue;const q=t3.copy(e.m.position).sub(from);const L=q.length();if(L>W.rng)continue;const c=q.dot(dir)/L;if(c>bs){bs=c;b=e}}tgt=b}
-  d.on=true;d.g.visible=true;d.p.copy(from);d.v.copy(dir).multiplyScalar(W.vel);d.tgt=tgt;d.hit.clear();d.bn=W.bn+(U.dsB||0);d.dmg=W.dmg*twM()*fpM();d.R=W.aoe*(U.dsA?1.4:1)*U.cA;d.life=W.rng/W.vel*1.6;d.spd=W.vel;d.g.position.copy(from)}
-function discHit(d,e){const q=d.dmg*hitMul(e)*amBoss('AP',e);e.hp-=q;e.flash=.1;d.hit.add(e);t3.copy(e.m.position);t3.y=Math.max(t3.y,1);blast(t3.clone(),d.R,d.dmg*.5,e,1);spark(t3,8,12);play('clankL',{v:.5,rate:1.5,lim:170});if(e.hp<=0&&enemies.includes(e))kill(e);
+  d.on=true;d.g.visible=true;d.p.copy(from);d.v.copy(dir).multiplyScalar(W.vel);d.tgt=tgt;d.hit.clear();d.bn=W.bn+(U.dsB||0);d.dmg=W.dmg*twM()*fpM();d.life=W.rng/W.vel*1.6;d.spd=W.vel;d.g.position.copy(from)}
+function discHit(d,e){const q=d.dmg*hitMul(e)*amBoss('AP',e);e.hp-=q;e.flash=.1;d.hit.add(e);t3.copy(e.m.position);t3.y=Math.max(t3.y,1);spark(t3,6,12);play('kakin',{v:.9,rate:.95+rnd()*.1,lim:170});if(e.hp<=0&&enemies.includes(e))kill(e);
   d.p.copy(t3);let b=null,bd=20;if(d.bn>0)for(const o of enemies){if(o.hid||o.hp<=0||o.mat>0||d.hit.has(o))continue;const L=o.m.position.distanceTo(d.p);if(L<bd){bd=L;b=o}}
-  if(!b){d.on=false;d.g.visible=false;return}d.bn--;d.dmg*=.75;d.tgt=b;d.life=2;tv.copy(b.m.position).sub(d.p).normalize();d.v.copy(tv).multiplyScalar(d.spd)}
+  if(!b){d.on=false;d.g.visible=false;return}d.bn--;if(!U.dsA)d.dmg*=.75;d.tgt=b;d.life=2;tv.copy(b.m.position).sub(d.p).normalize();d.v.copy(tv).multiplyScalar(d.spd)}
 function discTick(dt){for(const d of discs){if(!d.on)continue;if(state!=='play'&&state!=='demo'){d.on=false;d.g.visible=false;continue}d.life-=dt;if(d.life<=0){d.on=false;d.g.visible=false;spark(d.p,4,6);continue}
   const e=d.tgt;if(e&&(e.hp<=0||e.hid||!enemies.includes(e)))d.tgt=null;
   if(d.tgt){tv.copy(d.tgt.m.position);tv.y+=Math.min(2.5,d.tgt.r*.6);tv.sub(d.p).normalize().multiplyScalar(d.spd);d.v.lerp(tv,Math.min(1,dt*6)).setLength(d.spd)}
