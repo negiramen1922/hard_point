@@ -5522,7 +5522,7 @@ const COLTR=[];function colShot(e,c){const X=e.ex;let from=null;if(X.orb&&X.orb.
 function colTick(e,dt){for(const q of COLTR){if(!q.on)continue;q.t-=dt;if(q.t<=0){q.on=0;q.m.visible=false}}}
 /* link: the units spread round the player (3: a triangle; 2: a wall to one side) and close in with beams strung between them; jump the beam or get out between them */
 function colLinkStart(e,al){const n=Math.min(3,al.length);e.lk={t:0,u:al.slice(0,n),a0:rnd()*TAU,sd:rnd()<.5?1:-1,b:[]};for(const m of e.lk.u)m.ctl=1;
-  for(let k=0;k<(n===3?3:1);k++){const b=new THREE.Mesh(beamGeo,mkAdd(0xff3a6a,.85));scene.add(b);bossFx.push(b);e.lk.b.push(b)}mimi('ビームの柵！ 真ん中にいれば当たらない（ジャンプでも越えられる）');play('warp',{v:.8,rate:1.2})}
+  for(let k=0;k<(n===3?3:1);k++){const b=new THREE.Mesh(beamGeo,mkAdd(0xff3a6a,.85));scene.add(b);bossFx.push(b);e.lk.b.push(b)}mimi('ビームの柵！ 囲まれます！');play('warp',{v:.8,rate:1.2})}
 function colLinkEnd(e){if(!e.lk)return;for(const b of e.lk.b)dropFx(b);for(const m of e.lk.u)m.ctl=0;e.lk=null}
 function colLinkTick(e,al,dt){const L=e.lk;if(!L)return true;L.t+=dt;const u=L.u.filter(m=>al.includes(m)),n=u.length,WN=1,T=4.5;if(n<2||L.t>WN+T){colLinkEnd(e);return true}
   if(L.c==null){L.c=new V(P.pos.x,0,P.pos.z)}if(L.t<WN){L.c.lerp(t3.set(P.pos.x,0,P.pos.z),Math.min(1,dt*3))}
