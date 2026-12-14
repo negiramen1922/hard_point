@@ -866,6 +866,7 @@ const WP={
   gauss:{n:'Gauss',s:'Gauss',ty:'レールガン',c:'軽',wt:11,am:'EN',tr:150,kind:'gun',gauss:true,rate:1,dmg:120,spin:0,spread:.003,mag:6,rl:2.4,vel:320,rng:150,aoe:2,d:'電磁加速で弾を撃ち出すレールガン。撃たずにいるあいだ砲身にチャージがたまり（5段階・約4.5秒で最大）、チャージが多いほど弾の威力と着弾地点の青い爆発が大きくなる。最大チャージで威力6倍'},
   ion:{n:'Ion',s:'Ion',ty:'プラズマキャノン',c:'軽',wt:10,am:'EN',tr:170,kind:'gun',plasma:true,burst:3,bi:.09,rate:.9,dmg:75,spin:0,spread:.012,mag:18,rl:2.6,vel:75,rng:120,aoe:1.2,d:'青い電撃の弾を3点バーストで撃つプラズマキャノン。撃つたびに反動で砲身が下がる。弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった青い液体のボトルがマガジンで、撃つほど液が減っていく'},
   cres:{n:'Crescendo',s:'Cresc',ty:'バーストSMG',c:'軽',wt:9,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',burst:5,bi:.05,ramp:[.6,.8,1,1.3,1.8],rate:3.8,dmg:16,spin:0,spread:.025,mag:100,rl:2.6,vel:130,rng:100,d:'東方重工が Dragoon のために作ったブルパップのサブマシンガン。1回で5発続けて撃ち、後の弾ほど威力が上がる（最後の1発は最初の3倍）。上に載った透明なマガジンで残りの弾が見え、撃つたびに横のコッキングレバーが動く。押しっぱなしで約9秒で撃ち切る'},
+  zeus:{n:'Zeus',s:'Zeus',ty:'雷撃砲',c:'重',wt:21,am:'EN',tr:70,kind:'gun',zeus:true,rate:2,dmg:800,spin:0,spread:0,mag:1,rl:5,vel:0,rng:80,chain:7,jump:8,d:'ロックした敵に強力な雷を1発落とす。雷は近くの敵へ最大7体まで連鎖する（連鎖した敵には半分のダメージ）。1発ごとに5秒の充電が必要。ロックしていないと撃てない'},
   nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:.8,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
   harpoon:{n:'Longinus',s:'Longinus',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:220,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。銛は敵を貫通し、行きと帰りの両方で当たる。帰りは少し威力が落ちる。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
@@ -935,7 +936,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 /* FROST HARBOR opens by the clock: from 2026-12-11 17:00 JST production shows the map and downloads its models (decided when the page loads; a page left open past the time asks for a reload) */
 const HB_AT=Date.parse('2026-12-11T17:00:00+09:00'),HB_OPEN=Date.now()>=HB_AT;
-const WIP={replay:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl','cres'],G:['rex','roll'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={replay:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep'],W:['harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(WIP.wp2Models){WP.beam.n='Seraph';WP.beam.s='Seraph'}/* Solar Lance is renamed with its new model */
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(WIP.tar2Model)LEGS.spider.ty='6脚';
@@ -1007,7 +1008,7 @@ function trnMul(){const r=ldR();return r<=1?1+Math.min(.2,(1-ldB())*.4):Math.max
 /* who makes what (the marks are the pilot-icon maker marks) */
 const PMAKER={B:{std:'atlas',lite:'atlas',rapt:'atlas',cerb:'atlas',quad:'kestrel',turr:'kestrel',chim:'toho',fort:'helix',lanc:'knight',kngt:'knight',shep:'kestrel'},
   G:{bip:'atlas',rex:'atlas',drone:'atlas',spider:'atlas',rev:'kestrel',roll:'kestrel',skate:'toho',tank:'helix',horse:'knight'},
-  W:{gat:'atlas',mini:'atlas',rkt:'atlas',pod:'atlas',tesla:'atlas',cannon:'kestrel',burst:'kestrel',shot:'kestrel',dbl:'atlas',flame:'kestrel',twin:'toho',cres:'toho',msl:'toho',gauss:'toho',beam:'helix',melt:'helix',ion:'helix',nova:'helix',harpoon:'knight',csaw:'knight'}};
+  W:{gat:'atlas',mini:'atlas',rkt:'atlas',pod:'atlas',tesla:'atlas',cannon:'kestrel',burst:'kestrel',shot:'kestrel',dbl:'atlas',flame:'kestrel',twin:'toho',cres:'toho',msl:'toho',gauss:'toho',beam:'helix',melt:'helix',ion:'helix',nova:'helix',zeus:'helix',harpoon:'knight',csaw:'knight'}};
 function mkTag(k,id){const m=typeof PMK!=='undefined'&&PMK.find(x=>x[0]===(PMAKER[k]||{})[id]);return m?`<span class="mkr"><svg viewBox="0 0 24 24" style="background:${m[2]}">${m[3]}</svg>${m[1]}</span>`:''}
 const IC={
   maingun:'<rect x="8" y="30" width="30" height="12" rx="3" fill="currentColor"/><path d="M12 30l5-8h14l5 8z" fill="currentColor"/><rect x="34" y="23" width="22" height="4" rx="1.5" fill="currentColor"/><rect x="5" y="42" width="36" height="7" rx="3.5" fill="none" stroke="currentColor" stroke-width="3"/>',
@@ -1978,6 +1979,15 @@ function buildMount(i,t){
     a.mag=cbox(big?.42:.32,big?.7:.52,big?.8:.6,mat.mag,s*(big?.58:.46),big?-.42:-.34,.5,w,.05);box(.06,.3,.5,MK.acc,s*(big?.8:.63),big?-.42:-.34,.5,a.mag.parent);
     for(let q=0;q<5;q++){const bt=box(.1*k,.06,.1*k,MKB,s*(big?.4:.32)-s*q*.06*k,-.06+q*.07*k,.62,w);bt.rotation.z=s*q*.25}
     a.mz.position.set(0,0,1+L+.1);a.ej=new V(s*.3*k,.05,.5);
+  }else if(t==='zeus'){ // Zeus: a heavy lightning projector; three copper coil rings round the barrel glow brighter as it recharges, two prongs at the muzzle with a ball between them
+    cbox(.7,.72,1.3,G_,0,0,.45,w,.1);box(.72,.08,.95,MK.acc,0,.39,.45,w);vents(3,.05,.34,D_,s*.36,0,.45,w,.14);cbox(.4,.32,.6,D_,0,-.46,.3,w,.06);
+    const CU=new THREE.MeshLambertMaterial({color:0xb8743a,emissive:0x2a1204}),ZG=new THREE.MeshBasicMaterial({color:0x9fdcff,transparent:true,opacity:.25});a.zg=ZG;a.zcu=CU;
+    cyl(.2,2.3,mat.gun,0,.05,2.1,w,'z');cyl(.28,.3,D_,0,.05,1.15,w,'z');
+    for(let q=0;q<3;q++){const z=1.55+q*.5;const r=new THREE.Mesh(new THREE.TorusGeometry(.36-q*.03,.08,6,16),CU);r.position.set(0,.05,z);w.add(r);const gl=new THREE.Mesh(new THREE.TorusGeometry(.36-q*.03,.13,6,16),ZG);gl.position.copy(r.position);w.add(gl)}
+    for(const sd of[-1,1]){const pr=box(.1,.1,.7,D_,sd*.2,.05,3.45,w);pr.rotation.y=-sd*.18}
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(.16,12,10),ZG);ball.position.set(0,.05,3.75);w.add(ball);a.zb=ball;
+    a.mag=new THREE.Group();a.mag.position.set(0,-.5,.2);w.add(a.mag);cbox(.34,.26,.5,D_,0,0,0,a.mag,.04);box(.3,.05,.46,ZG,0,.14,0,a.mag);
+    a.mz.position.set(0,.05,3.8);
   }else if(t==='cannon'){ // Behemoth: breech block, recoiling barrel with fume extractor + muzzle brake, shell rack magazine
     cbox(.72,.74,1.4,G_,0,0,.55,w,.1);box(.74,.08,1.0,MK.acc,0,.4,.5,w);vents(3,.05,.36,D_,s*.37,0,.5,w,.14);cbox(.36,.3,.6,D_,0,-.46,.3,w,.06);
     a.brl=new THREE.Group();a.brl.position.z=1.2;w.add(a.brl);
@@ -6063,7 +6073,7 @@ function partCard(k,id,cur,lk,cst,th){let vis,body;
   if(k==='P'&&lk&&PAINT[id].ach){const ar=achList().find(a=>a.id===PAINT[id].ach);return `<button class="op pc2 lk" data-v="${id}" disabled>${vis}<b>${PAINT[id].n}</b><span class="lkc ach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TROPHY}</svg>${ar?`実績「${esc(ar.n)}」`:'今後のマップの実績'}</span></button>`}
   return `<button class="op pc2${cur===id?' sel':''}${lk?' lk':''}" data-v="${id}"${lk?` data-cost="${cst}" data-kk="${k}"`:''}>${vis}<b>${(k==='P'?PAINT:k==='B'?BODY:LEGS)[id].n}${k==='P'?'':'<span class="lvn">Lv.'+lvOf(k,id)+'</span>'}</b>${body}${lk?lockH(cst):''}</button>`}
 /* weapon basics under the name in the hangar list: level (fixed at 1 until levels arrive), effective range in m, ammo type */
-const WRNG={gat:145,mini:122,cannon:300,twin:375,beam:250,melt:500,burst:108,shot:95,dbl:70,cres:250,pod:250,rkt:550,msl:300,harpoon:50,flame:200,tesla:75};
+const WRNG={zeus:200,gat:145,mini:122,cannon:300,twin:375,beam:250,melt:500,burst:108,shot:95,dbl:70,cres:250,pod:250,rkt:550,msl:300,harpoon:50,flame:200,tesla:75};
 const AMI={AP:'<path d="M9 21V9c0-3 1.4-5.6 3-7 1.6 1.4 3 4 3 7v12z"/><rect x="8" y="19" width="8" height="3" rx=".6"/>',HE:'<path d="M12 1.5l2.2 5.3 5.6-1.9-2.5 5.3 5.2 2.6-5.6 1.4.9 5.8-4.9-3.3-3.5 4.8-.6-5.9-5.8.4 4-4.3L2.4 7.6l5.8.4z"/>',EN:'<path d="M14 1.5L5 13.5h5.5L8.5 22.5l10-13h-5.6z"/>'};
 const RNGI='<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="1.6"/>';
 /* damage: a round flying sideways with speed lines (the upright round is the AP ammo mark) */const DMGI='<path d="M8 8.5h8.5c3 0 5.5 1.6 6 3.5-.5 1.9-3 3.5-6 3.5H8z"/><rect x="5.2" y="8" width="2.2" height="8" rx=".4"/><path d="M1 10h3M.5 12h3.5M1 14h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>';
@@ -6357,7 +6367,7 @@ const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
 const AH={"arma":"399c8b39","bug":"2dfb4fea","bugL":"772d7385","drone":"27da7c02","drone2":"b2a6c608","drone2L":"e09b5354","dval":"c88883cd","dvalL":"a11b0b17","fenrir":"b6c7cd5b","hound":"b01d5b6b","hound2":"8a7c7818","hound2L":"9ba8e7e2","jelly":"2158742a","jellyL":"db5f6004","logi":"4216015d","logiL":"2adac826","mort":"2634ff24","mortL":"f2fb9655","shld":"4f556d48","shldL":"f4cf5166","shldN":"c28c6f98","shldNL":"f353dd70","shldS":"f705d4ba","snip":"095f7e1e","snipL":"8cf3e608","spider":"5abc7c0d","spider2":"1f0e5c7c","tempest":"a3bfc18e","w_aeg":"ff925cb6","w_bal":"7916332b","w_bar":"54985e2b","w_barL":"531f9603","w_bd1":"e9353c7c","w_bd1F":"2502fa99","w_bd1L":"094a31d6","w_bd2":"1acb931d","w_bd2F":"110fd68f","w_bd2L":"82bcb8e6","w_bd3":"7bd6f369","w_bd3F":"c5f767fc","w_bd3L":"e093a7cb","w_beam":"db087526","w_beam2":"ea9f8068","w_burst":"de71dbda","w_burst2":"43c2c2b9","w_bus":"7452cd5a","w_cannon":"ae8dd772","w_cannon2":"8068ed7a","w_car":"99de9c0d","w_cerb":"d01eaa88","w_cerb2":"20ca5a7c","w_char2":"1060bcbb","w_cnr":"a5790b9b","w_dba":"9950144b","w_dbf":"72501303","w_dbh":"518d0226","w_dbt":"128d0faf","w_ddrm":"5d5a2928","w_dfly":"23208500","w_dfly2":"f16ebbe6","w_dmp":"f2f6c64a","w_dmt":"e1d29545","w_drag":"2857ec10","w_drag2":"e8ef2c15","w_dri":"61e3d56e","w_drib":"e05455b2","w_drk":"e8c6885b","w_dtrk":"7f615e33","w_flame":"b960f8c2","w_flame2":"c2a993aa","w_fort":"5d7f51fd","w_fort2":"652f9df5","w_gas":"c6de1e22","w_hcon":"9b8e60c4","w_hcr":"7cc4bc0b","w_hcrn":"f73463de","w_hct":"6ffb3bad","w_hdr":"042aae48","w_hfk":"0c05f189","w_hgcr":"b264ad17","w_hice":"8d828648","w_hlamp":"06b79638","w_hlf":"4802481c","w_hpis":"d1df8f14","w_hrk":"3d5e309e","w_hrs":"f105af3d","w_hru":"f947cad3","w_hsh":"363703a2","w_htr":"ff80465b","w_htw":"7d278ba1","w_hwb":"8ecffe69","w_hwh":"4c6a4acf","w_jcu":"5ca6ae2b","w_jug":"0bcc4079","w_jug2":"0eeb3bbe","w_kol":"d8f8c1bf","w_lamp":"0f1ef618","w_lanc":"bcf80ee4","w_lanc2":"bdac625f","w_legion":"e719f6cd","w_legion2":"99c9473d","w_lsh":"c601e6b4","w_lsh2":"cf2bee38","w_melt":"a93f9dde","w_melt2":"f96bdeb8","w_mjo":"fdc35a6a","w_ms":"405a0d73","w_msl":"48f04fbf","w_msl2":"da4104cc","w_nag":"56acaf74","w_nid":"580cfdf7","w_phan":"35f6915c","w_phan2":"e8eb8231","w_pod":"630bf0ac","w_pod2":"79025844","w_qk":"e82f8b14","w_qk2":"6ca8c6a3","w_ran":"9d893c8e","w_rkt":"ca2ddca4","w_rkt2":"bc1438f2","w_rub":"fa28546c","w_shot":"f4d96902","w_shot2":"bdcfd34f","w_sko":"482640ae","w_sl2":"a7bfb72c","w_sq2":"b1e90edb","w_sur":"f58c25c7","w_tar":"8df55caf","w_tar2":"1d7f4cab","w_tem2":"4784e11c","w_tesla":"e6844989","w_tesla2":"eef71acc","w_tlt":"885d7d28","w_tower":"a6542563","w_twin":"36b0c16b","w_twin2":"60a09443","w_vang":"77ac8d19","w_vang2":"bfb206a3","w_vlegs":"d28a1b06","w_vlegs2":"f4b785d2","w_wtw":"fe616ae5","tex/ground_basalt":"803a54a7","tex/ground_city":"548d03bf","tex/ground_sand":"3cb3b59f","tex/ground_snow":"bf09a5e9","tex/hangar_ceil":"ddd4a11a","tex/hangar_floor":"8db3457a","tex/hangar_lift":"a1ef519e","tex/hangar_wall":"4a14ed8a","tex/macro_basalt":"885e18dc","tex/macro_city":"ced2e3bb","tex/macro_sand":"5218d08c","tex/macro_snow":"68ecd526"};const AZ={"arma":355,"bug":324,"bugL":63,"drone":255,"drone2":196,"drone2L":47,"dval":315,"dvalL":56,"fenrir":441,"hound":492,"hound2":240,"hound2L":68,"jelly":303,"jellyL":62,"logi":357,"logiL":64,"mort":309,"mortL":60,"shld":256,"shldL":57,"shldN":293,"shldNL":59,"shldS":36,"snip":294,"snipL":64,"spider":1017,"spider2":422,"tempest":307,"w_aeg":643,"w_bal":603,"w_bar":346,"w_barL":46,"w_bd1":453,"w_bd1F":82,"w_bd1L":117,"w_bd2":422,"w_bd2F":78,"w_bd2L":137,"w_bd3":467,"w_bd3F":84,"w_bd3L":178,"w_beam":788,"w_beam2":442,"w_burst":471,"w_burst2":389,"w_bus":266,"w_cannon":472,"w_cannon2":360,"w_car":156,"w_cerb":595,"w_cerb2":617,"w_char2":595,"w_cnr":206,"w_dba":465,"w_dbf":483,"w_dbh":435,"w_dbt":447,"w_ddrm":392,"w_dfly":605,"w_dfly2":594,"w_dmp":230,"w_dmt":162,"w_drag":650,"w_drag2":587,"w_dri":479,"w_drib":384,"w_drk":242,"w_dtrk":446,"w_flame":530,"w_flame2":330,"w_fort":645,"w_fort2":576,"w_gas":253,"w_hcon":113,"w_hcr":146,"w_hcrn":258,"w_hct":158,"w_hdr":133,"w_hfk":170,"w_hgcr":204,"w_hice":153,"w_hlamp":169,"w_hlf":310,"w_hpis":119,"w_hrk":157,"w_hrs":557,"w_hru":612,"w_hsh":207,"w_htr":100,"w_htw":175,"w_hwb":99,"w_hwh":216,"w_jcu":484,"w_jug":540,"w_jug2":618,"w_kol":527,"w_lamp":137,"w_lanc":614,"w_lanc2":557,"w_legion":573,"w_legion2":598,"w_lsh":523,"w_lsh2":554,"w_melt":632,"w_melt2":375,"w_mjo":481,"w_ms":555,"w_msl":667,"w_msl2":377,"w_nag":635,"w_nid":1170,"w_phan":581,"w_phan2":616,"w_pod":463,"w_pod2":405,"w_qk":591,"w_qk2":627,"w_ran":426,"w_rkt":699,"w_rkt2":396,"w_rub":208,"w_shot":515,"w_shot2":381,"w_sko":344,"w_sl2":604,"w_sq2":371,"w_sur":526,"w_tar":589,"w_tar2":610,"w_tem2":402,"w_tesla":758,"w_tesla2":424,"w_tlt":142,"w_tower":451,"w_twin":477,"w_twin2":377,"w_vang":531,"w_vang2":619,"w_vlegs":550,"w_vlegs2":603,"w_wtw":197,"tex/ground_basalt":297,"tex/ground_city":302,"tex/ground_sand":286,"tex/ground_snow":201,"tex/hangar_ceil":56,"tex/hangar_floor":192,"tex/hangar_lift":71,"tex/hangar_wall":49,"tex/macro_basalt":4,"tex/macro_city":3,"tex/macro_sand":4,"tex/macro_snow":3};// content hash of each model / ground texture, written by tools/asset-hash.py: a file is downloaded again only when it changed
-const BUILD=492;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=493;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -6839,7 +6849,7 @@ const WSIL={
   spear:'<path d="M12 1l3 6h-2v15h-2V7H9z"/><path d="M9 9l-2.5 2.5M15 9l2.5 2.5" stroke="#fff" stroke-width="1.6"/>',
   shield:'<path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/>',
   saw:'<rect x="2" y="7" width="7" height="10" rx="1.5"/><path d="M9 9.5h11.5a2.5 2.5 0 0 1 0 5H9z"/><path d="M10 8.2l1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4M10 15.8l1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4 1.2 1.4 1.2-1.4" fill="none" stroke="currentColor" stroke-width="1.1"/>'};
-const WSIL_OF={cres:'bullets',csaw:'saw',ion:'bolt',nova:'bullets',gauss:'beam',gat:'bullets',mini:'bullets',ar:'bullets',cannon:'shell',twin:'shell2',shot:'shotshell',dbl:'shotshell',burst:'shotshell',rkt:'rocket',pod:'rocket',msl:'missile',beam:'beam',melt:'laser',tesla:'bolt',flame:'flame',harpoon:'spear',shield:'shield',saw:'bolt'};
+const WSIL_OF={zeus:'bolt',cres:'bullets',csaw:'saw',ion:'bolt',nova:'bullets',gauss:'beam',gat:'bullets',mini:'bullets',ar:'bullets',cannon:'shell',twin:'shell2',shot:'shotshell',dbl:'shotshell',burst:'shotshell',rkt:'rocket',pod:'rocket',msl:'missile',beam:'beam',melt:'laser',tesla:'bolt',flame:'flame',harpoon:'spear',shield:'shield',saw:'bolt'};
 function buildButtons(){
   inp.all=false;inp.w.fill(false);
   /* the buttons close the ring round the fire button: reload at the bottom plus one slot per weapon, evenly spaced (two weapons leave the top slot open);
@@ -6884,10 +6894,21 @@ function fireBullet(from,dir,spread,vel,dmg,scale){
 const GAUSSM=[1,1.4,2.1,3,4.2,6];// damage by charge level: grows faster than the wait, so a full charge beats tapping
 const gaussLv=a=>Math.min(5,Math.floor((now-(a.lgs==null?-99:a.lgs))/.9));// Gauss charge level from the time since its last shot
 let curLife=0,curFo=null,crMagM=null;function shoot(a,tgt){curFo=a.W.fo||null;if(!a.inB)a.lf=now;/* every gun remembers its last shot, so tapping can't beat the fire rate */curLife=a.W.rng&&a.W.vel?a.W.rng/a.W.vel:0;try{shoot0(a,tgt)}finally{curLife=0;curFo=null}}
+/* Zeus: fires only at the locked enemy, within range and in sight */
+function zeusTgt(a,t){if(!t||!enemies.includes(t)||t.mat>0||t.hid)return false;const d=Math.hypot(t.m.position.x-P.pos.x,t.m.position.z-P.pos.z)-t.r;return d<a.W.rng&&arcLOS(_zp.set(P.pos.x,P.y+3,P.pos.z),t.m.position)}
+const _zp=new V();
+/* a thick jagged bolt that lingers a moment (zSeg pieces with a longer life), with a couple of thin forks */
+function bigBolt(A,B,main){const n=10,d=B.clone().sub(A),L=d.length(),j=Math.min(2.2,L*.08);let pv=A.clone();for(let k=1;k<=n;k++){const p=A.clone().addScaledVector(d,k/n);if(k<n){p.x+=(rnd()-.5)*j*2;p.y+=(rnd()-.5)*j*2;p.z+=(rnd()-.5)*j*2}zSeg(pv,p,main?.2:.12,zCore).t=.32;zSeg(pv,p,main?1.1:.6,zGlow).t=.32;if(rnd()<.35){const f=p.clone().add(new V((rnd()-.5)*4,(rnd()-.5)*3,(rnd()-.5)*4));zSeg(p,f,.06,zCore).t=.2}pv=p}}
 function shoot0(a,tgt){
   const W=a.W;if(a.mzp){a.mzi=((a.mzi||0)+1)%a.mzp.length;a.mz.position.copy(a.mzp[a.mzi]);if(a.fl)a.fl.position.copy(a.mz.position)}a.mz.getWorldPosition(tv);
   if(W.msl){const LT=lockTargets();if(!LT.length)return;a.mk=(a.mk||0)+1;const lt0=LT[a.mk%LT.length];for(let q=0;q<U.mS;q++)setTimeout(()=>{const m2=missiles.find(x=>!x.on);if(!m2||state!=='play')return;a.mz.getWorldPosition(m2.m.position);m2.on=true;m2.lk=1;m2.delay=0;m2.dmg=W.dmg;m2.t=0;m2.life=4;const L2=lockTargets();m2.it=null;mslSet(m2,L2.length?mslPick(L2):lt0);m2.v.set(Math.sin(upper.rotation.y)*26+(rnd()-.5)*8,7+rnd()*3,Math.cos(upper.rotation.y)*26+(rnd()-.5)*8);m2.m.visible=true},(q+1)*70);
   const m=missiles.find(x=>!x.on);if(!m)return;aimDir(tv,tgt,t2,a);m.on=true;m.lk=1;m.delay=0;m.dmg=W.dmg;m.t=0;m.life=4;m.it=null;mslSet(m,mslPick(LT)||lt0);m.m.position.copy(tv);m.v.copy(t2).multiplyScalar(26);m.v.y+=6+rnd()*3;m.v.x+=(rnd()-.5)*5;m.v.z+=(rnd()-.5)*5;m.m.visible=true;if(a.rear){const rp=a.rear.clone();a.w.localToWorld(rp);a.w.getWorldDirection(t3);backblast(rp,t3.negate(),false)}play('mfire',{v:.65,rate:1.05+rnd()*.15,lim:200});puff(tv,.5,0x8a8580,.5);a.w.position.z=-.15;return}
+  if(W.zeus){/* Zeus: one heavy bolt at the lock, then it jumps to the nearest enemies in turn (up to 7, +3 with the card), half damage each */const f=zeusTgt(a,tgt)?tgt:null;if(!f)return;const from=tv.clone(),hit=[f];let cur=f,n=W.chain+(U.zC||0);
+    while(n-->0){let nb=null,bd=W.jump;for(const e of enemies){if(e.mat>0||e.hid||hit.includes(e)||e.type==='fjcry')continue;const d=e.m.position.distanceTo(cur.m.position)-e.r-cur.r;if(d<bd&&arcLOS(cur.m.position,e.m.position)){bd=d;nb=e}}if(!nb)break;hit.push(nb);cur=nb}
+    let pv=from;const dm=W.dmg*twM()*fpM();hit.forEach((e,k)=>{const p=e.m.position.clone();bigBolt(pv,p,!k);const q_=(k?dm*.5:dm)*hitMul(e)*amBoss('EN',e);gTag(e,'EN',q_);e.hp-=q_;e.flash=.15;spark(p,k?8:18,k?10:16);pv=p});
+    for(const e of hit)if(e.hp<=0&&enemies.includes(e))kill(e);
+    muzL.intensity=6;muzL.color.setHex(0x9fdcff);muzL.position.copy(from);shake=Math.max(shake,.4);a.w.position.z=-.4;spark(from,10,10);
+    play('zap',{v:1.4,rate:.55});play('zap',{v:1,rate:.8,d:.04});SFX.boom(1.2,f.m.position);return}
   if(W.plasma){if(W.burst&&!a.inB){a.bq=W.burst-1;a.bt=W.bi}const dm=W.dmg*twM()*fpM();aimDir(tv,tgt,t2,a);const sp=W.spread*(a.bar?1+(a.heat||0)*.7:1);
     const b=fireBullet(tv,t2,sp,W.vel,dm,W.burst?1.5:1.25);b.aoe=W.aoe;b.am='EN';b.blu=1;b.pl=W.burst?1.25:1;b.m.visible=false;b.vis=plasmaVis();b.vis.position.copy(b.m.position);b.life=curLife||1.5;spark(tv,3,8);
     muzL.intensity=W.burst?4:2.5;muzL.color.setHex(0x60b8ff);muzL.position.copy(tv);shake=Math.max(shake,W.burst?.14:.06);a.w.position.z=W.burst?-.38:-.12;
@@ -6942,7 +6963,7 @@ function beamTick(a,tgt,dt){
 }
 const zSegs=[];let zsi=0;
 const zCore=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false}),zGlow=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false});
-function zSeg(A,B,w,m){const k=zsi++%400;let o=zSegs[k];if(!o){o={m:new THREE.Mesh(beamGeo,m),t:0};zSegs[k]=o;scene.add(o.m)}o.m.material=m;o.m.position.copy(A);const d=B.clone().sub(A),L=d.length()||.01;o.m.quaternion.setFromUnitVectors(up,d.multiplyScalar(1/L));o.m.scale.set(w,L,w);o.m.visible=true;o.t=.09+rnd()*.04}
+function zSeg(A,B,w,m){const k=zsi++%400;let o=zSegs[k];if(!o){o={m:new THREE.Mesh(beamGeo,m),t:0};zSegs[k]=o;scene.add(o.m)}o.m.material=m;o.m.position.copy(A);const d=B.clone().sub(A),L=d.length()||.01;o.m.quaternion.setFromUnitVectors(up,d.multiplyScalar(1/L));o.m.scale.set(w,L,w);o.m.visible=true;o.t=.09+rnd()*.04;return o}
 function bolt(A,B){const n=7,d=B.clone().sub(A),L=d.length(),j=Math.min(1.2,L*.07);let pv=A.clone();for(let k=1;k<=n;k++){const p=A.clone().addScaledVector(d,k/n);if(k<n){p.x+=(rnd()-.5)*j*2;p.y+=(rnd()-.5)*j*2;p.z+=(rnd()-.5)*j*2}zSeg(pv,p,.07,zCore);zSeg(pv,p,.36,zGlow);pv=p}}
 function updateZaps(dt){for(const o of zSegs){if(o&&o.t>0){o.t-=dt;if(o.t<=0)o.m.visible=false}}}
 // line of sight for arcs: buildings (and their roof blocks) stop lightning
@@ -7003,7 +7024,7 @@ const WCAT={as:{n:'アサルト',ic:'<path d="M3 20v-8.5c0-2.6 1-4.6 2.5-6.2 1.5
   cq:{n:'近距離',ic:'<path d="M3 12l14-6.5M3 12h15M3 12l14 6.5"/><circle cx="19" cy="4.8" r="1.4"/><circle cx="20.2" cy="12" r="1.4"/><circle cx="19" cy="19.2" r="1.4"/>'},
   ex:{n:'ミサイル',ic:'<path d="M20.5 3.5l-1.2 5.3-9.4 9.4-4.1-4.1 9.4-9.4z"/><path d="M7.2 12.6l-3.7.6 2.2 2.2M11.4 16.8l-.6 3.7-2.2-2.2M6.4 17.6l-2.9 2.9"/>'},
   bm:{n:'ビーム',ic:'<circle cx="5" cy="12" r="2.6"/><path d="M8.5 12H21M8.5 9.2l11.5-1.7M8.5 14.8l11.5 1.7"/>'}};
-const WCAT_OF={cres:'as',dbl:'cq',gat:'as',mini:'as',twin:'as',ion:'as',nova:'as',shot:'cq',burst:'cq',csaw:'cq',harpoon:'cq',flame:'cq',tesla:'cq',saw:'cq',cannon:'ex',pod:'ex',rkt:'ex',msl:'ex',beam:'bm',melt:'bm',gauss:'bm'};
+const WCAT_OF={zeus:'bm',cres:'as',dbl:'cq',gat:'as',mini:'as',twin:'as',ion:'as',nova:'as',shot:'cq',burst:'cq',csaw:'cq',harpoon:'cq',flame:'cq',tesla:'cq',saw:'cq',cannon:'ex',pod:'ex',rkt:'ex',msl:'ex',beam:'bm',melt:'bm',gauss:'bm'};
 /* implant effect icons (24 viewBox, white strokes) */
 const IMPIC={hp:'<path d="M12 20s-7.5-4.6-7.5-10.4A4.1 4.1 0 0 1 12 7.2a4.1 4.1 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/><path d="M12 10.5v5M9.5 13h5"/>',
   arm:'<path d="M12 3l7.5 3v5.2c0 4.6-3.1 8.1-7.5 9.8-4.4-1.7-7.5-5.2-7.5-9.8V6z"/>',
@@ -7182,6 +7203,7 @@ const UP=[
  {id:'abMis',n:'増設ポッド',d:'Hailstormの発射数+6・Swarmの装弾数+50%',tag:'ミサイル',ok:()=>has('msl')||cfg.A==='missile',f:()=>{U.abMis+=6;U.wm.msl=(U.wm.msl||1)*1.5;arms.forEach(a=>{if(a.t==='msl')a.ammo=magOf(a)})},max:2},
  {id:'mB',n:'大型弾頭',d:'ミサイルの爆発範囲が2倍、爆風の威力も2倍',tag:'ミサイル',ok:()=>has('msl')||cfg.A==='missile',f:()=>{U.mB=1},max:1},
  {id:'mL',n:'照準演算機強化',d:'Swarm・Hailstormのロックオンの速さ+50%・ロックできる範囲+50%',tag:'ミサイル',ok:()=>has('msl')||cfg.A==='missile',f:()=>{U.mT*=1.5;U.mR=1},max:1},
+ {id:'zC',n:'連鎖コイル',d:'Zeusの雷の連鎖数+3（7→10体）',tag:'Zeus',ok:()=>has('zeus'),f:()=>{U.zC=(U.zC||0)+3},max:1},
  {id:'tC',n:'連鎖増幅器',d:'Arc Chainの連鎖数+2',tag:'テスラ',ok:()=>has('tesla'),f:()=>{U.tC+=2},max:2},
  {id:'tR',n:'高速コンデンサ',d:'Arc Chainの放電間隔-30%',tag:'テスラ',ok:()=>has('tesla'),f:()=>{U.tR*=.7},max:2},
  {id:'tO',n:'オーバーボルト',d:'Arc Chainの威力+25%、そのかわり装弾数-30%',tag:'テスラ',ok:()=>has('tesla'),f:()=>{U.tD=(U.tD||1)*1.25;U.wm.tesla=(U.wm.tesla||1)*.7;arms.forEach(a=>{if(a.t==='tesla')a.ammo=Math.min(a.ammo,magOf(a))})},max:1},
@@ -7218,7 +7240,7 @@ const UP=[
  {id:'rep',n:'修復ドローン増強',d:'ウェーブクリア・ボス撃破時の修復ドローンの回復量+50%',tag:'レア',rare:1,f:()=>{U.rep=1},max:1},
  {id:'shk',n:'衝撃緩衝装置',d:'1回で最大HPの8%を超えるダメージは、超えた分が半分になる',tag:'レア',rare:1,f:()=>{U.shk=1},max:1},
 ];
-const magOf=a=>Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
+const magOf=a=>a.W.zeus?1:Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
 const anchOn=()=>cfg.G==='spider'&&P.anc===2;const odOn=()=>(U.od&&P.hp<P.max*.3)||anchOn();
 const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>(odOn()?1.3:1)*(ovOn()?1.4:1)*(P.amb>0?1.5:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?1.5:1);
 const STOW={rl:2,cool:2,spd:1.1,trn:1.15},stowed=()=>cfg.A==='deploy'&&(P.dep||0)<.05&&arms.some(a=>a.sp);
@@ -7286,6 +7308,7 @@ const RLS={
  shot:{drop:null,ins:null,seq:[[.45,'chak',{v:.8}],[.62,'chak',{v:.8,rate:1.05}],[.79,'chak',{v:.8}]]},
  rkt:{nomag:1,drop:null,ins:null,seq:[[0,'rlOut',{v:.5,rate:.8}],[.45,'tube',{v:.7}],[.55,'tube',{v:.7,rate:1.05}],[.65,'tube',{v:.7,rate:.95}],[.75,'tube',{v:.7,rate:1.1}],[.9,'cock',{v:.5,rate:1.4}]]},
  tesla:{drop:['arcOut',{v:1.1}],ins:null,seq:[[.6,'arcCharge',{v:1}],[.95,'arcReady',{v:1.1}]]},
+ zeus:{nomag:1,drop:null,ins:null,seq:[[.05,'arcOut',{v:.9,rate:.7}],[.7,'arcCharge',{v:1.1,rate:.8}],[.97,'arcReady',{v:1.3,rate:.8}]]},
  msl:{nomag:1,drop:null,ins:null,seq:[[0,'servo',{v:.5,rate:1.3}],[0.332,'tube',{v:.45,rate:1.25}],[0.383,'tube',{v:.45,rate:1.33}],[0.435,'tube',{v:.45,rate:1.41}],[0.487,'tube',{v:.45,rate:1.25}],[0.538,'tube',{v:.45,rate:1.33}],[0.590,'tube',{v:.45,rate:1.41}],[0.642,'tube',{v:.45,rate:1.25}],[0.693,'tube',{v:.45,rate:1.33}],[0.745,'tube',{v:.45,rate:1.41}],[0.797,'tube',{v:.45,rate:1.25}],[0.848,'tube',{v:.45,rate:1.33}],[0.900,'tube',{v:.45,rate:1.41}],[.95,'ready',{v:.5}]]}
 };
 function startReload(a){if(a.W.regen||P.stun>0)return;if(a.W.kind==='tesla'&&!(a.rl>0)&&a.ammo<magOf(a)){a.rlT=a.W.rl*U.rl;a.rl=a.rlT;a.rq=0;a.dropped=a.clicked=false;return}if(a.W.kind==='flame'&&!(a.rf>0)&&a.fuel<.98){a.rf=a.W.rl*U.rl*(1-a.fuel);return}if(a.W.kind!=='gun'||a.rl>0||a.ammo===magOf(a))return;a.rlT=a.W.rl*U.rl*(a.W.cannon?U.cR:1);a.rl=a.rlT;a.rq=0;a.dropped=false;a.clicked=false;a.spin=0}
@@ -7626,6 +7649,7 @@ function updateArms(dt,tgt){
       if(a.fore){a.pmpA=Math.max(0,(a.pmpA||0)-dt);a.fore.position.z=1.25-.32*Math.sin(Math.PI*Math.min(1,1-a.pmpA/.32))*(a.pmpA>0?1:0);if(a.sfore)a.sfore.position.z=(a.fore.position.z-1.25)/a.sculpt.scale.z*.6}
       if(a.ejT>0&&a.ports){a.ejT-=dt;if(a.ejT<=0){for(const pt of a.ports)ejectShell(a,pt,true,true);puff(t3.copy(a.ports[1]).applyMatrix4(a.w.matrixWorld),.5,0x8a8580,1)}}
       if(a.lev){a.lev.rotation.z+=(a.levA-a.lev.rotation.z)*Math.min(1,dt*30)}
+      if(a.zg){/* Zeus: the coils fill with light as it recharges, full and flickering when ready */const k=a.rl>0&&a.rlT?1-a.rl/a.rlT:1,rd=!(a.rl>0)&&a.ammo>0;a.zg.opacity=rd?.75+Math.sin(now*30)*.2:.1+k*.45;a.zcu.emissive.setRGB(.16+k*.3*(rd?1:.6),.07+k*.25,.02+k*.35);a.zb.scale.setScalar(rd?1+Math.sin(now*24)*.12:.3+k*.5)}
       if(a.chs){a.chK=Math.max(0,a.chK-dt*18);for(const h of a.chs)h.position.z=a.chZ-.3*a.chK}
       if(a.pips&&a.pipT>0){a.pipT-=dt;if(a.pipT<=0)for(const m of a.pips)m.color.setHex(0x2a2420)}
       if(a.bq>0&&!(P.stun>0)){a.bt-=dt;if(a.bt<=0){if(a.ammo>0&&a.rl<=0){a.bt=W.ramp?Math.max(0,a.bt+W.bi):W.bi;/* Crescendo keeps its burst on time at any frame rate */a.bq--;a.ammo--;a.inB=1;shoot(a,tgt);a.inB=0;if(a.ammo<=0)startReload(a)}else{a.bq=0;a.ejT=.14}}}
@@ -7658,7 +7682,7 @@ function updateArms(dt,tgt){
         const ready=a.bar?a.spin>.3:true;
         if(W.msl){const rise=pr&&!a.prv;a.prv=pr;if(rise&&!(a.sal>0)&&a.ammo>0&&!(a.rl>0)&&lockedN()>0){a.sal=a.ammo;a.salT=0}
           if(a.sal>0){a.salT-=dt;while(a.sal>0&&a.salT<=0){if(!lockTargets().length){a.sal=0;break}a.salT+=.075/rtM();a.sal--;a.ammo--;shoot(a,tgt);if(a.ammo<=0){a.sal=0;startReload(a)}}}}
-        if(pr&&a.ammo>0&&ready&&!(a.bq>0)&&!W.msl){a.acc+=(W.rmax?W.rate+(W.rmax*(W.twin?1:U.gR)-W.rate)*(a.heat||0):W.rate*(a.t==='ar'?U.aR:1)*(U.rt[a.t]||1))*(a.bar?a.spin:1)*rtM()*dt;while(a.acc>=1&&a.ammo>0){a.acc--;a.ammo--;shoot(a,tgt)}}
+        if(pr&&a.ammo>0&&ready&&!(a.bq>0)&&!W.msl&&!(W.zeus&&!zeusTgt(a,tgt))){a.acc+=(W.rmax?W.rate+(W.rmax*(W.twin?1:U.gR)-W.rate)*(a.heat||0):W.rate*(a.t==='ar'?U.aR:1)*(U.rt[a.t]||1))*(a.bar?a.spin:1)*rtM()*dt;while(a.acc>=1&&a.ammo>0){a.acc--;a.ammo--;shoot(a,tgt)}}
         else if(!pr)a.acc=a.bar?0:Math.min(1,(now-(a.lf==null?-9:a.lf))*W.rate*rtM());
         if(a.ammo<=0)startReload(a);
       }
