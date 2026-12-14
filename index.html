@@ -7235,7 +7235,7 @@ const UP=[
  {id:'dsB',n:'多段跳弾',d:'Ricochet の跳ね返り+1回',tag:'Ricochet',ok:()=>has('disc'),f:()=>{U.dsB=(U.dsB||0)+1},max:2},
  {id:'dsA',n:'研ぎ澄まし',d:'Ricochet が跳ね返っても威力が落ちない',tag:'Ricochet',ok:()=>has('disc'),f:()=>{U.dsA=1},max:1},
  {id:'unT',n:'ショルダーチャージ',d:'Tackle のダメージ+50%',tag:'Gyro',ok:()=>cfg.G==='uni',f:()=>{U.unT=1},max:1},
- {id:'unS',n:'ハイギア',d:'Gyro の最高速+12%',tag:'Gyro',ok:()=>cfg.G==='uni',f:()=>{U.unS=1},max:1},
+ {id:'unS',n:'ハイギア',d:'Gyro の移動速度+12%',tag:'Gyro',ok:()=>cfg.G==='uni',f:()=>{U.unS=1},max:1},
  {id:'hvb',n:'噴射冷却',d:'Hover Dash の再使用時間-35%',tag:'Drifter',ok:()=>cfg.G==='hvt',f:()=>{U.hvb=1},max:1},
  {id:'hvR',n:'衝角',d:'Hover Dash で敵をはね飛ばすダメージ+50%',tag:'Drifter',ok:()=>cfg.G==='hvt',f:()=>{U.hvR=1},max:1},
  {id:'tO',n:'オーバーボルト',d:'Arc Chainの威力+25%、そのかわり装弾数-30%',tag:'テスラ',ok:()=>has('tesla'),f:()=>{U.tD=(U.tD||1)*1.25;U.wm.tesla=(U.wm.tesla||1)*.7;arms.forEach(a=>{if(a.t==='tesla')a.ammo=Math.min(a.ammo,magOf(a))})},max:1},
@@ -7467,16 +7467,12 @@ function hvRam(dt){/* Hover Dash rams: each enemy is hit once per dash, small on
   for(const e of enemies){if(e.hid||e.js==='air'||e.m.position.y>4||e.hvD===P.hvD||e.hp<=0)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,dd=Math.hypot(dx,dz);if(dd>e.r+2.8)continue;e.hvD=P.hvD;
     if(e.type==='boss'){const q=90*abLG()*hitMul(e);e.hp-=q;e.flash=.08;P.vel.multiplyScalar(-.25);AB.leg.act=0;shake=Math.max(shake,.5);play('clankL',{v:.8,rate:.6});if(e.hp<=0)kill(e);continue}
     const q=(U.hvR?1.5:1)*170*abLG()*hitMul(e);e.hp-=q;e.flash=.08;spark(e.m.position,8,10);const kx=dx/(dd||1),kz=dz/(dd||1);e.m.position.x+=kx*4;e.m.position.z+=kz*4;shake=Math.max(shake,.2);play('clankL',{v:.6,rate:.9});if(e.hp<=0)kill(e)}}
-/* Gyro: drives along its own heading. Slow, it pivots fast; fast, it turns wide. It has to face the stick before it speeds up, and backs off slowly */
-function uniMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=P.legA||camYaw;const ad=(a,b)=>{let d=(a-b)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d},cl2=(v,m)=>Math.max(-m,Math.min(m,v)),tk=AB.leg.act>0,v0=P.rsp||0,top=LEGS.uni.spd*(U.unS?1.12:1);let ts=0,tr=0;
-  if(tk){ts=top*2.6}
-  else if(il>.15){const w=Math.atan2(mvx,mvz),d=ad(w,P.rh),rate=5.2-3.9*Math.min(1,Math.abs(v0)/top);if(Math.abs(d)>2.4&&Math.abs(v0)<6){ts=-spd*.35*il}else{tr=cl2(d,rate*dt);ts=spd*(U.unS?1.12:1)*il*Math.max(0,Math.cos(d))**2}}
-  P.rh+=tr;P.uTr=(P.uTr||0)+((dt>0?tr/dt:0)-(P.uTr||0))*Math.min(1,dt*6);const acc=ts>v0?(tk?20:1.9):ts===0?2.6:3.4;P.rsp=v0+(ts-v0)*Math.min(1,dt*acc);P.uAc=(P.uAc||0)+(((P.rsp-v0)/Math.max(dt,1e-3))-(P.uAc||0))*Math.min(1,dt*5);
-  P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp;
+/* Gyro: moves like any legged drive (no quirks); only the Tackle is driven here: a straight dash along the heading it had when pressed */
+function uniMove(dt){if(P.rh==null)P.rh=P.legA||camYaw;const tk=true,top=LEGS.uni.spd*(U.unS?1.12:1);P.rsp=top*2.6;P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp;
   if(tk&&P.rsp>12)for(const e of enemies){if(e.hid||e.js==='air'||e.m.position.y>4||e.unD===P.unD||e.hp<=0||e.mat>0)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,dd=Math.hypot(dx,dz);if(dd>e.r+2.2)continue;e.unD=P.unD;
     /* hits the first thing and stops dead there: a big crash, then 3 s of 50% damage cut */const boss=e.type==='boss',q=(boss?70:(U.unT?1.5:1)*140)*abLG()*hitMul(e);e.hp-=q;e.flash=.12;
     if(!boss){e.m.position.x+=dx/(dd||1)*8;e.m.position.z+=dz/(dd||1)*8;e.gst=Math.max(e.gst||0,1.2);e.gsp=e.m.position.clone();e.mA=0}
-    P.rsp=-3;AB.leg.act=0;P.unG=now+3;uniCrash(t3.set(P.pos.x+dx/(dd||1)*Math.min(dd,2.4),2,P.pos.z+dz/(dd||1)*Math.min(dd,2.4)).clone());if(e.hp<=0&&enemies.includes(e))kill(e);break}}
+    P.rsp=0;P.vel.set(0,0,0);AB.leg.act=0;P.unG=now+3;uniCrash(t3.set(P.pos.x+dx/(dd||1)*Math.min(dd,2.4),2,P.pos.z+dz/(dd||1)*Math.min(dd,2.4)).clone());if(e.hp<=0&&enemies.includes(e))kill(e);break}}
 let uniFx=null;
 function uniCrash(p){shake=Math.max(shake,.9);hurtT=0;play('clankL',{v:1,rate:.55});play('boom',{v:.7,rate:1.2});play('stake',{v:.6,rate:1.3});explode(p.clone(),2.2,true);for(let k=0;k<3;k++)spark(p,10,16);
   if(!uniFx){const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});uniFx={m:new THREE.Mesh(new THREE.RingGeometry(.7,1,40),m),t:9}}
@@ -7503,7 +7499,7 @@ function useLeg(){
   else if(cfg.G==='hvt'){st.act=A.dur;P.hvD=(P.hvD||0)+1;const L=LEGS.hvt;P.vel.set(P.last.x,0,P.last.z).multiplyScalar(L.spd*3.1);P.hvH=Math.atan2(P.last.x,P.last.z);SFX.thrust(true);play('dash',{v:.8,rate:.8});shake=Math.max(shake,.25)}
   else if(cfg.G==='rex'){st.act=A.dur;play('servo',{v:.8,rate:.8});play('dash',{v:.5,rate:1.2})}
   else if(cfg.G==='skate'){P.skO=!P.skO;play('servo',{v:.9,rate:P.skO?.75:.95});play('hydra',{v:.5,rate:P.skO?1.2:1.4})}
-  else if(cfg.G==='uni'){st.act=A.dur;P.unD=(P.unD||0)+1;play('dash',{v:.8,rate:1.1});SFX.thrust(false);shake=Math.max(shake,.2)}
+  else if(cfg.G==='uni'){st.act=A.dur;P.unD=(P.unD||0)+1;P.rh=Math.atan2(P.last.x,P.last.z);play('dash',{v:.8,rate:1.1});SFX.thrust(false);shake=Math.max(shake,.2)}
   else if(cfg.G==='roll'){st.act=A.dur;SFX.thrust(false);play('roar',{v:.4,rate:.7});shake=Math.max(shake,.3)}
   else if(cfg.G==='drone'){st.act=A.dur+(U.dfl||0)*3;SFX.thrust(true)}
   else{if(P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05||P.jc>0)return;if(QK_ON()){/* Quake: crouch hard first, then spring */P.jc=JC_T;play('servo',{v:.8,rate:.7})}else revLaunch()}
@@ -7883,10 +7879,10 @@ let TKF=0;function update(dt){TKF++;
   const mvx=rt.x*ix-fw.x*iz,mvz=rt.z*ix-fw.z*iz;
   if(il>.15)P.last.set(mvx,0,mvz).normalize();else P.last.copy(fw);
   const air=P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05,guarding=arms.some(a=>a.W.kind==='shield'&&a.guard>.5);
-  const spd=L.spd*P.wm*U.spd*(stowed()?STOW.spd:1)*(cfg.G==='skate'?((P.skK||0)>.95?1.8*(U.skS?1.15:1):1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hvt'||cfg.G==='rex')?(cfg.G==='hvt'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
+  const spd=L.spd*P.wm*U.spd*(stowed()?STOW.spd:1)*(cfg.G==='skate'?((P.skK||0)>.95?1.8*(U.skS?1.15:1):1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(cfg.G==='uni'&&U.unS?1.12:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hvt'||cfg.G==='rex')?(cfg.G==='hvt'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
   if(P.dash>0){P.dash-=dt;P.vel.copy(P.dashDir).multiplyScalar(L.spd*3.4)}
   else if(cfg.G==='roll')rollMove(dt,mvx,mvz,il,spd);
-  else if(cfg.G==='uni')uniMove(dt,mvx,mvz,il,spd);
+  else if(cfg.G==='uni'&&AB.leg.act>0)uniMove(dt);
   else if(cfg.G==='tank')tankMove(dt,mvx,mvz,il,spd);
   else if(cfg.G==='skate'&&(P.skK||0)>.5)skateMove(dt,mvx,mvz,il,spd);
   else{if(cfg.G==='skate')P.rh=null;const k=Math.min(1,dt*(air?3:cfg.G==='hvt'?(AB.leg.act>0?.45:1.5):cfg.G==='rex'&&AB.leg.act>0?14:8));
@@ -7918,7 +7914,8 @@ let TKF=0;function update(dt){TKF++;
   {const fv=SET.fov+(P.dash>0?20:AB.leg.act>0&&cfg.G==='tank'?9:0);cam.fov+=(fv-cam.fov)*Math.min(1,dt*(fv>cam.fov?12:4));cam.updateProjectionMatrix();
    const sp=$('speed'),so=P.dash>0?1:AB.leg.act>0&&cfg.G==='tank'?.5:0;P.so=(P.so||0)+(so-(P.so||0))*Math.min(1,dt*10);sp.style.opacity=SET.lines?P.so.toFixed(2):0;if(P.so>.02)sp.style.transform=`rotate(${(rnd()*6).toFixed(1)}deg) scale(${(1+rnd()*.05).toFixed(3)})`}
   const mv=Math.hypot(P.vel.x,P.vel.z);
-  if(cfg.G==='uni'){P.legA=P.rh??P.legA;legsRoot.rotation.y=P.legA;for(const w of wheelL)w.rotation.x+=(P.rsp||0)*dt/(w.userData.r||1);
+  if(cfg.G==='uni'){if(P.rh==null)P.rh=P.legA||0;{const h0=P.rh,v0=P.rsp||0;if(AB.leg.act<=0){if(mv>.6)P.rh=la(P.rh,Math.atan2(P.vel.x,P.vel.z),dt*10);P.rsp=mv}let dh=((P.rh-h0+Math.PI)%TAU+TAU)%TAU-Math.PI;P.uTr=(P.uTr||0)+(dh/Math.max(dt,1e-3)-(P.uTr||0))*Math.min(1,dt*6);P.uAc=(P.uAc||0)+(((P.rsp-v0)/Math.max(dt,1e-3))-(P.uAc||0))*Math.min(1,dt*5)}
+    P.legA=P.rh;legsRoot.rotation.y=P.legA;for(const w of wheelL)w.rotation.x+=(P.rsp||0)*dt/(w.userData.r||1);
     /* lean: forward with speed and acceleration, into turns, and a balancing wobble when it stands still */const v=P.rsp||0,top=LEGS.uni.spd,still=1-Math.min(1,Math.abs(v)/4),pf=Math.max(-.32,Math.min(.38,v/top*.16+(P.uAc||0)*.012+(AB.leg.act>0?.2:0)))+still*(Math.sin(now*1.7)*.05+Math.sin(now*4.1)*.02),pr=Math.max(-.4,Math.min(.4,-(P.uTr||0)*v*.03))+still*Math.sin(now*2.3+1)*.045,h=P.rh,
       fx=Math.sin(h),fz=Math.cos(h),rx=Math.cos(h),rz=-Math.sin(h),lx=pf*fz+pr*rz,lz=-(pf*fx+pr*rx);mech.rotation.x+=(lx-mech.rotation.x)*Math.min(1,dt*8);mech.rotation.z+=(lz-mech.rotation.z)*Math.min(1,dt*8)}
   else if(cfg.G==='roll'){P.legA=P.rh??P.legA;legsRoot.rotation.y=P.legA;for(const w of wheelL)w.rotation.x+=(P.rsp||0)*dt/(w.userData.r||1);if(Math.abs(P.rsp||0)>4&&rnd()<dt*8)puff(tv.set(P.pos.x-Math.sin(P.rh)*2.6*Math.sign(P.rsp),.3,P.pos.z-Math.cos(P.rh)*2.6*Math.sign(P.rsp)),1,0x7a6a58,.5)}
