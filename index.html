@@ -4221,7 +4221,7 @@ function bossCallTry(e){if(e.call||!arenaBoss||phase!=='boss'||MAP==='harbor')re
 function bossChanceOn(e){const k=e.kind;
   if(!k||k==='quad')return e.fs==='stun'?1:0;if(k==='arma')return e.as==='stun'?1:0;if(k==='hrungnir')return e.stn>0?1:0;if(k==='nidhogg')return e.ws==='nstun'||e.ws==='nboom'?1:0;
   if(k==='spider')return e.sst>0?1:0;if(k==='turtle')return e.dz>0?1:0;if(k==='whale')return e.ws==='stuck'?1:0;
-  if(k==='naglfar')return e.nst>0?1:0;if(k==='crab')return e.cs==='stagger'?2:0;if(k==='grotti')return e.gs==='stuck'?2:0;if(k==='colossus')return e.cs==='bare'?2:0;return 0}
+  if(k==='naglfar')return e.nst>0?1:0;if(k==='crab')return e.cs==='stagger'?2:0;if(k==='grotti')return e.gs==='stuck'||e.gs==='over'?2:0;if(k==='colossus')return e.cs==='bare'?2:0;return 0}
 function bossDanger(e){if(now-(e.dgT??-99)>6){e.dgT=now;banner('DANGER')}}
 // runs before the boss's own AI: while calling it does nothing else (its attack timers are frozen)
 function bossCall(e,p,d,dt){if(e.type!=='boss')return false;
@@ -5342,17 +5342,17 @@ function garmaVolley(e,p){const ph=e.phs||0,n=7+ph*2;t3.set(p.x,e.y+3.5,p.z);tv.
    one that goes off next to GRÓTTI itself (its drill charge runs over them too) takes 1000 off it. Charges set each other off */
 const GCH=[];let gchLM=null;
 function gchPlace(x,z){/* a spot that is taken: try a little way off */for(let k=0;;k++){if(!(Math.hypot(x,z)>ARENA-4||inBld(t3.set(x,1,z),1)||propAt(x,z,1.2,()=>true)))break;if(k>=8)return;const a=rnd()*TAU,r=2+k*.8;x+=Math.cos(a)*r;z+=Math.sin(a)*r;if(Math.hypot(x,z)>ARENA-4){const f=(ARENA-6)/Math.hypot(x,z);x*=f;z*=f}}
-  propBegin();sgeo(new THREE.CylinderGeometry(.55,.6,1.3,10),9,x,.65,z);sgeo(new THREE.BoxGeometry(1.4,.25,1.4),3,x,.12,z);sgeo(new THREE.CylinderGeometry(.62,.62,.18,10),CY_C.yl,x,.9,z);propEnd(x,z,.8,.8,1.4,60,'gch');
+  /* a bundle of three dynamite sticks */propBegin();for(let k=0;k<3;k++){const a=k/3*TAU;sgeo(new THREE.CylinderGeometry(.22,.22,1.3,8),9,x+Math.cos(a)*.24,.65,z+Math.sin(a)*.24)}sgeo(new THREE.CylinderGeometry(.5,.5,.16,10),3,x,.75,z);propEnd(x,z,.6,.6,1.4,60,'gch');
   const pr=props[props.length-1];if(!gchLM)gchLM=new THREE.MeshBasicMaterial({color:0xff3020});const l=new THREE.Mesh(new THREE.SphereGeometry(.26,8,6),gchLM);l.position.set(0,1.45,0);pr.g.add(l);
-  GCH.push({pr,t:4,l,w:makeWarn(new V(x,0,z),5),b:0});play('clankL',sp(t3.set(x,1,z),.6,.2))}
+  GCH.push({pr,t:2,l,w:makeWarn(new V(x,0,z),4),b:0});play('clankL',sp(t3.set(x,1,z),.6,.2))}
 function gchTick(dt){for(let i=GCH.length-1;i>=0;i--){const q=GCH[i];if(!q.pr.alive){dropWarn(q.w);GCH.splice(i,1);continue}q.t-=dt;
-  const f=q.t>2?2:q.t>1?4:8,on=Math.sin((4-q.t)*f*TAU)>0;if(on&&!q.b)play('blip',sp(t3.set(q.pr.x,1,q.pr.z),.45,.15));q.b=on;q.l.visible=on;
-  const W=q.w.userData;W.inner.scale.setScalar(Math.max(.02,q.t/4));W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*(6+(4-q.t)*4)));
+  const f=q.t>1?4:q.t>.5?7:11,on=Math.sin((2-q.t)*f*TAU)>0;if(on&&!q.b)play('blip',sp(t3.set(q.pr.x,1,q.pr.z),.45,.15));q.b=on;q.l.visible=on;
+  const W=q.w.userData;W.inner.scale.setScalar(Math.max(.02,q.t/2));W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*(6+(2-q.t)*8)));
   if(q.t<=0){dropWarn(q.w);GCH.splice(i,1);breakProp(q.pr)}}}
-function gchBoom(pr){const c=new V(pr.x,1.2,pr.z),R=5;explode(c.clone(),3,false);setTimeout(()=>explode(c.clone().setY(2.6),2,true),90);shake=Math.max(shake,.8);SFX.boom(1.8,c);
+function gchBoom(pr){const c=new V(pr.x,1.2,pr.z),R=4;explode(c.clone(),3,false);setTimeout(()=>explode(c.clone().setY(2.6),2,true),90);shake=Math.max(shake,.8);SFX.boom(1.8,c);
   for(let k=0;k<12;k++)spark(t3.set(c.x+(rnd()-.5)*3,1+rnd()*2,c.z+(rnd()-.5)*3),2,12);
-  for(const e of enemies.slice()){if(e.mat>0||e.dummy||e.hid)continue;const d=Math.max(0,Math.hypot(e.m.position.x-c.x,e.m.position.z-c.z)-e.r);if(d<R){if(e.kind==='grotti'){e.hp-=1000;if(!e.gbm){e.gbm=1;mimi('発破が GRÓTTI に当たった！')}}else e.hp-=200*(1-.4*d/R);e.flash=.15;if(e.hp<=0)kill(e)}}
-  const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<R+1&&P.y<5){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(200*(1-.4*Math.min(1,dd/R)),t2,P.pos.clone().setY(2),'GRÓTTIの発破',1)}
+  for(const e of enemies.slice()){if(e.mat>0||e.dummy||e.hid)continue;const d=Math.max(0,Math.hypot(e.m.position.x-c.x,e.m.position.z-c.z)-e.r);if(d<R){if(e.kind==='grotti'){e.hp-=1000;if(!e.gbm){e.gbm=1;mimi('ダイナマイトが GRÓTTI に当たった！')}}else e.hp-=200*(1-.4*d/R);e.flash=.15;if(e.hp<=0)kill(e)}}
+  const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<R+1&&P.y<5){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(200*(1-.4*Math.min(1,dd/R)),t2,P.pos.clone().setY(2),'GRÓTTIのダイナマイト',1)}
   setTimeout(()=>propsAoe(c,R,400),120)}
 // GRÓTTI: tracked mining robot. Drill on the front, crusher jaws under it, a conveyor arm on the back that flings rocks; alien flesh under the yellow armour, and the parasite's core in the top of the hull
 function makeGrotti(mt){const cy=4.6,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);const body=new THREE.Group();body.position.y=cy;g.add(body);
@@ -5371,18 +5371,20 @@ function makeGrotti(mt){const cy=4.6,root=new THREE.Group(),g=new THREE.Group();
   const plates=[box(.45,3.3,8.4,grYel,-3.78,-.1,0,body),box(.45,3.3,8.4,grYel,3.78,-.1,0,body),box(6.2,.45,3.6,grYel,0,1.95,2.3,body),box(5.6,.45,2.4,grYel,0,1.95,-.4,body)];
   root.rotation.order='YXZ';/* nose-down / nose-up tilt about its own axes */return{root,legs:[],cy,s:3,kind:'grotti',body,ex:{g,tr,stacks,core,coreL,drill,bit,crush,jaw,cmuz,conv,rock,tip,plates,pn:0,deb:[],tre:[]}}}
 function bossGrotti(e,p,d,dt){if(e.kind!=='grotti')return false;const ph=e.phs||0,X=e.ex;
-  /* drill stuck in the wall: x1.6 damage; with the core bare, x1.3 */if(e.ghp!=null&&e.hp<e.ghp){const k=(e.gs==='stuck'?1.6:1)*(X.bare?1.3:1);e.hp=e.ghp-(e.ghp-e.hp)*k;if(e.hp<=0){kill(e);return true}}e.ghp=e.hp;e.tkF=TKF;
-  if(e.gs==null){e.gs='walk';e.dcd=4;e.cd=2.5;e.gk=0}
+  /* drill stuck / overheated (the core is out): x1.6 damage; with the armour all gone, x1.3 */if(e.ghp!=null&&e.hp<e.ghp){const k=(e.gs==='stuck'||e.gs==='over'?1.6:1)*(X.bare?1.3:1);e.hp=e.ghp-(e.ghp-e.hp)*k;if(e.hp<=0){kill(e);return true}}e.ghp=e.hp;e.tkF=TKF;
+  if(e.gs==null){e.gs='walk';e.dcd=4;e.cd=2.5;e.gk=0;e.heat=0}
   /* armour plates come off with each phase: two with phase 2, the last two (over the core) with the final phase */const want=ph>=2?4:ph>=1?2:0;
   while((X.pn||0)<want){const pl=X.plates[X.pn++];pl.updateMatrixWorld(true);const m=pl.clone();pl.getWorldPosition(m.position);pl.getWorldQuaternion(m.quaternion);scene.add(m);bossFx.push(m);pl.visible=false;explode(m.position.clone(),1.6);SFX.clank(true);
     for(let k=0;k<6;k++)puff(t3.copy(m.position).add(tv.set((rnd()-.5)*4,(rnd()-.5)*2,(rnd()-.5)*4)),1.6,0x5a4a3a,1);X.deb.push({m,v:new V((rnd()-.5)*6+Math.sign(m.position.x-p.x)*4,6+rnd()*3,(rnd()-.5)*6),w:new V(rnd()*3,rnd()*3,rnd()*3),t:0})}
   if(X.pn>=4&&!X.bare){X.bare=1;mimi('装甲が外れた！ コアを狙って')}
   for(let i=X.deb.length-1;i>=0;i--){const q=X.deb[i];q.t+=dt;if(q.m.position.y>.3){q.v.y-=24*dt;q.m.position.addScaledVector(q.v,dt);q.m.rotation.x+=q.w.x*dt;q.m.rotation.z+=q.w.z*dt}else if(!q.l){q.l=1;q.m.position.y=.3;SFX.clank(false);puff(q.m.position,2,0x8a6a4a,1)}if(q.t>14){dropFx(q.m);X.deb.splice(i,1)}}
-  X.coreL.intensity=X.bare?5+2*Math.sin(now*6):0;X.core.scale.setScalar(1+(X.bare?.06*Math.sin(now*6):0));
+  /* its CHANCE (drill stuck, or overheated): the purple core rises out of the hull */const co=e.gs==='stuck'||e.gs==='over';X.cu=(X.cu||0)+((co?1:0)-(X.cu||0))*Math.min(1,dt*(co?5:3));X.core.position.y=1.75+2.2*X.cu;
+  X.coreL.intensity=X.bare||X.cu>.05?5+2*Math.sin(now*6):0;X.core.scale.setScalar(1+.25*X.cu+(X.bare||X.cu>.05?.06*Math.sin(now*6):0));
+  /* drill heat: glows redder with each point (3 = overheat) */if(!X.hg){X.hg=new THREE.Mesh(new THREE.CylinderGeometry(0,2.05,6,10),mkAdd(0xff4010,0));X.hg.rotation.x=Math.PI/2;X.hg.position.z=2.8;X.bit.add(X.hg)}X.hg.material.opacity=e.gs==='over'?.55+.2*Math.sin(now*20):Math.min(3,e.heat||0)/3*.45*(.85+.15*Math.sin(now*8));
   for(let i=X.tre.length-1;i>=0;i--){const q=X.tre[i];q.t+=dt;if(q.t>22){q.m.material.opacity-=dt*.4;if(q.m.material.opacity<=0){dropFx(q.m);q.m.material.dispose();X.tre.splice(i,1)}}}
   for(const T of X.tr)T.lugs.forEach((l,k)=>{l.position.z=-5.5+((k+e.wp*.9)%12+12)%12;const u=l.position.z;l.position.y=u>5.6||u<-5.6?.6:1.36});
   const spin=e.gs==='aim'||e.gs==='charge'||e.gs==='stuck'||e.gs==='dig0'||e.gs==='up';X.bit.rotation.z+=dt*(spin?30:2.5);X.jo=Math.max(0,(X.jo||0)-dt*2.5);X.jaw.rotation.x=.55*Math.min(1,X.jo*2);
-  if(!e.hid&&rnd()<dt*(e.gs==='stuck'?30:4)){const s=X.stacks[Math.floor(rnd()*2)];s.getWorldPosition(t3);puff(t3,1.2+rnd(),e.gs==='stuck'?0xe8e8e8:0x3a3430,e.gs==='stuck'?3:1.6)}
+  if(!e.hid&&rnd()<dt*(co?30:4)){const s=X.stacks[Math.floor(rnd()*2)];s.getWorldPosition(t3);puff(t3,1.2+rnd(),co?0xe8e8e8:0x3a3430,co?3:1.6)}
   const ty=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);if(e.tyaw==null)e.tyaw=ty;const fw=_pv.set(Math.sin(e.tyaw),0,Math.cos(e.tyaw));e.gt=(e.gt||0)+dt;
   if(X.rt>0){/* a rock rides up the conveyor, then flies off its end */X.rt-=dt;const u=1-X.rt/.8;X.rock.visible=true;X.rock.position.set(0,.9,-.5-6.6*u);
     if(X.rt<=0){X.rock.visible=false;X.tip.getWorldPosition(t3);const n=ph>=2?3:ph>=1?2:1;for(let k=0;k<n;k++){const lead=k?(rnd()-.5)*14:0;lobShell(t3.clone(),new V(P.pos.x+P.vel.x*1.4+lead,0,P.pos.z+P.vel.z*1.4+(k?(rnd()-.5)*14:0)),'GRÓTTIの岩投げ',{rock:1,T:1.5+k*.15,R:5,dmg:170,h:18,sz:2.6})}SFX.bossShot(p)}}
@@ -5391,24 +5393,26 @@ function bossGrotti(e,p,d,dt){if(e.kind!=='grotti')return false;const ph=e.phs||
     if(e.dcd<=0&&d<95){/* big moves in turn: drill charge -> burrowing drill -> blasting charges */const mv=['drill','dig','blast'][(e.gk++)%3];e.gt=0;
       if(mv==='drill'){e.gs='aim';e.wl=makeLine(8);mimi('ドリル突進！ 赤い線から離れて');bossVoice(e,p,1,.4);SFX.bossCrouch(p);bossDanger(e)}
       else if(mv==='dig'){e.gs='dig0';e.dn=0;mimi('地面に潜る！ 盛り上がる線の先から離れて');SFX.bossCrouch(p)}
-      else{e.gs='blast';e.bn=0;e.bt=.5;mimi('発破を仕掛けてくる！ 撃てばすぐ爆発する');play('clankL',sp(p,.8,.2))}}
+      else{e.gs='blast';e.bn=0;e.bt=.5;mimi('ダイナマイト連射！ 赤い円から離れて');play('clankL',sp(p,.8,.2))}}
     else if(e.cd<=0&&!(X.rt>0)){if(d<34){/* crusher: a shotgun blast of gravel */X.jo=1;X.cmuz.getWorldPosition(t3);tv.set(P.pos.x-t3.x,P.y+2-t3.y,P.pos.z-t3.z).normalize();const a0=Math.atan2(tv.x,tv.z),n=ph>=2?13:9;curVol=++eVol;
         for(let k=0;k<n;k++){const a=a0+(k/(n-1)-.5)*1.0+(rnd()-.5)*.05;eShoot(e,t2.set(Math.sin(a),tv.y+(rnd()-.5)*.06,Math.cos(a)).normalize(),28+rnd()*6,40,'org',1.3,t3.clone())}curVol=0;for(let k=0;k<6;k++)puff(t3,1.2,0x8a6a4a,2);SFX.bossShot(p);shake=Math.max(shake,.3);e.cd=2.6-ph*.3}
       else{X.rt=.8;e.cd=3.8-ph*.4;play('clankL',sp(p,.6,.2))}}}
   else if(e.gs==='aim'){const T=ph>=2?.8:1.1;e.tyaw=la(e.tyaw,ty,dt*2.2);if(e.wl){e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=e.tyaw;e.wl.userData.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14))}
     X.drill.getWorldPosition(t3);if(rnd()<.6)spark(t3,2,8);shake=Math.max(shake,.15);if(e.gt>=T){e.gs='charge';e.gt=0;e.tl=0;dropFx(e.wl);e.wl=null;SFX.thrust(true);shake=Math.max(shake,.6)}}
   else if(e.gs==='charge'){const spd=30+ph*4;t3.set(p.x+fw.x*(spd*dt+e.r*.9),1.5,p.z+fw.z*(spd*dt+e.r*.9));const rr=Math.hypot(t3.x,t3.z);
-    const wall=rr>ARENA-3||inBld(t3)||bossSmash(_pv2.set(p.x+fw.x*(e.r+1.5),0,p.z+fw.z*(e.r+1.5)),.5);
-    if(wall){/* rams the canyon wall (or a building): the drill sticks in it (its CHANCE), and rocks come down all around the player */e.gs='stuck';e.gt=0;explode(t3.clone().setY(2.5),2.4);shake=Math.max(shake,1.4);SFX.bossLand(t3);mimi('ドリルが壁に刺さった！ チャンスです！（落石に注意）');bossVoice(e,p,1.2,0,.7);
-      const n=6+ph*2;for(let k=0;k<n;k++){const a=rnd()*TAU,r=k?4+rnd()*16:0,tx=P.pos.x+Math.cos(a)*r,tz=P.pos.z+Math.sin(a)*r;setTimeout(()=>{if(state!=='play'||!enemies.includes(e))return;lobShell(new V(tx+(rnd()-.5)*6,46,tz+(rnd()-.5)*6),new V(tx,0,tz),'GRÓTTIの落石',{rock:1,T:1.4+rnd()*.5,R:4.5,dmg:150,h:1,sz:2.4})},k*140)}}
+    const big=propAt(t3.x,t3.z,1.2,q=>SOLID[q.kind]||q.ore),wall=rr>ARENA-3||inBld(t3)||!!big||bossSmash(_pv2.set(p.x+fw.x*(e.r+1.5),0,p.z+fw.z*(e.r+1.5)),.5);if(big)hitProp(big,1e9);
+    if(wall){/* rams the canyon wall, a building or a big rock: the drill sticks in it and the core comes out (its CHANCE), and big rocks come down all around the player */e.gs='stuck';e.gt=0;e.heat=0;explode(t3.clone().setY(2.5),2.4);shake=Math.max(shake,1.4);SFX.bossLand(t3);mimi('ドリルが刺さった！ コアが出た、チャンスです！（落石に注意）');bossVoice(e,p,1.2,0,.7);
+      const n=6+ph*2;for(let k=0;k<n;k++){const a=rnd()*TAU,r=k?4+rnd()*16:0,tx=P.pos.x+Math.cos(a)*r,tz=P.pos.z+Math.sin(a)*r;setTimeout(()=>{if(state!=='play'||!enemies.includes(e))return;lobShell(new V(tx+(rnd()-.5)*6,46,tz+(rnd()-.5)*6),new V(tx,0,tz),'GRÓTTIの落石',{rock:1,T:1.4+rnd()*.5,R:6.5,dmg:150,h:1,sz:4.8})},k*140)}}
     else{p.x+=fw.x*spd*dt;p.z+=fw.z*spd*dt;propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);e.tl+=spd*dt;
       /* the drill leaves a trench behind it */if(e.tl>1.6){e.tl=0;const m=new THREE.Mesh(lineGeo,new THREE.MeshBasicMaterial({color:0x1a100a,transparent:true,opacity:.85,depthWrite:false}));m.scale.set(4.4,1,2.2);m.position.set(p.x-fw.x*(e.r*.3),.06,p.z-fw.z*(e.r*.3));m.rotation.y=e.tyaw;scene.add(m);bossFx.push(m);X.tre.push({m,t:0});if(X.tre.length>90){const o=X.tre.shift();dropFx(o.m);o.m.material.dispose()}}
       if(rnd()<.8)puff(tv.set(p.x+(rnd()-.5)*6,.5,p.z+(rnd()-.5)*6),1.8,0x8a6040,1);X.drill.getWorldPosition(t3);spark(t3,2,10);
       if(d<e.r+2&&P.y<5&&now-(e.rh||0)>1){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(320,t2,P.pos.clone().setY(2),'GRÓTTIのドリル突進');P.vel.addScaledVector(t2,-28);P.vy=Math.max(P.vy,8);shake=Math.max(shake,1.1);SFX.bossLand(P.pos)}
-      if(e.gt>2.3){e.gs='rec';e.gt=0}}}
-  else if(e.gs==='rec'){if(e.gt>=.9){if(ph>=2&&!e.dc){e.dc=1;e.gs='aim';e.gt=0;e.wl=makeLine(8)}else{e.gs='walk';e.dcd=(ph>=2?3.2:ph>=1?4:5)+rnd()*1.5;e.cd=Math.max(e.cd,1.2)}}}
+      if(e.gt>2.3){e.gs='rec';e.gt=0;grHeat(e,p)}}}
+  else if(e.gs==='rec'){if(e.gt>=.9){if(e.heat>=3)grOver(e,p);else if(ph>=2&&!e.dc){e.dc=1;e.gs='aim';e.gt=0;e.wl=makeLine(8)}else{e.gs='walk';e.dcd=(ph>=2?3.2:ph>=1?4:5)+rnd()*1.5;e.cd=Math.max(e.cd,1.2)}}}
   else if(e.gs==='stuck'){/* the drill is jammed in the wall: it grinds and shakes, then tears itself free */const T=NM()?2:ph>=2?3:4;stunStars(e,fw);e.tlt={x:.08+Math.sin(e.gt*23)*.015,y:0,z:Math.sin(e.gt*17)*.02};X.drill.getWorldPosition(t3);if(rnd()<.7)spark(t3,2,9);if(rnd()<.3)puff(t3,1.4,0x8a6040,1);
     if(e.gt>=T){e.tlt=null;stunStarsOff(e);e.gs='pull';e.gt=0;SFX.clank(true);puff(t3,2.4,0x8a6040,2)}}
+  else if(e.gs==='over'){/* overheated: steam pours off it and the core is out, same as being stuck */const T=NM()?2:ph>=2?3:4;stunStars(e,fw);e.tlt={x:Math.sin(e.gt*20)*.01,y:0,z:Math.sin(e.gt*17)*.015};if(rnd()<.5)spark(tv.set(p.x+(rnd()-.5)*7,2+rnd()*5,p.z+(rnd()-.5)*7),2,6);
+    if(e.gt>=T){e.tlt=null;stunStarsOff(e);e.heat=0;e.gs='walk';e.dcd=3+rnd()*2;e.cd=1;bossCallTry(e)}}
   else if(e.gs==='pull'){p.addScaledVector(fw,-9*dt);if(e.gt>=.5){e.gs='walk';e.dcd=3+rnd()*2;e.cd=1;bossCallTry(e)}}
   else if(e.gs==='dig0'){/* burrowing: nose down, the drill bores in and the whole machine sinks */const k=Math.min(1,e.gt/1);e.tlt={x:.45*Math.min(1,k*2.5),y:0,z:Math.sin(now*30)*.01};X.g.position.y=-4.6-9*k*k;shake=Math.max(shake,.3);
     if(rnd()<.9)puff(t3.set(p.x+fw.x*5+(rnd()-.5)*8,.5,p.z+fw.z*5+(rnd()-.5)*8),2,0x8a6040,1.5);X.drill.getWorldPosition(t3);if(t3.y<1.5)spark(t3.setY(.5),2,8);
@@ -5421,15 +5425,19 @@ function bossGrotti(e,p,d,dt){if(e.kind!=='grotti')return false;const ph=e.phs||
     if(e.warn)e.warn.userData.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*16));
     if(G.u>=G.L&&(G.w=(G.w||0)+dt)>.35){/* bursts out drill-first */dropWarn(e.warn);e.warn=null;e.gs='up';e.gt=0;e.hid=false;e.m.visible=true;/* comes up at the end of its line (not wherever being pushed off the player left it) */p.x=G.x+G.ux*G.L;p.z=G.z+G.uz*G.L;const c=new V(p.x,1,p.z);explode(c,4,true);shake=Math.max(shake,1.3);SFX.bossLand(c);SFX.boom(2,c);bossVoice(e,p,1,.3);
       for(let k=0;k<22;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.4+rnd()*2,0x8a6040,2+rnd()*2);propsAoe(c,7.5,9999);bossCrush(c,e.r+1);
+      /* the rock it brings up showers down all round (red circles first) */const nr=8+ph*2;for(let k=0;k<nr;k++){const a=k/nr*TAU+rnd()*.5,r=10+rnd()*18;lobShell(new V(c.x,6,c.z),new V(c.x+Math.cos(a)*r,0,c.z+Math.sin(a)*r),'GRÓTTIの岩',{rock:1,T:1.2+rnd()*.4,R:4,dmg:150,h:16,sz:2.6})}
       const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<7.5+1&&P.y<6){t2.set(c.x-P.pos.x,0,c.z-P.pos.z);if(t2.lengthSq()<.01)t2.set(0,0,1);t2.normalize();damage(300,t2,P.pos.clone().setY(2),'GRÓTTIの潜行ドリル');P.vel.addScaledVector(t2,-22);P.vy=Math.max(P.vy,12)}}}
   else if(e.gs==='up'){const k=Math.min(1,e.gt/.9),o=1-k;X.g.position.y=-4.6-9*o*o*o;e.tlt={x:-.85*o,y:0,z:0};if(rnd()<.6)puff(t3.set(p.x+(rnd()-.5)*10,.5,p.z+(rnd()-.5)*10),2,0x8a6040,1.5);
-    if(k>=1){X.g.position.y=-4.6;e.tlt=null;SFX.bossLand(p);shake=Math.max(shake,.6);if(ph>=2&&!e.dn){e.dn=1;e.gs='dig0';e.gt=0}else{e.gs='walk';e.dcd=(ph>=2?3.2:ph>=1?4:5)+rnd()*1.5;e.cd=Math.max(e.cd,1.2)}}}
-  else if(e.gs==='blast'){/* blasting charges ride up the conveyor and are flung out around the player, one by one */e.tyaw=la(e.tyaw,ty,dt*1.5);const n=3+ph;e.bt-=dt;
-    if(e.bn<n&&e.bt<=0){e.bt=.35;X.rt=0;X.tip.getWorldPosition(t3);const a=rnd()*TAU,r=e.bn?5+rnd()*11:0,lx=e.bn?0:P.vel.x*1.2,lz=e.bn?0:P.vel.z*1.2;
-      lobShell(t3.clone(),new V(P.pos.x+lx+Math.cos(a)*r,0,P.pos.z+lz+Math.sin(a)*r),'GRÓTTIの発破',{gch:1,T:1.2,R:2.5,dmg:60,h:14,sz:1.8});e.bn++;play('clankL',sp(p,.5,.2))}
-    if(e.bn<n){X.rock.visible=true;X.rock.position.set(0,.9,-.5-6.6*Math.min(1,1-e.bt/.35))}
-    if(e.bn>=n&&e.bt<-.6){e.gs='walk';e.adv=6;e.dcd=(ph>=2?3.6:ph>=1?4.4:5.4)+rnd()*1.5;e.cd=Math.max(e.cd,1)}}
+    if(k>=1){X.g.position.y=-4.6;e.tlt=null;SFX.bossLand(p);shake=Math.max(shake,.6);if(ph>=2&&!e.dn){e.dn=1;e.gs='dig0';e.gt=0}else if(grHeat(e,p)){grOver(e,p)}else{e.gs='walk';e.dcd=(ph>=2?3.2:ph>=1?4:5)+rnd()*1.5;e.cd=Math.max(e.cd,1.2)}}}
+  else if(e.gs==='blast'){/* dynamite, fired one stick after another (like Logi's lava): each arcs at where the player is then, lands and goes off 2 s later */e.tyaw=la(e.tyaw,ty,dt*1.5);const n=5+ph*2;e.bt-=dt;
+    if(e.bn<n&&e.bt<=0){e.bt=.3;X.rt=0;X.tip.getWorldPosition(t3);const a=rnd()*TAU,r=rnd()*3;
+      lobShell(t3.clone(),new V(P.pos.x+P.vel.x*1.0+Math.cos(a)*r,0,P.pos.z+P.vel.z*1.0+Math.sin(a)*r),'GRÓTTIのダイナマイト',{gch:1,T:1,R:2.5,dmg:60,h:10,sz:1.4});e.bn++;play('eMortar',sp(p,1,.2));puff(t3,.9,0x5a4a3a,.6)}
+    if(e.bn<n){X.rock.visible=true;X.rock.position.set(0,.9,-.5-6.6*Math.min(1,1-e.bt/.3))}
+    if(e.bn>=n&&e.bt<-.6){e.gs='walk';e.adv=4;e.dcd=(ph>=2?3.6:ph>=1?4.4:5.4)+rnd()*1.5;e.cd=Math.max(e.cd,1)}}
   return true}
+/* drill heat: +1 for a drill charge that hit nothing, +1 for each burrowing move; at 3 it overheats (its CHANCE, like being stuck). Returns true when it is time */
+function grHeat(e,p){e.heat=(e.heat||0)+1;if(e.heat===2)mimi('ドリルが熱を持ってきた！ あと1回でオーバーヒート');return e.heat>=3}
+function grOver(e,p){e.gs='over';e.gt=0;e.dc=1;mimi('オーバーヒート！ コアが出た、チャンスです！');bossVoice(e,p,1.2,0,.7);SFX.boom(1,p)}
 // SWARM COLOSSUS: a giant made of mining drones. Damaged enough, it splits into three mid-size units; kill all three and its core is left bare,
 // leave them and they fly back into the pit and merge again, healing it
 function makeMotsoK(mt,s){const q=makeMotso(mt);q.root.children[0].scale.setScalar(s);return q}
@@ -6902,7 +6910,7 @@ const DEXE=[{k:'drone',n:'Surtling',j:'爆発虫',d:'群れで押し寄せ、取
   {k:'boss_whale',map:'harbor',n:'BALDR',j:'白鯨',d:'光輪を戴き空を泳ぐ白い巨鯨。脇腹の砲門から弾幕を放ち、地面を削りながら何度も続けて突撃してくる。突撃の後はすぐに空へ戻る。',a:'弾幕・突撃・氷弾'},
   {k:'boss_naglfar',map:'harbor',n:'NAGLFAR',j:'寄生砕氷船',d:'凍結港湾の沖に漂う、触手の化け物に寄生された砕氷船。甲板の砲台で埠頭を砲撃し、海から触手を伸ばして叩きつける。触手へのダメージは船体にも通る。',a:'艦砲・触手'},
   {k:'boss_garma',map:'canyon',n:'ORE JORMUNGANDR',j:'鉱脈転獣',d:'採掘場跡で鉱石を背に宿した JORMUNGANDR。背中から青とオレンジの鉱石を飛ばし、落ちた所に大きな鉱石が立つ。オレンジの鉱石は撃つと爆発し、転がってぶつかると目を回す。後ろ足で立ち上がって地面を叩きつけ、赤い円の列に沿って地面を次々に噴き上げる。',a:'弾幕・鉱石とばし・叩きつけ・ローリング'},
-  {k:'boss_grotti',map:'canyon',n:'GRÓTTI',j:'寄生採掘機',d:'エイリアンに寄生された巨大な採掘ロボット。ドリルで突進して地面に溝を残し、壁にぶつかるとドリルが刺さって動けなくなる（落石も起こす）。地面に潜ってまっすぐ掘り進み、足元から飛び出す。発破の爆弾をばらまき、撃つとすぐ爆発する。形態が変わるたびに装甲が外れ、最後はコアがむき出しになる。',a:'ドリル突進・潜行ドリル・発破・砂利の散弾・岩投げ・落石'},
+  {k:'boss_grotti',map:'canyon',n:'GRÓTTI',j:'寄生採掘機',d:'エイリアンに寄生された巨大な採掘ロボット。ドリルで突進して地面に溝を残し、壁や大きな岩にぶつかるとドリルが刺さって動けなくなり、背中からコアがせり上がる（大きな落石も起こす）。ドリルを使い続けるとオーバーヒートする。地面に潜ってまっすぐ掘り進み、足元から飛び出して岩をばらまく。背中からダイナマイトを連射し、撃つとすぐ爆発する。形態が変わるたびに装甲が外れ、最後はコアがむき出しになる。',a:'ドリル突進・潜行ドリル・ダイナマイト・砂利の散弾・岩投げ・落石'},
   {k:'boss_colossus',map:'canyon',n:'SWARM COLOSSUS',j:'群体巨人',d:'採掘場の縦穴から湧き出た Mótsognir が合体した巨人。目からの削岩レーザーで地面をなぎ払い、両腕の叩きつけで弾をばらまく。頭のまわりにドローンを集めて回転させ、集中砲火を浴びせてくる。ダメージを受けると3体に分裂し、ビームの柵で取り囲んだり、ドローンを列にして突っ込ませたりする。3体とも倒せばコアがむき出しになるが、放っておくと穴に戻って再合体し回復する。',a:'削岩レーザー・叩きつけ・集中砲火・分裂・ビームの柵・ドローンの突撃'}];
 let DEX={};try{DEX=JSON.parse(localStorage.getItem('rg_dex')||'{}')}catch(e){}
 function dexAdd(e){if(!demo&&!TUT&&!TEST)RK.k++;const k=e.type==='boss'?'boss_'+(e.vk||e.kind||'quad'):e.type;DEX[k]=(DEX[k]||0)+1;try{localStorage.setItem('rg_dex',JSON.stringify(DEX))}catch(_){}}
