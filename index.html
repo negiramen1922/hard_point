@@ -867,7 +867,7 @@ const WP={
   ion:{n:'Ion',s:'Ion',ty:'プラズマキャノン',c:'軽',wt:10,am:'EN',tr:170,kind:'gun',plasma:true,burst:3,bi:.09,rate:.9,dmg:75,spin:0,spread:.012,mag:18,rl:2.6,vel:75,rng:120,aoe:1.2,d:'青い電撃の弾を3点バーストで撃つプラズマキャノン。撃つたびに反動で砲身が下がる。弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった青い液体のボトルがマガジンで、撃つほど液が減っていく'},
   cres:{n:'Crescendo',s:'Cresc',ty:'バーストSMG',c:'軽',wt:9,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',burst:5,bi:.05,ramp:[.6,.8,1,1.3,1.8],rate:3.8,dmg:16,spin:0,spread:.025,mag:100,rl:2.6,vel:130,rng:100,d:'東方重工が Dragoon のために作ったブルパップのサブマシンガン。1回で5発続けて撃ち、後の弾ほど威力が上がる（最後の1発は最初の3倍）。上に載った透明なマガジンで残りの弾が見え、撃つたびに横のコッキングレバーが動く。押しっぱなしで約9秒で撃ち切る'},
   nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:.8,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
-  disc:{n:'Ricochet',s:'Ricochet',ty:'ディスクランチャー',c:'軽',wt:10,am:'AP',tr:170,kind:'gun',disc:true,rate:.9,dmg:200,spin:0,spread:0,mag:6,rl:2.6,vel:55,rng:80,aoe:3.5,bn:2,d:'回転する刃のディスクを1枚ずつ撃つ。ロックオン（なければ照準の近く）の敵へ曲がって飛び、当たると周りも巻き込む。そのあと近くの別の敵へ2回まで跳ね返る（跳ねるたびに威力-25%）'},
+  disc:{n:'Ricochet',s:'Ricochet',ty:'ディスクランチャー',c:'軽',wt:10,am:'AP',tr:170,kind:'gun',disc:true,rate:.9,dmg:200,spin:0,spread:0,mag:6,rl:2.6,vel:55,rng:80,aoe:3.5,bn:3,d:'回転する刃のディスクを1枚ずつ撃つ。照準の近くの敵をロックオンしてから撃ち、ロックした敵へ曲がって飛ぶ（ロックしていないと撃てない）。当たると周りも巻き込み、そのあと近くの別の敵へ3回まで跳ね返る（跳ねるたびに威力-25%）'},
   harpoon:{n:'Longinus',s:'Longinus',ty:'ハープーン',c:'重',wt:21,am:'AP',tr:75,kind:'harpoon',dmg:220,range:20,vel:85,rv:62,cd:.4,d:'巨大な銛を撃ち出し、ワイヤーで巻き戻す近距離の重武器。銛は敵を貫通し、行きと帰りの両方で当たる。帰りは少し威力が落ちる。戻ってくるまで次は撃てない'},
   shield:{n:'Buckler',s:'Buckler',ty:'シールド',c:'軽',wt:10,kind:'shield',cut:.85,d:'押している間ガード。正面からの攻撃を85%カット（移動は遅くなる）'},
   csaw:{n:'Chainsaw',s:'Chainsaw',ty:'チェンソー',c:'固',fx:1,wt:0,am:'AP',kind:'saw',dps:560,range:9,d:'Gawain の左腕に固定されたチェンソー。外せない。押している間、刃を回して周りの敵を切り刻む。切り続けるほど刃が赤熱して威力最大2倍'},
@@ -6930,7 +6930,7 @@ const gaussLv=a=>Math.min(5,Math.floor((now-(a.lgs==null?-99:a.lgs))/.9));// Gau
 let curLife=0,curFo=null,crMagM=null;function shoot(a,tgt){curFo=a.W.fo||null;if(!a.inB)a.lf=now;/* every gun remembers its last shot, so tapping can't beat the fire rate */curLife=a.W.rng&&a.W.vel?a.W.rng/a.W.vel:0;try{shoot0(a,tgt)}finally{curLife=0;curFo=null}}
 function shoot0(a,tgt){
   const W=a.W;if(a.mzp){a.mzi=((a.mzi||0)+1)%a.mzp.length;a.mz.position.copy(a.mzp[a.mzi]);if(a.fl)a.fl.position.copy(a.mz.position)}a.mz.getWorldPosition(tv);
-  if(W.disc){aimDir(tv,tgt,t2,a);discFire(tv,t2,tgt,W);a.w.position.z=-.22;muzL.intensity=2;muzL.color.setHex(0x7fe0ff);muzL.position.copy(tv);shake=Math.max(shake,.08);play('chak',{v:.8,rate:1.3,lim:170});play('servo',{v:.4,rate:1.8,lim:170});return}
+  if(W.disc){const LT=lockTargets();if(!LT.length)return;const lt=LT[0];aimDir(tv,lt,t2,a);discFire(tv,t2,lt,W);a.w.position.z=-.22;muzL.intensity=2;muzL.color.setHex(0x7fe0ff);muzL.position.copy(tv);shake=Math.max(shake,.08);play('chak',{v:.8,rate:1.3,lim:170});play('servo',{v:.4,rate:1.8,lim:170});return}
   if(W.msl){const LT=lockTargets();if(!LT.length)return;a.mk=(a.mk||0)+1;const lt0=LT[a.mk%LT.length];for(let q=0;q<U.mS;q++)setTimeout(()=>{const m2=missiles.find(x=>!x.on);if(!m2||state!=='play')return;a.mz.getWorldPosition(m2.m.position);m2.on=true;m2.lk=1;m2.delay=0;m2.dmg=W.dmg;m2.t=0;m2.life=4;const L2=lockTargets();m2.it=null;mslSet(m2,L2.length?mslPick(L2):lt0);m2.v.set(Math.sin(upper.rotation.y)*26+(rnd()-.5)*8,7+rnd()*3,Math.cos(upper.rotation.y)*26+(rnd()-.5)*8);m2.m.visible=true},(q+1)*70);
   const m=missiles.find(x=>!x.on);if(!m)return;aimDir(tv,tgt,t2,a);m.on=true;m.lk=1;m.delay=0;m.dmg=W.dmg;m.t=0;m.life=4;m.it=null;mslSet(m,mslPick(LT)||lt0);m.m.position.copy(tv);m.v.copy(t2).multiplyScalar(26);m.v.y+=6+rnd()*3;m.v.x+=(rnd()-.5)*5;m.v.z+=(rnd()-.5)*5;m.m.visible=true;if(a.rear){const rp=a.rear.clone();a.w.localToWorld(rp);a.w.getWorldDirection(t3);backblast(rp,t3.negate(),false)}play('mfire',{v:.65,rate:1.05+rnd()*.15,lim:200});puff(tv,.5,0x8a8580,.5);a.w.position.z=-.15;return}
   if(W.plasma){if(W.burst&&!a.inB){a.bq=W.burst-1;a.bt=W.bi}const dm=W.dmg*twM()*fpM();aimDir(tv,tgt,t2,a);const sp=W.spread*(a.bar?1+(a.heat||0)*.7:1);
@@ -7503,7 +7503,7 @@ function useLeg(){
 const legStock=()=>1+((cfg.G==='bip'||cfg.G==='rev')?(U.stk||0):0);
 // ===== マルチロックオン（Swarm と Hailstorm）：最大ロック数＝残弾数（Hailstormは発射数）。ロックしていないと撃てない =====
 const LOCKT=.8,LKS={};let locks=[],lkStep=0;const lkEls=[];
-function lockCap(){let c=0;for(const a of arms)if(a.W.msl&&!(a.rl>0))c+=a.ammo;if(cfg.A==='missile'&&AB.body.cd<=0&&AB.body.act<=0)c=Math.max(c,12+U.abMis);return c}
+function lockCap(){let c=0;for(const a of arms){if(a.W.msl&&!(a.rl>0))c+=a.ammo;else if(a.W.disc&&!(a.rl>0)&&a.ammo>0)c+=1}if(cfg.A==='missile'&&AB.body.cd<=0&&AB.body.act<=0)c=Math.max(c,12+U.abMis);return c}
 // missile target bookkeeping: e.inc = damage already flying at e, so a salvo spreads instead of overkilling one target
 function mslPick(c){let b=null,br=-1e9;for(const e of c){const r=e.hp-(e.inc||0);if(r>br){br=r;b=e}}return b}
 function mslSet(m,e){if(m.it)m.it.inc=Math.max(0,(m.it.inc||0)-(m.dmg||90));m.tgt=e;m.it=e||null;if(e)e.inc=(e.inc||0)+(m.dmg||90)}
@@ -7812,7 +7812,7 @@ function updateArms(dt,tgt){
         const ready=a.bar?a.spin>.3:true;
         if(W.msl){const rise=pr&&!a.prv;a.prv=pr;if(rise&&!(a.sal>0)&&a.ammo>0&&!(a.rl>0)&&lockedN()>0){a.sal=a.ammo;a.salT=0}
           if(a.sal>0){a.salT-=dt;while(a.sal>0&&a.salT<=0){if(!lockTargets().length){a.sal=0;break}a.salT+=.075/rtM();a.sal--;a.ammo--;shoot(a,tgt);if(a.ammo<=0){a.sal=0;startReload(a)}}}}
-        if(pr&&a.ammo>0&&ready&&!(a.bq>0)&&!W.msl){a.acc+=(W.rmax?W.rate+(W.rmax*(W.twin?1:U.gR)-W.rate)*(a.heat||0):W.rate*(a.t==='ar'?U.aR:1)*(U.rt[a.t]||1))*(a.bar?a.spin:1)*rtM()*dt;while(a.acc>=1&&a.ammo>0){a.acc--;a.ammo--;shoot(a,tgt)}}
+        if(pr&&a.ammo>0&&ready&&!(a.bq>0)&&!W.msl&&!(W.disc&&!lockTargets().length)){a.acc+=(W.rmax?W.rate+(W.rmax*(W.twin?1:U.gR)-W.rate)*(a.heat||0):W.rate*(a.t==='ar'?U.aR:1)*(U.rt[a.t]||1))*(a.bar?a.spin:1)*rtM()*dt;while(a.acc>=1&&a.ammo>0){a.acc--;a.ammo--;shoot(a,tgt)}}
         else if(!pr)a.acc=a.bar?0:Math.min(1,(now-(a.lf==null?-9:a.lf))*W.rate*rtM());
         if(a.ammo<=0)startReload(a);
       }
