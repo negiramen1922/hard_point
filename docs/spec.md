@@ -252,6 +252,7 @@ python3 -m http.server 8000
 | 2026-12-14 | ORE JORMUNGANDR 作り直し（`bossArma` の `e.vk==='garma'`）：弾幕 `garmaVolley`、鉱石とばし（`lobShell` の `ore`→`oreRock`、青＝`pillar` HP400／オレンジ＝`oreO` HP150、壊れると `oreBoom` 250・半径5）、叩きつけ（`e.tlt` で立ち上がり、衝撃波 `GSW`／`gswTick` 300）、ローリングでオレンジに当たると `armaStun`（チャンス）。ジャンプ・砲撃・`oreBurst` は使わない。向きに合わせて傾くよう `rotation.order='YXZ'`。オレンジの鉱石の材質 `LM[39]` |
 | 2026-12-14 | GRÓTTI のワザ追加（`bossGrotti`）：潜行ドリル（`gs` 'dig0'→'dig'→'up'。潜っている間は `e.hid`、沈む・浮くは `ex.g` の高さ、傾きは `e.tlt`（`rotation.order='YXZ'`））、発破（`lobShell` の `gch`→`gchPlace`：prop の kind 'gch' HP60、`GCH` で4秒の導火線と点滅・縮む赤い円、`breakProp`→`gchBoom`：半径5に200、GRÓTTI には1000、誘爆）。チャンスを熱のオーバーヒートから壁に刺さる（'stuck'、`bossChanceOn`）に変更 |
 | 2026-12-14 | ORE JORMUNGANDR 調整：叩きつけを衝撃波の輪（`GSW` は削除）から `garmaRows`（`eruptAt` の列。`o.rock` は土煙と岩の見た目、`o.keep` で鉱石を壊さない、`o.g` で1回の叩きつけにつき1ヒット）に。`oreRock` を3倍（当たり判定 半径4.5・高さ15、場所がふさがっていたら少しずらす）、`oreBoom` の範囲 5→8。数は難易度と形態の表（`OC`）。敵の弾は `pr.ore` を壊さない。潜っているボス（`e.hid`）はプレイヤーを押しのけない |
+| 2026-12-14 | ORE JORMUNGANDR の鉱石 HP 3倍（`oreRock`：青 1200・オレンジ 450）。鉱石とばしの `lobShell` の `R` 4.5→6.5（着弾の赤い円と当たる範囲） |
 | 2026-12-14 | 新しい重武器 Zeus（`zeus`・Helix・EN・雷撃砲）：手で組んだ形（本体＋銃身＋銅のコイル3つ＋先端の電極）、新しいモデルファイルなし。強化カード「連鎖コイル」（`zC`）を追加（テスト版のみ・BUILD 493） | 変化なし |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
@@ -438,7 +439,7 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 | <img src="spec/img/e_boss_crab.jpg" width="240"> | **AEGIR**（`boss_crab`） | 氷殻蟹 | FROST HARBOR | ×1.6 | 3.2 | — | 叩きつけ 300（第2形態から 340）、跳びかかり 240（第2形態から 280）、横ばい突進 220（第2形態から 260）、氷弾 150（範囲4.5m） |
 | <img src="spec/img/e_boss_whale.jpg" width="240"> | **BALDR**（`boss_whale`） | 白鯨 | FROST HARBOR | ×1.6 | 3.2 | — | 突撃 340（第2形態から 400）、極大ビーム 26（第2形態から 32）、潮吹き 150（範囲4.5m）、氷弾 120（範囲4m）、爆撃 130（範囲4.2m）、側面砲 160（範囲4.6m） |
 | <img src="spec/img/e_boss_naglfar.jpg" width="240"> | **NAGLFAR**（`boss_naglfar`） | 寄生砕氷船 | FROST HARBOR | ×2 | 3.2 | — | 大型ミサイル 最大 420（中心から 14m で 0）、触手 260、触手なぎ払い 240、寄生体レーザー 90（第2形態から 110）、主砲 480／秒、艦砲 180（範囲5m） |
-| <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 120（範囲4.5m） |
+| <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 120（範囲6.5m） |
 | <img src="spec/img/e_boss_grotti.jpg" width="240"> | **GRÓTTI**（`boss_grotti`） | 寄生採掘機 | RUST CANYON | ×1.6 | 3.2 | — | 発破 60（範囲2.5m）、ドリル突進 320、潜行ドリル 300、岩投げ 170（範囲5m）、落石 150（範囲4.5m） |
 | <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1.5 | 3.2 | — | 削岩レーザー 45、叩きつけ 320 |
 

@@ -4463,7 +4463,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     if(rnd()<.6)spark(t3.set(p.x+(rnd()-.5)*6,e.y+3+rnd()*3,p.z+(rnd()-.5)*6),2,6+k*6);
     if(!e.ot&&e.at>=.9){e.ot=1;const OC=(DIF>=2?[[5,1],[5,1],[7,1]]:DIF>=1?[[3,1],[5,1],[5,1]]:[[3,2],[3,1],[5,1]])[Math.min(2,ph)],n=OC[0],no=OC[1];SFX.boom(1,p);shake=Math.max(shake,.5);
       for(let q=0;q<n;q++){const a=rnd()*TAU,rr=q===0?5+rnd()*4:12+rnd()*18;let x=P.pos.x+Math.cos(a)*rr,z=P.pos.z+Math.sin(a)*rr;const l=Math.hypot(x,z);if(l>ARENA-8){x*=(ARENA-8)/l;z*=(ARENA-8)/l}
-        lobShell(new V(p.x,e.y+4,p.z),new V(x,0,z),'ORE JORMUNGANDRの鉱石',{ore:q<no?'o':'b',R:4.5,dmg:120,T:1.5+q*.12,h:26,sz:3})}}
+        lobShell(new V(p.x,e.y+4,p.z),new V(x,0,z),'ORE JORMUNGANDRの鉱石',{ore:q<no?'o':'b',R:6.5,dmg:120,T:1.5+q*.12,h:26,sz:3})}}
     if(e.at>=1.4){e.as=null;e.bs=null;e.ot=0;e.tlt=null;e.rcd=(e.phs||0)>=2?2.4:3.4+rnd();e.cd=Math.max(e.cd,1)}
     return true}
   if(e.as==='stomp'){/* rears up on its hind legs (1.2 s, the first; .75 s for the second), slams both front legs down: the ground bursts along rows of red circles (garmaRows) */const T=e.sk?.75:1.2;
@@ -5319,11 +5319,11 @@ function oreBack(q){const B=q.body||q.root;q.root.updateMatrixWorld(true);const 
   for(let k=0;k<11;k++){const z=zc+(k/10-.5)*L*.55,x=((k%3)-1)*W*.2,h=1.8+rnd()*1.8,w=new V(x,bb.max.y-H*(.1+Math.abs(x)/W*.5),z);B.worldToLocal(w);const g=new THREE.Group();g.position.copy(w);g.scale.setScalar(ws);B.add(g);
     for(let j=0;j<3;j++)cone(g,oreM,.3+rnd()*.25,h*(1-j*.25),(rnd()-.5)*.9,h*.35,(rnd()-.5)*.9,(rnd()-.5)*.7,0,(rnd()-.5)*.7)}
   q.vk='garma';q.root.rotation.order='YXZ';/* rearing up / tipping over tilt about its own axes, whichever way it faces */return q}
-/* ORE JORMUNGANDR's ore: it flings chunks off its back that grow into big ore crystals where they land. Blue (kind 'pillar', HP 400) is just cover;
-   orange ('oreO', HP 150) blows up when it is broken (250 within 8 = 20 m of its centre, player and enemies alike), and rolling into one knocks the boss over (its CHANCE) */
+/* ORE JORMUNGANDR's ore: it flings chunks off its back that grow into big ore crystals where they land. Blue (kind 'pillar', HP 1200) is just cover;
+   orange ('oreO', HP 450) blows up when it is broken (250 within 8 = 20 m of its centre, player and enemies alike), and rolling into one knocks the boss over (its CHANCE) */
 function oreRock(x,z,c){if(props.filter(o=>o.alive&&(o.kind==='oreO'||o.ore)).length>=10)return;/* a spot that is taken: try a little way off */for(let k=0;;k++){const l=Math.hypot(x,z);if(l>ARENA-7){x*=(ARENA-8)/l;z*=(ARENA-8)/l}if(!(inBld(t3.set(x,1,z),4.5)||propAt(x,z,5.5,()=>true)))break;if(k>=10)return;const a=rnd()*TAU,r=3+k*1.5;x+=Math.cos(a)*r;z+=Math.sin(a)*r}
   const o=c==='o',S=3;/* 3x the size it used to be */propBegin();for(let k=0;k<5;k++){const a=k/5*TAU+rnd()*.5,r=k?S:0,h=(k?3+rnd()*1.6:5.2)*S;sgeo(new THREE.CylinderGeometry(0,(k?.7:1)*S,h,5),o?CY_C.oreO:CY_C.ore,x+Math.cos(a)*r,h/2,z+Math.sin(a)*r,Math.cos(a)*(k?.3:0),rnd()*3,Math.sin(a)*(k?.3:0))}
-  sgeo(new THREE.DodecahedronGeometry(1.5*S,0),CY_C.rd,x,.4*S,z);propEnd(x,z,1.5*S,1.5*S,5*S,o?150:400,o?'oreO':'pillar');props[props.length-1].ore=1;
+  sgeo(new THREE.DodecahedronGeometry(1.5*S,0),CY_C.rd,x,.4*S,z);propEnd(x,z,1.5*S,1.5*S,5*S,o?450:1200,o?'oreO':'pillar');props[props.length-1].ore=1;
   for(let k=0;k<16;k++)spark(t3.set(x+(rnd()-.5)*7,rnd()*10,z+(rnd()-.5)*7),2,8);shake=Math.max(shake,.4);play('clankL',sp(t3.set(x,1,z),.8,.2))}
 function oreBoom(pr){/* the blast reaches 3.5 past the rock's edge, as before it was made 3x bigger (5 from the centre then, 8 now) */const c=new V(pr.x,1.5,pr.z),R=8;explode(c.clone(),4.4,false);setTimeout(()=>explode(c.clone().setY(5),3,true),100);shake=Math.max(shake,.9);SFX.boom(2,c);
   for(let k=0;k<16;k++)spark(t3.set(c.x+(rnd()-.5)*4,1+rnd()*3,c.z+(rnd()-.5)*4),2,12);
