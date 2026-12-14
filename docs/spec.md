@@ -429,7 +429,7 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 | <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 600 | 3 | 1.9 | 体当たり 25 |
 | <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 260 | 7 | 2.2 | 噛みつき 30、転がり 70 |
 | <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 200 | 7 | 2.6 | 結晶の針 20（弾速38） |
-| <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 55 | 13 | 1.4 | 集合体のレーザー 16（集合体 30） |
+| <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 55 | 13 | 1.4 | 集合体のビーム 70、突撃 140、集合体のレーザー 16（集合体 30） |
 | <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 300／秒、角突進 280（第2形態から 340）、肩砲 150（範囲5m） |
 | <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1.25 | 3.2 | — | 極太ビーム 480／秒 |
 | <img src="spec/img/e_boss_arma.jpg" width="240"> | **JORMUNGANDR**（`boss_arma`） | 装甲転獣 | DEAD CITY | ×1.5 | 3.2 | — | ローリング突進 380、高速回転突進 (e.phs||0)>=2?500:450 |
@@ -441,7 +441,7 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 | <img src="spec/img/e_boss_naglfar.jpg" width="240"> | **NAGLFAR**（`boss_naglfar`） | 寄生砕氷船 | FROST HARBOR | ×2 | 3.2 | — | 大型ミサイル 最大 420（中心から 14m で 0）、触手 260、触手なぎ払い 240、寄生体レーザー 90（第2形態から 110）、主砲 480／秒、艦砲 180（範囲5m） |
 | <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 120（範囲6.5m） |
 | <img src="spec/img/e_boss_grotti.jpg" width="240"> | **GRÓTTI**（`boss_grotti`） | 寄生採掘機 | RUST CANYON | ×1.6 | 3.2 | — | 発破 60（範囲2.5m）、ドリル突進 320、潜行ドリル 300、岩投げ 170（範囲5m）、落石 150（範囲4.5m） |
-| <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1.5 | 3.2 | — | 削岩レーザー 45、叩きつけ 320 |
+| <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1.5 | 3.2 | — | 削岩レーザー 90（第2形態から 110）、叩きつけ 380 |
 
 - **Surtling**（攻撃：自爆）：群れで押し寄せ、取り付いて自爆する小型個体。とにかく数が多い。
 - **Draugr**（攻撃：酸弾）：中距離を保って酸弾を撃つ虫型エイリアン。
