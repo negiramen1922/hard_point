@@ -237,6 +237,7 @@ python3 -m http.server 8000
 | 2026-12-13 | Chronos の Rewind を瞬間移動から逆再生に：`P.rwP` に履歴を写し、RW_PB=1.2秒かけて新しい順に補間して位置・砲塔・camYaw を戻す（smoothstep）。その間 `P.rwI=1` で `damage0` を無視（無敵）。見た目は各メッシュに1.05倍の加算ブレンドの青い複製を子に付ける `rwGlow` と、0.22秒ごとの機体の複製の残像 `rwGhost`（最大5・0.6秒で消える） |
 | 2026-12-14 | インプラント9種追加（crit・blast・abP・arKn・rep・emg・mag・abT・acc）、aegis を削除（読み込み時に abP へ変換）。効き方：crit は `hitMul`、blast は `aoe` の半径、abP は `abLB`、arKn は `damage0` の KN、emg は HP30%以下、rep は `repairDrone`、mag は `U.mag`（出撃時に弾を入れ直す）、abT は `AB.act` の減り、acc は移動系アビリティの速度 |
 | 2026-12-14 | 武器の分類に「誘導」（`hm`）を追加：Swarm をミサイル→誘導へ、Ricochet を誘導に。ミサイル（`ex`）は Behemoth・Trident・Volley。インプラントに `w_hm`（誘導強化）を追加 |
+| 2026-12-14 | インプラントに shP（物理シールド補強：`shMax`）・shE（エネルギーシールド補強：Aegis の `P.bhp`・`tkCap`）を追加。数値を全体に下げた（`docs/implant.md` の「数値の見直し」） |
 | 2026-12-14 | Juggernaut の操作のくせをなくす：`tankMove` の通常走行を汎用と同じ追従（k=8・入力方向へ直接）に。車体 P.rh は速度の向きへ毎秒9rad で向き直り（差が2.4rad超なら後ろ向きのまま後退）、P.tw はキャタピラの左右差用にそのまま。Tackle 中の動き（毎秒0.6rad しか曲がれない）は変更なし |
 | 2026-12-14 | Gyro の操作のくせをなくす：移動は汎用（二脚と同じ追従 k=8・全方向同じ速さ）。`uniMove` は Tackle 中だけ（押した時の向き P.last へ直進）。球の向き P.rh は速度の向きへ毎秒10で追従し、傾き用の旋回量・加速度はそこから計算。衝突で止まるときは P.vel も0。unS は spd に×1.12 |
 | 2026-12-14 | Ricochet：当たったときの爆発（`blast`）をやめ、効果音 `kakin`（短い高い金属音）に。ディスクをオレンジ（`discMat`）に。カード dsA を「研ぎ澄まし」（跳ね返りで威力が落ちない）に変更 |
