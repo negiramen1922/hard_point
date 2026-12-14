@@ -80,7 +80,7 @@
 #### Helix Biodynamics
 - ボディ：EBB-13 Bastion（エネルギーバリアのボディ13号機。実弾は吸収するが、エネルギー兵器は通してしまう）
 - ドライブ：EBD-5 Juggernaut（ドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた。エネルギーを大量に作る副産物で加速する＝Tackle。突進中の正面シールドもバリア技術の流用）
-- 武器：Solar Lance・Smelter・Ion・Nova
+- 武器：Solar Lance・Smelter・Ion・Nova・Zeus（雷撃砲。ロックした敵に雷を落とし、近くの敵へ連鎖させる）
 
 #### Knight Rounds
 - ボディ：Lancelot（大盾を持つ騎士）／Gawain（巨大な騎士。左腕に固定のチェンソー）
