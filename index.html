@@ -1074,7 +1074,7 @@ const LM=[M(0x6a6258),M(0x56524c),M(0x76675a),M(0x221e1b),M(0x5e5246),M(0x7a3a1e
   /*10- desert*/M(0xc29563),M(0xb07e4c),M(0x7e5838),M(0xe0d4b8),M(0x48423b),M(0x3a2c26),new THREE.MeshBasicMaterial({color:0xff6a1a}),M(0xb98a58),M(0x9a6c42),
   /*19- harbor*/M(0xe9eff3),M(0xa8d2e4),M(0xa8402e),M(0x2e5c8c),M(0xcfa232),M(0x3e6e52),M(0x505860),M(0x9aa2a8),M(0xd8a224),M(0x6e7880),
   /*29 sea*/M(0x1a3244),/*30 the ground's own material (dunes)*/mat.ground,
-  /*31- canyon*/M(0x9a5a3a),M(0x5e3a2a),M(0xb87a48),M(0x5a5e62),M(0x3a3430),M(0xd8a028),new THREE.MeshBasicMaterial({color:0x58e0ff}),M(0x6a4a30)];
+  /*31- canyon*/M(0x9a5a3a),M(0x5e3a2a),M(0xb87a48),M(0x5a5e62),M(0x3a3430),M(0xd8a028),new THREE.MeshBasicMaterial({color:0x58e0ff}),M(0x6a4a30),/*39 orange ore*/new THREE.MeshBasicMaterial({color:0xff8a2a})];
 const _m4=new THREE.Matrix4(),_eu=new THREE.Euler(),_q=new THREE.Quaternion(),_sc=new V(1,1,1),_ps=new V();let SB=null;
 function sgeo(g,mi,x,y,z,rx,ry,rz){g=g.index?g.toNonIndexed():g;_eu.set(rx||0,ry||0,rz||0);_q.setFromEuler(_eu);_m4.compose(_ps.set(x,y,z),_q,_sc);g.applyMatrix4(_m4);SB[mi].push(g)}
 function sbox(w,h,d,mi,x,y,z,rx,ry,rz){sgeo(new THREE.BoxGeometry(w,h,d),mi,x,y,z,rx,ry,rz)}
@@ -1178,7 +1178,7 @@ let PROPON=0;function propBegin(){PROPON=1;propSB=SB;SB=LM.map(()=>[])}
 function propEnd(x,z,hw,hd,h,hp,kind){PROPON=0;const list=SB;SB=propSB;const g=new THREE.Group();g.position.set(x,0,z);levelG.add(g);const ms=[];list.forEach((L,i)=>{if(L.length)ms.push(mergeInto(L,LM[i],g,x,z))});
   props.push({g,ms,x,z,hw,hd,h,hp,max:hp,alive:true,kind,t:-1,fl:0})}
 function hitProp(pr,dmg){if(!pr.alive||pr.kind==='bld')return;if(pr.en){const e=pr.en;e.hp-=dmg;e.flash=.12;pr.fl=.1;if(e.hp<=0)kill(e);return}pr.hp-=dmg;pr.fl=.1;if(pr.hp<=0)breakProp(pr)}
-function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);
+function breakProp(pr){pr.alive=false;pr.t=0;pr.rx=(rnd()-.5)*.5;pr.rz=(rnd()-.5)*.5;const R=Math.max(pr.hw,pr.hd),c=new V(pr.x,Math.min(pr.h*.5,3),pr.z);if(pr.kind==='oreO')oreBoom(pr);
   if(pr.kind==='gas'){/* the gas tank goes up in a fireball that hurts nearby enemies */const fb=new V(pr.x,pr.h*.5,pr.z);explode(fb,3.4,false);setTimeout(()=>explode(fb.clone().setY(pr.h*.8),2.4,true),120);blast(fb.clone(),12,650);shake=Math.max(shake,1.2);/* big enemies caught in the fireball are left reeling */for(const e of enemies.slice())if(e.type==='boss'&&Math.hypot(e.m.position.x-pr.x,e.m.position.z-pr.z)<12+e.r)gasStun(e)}
   if(pr.kind==='pole'){const a=rnd()*TAU;pr.rx=Math.cos(a)*1.45;pr.rz=Math.sin(a)*1.45;play('poleBreak',sp(c,1,.3));for(let k=0;k<5;k++)spark(tv.set(pr.x,.6,pr.z),2,6);return}
   if(pr.kind==='car'||pr.kind==='tank')explode(c,1.4+R*.15);else{SFX.boom(1.2,c);play('clankL',sp(c,.8,.2))}
@@ -1714,7 +1714,7 @@ function buildHarbor(boss,free){harborShip(levelG);
 // ===== RUST CANYON (name not final; test build only while MAPS rel:false): an abandoned open-pit mine in a canyon. Placeholder shapes until the models come.
 // Stepped quarry terraces for cover, rail lines with ore carts, conveyor towers, scaffolds, ore heaps with glowing crystals and a drill derrick;
 // the field is ringed by tall terraced canyon walls (setRelief). Boss arenas are the floor of the pit.
-const CY_C={rk:31,rd:32,och:33,st:34,rl:35,yl:36,ore:37,wd:38};
+const CY_C={rk:31,rd:32,och:33,st:34,rl:35,yl:36,ore:37,wd:38,oreO:39};
 function cyTerrace(x,z,w,d,h,ry,col){const T=2+Math.floor(rnd()*2);let y=0,ww=w,dd=d;
   for(let k=0;k<T;k++){const hh=h/T;sbox(ww,hh,dd,k%2?CY_C.rk:CY_C.och,x,y+hh/2,z,0,ry,0);sbox(ww+.3,.25,dd+.3,CY_C.rd,x,y+hh-.1,z,0,ry,0);y+=hh;ww*=.72;dd*=.72}
   for(let k=0;k<4;k++){const a=rnd()*TAU,R=.8+rnd()*1.6;sgeo(new THREE.DodecahedronGeometry(R,0),CY_C.rd,x+Math.cos(a)*(w*.55),R*.4,z+Math.sin(a)*(d*.55),rnd(),rnd(),rnd())}
@@ -4425,8 +4425,16 @@ function makeArma(mt){const A=2.15,cy=3.3,root=new THREE.Group(),g=new THREE.Gro
   return{root,legs,cy:cy*A,s:2.6*A,kind:'arma',tur,ball,body}}
 function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
   for(const t of e.tur){t.g.rotation.y=Math.sin(now*1.1+t.s)*.12;t.gl.scale.setScalar(e.cd<.5&&!e.as?1.6+Math.sin(now*40)*.4:1)}
-  if(!e.as&&bossJump(e,p,d,dt))return true;
+  if(!e.as&&e.vk!=='garma'&&bossJump(e,p,d,dt))return true;
   if(e.rcd==null)e.rcd=6;
+  /* ORE JORMUNGANDR: walks in firing fans from its back; its big moves go ore throw -> stomp -> roll (its DANGER), over and over */
+  if(e.vk==='garma'&&!e.as){const ph=e.phs||0;e.rcd-=dt;t2.set(P.pos.x-p.x,0,P.pos.z-p.z);const dd=t2.length()||1;t2.multiplyScalar(1/dd);if(d>20)p.addScaledVector(t2,e.spd*dt);
+    e.cd-=dt;if(e.cd<=0){e.cd=ph>=2?2.2:2.8;garmaVolley(e,p)}
+    if(e.rcd<=0){const mv=['ore','stomp','roll'][(e.gk||0)%3];e.gk=(e.gk||0)+1;e.at=0;e.bdir=new V(t2.x,0,t2.z);
+      if(mv==='roll'){e.as='curl';e.bn=0;e.wl=makeLine(8);mimi(eName(e)+' のローリング突進！ オレンジの鉱石にぶつけろ');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);bossDanger(e)}
+      else if(mv==='ore'){e.as='ore';e.bs='ore';mimi(eName(e)+' が鉱石を飛ばした！ 赤い円から離れて');bossVoice(e,p,1,.3,1.1)}
+      else{e.as='stomp';e.bs='stomp';e.sn=ph>=1?2:1;e.wl=makeWarn(p,e.r+4);mimi(eName(e)+' が足を振り上げた！ 衝撃波はジャンプでよける');bossVoice(e,p,1.2,.3,.9);SFX.bossCrouch(p)}}
+    return true}
   if(!e.as){e.rcd-=dt;t2.set(P.pos.x-p.x,0,P.pos.z-p.z);const dd=t2.length()||1;t2.multiplyScalar(1/dd);if(d>20)p.addScaledVector(t2,e.spd*dt);
     e.cd-=dt;if(e.cd<=0){e.k++;SFX.bossShot(p);if(e.ru)e.ru.uR.value=1;
       for(const t of e.tur){t.mz.getWorldPosition(t3);if(e.heavy){for(let q=0;q<3;q++){const to=new V(P.pos.x+P.vel.x*1.1+(rnd()-.5)*10,0,P.pos.z+P.vel.z*1.1+(rnd()-.5)*10);lobShell(t3.clone(),to,'JORMUNGANDRの重砲弾')}tv.set(P.pos.x-t3.x,P.y+2.4-t3.y,P.pos.z-t3.z).normalize();for(let q=-2;q<=2;q++){const a=Math.atan2(tv.x,tv.z)+q*.1;eShoot(e,t2.set(Math.sin(a),tv.y,Math.cos(a)).normalize(),20,110,'org',3.2,t3.clone())}continue}
@@ -4438,6 +4446,21 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     if(e.rcd<=0&&!e.js){e.as='curl';e.at=0;e.bn=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z);if(e.bdir.lengthSq()<.01)e.bdir.set(Math.sin(e.m.rotation.y),0,Math.cos(e.m.rotation.y));e.bdir.normalize();e.wl=makeLine(8);mimi(eName(e)+' のローリング突進！');bossVoice(e,p,1.1,.4);SFX.bossCrouch(p);bossDanger(e)}
     return true}
   e.at+=dt;
+  if(e.as==='ore'){/* rears its back up, the ore glows, then the chunks fly (3 / 4 / 5 by phase, about half of them orange) */const ph=e.phs||0,k=Math.min(1,e.at/.9);e.tlt={x:-.18*Math.sin(Math.PI*Math.min(1,e.at/1.3)),y:0,z:0};
+    if(rnd()<.6)spark(t3.set(p.x+(rnd()-.5)*6,e.y+3+rnd()*3,p.z+(rnd()-.5)*6),2,6+k*6);
+    if(!e.ot&&e.at>=.9){e.ot=1;const n=3+ph,no=Math.max(1,Math.ceil(n/2));SFX.boom(1,p);shake=Math.max(shake,.5);
+      for(let q=0;q<n;q++){const a=rnd()*TAU,rr=q===0?2+rnd()*4:7+rnd()*16;let x=P.pos.x+Math.cos(a)*rr,z=P.pos.z+Math.sin(a)*rr;const l=Math.hypot(x,z);if(l>ARENA-8){x*=(ARENA-8)/l;z*=(ARENA-8)/l}
+        lobShell(new V(p.x,e.y+4,p.z),new V(x,0,z),'ORE JORMUNGANDRの鉱石',{ore:q<no?'o':'b',R:3.5,dmg:120,T:1.5+q*.12,h:26,sz:3})}}
+    if(e.at>=1.4){e.as=null;e.bs=null;e.ot=0;e.tlt=null;e.rcd=(e.phs||0)>=2?2.4:3.4+rnd();e.cd=Math.max(e.cd,1)}
+    return true}
+  if(e.as==='stomp'){/* rears up on its hind legs (1.2 s, the first; .75 s for the second), slams both front legs down: a shockwave ring runs out along the ground */const T=e.sk?.75:1.2;
+    if(e.wl){e.wl.position.set(p.x,.07,p.z);const W=e.wl.userData;if(W.inner)W.inner.scale.setScalar(Math.max(.02,1-e.at/T))}
+    if(e.at<T){const k=Math.min(1,e.at/T);e.tlt={x:-.55*k*k*(3-2*k),y:0,z:0};p.y=e.y+1.6*k}
+    else if(!e.sl){e.sl=1;e.tlt={x:.06,y:0,z:0};p.y=e.y;dropWarn(e.wl);e.wl=null;gswAdd(p.x+e.bdir.x*e.r*.5,p.z+e.bdir.z*e.r*.5,e.r*.6);shake=Math.max(shake,1.3);SFX.bossLand(p);play('boomBig',{v:.9,rate:.8});
+      explode(t3.set(p.x+e.bdir.x*e.r*.6,1,p.z+e.bdir.z*e.r*.6).clone(),2.6,true);for(let q=0;q<18;q++)puff(tv.set(p.x+(rnd()-.5)*14,.5,p.z+(rnd()-.5)*14),2.2,0x8a5a3a,1)}
+    else if(e.at>=T+.5){e.tlt=null;e.sl=0;if((e.sn||1)>1){e.sn--;e.sk=1;e.at=0;e.bdir.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeWarn(p,e.r+4);SFX.bossCrouch(p)}
+      else{e.as=null;e.bs=null;e.sk=0;e.rcd=(e.phs||0)>=2?2.4:3.4+rnd();e.cd=Math.max(e.cd,1)}}
+    return true}
   if(e.as==='curl'){const k=Math.min(1,e.at/.6);e.bodyG.scale.setScalar(1-.55*k);e.bodyG.visible=k<.85;e.ball.visible=k>.3;e.ball.scale.setScalar(.5+.5*k);for(const L of e.legs)L.hip.visible=k<.6;
     tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(tv,Math.min(1,dt*3)).normalize();e.bs='roll';
     const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z);W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));
@@ -4446,7 +4469,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
   else if(e.as==='roll'){const spd=(e.phs||0)>=1?37:31;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.42*dt,Math.min(.42*dt,Math.asin(Math.max(-1,Math.min(1,-cr)))));
     const c=Math.cos(tr),sn=Math.sin(tr),bx=e.bdir.x*c+e.bdir.z*sn,bz=-e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
-    const hb=DIF>0&&(e.bn||0)<1,armaBounce=(nx,nz)=>{const dp=e.bdir.x*nx+e.bdir.z*nz;e.bdir.x-=2*dp*nx;e.bdir.z-=2*dp*nz;e.bdir.normalize();e.bn=(e.bn||0)+1;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);bossBarrage(e,p,DIF>=2?24:16,DIF>=2?14:12)};
+    const hb=(DIF>0||(e.vk==='garma'&&(e.phs||0)>=2))&&(e.bn||0)<1,armaBounce=(nx,nz)=>{const dp=e.bdir.x*nx+e.bdir.z*nz;e.bdir.x-=2*dp*nx;e.bdir.z-=2*dp*nz;e.bdir.normalize();e.bn=(e.bn||0)+1;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);bossBarrage(e,p,DIF>=2?24:16,DIF>=2?14:12)};
     const bp=hb?props.find(pr=>pr.alive&&pr.kind==='bld'&&Math.abs(p.x+e.bdir.x*(e.r+2)-pr.x)<pr.hw+.5&&Math.abs(p.z+e.bdir.z*(e.r+2)-pr.z)<pr.hd+.5):null;
     if(hb&&(bp||inBld(t3)||rr>ARENA-3)){/* HARD+: bounce once instead of smashing through or stopping */let nx,nz;if(rr>ARENA-3){nx=-p.x/rr;nz=-p.z/rr}else{const bx=bp?bp.x:t3.x,bz=bp?bp.z:t3.z,hx=bp?bp.hw:1,hz=bp?bp.hd:1,ox=(p.x-bx)/hx,oz=(p.z-bz)/hz;if(Math.abs(ox)>Math.abs(oz)){nx=Math.sign(ox)||1;nz=0}else{nx=0;nz=Math.sign(oz)||1}}armaBounce(nx,nz)}
     else if(bossSmash(_pv.set(p.x+e.bdir.x*(e.r+2),0,p.z+e.bdir.z*(e.r+2)),.5)){/* rolls into a building: smashes it and stops rolling (only a gas tank stuns it, its CHANCE) */e.as='uncurl';e.at=0;p.y=e.y;shake=Math.max(shake,1.2)}
@@ -4454,6 +4477,9 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     else if(inBld(t3)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.8;e.bdir.normalize();explode(t3.clone().setY(2),1.8);shake=Math.max(shake,.9);SFX.bossLand(t3);if((e.phs||0)>=2)bossBarrage(e,p,14,12)}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
     if(e.as==='roll')bossClear(p,e.r*.85);p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;
+    /* ORE JORMUNGANDR rolls into an orange ore crystal: it blows up and the boss is knocked over (its CHANCE: 4 s, 3 s in the last phase) */
+    if(e.vk==='garma'&&e.as==='roll'){const oo=props.find(pr=>pr.alive&&pr.kind==='oreO'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1);
+      if(oo){breakProp(oo);armaStun(e,NM()?2:(e.phs||0)>=2?3:4);p.y=e.y;mimi(eName(e)+' が鉱石に激突！ チャンスです！');bossVoice(e,p,1.4,0,.8);shake=Math.max(shake,1.6);if(SET.slow)slowT=Math.max(slowT,.35);return true}}
     /* rolls into a gas tank: the blast knocks it out of the ball and it lies on its side, dazed (stunned) */
     const gt=props.find(pr=>pr.alive&&pr.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(p.x-pr.x)-pr.hw),Math.max(0,Math.abs(p.z-pr.z)-pr.hd))<e.r+1.5);
     if(gt){hitProp(gt,1e9);e.as='stun';e.at=0;e.bs='stun';e.ast=0;e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;
@@ -4480,7 +4506,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     if(e.at>=T){e.tlt=null;stunStarsOff(e);e.m.rotation.x=e.m.rotation.z=0;p.y=e.y;e.as=null;e.bs=null;e.rcd=((e.phs||0)>=2?3:7)+rnd()*3;e.cd=1;e.jcd=Math.max(e.jcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5)}}
   else{const k=Math.min(1,e.at/.6);e.ball.scale.setScalar(1-.5*k);e.ball.visible=k<.75;e.bodyG.visible=k>.25;e.bodyG.scale.setScalar(.45+.55*k);for(const L of e.legs)L.hip.visible=k>.4;
     if(e.at>=.6){e.as=null;e.ball.visible=false;e.bodyG.visible=true;e.bodyG.scale.setScalar(1);for(const L of e.legs)L.hip.visible=true;e.bs=null;e.rcd=((e.phs||0)>=2?2.5:7)+rnd()*3;e.cd=1.2;e.jcd=Math.max(e.jcd||0,2.5);
-      /* ORE JORMUNGANDR: the ore on its back bursts out in a ring of shards and leaves crystal pillars; from phase 2 it rolls a second time right away */if(e.vk==='garma'){oreBurst(e,p);if((e.phs||0)>=1&&!e.rn2){e.rn2=1;e.rcd=.7}else e.rn2=0}bossCallTry(e)}}
+      if(e.vk==='garma')e.rcd=(e.phs||0)>=2?2.4:3.4+rnd();bossCallTry(e)}}
   return true}
 // ===== SCORCHED DUNES natives: SKOLL (scorpion), LOGI (fire lizard), DVALIN (burrowing mole); HRUNGNIR = giant scorpion boss (stone giant of Norse myth) =====
 const lavaGlow=new THREE.MeshBasicMaterial({color:0xff7a2a}),sandM=new THREE.MeshLambertMaterial({color:0xa87a4c});
@@ -5278,9 +5304,29 @@ function makeFjCry(){const root=new THREE.Group();return{root,legs:[],cy:2.6,s:1
 function oreBack(q){const B=q.body||q.root;q.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(q.root),H=bb.max.y-bb.min.y,L=bb.max.z-bb.min.z,W=bb.max.x-bb.min.x,zc=(bb.max.z+bb.min.z)/2,ws=1/B.getWorldScale(new V()).x;
   for(let k=0;k<11;k++){const z=zc+(k/10-.5)*L*.55,x=((k%3)-1)*W*.2,h=1.8+rnd()*1.8,w=new V(x,bb.max.y-H*(.1+Math.abs(x)/W*.5),z);B.worldToLocal(w);const g=new THREE.Group();g.position.copy(w);g.scale.setScalar(ws);B.add(g);
     for(let j=0;j<3;j++)cone(g,oreM,.3+rnd()*.25,h*(1-j*.25),(rnd()-.5)*.9,h*.35,(rnd()-.5)*.9,(rnd()-.5)*.7,0,(rnd()-.5)*.7)}
-  q.vk='garma';return q}
-function oreBurst(e,p){const ph=e.phs||0;bossRing(e,p,10+ph*4,15,'cyan',1.8,60,4);SFX.boom(.8,p);for(let k=0;k<14;k++)spark(t3.set(p.x+(rnd()-.5)*8,3+rnd()*4,p.z+(rnd()-.5)*8),2,9);
-  /* sheds crystal pillars around itself: cover for the player, obstacles for its next roll */const n=ph>=1?3:2,a0=rnd()*TAU;for(let k=0;k<n;k++){const a=a0+k/n*TAU,x=p.x+Math.cos(a)*(e.r+4),z=p.z+Math.sin(a)*(e.r+4);if(!inBld(t3.set(x,1,z),1.6)&&Math.hypot(x,z)<ARENA-5&&props.filter(o=>o.alive&&o.kind==='pillar').length<10)cyPillar(x,z,400)}}
+  q.vk='garma';q.root.rotation.order='YXZ';/* rearing up / tipping over tilt about its own axes, whichever way it faces */return q}
+/* ORE JORMUNGANDR's ore: it flings chunks off its back that grow into big ore crystals where they land. Blue (kind 'pillar', HP 400) is just cover;
+   orange ('oreO', HP 150) blows up when it is broken (250 within 5 = 12.5 m, player and enemies alike), and rolling into one knocks the boss over (its CHANCE) */
+function oreRock(x,z,c){if(Math.hypot(x,z)>ARENA-5||inBld(t3.set(x,1,z),1.6)||propAt(x,z,2.4,()=>true)||props.filter(o=>o.alive&&(o.kind==='oreO'||o.ore)).length>=10)return;
+  const o=c==='o';propBegin();for(let k=0;k<5;k++){const a=k/5*TAU+rnd()*.5,r=k?1:0,h=k?3+rnd()*1.6:5.2;sgeo(new THREE.CylinderGeometry(0,k?.7:1,h,5),o?CY_C.oreO:CY_C.ore,x+Math.cos(a)*r,h/2,z+Math.sin(a)*r,Math.cos(a)*(k?.3:0),rnd()*3,Math.sin(a)*(k?.3:0))}
+  sgeo(new THREE.DodecahedronGeometry(1.5,0),CY_C.rd,x,.4,z);propEnd(x,z,1.5,1.5,5,o?150:400,o?'oreO':'pillar');props[props.length-1].ore=1;
+  for(let k=0;k<10;k++)spark(t3.set(x+(rnd()-.5)*2.5,rnd()*4,z+(rnd()-.5)*2.5),2,8);play('clankL',sp(t3.set(x,1,z),.8,.2))}
+function oreBoom(pr){const c=new V(pr.x,1.5,pr.z),R=5;explode(c.clone(),3.2,false);setTimeout(()=>explode(c.clone().setY(3),2.2,true),100);shake=Math.max(shake,.9);SFX.boom(2,c);
+  for(let k=0;k<16;k++)spark(t3.set(c.x+(rnd()-.5)*4,1+rnd()*3,c.z+(rnd()-.5)*4),2,12);
+  for(const e of enemies.slice()){if(e.mat>0||e.dummy)continue;const d=Math.max(0,Math.hypot(e.m.position.x-c.x,e.m.position.z-c.z)-e.r);if(d<R){e.hp-=250*(1-.4*d/R);e.flash=.15;if(e.hp<=0)kill(e)}}
+  const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<R+1&&P.y<5){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(250*(1-.4*Math.min(1,dd/R)),t2,P.pos.clone().setY(2),'オレンジの鉱石の爆発',1)}
+  setTimeout(()=>propsAoe(c,R,400),150)}
+/* the fan of shots from its back (its small attack between the big moves) */
+function garmaVolley(e,p){const ph=e.phs||0,n=7+ph*2;t3.set(p.x,e.y+3.5,p.z);tv.set(P.pos.x-p.x,P.y+2-t3.y,P.pos.z-p.z).normalize();const a0=Math.atan2(tv.x,tv.z);curVol=++eVol;
+  for(let q=0;q<n;q++){const a=a0+(q-(n-1)/2)*.13;eShoot(e,t2.set(Math.sin(a),tv.y,Math.cos(a)).normalize(),22,40,'org',2.4,t3.clone())}curVol=0;SFX.bossShot(p)}
+/* stomp shockwaves: a ring that runs out along the ground; jump / fly over it, or be mid-dash or using the drive's ability, to let it pass */
+const GSW=[];let gswM=null;
+function gswAdd(x,z,r0){if(!gswM)gswM=new THREE.CylinderGeometry(1,1,1,72,1,true);/* a low wall of dust and light that runs outward */const m=new THREE.Mesh(gswM,new THREE.MeshBasicMaterial({color:0xffe2b0,transparent:true,opacity:.75,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));m.position.set(x,.8,z);scene.add(m);GSW.push({m,x,z,r:r0,hit:false})}
+function gswTick(dt){for(let i=GSW.length-1;i>=0;i--){const w=GSW[i];w.r+=24*dt;w.m.scale.set(w.r,1.6,w.r);w.m.material.opacity=.75*Math.max(0,1-w.r/(ARENA*1.2));
+  if(rnd()<.8){const a=rnd()*TAU;puff(t3.set(w.x+Math.cos(a)*w.r,.4,w.z+Math.sin(a)*w.r),1.4,0x8a5a3a,.4)}
+  const d=Math.hypot(P.pos.x-w.x,P.pos.z-w.z);if(!w.hit&&Math.abs(d-w.r)<1.5){if(P.y<1.5&&!(P.dash>0)&&!(AB.leg.act>0)){w.hit=true;t2.set(w.x-P.pos.x,0,w.z-P.pos.z).normalize();damage(300,t2,P.pos.clone().setY(1),'ORE JORMUNGANDRの衝撃波');P.vy=Math.max(P.vy,6);shake=Math.max(shake,.8)}}
+  if(w.r>ARENA*1.2){scene.remove(w.m);w.m.material.dispose();GSW.splice(i,1)}}}
+function gswClear(){for(const w of GSW){scene.remove(w.m);w.m.material.dispose()}GSW.length=0}
 // GRÓTTI: tracked mining robot. Drill on the front, crusher jaws under it, a conveyor arm on the back that flings rocks; alien flesh under the yellow armour, and the parasite's core in the top of the hull
 function makeGrotti(mt){const cy=4.6,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);const body=new THREE.Group();body.position.y=cy;g.add(body);
   const tr=[];for(const sx of[-1,1]){const t=new THREE.Group();t.position.set(sx*4.3,1.4-cy,0);body.add(t);box(2.4,2.6,12,grDk,0,0,0,t);for(let k=0;k<5;k++){const w=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.05,2.6,10),legMat);w.rotation.z=Math.PI/2;w.position.set(0,-.25,-4.6+k*2.3);t.add(w)}
@@ -5486,10 +5532,10 @@ function bossBeam(e,p,d,dt){
 const _pv2=new V();
 const shells=[];
 const rockG=new THREE.DodecahedronGeometry(1,0),rockMt=new THREE.MeshLambertMaterial({color:0x6e4e34});
-function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava?'org':o.ice?'cyan':'grn']);m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,bomb:o.bomb,ice:o.ice,pool:o.pool,warn:makeWarn(to,o.R||5)})}
+function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava||o.ore==='o'?'org':o.ice||o.ore==='b'?'cyan':'grn']);m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,bomb:o.bomb,ore:o.ore,ice:o.ice,pool:o.pool,warn:makeWarn(to,o.R||5)})}
 function updateShells(dt){for(let i=shells.length-1;i>=0;i--){const q=shells[i];q.t+=dt;const u=Math.min(1,q.t/q.T);q.m.position.set(q.from.x+(q.to.x-q.from.x)*u,q.from.y*(1-u)+4*q.h*u*(1-u),q.from.z+(q.to.z-q.from.z)*u);
   if(q.rock){q.m.rotation.x+=dt*6;q.m.rotation.y+=dt*4}if(rnd()<(q.lava?.9:.5))puff(q.m.position,q.lava||q.rock?1:.5,q.lava?0x2a2220:q.rock?0x9a7048:0x5a4a3a,.2);const W=q.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-u));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(8+u*14)));
-  if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);if(q.bomb)nidBomb(q.to.x,q.to.z);const c=new V(q.to.x,.8,q.to.z);explode(c,q.lava?3:q.rock?2.6:2.2,false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);if(q.pool)addPool(c.x,c.z,q.pool[0],q.pool[1],q.pool[2],q.pool[3],0xff6a1a);propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
+  if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);if(q.bomb)nidBomb(q.to.x,q.to.z);const c=new V(q.to.x,.8,q.to.z);explode(c,q.lava?3:q.rock?2.6:2.2,false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);if(q.pool)addPool(c.x,c.z,q.pool[0],q.pool[1],q.pool[2],q.pool[3],0xff6a1a);if(q.ore)oreRock(q.to.x,q.to.z,q.ore);else propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
 // stunned bosses: a ring of little stars circling over the head (the classic "seeing stars")
 let starTex=null;function starTexture(){if(starTex)return starTex;const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.translate(32,32);
   const g=x.createRadialGradient(0,0,2,0,0,31);g.addColorStop(0,'rgba(255,236,140,.85)');g.addColorStop(1,'rgba(255,190,50,0)');x.fillStyle=g;x.fillRect(-32,-32,64,64);
@@ -5715,7 +5761,7 @@ function bossStunCancel(e){if(e.kind==='colossus')return;const nm=eName(e);for(c
   for(let i=enemies.length-1;i>=0;i--){const o=enemies[i];if(o.type==='gmsl'){explode(o.m.position.clone(),2.5);dropWarn(o.warn);o.warn=null;scene.remove(o.m);enemies.splice(i,1);if(lockT===o)lockT=null}
     else if(o.type==='tentacle'&&o.par===e&&o.ts!=='back'&&!(o.hp<=0)){dropFx(o.wl);o.wl=null;o.ts='back';o.tt=0}}}
 function bossDown(){for(const e of enemies)if(e.type==='boss'&&e.chOn&&e.kind!=='colossus')return e;return null}
-function clearField(){NAP.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals)scene.remove(q.g);portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
+function clearField(){NAP.length=0;gswClear();DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals)scene.remove(q.g);portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null,TRY=null;/* TRY: the real loadout (JSON) while a not-owned part is being tried in the test range */
 function tryEnd(){if(!TRY)return;const T=JSON.parse(TRY);TRY=null;/* only the parts still not owned go back to what was mounted before */
@@ -6761,7 +6807,7 @@ const DEXE=[{k:'drone',n:'Surtling',j:'爆発虫',d:'群れで押し寄せ、取
   {k:'boss_crab',map:'harbor',n:'AEGIR',j:'氷殻蟹',d:'凍結港湾の主。体より大きな片方の鋏を盾にして迫り、正面からの攻撃を受け止める。鋏を振り上げると盾が外れ、縦に立った三日月の斬撃を遠くまで飛ばす。高く跳びかかって押しつぶしたり、足元から氷柱の列を走らせたりもする。大技の前には赤い線や円で狙う場所を知らせる。GUARD ゲージを削り切るとガードブレイクで崩れる。',a:'斬撃・跳びかかり・氷柱・鋏・氷の泡弾・氷弾'},
   {k:'boss_whale',map:'harbor',n:'BALDR',j:'白鯨',d:'光輪を戴き空を泳ぐ白い巨鯨。脇腹の砲門から弾幕を放ち、地面を削りながら何度も続けて突撃してくる。突撃の後はすぐに空へ戻る。',a:'弾幕・突撃・氷弾'},
   {k:'boss_naglfar',map:'harbor',n:'NAGLFAR',j:'寄生砕氷船',d:'凍結港湾の沖に漂う、触手の化け物に寄生された砕氷船。甲板の砲台で埠頭を砲撃し、海から触手を伸ばして叩きつける。触手へのダメージは船体にも通る。',a:'艦砲・触手'},
-  {k:'boss_garma',map:'canyon',n:'ORE JORMUNGANDR',j:'鉱脈転獣',d:'採掘場跡で鉱石を背に宿した JORMUNGANDR。転がり突進のあと、背中の鉱石を破片の輪にして撒き散らし、結晶の柱を残す。弱ると続けて2回転がってくる。',a:'砲撃・ローリング・鉱石の破片'},
+  {k:'boss_garma',map:'canyon',n:'ORE JORMUNGANDR',j:'鉱脈転獣',d:'採掘場跡で鉱石を背に宿した JORMUNGANDR。背中から青とオレンジの鉱石を飛ばし、落ちた所に大きな鉱石が立つ。オレンジの鉱石は撃つと爆発し、転がってぶつかると目を回す。後ろ足で立ち上がって地面を叩きつけ、衝撃波を走らせる。',a:'弾幕・鉱石とばし・叩きつけ・ローリング'},
   {k:'boss_grotti',map:'canyon',n:'GRÓTTI',j:'寄生採掘機',d:'エイリアンに寄生された巨大な採掘ロボット。ドリルで突進して地面に溝を残し、壁にぶつかると落石を起こす。突進を重ねるとオーバーヒートして止まる。形態が変わるたびに装甲が外れ、最後はコアがむき出しになる。',a:'ドリル突進・砂利の散弾・岩投げ・落石'},
   {k:'boss_colossus',map:'canyon',n:'SWARM COLOSSUS',j:'群体巨人',d:'採掘場の縦穴から湧き出た Mótsognir が合体した巨人。ダメージを受けると3体に分裂する。3体とも倒せばコアがむき出しになるが、放っておくと穴に戻って再合体し回復する。',a:'連射・削岩レーザー・叩きつけ・分裂'}];
 let DEX={};try{DEX=JSON.parse(localStorage.getItem('rg_dex')||'{}')}catch(e){}
@@ -7864,7 +7910,7 @@ function updateArms(dt,tgt){
 let TKF=0;function update(dt){TKF++;
   const L=LEGS[cfg.G],B=BODY[cfg.B];
   for(const k of['leg','body']){if(AB[k].act<=0&&!(k==='leg'&&P.jmp))AB[k].cd=Math.max(0,AB[k].cd-dt);AB[k].act=Math.max(0,AB[k].act-dt)}
-  bodyTick(dt);fpTick(dt);fbTick(dt);burnTick(dt);napTick(dt);slamRingTick();lockTick(dt);
+  bodyTick(dt);fpTick(dt);fbTick(dt);burnTick(dt);napTick(dt);gswTick(dt);slamRingTick();lockTick(dt);
   if(AB.leg.ch===0&&AB.leg.cd<=0&&AB.leg.act<=0)AB.leg.ch=legStock();
   if(kd('turnL'))camYaw+=dt*2.2;if(kd('turnR'))camYaw-=dt*2.2;
   fw.set(Math.sin(camYaw),0,Math.cos(camYaw));rt.set(-Math.cos(camYaw),0,Math.sin(camYaw));
