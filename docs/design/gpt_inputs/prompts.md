@@ -821,3 +821,52 @@ Top-down texture of packed snow on a frozen harbour quay: compacted white-blue s
 Front-on texture of the inner wall of a deep square mech lift pit in an industrial hangar: dark gunmetal steel plates with bolted seams, vertical reinforcing ribs, a tall vertical steel guide rail running down the middle, two horizontal service ledges with a row of small warm amber caution lamps along each, yellow-and-black hazard band along the top edge, hydraulic pipes and cable bundles running down the wall, oil streaks and grime. Flat orthographic view, the wall fills the whole image. The left edge must continue seamlessly into the right edge (four of these walls meet at the corners of the pit). Even lighting, no shadows from a light source, no perspective, no text, no logos. Square 1024x1024.
 ```
 
+
+---
+
+## 演出用のモデル（出撃の投下・帰還）— 2026-12-15
+
+### E-1. 母艦（`buildShip`／今は Meshy の `w_ms`）
+添付：①`mothership_blockout.png`（図形の4方向）②`mothership_belly_blockout.png`（図形の真下から）③`style_vanguard.webp`（仕上げの見本）
+```
+Concept art turnaround sheet of a huge military orbital carrier spaceship for a mech game: the mothership that carries and drops combat mechs. About 100 m long, about 70 m wide across its huge rear wings, 15 m tall. Heavy, blocky, mass-produced American military design: big flat chamfered faces, thick armor plates, bolts and weld seams, symmetrical left and right. It hovers in the sky and is mostly seen from BELOW.
+
+2x2 grid on plain white background: front view (top-left, looking at the nose), right side view (top-right, the nose pointing to the RIGHT of the image), back view (bottom-left, looking at the engines), 3/4 view from below and in front (bottom-right, showing the belly). Same object, same scale in all four views, the whole ship visible in each view, nothing else in the picture.
+
+The first two attached images are a rough block model (side views and the belly seen from directly below). Use them for the overall shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable spaceship part with armor panel lines, recessed vents, maintenance hatches, sensor domes, antennas and small structural detail.
+
+Key layout (must match the blockout):
+- Hull: one long, thick box-shaped hull with chamfered edges; the bow tapers into a blunt wedge nose with a narrow window band.
+- Top: a dark armored spine running along the back; a bridge tower on a short neck a little in front of the middle; two triple-barrel gun turrets, one in front of the bridge (barrels pointing forward) and one behind it (barrels pointing backward).
+- Sides (front half, in front of the skirt-wing): a long armored side pod on each flank with a row of small amber service lights.
+- Rear (very important, the biggest shape of the ship): a HUGE armored skirt-wing that covers the whole rear half of the ship. It starts behind the bridge, wraps all the way around the engine block and the FOUR big engines (2 x 2) like a thick shroud, and spreads out sideways into very wide, thick wings (each wing about as long as the hull is wide x 1.4). The skirt runs back over the engines to the very end of the ship, so only the four heavy nozzles with glowing amber cores stick out at the back. The leading edge sweeps back toward the tips, the tips are cut straight with a dark pod on each, and the wing gets thinner toward the tips. Panel lines, vents and orange stripes on the wing surface.
+- BELLY (most important, it must be very clear from below): a flat dark drop deck under the front half of the hull (between the nose and the skirt-wing) with EIGHT square drop-bay hatches in 2 rows of 4. Each hatch is a dark square double door (the seam runs across it) with a thick yellow-and-black hazard-striped frame, a small orange bay number and small amber lamps at the corners. Each bay is big enough for a 10 m wide, 14 m long drop container to come out of it. Under the nose: a round dark lens-like emitter pointing straight down (the orbital strike weapon).
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes along the flanks, small stenciled warning markings and hull numbers, battle-worn with scratches, chipped edges and grime (the attached Vanguard picture shows the level of finish and wear). All lights are warm amber, NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 2026-12-15 ユーザー指示：後ろの羽をとても大きく、後ろまで覆う形に（最初にコードで組んだ母艦の「エンジンを包んで外へ薄く伸びる羽」が元。`docs/design/mothership_old_code_ship.png`）。投下口は前の半分へ寄せた
+- 下から見る場面（帰還・補給）が多いので、腹の8つの扉がはっきり描かれているかを最初に見る。扉が小さすぎたら「the drop bays take up most of the belly」と足す
+- 真横の図の向き：機首が画像の右 → Tripo の Right の枠
+
+### E-2. 投下クレーン（降下ポッドの天井から機体の肩をつかむ腕。`buildPod` の `cls`）
+添付：①`dropcrane_blockout.png`（図形の4方向。①正面＝つかみ具が画像の左へ伸びる）②`style_vanguard.webp`
+```
+Concept art turnaround sheet of ONE heavy industrial crane arm that hangs from the ceiling rail inside a mech drop container and holds the mech by the shoulder. In the game two of these grab the mech's left and right shoulders; draw only one. About 6 m tall in total, compact and very sturdy.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The first attached image is a rough block model. Use it for the shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable machine part with bolts, hydraulic lines, cable chains and small mechanical detail.
+
+Key layout (must match the blockout):
+- Top: a short piece of dark steel ceiling rail; under it a yellow trolley carriage with four wheels gripping the rail, a dark motor box on one side and a yellow-and-black hazard band along its bottom edge.
+- Middle: a vertical TELESCOPIC arm hanging straight down from the carriage: a thick yellow outer sleeve, a slimmer dark steel middle stage sliding out of it, and a short polished chrome piston rod at the bottom (the arm must look like it can extend and retract). A thin hydraulic cylinder runs down the back of the arm, with hoses.
+- Bottom: a dark steel clamp head with a big horizontal hinge pin. Hinged on it, a heavy L-shaped clamp jaw: a yellow top plate with hazard stripes reaching sideways (toward the LEFT of the image in the front view), and a thick dark finger hooking straight down at its end, with black rubber grip pads on the inside. The jaw closes over the top of the mech's shoulder; on release it swings up and outward around the hinge pin, so the hinge must be clearly visible.
+- A small amber status lamp on the arm.
+
+Finish: industrial safety-yellow paint and dark gunmetal steel, black-and-yellow hazard stripes, chrome rods, small stenciled warning markings, battle-worn with chipped paint, grime and oil streaks. Lights are warm amber, NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- ゲームでは腕の長さを機体の高さに合わせて伸ばすので、取り込みのときは「台車／伸びる腕（外筒・中筒・ロッド）／つかみ具」を分ける

@@ -146,7 +146,7 @@ python3 -m http.server 8000
 
 **敵（512px）**：drone2 5,000／hound2 6,000／bug 10,347／jelly 10,197／snip 10,326／arma 10,355／mort 10,375／shld 7,611・shldN 10,395・shldS 1,609／logi 10,398／dval 10,366／w_sko 10,317／w_ran 10,290／w_kol 10,427／w_dri 10,340／w_mjo 10,294
 
-**ボス（768px）**：spider2（NORN QUEEN）9,718／fenrir 10,370／w_sur 10,430／w_hru 10,399／w_nid 10,438／w_aeg 10,447／w_bal 10,311／w_nag 10,044／w_jcu 10,099／w_ms（マザーシップ）9,969
+**ボス（768px）**：spider2（NORN QUEEN）9,718／fenrir 10,370／w_sur 10,430／w_hru 10,399／w_nid 10,438／w_aeg 10,447／w_bal 10,311／w_nag 10,044／w_jcu 10,099／w_ms（マザーシップ）9,969／w_ms2（作り直した母艦・テスト版）18,822
 
 **建物・小物（512px）**：ビル w_bd1 9,834（遠景 w_bd1L 2,999）・w_bd2 9,724（L 4,000）・w_bd3 9,772（L 5,000）・w_tower 9,665、バリケード w_bar 9,973（L 1,500）、バス w_bus 4,499、ガスタンク w_gas 4,000、ほか街灯・信号・車・がれき・給水塔・壁の角 0.7千〜3千、砂漠の小物 w_d* 2,500〜10,400、港の小物 w_h* 700〜5,000
 
@@ -280,6 +280,7 @@ python3 -m http.server 8000
 | 2026-12-15 | RUST CANYON の大物（`BIGT`：galar・olva・fjalar・gatd）は `bigTick` で1体ずつ赤いゲート（`openPortal(...,1)`、最初の1体まで2.4秒）から出す。同時は NORMAL 2・HARD 3・NM 4体まで、間は9〜13秒、ウェーブ開始から6秒後に最初。1ウェーブの大物は 2＋0.6×wave（HARD 以上 ×1.25）を種類の並びを混ぜて順に。`spawnSquad` は小さな敵だけ。ゲートの上に光の柱 `pillarG`。警告 `#bigW`。新しい敵 `gatd`（体力 700・半径 2.8・速さ 8、約24m を回りこみ、赤い線 1.5秒（最後の0.45秒は固定）→ 2.1秒で1秒18発・1発9 の弾を線に沿って撃つ） |
 | 2026-12-15 | RUST CANYON の大物を強く・大きく：体力 galar 900・olva 1500・fjalar 700・gatd 1600、半径 galar 3.7・olva 5.1・fjalar 3.8・gatd 3.8（モデル galar `s` 2.2・olva 2.7倍・fjalar `makeLizard` 1.9・gatd 2.3倍）。olva の分裂は体力 0.12倍 |
 | 2026-12-15 | 大物の作りを RUST CANYON から新しいマップ `canyonb`（「RUST CANYON（大物）」仮、`rel:false`）へ移した。`MAPT()` が `canyonb` を `canyon` として扱う（地形・テーマ・ボス・BGM・`SEEDS`）。RUST CANYON は前の敵の出方と大きさに戻した。`canyonb` だけ：`bigTick`・光の柱・大物の体力（galar ×3.5・olva ×2.5・fjalar ×3.5）と大きさ（`BIGZ`）。スクラップの代わりにコア（`coreGeo`、`o.core`）を落とし、`P.runCore` を `coreCash()`（クリア・大破・`goHome`）でスクラップに足す。大物はコア4個・価値3倍 |
+| 2026-12-15 | 母艦・投下クレーンを GPT＋Tripo で作り直し（テスト版だけ、WIP `ship2Model`）：母艦 `w_ms2`（18,822三角形・768px。`shipSculpt` で古い `w_ms` と入れ替え、4つの噴射口の光・翼端の航法灯の位置を合わせ、投下口 `shipBoxes[DROPBOX]` を腹の投下デッキの真ん中 (0,-13.4,6.2) へ）。クレーン `w_dcr`（9,342三角形・512px。`body`／伸びる中筒 `mid`／`head`／つかみ具 `jaw` に分け、片側を左右反転。腕の長さは機体の高さに合わせて `mid` を伸ばし、切り離しで `jaw` が上へ開く `clJaw`） | 投下・帰還の画面のみ |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
