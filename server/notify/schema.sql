@@ -7,3 +7,5 @@ CREATE TABLE IF NOT EXISTS xfer (code TEXT PRIMARY KEY, data TEXT NOT NULL, at I
 CREATE TABLE IF NOT EXISTS runs (env TEXT NOT NULL, map TEXT NOT NULL, dif INTEGER NOT NULL, pid TEXT NOT NULL, prog INTEGER NOT NULL, ms INTEGER NOT NULL, cfg TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (env, map, dif, pid));
 CREATE INDEX IF NOT EXISTS runs_rank ON runs (env, map, dif, prog DESC, ms ASC);
 DROP TABLE IF EXISTS times;
+-- account saves (Firebase login): one save per account and per game (test / prod); at = server time of the last write
+CREATE TABLE IF NOT EXISTS saves (uid TEXT NOT NULL, env TEXT NOT NULL, data TEXT NOT NULL, sum TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (uid, env));

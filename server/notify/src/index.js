@@ -2,7 +2,7 @@
 // The game schedules "tell this device at this time" (an upgrade finishing); a cron trigger runs every minute
 // and sends a Web Push to every device whose time has come. The push carries no payload: the game's service
 // worker already knows what finished (the game stores it there) and shows the notification itself.
-// Secrets: VAPID_PRIVATE (the private key as a JWK JSON string). Vars: VAPID_PUBLIC, VAPID_SUBJECT.
+// Secrets: VAPID_PRIVATE (the private key as a JWK JSON string). Vars: VAPID_PUBLIC, VAPID_SUBJECT, FB_PROJECT (Firebase project id: login).
 
 const ORIGINS = ['https://negiramen1922.github.io'];
 const MAPS = ['deadcity', 'desert', 'harbor'];
@@ -14,7 +14,7 @@ function cors(req) {
   return {
     'Access-Control-Allow-Origin': ORIGINS.includes(o) || o.startsWith('http://localhost') ? o : ORIGINS[0],
     'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Vary': 'Origin',
   };
 }
@@ -55,6 +55,37 @@ function cleanCfg(c) {
   } catch { return '{}'; }
 }
 async function body(req) { try { return await req.json(); } catch { return null; } }
+
+// ---- account saves: the player logs in with Firebase Authentication; the game sends its Firebase ID token ----
+// The token is an RS256 JWT signed by Google: check it against Google's public keys (cached as long as Google says).
+let FBK = { keys: null, exp: 0 };
+async function fbKeys(fresh) {
+  if (!fresh && FBK.keys && Date.now() < FBK.exp) return FBK.keys;
+  const r = await fetch('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com');
+  const j = await r.json(), m = /max-age=(\d+)/.exec(r.headers.get('Cache-Control') || '');
+  FBK = { keys: j.keys || [], exp: Date.now() + Math.min(86400, m ? +m[1] : 3600) * 1000 };
+  return FBK.keys;
+}
+const b64uBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
+const dec = new TextDecoder();
+// returns the Firebase user id (uid) of a valid token, or null
+async function fbUser(req, env) {
+  const m = /^Bearer ([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/.exec(req.headers.get('Authorization') || '');
+  if (!m) return null;
+  let H, P;
+  try { H = JSON.parse(dec.decode(b64uBytes(m[1]))); P = JSON.parse(dec.decode(b64uBytes(m[2]))); } catch { return null; }
+  const now = Date.now() / 1000, proj = env.FB_PROJECT;
+  if (H.alg !== 'RS256' || P.aud !== proj || P.iss !== 'https://securetoken.google.com/' + proj) return null;
+  if (!(P.exp > now) || !(P.iat <= now + 300) || typeof P.sub !== 'string' || !P.sub || P.sub.length > 128) return null;
+  let k = (await fbKeys()).find((x) => x.kid === H.kid);
+  if (!k) k = (await fbKeys(true)).find((x) => x.kid === H.kid); // Google rotated its keys
+  if (!k) return null;
+  const key = await crypto.subtle.importKey('jwk', { kty: 'RSA', n: k.n, e: k.e, alg: 'RS256', ext: true }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, b64uBytes(m[3]), enc.encode(m[1] + '.' + m[2]));
+  return ok ? P.sub : null;
+}
+const SAVE_MAX = 900000;
+function cleanSum(s) { try { const t = JSON.stringify(typeof s === 'string' ? JSON.parse(s) : s || {}); return t.length < 2000 ? t : '{}'; } catch { return '{}'; } }
 
 function validSub(s) {
   try { const u = new URL(s.endpoint); return u.protocol === 'https:' && s.endpoint.length < 1000; } catch { return false; }
@@ -122,6 +153,24 @@ export default {
     if (url.pathname === '/kills' && req.method === 'GET') {
       const E = envOf(url.searchParams.get('env')), r = await env.DB.prepare('SELECT n FROM kills WHERE env=?1 AND day=?2').bind(E, jstDay()).first();
       return json(req, { day: jstDay(), n: r ? r.n : 0 });
+    }
+    // GET /save?env=test|prod  (Authorization: Bearer <Firebase ID token>) -> {at, data, sum}; at = 0 when nothing is saved yet
+    // POST /save {env, data, sum, base, force}: base = the server's `at` this device last synced with. If the account was
+    // saved from another device since then, nothing is written: 409 {conflict, at, sum} (the game asks which to keep).
+    if (url.pathname === '/save') {
+      const uid = await fbUser(req, env); if (!uid) return json(req, { error: 'auth' }, 401);
+      if (req.method === 'GET') {
+        const r = await env.DB.prepare('SELECT data, sum, at FROM saves WHERE uid=?1 AND env=?2').bind(uid, envOf(url.searchParams.get('env'))).first();
+        return json(req, r ? { at: r.at, data: r.data, sum: JSON.parse(r.sum || '{}') } : { at: 0 });
+      }
+      if (req.method === 'POST') {
+        const b = await body(req); if (!b || typeof b.data !== 'string' || b.data.length > SAVE_MAX) return json(req, { error: 'bad request' }, 400);
+        const E = envOf(b.env), old = await env.DB.prepare('SELECT sum, at FROM saves WHERE uid=?1 AND env=?2').bind(uid, E).first();
+        if (old && !b.force && old.at !== +b.base) return json(req, { conflict: true, at: old.at, sum: JSON.parse(old.sum || '{}') }, 409);
+        const at = Math.max(Date.now(), old ? old.at + 1 : 0);
+        await env.DB.prepare('INSERT OR REPLACE INTO saves (uid, env, data, sum, at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(uid, E, b.data, cleanSum(b.sum), at).run();
+        return json(req, { ok: true, at });
+      }
     }
     if (url.pathname === '/xfer/new' && req.method === 'POST') {
       const b = await body(req); if (!b || typeof b.data !== 'string' || b.data.length > 400000) return json(req, { error: 'bad request' }, 400);
