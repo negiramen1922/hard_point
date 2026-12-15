@@ -950,7 +950,7 @@ Concept art turnaround sheet of a light 3-round-burst plasma cannon for a sci-fi
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
 
-Finish: smooth off-white chalky armor shell on a dark graphite inner frame, an orange accent plate on top, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, orange trim on the top edges, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
 
 Key layout (must match the blockout):
 - A compact, rounded receiver with a smooth off-white shell, orange trim along both top edges and a thin glowing blue line along each side.
