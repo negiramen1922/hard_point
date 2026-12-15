@@ -829,7 +829,7 @@ Front-on texture of the inner wall of a deep square mech lift pit in an industri
 ### E-1. 母艦（`buildShip`／今は Meshy の `w_ms`）
 添付：①`mothership_blockout.png`（図形の4方向）②`mothership_belly_blockout.png`（図形の真下から）③`style_vanguard.webp`（仕上げの見本）
 ```
-Concept art turnaround sheet of a huge military orbital carrier spaceship for a mech game: the mothership that carries and drops combat mechs. About 100 m long, 30 m wide with its stub wings, 15 m tall. Heavy, blocky, mass-produced American military design: big flat chamfered faces, thick armor plates, bolts and weld seams, symmetrical left and right. It hovers in the sky and is mostly seen from BELOW.
+Concept art turnaround sheet of a huge military orbital carrier spaceship for a mech game: the mothership that carries and drops combat mechs. About 100 m long, about 70 m wide across its huge rear wings, 15 m tall. Heavy, blocky, mass-produced American military design: big flat chamfered faces, thick armor plates, bolts and weld seams, symmetrical left and right. It hovers in the sky and is mostly seen from BELOW.
 
 2x2 grid on plain white background: front view (top-left, looking at the nose), right side view (top-right, the nose pointing to the RIGHT of the image), back view (bottom-left, looking at the engines), 3/4 view from below and in front (bottom-right, showing the belly). Same object, same scale in all four views, the whole ship visible in each view, nothing else in the picture.
 
@@ -838,14 +838,15 @@ The first two attached images are a rough block model (side views and the belly 
 Key layout (must match the blockout):
 - Hull: one long, thick box-shaped hull with chamfered edges; the bow tapers into a blunt wedge nose with a narrow window band.
 - Top: a dark armored spine running along the back; a bridge tower on a short neck a little in front of the middle; two triple-barrel gun turrets, one in front of the bridge (barrels pointing forward) and one behind it (barrels pointing backward).
-- Sides: a long armored side pod on each flank with a row of small amber service lights.
-- Rear: a wide dark engine block with FOUR big round engines (2 x 2) sticking out backward, each ending in a heavy nozzle with a glowing amber core; short swept-back stub wings on both sides of the rear with a dark pod on each wing tip.
-- BELLY (most important, it must be very clear from below): a flat dark drop deck under the middle of the hull with EIGHT square drop-bay hatches in 2 rows of 4. Each hatch is a dark square double door (the seam runs across it) with a thick yellow-and-black hazard-striped frame, a small orange bay number and small amber lamps at the corners. Each bay is big enough for a 10 m wide, 14 m long drop container to come out of it. Under the nose: a round dark lens-like emitter pointing straight down (the orbital strike weapon).
+- Sides (front half, in front of the skirt-wing): a long armored side pod on each flank with a row of small amber service lights.
+- Rear (very important, the biggest shape of the ship): a HUGE armored skirt-wing that covers the whole rear half of the ship. It starts behind the bridge, wraps all the way around the engine block and the FOUR big engines (2 x 2) like a thick shroud, and spreads out sideways into very wide, thick wings (each wing about as long as the hull is wide x 1.4). The skirt runs back over the engines to the very end of the ship, so only the four heavy nozzles with glowing amber cores stick out at the back. The leading edge sweeps back toward the tips, the tips are cut straight with a dark pod on each, and the wing gets thinner toward the tips. Panel lines, vents and orange stripes on the wing surface.
+- BELLY (most important, it must be very clear from below): a flat dark drop deck under the front half of the hull (between the nose and the skirt-wing) with EIGHT square drop-bay hatches in 2 rows of 4. Each hatch is a dark square double door (the seam runs across it) with a thick yellow-and-black hazard-striped frame, a small orange bay number and small amber lamps at the corners. Each bay is big enough for a 10 m wide, 14 m long drop container to come out of it. Under the nose: a round dark lens-like emitter pointing straight down (the orbital strike weapon).
 
 Finish: cream armor plates on a dark gunmetal frame, orange accent stripes along the flanks, small stenciled warning markings and hull numbers, battle-worn with scratches, chipped edges and grime (the attached Vanguard picture shows the level of finish and wear). All lights are warm amber, NO cyan or blue.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+- 2026-12-15 ユーザー指示：後ろの羽をとても大きく、後ろまで覆う形に（最初にコードで組んだ母艦の「エンジンを包んで外へ薄く伸びる羽」が元。`docs/design/mothership_old_code_ship.png`）。投下口は前の半分へ寄せた
 - 下から見る場面（帰還・補給）が多いので、腹の8つの扉がはっきり描かれているかを最初に見る。扉が小さすぎたら「the drop bays take up most of the belly」と足す
 - 真横の図の向き：機首が画像の右 → Tripo の Right の枠
 

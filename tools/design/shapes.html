@@ -1316,20 +1316,24 @@ function mkShip(belly){pal('std');const R=new T.Group(),root=grp(R);const AG=GL(
  for(const [z,ry] of[[2.7,0],[-2.3,Math.PI]]){const t=grp(root,0,.66,z,0,ry,0);cyl(t,.42,.46,.18,P.D,0,.09,0,0,0,0,20);box(t,.9,.32,.8,P.A,0,.32,0,0,0,0,.08);for(const x of[-.22,0,.22])cyl(t,.05,.06,1.1,P.D,x,.32,.85,Math.PI/2,0,0,10)}
  /* rear engine block, 4 big engines with amber nozzles */
  box(root,3.2,1.6,1.4,P.D,0,0,-4.3,0,0,0,.2);
- for(const x of[-.78,.78])for(const y of[-.42,.42]){cyl(root,.36,.36,2.0,P.B,x,y,-5.2,Math.PI/2,0,0,20);cyl(root,.4,.4,.12,P.D,x,y,-4.6,Math.PI/2,0,0,20);cyl(root,.44,.34,.5,P.D,x,y,-6.4,Math.PI/2,0,0,20);add(root,new T.CircleGeometry(.3,20),AG,x,y,-6.66,0,Math.PI,0)}
- /* swept stub wings at the rear, nav pods on the tips */
- for(const sx of[-1,1]){const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(sx*2.1,-.9);sh.lineTo(sx*2.1,-1.7);sh.lineTo(0,-2.4);const g=new T.ExtrudeGeometry(sh,{depth:.16,bevelEnabled:true,bevelThickness:.03,bevelSize:.03,bevelSegments:1});g.rotateX(Math.PI/2);
-  add(root,g,P.A,sx*1.3,.05,-2.3);box(root,.25,.25,1.0,P.D,sx*3.45,0,-3.6,0,0,0,.05);box(root,.03,.03,.7,P.O,sx*2.3,.08,-3.2,0,sx*.35,0,.01)}
+ for(const x of[-.78,.78])for(const y of[-.42,.42]){cyl(root,.36,.36,2.0,P.D,x,y,-5.2,Math.PI/2,0,0,20);cyl(root,.4,.4,.12,P.D,x,y,-4.6,Math.PI/2,0,0,20);cyl(root,.44,.34,.5,P.D,x,y,-6.4,Math.PI/2,0,0,20);add(root,new T.CircleGeometry(.3,20),AG,x,y,-6.66,0,Math.PI,0)}
+ /* rear skirt-wing (from the first code-built ship): wraps the engine block and the 4 engines, thins outward into very wide wings, and runs back over the engines to the nozzles */
+ {const W=3.6,sh=new T.Shape();sh.moveTo(0,.98);sh.quadraticCurveTo(.85,1.0,1.15,.72);sh.quadraticCurveTo(1.9,.22,W,.07);sh.lineTo(W,-.07);sh.quadraticCurveTo(1.9,-.2,1.15,-.7);sh.quadraticCurveTo(.85,-1.0,0,-1.0);
+  sh.quadraticCurveTo(-.85,-1.0,-1.15,-.7);sh.quadraticCurveTo(-1.9,-.2,-W,-.07);sh.lineTo(-W,.07);sh.quadraticCurveTo(-1.9,.22,-1.15,.72);sh.quadraticCurveTo(-.85,1.0,0,.98);
+  const g=new T.ExtrudeGeometry(sh,{depth:1,bevelEnabled:false,curveSegments:10}),pa=g.attributes.position;
+  for(let k=0;k<pa.count;k++){const x=pa.getX(k),zl=pa.getZ(k),ax=Math.abs(x)/W,lead=-1.75-ax*ax*1.3;pa.setZ(k,lead-zl*4.6*(1-.45*ax))}
+  g.computeVertexNormals();const sk=add(root,g,P.A);sk.material=P.A.clone();sk.material.side=T.DoubleSide;
+  for(const sx of[-1,1]){box(root,.16,.22,1.4,P.D,sx*W,0,-4.6,0,0,0,.04);for(let q=0;q<3;q++)box(root,.04,.03,1.6,P.O,sx*(1.6+q*.55),.42-q*.12,-3.6-q*.2,0,0,0,.01);box(root,.02,.02,2.2,P.D,sx*1.15,.74,-3.9,0,0,0,.005)}}
  /* flank sponsons: armored side boxes with service lights */
  for(const sx of[-1,1]){box(root,.5,.8,4.2,P.A,sx*1.5,-.15,.2,0,0,0,.12);for(const z of[-1.4,-.2,1,2.2])box(root,.03,.06,.3,AG,sx*1.76,.15,z,0,0,0,.01)}
  /* belly: flat drop deck, 2 rows x 4 square bays with hazard frames; a ventral strike emitter under the bow */
- box(root,2.4,.22,5.6,P.D,0,-.74,-.2,0,0,0,.05);
- let n=0;for(const z of[2.0,.65,-.7,-2.05])for(const x of[-.6,.6]){n++;const b=grp(root,x,-.86,z);box(b,1.0,.04,1.2,K,0,0,0,0,0,0,.005);
+ box(root,2.4,.22,5.2,P.D,0,-.74,.75,0,0,0,.05);
+ let n=0;for(const z of[2.65,1.4,.15,-1.1])for(const x of[-.6,.6]){n++;const b=grp(root,x,-.86,z);box(b,1.0,.04,1.2,K,0,0,0,0,0,0,.005);
   for(let k=0;k<6;k++){const m=k%2?K:HZ;box(b,1.12/6,.05,.08,m,-.56+(k+.5)*1.12/6,-.01,.64);box(b,1.12/6,.05,.08,m,-.56+(k+.5)*1.12/6,-.01,-.64)}
   for(let k=0;k<7;k++){const m=k%2?K:HZ;box(b,.08,.05,1.28/7,m,.56,-.01,-.64+(k+.5)*1.28/7);box(b,.08,.05,1.28/7,m,-.56,-.01,-.64+(k+.5)*1.28/7)}
   box(b,.98,.02,.02,P.D,0,-.03,0);/* door seam */for(let i=0;i<Math.min(n,8);i++)box(b,.05,.02,.12,P.O,-.4+i*.07,-.03,.45,0,0,0,.005);
   for(const sz of[-1,1])box(b,.06,.06,.06,AG,x>0?.45:-.45,-.02,sz*.5,0,0,0,.01)}
- cyl(root,.36,.42,.3,P.D,0,-.78,3.4,0,0,0,20);cyl(root,.24,.24,.05,AG,0,-.95,3.4,0,0,0,20);
+ cyl(root,.36,.42,.3,P.D,0,-.62,4.05,0,0,0,20);cyl(root,.24,.24,.05,AG,0,-.79,4.05,0,0,0,20);
  if(belly)root.rotation.x=-Math.PI/2;/* 'Δ': belly toward the camera in the 'front' shot */
  return R}
 /* ===== drop-pod crane: ONE unit (the game mirrors it for the other shoulder). ~1 unit = 1 m. carriage on the ceiling rail, telescopic arm, a clamp that hooks over the shoulder and swings out on release ===== */
