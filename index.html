@@ -8731,22 +8731,22 @@ function recStart(){if(!ship)buildShip();if(!beacon)buildBeacon();state='rec';ci
   const BX=shipBoxes[DROPBOX],r0=mech.rotation.y,u0=upper?upper.rotation.y:0,l0=legsRoot?legsRoot.rotation.y:0,mp0=mech.position.clone();
   mech.rotation.set(0,0,0);if(upper)upper.rotation.y=0;if(legsRoot)legsRoot.rotation.y=0;mech.position.set(0,0,0);mech.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(mech);
   mech.position.copy(mp0);mech.rotation.y=r0;if(upper)upper.rotation.y=u0;if(legsRoot)legsRoot.rotation.y=l0;
-  buildPod(bb);const U=dropPod.userData,h=bb.max.y-bb.min.y,py=h+5;/* the bay's floor hangs 5 m over the machine's head */
+  buildPod(bb);const U=dropPod.userData,h=bb.max.y-bb.min.y,py=h+11;/* the bay's floor hangs 11 m over the machine's head */
   REC={t:0,BX,h,py,r0,u0,l0,y0:mech.position.y,look:new V(P.pos.x,h*.6,P.pos.z),cam:null,s:{}};
   for(const g of U.doors)g.rotation.z=0;for(const c of U.cls){c.position.set(c.userData.x,U.H-U.sy-.8,0);c.userData.j.rotation.z=c.userData.sd*1.2}
   /* the camera: low, in front of the machine and off to one side, clear of buildings */
   fw.set(Math.sin(camYaw),0,Math.cos(camYaw));rt.set(-Math.cos(camYaw),0,Math.sin(camYaw));
-  for(let k=0;k<12;k++){const a=Math.atan2(fw.x,fw.z)+.45+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/6,x=P.pos.x+Math.sin(a)*17,z=P.pos.z+Math.cos(a)*17;if(Math.hypot(x,z)>ARENA-3)continue;let ok=true;for(const y of[1.6,6,12])if(inBld(tv.set(x,y,z),.5)){ok=false;break}if(ok){REC.cam=new V(x-P.pos.x,0,z-P.pos.z);break}}
-  if(!REC.cam)REC.cam=new V(fw.x*17,0,fw.z*17);
+  for(let k=0;k<12;k++){const a=Math.atan2(fw.x,fw.z)+.45+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/6,x=P.pos.x+Math.sin(a)*27,z=P.pos.z+Math.cos(a)*27;if(Math.hypot(x,z)>ARENA-3)continue;let ok=true;for(const y of[1.6,6,12])if(inBld(tv.set(x,y,z),.5)){ok=false;break}if(ok){REC.cam=new V(x-P.pos.x,0,z-P.pos.z);break}}
+  if(!REC.cam)REC.cam=new V(fw.x*27,0,fw.z*27);
   if(!REC.beam){const m=new THREE.MeshBasicMaterial({color:0x58c8ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});REC.beam=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,28,1,true),m);
     REC.rings=[];for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(1,.06,6,40),new THREE.MeshBasicMaterial({color:0xbfeeff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));r.rotation.x=Math.PI/2;REC.rings.push(r)}}
   recStart.fx=recStart.fx||{beam:REC.beam,rings:REC.rings};REC.beam=recStart.fx.beam;REC.rings=recStart.fx.rings;scene.add(REC.beam);for(const r of REC.rings)scene.add(r);
   ship.visible=true;shipV.set(0,0,0);recShip(0);try{play('thrust',{v:.5,rate:.5});play('warp',{v:.35})}catch(e){}}
-function recShip(t){const R=REC,BX=R.BX,U=dropPod.userData,k=Math.min(1,t/3.2),e=1-Math.pow(1-k,3),lv=Math.max(0,t-6.2),go=lv*lv*7;
-  const hy=R.py+U.H+3.2-BX.y;ship.position.set(P.pos.x-BX.x,hy+38*(1-e)+go*.45,P.pos.z-BX.z-U.mz-130*(1-e)+go);
+function recShip(t){const R=REC,BX=R.BX,U=dropPod.userData,k=Math.min(1,t/3.2),e=1-Math.pow(1-k,3),lv=Math.max(0,t-5.9),go=lv*lv*16;
+  const hy=R.py+U.H+3.2-BX.y;ship.position.set(P.pos.x-BX.x,hy+38*(1-e)+go*.35,P.pos.z-BX.z-U.mz-130*(1-e)+go);
   dropPod.position.set(P.pos.x,ship.position.y+BX.y-3.2-U.H,ship.position.z+BX.z);dropPod.visible=true}
 function updateRec(dt){const R=REC;if(!R){state='play';return}R.t+=dt;const t=R.t,U=dropPod.userData,sm=sm01;recShip(t);
-  const op=sm((t-2.7)/.6)*(1-sm((t-5.7)/.5));for(const g of U.doors)g.rotation.z=g.userData.sd*1.5*op*op;U.sky.material.opacity=0;
+  const op=sm((t-2.7)/.6)*(1-sm((t-5.5)/.4));for(const g of U.doors)g.rotation.z=g.userData.sd*1.5*op*op;U.sky.material.opacity=0;
   if(!R.s.d&&t>2.7){R.s.d=1;try{play('hgDoor',{v:.6})}catch(e){}}
   /* tractor beam: on 3.1-5.6, the machine rises 3.4-5.4 and turns square to the bay */
   const bOn=sm((t-3.1)/.3)*(1-sm((t-5.5)/.3)),fl=dropPod.position.y,lift=sm((t-3.4)/2);
@@ -8758,15 +8758,15 @@ function updateRec(dt){const R=REC;if(!R){state='play';return}R.t+=dt;const t=R.
   else mech.position.set(P.pos.x,ty,dropPod.position.z+U.mz);
   /* the crane comes down and takes the shoulders */const g=sm((t-5.3)/.4);for(const c of U.cls){c.position.y=(1-g)*(U.H-U.sy-.8);c.userData.j.rotation.z=c.userData.sd*1.2*(1-g)}
   if(!R.s.c&&t>5.6){R.s.c=1;try{play('dropRel',{v:.6})}catch(e){}shake=Math.max(shake,.3)}
-  if(!R.s.l&&t>6.2){R.s.l=1;try{play('thrust',{v:.6,rate:.7})}catch(e){}}
+  if(!R.s.l&&t>5.9){R.s.l=1;try{play('thrust',{v:.6,rate:.7})}catch(e){}}
   for(const f of flames)f.visible=false;
-  if(t>7.4&&!R.end)recEnd()}
+  if(t>7.6&&!R.end)recEnd()}
 function recCam(dt){const R=REC,t=R.t,sm=sm01,mp=mech.position;
-  const k=sm(t/7.4);cam.position.set(P.pos.x+R.cam.x*(1-.18*k),1.8+1.2*k,P.pos.z+R.cam.z*(1-.18*k));
+  const k=sm(t/7.4);cam.position.set(P.pos.x+R.cam.x*(1-.15*k),2.4+1.6*k,P.pos.z+R.cam.z*(1-.15*k));
   /* look: the machine -> up at the ship coming in -> the machine rising -> after the ship */
   t2.set(P.pos.x,R.h*.6,P.pos.z);const sp=tv.set(ship.position.x+R.BX.x,dropPod.position.y,ship.position.z+R.BX.z);
   const a=sm((t-.6)/1.6)*(1-sm((t-2.8)/.8)),b=sm((t-3.2)/1.5),c=sm((t-6.1)/1);
-  t3.copy(t2).lerp(sp,a*.55);t3.lerp(_pv.set(mp.x,mp.y+R.h*.5,mp.z),b);t3.lerp(sp,c);
+  t3.copy(t2).lerp(sp,a*.55);t3.lerp(_pv.set(mp.x,mp.y+R.h*.5,mp.z),b);t3.lerp(sp,c*.7);
   if(!R.lk){R.lk=1;R.look.copy(t3)}R.look.lerp(t3,Math.min(1,dt*5));
   camPos.copy(cam.position);cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(R.look);shake=Math.max(0,shake-dt*2.5)}
 function recEnd(){const R=REC;if(!R||R.end)return;R.end=1;fadeTo(()=>{if(R.beam){R.beam.visible=false;for(const r of R.rings)r.visible=false}if(dropPod)dropPod.visible=false;ship.visible=false;cine(false);skipBtn(false);mech.rotation.x=0;mech.position.set(P.pos.x,0,P.pos.z);REC=null;mapClear()},'')}
