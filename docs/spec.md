@@ -281,6 +281,7 @@ python3 -m http.server 8000
 | 2026-12-15 | RUST CANYON の大物を強く・大きく：体力 galar 900・olva 1500・fjalar 700・gatd 1600、半径 galar 3.7・olva 5.1・fjalar 3.8・gatd 3.8（モデル galar `s` 2.2・olva 2.7倍・fjalar `makeLizard` 1.9・gatd 2.3倍）。olva の分裂は体力 0.12倍 |
 | 2026-12-15 | 大物の作りを RUST CANYON から新しいマップ `canyonb`（「RUST CANYON（大物）」仮、`rel:false`）へ移した。`MAPT()` が `canyonb` を `canyon` として扱う（地形・テーマ・ボス・BGM・`SEEDS`）。RUST CANYON は前の敵の出方と大きさに戻した。`canyonb` だけ：`bigTick`・光の柱・大物の体力（galar ×3.5・olva ×2.5・fjalar ×3.5）と大きさ（`BIGZ`）。スクラップの代わりにコア（`coreGeo`、`o.core`）を落とし、`P.runCore` を `coreCash()`（クリア・大破・`goHome`）でスクラップに足す。大物はコア4個・価値3倍 |
 | 2026-12-15 | 母艦・投下クレーンを GPT＋Tripo で作り直し（テスト版だけ、WIP `ship2Model`）：母艦 `w_ms2`（18,822三角形・768px。`shipSculpt` で古い `w_ms` と入れ替え、4つの噴射口の光・翼端の航法灯の位置を合わせ、投下口 `shipBoxes[DROPBOX]` を腹の投下デッキの真ん中 (0,-13.4,6.2) へ）。クレーン `w_dcr`（9,342三角形・512px。`body`／伸びる中筒 `mid`／`head`／つかみ具 `jaw` に分け、片側を左右反転。腕の長さは機体の高さに合わせて `mid` を伸ばし、切り離しで `jaw` が上へ開く `clJaw`） | 投下・帰還の画面のみ |
+| 2026-12-15 | `canyonb` の大物は組で出す：`bigTick` は大物が全部倒れて4秒後に NORMAL 2・HARD 3・NM 4体を、部隊の向き（`sqDir`）の近くに横並びで出し、すぐ後ろのゲートから小さな敵の護衛（4＋2×体数）を出す。体力の倍率 galar ×6・olva ×4・fjalar ×6、gatd 2800 |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
@@ -456,7 +457,7 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 | <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 600 | 6 | 3.8 | 体当たり 30 |
 | <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 260 | 7 | 2.7 | 噛みつき 30、転がり 70 |
 | <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 200 | 7 | 2.6 | 結晶の針 20（弾速38） |
-| <img src="spec/img/e_gatd.jpg" width="240"> | **ガトリングドローン**（`gatd`） | 大型ドローン | RUST CANYON | 1600 | 8 | 3.8 | ガトリング掃射 |
+| <img src="spec/img/e_gatd.jpg" width="240"> | **ガトリングドローン**（`gatd`） | 大型ドローン | RUST CANYON | 2800 | 8 | 3.8 | ガトリング掃射 |
 | <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 55 | 13 | 1.4 | 集合体のビーム 70、突撃 140、集合体のレーザー 16（集合体 30） |
 | <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 300／秒、角突進 280（第2形態から 340）、肩砲 150（範囲5m） |
 | <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1.25 | 3.2 | — | 極太ビーム 480／秒 |
