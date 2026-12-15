@@ -870,3 +870,75 @@ Finish: industrial safety-yellow paint and dark gunmetal steel, black-and-yellow
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 - ゲームでは腕の長さを機体の高さに合わせて伸ばすので、取り込みのときは「台車／伸びる腕（外筒・中筒・ロッド）／つかみ具」を分ける
+
+## Raptor（ボディ・Glare＝赤いモノアイの熱線。Rex とセット）— 2026-12-15
+添付：①`raptor_blockout.png`（図形の4方向。武器なし）②`style_vanguard.webp`
+（参考：Rex に載せた形は `raptor_rex_blockout.png`、武器を持たせた姿）
+- 2026-12-15 ユーザー指示：胴体は新しい図形のまま、頭はゲーム内の今の頭（まっすぐな首＋箱の頭＋前の面に大きな赤い目、上にオレンジの板、あごなし）に戻す。そのあと頭を約1.3倍に大きく
+```
+Concept art turnaround sheet of a mech UPPER BODY shaped like a predatory dinosaur (a raptor) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the head pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable fast assault war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish only (NOT its light color): cream armor plates on a dark gunmetal frame, orange accent stripes, stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Lights: the big mono-eye glows RED (this machine fires a heat ray from its eye). Every other light is a small warm amber indicator light. NO cyan or blue.
+
+Key layout (must match the blockout):
+- A wedge-shaped armored torso, pitched forward (nose-down), with cream side plates, orange stripes along the top edges and small vents on the flanks.
+- Three swept-back dorsal fins on top of the torso (the front one orange).
+- A low empty weapon cradle on the back between and behind the fins (a weapon mounts here; show it empty).
+- A short, straight, thick armored neck reaching straight forward from the front of the torso (dark, with a few ribbed collar rings).
+- A big boxy cream head on the end of the neck (large compared with the torso, clearly the focal point), with a flat orange plate on top. NO jaw, NO teeth, NO snout.
+- ONE big round red camera eye (a mono-eye) in a dark round housing filling most of the FRONT face of the head, clearly visible in the front view.
+- A long, thick tail of six armored segments sticking straight back and tapering, with an orange fin at the tip.
+- Two short forelimbs under the front of the torso: a round shoulder joint, an upper arm going down and back, a forearm going down and forward, ending in an empty weapon clamp with two small hooks (a weapon mounts on each; show them empty).
+- A dark underside block with a round mounting ring underneath, where the legs attach.
+- Upper body only: no legs, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 真横の図の向き：頭が画像の右 → Tripo の Right の枠
+- 目が赤く、正面から見えているかを最初に見る
+
+## Rex（ドライブ・恐竜脚。Raptor とセット。Prowl＝低くかがんで速く走る）— 2026-12-15
+添付：①`rex_blockout.png`（図形の4方向）②Raptor の GPT 画像（できてから）。かがんだ形を見せたいときは `rex_prowl_blockout.png` も足す
+```
+Concept art turnaround sheet of a mech LOWER BODY (pelvis and two dinosaur legs) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the toes pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable fast-running war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for style: it is the dinosaur-shaped upper body that sits on these legs, built by the same maker. Same cream armor plates on a dark gunmetal frame, orange accent stripes, small warm amber indicator lights only (NO cyan or blue), stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as the legs of a running predatory dinosaur:
+- A compact pelvis block with a round dark mounting ring on top, where the upper body sits.
+- Huge, powerful thighs like a dinosaur's drumsticks, with a big cream armor plate on the outside of each and an orange stripe, angled forward to the knee. A thick muscle-like hydraulic piston on the front of each thigh.
+- A forward knee joint, then a slimmer shin running back and down, with a tendon piston behind it.
+- A long metatarsus running forward and down to the foot (the ankle is high off the ground, like a bird's).
+- Feet with three long armored toes pointing forward, each ending in a dark metal claw, a short heel spur at the back, and on the INNER toe of each foot a big raised sickle claw held up off the ground (the raptor's killing claw).
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- Prowl（低くかがむ）はゲーム側で関節を曲げて作る。立った形で作る
+
+## Talon（軽・水平二連の中折れ式ショットガン。Raptor の専用武器）— 2026-12-15
+添付：①`talon_blockout.png`（閉じた形の4方向）②`talon_open_blockout.png`（中折れして弾を込める形。真横の図を見る）
+```
+Concept art turnaround sheet of a light side-by-side DOUBLE-BARREL break-action combat shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right, the muzzles pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views. Draw it CLOSED (ready to fire) in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. The SECOND attached image shows how the gun breaks open for reloading (only for understanding the hinge; do not draw it open). Do NOT trace them. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only one or two small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as a classic SIDE-BY-SIDE double-barrel shotgun:
+- TWO thick barrels side by side (left and right, NOT stacked), two big muzzle holes clearly visible in the front view, joined by a flat top rib and a barrel band near the muzzles.
+- A chunky cream fore-end under the rear half of the barrels, with grooves.
+- A short boxy receiver behind the barrels with cream side plates and an orange stripe on top, and a small amber sight lamp on the top front.
+- A big, clearly visible hinge pin across the bottom front of the receiver: the barrels swing down on it to expose the two chambers for reloading.
+- A small hydraulic ram on one side that breaks the gun open, and a flat mounting plate on that same side.
+- A heavy recoil buffer block at the back with an orange end cap.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 取り込みのときは「本体／銃身のまとまり（蝶番で回す）」に分ける（リロードで中折れさせる）
