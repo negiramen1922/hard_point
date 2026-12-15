@@ -20,6 +20,7 @@
 1体終わるごとに `docs/redesign-list.md` の表を更新する（どの段階まで進んだかを共有するため）。
 
 ### 1-1. 図形モデル（`tools/design/shapes.html`）
+- **まず今のゲームの形をそのままなぞる**（部品・大きさ・色を今のモデルと同じに）。決まり（`design-rules.md` のメーカーの特徴など）から見て変えたほうがよい所は、図形に入れる前に**案として言葉か別の画像で見せ、ユーザーが選んだものだけ入れる**。頼まれていない部品を勝手に足さない（2026-12-15、Gauss で勝手に部品を足して怒られた）
 - `mkXxx()` を足して `window.shots` の表に1文字のキーで登録する（使用済みのキーとぶつけない。最近は `A`=Phantom v4、`B`=Phantom＋Dragonfly、`C`=Dragonfly v2）
 - 撮影：`python3 -m http.server 8791 &` のあと `node tools/design/render.js <キー> 1024 1024` → `tools/design/out/<キー>_front|side|back|q.png` と `_sheet.png`
 - **ボディはセットのドライブと一緒に見直す**（Vanguard／Strider、Phantom／Dragonfly、Legion／Quake、Dragoon／Slider、Bastion／Juggernaut、Lancelot／Chariot、Cerberus／Tarantula）。つないだ姿も撮って見せる
