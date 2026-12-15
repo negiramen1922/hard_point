@@ -104,7 +104,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #banner.ch{color:#ffe14a;text-shadow:0 0 18px rgba(255,220,60,.8)}#banner.dg{color:#ff4a3a;text-shadow:0 0 20px rgba(255,40,20,.9)}
 @keyframes ban{0%{opacity:0;transform:scale(1.4)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 #toast{position:absolute;top:19%;left:0;right:0;text-align:center;font:700 16px "Zen Kaku Gothic New";color:#ff8a60;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px #000}
-#lchM{position:fixed;top:19%;left:0;right:0;text-align:center;font:700 16px "Zen Kaku Gothic New";color:#ff8a60;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}#lchM .miB{display:inline-flex;align-items:center;gap:6px;background:rgba(8,20,24,.6);border-left:2px solid #7fe0ff;padding:2px 9px 2px 2px;border-radius:3px}#lchM .miB svg{width:22px;height:22px;border-radius:2px;display:block}#lchM .miB b{font:700 10px "Chakra Petch",sans-serif;color:#7fe0ff;letter-spacing:.08em;margin-right:6px}
+#skipB{position:fixed;right:12px;top:24%;z-index:7;display:none;font:700 13px "Chakra Petch",sans-serif;letter-spacing:.12em;color:#fff;background:rgba(8,10,12,.55);border:1px solid rgba(255,255,255,.35);padding:7px 14px;min-height:36px;cursor:pointer}#skipB.on{display:block}#flashW{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s}
 #toast.mi{text-shadow:none;pointer-events:none}#toast .miB{display:inline-flex;align-items:center;gap:6px;max-width:min(440px,70vw);background:rgba(8,20,24,.6);border-left:2px solid #7fe0ff;padding:2px 9px 2px 2px;border-radius:3px;text-align:left}#toast .miB svg{width:22px;height:22px;flex:none;border-radius:2px;display:block}#toast .miB b{font:700 10px "Chakra Petch",sans-serif;color:#7fe0ff;letter-spacing:.08em;margin-right:6px}#toast .miB>span{color:#eef8fa;font-size:13px;line-height:1.3}@media (max-height:500px){#toast.mi{top:26%}#toast .miB svg{width:18px;height:18px}#toast .miB>span{font-size:11px}#toast .miB b{font-size:9px}}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #c0140a;opacity:0;transition:opacity .25s}
 #speed{position:fixed;inset:-20%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0deg 2.6deg,rgba(235,240,255,.22) 2.6deg 3deg);-webkit-mask:radial-gradient(circle,transparent 28%,#000 62%);mask:radial-gradient(circle,transparent 28%,#000 62%)}
@@ -1407,7 +1407,7 @@ function buildHangar(){const W=46,D=40,H=19,HS=9.2,G=new THREE.Group(),mat={},cm
      The doors drop and slide apart under the floor; the platform (both door blocks) rises from the shaft with the mech (hgTick) */
   let dL,dR,pf;if(MD.w_hlf){const LS=HS/2/.8,oy=.04-.027*LS,lm=(nm,par)=>{const m=new THREE.Mesh(wpGeo('hlf',nm),wpMat('hlf'));m.scale.setScalar(LS);m.position.y=oy;par.add(m);return m};
     lm('frame',levelG);dL=grp(levelG,0,0,0);dR=grp(levelG,0,0,0);lm('dl',dL);lm('dr',dR);pf=grp(levelG,0,0,0);/* the platform is 3/4 of the shaft so the rams in the corners show */for(const nm of['dl','dr']){const m=lm(nm,pf);m.scale.x*=.75;m.scale.z*=.75}
-    /* the deck's sides are steel panels (the cut walls of the model only have a black texel) */{const g=wpGeo('hlf','dl');if(!g.boundingBox)g.computeBoundingBox();const y0=g.boundingBox.min.y*LS+oy,y1=g.boundingBox.max.y*LS+oy,hy=Math.min(y1,.027*LS+oy),h=HS*.375+.012;for(let k=0;k<4;k++){const a=k*Math.PI/2,sg=grp(pf,Math.sin(a)*h,0,Math.cos(a)*h,a);tpl('ceil',0xffffff,4,HS*.75,hy-y0,0,0,sg,0,(hy+y0)/2,0)}}
+    /* the deck's sides are steel panels (the cut walls of the model only have a black texel) */{const g=wpGeo('hlf','dl');if(!g.boundingBox)g.computeBoundingBox();const y0=g.boundingBox.min.y*LS+oy,y1=g.boundingBox.max.y*LS+oy,hy=Math.min(y1,.027*LS+oy),h=HS*.375+.012;for(let k=0;k<4;k++){const a=k*Math.PI/2,sg=grp(pf,Math.sin(a)*h,0,Math.cos(a)*h,a);tpl('ceil',0xffffff,4,HS*.75,hy-y0+3,0,0,sg,0,(hy+y0-3)/2,0)}}
     /* the hydraulic rams in the 4 corners of the shaft (w_hpis), their heads at the deck corners, going up with it */
     if(MD.w_hpis){const geo=wpGeo('hpis','body');if(!geo.boundingBox)geo.computeBoundingBox();const bb=geo.boundingBox,S=4/(bb.max.y-bb.min.y);for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const m=new THREE.Mesh(geo,wpMat('hpis'));m.scale.setScalar(S);m.position.set(x*(HS/2-.8),.03-bb.max.y*S,z*(HS/2-.8));m.rotation.y=Math.atan2(x,z);pf.add(m)}}
     else for(const [x,z] of[[-1,-1],[1,-1],[-1,1],[1,1]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,10,10),cm(0x6a6e72));c.position.set(x*(HS/2-.8),-5.5,z*(HS/2-.8));pf.add(c)}
@@ -6536,14 +6536,15 @@ $('sdAll').addEventListener('click',()=>{if(SS.m)openRank(SS.m,DIF)});
 $('ssBack').addEventListener('click',()=>{if(SS.m){openStages(ssFrom);return}$('stsel').classList.add('hide')});
 /* sortie from the hangar: the lift carries the mech up while Mimi counts down, then black and the drop (skippable with a tap) */
 let LCH=null;function mimiNow(t){mimiT=0;mimiH[t]=0;mimi(t)}
-/* the hangar has no HUD (Mimi's toast lives in it): the countdown gets its own line, styled the same */
-function lchSay(t){let el=$('lchM');if(!el){el=document.createElement('div');el.id='lchM';document.body.appendChild(el)}el.innerHTML=t?`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`:'';el.style.opacity=t?1:0;if(t)play('uiComm',{v:.35})}
-function launchSeq(fn){LCH={t:0,fn,c:0,f:0};try{play('hgLift',{v:.3})}catch(e){}}
-function lchTick(dt){const L=LCH;L.t+=dt;const sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)},rise=sm((L.t-.25)/1.9)*9;if(HG.pf)HG.pf.position.y=HG.y+rise;mech.position.y+=rise;
-  cam.position.y+=rise*.45;cam.updateMatrixWorld();cam.lookAt(0,mech.position.y+3.4,0);
-  const CD=[[.15,'降下まで 3'],[.75,'2'],[1.35,'1']];while(L.c<CD.length&&L.t>=CD[L.c][0]){lchSay(CD[L.c][1]);L.c++}
-  if(L.t>=1.95&&!L.f){L.f=1;fadeTo(()=>{const f=L.fn;LCH=null;lchSay('');f()},'')}}
-addEventListener('pointerdown',()=>{if(LCH&&!LCH.f&&LCH.t>.35){LCH.t=1.95;LCH.c=3}},true);
+function launchSeq(fn){LCH={t:0,fn,f:0};skipBtn(true);try{play('hgLift',{v:.3});play('alarm',{v:.18})}catch(e){}}
+/* the lift takes the mech down into the shaft, the camera leaning over to follow it, then black */
+function lchTick(dt){const L=LCH;L.t+=dt;const sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)},k=sm((L.t-.2)/1.6),dn=k*9;if(HG.pf)HG.pf.position.y=HG.y-dn;mech.position.y-=dn;
+  cam.position.multiplyScalar(1-.35*k);cam.position.y+=2.5*k;cam.updateMatrixWorld();cam.lookAt(0,mech.position.y+2.6+1.2*(1-k),0);
+  if(L.t>=1.75&&!L.f)lchGo()}
+function lchGo(){const L=LCH;if(!L||L.f)return;L.f=1;fadeTo(()=>{const f=L.fn;LCH=null;f()},'')}
+/* SKIP: the lift and the drop both end at once */
+function skipBtn(on){let b=$('skipB');if(!b){b=document.createElement('button');b.id='skipB';b.type='button';b.textContent='SKIP ≫';b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(LCH)lchGo();else if(state==='drop'&&drop)dropEnd()});document.body.appendChild(b)}b.classList.toggle('on',!!on)}
+addEventListener('pointerdown',()=>{if(LCH&&LCH.t>.35)lchGo()},true);
 function launch(n,map){if(map&&!mapRel(map))return;play('uiSortie',{v:.8});endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});if(state==='menu'&&upper&&HG.pf&&SET.drop&&!TUT)launchSeq(()=>sortie(n));else sortie(n)}
 // TEST ONLY: a home-screen button that drops you straight into any boss fight (no ruins waves)
 if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR',canyon:'RUST CANYON'},b=document.createElement('button');b.textContent='ボス戦テスト';
@@ -8631,29 +8632,37 @@ function updateShip(dt){beaconTick(dt);if(!ship||!ship.visible)return;shipSculpt
   if(!drop&&!orbs.length){shipV.z+=dt*12;shipV.y+=dt*3}
   if(!drop&&!orbs.length&&ship.position.distanceTo(P.pos)>330)ship.visible=false;
   for(const b of shipBoxes){b.lamp.visible=Math.sin(now*4+b.z)>-.2;const op=drop&&b===shipBoxes[DROPBOX]?Math.min(1,drop.t/.45)*(drop.imp?Math.max(0,1-(drop.t-drop.ti)):1):0;b.door.rotation.x=-1.45*op}}
-let dropSt=null;/* wind streaks around the falling mech */
+let dropSt=null,dropCl=null;/* wind streaks around the falling mech; the crane's two clamps holding it by the shoulders */
 function startDrop(){
   if(!SET.drop)return;
-  if(!ship)buildShip();state='drop';const T0=.95;
-  drop={t:0,T0,TF:1.9,imp:false,ti:0,look:new V(P.pos.x,40,P.pos.z),cam:null,burn:false,jets:[]};
+  if(!ship)buildShip();state='drop';const T0=2.2;skipBtn(true);
+  drop={t:0,T0,TF:1.9,imp:false,ti:0,look:new V(P.pos.x,40,P.pos.z),cam:null,burn:false,jets:[],c:0,fov0:cam.fov};
   if(!beacon)buildBeacon();const BX=shipBoxes[DROPBOX];drop.bz=BX.z;
   ship.visible=true;shipV.set(0,0,7);ship.position.set(P.pos.x-BX.x,76,P.pos.z-BX.z-7*T0);
-  mech.visible=true;mech.rotation.set(0,0,0);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(P.pos.x,66.5,ship.position.z+BX.z);for(const f of flames)f.visible=false;
+  mech.visible=true;mech.rotation.set(0,0,0);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,0,0);mech.updateMatrixWorld(true);
+  {const bb=new THREE.Box3().setFromObject(mech),h=bb.max.y-bb.min.y,hw=Math.max(1.4,Math.min(4.2,(bb.max.x-bb.min.x)/2+.25));drop.hm=h;drop.y0=ship.position.y+BX.y-3-.4-bb.max.y;/* hung just under the container's open floor */
+   if(!dropCl){dropCl=new THREE.Group();const M_=new THREE.MeshLambertMaterial({color:0x4a4e56,emissive:0x1c1e22}),Y_=new THREE.MeshLambertMaterial({color:0xe8b020,emissive:0x5a3c00});for(const sd of[-1,1]){const g=new THREE.Group();g.userData.sd=sd;const arm=new THREE.Mesh(new THREE.BoxGeometry(.55,1,.9),Y_);arm.name='arm';g.add(arm);const jaw=new THREE.Group();jaw.name='jaw';g.add(jaw);const c0=new THREE.Mesh(new THREE.BoxGeometry(.9,.9,1.3),M_);jaw.add(c0);const c1=new THREE.Mesh(new THREE.BoxGeometry(1.7,.45,1.3),Y_);c1.position.set(-sd*.9,-.2,0);jaw.add(c1);const c2=new THREE.Mesh(new THREE.BoxGeometry(.4,1.2,1.3),M_);c2.position.set(-sd*1.6,-.7,0);jaw.add(c2);dropCl.add(g)}scene.add(dropCl)}
+   dropCl.visible=true;const top=drop.y0+bb.max.y,sy=top-Math.min(1.6,h*.22),L=(drop.y0+bb.max.y+.4)-sy+.6;for(const g of dropCl.children){const sd=g.userData.sd,arm=g.getObjectByName('arm'),jaw=g.getObjectByName('jaw');g.position.set(sd*hw,0,0);arm.scale.y=L;arm.position.y=sy+L/2;jaw.position.set(0,sy,0);jaw.rotation.z=0}drop.cly=0}
+  mech.position.set(P.pos.x,drop.y0,ship.position.z+BX.z);for(const f of flames)f.visible=false;
   fw.set(Math.sin(camYaw),0,Math.cos(camYaw));rt.set(-Math.cos(camYaw),0,Math.sin(camYaw));
   // 真下近くから見上げるカメラ位置：着地点から5mの、建物にかからない方向を選ぶ
   for(let k=0;k<12;k++){const a=Math.atan2(rt.x,rt.z)+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/6,x=P.pos.x+Math.sin(a)*5,z=P.pos.z+Math.cos(a)*5;if(Math.hypot(x,z)>ARENA-2)continue;let ok=true;for(const y of[1.6,8,16,26]){tv.set(x,y,z);if(inBld(tv)){ok=false;break}}if(ok){drop.cam=new V(x-P.pos.x,0,z-P.pos.z);break}}
   if(!drop.cam)drop.cam=new V(rt.x*5,0,rt.z*5);
   if(!flames.some(f=>f.userData.dn)){for(const x of[-.7,.7]){const g=flameAt(legsRoot,x,.4,0,0,0,1.3);drop.jets.push(g)}}
-  camPos.set(P.pos.x+drop.cam.x,1.6,P.pos.z+drop.cam.z);play('thrust',{v:.45,rate:.6});play('dropRel',{v:.6});mimiNow('降下！');
+  camPos.set(P.pos.x+drop.cam.x,1.6,P.pos.z+drop.cam.z);play('thrust',{v:.45,rate:.6});
   if(!dropSt){dropSt=new THREE.Group();const g=new THREE.BufferGeometry().setFromPoints([new V(0,0,0),new V(0,4.5,0)]),m=new THREE.LineBasicMaterial({color:0xeef4fa,transparent:true,opacity:.7,depthWrite:false});for(let k=0;k<30;k++){const l=new THREE.Line(g,m),a=rnd()*TAU,r=2.5+rnd()*7;l.userData={x:Math.cos(a)*r,z:Math.sin(a)*r,ph:rnd()*40};dropSt.add(l)}scene.add(dropSt)}dropSt.visible=false;
 }
 addEventListener('pointerdown',()=>{if(state==='drop'&&drop&&(drop.imp||drop.t>.3))dropEnd()},true);addEventListener('keydown',()=>{if(state==='drop'&&drop&&(drop.imp||drop.t>.3))dropEnd()},true);
-function dropEnd(){if(dropSt)dropSt.visible=false;const d=drop;if(d&&d.jets)for(const g of d.jets){g.parent&&g.parent.remove(g);const i=flames.indexOf(g);if(i>=0)flames.splice(i,1)}drop=null;state='play';mech.rotation.x=0;P.y=0;P.vy=0;P.hov=0;mech.position.set(P.pos.x,0,P.pos.z)}
+function dropEnd(){if(dropSt)dropSt.visible=false;if(dropCl)dropCl.visible=false;skipBtn(false);const d=drop;if(d&&d.fov0){cam.fov=d.fov0;cam.updateProjectionMatrix()}if(d&&d.jets)for(const g of d.jets){g.parent&&g.parent.remove(g);const i=flames.indexOf(g);if(i>=0)flames.splice(i,1)}drop=null;state='play';mech.rotation.x=0;P.y=0;P.vy=0;P.hov=0;mech.position.set(P.pos.x,0,P.pos.z)}
 function updateDrop(dt){const d=drop;if(!d){state='play';return}const mp=mech.position;const slow=!d.imp&&d.t>d.T0&&mp.y<10;d.slow=slow;d.t+=slow?dt*.3:dt;
+  {const CD=[[.25,'降下まで 3'],[.85,'2'],[1.45,'1'],[2.05,'降下！']];while(d.c<CD.length&&d.t>=CD[d.c][0]){mimiNow(CD[d.c][1]);d.c++}}
+  if(!d.rel&&d.t>=d.T0){d.rel=1;play('dropRel',{v:.75});shake=Math.max(shake,.5)}
+  if(dropCl&&dropCl.visible){/* clamps ride with the ship; after the release the jaws swing open and the arms pull up */const BX=shipBoxes[DROPBOX],o=d.t<d.T0?0:Math.min(1,(d.t-d.T0)/.35);dropCl.position.set(ship.position.x+BX.x,0,ship.position.z+BX.z);for(const g of dropCl.children){const sd=g.userData.sd;g.getObjectByName('jaw').rotation.z=sd*1.1*o;g.position.y=o*o*3}if(d.t>d.T0+1.2)dropCl.visible=false}
+  if(!d.imp&&d.t>d.T0){/* speed: the lens widens as the fall picks up */const u=Math.min(1,(d.t-d.T0)/d.TF);cam.fov=d.fov0+16*Math.sin(Math.min(1,u*1.15)*Math.PI*.5)*(slow?.4:1);cam.updateProjectionMatrix()}
   if(!d.wind&&d.t>=d.T0){d.wind=1;play('dropWind',{v:.55})}
   if(dropSt){const on=!d.imp&&d.t>d.T0&&!slow;dropSt.visible=on;if(on)for(const l of dropSt.children){const u=l.userData;l.position.set(mp.x+u.x,mp.y+(((u.ph-d.t*60)%40)+40)%40-20,mp.z+u.z)}}
-  if(d.t<d.T0){mp.set(P.pos.x,66.5-d.t*1.2,ship.position.z+d.bz);mech.rotation.x=Math.sin(d.t*3)*.03}
-  else if(!d.imp){const u=Math.min(1,(d.t-d.T0)/d.TF),y=(66.5-d.T0*1.2)*(1-Math.pow(u,1.8));mp.set(P.pos.x,Math.max(0,y),P.pos.z);mech.rotation.x=.12*Math.min(1,u*3);
+  if(d.t<d.T0){mp.set(P.pos.x,d.y0+Math.sin(d.t*2.2)*.06,ship.position.z+d.bz);mech.rotation.x=Math.sin(d.t*3)*.02}
+  else if(!d.imp){const u=Math.min(1,(d.t-d.T0)/d.TF),y=d.y0*(1-Math.pow(u,1.8));mp.set(P.pos.x,Math.max(0,y),P.pos.z);mech.rotation.x=.12*Math.min(1,u*3);
     const burn=u>.55;for(const f of flames){if(f.userData.bk){f.visible=!f.userData.nf;f.scale.set(1.2,burn?2.2+rnd()*.8:1.3+rnd()*.4,1.2);continue}const m=f.userData.sm||1;f.visible=(f.userData.dn||f.userData.dr)&&(burn||rnd()<.25);f.scale.set(1.7*m,(burn?2.6+rnd()*1.4:.8)*m,1.7*m)}
     if(burn&&!d.burn){d.burn=true;SFX.thrust(true)}
     if(burn&&rnd()<.6)puff(tv.set(mp.x+(rnd()-.5),mp.y+.2,mp.z+(rnd()-.5)),.7,0x9a8f80,1);
@@ -8661,7 +8670,8 @@ function updateDrop(dt){const d=drop;if(!d){state='play';return}const mp=mech.po
   else{const e=d.t-d.ti,c=e<.1?e/.1:Math.max(0,1-(e-.1)/.9),cc=c*c*(3-2*c);mp.set(P.pos.x,-cc*.7,P.pos.z);mech.rotation.x=cc*.26;for(const f of flames)f.visible=false;
     if(e>3.2)dropEnd()}
 }
-function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(shake,2.2);if(dropSt)dropSt.visible=false;SFX.land();SFX.boom(3,new V(p.x,1,p.z));
+function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(shake,2.4);if(dropSt)dropSt.visible=false;cam.fov=d.fov0;cam.updateProjectionMatrix();
+  {let f=$('flashW');if(!f){f=document.createElement('div');f.id='flashW';document.body.appendChild(f)}f.style.transition='none';f.style.opacity=.75;void f.offsetWidth;f.style.transition='';f.style.opacity=0}try{play('boomBig',{v:.6})}catch(e){}SFX.land();SFX.boom(3,new V(p.x,1,p.z));
   const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=2.6;g.m.visible=true;
   for(let k=0;k<30;k++){const an=k/30*TAU+rnd()*.2,r=1.5+rnd()*3.5;puff(tv.set(p.x+Math.cos(an)*r,.4+rnd()*.6,p.z+Math.sin(an)*r),1.3+rnd()*1.3,0x8f8474,.3+rnd()*.8)}
   for(let k=0;k<18;k++){const q=debris[dbi++%debris.length];q.m.position.set(p.x+(rnd()-.5)*2,.4,p.z+(rnd()-.5)*2);const an=rnd()*TAU,sp=7+rnd()*9;q.v.set(Math.cos(an)*sp,6+rnd()*9,Math.sin(an)*sp);q.av.set(rnd()*12,rnd()*12,rnd()*12);q.life=2+rnd();q.m.scale.set(.15+rnd()*.35,.12+rnd()*.25,.15+rnd()*.35);q.m.visible=true}
@@ -8686,7 +8696,7 @@ function camUpdate(dt){
   if(state==='drop'&&drop){const d=drop,mp=mech.position,e=d.imp?d.t-d.ti:0,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},HY=26,hy=hipY+1.1;
     // ①下から見上げる→落ちてくる機体とすれ違って上へ→②着地を見下ろす→③正面に回り込んで外観→④後ろのプレイ視点へ
     const top=new V(P.pos.x+d.cam.x*1.6,1.4,P.pos.z+d.cam.z*1.6);
-    if(!d.imp){if(d.t<d.T0){/* released from the ship's bay: from the side */cam.position.set(mp.x+rt.x*13-fw.x*3,mp.y+1.2,mp.z+rt.z*13-fw.z*3);d.look.set(mp.x,mp.y+1.2,mp.z)}
+    if(!d.imp){if(d.t<d.T0+.25){/* hanging in the clamps: a slow push-in from the side, then the release */const k=sm(d.t/(d.T0+.25)),D_=19-6*k,sx=Math.sign(shipBoxes[DROPBOX].x)||1;cam.position.set(mp.x+sx*D_*.88,mp.y-2+1.4*k,mp.z+D_*.42);d.look.set(mp.x,mp.y+(d.hm||5)*.75,mp.z)}
       else if(!d.slow){/* falling: over the shoulder, the ground coming up */cam.position.set(mp.x-fw.x*6+rt.x*2,mp.y+7,mp.z-fw.z*6+rt.z*2);t2.set(mp.x+fw.x*5,Math.max(0,mp.y-16),mp.z+fw.z*5);d.look.lerp(t2,Math.min(1,dt*8))}
       else{/* the last metres in slow motion, from the ground looking up */cam.position.copy(top);t2.set(mp.x,mp.y+2.6,mp.z);d.look.lerp(t2,Math.min(1,dt*14))}}
     else if(e<.8){cam.position.copy(top);t2.set(mp.x,mp.y+1.5,mp.z);d.look.lerp(t2,Math.min(1,dt*8))}
