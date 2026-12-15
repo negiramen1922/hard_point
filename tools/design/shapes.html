@@ -1140,11 +1140,14 @@ function mkIon(c=0){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),LQ=GL(
 /* Gauss (light railgun, 東方重工). Traced from the current game model (index.html, t==='gauss'), nothing added:
    receiver box with an orange top plate and a small dark block on top, a dark block behind it, a magazine under it with 3 stripes,
    and a barrel of TWO long rails (upper and lower) with a slit between them; each rail has a glowing inner strip, a muzzle block at the front and two round collars.
-   c=1: the rails closed together (as while reloading) */
+   + rail supports (the user's pick). c=1: the rails closed together (as while reloading) */
 function mkGauss(c=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40c8ff),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024,.55,.5),MG=M(0x6b5a3a,.6,.2),D=c?.105:.17;
  box(R,.34,.4,1.0,G,0,0,.35,0,0,0,.06);box(R,.26,.32,.62,DK,0,-.03,-.4,0,0,0,.05);box(R,.36,.05,.8,P.O,0,.22,.35);box(R,.2,.12,.5,DK,0,.27,.55,0,0,0,.03);
  for(const sd of[1,-1]){const y=sd*D;box(R,.1,.2,2.6,G,0,y,2.15,0,0,0,.02);box(R,.11,.02,2.5,BL,0,y-sd*.1,2.15);box(R,.14,.12,.12,DK,0,y,3.42,0,0,0,.02);for(const z of[1.5,2.4])cyl(R,.07,.07,.13,MG,0,y-sd*.02,z,0,0,Math.PI/2,16)}
  box(R,.2,.3,.46,MG,0,-.32,.32,0,0,0,.04);for(let q=0;q<3;q++)box(R,.21,.04,.06,DK,0,-.24,.16+q*.14);
+ /* rail supports (the user's pick, 2026-12-15): a frame around both rails at two places, so the long rails are held between the receiver and the muzzle.
+    The frames stay put; the rails slide inside them when they close for the reload */
+ for(const z of[1.95,2.9]){for(const sx of[-1,1])box(R,.04,.62,.14,DK,sx*.08,0,z,0,0,0,.01);for(const sy of[-1,1])box(R,.2,.04,.14,DK,0,sy*.29,z,0,0,0,.01)}
  return R}
 /* Nova (heavy plasma gatling, Helix): same layout as the current model. Big receiver with an orange top and a drum underneath, three rotating barrels, three big blue accelerator rings,
    a tapered muzzle shroud, and the magazine: a big clear water-cooler jug of glowing blue liquid stuck in diagonally at the back */
