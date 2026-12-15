@@ -4,7 +4,9 @@
 #   options: flip: turn 180 degrees about y first (muzzle was at -z)
 #            parts: {name: {box:[x0,y0,z0,x1,y1,z1], o:[x,y,z] | "c"}}  triangles whose centre is inside the box (frame units) become that part;
 #                   o = pivot (the part is stored around it; "c" = centre of the part's box). First matching part wins; the rest stays 'body'.
-#                   r: keep only triangles within this distance of the z axis (rings inside rails)
+#                   r: keep only triangles within this distance of the z axis (rings inside rails); rc:[x,y] moves that axis
+#                   cyl: [cx,cy,cz, ax,ay,az, t0,t1, r] keep only triangles inside that slanted cylinder (Nova v1's tank glass)
+#                   more: [{box, r}, ...] extra regions that also belong to the part (Nova v1: the barrels plus the wider muzzle cap)
 #                   hg: [x,y,z] optional hinge point stored with the part (Behemoth's cylinder crane)
 import json,base64,sys,numpy as np
 a=sys.argv;d=json.load(open(a[1]));O=json.loads(a[3]) if len(a)>3 else {}
@@ -14,9 +16,13 @@ if O.get('flip'):P[:,0]*=-1;P[:,2]*=-1
 lo,hi=P.min(0),P.max(0);L=hi[2]-lo[2];P=((P-np.array([(lo[0]+hi[0])/2,(lo[1]+hi[1])/2,hi[2]]))/L).astype('<f4')
 C=P[I].mean(1);grp=np.array(['body']*len(I),dtype=object)
 for nm,sp in O.get('parts',{}).items():
-    b=sp['box'];m=(grp=='body')&np.all((C>=b[:3])&(C<=b[3:]),1)
-    if 'r' in sp:m&=np.hypot(C[:,0],C[:,1])<sp['r']
-    grp[m]=nm
+    for rg in [sp]+sp.get('more',[]):
+        b=rg['box'];m=(grp=='body')&np.all((C>=b[:3])&(C<=b[3:]),1);rc=sp.get('rc',[0,0])
+        if 'r' in rg:m&=np.hypot(C[:,0]-rc[0],C[:,1]-rc[1])<rg['r']
+        if 'cyl' in rg:
+            cc=np.array(rg['cyl'][:3]);ax=np.array(rg['cyl'][3:6]);ax=ax/np.linalg.norm(ax);t=(C-cc)@ax
+            m&=(t>=rg['cyl'][6])&(t<=rg['cyl'][7])&(np.linalg.norm((C-cc)-np.outer(t,ax),axis=1)<rg['cyl'][8])
+        grp[m]=nm
 e=lambda x:base64.b64encode(np.ascontiguousarray(x).tobytes()).decode()
 parts={}
 for g in ['body']+[n for n in O.get('parts',{}) if (grp==n).any()]:
