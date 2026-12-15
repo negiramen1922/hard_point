@@ -9009,7 +9009,7 @@ async function rpImport(file){try{const D=await rpUnpack(file);if(!D||!D.objs||!
   const _pl=play;play=function(n,o){if(RPS.quiet)return;rpSndRec(n,o);return _pl.apply(this,arguments)};
   const _so=sortie;sortie=function(n){if(modelsOK)rpStart();return _so.apply(this,arguments)};}
 /* ---------- sharing: the server keeps an uploaded replay for 30 days; anyone with the URL can watch it ---------- */
-const RP_SRV='https://hardpoint-replay.negiramen23.workers.dev',RP_SRV_ON=false;/* RP_SRV_ON: the replay server is deployed (until then the share button stays hidden) */
+const RP_SRV='https://hardpoint-replay.negiramen23.workers.dev',RP_SRV_ON=true;/* RP_SRV_ON: the replay server is deployed (false hides the share button) */
 function rpSidKey(D){return 'rp_sid:'+D.date+':'+D.nf}
 function rpSidGet(D){try{const x=JSON.parse(localStorage.getItem(rpSidKey(D))||'null');if(x&&x.id&&x.exp>Date.now()+864e5)return x}catch(e){}return null}
 function rpUrl(id){return location.origin+location.pathname+'?replay='+id}
