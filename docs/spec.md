@@ -135,6 +135,7 @@ python3 -m http.server 8000
 | w_legion2 | Legion | 18,578 | 1024 | 0.61 |
 | w_rapt2 | Raptor（テスト版・WIP `rapt2Model`。尻尾は別パーツ `tail`） | 19,258 | 1024/1024 | 0.62 |
 | w_qk2 | Quake | 19,697 | 1024 | 0.64 |
+| w_rex2 | Rex（テスト版・WIP `rex2Model`。腰＋太もも・すね・足に切り分け、足首の後ろのとげは消した） | 19,154 | 1024 | 0.6 |
 | w_drag2 | Dragoon | 18,646 | 1024/1024 | 0.60 |
 | w_sl2 | Slider | 19,278 | 1024 | 0.62 |
 | w_fort2 | Bastion | 17,424 | 1024 | 0.59 |
@@ -143,7 +144,7 @@ python3 -m http.server 8000
 | w_lsh2 | Lancelot の盾 | 18,752 | 1024/1024 | 0.57 |
 | w_char2 | Chariot | 19,354 | 1024/1024 | 0.61 |
 
-**武器（v2）**：w_tem2 9,452／w_sq2 9,512／w_rkt2 8,808／w_pod2 9,726／w_tesla2 9,584／w_cannon2 9,514／w_burst2 9,006／w_shot2 8,980／w_flame2 9,154／w_twin2 9,464／w_msl2 9,042／w_beam2 9,770／w_melt2 8,338（どれも 1024px、0.34〜0.45MB）
+**武器（v2）**：w_tem2 9,452／w_sq2 9,512／w_rkt2 8,808／w_pod2 9,726／w_tesla2 9,584／w_cannon2 9,514／w_burst2 9,006／w_shot2 8,980／w_flame2 9,154／w_twin2 9,464／w_msl2 9,042／w_beam2 9,770／w_melt2 8,338（どれも 1024px、0.34〜0.45MB）／w_dbl2（Talon・テスト版・WIP `dbl2Model`。2万で作ったのを 1万に減らした）10,008
 
 **敵（512px）**：drone2 5,000／hound2 6,000／bug 10,347／jelly 10,197／snip 10,326／arma 10,355／mort 10,375／shld 7,611・shldN 10,395・shldS 1,609／logi 10,398／dval 10,366／w_sko 10,317／w_ran 10,290／w_kol 10,427／w_dri 10,340／w_mjo 10,294
 
@@ -284,6 +285,7 @@ python3 -m http.server 8000
 | 2026-12-15 | 母艦・投下クレーンを GPT＋Tripo で作り直し（テスト版だけ、WIP `ship2Model`）：母艦 `w_ms2`（18,822三角形・768px。`shipSculpt` で古い `w_ms` と入れ替え、4つの噴射口の光・翼端の航法灯の位置を合わせ、投下口 `shipBoxes[DROPBOX]` を腹の投下デッキの真ん中 (0,-13.4,6.2) へ）。クレーン `w_dcr`（9,342三角形・512px。`body`／伸びる中筒 `mid`／`head`／つかみ具 `jaw` に分け、片側を左右反転。腕の長さは機体の高さに合わせて `mid` を伸ばし、切り離しで `jaw` が上へ開く `clJaw`） | 投下・帰還の画面のみ |
 | 2026-12-15 | `canyonb` の大物は組で出す：`bigTick` は大物が全部倒れて4秒後に NORMAL 2・HARD 3・NM 4体を、部隊の向き（`sqDir`）の近くに横並びで出し、すぐ後ろのゲートから小さな敵の護衛（4＋2×体数）を出す。体力の倍率 galar ×6・olva ×4・fjalar ×6、gatd 2800 |
 | 2026-12-15 | Raptor を作り直したモデル `w_rapt2`（Tripo、WIP `rapt2Model`）：`raptSculpt` で古い胴を隠して置く（`RAP2`：大きさ2.8、前脚の金具に軽武器2つ・背中の台に1つ）。`rapEye`／`rapEyeM`（目の赤い円）／`rapTail`（尻尾のパーツ）を新しいモデルに付け替え | 変化なし |
+| 2026-12-15 | Rex を作り直したモデル `w_rex2`（WIP `rex2Model`、`rex2Leg`・`REX2`：大きさ1.7、腰のリングを胴の真下に `rz` -0.3）。膝が腰の後ろにある形なので、`rexPose` は今までの角度から立ち姿の角度を引いて向きを逆にする（`ud.m2`）、地面合わせは `ud.ah`。Talon `w_dbl2`（WIP `dbl2Model`、銃身のまとまり `brk` を蝶番で回す＝`a.brk` を付け替え）。Raptor の前脚の武器を 0.8m 上げた（`RAP2.clamp`） | 変化なし |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
