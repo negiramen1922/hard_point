@@ -985,3 +985,25 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Gauss（軽・レールガン。東方重工。今のゲームの形をなぞり、ユーザーが選んだ所だけ変更：レールの支え2か所・レールの先を斜めに切って内側をとがらせる（銃口の四角い部品はなし）・本体の箱を大きく・箱の側面の上寄りに光る線1本。色は今のグレーのまま。ランプは付けない）— 2026-12-15
+添付：①`gauss_blockout.png`（レールが開いた形の4方向）②`gauss_closed.png`（リロード中にレールが閉じた形の真横）
+```
+Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. The SECOND attached image shows the side view while reloading, when the two rails slide together and close the gap (only for understanding the mechanism; draw it OPEN like the first image). KEEP the silhouette, proportions and part layout of the blockout, do NOT trace it: redraw it as a finished, believable precision weapon and ADD surface detail only: panel lines, bolts, small vents, armor plate edges. Do NOT add any new parts.
+
+Finish: dark gunmetal grey armor and frame (keep it grey, as in the blockout), an orange plate on top, brass-colored round fittings, glowing CYAN light only in the thin strips shown in the blockout, light wear and scratches (not heavily rusted). No extra indicator lights.
+
+Key layout (must match the blockout):
+- A big boxy grey receiver with an orange plate on top and a small dark block on the orange plate. ONE thin glowing cyan strip runs along the UPPER part of each side of the receiver.
+- A smaller dark block sticking out of the back of the receiver.
+- A brass-colored box magazine under the receiver with three dark horizontal ribs.
+- The barrel is TWO long separate rails, one upper and one lower, running forward from the receiver's front face, with an open slit between them that you can see through in the side view. Each rail has a thin glowing cyan strip on its inner face (the face toward the slit).
+- The front end of each rail is cut on a slant so that the INNER edge (the slit side) reaches furthest forward: together the two rail tips form a pointed, open beak. NO muzzle block at the tips.
+- Two round brass knobs on each rail's side, at the same places as in the blockout.
+- Two dark rectangular support frames that wrap around BOTH rails, placed between the receiver and the tips. They hold the rails; the rails slide inside them when they close.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
