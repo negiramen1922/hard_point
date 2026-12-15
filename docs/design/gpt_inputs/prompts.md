@@ -942,3 +942,45 @@ Key layout (must match the blockout). It must read clearly as a classic SIDE-BY-
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 - 取り込みのときは「本体／銃身のまとまり（蝶番で回す）」に分ける（リロードで中折れさせる）
+
+## Ion（軽・プラズマ砲。3点バースト。Helix 製：白い殻＋青い加速リング3つ＋青い液体のボトル弾倉）— 2026-12-15
+添付：`ion_blockout.png`
+```
+Concept art turnaround sheet of a light plasma cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, an orange accent plate on top, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- A compact, rounded receiver with a smooth off-white shell, an orange plate on top and a thin glowing blue line along each side.
+- One long, slim dark barrel going forward out of a dark collar on the receiver's front face.
+- THREE glowing blue accelerator rings spaced along the barrel, each sitting in a thin dark mounting ring (the plasma bolt is pushed through them).
+- A short rounded off-white muzzle collar at the tip with a small glowing blue bore.
+- The magazine: a clear glass bottle filled with glowing blue liquid plasma, plugged into the top rear of the receiver and leaning BACK at about 45 degrees, with a dark socket at its base and a dark cap on top. The liquid level is clearly visible through the glass.
+- A flat mounting plate on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Nova（重・プラズマガトリング。3本の銃身が回る。Helix 製：大きい白い殻＋大きな青いリング3つ＋青い液体の大きなタンク）— 2026-12-15
+添付：`nova_blockout.png`
+```
+Concept art turnaround sheet of a heavy plasma gatling cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, an orange accent plate on top, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- A big, rounded, chunky receiver with a smooth off-white shell, an orange plate on top, a thin glowing blue line along each side, and a dark power drum hanging under its front half.
+- A dark rotor hub on the receiver's front face holding THREE dark barrels in a triangle around a thin center spindle (a gatling cluster that spins while firing).
+- THREE big glowing blue accelerator rings around the whole barrel cluster, spaced along it, each sitting in a thin dark mounting ring.
+- A tapered off-white muzzle shroud at the front that holds the three barrel tips together.
+- The magazine: a big clear water-cooler-jug tank filled with glowing blue liquid plasma, plugged into the top rear of the receiver and leaning BACK at about 45 degrees, with a dark socket at its base and a dark cap on top. The liquid level is clearly visible through the clear shell.
+- A flat mounting plate on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
