@@ -3477,6 +3477,12 @@ const DEF=[
    for(let k=0;k<12;k++){const tt=t+rnd()*.22;eN(c,b,tt,{f:900+rnd()*2600,q:2,v:.25+rnd()*.3,d:.02+rnd()*.05})}
    modal(c,b,t+.01,92*vr(.05),.7,.9,[1,1.47,2.03,2.68,3.4]);modal(c,b,t+.05,240*vr(.05),.25,.35);
    for(let k=0;k<22;k++){const tt=t+.25+Math.pow(rnd(),1.3)*1.6;if(rnd()<.6)eN(c,b,tt,{f:1400+rnd()*4000,q:3,v:.05+rnd()*.12,d:.015+rnd()*.05});else eO(c,b,tt,{f:160+rnd()*260,f1:70,v:.08+rnd()*.12,d:.07})}}],
+ /* the transport ship under way, heard inside the drop bay: a deep engine drone that swells and sinks ("goun, goun", about 1.5 a second), with a low rumble under it; fades out at the release */
+ ['shipHum',1,3.8,(c,o)=>{const b=chain(c,o,1.5,.9,.12,1500),t=.01,T=3.5,env=c.createGain();env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(1,t+.35);env.gain.setValueAtTime(1,t+T-.55);env.gain.linearRampToValueAtTime(0,t+T);env.connect(b);
+   const am=c.createGain();am.gain.value=.55;am.connect(env);const lf=c.createOscillator();lf.frequency.value=1.5;const lg=c.createGain();lg.gain.value=.45;lf.connect(lg);lg.connect(am.gain);lf.start(t);lf.stop(t+T+.1);
+   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;lp.Q.value=3;lp.connect(am);
+   for(const [ty,f,v,dt] of[['sawtooth',41,.5,-8],['sawtooth',41,.5,8],['square',20.5,.25,0],['triangle',123,.12,0]]){const x=c.createOscillator();x.type=ty;x.frequency.value=f;x.detune.value=dt;const g=c.createGain();g.gain.value=v;x.connect(g);g.connect(lp);x.start(t);x.stop(t+T+.1)}
+   eN(c,am,t,{buf:bB,type:'lowpass',f:140,v:.9,a:.3,h:T-.6,d:.3})}],
  ['dropWind',1,2.8,(c,o)=>{const b=chain(c,o,1.1,.8,.1,5000),t=.01;eN(c,b,t,{type:'bandpass',f:420,f1:1500,fd:1.9,q:.9,v:.75,a:.5,h:1.3,d:.45});eN(c,b,t,{type:'highpass',f:2800,v:.22,a:.7,h:1.1,d:.4})}],
  ['missile',3,1.3,(c,o)=>{const b=chain(c,o,1.4,1.2,.3,3500),t=.005;eN(c,b,t,{type:'highpass',f:1500,v:.6,d:.01});eO(c,b,t,{f:140,f1:60,v:.6,d:.08});eN(c,b,t,{f:350,f1:3200,fd:.5,q:1,v:.7,a:.03,d:.5});eN(c,b,t,{type:'highpass',f:4000,v:.2,a:.05,d:.6})}],
  /* Solar Lance: a charge whine, then a heavy 'ドォン' and a low beam that rumbles on (also used, slower, when a boss fires its big beam) */
@@ -3663,7 +3669,7 @@ function sp(p,v,minA){const a=Math.max(minA||0,att(p));return{v:v*a,lp:a<.55?500
 const PLT={};function play(name,o){o=o||{};const L=SBK[name],T=o.t!=null?o.t:SND_T;if(!L||!(o.lim?okMe():okT(T)))return;if(o.lim){/* the same rapid-fire sample at most every 30ms */const t0=AC.currentTime;if(t0-(PLT[name]??-1)<.03)return;PLT[name]=t0}const b=L[Math.floor(rnd()*L.length)],s=AC.createBufferSource();s.buffer=b;const rt=(o.rate||1)*vr(o.pv==null?.05:o.pv);s.playbackRate.value=rt;
   let n=s;if(o.lp){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.lp;n.connect(f);n=f}
   const g=AC.createGain();g.gain.value=o.v==null?1:o.v;n.connect(g);let out=g;if(o.pan&&AC.createStereoPanner){const pn=AC.createStereoPanner();pn.pan.value=o.pan;g.connect(pn);out=pn}out.connect(sfxG);
-  const t=AC.currentTime+(o.d||0);s.start(t);vq.push(t+b.duration/rt);if(T==='e'&&!o.lim)vqE.push(t+b.duration/rt);if(o.lim){vqMe.push(t+b.duration/rt);musDuck(t)}}
+  const t=AC.currentTime+(o.d||0);s.start(t);vq.push(t+b.duration/rt);if(T==='e'&&!o.lim)vqE.push(t+b.duration/rt);if(o.lim){vqMe.push(t+b.duration/rt);musDuck(t)}return {s,g}}
 /* while you fire, the music dips about 3 dB so the shots stay on top, and comes back a moment after you stop */
 function musDuck(t){if(!duckG)return;const G=duckG.gain;if(t-(G._t||-1)<.08)return;G._t=t;G.cancelScheduledValues(t);G.setTargetAtTime(.7,t,.03);G.setTargetAtTime(1,t+.25,.3)}
 const DV={gatd:['vBug',.9,.5],olva:['vGurgle',.5,.7],brokkr:['vBug',.75,.5],galar:['vGurgle',.7,.6],fjalar:['vHowl',1.4,.45],motso:['vBug',1.9,.3],motmid:['vBug',1.2,.5],andvari:['vHowl',1.8,.5],drone:['vBug',1.1,.35],drifa:['vBug',1.45,.4],hound:['vHound',1,.6],shooter:['vGurgle',1,.6],tentacle:['vGurgle',.55,.9],flyer:['vWarble',1.2,.5],kolga:['vWarble',1.55,.5],manta:['vWarble',.6,.8],mortar:['vGrunt',.9,.6],sniper:['vGrunt',1.25,.5],guard:['vGrunt',.8,.7],skoll:['vSkoll',1,.6],logi:['vHiss',.9,.6],dvalin:['vSqueak',.75,.6],mjoll:['vSqueak',1.1,.6]};
@@ -8986,7 +8992,8 @@ const sm01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};/* wind streaks a
 function startDrop(){
   if(!SET.drop||!dropNext)return;dropNext=false;
   if(!ship)buildShip();shipSculpt();state='drop';const T0=3.1;skipBtn(true);cine(true);try{play('alarm',{v:.35})}catch(e){}
-  drop={t:0,T0,TF:2.1,imp:false,ti:0,look:new V(P.pos.x,40,P.pos.z),cam:null,burn:false,jets:[],c:0,fov0:cam.fov};
+  let hum=null;try{hum=play('shipHum',{v:.7,pv:0})}catch(e){}
+  drop={hum,t:0,T0,TF:2.1,imp:false,ti:0,look:new V(P.pos.x,40,P.pos.z),cam:null,burn:false,jets:[],c:0,fov0:cam.fov};
   if(!beacon)buildBeacon();const BX=shipBoxes[DROPBOX];drop.bz=BX.z;
   ship.visible=true;shipV.set(0,0,7);ship.position.set(P.pos.x-BX.x,76,P.pos.z-BX.z-7*T0);
   mech.visible=true;mech.rotation.set(0,0,0);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,0,0);mech.updateMatrixWorld(true);
@@ -9001,7 +9008,7 @@ function startDrop(){
   if(!dropSt){dropSt=new THREE.Group();const g=new THREE.BufferGeometry().setFromPoints([new V(0,0,0),new V(0,4.5,0)]),m=new THREE.LineBasicMaterial({color:0xeef4fa,transparent:true,opacity:.7,depthWrite:false});for(let k=0;k<30;k++){const l=new THREE.Line(g,m),a=rnd()*TAU,r=2.5+rnd()*7;l.userData={x:Math.cos(a)*r,z:Math.sin(a)*r,ph:rnd()*40};dropSt.add(l)}scene.add(dropSt)}dropSt.visible=false;
 }
 addEventListener('pointerdown',()=>{if(state==='drop'&&drop&&(drop.imp||drop.t>.3))dropEnd()},true);addEventListener('keydown',()=>{if(state==='drop'&&drop&&(drop.imp||drop.t>.3))dropEnd()},true);
-function dropEnd(){if(drop&&drop.sl)slowT=0;if(dropSt)dropSt.visible=false;if(dropPod)dropPod.visible=false;skipBtn(false);cine(false);const d=drop;if(d&&d.fov0){cam.fov=d.fov0;cam.updateProjectionMatrix()}if(d&&d.jets)for(const g of d.jets){g.parent&&g.parent.remove(g);const i=flames.indexOf(g);if(i>=0)flames.splice(i,1)}drop=null;state='play';mech.rotation.x=0;P.y=0;P.vy=0;P.hov=0;mech.position.set(P.pos.x,0,P.pos.z)}
+function dropEnd(){if(drop&&drop.sl)slowT=0;/* skipped while the ship's drone is still on: fade it out quickly */if(drop&&drop.hum&&drop.t<drop.T0+.4){try{const g=drop.hum.g.gain;g.cancelScheduledValues(AC.currentTime);g.setValueAtTime(g.value,AC.currentTime);g.linearRampToValueAtTime(0,AC.currentTime+.15);drop.hum.s.stop(AC.currentTime+.16)}catch(e){}}if(dropSt)dropSt.visible=false;if(dropPod)dropPod.visible=false;skipBtn(false);cine(false);const d=drop;if(d&&d.fov0){cam.fov=d.fov0;cam.updateProjectionMatrix()}if(d&&d.jets)for(const g of d.jets){g.parent&&g.parent.remove(g);const i=flames.indexOf(g);if(i>=0)flames.splice(i,1)}drop=null;state='play';mech.rotation.x=0;P.y=0;P.vy=0;P.hov=0;mech.position.set(P.pos.x,0,P.pos.z)}
 function updateDrop(dt){const d=drop;if(!d){state='play';return}const mp=mech.position;/* slow motion comes right after the touchdown (0.1 s of the hit at full speed, then about 0.9 s slowed: the dust, debris and the machine sinking into its knees), not before it */if(d.imp){d.sr=(d.sr||0)+dt;if(!d.sl&&d.sr>=.1){d.sl=1;slowT=Math.max(slowT,.9)}}const slow=!!(d.imp&&d.sl&&slowT>0);d.slow=slow;d.t+=slow?dt*.3:dt;
   {const CD=[[.3,'3'],[1.2,'2'],[2.1,'1'],[d.T0,'降下']];while(d.c<CD.length&&d.t>=CD[d.c][0]){dropCD(CD[d.c][1],d.c===3);d.c++}}
   if(!d.op&&d.t>=d.T0-.75){d.op=1;try{play('podDoor',{v:.75});play('dropWind',{v:.3})}catch(e){}shake=Math.max(shake,.35)}
