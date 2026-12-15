@@ -6106,7 +6106,8 @@ function openNews(){const s=newsSeen();$('newsList').innerHTML=NEWS.length?NEWS.
 $('newsB').addEventListener('click',e=>{e.stopPropagation();openNews()});$('newsBack').addEventListener('click',()=>$('newsW').classList.add('hide'));
 newsLoad();addEventListener('visibilitychange',()=>{if(!document.hidden)newsLoad()});
 function tutWelcome(){let seen=false;try{seen=localStorage.getItem('rg_tut')==='1'}catch(e){}if(!seen){STF=true;setTimeout(storyIntro,700);return}if(stGet()==='1'){STF=true;setTimeout(storyAfter,900)}}
-function sortie(n){if(!modelsOK){if(!modelsP)return;ldOpen(true);modelsP.then(()=>{ldClose();sortie(n)});return}HG_PLAY=true;dqEv('sortie',MAP);if(!TUT&&!TEST)pst('sortie');
+let dropNext=false,BTQ=0;/* dropNext: the drop-in plays once per sortie (not again for each stage / boss); BTQ: the boss-fight test skips the lift and the drop */
+function sortie(n){dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)return;ldOpen(true);modelsP.then(()=>{ldClose();sortie(n)});return}HG_PLAY=true;dqEv('sortie',MAP);if(!TUT&&!TEST)pst('sortie');
 
   if(slamG)slamG.visible=false;
   n=n||1;hideAll();
@@ -6607,7 +6608,7 @@ function lchGo(){const L=LCH;if(!L||L.f)return;L.f=1;fadeTo(()=>{const f=L.fn;LC
 /* SKIP: the lift and the drop both end at once */
 function skipBtn(on){let b=$('skipB');if(!b){b=document.createElement('button');b.id='skipB';b.type='button';b.textContent='SKIP ≫';b.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(LCH)lchGo();else if(state==='drop'&&drop)dropEnd();else if(state==='rec'&&REC)recEnd()});document.body.appendChild(b)}b.classList.toggle('on',!!on)}
 addEventListener('pointerdown',()=>{if(LCH&&LCH.t>.35)lchGo()},true);
-function launch(n,map){if(map&&!mapRel(map))return;play('uiSortie',{v:.8});endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});if(state==='menu'&&upper&&HG.pf&&SET.drop&&!TUT)launchSeq(()=>sortie(n));else sortie(n)}
+function launch(n,map){if(map&&!mapRel(map))return;play('uiSortie',{v:.8});endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});if(state==='menu'&&upper&&HG.pf&&SET.drop&&!TUT&&!BTQ)launchSeq(()=>sortie(n));else sortie(n)}
 // TEST ONLY: a home-screen button that drops you straight into any boss fight (no ruins waves)
 if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR',canyon:'RUST CANYON'},b=document.createElement('button');b.textContent='ボス戦テスト';
   b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:4px;z-index:40;background:#2a1a12;color:#ffb070;border:1px solid #ff7a3a;font:700 13px "Zen Kaku Gothic New",sans-serif;padding:8px 14px;display:none';
@@ -6617,7 +6618,7 @@ if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:
   for(const m in BOSSES){h+=`<div style="margin:10px 0 6px;color:#aaa;font-weight:700">${MN[m]||m}</div><div style="display:flex;flex-wrap:wrap;gap:8px">`;for(let st=1;st<BOSSES[m].length;st++)h+=`<button data-m="${m}" data-s="${st}" style="background:#3a2418;color:#fff;border:1px solid #ff7a3a;padding:12px 16px;min-width:150px;font:700 15px sans-serif">${BNAME[BOSSES[m][st]]||BOSSES[m][st]}<br><small style="color:#ffb070;font-weight:400">ステージ${st}</small></button>`;h+='</div>'}
   ov.innerHTML=h;document.body.append(b,ov);const bdD=()=>{for(const x of ov.querySelectorAll('#bdDif button')){const on=+x.dataset.d===DIF;x.style.background=on?'#ff7a3a':'#3a2418';x.style.color=on?'#1a0e08':'#fff'}};b.onclick=()=>{bdD();ov.style.display='block'};
   ov.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.d!=null){DIF=+t.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(e){}bdD();play('ui',{v:.5});return}ov.style.display='none';if(t.dataset.x)return;const m=t.dataset.m,st=+t.dataset.s;
-    launch(st,m);const iv=setInterval(()=>{if(state==='play'&&phase==='ruins'){clearInterval(iv);RUN.nork=1;sub=3;toSpawn=[];nextWave()}else if(state==='menu'||state==='over')clearInterval(iv)},200)};
+    BTQ=1;launch(st,m);const iv=setInterval(()=>{if(state==='play'&&phase==='ruins'){clearInterval(iv);RUN.nork=1;sub=3;toSpawn=[];nextWave()}else if(state==='menu'||state==='over')clearInterval(iv)},200)};
   setInterval(()=>{const hh=$('menu').classList.contains('hh')&&!$('menu').classList.contains('hide');b.style.display=(state==='menu'||state==='demo')&&$('sheet').classList.contains('hide')&&![...document.querySelectorAll('.ovl')].some(o=>!o.classList.contains('hide'))?'block':'none';if(hh){b.style.left='auto';b.style.transform='none';b.style.bottom='auto';b.style.right='calc(max(16px,env(safe-area-inset-right)) + 62px)';b.style.top=innerHeight<=500?'76px':'104px'}else{/* bottom middle, clear of the numbers column */b.style.left='50%';b.style.transform='translateX(-50%)';b.style.bottom='4px';b.style.right='auto';b.style.top='auto'}},400)}
 // ===== home / attract demo =====
 let demo=null;
@@ -8823,7 +8824,7 @@ function podTick(d,dt){const U=dropPod.userData,BX=shipBoxes[DROPBOX];dropPod.po
   const sec=Math.max(0,Math.ceil(d.T0-d.t)),key=go?'GO':sec;if(U.bk!==key){U.bk=key;podBoard(U,go?'RELEASE':'00:0'+sec+'  READY',go)}}
 const sm01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};/* wind streaks around the falling mech; the crane's two clamps holding it by the shoulders */
 function startDrop(){
-  if(!SET.drop)return;
+  if(!SET.drop||!dropNext)return;dropNext=false;
   if(!ship)buildShip();state='drop';const T0=3.1;skipBtn(true);cine(true);try{play('alarm',{v:.35})}catch(e){}
   drop={t:0,T0,TF:2.1,imp:false,ti:0,look:new V(P.pos.x,40,P.pos.z),cam:null,burn:false,jets:[],c:0,fov0:cam.fov};
   if(!beacon)buildBeacon();const BX=shipBoxes[DROPBOX];drop.bz=BX.z;
