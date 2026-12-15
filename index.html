@@ -174,8 +174,8 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 .lab.n{font:700 13px "Chakra Petch"}.lab.rl{fill:#ff8a5a}.lab.k{fill:#9fb8c8;font-size:9px}
 #fireC{fill:url(#rg);stroke:rgba(255,220,210,.75);stroke-width:3}
 #fireC.on{filter:brightness(1.4)}
-#rlC{fill:rgba(20,26,32,.7);stroke:rgba(140,200,240,.75);stroke-width:1.5}
-#rlC.on{fill:rgba(127,224,255,.4)}
+#rlC,#lkC{fill:rgba(20,26,32,.7);stroke:rgba(140,200,240,.75);stroke-width:1.5}
+#rlC.on,#lkC.on{fill:rgba(127,224,255,.4)}
 #abil{position:absolute;right:calc(var(--R) + 6px);bottom:8px;display:flex;gap:10px}
 .ab{position:relative;width:var(--A);height:var(--A);border-radius:50%;background:rgba(20,26,32,.65);border:0;padding:0;color:#fff;touch-action:none;cursor:pointer}
 .ab svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -327,6 +327,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pbs{display:flex;flex-direction:column;gap:8px}.pvol{display:flex;flex-direction:column;gap:4px}.pvh{font:700 12px "Zen Kaku Gothic New";color:var(--acc);letter-spacing:.2em}
 .pv{display:grid;grid-template-columns:64px 1fr 42px;align-items:center;gap:8px;font-weight:700;font-size:13px}.pv input{width:100%;accent-color:var(--acc);height:30px}.pv em{font:700 13px "Chakra Petch";font-style:normal;color:var(--acc);text-align:right}
 .pbtn.sm{min-height:40px;font-size:14px;margin-top:4px;justify-content:center}.pbtn.warn{border-color:#6a3020}.pbtn.warn.cf{background:#8a2a14;border-color:#ff5a1f;color:#fff}
+#rlB{right:12px;top:108px;width:56px;height:56px;z-index:6;pointer-events:auto;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center}#rlB svg{width:30px;height:30px;flex:none}#rlB.on{background:rgba(255,210,58,.45)}#rlB .kb{position:absolute;bottom:-6px;right:-4px;font:700 10px "Chakra Petch";background:#efe8da;color:#1a1410;border-radius:3px;padding:0 3px}@media (pointer:coarse){#rlB .kb{display:none}}
+#rlB.hide{display:none}#ring #lkC.lk{fill:rgba(255,59,42,.55)}
+#lock.man::before{border:2px solid #ff3b2a;border-radius:3px;animation:none;inset:-3px}#lock.man::after{content:"LOCK";position:absolute;left:50%;top:-18px;transform:translateX(-50%);font:700 10px "Chakra Petch";letter-spacing:.15em;color:#ff3b2a;text-shadow:0 1px 2px #000}
 #pauseW .pbtn{min-height:46px}#pauseW h2{font:700 32px "Chakra Petch";letter-spacing:.2em;margin:0 0 6px}
 .pbtn{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 16px;background:#2a2019;border:1px solid var(--line);color:var(--ink);font:700 16px "Zen Kaku Gothic New";cursor:pointer}.pbtn svg{width:24px;height:24px}.pbtn.main{background:var(--acc);color:#1a1410;border-color:var(--acc)}
 #sndH,#helpH{display:none!important}#pauseB{right:12px;top:52px;width:48px;height:48px;z-index:6;pointer-events:auto;touch-action:none;padding:0;display:flex;align-items:center;justify-content:center}#pauseB svg{width:26px;height:26px;flex:none}#gBack svg{width:22px;height:22px}
@@ -724,6 +727,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
   <button class="snd" id="sndH" aria-label="サウンド切替"></button>
   <button class="snd" id="helpH" aria-label="操作方法"><b>?</b></button>
   <button class="snd" id="pauseB" aria-label="メニュー（一時停止）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></button>
+  <button class="snd hide" id="rlB" aria-label="リロード"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span class="kb"></span></button>
   <div id="plh">画面を<b>クリック</b>するとマウスで視点操作（Escで一時停止）</div>
 </div>
 <div id="tut" class="hide"></div><div id="camNav" class="hide"><span class="ar l">◀</span><span class="hd"><i class="tc"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 11V4.5a1.5 1.5 0 0 1 3 0V10h.5V8.5a1.5 1.5 0 0 1 3 0V10h.5v-.5a1.5 1.5 0 0 1 3 0v5.8c0 3.7-2.6 6.2-6 6.2h-1c-2 0-3.3-.8-4.4-2.2L4.4 14.8a1.5 1.5 0 0 1 2.3-1.9L9 15.2z"/></svg></i><i class="ms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 3v6"/></svg></i></span><span class="ar r">▶</span><b class="tx"></b></div><div id="tutHi" class="hide"></div>
@@ -838,7 +842,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 <tr><td>画面右側をスライド</td><td>視点</td></tr>
 <tr><td>右下の大きな赤いボタン</td><td>全武装を一斉射撃（押したまま指を滑らせると視点も動く）</td></tr>
 <tr><td>赤いボタンの周りのボタン</td><td>各武装だけ使う</td></tr>
-<tr><td>赤いボタンの下</td><td>リロード</td></tr>
+<tr id="hlpRl"><td>赤いボタンの下</td><td>リロード</td></tr>
 <tr><td>左下の丸ボタン</td><td>ドライブ・ボディのアビリティ</td></tr>
 </table>
 <p class="hnote">照準は画面中央付近の敵に自動でロックします。胴体がその敵の方を向ききると正確に当たります。ビームは長押しでチャージ→離して照射。</p></div>
@@ -961,7 +965,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 /* FROST HARBOR opens by the clock: from 2026-12-11 17:00 JST production shows the map and downloads its models (decided when the page loads; a page left open past the time asks for a reload) */
 const HB_AT=Date.parse('2026-12-11T17:00:00+09:00'),HB_OPEN=Date.now()>=HB_AT;
-const WIP={replay:true,ion2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={lockon:true,replay:true,ion2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(WIP.wp2Models){WP.beam.n='Seraph';WP.beam.s='Seraph'}/* Solar Lance is renamed with its new model */
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(WIP.tar2Model)LEGS.spider.ty='6脚';
@@ -5853,7 +5857,7 @@ function multiKill(){const MK=MKC;if(now-MK.t>1.2)MK.n=0;MK.n++;MK.t=now;if(MK.n
   c.className='';void c.offsetWidth;c.innerHTML=`<small>${MK.n>=8?'殲滅':MK.n>=5?'なぎ倒し':'連続撃破'}</small>×${MK.n} KILL`;c.className='go'+(MK.n>=5?' hot':'');
   try{play('uiOk',{v:.35+Math.min(.3,MK.n*.03),rate:Math.min(1.8,.85+MK.n*.08)})}catch(e){}if(MK.n>=5)shake=Math.max(shake,.25)}
 let stage=1,sub=0,phase='ruins',clearT=0,slowT=0,hstopT=0,dying=[];
-let state='menu',wave=0,score=0,toSpawn=[],spawnT=0,waveT=0,shake=0,menuA=0,overT=0,now=0,lockT=null;
+let state='menu',wave=0,score=0,toSpawn=[],spawnT=0,waveT=0,shake=0,menuA=0,overT=0,now=0,lockT=null,LKM=null;/* LKM: the enemy locked by hand (lock button) */const LKON=!(WIP.lockon&&!window.HP_TEST);
 let camYaw=0,camPitch=.3,lookActive=0;
 const P={hov:0,so:0,ls:0,eng:null,pos:new V(),vel:new V(),y:0,vy:0,hp:1000,max:1000,ph:0,legA:0,dash:0,dashDir:new V(),bar:0,bhp:0,last:new V(0,0,1)};
 const AB={leg:{cd:0,act:0},body:{cd:0,act:0}};
@@ -5973,7 +5977,7 @@ function toast(t){$('toast').classList.remove('mi');$('toast').textContent=t;$('
 // MIMIR, the support AI, calls out boss attacks and openings in battle: her icon and name in a small comms box
 let mimiT=0,mimiH={};function mimi(t){const now=performance.now()/1000,ch=/チャンス|撃破|破壊|コア/.test(t);if(!ch&&(now-mimiT<3.2||now-(mimiH[t]||-99)<14))return;mimiT=now;mimiH[t]=now;const el=$('toast');el.classList.add('mi');el.innerHTML=`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`;el.style.opacity=1;toastT=2.4;play('uiComm',{v:.35})}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return 'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?`STAGE ${stage}-${sub}`:`STAGE ${stage}-BOSS`)}
-function placePlayer(x,z){P.unG=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null}
+function placePlayer(x,z){P.unG=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null;LKM=null;lkHud()}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
@@ -6067,7 +6071,7 @@ function bossStunCancel(e){if(e.kind==='colossus')return;const nm=eName(e);for(c
   for(let i=enemies.length-1;i>=0;i--){const o=enemies[i];if(o.type==='gmsl'){explode(o.m.position.clone(),2.5);dropWarn(o.warn);o.warn=null;scene.remove(o.m);enemies.splice(i,1);if(lockT===o)lockT=null}
     else if(o.type==='tentacle'&&o.par===e&&o.ts!=='back'&&!(o.hp<=0)){dropFx(o.wl);o.wl=null;o.ts='back';o.tt=0}}}
 function bossDown(){for(const e of enemies)if(e.type==='boss'&&e.chOn&&e.kind!=='colossus')return e;return null}
-function clearField(){flingClear();brkClear();MKC.n=0;NAP.length=0;GCH.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
+function clearField(){flingClear();brkClear();MKC.n=0;NAP.length=0;GCH.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;LKM=null;lkHud();for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null,TRY=null;/* TRY: the real loadout (JSON) while a not-owned part is being tried in the test range */
 function tryEnd(){if(!TRY)return;const T=JSON.parse(TRY);TRY=null;/* only the parts still not owned go back to what was mounted before */
@@ -6623,16 +6627,16 @@ function srowHTML(r){if(r.length===1)return `<div class="sgrp">${r[0]}</div>`;co
   if(ty==='r')return `<div class="srow"><span>${l}</span><input type="range" data-k="${k}" min="${r[3]}" max="${r[4]}" step="${r[5]}" value="${SET[k]}"><em id="sv_${k}">${SET[k]}${r[6]}</em></div>`;
   if(ty==='s')return `<div class="srow"><span>${l}</span><div class="seg">${r[3].map(([v,t])=>`<button data-k="${k}" data-v="${v}" class="${SET[k]===v?'on':''}">${t}</button>`).join('')}</div><em></em></div>`;
   return `<div class="srow"><span>${l}</span><div class="seg"><button class="tg${SET[k]?' on':''}" data-k="${k}" data-t="1">${SET[k]?'ON':'OFF'}</button></div><em></em></div>`}
-function kbHTML(){return `<div class="sgrp">キー割り当て</div><div class="kbh">変えたいキーを押してから、割り当てるキーを押してください（Esc：取り消し／Delete：空にする）</div>`+KBA.map(([a,l])=>`<div class="srow kbr2"><span>${l}</span><div class="kbs">${[0,1].map(i=>`<button class="kbb${kbCap&&kbCap.a===a&&kbCap.i===i?' on':''}" data-kb="${a}" data-ki="${i}">${kbCap&&kbCap.a===a&&kbCap.i===i?'キーを押す…':keyName(KB[a][i])}</button>`).join('')}</div><em></em></div>`).join('')+`<div class="srow"><span></span><div><button class="kbb" id="kbRst">キー割り当てを初期値に戻す</button></div><em></em></div>`}
+function kbHTML(){return `<div class="sgrp">キー割り当て</div><div class="kbh">変えたいキーを押してから、割り当てるキーを押してください（Esc：取り消し／Delete：空にする）</div>`+KBA.filter(([a])=>a!=='lock'||LKON).map(([a,l])=>`<div class="srow kbr2"><span>${l}</span><div class="kbs">${[0,1].map(i=>`<button class="kbb${kbCap&&kbCap.a===a&&kbCap.i===i?' on':''}" data-kb="${a}" data-ki="${i}">${kbCap&&kbCap.a===a&&kbCap.i===i?'キーを押す…':keyName(KB[a][i])}</button>`).join('')}</div><em></em></div>`).join('')+`<div class="srow"><span></span><div><button class="kbb" id="kbRst">キー割り当てを初期値に戻す</button></div><em></em></div>`}
 let kbCap=null;
 $('setList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='kbRst'){kbReset();kbSave();kbCap=null;renderSet();return}if(!b.dataset.kb)return;kbCap={a:b.dataset.kb,i:+b.dataset.ki};renderSet()});
 addEventListener('keydown',e=>{if(!kbCap)return;e.preventDefault();e.stopPropagation();const c=e.code;
   if(c!=='Escape'){if(c==='Delete'||c==='Backspace')KB[kbCap.a][kbCap.i]='';else{for(const [a] of KBA)for(let i=0;i<2;i++)if(KB[a][i]===c)KB[a][i]=KB[kbCap.a][kbCap.i]&&!(a===kbCap.a&&i===kbCap.i)?KB[kbCap.a][kbCap.i]:'';KB[kbCap.a][kbCap.i]=c}kbSave();helpKeys()}
   kbCap=null;renderSet()},true);
-function helpKeys(){const t=document.querySelector('#help .hcols table');if(!t)return;const K=a=>KB[a].filter(Boolean).map(c=>`<kbd>${keyName(c)}</kbd>`).join(' / ')||'—';
+function helpKeys(){{const r=$('hlpRl');if(r&&LKON)r.outerHTML='<tr><td>赤いボタンの下</td><td>ロックオン（ロック中にもう一度押すと対象を切り替え。倒すか大きく向きを変えると外れる）</td></tr><tr><td>右上（歯車の下）</td><td>リロード</td></tr>'}const t=document.querySelector('#help .hcols table');if(!t)return;const K=a=>KB[a].filter(Boolean).map(c=>`<kbd>${keyName(c)}</kbd>`).join(' / ')||'—';
   t.innerHTML=`<tr><td>${K('up')} ${K('left')} ${K('down')} ${K('right')}</td><td>移動</td></tr><tr><td><kbd>Esc</kbd> / ${K('pause')}</td><td>一時停止（メニュー）</td></tr><tr><td>マウス</td><td>視点（最初に画面をクリック。<kbd>Esc</kbd>で解除）</td></tr>
 <tr><td>${K('turnL')} ${K('turnR')}</td><td>視点を左右に旋回（マウスなしでも可）</td></tr><tr><td>左クリック / ${K('fire')}</td><td>全武装を一斉射撃</td></tr><tr><td>右クリック</td><td>右腕の武装だけ使う（シールドのガードにも）</td></tr>
-<tr><td>${['w1','w2','w3','w4'].map(K).join(' ')}</td><td>各スロットの武装だけ使う（左腕・右腕・左肩・右肩）</td></tr><tr><td>${K('reload')}</td><td>リロード</td></tr><tr><td>${K('leg')}</td><td>ドライブのアビリティ（Thruster・Jump・Anchor など）</td></tr>
+<tr><td>${['w1','w2','w3','w4'].map(K).join(' ')}</td><td>各スロットの武装だけ使う（左腕・右腕・左肩・右肩）</td></tr><tr><td>${K('reload')}</td><td>リロード</td></tr>${LKON?`<tr><td>${K('lock')}</td><td>ロックオン（ロック中にもう一度押すと対象を切り替え）</td></tr>`:''}<tr><td>${K('leg')}</td><td>ドライブのアビリティ（Thruster・Jump・Anchor など）</td></tr>
 <tr><td>${K('body')}</td><td>背部アビリティ</td></tr><tr><td>${K('help')}</td><td>この画面を開く／閉じる（ゲーム中は一時停止）</td></tr><tr><td colspan="2" style="color:var(--dim)">キーは 設定 → キー割り当て で変更できます</td></tr>`}
 /* Tripo models are test-build only for now (WIP): the credit names Tripo only on the test build until they go public */
 function supHTML(){return `<div class="sgrp">ご支援</div><div class="srow"><span>開発を応援する</span><div><a class="sup" href="https://ofuse.me/820d068b" target="_blank" rel="noopener">OFUSEで支援する ↗</a></div><em></em></div>${FORM.action?`<div class="srow"><span>バグ報告・要望</span><div><a class="sup" href="#" id="fqOpen">お問い合わせ</a></div><em></em></div>`:''}<div class="srow"><span>制作者のX</span><div><a class="sup" href="https://x.com/Negi_RLabo" target="_blank" rel="noopener">@Negi_RLabo ↗</a></div><em></em></div>`
@@ -7258,14 +7262,14 @@ $('again').addEventListener('click',openGarage);
 // ===== key bindings (two slots per action, saved in rg_keys; Esc always pauses) =====
 const KBA=[['up','前進',['KeyW','ArrowUp']],['down','後退',['KeyS','ArrowDown']],['left','左へ移動',['KeyA','']],['right','右へ移動',['KeyD','']],['turnL','視点を左に旋回',['KeyQ','ArrowLeft']],['turnR','視点を右に旋回',['KeyE','ArrowRight']],
   ['fire','全武装で射撃',['KeyF','']],['w1','スロット1の武装',['Digit1','']],['w2','スロット2の武装',['Digit2','']],['w3','スロット3の武装',['Digit3','']],['w4','スロット4の武装',['Digit4','']],
-  ['reload','リロード',['KeyR','']],['leg','ドライブのアビリティ',['ShiftLeft','Space']],['body','背部アビリティ',['KeyG','']],['pause','一時停止',['KeyP','']],['help','操作方法',['KeyH','']]];
+  ['reload','リロード',['KeyR','']],['lock','ロックオン（もう一度で対象切替）',['KeyT','']],['leg','ドライブのアビリティ',['ShiftLeft','Space']],['body','背部アビリティ',['KeyG','']],['pause','一時停止',['KeyP','']],['help','操作方法',['KeyH','']]];
 const KB={};function kbReset(){for(const [a,,d] of KBA)KB[a]=d.slice()}kbReset();try{const sv=JSON.parse(localStorage.getItem('rg_keys')||'null');if(sv)for(const a in sv)if(KB[a])KB[a]=sv[a]}catch(e){}
 function kbSave(){try{localStorage.setItem('rg_keys',JSON.stringify(KB))}catch(e){}}
 const kd=a=>KB[a][0]&&keys[KB[a][0]]||KB[a][1]&&keys[KB[a][1]];const kis=(a,c)=>!!c&&KB[a].includes(c);
 function keyName(c){if(!c)return '—';const m={Space:'Space',ShiftLeft:'左Shift',ShiftRight:'右Shift',ControlLeft:'左Ctrl',ControlRight:'右Ctrl',AltLeft:'左Alt',AltRight:'右Alt',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Tab:'Tab',Enter:'Enter',CapsLock:'CapsLock',Backquote:'`',Minus:'-',Equal:'=',BracketLeft:'[',BracketRight:']',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Backslash:'\\'};
   return m[c]||c.replace(/^Key|^Digit/,'').replace(/^Numpad/,'テンキー')}
 const WK=['w1','w2','w3','w4'];
-addEventListener('keydown',e=>{if(kbCap)return;if(e.repeat){keys[e.code]=true;return}keys[e.code]=true;if(kis('help',e.code)){toggleHelp();return}if(kis('pause',e.code)||e.code==='Escape'){if(state==='play'){pauseGame();return}if(state==='pause'){resumeGame();return}}if(state!=='play')return;if(kis('reload',e.code))reloadAll();if(kis('leg',e.code))useLeg();if(kis('body',e.code))useBody()});
+addEventListener('keydown',e=>{if(kbCap)return;if(e.repeat){keys[e.code]=true;return}keys[e.code]=true;if(kis('help',e.code)){toggleHelp();return}if(kis('pause',e.code)||e.code==='Escape'){if(state==='play'){pauseGame();return}if(state==='pause'){resumeGame();return}}if(state!=='play')return;if(kis('reload',e.code))reloadAll();if(LKON&&kis('lock',e.code))lockPress();if(kis('leg',e.code))useLeg();if(kis('body',e.code))useBody()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const cv=$('c');
 cv.addEventListener('mousedown',e=>{if(state!=='play')return;if(document.pointerLockElement!==cv){try{const p=cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{plFail=true;plHint()})}catch(err){plFail=true;plHint()}setTimeout(()=>{if(document.pointerLockElement!==cv&&state==='play'){plFail=true;plHint()}},600)}if(e.button===0)mb=true;if(e.button===2)mb2=true});
@@ -7323,6 +7327,7 @@ function gaugeUpdate(){if(!gRefs.length)return;arms.forEach((a,i)=>{const r=gRef
   const tx=$('gt'+i);if(tx.textContent!==t)tx.textContent=t;tx.style.fill=col})}
 // fire-button silhouettes per weapon (24x24, white): gatlings = three rounds side by side, cannon = one big shell, missiles = a missile, ...
 const B3=x=>`<path d="M${x} 21V10.5c0-3 1.5-6 2.25-7.5.75 1.5 2.25 4.5 2.25 7.5V21z"/><rect x="${x-.3}" y="21" width="5.1" height="1.6" rx=".4"/>`;
+const LK_IC='<path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><circle cx="12" cy="12" r="3.2" fill="#fff" stroke="none"/>';
 const WSIL={
   bullets:B3(3.2)+B3(9.75)+B3(16.3),
   shell:'<path d="M7.5 21V10c0-4 2.5-7.5 4.5-8.5 2 1 4.5 4.5 4.5 8.5v11z"/><rect x="6.8" y="21" width="10.4" height="2" rx=".5"/><rect x="7.5" y="15" width="9" height="1.4" fill="#0006"/>',
@@ -7353,14 +7358,17 @@ function buildButtons(){
     ringRefs.push({a0,a1})});
   svg+=`<circle class="hit" id="fireC" cx="${RC}" cy="${RC}" r="${FR}"/><g class="kbt" transform="translate(${RC-22} ${RC+12})"><rect x="0" y="0" width="13" height="19" rx="6.5" fill="#efe8da" stroke="#2a2a2a" stroke-width="1"/><path d="M.5 7.5V6.5A6 6 0 0 1 6.5 .5V7.5Z" fill="#ffd23a" stroke="#2a2a2a" stroke-width=".8"/><line x1="6.5" y1="7.5" x2="6.5" y2="1" stroke="#2a2a2a" stroke-width=".8"/><line x1=".5" y1="7.5" x2="12.5" y2="7.5" stroke="#2a2a2a" stroke-width=".8"/></g><text class="kbt" x="${RC-2}" y="${RC+25}" style="text-anchor:start;fill:#fff;font-size:11px">/</text><rect class="kbt kbr" x="${RC+6}" y="${RC+15}" width="16" height="13" rx="3"/><text class="kbt" x="${RC+14}" y="${RC+24.5}">${keyName(KB.fire[0])}</text>`;
   const hasGun=arms.some(a=>a.W.kind==='gun');
-  if(hasGun){const [a0,a1]=RL,ry=RC+(R1+R2)/2;svg+=`<path class="hit" id="rlC" d="${arcP(R1,R2,a0,a1)}"/><rect class="kbt kbr" x="${RC-7}" y="${ry+12}" width="14" height="12" rx="3"/><text class="kbt" x="${RC}" y="${ry+21.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-12} ${ry-12}) scale(.4)" style="color:#fff;pointer-events:none">${IC.reload}</g>`}
+  /* the bottom slot: the lock-on button (lock test), or reload as before; with lock-on, reload moves to the top right (#rlB) so a full-fire thumb can't hit it */
+  if(LKON){const [a0,a1]=RL,ry=RC+(R1+R2)/2;svg+=`<path class="hit" id="lkC" d="${arcP(R1,R2,a0,a1)}"/><rect class="kbt kbr" x="${RC-7}" y="${ry+12}" width="14" height="12" rx="3"/><text class="kbt" x="${RC}" y="${ry+21.5}">${keyName(KB.lock[0])}</text><g transform="translate(${RC-11} ${ry-13}) scale(.92)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" style="pointer-events:none">${LK_IC}</g>`}
+  else if(hasGun){const [a0,a1]=RL,ry=RC+(R1+R2)/2;svg+=`<path class="hit" id="rlC" d="${arcP(R1,R2,a0,a1)}"/><rect class="kbt kbr" x="${RC-7}" y="${ry+12}" width="14" height="12" rx="3"/><text class="kbt" x="${RC}" y="${ry+21.5}">${keyName(KB.reload[0])}</text><g transform="translate(${RC-12} ${ry-12}) scale(.4)" style="color:#fff;pointer-events:none">${IC.reload}</g>`}
   svg+='</svg>';
   $('ring').innerHTML=svg;
   hold($('fireC'),v=>inp.all=v,true);
   {const hc=arms.map(()=>0);let lg={s:[],t:-1e9};const setW=(j,d)=>{hc[j]=Math.max(0,hc[j]+d);inp.w[j]=hc[j]>0;const el=$('sg'+j);if(el)el.classList.toggle('on',hc[j]>0)};
    // 武器ボタンを短い間隔(0.35秒以内)で続けて押すと、直前に押した武器も一緒に撃ち続ける（2スロットだけ同時射撃など）
    arms.forEach((a,i)=>{let grp=null;hold($('sg'+i),v=>{const t=performance.now();if(v){grp=(t-lg.t<350?lg.s.filter(j=>j!==i):[]).concat(i);lg={s:grp,t};grp.forEach(j=>setW(j,1))}else if(grp){grp.forEach(j=>setW(j,-1));lg={s:grp,t};grp=null}},true)})}
-  if(hasGun)tap($('rlC'),reloadAll);
+  if(LKON){tap($('lkC'),lockPress);lkHud();const rb=$('rlB');rb.classList.toggle('hide',!hasGun);rb.querySelector('.kb').textContent=keyName(KB.reload[0]);if(!rb.dataset.on){rb.dataset.on=1;tap(rb,()=>{if(state==='play')reloadAll()})}}
+  else if(hasGun)tap($('rlC'),reloadAll);
   const ab=$('abil');ab.innerHTML='';abBtns=[];
   for(const [k,def,fn] of [['leg',LEGS[cfg.G].ab,useLeg],['body',ABIL[cfg.A],useBody]]){
     const b=document.createElement('button');b.className='ab';
@@ -7373,7 +7381,7 @@ function buildButtons(){
 const tv=new V(),t2=new V(),t3=new V(),camPos=new V(),fw=new V(),rt=new V(),up=new V(0,1,0);
 function segHit(a,b,c,r){const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;let t=((c.x-a.x)*dx+(c.y-a.y)*dy+(c.z-a.z)*dz)/(dx*dx+dy*dy+dz*dz||1);t=Math.max(0,Math.min(1,t));const ex=a.x+dx*t-c.x,ey=a.y+dy*t-c.y,ez=a.z+dz*t-c.z;return ex*ex+ey*ey+ez*ez<r*r}
 const _ap=new V(),_aq=new THREE.Quaternion();
-function aimDir(from,tgt,out,a){if(a&&a.mz){a.mz.getWorldDirection(out);return out}if(tgt){out.copy(tgt.m.position).sub(from);const ty=Math.atan2(out.x,out.z),dy=Math.abs(((ty-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI);if(dy<.2)return out.normalize();const hd=Math.hypot(out.x,out.z),uy=upper.rotation.y;return out.set(Math.sin(uy)*hd,out.y,Math.cos(uy)*hd).normalize()}const uy=upper.rotation.y;t3.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60);return out.copy(t3).sub(from).normalize()}
+function aimDir(from,tgt,out,a){if(a&&a.mz){a.mz.getWorldDirection(out);return out}if(tgt){out.copy(tgt.m.position).sub(from);const ty=Math.atan2(out.x,out.z),dy=Math.abs(((ty-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI);if(dy<(LKON&&!LKM?.1:.2))return out.normalize();const hd=Math.hypot(out.x,out.z),uy=upper.rotation.y;return out.set(Math.sin(uy)*hd,out.y,Math.cos(uy)*hd).normalize()}const uy=upper.rotation.y;t3.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60);return out.copy(t3).sub(from).normalize()}
 function fireBullet(from,dir,spread,vel,dmg,scale){
   dir.x+=(rnd()-.5)*spread*2;dir.y+=(rnd()-.5)*spread;dir.z+=(rnd()-.5)*spread*2;dir.normalize();
   const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.nap=0;b.blu=0;b.pl=0;if(b.vis){b.vis.visible=false;b.vis=null}b.m.material=bMat;b.m.geometry=bGeo;b.am=null;b.spl=0;b.fo=curFo;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
@@ -8031,6 +8039,21 @@ function lockCap(){let c=0;for(const a of arms){if(a.W.msl&&!(a.rl>0))c+=a.ammo;
 function mslPick(c){let b=null,br=-1e9;for(const e of c){const r=e.hp-(e.inc||0);if(r>br){br=r;b=e}}return b}
 function mslSet(m,e){if(m.it)m.it.inc=Math.max(0,(m.it.inc||0)-(m.dmg||90));m.tgt=e;m.it=e||null;if(e)e.inc=(e.inc||0)+(m.dmg||90)}
 function lockedN(){let n=0;for(const l of locks)if(l.done)n++;return n}
+/* ===== manual lock-on (test only while WIP.lockon) =====
+   the lock button locks the enemy nearest the middle of the view; it then holds until that enemy is destroyed or the camera turns
+   more than LK_OFF away from it. Pressing again while locked moves to the next enemy to the right (wraps round). While nothing is
+   locked by hand the light auto-lock picks targets as before, with a weaker pull (aimYM / tsc). */
+const LK_ON=40*Math.PI/180,LK_OFF=75*Math.PI/180;
+const aimYM=()=>LKON&&!LKM?.15:.3;/* how far (rad) the arms may swing sideways toward the target: auto 8.6°, hand lock 17° */
+function lkAng(e){const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z;return Math.abs(((Math.atan2(dx,dz)-camYaw+Math.PI)%TAU+TAU)%TAU-Math.PI)}
+function lockPress(){if(state!=='play')return;
+  const C=enemies.filter(e=>!e.hid&&!(e.mat>0)&&e.type!=='gmsl'&&lkAng(e)<LK_ON&&Math.hypot(e.m.position.x-P.pos.x,e.m.position.z-P.pos.z)<110);
+  if(!C.length){if(!LKM)toast('ロックできる敵がいません');return}
+  const sa=e=>{const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z;return((Math.atan2(dx,dz)-camYaw+Math.PI)%TAU+TAU)%TAU-Math.PI};
+  let nx;if(LKM&&enemies.includes(LKM)){/* next one to the right on screen (the yaw offset falls to the right), wrapping round */C.sort((a,b)=>sa(b)-sa(a));const s0=sa(LKM),k=C.findIndex(e=>e!==LKM&&sa(e)<s0);nx=k>=0?C[k]:C.find(e=>e!==LKM);if(!nx){toast('ほかにロックできる敵がいません');return}}
+  else{let bs=1e9;for(const e of C){const d=Math.hypot(e.m.position.x-P.pos.x,e.m.position.z-P.pos.z),v=lkAng(e)*40+d*.25;if(v<bs){bs=v;nx=e}}}
+  LKM=nx;lockT=nx;lkHud();play('chak',{v:.7,rate:1.6,lim:120});play('servo',{v:.35,rate:1.6,lim:120})}
+function lkHud(){const l=$('lock');if(l)l.classList.toggle('man',!!LKM);const b=$('lkC');if(b)b.classList.toggle('lk',!!LKM)}
 function lockTargets(){return locks.filter(l=>l.done&&enemies.includes(l.e)).map(l=>l.e)}
 function lockOK(e){if(!enemies.includes(e)||e.mat>0||e.hid)return false;tv.copy(e.m.position);tv.y+=e.r*.4;const d=tv.distanceTo(cam.position);if(d>127)return false;t2.copy(tv).sub(cam.position).divideScalar(d);cam.getWorldDirection(t3);return t2.dot(t3)>(U.mR?.78:.9)}
 function losOK(e){const c=cam.position,p=e.m.position;for(const b of blds){if(segBox(c.x,c.y,c.z,p.x,p.y+e.r*.5,p.z,b)<.97)return false}return true}
@@ -8292,7 +8315,7 @@ function updateArms(dt,tgt){
     if(a.ap){if(a.ap.rotation.order!=='YXZ')a.ap.rotation.order='YXZ';let ty=0,tp=0;
       if(W.kind!=='shield'&&W.kind!=='saw'&&armOK(a)){if(tgt&&enemies.includes(tgt))_ap.copy(tgt.m.position);else{const uy=upper.rotation.y;_ap.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60)}
         a.ap.getWorldPosition(t3);_ap.sub(t3);a.g.getWorldQuaternion(_aq);_ap.applyQuaternion(_aq.invert());
-        ty=Math.max(-.3,Math.min(.3,Math.atan2(_ap.x,_ap.z)));tp=Math.max(-.45,Math.min(1.1,Math.atan2(_ap.y,Math.hypot(_ap.x,_ap.z))))}
+        {const ym=aimYM();ty=Math.max(-ym,Math.min(ym,Math.atan2(_ap.x,_ap.z)))}tp=Math.max(-.45,Math.min(1.1,Math.atan2(_ap.y,Math.hypot(_ap.x,_ap.z))))}
       const rr=(W.tr||200)*Math.PI/180*dt*(W.kind==='beam'&&a.fireT>0?.12:1);a.ap.rotation.y+=Math.max(-rr,Math.min(rr,ty-a.ap.rotation.y));a.ap.rotation.x+=Math.max(-rr,Math.min(rr,-tp-a.ap.rotation.x))}
     if(W.kind==='gun'){
       if(a.brl){a.kick=Math.max(0,(a.kick||0)-dt*2.6);a.brl.position.z=1.2-.75*Math.min(1,a.kick*1.6)*(a.kick>.62?1:a.kick/.62);if(a.sbrl)a.sbrl.position.z=(a.brl.position.z-1.2)/a.sculpt.scale.z}
@@ -8485,9 +8508,10 @@ let TKF=0;function update(dt){TKF++;
   // threat-weighted lock: nearer & in-front wins, close-in enemies win even off-centre, walls penalise
   const los=e=>{for(const pr of props){if(pr.alive&&pr!==e.pr&&segBox(P.pos.x,P.y+3,P.pos.z,e.m.position.x,e.m.position.y,e.m.position.z,pr)<1)return false}for(const b of blds){if(segBox(P.pos.x,P.y+3,P.pos.z,e.m.position.x,e.m.position.y,e.m.position.z,b)<1)return false}return true};
   const tsc=e=>{if(e.mat>0||e.hid)return 1e9;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz),c=(dx*fw.x+dz*fw.z)/(d||1);
-    if(d>110||c<(d<18?.85:.96))return 1e9;let sc=d*(1+(1-c)*1.3);if(d<30)sc*=.55;if(e.type==='drone'&&d<40)sc*=.7;if(!los(e))sc*=4;return sc};
+    if(d>110||c<(LKON?(d<18?.94:.975):(d<18?.85:.96)))return 1e9;let sc=d*(1+(1-c)*1.3);if(d<30)sc*=LKON?.8:.55;if(e.type==='drone'&&d<40)sc*=.7;if(!los(e))sc*=4;return sc};
   P.lkT=(P.lkT||0)-dt;
-  if(P.lkT<=0||!lockT||!enemies.includes(lockT)){P.lkT=.15;let best=null,bs=1e9;for(const e of enemies){const v=tsc(e);if(v<bs){bs=v;best=e}}
+  /* manual lock-on: holds until the target dies or the camera turns well away from it */if(LKM&&(!enemies.includes(LKM)||LKM.hid||LKM.mat>0||lkAng(LKM)>LK_OFF||Math.hypot(LKM.m.position.x-P.pos.x,LKM.m.position.z-P.pos.z)>150)){LKM=null;lkHud();play('servo',{v:.35,rate:.8,lim:120})}
+  if(LKM)lockT=LKM;else if(P.lkT<=0||!lockT||!enemies.includes(lockT)){P.lkT=.15;let best=null,bs=1e9;for(const e of enemies){const v=tsc(e);if(v<bs){bs=v;best=e}}
     const cur=lockT&&enemies.includes(lockT)?tsc(lockT):1e9;if(cur>=1e9)lockT=best;else if(best&&bs<cur*.8)lockT=best}
   /* the upper body follows the camera; only the arms swing a little toward the lock (aim assist kept light) */const tgt=lockT,aimY=camYaw;
   {let dy=((aimY-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;const mx=BODY[cfg.B].turn*(P.tm||1)*Math.PI/180*(U.trn||1)*(stowed()?STOW.trn:1)*dt;upper.rotation.y+=Math.max(-mx,Math.min(mx,dy))}
@@ -9086,7 +9110,7 @@ function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(sh
   for(let k=0;k<18;k++){const q=debris[dbi++%debris.length];q.m.position.set(p.x+(rnd()-.5)*2,.4,p.z+(rnd()-.5)*2);const an=rnd()*TAU,sp=7+rnd()*9;q.v.set(Math.cos(an)*sp,6+rnd()*9,Math.sin(an)*sp);q.av.set(rnd()*12,rnd()*12,rnd()*12);q.life=2+rnd();q.m.scale.set(.15+rnd()*.35,.12+rnd()*.25,.15+rnd()*.35);q.m.visible=true}
   spark(tv.set(p.x,.3,p.z),18,10);boomL.position.set(p.x,2,p.z);boomL.intensity=Math.max(boomL.intensity,5);
   for(const e of enemies.slice()){if(e.m.position.distanceTo(p)<12){e.hp-=300;if(e.hp<=0)kill(e)}}}
-let camSide=0;/* -1..1: the camera slides to the side the machine is strafing to (straight = right behind it), so the arm weapons on that side show */const SHO_X=3.1,CAMD0=12,CAMD=()=>CAMD0*(SET.camd||100)/100;/* CAMD: how far behind the machine the camera sits (10.5 -> 12 when the new, bigger models came in) */// 肩越しカメラ：自機を画面左寄りに置き、右肩の後ろから見る
+let camSide=0;/* -1..1: the camera slides to the side the machine is strafing to (straight = right behind it), so the arm weapons on that side show */const SHO_X=3.1,CAMD0=12,CAMD=()=>CAMD0*(SET.camd||100)/100;/* CAMD: how far behind the machine the camera sits (10.5 -> 12 when the new, bigger models came in) */// 追従カメラ：基本は真後ろ。横に動くと、動いた側へカメラが寄る（camSide）
 function camUpdate(dt){
   if(state!=='menu'&&cam.zoom!==1){cam.zoom=1;cam.updateProjectionMatrix()}
   if(state==='demo'&&demo){demoCam(dt);return}
