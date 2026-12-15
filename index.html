@@ -9094,7 +9094,8 @@ function camUpdate(dt){
     // 1カメ：コンテナの中で機体の後ろ → 床が開いて一緒に落ちる → 着地してそのままプレイ視点へ
     const U=dropPod.userData,pz=d.t<d.T0?ship.position.z+d.bz:P.pos.z,py=d.py,h=d.hm||6;
     const pc=t3.set(P.pos.x+1.1,py+h*.74,pz+U.cz),pl=(d.pl||(d.pl=new V())).set(P.pos.x-.3,py+h*.6,pz+U.D*.5);
-    if(d.t<d.T0){const k=sm(d.t/d.T0);pc.z+=1.4*k;pc.y-=.25*k;cam.position.copy(pc);d.look.copy(pl);d.look.y-=1.2*sm((d.t-d.T0+.8)/.8)}
+    if(d.t<d.T0){const k=sm(d.t/d.T0);pc.z+=1.4*k;pc.y-=.25*k;cam.position.copy(pc);d.look.copy(pl);d.look.y-=1.2*sm((d.t-d.T0+.8)/.8);
+      /* the ship is under way: the bay jolts twice a second-ish, "gatan, gatan" (two knocks 0.17 s apart, then a pause), scaled by the screen-shake setting */{let j=0;const ph=d.t%1.05;for(const tb of[.2,.37]){const u=ph-tb;if(u>0)j+=Math.exp(-u*13)*Math.sin(u*42)*(tb<.3?1:.75)}j*=.18*(SET.shake==null?1:SET.shake/100);cam.position.y+=j;cam.position.x+=j*.35;d.look.y+=j*.4}}
     else if(!d.imp){const r=d.t-d.T0,f=sm((r-.06)/.55),g=sm(r/.5);tv.set(mp.x+.6,mp.y+h+3.2,mp.z-4.8);/* the camera lingers a beat in the bay, then dives after the machine */
       pc.z+=1.4;pc.y-=.25;cam.position.lerpVectors(pc,tv,f);
       t2.set(mp.x,mp.y+h*.45,mp.z+2);tv.set(P.pos.x,0,P.pos.z+5);t2.lerp(tv,sm((r-.35)/.9));pl.y-=1.2;d.look.lerpVectors(pl,t2,g)}
