@@ -1143,9 +1143,9 @@ function mkIon(c=0){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),LQ=GL(
    + rail supports (the user's pick). c=1: the rails closed together (as while reloading) */
 function mkGauss(c=0,tp=0,bg=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40c8ff),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024,.55,.5),MG=M(0x6b5a3a,.6,.2),D=c?.105:.17;
  if(!bg){box(R,.34,.4,1.0,G,0,0,.35,0,0,0,.06);box(R,.26,.32,.62,DK,0,-.03,-.4,0,0,0,.05);box(R,.36,.05,.8,P.O,0,.22,.35);box(R,.2,.12,.5,DK,0,.27,.55,0,0,0,.03)}
- else{/* bg=1 (the user's ask 2026-12-15): the receiver the rails attach to made bigger, with one glowing strip on each side (the user: one is enough) */
+ else{/* bg=1 (the user's ask 2026-12-15): the receiver the rails attach to made bigger, with one glowing strip on each side (the user: one is enough, set high) */
   box(R,.48,.58,1.2,G,0,0,.25,0,0,0,.07);box(R,.3,.36,.62,DK,0,-.03,-.62,0,0,0,.05);box(R,.5,.05,.95,P.O,0,.31,.27);box(R,.24,.12,.55,DK,0,.38,.45,0,0,0,.03);
-  for(const sx of[-1,1])box(R,.02,.035,.9,BL,sx*.245,0,.3)}
+  for(const sx of[-1,1])box(R,.02,.035,.9,BL,sx*.245,.17,.3)}
  for(const sd of[1,-1]){const y=sd*D;if(!tp){box(R,.1,.2,2.6,G,0,y,2.15,0,0,0,.02);box(R,.11,.02,2.5,BL,0,y-sd*.1,2.15);box(R,.14,.12,.12,DK,0,y,3.42,0,0,0,.02)}
   else{/* tip cut on a slant (the user's ask 2026-12-15): tp=1 the inner edge (slit side) reaches further, tp=2 the outer edge does. The cut replaces the muzzle block */
    const yi=y-sd*.1,yo=y+sd*.1,zi=tp===1?3.7:3.25,zo=tp===1?3.25:3.7;add(R,wdG(.1,[[.85,yo],[.85,yi],[zi,yi],[zo,yo]],.02),G);const ze=Math.min(zi,zo)-.05;box(R,.11,.02,ze-.9,BL,0,yi,(ze+.9)/2)}for(const z of[1.5,2.4])cyl(R,.07,.07,.13,MG,0,y-sd*.02,z,0,0,Math.PI/2,16)}
