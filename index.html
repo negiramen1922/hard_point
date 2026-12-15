@@ -104,6 +104,7 @@ canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:
 #banner.ch{color:#ffe14a;text-shadow:0 0 18px rgba(255,220,60,.8)}#banner.dg{color:#ff4a3a;text-shadow:0 0 20px rgba(255,40,20,.9)}
 @keyframes ban{0%{opacity:0;transform:scale(1.4)}15%{opacity:1;transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 #toast{position:absolute;top:19%;left:0;right:0;text-align:center;font:700 16px "Zen Kaku Gothic New";color:#ff8a60;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px #000}
+#lchM{position:fixed;top:19%;left:0;right:0;text-align:center;font:700 16px "Zen Kaku Gothic New";color:#ff8a60;opacity:0;transition:opacity .2s;pointer-events:none;z-index:5}#lchM .miB{display:inline-flex;align-items:center;gap:6px;background:rgba(8,20,24,.6);border-left:2px solid #7fe0ff;padding:2px 9px 2px 2px;border-radius:3px}#lchM .miB svg{width:22px;height:22px;border-radius:2px;display:block}#lchM .miB b{font:700 10px "Chakra Petch",sans-serif;color:#7fe0ff;letter-spacing:.08em;margin-right:6px}
 #toast.mi{text-shadow:none;pointer-events:none}#toast .miB{display:inline-flex;align-items:center;gap:6px;max-width:min(440px,70vw);background:rgba(8,20,24,.6);border-left:2px solid #7fe0ff;padding:2px 9px 2px 2px;border-radius:3px;text-align:left}#toast .miB svg{width:22px;height:22px;flex:none;border-radius:2px;display:block}#toast .miB b{font:700 10px "Chakra Petch",sans-serif;color:#7fe0ff;letter-spacing:.08em;margin-right:6px}#toast .miB>span{color:#eef8fa;font-size:13px;line-height:1.3}@media (max-height:500px){#toast.mi{top:26%}#toast .miB svg{width:18px;height:18px}#toast .miB>span{font-size:11px}#toast .miB b{font-size:9px}}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px #c0140a;opacity:0;transition:opacity .25s}
 #speed{position:fixed;inset:-20%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,0) 0deg 2.6deg,rgba(235,240,255,.22) 2.6deg 3deg);-webkit-mask:radial-gradient(circle,transparent 28%,#000 62%);mask:radial-gradient(circle,transparent 28%,#000 62%)}
@@ -3397,6 +3398,8 @@ const DEF=[
  ['land',2,1.4,(c,o)=>{const b=chain(c,o,1.6,1.2,.22,2200),t=.005;eO(c,b,t,{f:85,f1:24,v:1,d:.4});eN(c,b,t,{buf:bB,type:'lowpass',f:600,f1:100,v:1,d:.45});modal(c,b,t,200*vr(.06),.35,.8);eN(c,b,t+.05,{type:'highpass',f:4000,v:.1,a:.05,d:.3})}],
  ['thrust',2,1.4,(c,o)=>{const b=chain(c,o,1.7,1.3,.25,3000),t=.005,fl=c.createGain();fl.gain.value=.75;fl.connect(b);const lf=c.createOscillator();lf.frequency.value=26;const lg=c.createGain();lg.gain.value=.25;lf.connect(lg);lg.connect(fl.gain);lf.start(0);
    eN(c,fl,t,{buf:bB,type:'lowpass',f:220,f1:2600,fd:.12,v:1,a:.02,h:.1,d:.5});eN(c,fl,t,{f:1500,q:.5,v:.45,a:.02,d:.4});eO(c,b,t,{f:90,f1:40,v:.8,d:.18})}],
+ ['dropRel',1,1.4,(c,o)=>{const b=chain(c,o,1.3,.9,.2,4000),t=.01;eO(c,b,t,{f:110,f1:48,v:.8,d:.14});eN(c,b,t,{f:1500,q:1.2,v:.4,d:.05});eN(c,b,t+.02,{buf:bB,type:'bandpass',f:220,f1:90,fd:.4,q:1,v:.7,a:.01,h:.1,d:.2});eN(c,b,t+.06,{type:'highpass',f:2600,v:.28,a:.02,h:.25,d:.35})}],
+ ['dropWind',1,2.8,(c,o)=>{const b=chain(c,o,1.1,.8,.1,5000),t=.01;eN(c,b,t,{type:'bandpass',f:420,f1:1500,fd:1.9,q:.9,v:.75,a:.5,h:1.3,d:.45});eN(c,b,t,{type:'highpass',f:2800,v:.22,a:.7,h:1.1,d:.4})}],
  ['missile',3,1.3,(c,o)=>{const b=chain(c,o,1.4,1.2,.3,3500),t=.005;eN(c,b,t,{type:'highpass',f:1500,v:.6,d:.01});eO(c,b,t,{f:140,f1:60,v:.6,d:.08});eN(c,b,t,{f:350,f1:3200,fd:.5,q:1,v:.7,a:.03,d:.5});eN(c,b,t,{type:'highpass',f:4000,v:.2,a:.05,d:.6})}],
  /* Solar Lance: a charge whine, then a heavy 'ドォン' and a low beam that rumbles on (also used, slower, when a boss fires its big beam) */
  ['beamFire',2,2.8,(c,o)=>{const b=chain(c,o,2,2.2,.4,4000,[[.25,.25,1800],[.5,.12,1200]]),t=.004;for(const m of[1,1.5])eO(c,b,t,{f:300*m,f1:1600*m,fd:.45,v:.08,a:.4,d:.02});eN(c,b,t,{f:500,f1:4000,fd:.45,q:3,v:.15,a:.42,d:.02});const T=t+.45;
@@ -6531,7 +6534,17 @@ $('sdDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('sdGo').addEventListener('click',()=>{if(SS.m)launch(1,SS.m)});
 $('sdAll').addEventListener('click',()=>{if(SS.m)openRank(SS.m,DIF)});
 $('ssBack').addEventListener('click',()=>{if(SS.m){openStages(ssFrom);return}$('stsel').classList.add('hide')});
-function launch(n,map){if(map&&!mapRel(map))return;play('uiSortie',{v:.8});endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});sortie(n)}
+/* sortie from the hangar: the lift carries the mech up while Mimi counts down, then black and the drop (skippable with a tap) */
+let LCH=null;function mimiNow(t){mimiT=0;mimiH[t]=0;mimi(t)}
+/* the hangar has no HUD (Mimi's toast lives in it): the countdown gets its own line, styled the same */
+function lchSay(t){let el=$('lchM');if(!el){el=document.createElement('div');el.id='lchM';document.body.appendChild(el)}el.innerHTML=t?`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`:'';el.style.opacity=t?1:0;if(t)play('uiComm',{v:.35})}
+function launchSeq(fn){LCH={t:0,fn,c:0,f:0};try{play('hgLift',{v:.3})}catch(e){}}
+function lchTick(dt){const L=LCH;L.t+=dt;const sm=x=>{x=cl(x,0,1);return x*x*(3-2*x)},rise=sm((L.t-.25)/1.9)*9;if(HG.pf)HG.pf.position.y=HG.y+rise;mech.position.y+=rise;
+  cam.position.y+=rise*.45;cam.updateMatrixWorld();cam.lookAt(0,mech.position.y+3.4,0);
+  const CD=[[.15,'降下まで 3'],[.75,'2'],[1.35,'1']];while(L.c<CD.length&&L.t>=CD[L.c][0]){lchSay(CD[L.c][1]);L.c++}
+  if(L.t>=1.95&&!L.f){L.f=1;fadeTo(()=>{const f=L.fn;LCH=null;lchSay('');f()},'')}}
+addEventListener('pointerdown',()=>{if(LCH&&!LCH.f&&LCH.t>.35){LCH.t=1.95;LCH.c=3}},true);
+function launch(n,map){if(map&&!mapRel(map))return;play('uiSortie',{v:.8});endDemo();if(map)MAP=map;hideAll();hpEv('hp_sortie',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_body:cfg.B,hp_drive:cfg.G,hp_weapons:BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).join(','),hp_mech_lv:Math.round(mechLv()*10)/10});if(state==='menu'&&upper&&HG.pf&&SET.drop&&!TUT)launchSeq(()=>sortie(n));else sortie(n)}
 // TEST ONLY: a home-screen button that drops you straight into any boss fight (no ruins waves)
 if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:'FROST HARBOR',canyon:'RUST CANYON'},b=document.createElement('button');b.textContent='ボス戦テスト';
   b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:4px;z-index:40;background:#2a1a12;color:#ffb070;border:1px solid #ff7a3a;font:700 13px "Zen Kaku Gothic New",sans-serif;padding:8px 14px;display:none';
@@ -8618,6 +8631,7 @@ function updateShip(dt){beaconTick(dt);if(!ship||!ship.visible)return;shipSculpt
   if(!drop&&!orbs.length){shipV.z+=dt*12;shipV.y+=dt*3}
   if(!drop&&!orbs.length&&ship.position.distanceTo(P.pos)>330)ship.visible=false;
   for(const b of shipBoxes){b.lamp.visible=Math.sin(now*4+b.z)>-.2;const op=drop&&b===shipBoxes[DROPBOX]?Math.min(1,drop.t/.45)*(drop.imp?Math.max(0,1-(drop.t-drop.ti)):1):0;b.door.rotation.x=-1.45*op}}
+let dropSt=null;/* wind streaks around the falling mech */
 function startDrop(){
   if(!SET.drop)return;
   if(!ship)buildShip();state='drop';const T0=.95;
@@ -8630,11 +8644,14 @@ function startDrop(){
   for(let k=0;k<12;k++){const a=Math.atan2(rt.x,rt.z)+(k%2?1:-1)*Math.ceil(k/2)*Math.PI/6,x=P.pos.x+Math.sin(a)*5,z=P.pos.z+Math.cos(a)*5;if(Math.hypot(x,z)>ARENA-2)continue;let ok=true;for(const y of[1.6,8,16,26]){tv.set(x,y,z);if(inBld(tv)){ok=false;break}}if(ok){drop.cam=new V(x-P.pos.x,0,z-P.pos.z);break}}
   if(!drop.cam)drop.cam=new V(rt.x*5,0,rt.z*5);
   if(!flames.some(f=>f.userData.dn)){for(const x of[-.7,.7]){const g=flameAt(legsRoot,x,.4,0,0,0,1.3);drop.jets.push(g)}}
-  camPos.set(P.pos.x+drop.cam.x,1.6,P.pos.z+drop.cam.z);play('thrust',{v:.45,rate:.6});
+  camPos.set(P.pos.x+drop.cam.x,1.6,P.pos.z+drop.cam.z);play('thrust',{v:.45,rate:.6});play('dropRel',{v:.6});mimiNow('降下！');
+  if(!dropSt){dropSt=new THREE.Group();const g=new THREE.BufferGeometry().setFromPoints([new V(0,0,0),new V(0,4.5,0)]),m=new THREE.LineBasicMaterial({color:0xeef4fa,transparent:true,opacity:.7,depthWrite:false});for(let k=0;k<30;k++){const l=new THREE.Line(g,m),a=rnd()*TAU,r=2.5+rnd()*7;l.userData={x:Math.cos(a)*r,z:Math.sin(a)*r,ph:rnd()*40};dropSt.add(l)}scene.add(dropSt)}dropSt.visible=false;
 }
 addEventListener('pointerdown',()=>{if(state==='drop'&&drop&&(drop.imp||drop.t>.3))dropEnd()},true);addEventListener('keydown',()=>{if(state==='drop'&&drop&&(drop.imp||drop.t>.3))dropEnd()},true);
-function dropEnd(){const d=drop;if(d&&d.jets)for(const g of d.jets){g.parent&&g.parent.remove(g);const i=flames.indexOf(g);if(i>=0)flames.splice(i,1)}drop=null;state='play';mech.rotation.x=0;P.y=0;P.vy=0;P.hov=0;mech.position.set(P.pos.x,0,P.pos.z)}
-function updateDrop(dt){const d=drop;if(!d){state='play';return}d.t+=dt;const mp=mech.position;
+function dropEnd(){if(dropSt)dropSt.visible=false;const d=drop;if(d&&d.jets)for(const g of d.jets){g.parent&&g.parent.remove(g);const i=flames.indexOf(g);if(i>=0)flames.splice(i,1)}drop=null;state='play';mech.rotation.x=0;P.y=0;P.vy=0;P.hov=0;mech.position.set(P.pos.x,0,P.pos.z)}
+function updateDrop(dt){const d=drop;if(!d){state='play';return}const mp=mech.position;const slow=!d.imp&&d.t>d.T0&&mp.y<10;d.slow=slow;d.t+=slow?dt*.3:dt;
+  if(!d.wind&&d.t>=d.T0){d.wind=1;play('dropWind',{v:.55})}
+  if(dropSt){const on=!d.imp&&d.t>d.T0&&!slow;dropSt.visible=on;if(on)for(const l of dropSt.children){const u=l.userData;l.position.set(mp.x+u.x,mp.y+(((u.ph-d.t*60)%40)+40)%40-20,mp.z+u.z)}}
   if(d.t<d.T0){mp.set(P.pos.x,66.5-d.t*1.2,ship.position.z+d.bz);mech.rotation.x=Math.sin(d.t*3)*.03}
   else if(!d.imp){const u=Math.min(1,(d.t-d.T0)/d.TF),y=(66.5-d.T0*1.2)*(1-Math.pow(u,1.8));mp.set(P.pos.x,Math.max(0,y),P.pos.z);mech.rotation.x=.12*Math.min(1,u*3);
     const burn=u>.55;for(const f of flames){if(f.userData.bk){f.visible=!f.userData.nf;f.scale.set(1.2,burn?2.2+rnd()*.8:1.3+rnd()*.4,1.2);continue}const m=f.userData.sm||1;f.visible=(f.userData.dn||f.userData.dr)&&(burn||rnd()<.25);f.scale.set(1.7*m,(burn?2.6+rnd()*1.4:.8)*m,1.7*m)}
@@ -8644,7 +8661,7 @@ function updateDrop(dt){const d=drop;if(!d){state='play';return}d.t+=dt;const mp
   else{const e=d.t-d.ti,c=e<.1?e/.1:Math.max(0,1-(e-.1)/.9),cc=c*c*(3-2*c);mp.set(P.pos.x,-cc*.7,P.pos.z);mech.rotation.x=cc*.26;for(const f of flames)f.visible=false;
     if(e>3.2)dropEnd()}
 }
-function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(shake,1.5);SFX.land();SFX.boom(3,new V(p.x,1,p.z));
+function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(shake,2.2);if(dropSt)dropSt.visible=false;SFX.land();SFX.boom(3,new V(p.x,1,p.z));
   const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=2.6;g.m.visible=true;
   for(let k=0;k<30;k++){const an=k/30*TAU+rnd()*.2,r=1.5+rnd()*3.5;puff(tv.set(p.x+Math.cos(an)*r,.4+rnd()*.6,p.z+Math.sin(an)*r),1.3+rnd()*1.3,0x8f8474,.3+rnd()*.8)}
   for(let k=0;k<18;k++){const q=debris[dbi++%debris.length];q.m.position.set(p.x+(rnd()-.5)*2,.4,p.z+(rnd()-.5)*2);const an=rnd()*TAU,sp=7+rnd()*9;q.v.set(Math.cos(an)*sp,6+rnd()*9,Math.sin(an)*sp);q.av.set(rnd()*12,rnd()*12,rnd()*12);q.life=2+rnd();q.m.scale.set(.15+rnd()*.35,.12+rnd()*.25,.15+rnd()*.35);q.m.visible=true}
@@ -8663,13 +8680,15 @@ function camUpdate(dt){
       if(sb&&shE.classList.contains('pt')){tx=($('stats').getBoundingClientRect().right+sb.left)/2}else if(sb&&c.width>0){tx=(c.left+c.right)/2;ty=(c.top+sb.top)/2;zk=Math.min(2.4,Math.max(1,innerHeight/Math.max(1,sb.top-c.top)))}else if(c.width>0){tx=(c.left+c.right)/2;if(t.height>0){const top=t.bottom+4;ty=(top+c.bottom)/2;zk=Math.min(1.9,Math.max(1,innerHeight/Math.max(1,c.bottom-top)))}}}
     menuOff+=((innerWidth/2-tx)-menuOff)*Math.min(1,dt*6);menuOffY+=((innerHeight/2-ty)-menuOffY)*Math.min(1,dt*6);menuZ+=(zk-menuZ)*Math.min(1,dt*6);if(Math.abs(menuOff)>.5||Math.abs(menuOffY)>.5)cam.setViewOffset(innerWidth,innerHeight,menuOff,menuOffY,innerWidth,innerHeight);else cam.clearViewOffset();
     const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:LGED?7:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);/* lookAt reads the world matrix, so bring it up to date first (else the aim lags a frame and the name tag jumps while turning) */cam.updateMatrixWorld();cam.lookAt(0,(hh?4.3:2.9)+(bg-1)*4,0);
-    if(upper){hgTick(dt);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,HG.pf&&hh?HG.y:0,0);mech.rotation.set(0,0,0);cam.fov=62;/* zoom out with the lens (not by backing the camera into the hangar's pillars) so the mech fits the space the cards leave */cam.zoom=hh||LGED?1:1/menuZ;cam.updateProjectionMatrix();arms.forEach(a=>{if(a.bar){a.bar.rotation.z+=dt*4;if(a.bar2)a.bar2.rotation.z=-a.bar.rotation.z}})}return;
+    if(upper){hgTick(dt);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,HG.pf&&hh?HG.y:0,0);mech.rotation.set(0,0,0);cam.fov=62;/* zoom out with the lens (not by backing the camera into the hangar's pillars) so the mech fits the space the cards leave */cam.zoom=hh||LGED?1:1/menuZ;cam.updateProjectionMatrix();arms.forEach(a=>{if(a.bar){a.bar.rotation.z+=dt*4;if(a.bar2)a.bar2.rotation.z=-a.bar.rotation.z}});if(LCH)lchTick(dt)}return;
   }
   if(state==='intro'&&intro){introCam(dt);return}
   if(state==='drop'&&drop){const d=drop,mp=mech.position,e=d.imp?d.t-d.ti:0,sm=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)},HY=26,hy=hipY+1.1;
     // ①下から見上げる→落ちてくる機体とすれ違って上へ→②着地を見下ろす→③正面に回り込んで外観→④後ろのプレイ視点へ
-    const top=new V(P.pos.x+d.cam.x,HY,P.pos.z+d.cam.z);
-    if(!d.imp){const u=sm(d.t/(d.T0+d.TF)*1.05);cam.position.set(P.pos.x+d.cam.x,1.6+(HY-1.6)*u,P.pos.z+d.cam.z);t2.set(mp.x,mp.y+2.6,mp.z);d.look.lerp(t2,Math.min(1,dt*10))}
+    const top=new V(P.pos.x+d.cam.x*1.6,1.4,P.pos.z+d.cam.z*1.6);
+    if(!d.imp){if(d.t<d.T0){/* released from the ship's bay: from the side */cam.position.set(mp.x+rt.x*13-fw.x*3,mp.y+1.2,mp.z+rt.z*13-fw.z*3);d.look.set(mp.x,mp.y+1.2,mp.z)}
+      else if(!d.slow){/* falling: over the shoulder, the ground coming up */cam.position.set(mp.x-fw.x*6+rt.x*2,mp.y+7,mp.z-fw.z*6+rt.z*2);t2.set(mp.x+fw.x*5,Math.max(0,mp.y-16),mp.z+fw.z*5);d.look.lerp(t2,Math.min(1,dt*8))}
+      else{/* the last metres in slow motion, from the ground looking up */cam.position.copy(top);t2.set(mp.x,mp.y+2.6,mp.z);d.look.lerp(t2,Math.min(1,dt*14))}}
     else if(e<.8){cam.position.copy(top);t2.set(mp.x,mp.y+1.5,mp.z);d.look.lerp(t2,Math.min(1,dt*8))}
     else if(e<2.4){const v=sm((e-.8)/1.1);tv.copy(P.pos).addScaledVector(fw,8.5).addScaledVector(rt,1.6);tv.y=hy;cam.position.lerpVectors(top,tv,v);cam.position.x+=d.cam.x*0*v;t2.set(P.pos.x,hipY*.75+v*.3,P.pos.z);d.look.lerp(t2,Math.min(1,dt*6))}
     else{const v=sm((e-2.4)/.8),th=v*Math.PI,R=8.5+2*v;tv.copy(P.pos).addScaledVector(fw,Math.cos(th)*R).addScaledVector(rt,1.6*Math.cos(th)+Math.sin(th)*R*.9);tv.y=hy+v*(3.8+(hipY-3.15)*.8+10.5*Math.sin(camPitch)-hy);
