@@ -12,11 +12,11 @@ const cfgJ=process.argv[2]||'{"B":"std"}',out=process.argv[3]||'shot',prod=proce
 (async()=>{const b=await chromium.launch(),c=await b.newContext({viewport:{width:1280,height:720}}),p=await c.newPage(),errs=[];
  await p.addInitScript(()=>{for(const k of['rg_name','t_rg_name'])localStorage.setItem(k,'TEST');for(const k of['rg_tut','t_rg_tut'])localStorage.setItem(k,'1')});
  await p.route(/\/index\.html$/,async rt=>{const res=await rt.fetch();let t=await res.text();if(!prod)t=t.replace("if(!/\\/test\\//.test(location.pathname))return;","");
-  t=t.replace("const cfg={","window.__T=()=>({poseDeploy,skatePose,legsRoot,P,UNL,cfg,arms,sortie,modelsP,upper,mech,MD,R,scene});const cfg={");rt.fulfill({response:res,body:t})});
+  t=t.replace("const cfg={","window.__T=()=>({SET,poseDeploy,skatePose,legsRoot,P,UNL,cfg,arms,sortie,modelsP,upper,mech,MD,R,scene});const cfg={");rt.fulfill({response:res,body:t})});
  p.on('pageerror',e=>errs.push(e.message));
  await p.goto(`http://localhost:${E.PORT||8791}/index.html`);await p.waitForTimeout(4000);
  const shots=await p.evaluate(async([cj,DIST,TY,EL,WT,PRE,ANG])=>{{const b=document.getElementById('dlOk');if(b&&b.offsetParent)b.click()}/* the download notice */const T=__T();Object.assign(T.cfg,JSON.parse(cj));for(const k of['B','G'])if(T.cfg[k])T.UNL.push(k+':'+T.cfg[k]);for(const w of T.cfg.W||[])if(w)T.UNL.push('W:'+w);
-   await T.modelsP;T.sortie(1);const W8=ms=>new Promise(r=>setTimeout(r,ms));
+   await T.modelsP;T.SET.drop=false;/* the drop pod would box the machine in */T.sortie(1);const W8=ms=>new Promise(r=>setTimeout(r,ms));
    for(let k=0;k<20;k++){[...document.querySelectorAll("button")].filter(x=>/^(決定|受け取る|閉じる|OK)$/.test(x.textContent.trim())&&x.offsetParent).forEach(x=>x.click());await W8(400)}
    await W8(WT);const {R,scene,mech,upper}=__T();if(PRE)eval(PRE);mech.updateMatrixWorld(true);const yaw=mech.rotation.y,res=[];
    for(const a of (ANG?JSON.parse(ANG):[0,Math.PI/2,Math.PI,Math.PI/4])){const cam=new THREE.PerspectiveCamera(30,1280/720,.1,200);
