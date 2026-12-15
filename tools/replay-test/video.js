@@ -1,0 +1,20 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required']});
+const mob=process.argv[2]==='mob';const opt=mob?{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:1280,height:720}};
+const ctx=await b.newContext({...opt,acceptDownloads:true});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push('console: '+m.text().slice(0,200))});
+await p.addInitScript(()=>{localStorage.setItem('t_rg_tut','1');localStorage.setItem('t_rg_admin','1');localStorage.setItem('t_rg_clr',JSON.stringify(['deadcity']));localStorage.setItem('rg_name','test');for(const k of['rg_impT','t_rg_impT'])localStorage.setItem(k,'1')});
+await p.goto('http://localhost:8769/?forceTest');try{await p.click('#dlOk',{timeout:8000})}catch(e){}await p.waitForFunction(()=>window.T&&T.mok,null,{timeout:180000});await p.waitForTimeout(1500);
+await p.evaluate(()=>TX("LBS.d=dqDay();document.querySelectorAll('.ovl:not(.hide)').forEach(e=>e.classList.add('hide'))"));
+await p.evaluate(()=>TX(`goHome();MAP='deadcity';sortie(1)`));await p.waitForFunction(()=>T.st==='play',null,{timeout:60000});
+await p.evaluate(()=>TX("P.max=P.hp=1e7"));await p.waitForTimeout(7000);await p.evaluate(()=>TX("P.hp=0;P.max=1000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000});
+await p.waitForFunction(()=>TX("RPS.last&&RPS.last._size>0"),null,{timeout:30000});await p.waitForTimeout(1200);
+await p.click('#rpOv');await p.waitForTimeout(2500);const tag=mob?'m':'pc';
+await p.click('#rpVd');await p.waitForTimeout(400);await p.click('#rpVdR button[data-v="1"]');await p.screenshot({path:`rpv_${tag}_panel.png`});
+await p.click('#rpVdX');await p.evaluate(()=>TX("RPS.v.t=RPS.v.nf/RPS.v.hz-5;RPS.v.mode='follow'"));await p.click('#rpVd');await p.waitForTimeout(300);
+const dlP=p.waitForEvent('download',{timeout:60000});await p.click('#rpVdGo');await p.waitForTimeout(1500);await p.screenshot({path:`rpv_${tag}_rec.png`});
+await p.click('#rpCm button[data-m="top"]');await p.waitForTimeout(1000);console.log('recording',await p.evaluate(()=>TX('RPV.on+" "+RPV.mime')));
+const dl=await dlP;const fp=`rpv_${tag}.`+dl.suggestedFilename().split('.').pop();await dl.saveAs(fp);console.log('video',dl.suggestedFilename(),require('fs').statSync(fp).size);
+console.log('after',await p.evaluate(()=>TX('RPV.on+" "+document.getElementById("rpW").className')));
+// cancel: start recording then close the viewer
+await p.evaluate(()=>TX("RPS.v.t=0"));await p.click('#rpVd');await p.click('#rpVdR button[data-v="0"]');await p.click('#rpVdGo');await p.waitForTimeout(1500);
+let got=false;p.on('download',()=>got=true);await p.click('#rpBack');await p.waitForTimeout(2500);console.log('cancel: state',await p.evaluate(()=>T.st),'downloaded',got,'rec on',await p.evaluate(()=>TX('RPV.on')));
+console.log('errs',JSON.stringify(errs));await b.close()})();
