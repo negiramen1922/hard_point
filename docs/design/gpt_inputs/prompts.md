@@ -943,17 +943,18 @@ Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 - 取り込みのときは「本体／銃身のまとまり（蝶番で回す）」に分ける（リロードで中折れさせる）
 
-## Ion（軽・プラズマ砲。3点バースト。Helix 製：白い殻＋青い加速リング3つ＋青い液体のボトル弾倉）— 2026-12-15
+## Ion（軽・プラズマ砲。3点バースト。Helix 製：白い殻＋上に並ぶ青いセル3本（1発ごとに1本消え、次のバーストまでに光り直す）＋青い加速リング3つ＋青い液体のボトル弾倉）— 2026-12-15
 添付：`ion_blockout.png`
 ```
-Concept art turnaround sheet of a light plasma cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+Concept art turnaround sheet of a light 3-round-burst plasma cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
 The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
 
 Finish: smooth off-white chalky armor shell on a dark graphite inner frame, an orange accent plate on top, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
 
 Key layout (must match the blockout):
-- A compact, rounded receiver with a smooth off-white shell, an orange plate on top and a thin glowing blue line along each side.
+- A compact, rounded receiver with a smooth off-white shell, orange trim along both top edges and a thin glowing blue line along each side.
+- THREE burst cells standing upright in a row (front to back) on a dark rail on top of the receiver: short clear glass capsules with a glowing blue core, a dark socket at the bottom and a dark cap on top. They hold the charge for one 3-round burst: each shot empties one cell, and all three refill between bursts. They must be clearly visible as three separate cells in the side view.
 - One long, slim dark barrel going forward out of a dark collar on the receiver's front face.
 - THREE glowing blue accelerator rings spaced along the barrel, each sitting in a thin dark mounting ring (the plasma bolt is pushed through them).
 - A short rounded off-white muzzle collar at the tip with a small glowing blue bore.

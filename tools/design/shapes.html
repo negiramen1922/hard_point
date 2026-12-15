@@ -1119,10 +1119,12 @@ function mkSolar(){wpal();const R=new T.Group(),CY=GL(0x9ff2ff,0x30c8ff),WH=P.W;
  cyl(R,.035,.035,2.3,CY,0,0,2.55,Math.PI/2);
  for(let k=0;k<3;k++){const z=2.0+k*.55,r=.36-k*.05;add(R,new T.TorusGeometry(r,.055,6,8),P.D,0,0,z,0,0,Math.PI/8);add(R,new T.TorusGeometry(r-.05,.015,6,8),CY,0,0,z,0,0,Math.PI/8)}
  sph(R,.1,CY,0,0,3.82);box(R,.12,.35,.7,P.D,.36,-.05,.3);return R}
-/* Ion (light plasma cannon, Helix = smooth white shell, organic): same layout as the current model. Small receiver with an orange top, one dark barrel with three blue accelerator rings,
+/* Ion (light plasma cannon, 3-round burst, Helix = smooth white shell, organic): same layout as the current model. Small receiver with orange edges and three glowing burst cells standing in a row on top, one dark barrel with three blue accelerator rings,
    a muzzle collar, and the magazine: a clear bottle of glowing blue liquid stuck in diagonally at the back (its level drops as it fires) */
 function mkIon(){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),LQ=GL(0x60b0ff,0x1a60e0),CL=new T.MeshStandardMaterial({color:0xdfefff,transparent:true,opacity:.3,roughness:.1});
- box(R,.38,.44,.95,P.W,0,0,.35,0,0,0,.12);box(R,.3,.05,.62,P.O,0,.235,.38,0,0,0,.02);for(const sx of[-1,1])box(R,.02,.04,.5,BL,sx*.2,.02,.4,0,0,0,.01);
+ box(R,.38,.44,.95,P.W,0,0,.35,0,0,0,.12);for(const sx of[-1,1])box(R,.05,.05,.7,P.O,sx*.15,.235,.38,0,0,0,.02);
+ /* burst cells: three upright glass capsules in a row on top (one empties per shot of the 3-round burst, all refill between bursts) */
+ box(R,.2,.05,.72,P.D,0,.245,.4,0,0,0,.02);for(let k=0;k<3;k++){const z=.15+k*.25;cyl(R,.075,.075,.04,P.D,0,.29,z);cyl(R,.065,.065,.2,CL,0,.4,z);cyl(R,.05,.05,.18,BL,0,.4,z);cyl(R,.075,.075,.04,P.D,0,.52,z)}for(const sx of[-1,1])box(R,.02,.04,.5,BL,sx*.2,.02,.4,0,0,0,.01);
  box(R,.3,.34,.12,P.D,0,0,.86,0,0,0,.04);
  cyl(R,.1,.1,1.5,P.D,0,0,1.55,Math.PI/2);
  for(let q=0;q<3;q++){const z=1.05+q*.32;add(R,new T.TorusGeometry(.17,.045,8,20),BL,0,0,z);add(R,new T.TorusGeometry(.2,.02,6,20),P.D,0,0,z-.04)}
