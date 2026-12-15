@@ -8702,6 +8702,7 @@ function updateDrop(dt){const d=drop;if(!d){state='play';return}const mp=mech.po
   {const CD=[[.3,'3'],[1.2,'2'],[2.1,'1'],[d.T0,'降下']];while(d.c<CD.length&&d.t>=CD[d.c][0]){dropCD(CD[d.c][1],d.c===3);d.c++}}
   if(!d.op&&d.t>=d.T0-.75){d.op=1;try{play('hgDoor',{v:.6});play('dropWind',{v:.3})}catch(e){}shake=Math.max(shake,.35)}
   if(!d.rel&&d.t>=d.T0){d.rel=1;play('dropRel',{v:.8});shake=Math.max(shake,.7)}
+  if(d.t<d.T0)ship.position.z=P.pos.z-d.bz-shipV.z*(d.T0-d.t);/* pinned to the clock, so the bay is right over the drop point at the release whatever the fade-in took */
   podTick(d,dt);
   if(!d.imp&&d.t>d.T0){/* speed: the lens widens as the fall picks up */const u=Math.min(1,(d.t-d.T0)/d.TF);cam.fov=d.fov0+16*Math.sin(Math.min(1,u*1.15)*Math.PI*.5)*(slow?.4:1);cam.updateProjectionMatrix()}
   if(!d.wind&&d.t>=d.T0+.1){d.wind=1;play('dropWind',{v:.55})}
