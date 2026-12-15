@@ -1388,12 +1388,10 @@ function mkRaptor(guns=1){pal('std');const R=new T.Group(),RED=GL(0xff4020,0xff2
  /* dorsal fins (orange-edged) and the back weapon cradle between them */
  for(let q=0;q<3;q++){const f=add(bd,wdG(.07,[[0,0],[.18,.38-q*.06],[-.12,.32-q*.06],[-.28,0]],.02),q?P.A:P.O,0,.5,.55-q*.38);}
  box(bd,.5,.12,.6,P.D,0,.55,-.55,0,0,0,.03);box(bd,.12,.22,.12,P.T,0,.68,-.55,0,0,0,.02);
- /* neck + head */
- const nk=grp(bd,0,.18,.85,-.55);for(let q=0;q<3;q++){cyl(nk,.17,.17,.28,P.D,0,0,.14+q*.26,Math.PI/2,0,0,12);box(nk,.34,.12,.24,P.A,0,.15,.14+q*.26,0,0,0,.03)}
- const hd=grp(nk,0,.05,.95,.15);box(hd,.56,.4,.7,P.A,0,.05,0,0,0,0,.1);add(hd,wdG(.5,[[.3,-.05],[.3,.22],[.72,.08],[.78,-.06]],.04),P.A,0,0,0);/* upper jaw */
- add(hd,wdG(.44,[[.2,-.12],[.7,-.12],[.66,-.24],[.2,-.3]],.03),P.D,0,0,0);/* lower jaw */for(let i=0;i<4;i++)box(hd,.04,.05,.05,P.T,.2,-.1,.4+i*.09,0,0,0,.005),box(hd,.04,.05,.05,P.T,-.2,-.1,.4+i*.09,0,0,0,.005);
- box(hd,.46,.34,.2,P.D,0,.24,.36,0,0,0,.05);cyl(hd,.21,.21,.1,P.D,0,.26,.45,Math.PI/2,0,0,20);cyl(hd,.17,.17,.06,RED,0,.26,.51,Math.PI/2,0,0,20);/* the mono-eye */
- add(hd,wdG(.06,[[-.35,.25],[.15,.27],[-.05,.5],[-.4,.42]],.02),P.O,0,0,0);/* crest */
+ /* neck + head: the in-game head (user 2026-12-15) — a short straight neck forward to a boxy head with a big round red mono-eye on its front face and an orange top plate; no jaw */
+ cyl(bd,.16,.16,.9,P.D,0,.06,1.15,Math.PI/2,0,0,16);for(let q=0;q<3;q++)cyl(bd,.19,.19,.06,P.T,0,.06,.85+q*.3,Math.PI/2,0,0,16);
+ const hd=grp(bd,0,.1,1.65);hd.scale.setScalar(1.35);box(hd,.46,.32,.56,P.A,0,0,0,0,0,0,.08);box(hd,.5,.06,.4,P.O,0,.17,-.02,0,0,0,.01);
+ cyl(hd,.2,.2,.1,P.D,0,0,.3,Math.PI/2,0,0,24);cyl(hd,.11,.11,.06,RED,0,0,.36,Math.PI/2,0,0,24);/* the mono-eye */
  /* tail: 6 segments, tapering, slightly raised */
  const tl=grp(bd,0,.12,-.85,-.35);let z=0;for(let q=0;q<6;q++){const L=.45,w=.55-q*.07;box(tl,w,w*.8,L,P.D,0,0,z-L/2,0,0,0,.05);box(tl,w*.9,.06,L*.85,q%2?P.B:P.A,0,w*.42,z-L/2,0,0,0,.02);z-=L*.95}
  add(tl,wdG(.05,[[0,0],[-.45,.05],[-.6,.25],[-.1,.15]],.02),P.O,0,.1,z+.05);

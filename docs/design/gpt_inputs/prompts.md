@@ -874,6 +874,7 @@ Clean, even studio lighting, no strong shadows, no large text, no logos.
 ## Raptor（ボディ・Glare＝赤いモノアイの熱線。Rex とセット）— 2026-12-15
 添付：①`raptor_blockout.png`（図形の4方向。武器なし）②`style_vanguard.webp`
 （参考：Rex に載せた形は `raptor_rex_blockout.png`、武器を持たせた姿）
+- 2026-12-15 ユーザー指示：胴体は新しい図形のまま、頭はゲーム内の今の頭（まっすぐな首＋箱の頭＋前の面に大きな赤い目、上にオレンジの板、あごなし）に戻す
 ```
 Concept art turnaround sheet of a mech UPPER BODY shaped like a predatory dinosaur (a raptor) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the head pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
 
@@ -886,9 +887,9 @@ Key layout (must match the blockout):
 - A wedge-shaped armored torso, pitched forward (nose-down), with cream side plates, orange stripes along the top edges and small vents on the flanks.
 - Three swept-back dorsal fins on top of the torso (the front one orange).
 - A low empty weapon cradle on the back between and behind the fins (a weapon mounts here; show it empty).
-- A long armored neck of three segments rising forward and up from the front of the torso.
-- A dinosaur head with a long cream upper jaw and a dark lower jaw with metal teeth, and an orange crest on top of the skull.
-- ONE big round red camera eye (a mono-eye) in a dark round housing on the FRONT of the head, above the snout, clearly visible in the front view.
+- A short, straight, thick armored neck reaching straight forward from the front of the torso (dark, with a few ribbed collar rings).
+- A compact boxy cream head on the end of the neck, with a flat orange plate on top. NO jaw, NO teeth, NO snout.
+- ONE big round red camera eye (a mono-eye) in a dark round housing filling most of the FRONT face of the head, clearly visible in the front view.
 - A long, thick tail of six armored segments sticking straight back and tapering, with an orange fin at the tip.
 - Two short forelimbs under the front of the torso: a round shoulder joint, an upper arm going down and back, a forearm going down and forward, ending in an empty weapon clamp with two small hooks (a weapon mounts on each; show them empty).
 - A dark underside block with a round mounting ring underneath, where the legs attach.
