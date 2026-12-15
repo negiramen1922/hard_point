@@ -103,10 +103,10 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 
 出撃の投下演出（`startDrop`・`updateDrop`）で大きく映るが、どちらもコードで組んだ仮の形のまま。
 
-- [ ] 母艦（`buildShip`・今は Meshy の `w_ms`）：🔶 図形 ✅（`gpt_inputs/mothership_blockout.png`・腹 `mothership_belly_blockout.png`、`shapes.html` の `mkShip`、キー `Ω`／腹 `Δ`）→ プロンプト ✅（`prompts.md` E-1）→ GPT ✅（`design/gemini/mothership_v1_gpt.webp`、切り分け済み `mothership_v1_{front,right,back,q}.png`。XT=447 XB=452）→ Tripo 待ち。腹に投下口 8つ（2列×4、ポッドの板の `DROP BAY 07`）・機首の下に裁きの光の発射口。※2026-12-15 から機体は降下ポッド `dropPod` に入るので、下の「コンテナの下に吊る」は古い。
+- [ ] 母艦（`buildShip`・今は Meshy の `w_ms`）：🔶 図形 ✅（`gpt_inputs/mothership_blockout.png`・腹 `mothership_belly_blockout.png`、`shapes.html` の `mkShip`、キー `Ω`／腹 `Δ`）→ プロンプト ✅（`prompts.md` E-1）→ GPT ✅（`design/gemini/mothership_v1_gpt.webp`、切り分け済み `mothership_v1_{front,right,back,q}.png`。XT=447 XB=452）→ Tripo ✅（`tripo/mothership_v1_hd.glb`）→ テスト版 ✅（`w_ms2`、WIP `ship2Model`）。腹に投下口 8つ（2列×4、ポッドの板の `DROP BAY 07`）・機首の下に裁きの光の発射口。※2026-12-15 から機体は降下ポッド `dropPod` に入るので、下の「コンテナの下に吊る」は古い。
   - 旧メモ：：箱と円柱を組んだ古い作り。投下のときは、側面に並んだコンテナ（片側5個、`shipBoxes`、底の扉が開く）のうち、右側の真ん中（`DROPBOX`）の下に機体を吊る
   - 決まり：機体を吊るす場所がはっきり分かる形にする（今はコンテナの影で、吊られた機体の上半分が隠れて見えない）。待機シーンのカメラは母艦の外側の斜め下から（`updateDrop` の前のカメラ）
-- [ ] 投下クレーン（降下ポッドの中の肩クレーン、`buildPod` の `cls`）：🔶 図形 ✅（`gpt_inputs/dropcrane_blockout.png`、`mkDropCrane`、キー `Σ`／開いた形 `Φ`）→ プロンプト ✅（`prompts.md` E-2）→ GPT ✅（`design/gemini/dropcrane_v1_gpt.webp`、切り分け済み `dropcrane_v1_*.png`。YM=503）→ Tripo 待ち。片側1本だけ作り、ゲームで左右反転。
+- [ ] 投下クレーン（降下ポッドの中の肩クレーン、`buildPod` の `cls`）：🔶 図形 ✅（`gpt_inputs/dropcrane_blockout.png`、`mkDropCrane`、キー `Σ`／開いた形 `Φ`）→ プロンプト ✅（`prompts.md` E-2）→ GPT ✅（`design/gemini/dropcrane_v1_gpt.webp`、切り分け済み `dropcrane_v1_*.png`。YM=503）→ Tripo ✅（`tripo/dropcrane_v1_hd.glb`）→ テスト版 ✅（`w_dcr`、WIP `ship2Model`。`body`・`mid`・`head`・`jaw` に分けた）。片側1本だけ作り、ゲームで左右反転。
   - 旧メモ：：今は黄色い箱を組んだ仮の形。左右2本の腕が上から降りて、つかみ具で機体の肩をつかむ。「降下！」でつかみ具が外へ開き、腕が上へ引っ込む
   - 決まり：機体ごとに幅が違うので、腕の間隔は機体の幅に合わせて動かす（今は `hw`）。つかみ具が開く動きが見えるように、パーツを分けておく（腕・つかみ具）
 
