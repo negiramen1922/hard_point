@@ -64,7 +64,7 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 
 ## B. 次のアップデート用（テスト版にある作りかけ）
 
-- ボディ：🔶 Raptor（`rapt`）：図形 ✅（`gpt_inputs/raptor_blockout.png`、Rex に載せた形 `raptor_rex_blockout.png`。`shapes.html` の `mkRaptor`）→ プロンプト ✅ → GPT ✅（`gemini/raptor_v1_gpt.webp`、切り分け済み `raptor_v1_{front,right,back,q}.png`。XT=340 XB=400 YM=510）→ Tripo 待ち・[ ] Ironside（`turr`）・[ ] Gawain（`kngt`）・[ ] Shepherd（`shep`）＋攻撃ドローン（Flock）
+- ボディ：🔶 Raptor（`rapt`）：図形 ✅（`gpt_inputs/raptor_blockout.png`、Rex に載せた形 `raptor_rex_blockout.png`。`shapes.html` の `mkRaptor`）→ プロンプト ✅ → GPT ✅（`gemini/raptor_v1_gpt.webp`、切り分け済み `raptor_v1_{front,right,back,q}.png`。XT=340 XB=400 YM=510）→ Tripo ✅（`tripo/raptor_v1_hd.glb`）→ テスト版 ✅（`w_rapt2`、WIP `rapt2Model`、`raptSculpt`。尻尾は `tail` パーツで揺れる。目は赤、他のライトはアンバー）・[ ] Ironside（`turr`）・[ ] Gawain（`kngt`）・[ ] Shepherd（`shep`）＋攻撃ドローン（Flock）
 - ドライブ：🔶 Rex（`rex`）：図形 ✅（`gpt_inputs/rex_blockout.png`、かがんだ形 `rex_prowl_blockout.png`。`mkRex`）→ プロンプト ✅ → GPT ✅（`gemini/rex_v1_gpt.webp`、切り分け済み `rex_v1_*`）→ Tripo 待ち・[ ] Rumble（`roll`）（Slider は A の表へ）
 - 武器：[ ] Longinus（`harpoon`）・[ ] Gauss（`gauss`）・[ ] Ion（`ion`）・[ ] Nova（`nova`）・🔶 Talon（`dbl`）：図形 ✅（`gpt_inputs/talon_blockout.png`、中折れ `talon_open_blockout.png`。`mkTalon`）→ プロンプト ✅ → GPT ✅（`gemini/talon_v1_gpt.webp`、切り分け済み `talon_v1_*`。XT=315 XB=330 YM=450）→ Tripo 待ち・[ ] Chainsaw（`csaw`）
 - FROST HARBOR の敵：[ ] Rán（`w_ran`）・[ ] Kólga（`w_kol`）・[ ] Drífa（`w_dri`）・[ ] Mjöll（`w_mjo`）・[ ] AEGIR（`w_aeg`）・[ ] BALDR（`w_bal`）・[ ] NAGLFAR（`w_nag`）
