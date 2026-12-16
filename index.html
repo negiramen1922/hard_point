@@ -868,7 +868,7 @@ const MAPT=()=>MAP==='canyonb'?'canyon':MAP;/* the big-enemy test map is laid ou
 const SEEDS={deadcity:{ruins:[0,1,2,3],boss:[0,1,2,3]},desert:{ruins:[0,0,0,0],boss:[0,0,0,0]},harbor:{ruins:[0,0,0,0],boss:[0,0,0,0]},canyon:{ruins:[0,0,0,0],boss:[0,0,0,0]}};
 const seedOf=(what,n,k)=>hs(`${MAP}:${what}:${n}:${k||0}`);
 const M_SCALE=2.5; // world unit -> displayed metres (mech is about 13m tall, War Robots scale)
-const fmt=n=>Math.max(0,Math.ceil(n*100)).toLocaleString();const dN=n=>Math.round(n*100).toLocaleString();/* damage as shown in game (x100, like HP) */
+/* one number formatter for the whole game (toLocaleString builds a new one on every call: it was the HUD's biggest cost) */const NF=new Intl.NumberFormat();const fmt=n=>NF.format(Math.max(0,Math.ceil(n*100)));const dN=n=>NF.format(Math.round(n*100));/* text only when it changed (a same-text write still replaces the text node and re-lays the HUD out) */const stx=(el,t)=>{if(el.textContent!==t)el.textContent=t};/* damage as shown in game (x100, like HP) */
 const la=(a,b,t)=>{let d=((b-a+Math.PI)%TAU+TAU)%TAU-Math.PI;return a+d*Math.min(1,t)};
 const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 
@@ -1076,6 +1076,15 @@ addEventListener('resize',resize);resize();
 const hemi=new THREE.HemisphereLight(0xffe2c4,0x2a1c12,.85);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffc48a,.95);sun.position.set(20,40,12);scene.add(sun);
 const muzL=new THREE.PointLight(0xffa040,0,16);scene.add(muzL);
+/* lights that come and go (spawn gates, some creatures' glow) are not real lights: a change in the number of lights makes three.js rebuild
+   every material's shader (a long hitch each time a gate opened or closed). They are markers (VLight); each frame the strongest ones near the
+   camera borrow one of a fixed set of real lights (VL_N) that never leave the scene. */
+const VLS=new Set(),VL_N=3,VLP=[];for(let i=0;i<VL_N;i++){const l=new THREE.PointLight(0xffffff,0,1);scene.add(l);VLP.push(l)}
+class VLight extends THREE.Object3D{constructor(c,i,d,dc){super();this.color=new THREE.Color(c);this.intensity=i||0;this.distance=d||0;this.decay=dc??1;this.isVLight=true;this._d=0;VLS.add(this)}}
+const _vlp=new THREE.Vector3(),_vla=[];
+function vlTick(){_vla.length=0;for(const v of VLS){if(!(v.intensity>0))continue;let x=v,vis=true;while(x&&x!==scene){if(!x.visible)vis=false;x=x.parent}
+    if(x!==scene){if(++v._d>900)VLS.delete(v);continue}v._d=0;if(!vis)continue;v.getWorldPosition(_vlp);const d=_vlp.distanceTo(cam.position),sc=v.intensity*Math.max(0,1-d/(v.distance+60));if(sc>0){v._s=sc;v._x=_vlp.x;v._y=_vlp.y;v._z=_vlp.z;_vla.push(v)}}
+  _vla.sort((a,b)=>b._s-a._s);for(let i=0;i<VL_N;i++){const l=VLP[i],v=_vla[i];if(v){l.position.set(v._x,v._y,v._z);l.color.copy(v.color);l.intensity=v.intensity;l.distance=v.distance;l.decay=v.decay}else l.intensity=0}}
 const M=c=>new THREE.MeshLambertMaterial({color:c});
 const mat={body:M(0xd9d2c2),dark:M(0x2a2a2f),acc:M(0xff5a1f),gun:M(0x5a5e64),mag:M(0x6b5a3a),ground:M(0x3b2e23),rock:M(0x5a4636)};
 const cyMat=new THREE.MeshBasicMaterial({color:0x7fe0ff});
@@ -4161,7 +4170,7 @@ function openPortal(pos,types,bigE){
   const core=new THREE.Mesh(new THREE.SphereGeometry(1,18,14),ptCore);g.add(core);
   const mk=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});
   const r1=new THREE.Mesh(new THREE.TorusGeometry(1.35,.06,6,48),mk(0xb98cff)),r2=new THREE.Mesh(new THREE.TorusGeometry(1.6,.035,6,48),mk(0x7fe0ff)),halo=new THREE.Mesh(new THREE.RingGeometry(1,2.4,48),mk(0x5a2a9a));
-  halo.material.opacity=.35;g.add(r1,r2,halo);const L=new THREE.PointLight(0xa070ff,0,30*big);g.add(L);
+  halo.material.opacity=.35;g.add(r1,r2,halo);const L=new VLight(0xa070ff,0,30*big);g.add(L);
   if(bigE){r1.material.color.setHex(0xff5a2a);r2.material.color.setHex(0xffb070);halo.material.color.setHex(0x9a2a10);L.color.setHex(0xff6a30)}
   /* RUST CANYON: a pillar of light stands over every gate, so where enemies come in can be seen from afar (red-orange for a big enemy) */let pl=null;if(MAP==='canyonb'&&!boss){pl=new THREE.Mesh(pillarG,new THREE.MeshBasicMaterial({color:bigE?0xff5a2a:0xa070ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));pl.position.set(pos.x,30,pos.z);scene.add(pl)}
   portals.push({g,core,r1,r2,halo,L,types,t:0,next:bigE?2.4:1.1,big,cl:0,pl,bigE});SFX.warp(pos);
@@ -4275,7 +4284,7 @@ function bossIntroStart(pos){const g=new THREE.Group();g.position.set(pos.x,0,po
   const core=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshBasicMaterial({color:0x05000c,side:THREE.DoubleSide}));const rings=[];
   for(const [r,w,c,o] of[[1,.05,0xb98cff,.95],[1.12,.03,0x7fe0ff,.9],[1.3,.02,0xb98cff,.6],[.86,.02,0x7fe0ff,.5]]){const m=new THREE.Mesh(new THREE.TorusGeometry(r,w,6,72),mk(c,o));rings.push(m)}
   const halo=new THREE.Mesh(new THREE.RingGeometry(.95,1.9,64),mk(0x5a2a9a,.4)),sw=new THREE.Mesh(new THREE.RingGeometry(.1,.98,48,1),mk(0x8a5ad0,.25));
-  const disc=new THREE.Group();disc.add(core,sw,halo,...rings);g.add(disc);const L=new THREE.PointLight(0xa070ff,0,140);L.position.y=10;g.add(L);
+  const disc=new THREE.Group();disc.add(core,sw,halo,...rings);g.add(disc);const L=new VLight(0xa070ff,0,140);L.position.y=10;g.add(L);
   spawn('boss',new V(pos.x,0,pos.z+6));const e=enemies[enemies.length-1];e.mat=0;e.m.scale.setScalar(.6);e.m.visible=false;e.intro=1;
   const u=new V(pos.x-P.pos.x,0,pos.z-P.pos.z).normalize(),flying=e.kind==='whale',R=flying?20:Math.max(9,e.r*1.7);
   const mode=e.kind==='colossus'?'swarm':e.kind==='nidhogg'?'worm':e.kind==='naglfar'?'fog':e.kind==='crab'?'walk':e.kind==='whale'?'swim':'gate',gl=mode==='gate'||mode==='walk'||mode==='swim';/* AEGIR and BALDR also come out of the gate, in their own way */if(!gl){disc.visible=false;e.m.scale.setScalar(1)}else if(mode!=='gate')e.m.scale.setScalar(1)
@@ -4342,7 +4351,7 @@ function shipTentacles(I,dt){const t=I.t,e=I.e,p=e.m.position,yaw=e.m.rotation.y
     if(rise<1&&rise>0&&rnd()<dt*30)puff(tv.set(T.base.x+(rnd()-.5)*5,.6,T.base.z+(rnd()-.5)*5),2+rnd()*2,0xe8f2f8,2.5);
     if(tt>0&&!T.sp){T.sp=1;play('screech',sp(T.base,.25,.6+rnd()*.3));for(let q=0;q<8;q++)puff(tv.set(T.base.x+(rnd()-.5)*6,1+rnd()*3,T.base.z+(rnd()-.5)*6),2.4,0xf0f6fa,3)}}
   const X=e.ex;if(X.sh){X.sh.rotation.z=.1+Math.sin(t*1.2)*.025+Math.sin(t*7.5)*.06*rr;X.sh.rotation.x=.05+Math.sin(t*.9)*.015-.05*rr}
-  if(rr>0){if(!I.nl){I.nl=new THREE.PointLight(0xb070ff,0,160);I.nl.position.set(0,16,0);e.m.add(I.nl)}I.nl.intensity=9*rr*(.75+.25*Math.sin(t*23));
+  if(rr>0){if(!I.nl){I.nl=new VLight(0xb070ff,0,160);I.nl.position.set(0,16,0);e.m.add(I.nl)}I.nl.intensity=9*rr*(.75+.25*Math.sin(t*23));
     if(rnd()<dt*6*rr){const T=I.ten[Math.floor(rnd()*I.ten.length)];puff(tv.set(T.base.x+(rnd()-.5)*8,.8,T.base.z+(rnd()-.5)*8),3,0xe8f2f8,4)}}}
 function shipTentaclesEnd(I){if(I.ten){for(const T of I.ten){scene.remove(T.m);T.m.traverse(o=>{if(o.geometry)o.geometry.dispose()});T.ex.tube.material.dispose()}I.ten=null}
   if(I.nl){I.e.m.remove(I.nl);I.nl=null}const X=I.e.ex;if(X&&X.sh&&I.e.kind==='naglfar')X.sh.rotation.set(.05,0,.1)}
@@ -4440,7 +4449,7 @@ function introTick(dt){const I=intro;if(!I){state='play';return}I.t+=dt;const t=
   const t4=I.gl?t-.6:t,rr=introRR(t4);
   if(t4>=4.2&&!I.roared){I.roared=true;bossVoice(e,null,1.6);roarFx(e,true);introGates(e);
     banner(eName(e));const g2=rings[rgi++%rings.length];g2.m.position.set(p.x,.08,p.z);g2.t=0;g2.s=4;g2.m.visible=true;
-    if(e.kind==='spider'&&e.mdl){const sc=e.mdl.children[0].scale.x,lt=new THREE.PointLight(0xff7a3a,0,sc*.9);lt.position.set(0,.2*sc,.5*sc);e.m.add(lt);e.ilt=lt;
+    if(e.kind==='spider'&&e.mdl){const sc=e.mdl.children[0].scale.x,lt=new VLight(0xff7a3a,0,sc*.9);lt.position.set(0,.2*sc,.5*sc);e.m.add(lt);e.ilt=lt;
       const gm=new THREE.Mesh(new THREE.SphereGeometry(.045*sc,12,10),new THREE.MeshBasicMaterial({color:0xff6a3a,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));gm.position.set(0,.19*sc,.27*sc);e.m.add(gm);e.img=gm}}
   if(rr>0){shake=Math.max(shake,1.1*rr);if(rnd()<.5*rr&&e.kind!=='whale'&&e.kind!=='naglfar')puff(tv.set(p.x+(rnd()-.5)*16,.5,p.z+(rnd()-.5)*16),2.4,MAP==='harbor'?0xe8f0f4:0x5a4a3a,1.2)}
   roarPose(e,p,rr,t4,I);
@@ -5553,7 +5562,7 @@ function makeGrotti(mt){const cy=4.6,root=new THREE.Group(),g=new THREE.Group();
   for(const x of[-1.9,1.9])ell(body,colRedM,.38,.26,.12,x,.9,4.78);
   const stacks=[];for(const x of[-1.4,1.4]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.35,.42,2.6,10),legMat);c.position.set(x,3.6,-4.1);body.add(c);const o=new THREE.Object3D();o.position.set(x,5,-4.1);body.add(o);stacks.push(o)}
   /* alien flesh grown over the hull (shows once the armour falls) */for(let k=0;k<10;k++){const sx=k%2?1:-1;ell(body,grFlesh,.25,.9+rnd()*.6,.5+rnd()*.8,sx*3.45,-.4+rnd()*1.4,-3.8+k*.85)}for(let k=0;k<5;k++)ell(body,grFlesh,.8+rnd()*.5,.3,.6,(rnd()-.5)*4,1.7,1+rnd()*2.4);
-  const core=ell(body,grCoreM,1.25,1.0,1.25,0,1.75,2.2),coreL=new THREE.PointLight(0xb060ff,0,22);coreL.position.set(0,3,2.2);body.add(coreL);
+  const core=ell(body,grCoreM,1.25,1.0,1.25,0,1.75,2.2),coreL=new VLight(0xb060ff,0,22);coreL.position.set(0,3,2.2);body.add(coreL);
   const drill=new THREE.Group();drill.position.set(0,.5,4.9);body.add(drill);box(1.8,1.8,1.6,legMat,0,0,0,drill);const bit=new THREE.Group();bit.position.z=.8;drill.add(bit);const dc=new THREE.Mesh(new THREE.CylinderGeometry(0,1.8,5.6,10),legMat);dc.rotation.x=Math.PI/2;dc.position.z=2.8;bit.add(dc);
   for(const [r,z] of[[1.45,1.2],[1.05,2.4],[.65,3.6],[.3,4.6]]){const tq=new THREE.Mesh(new THREE.TorusGeometry(r,.13,5,16),grYel);tq.position.z=z;bit.add(tq)}
   const crush=new THREE.Group();crush.position.set(0,-1.5,4.7);body.add(crush);box(4.2,.7,1.6,grYel,0,.35,0,crush);for(let k=0;k<6;k++)cone(crush,legMat,.16,.5,-1.7+k*.68,-.1,.6,Math.PI);
@@ -6033,9 +6042,22 @@ let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
 function refit(){for(const a of arms){if(a.brk)a.brk.rotation.x=0;if(a.W.mag)a.ammo=magOf(a);a.rl=0;a.rf=0;if(a.fuel!=null)a.fuel=1;a.heat=0;a.oh=false;a.cd=0;a.dumped=a.loaded=false;if(a.w)a.w.rotation.set(0,0,a.wr0||0);if(a.mag&&a.magHome){a.mag.position.copy(a.magHome);a.mag.visible=!a.sculpt}if(a.srd)a.srd.forEach(m=>m.visible=true)}
   for(const k of['body','leg']){const st=AB[k];if(!st)continue;st.cd=0;if(k==='leg')st.ch=legStock()}}
-function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop()}
+/* no hitches the first time something shows: at a stage start (behind the drop / fade) compile every material in the scene (pooled effects
+   included, hidden or not) and send the textures to the GPU, plus the creature models' textures decoded so far. Otherwise each new
+   material / texture is prepared in the middle of the fight, on the frame it is first drawn. */
+const PREW=[];/* the creatures' walk shaders (one per rig kind): kept alive here so their programs stay compiled */
+function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=MESH[k];if(q&&q.userData&&q.userData.map&&q.attributes&&q.attributes.rig){g=q;break}}if(!g){const q=meshData('bug');if(q&&q.attributes&&q.attributes.rig)g=q}
+    if(g)for(const kind in RIG_GLSL)PREW.push(new THREE.Mesh(g,sculptMat(g,kind)))}
+  const tmp=new THREE.Group();tmp.visible=false;for(const m of PREW)tmp.add(m);scene.add(tmp);R.compile(scene,cam);scene.remove(tmp);const seen=new Set(),up=t=>{if(t&&t.isTexture&&t.image&&!seen.has(t)){seen.add(t);R.initTexture(t)}};
+  scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of['map','emissiveMap','alphaMap'])up(m[k])});
+  for(const k in MESH){const g=MESH[k];if(g&&g.userData){up(g.userData.map);up(g.userData.em)}}for(const k in WPT){const m=WPT[k];if(m){up(m.map);up(m.emissiveMap)}}}catch(e){}}
+/* the creature models are turned into meshes the first time one spawns (tens of ms each): do it beforehand, one per idle moment, outside the fight */
+function prewarmModels(){const ids=Object.keys(MD).filter(id=>!id.startsWith('w_')&&MESH[id]===undefined);
+  /* the harbor-type creatures (hbSculpt) are built from w_ models part by part: decode those too */for(const h of['mjo','dri','kol','ran','aeg','bal','nag','sko','hru','sur'])if(MD['w_'+h])ids.push('hb:'+h);let i=0;const ric=f=>window.requestIdleCallback?requestIdleCallback(f,{timeout:250}):setTimeout(f,200);
+  const step=dl=>{if(i>=ids.length)return;if(state==='play'||state==='drop'){ric(step);return}const id=ids[i];try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}i++;ric(step)};ric(step)}
+function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop();prewarm()}
 function nextWave(){
-  if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop()},`STAGE ${stage}-BOSS`);return}
+  if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];BIG.t=6;sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
   if((MAP==='deadcity'||MAP==='desert')&&!demo){DCQ=dcWave(stage,sub);if(DCQ){for(const q of DCQ)toSpawn.push(...q.types);banner(stageLabel());return}}
   const mix=(t,n)=>{for(let i=0;i<n;i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,t)};
@@ -6320,7 +6342,7 @@ function clrList(){try{return JSON.parse(localStorage.getItem('rg_clr')||'[]')}c
 const RUN={t:0,s0:1,sp:[]};
 function fmtT(t,cs){const m=Math.floor(t/60),x=t-m*60;return String(m).padStart(2,'0')+':'+(cs?x.toFixed(2).padStart(5,'0'):x.toFixed(1).padStart(4,'0'))}
 const btKey=()=>(MAP==='deadcity'?'rg_bt_fx':'rg_bt_fx_'+MAP)+(DIF?'_'+DIFS[DIF].id:'');// fixed layouts started a new record table (old random-layout best stays in rg_bt)
-function bestTime(){try{return +localStorage.getItem(btKey())||0}catch(e){return 0}}
+/* read by the HUD every frame: keep it for a few seconds instead of reading storage each time */const BTC={k:null,v:0,t:0};function bestTime(){const k=btKey(),t=performance.now();if(BTC.k===k&&t-BTC.t<3000)return BTC.v;let v=0;try{v=+localStorage.getItem(k)||0}catch(e){}BTC.k=k;BTC.v=v;BTC.t=t;return v}
 // ===== map stars: ★1 clear the map, ★2 clear it with HP 50% or more when the last boss falls, ★3 clear a full run (from stage 1) within 20 minutes.
 // Best ever kept per map × difficulty (rg_mstars). The earlier per-stage table (rg_stars, test site only) is simply left unused.
 const STAR_T=20*60,STAR_D=['マップをクリア','HP50%以上でクリア','20分以内にクリア'];
@@ -6338,7 +6360,7 @@ function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;
   dqEv('mclr',MAP);pst('clear');if(DIF>=1&&!TUT&&!TEST)xsGain(Math.round((DIF>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
   const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(MAP)<DIF+1)localStorage.setItem(difKey(MAP),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
-  const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T)}catch(e){}
+  const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T);BTC.k=null}catch(e){}
   const ov=$('over');ov.classList.add('win');ov.querySelector('h2').innerHTML='<span class="mc">MISSION</span><span class="mc2">COMPLETE!!</span>';
   $('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';
   const sp=RUN.sp.map((t,i)=>`<i>BOSS ${RUN.s0+i}　${fmtT(t,1)}</i>`).join(''),sr=starAward();
@@ -6659,7 +6681,15 @@ const SETD={vol:90,sfx:100,bgm:60,fov:62,camd:100,quality:'high',shake:100,sens:
 const SET=Object.assign({},SETD);try{const sv=JSON.parse(localStorage.getItem('rg_set')||'{}');Object.assign(SET,sv);/* the old on/off switch: off stays off */if(sv.dmgN===false&&sv.dmgM==null)SET.dmgM='off'}catch(e){}
 function saveSet(){try{localStorage.setItem('rg_set',JSON.stringify(SET))}catch(e){}applyCtl()}
 function applyCtl(){const c=$('ctl');if(c){c.style.setProperty('--U',SET.ui/100);c.style.opacity=SET.uiA/100}const t=$('tmr');if(t)t.style.display=SET.tmr?'':'none'}
-function applyQuality(){R.setPixelRatio(SET.quality==='high'?Math.min(devicePixelRatio,2):SET.quality==='mid'?Math.min(devicePixelRatio,1.4):1);resize()}
+const qCap=()=>SET.quality==='high'?Math.min(devicePixelRatio,2):SET.quality==='mid'?Math.min(devicePixelRatio,1.4):1;
+/* automatic resolution: the quality setting is the ceiling; while fighting, if frames stay slow the picture is drawn coarser (ceiling → 1.4 → 1, phones down to .75),
+   and finer again once frames are fast for a while. One step at a time, at most every few seconds (a resize costs a frame) */
+const DYN={i:0,ema:16,slow:0,fast:0,tc:-99,lock:0};function dynLv(){const c=qCap(),a=[c];for(const v of[1.4,1,TOUCH?.75:1])if(v<a[a.length-1]-.01)a.push(v);return a}
+function dynRes(ms){if(state!=='play'||document.hidden||!(ms>0)||ms>120)return;DYN.ema+=(ms-DYN.ema)*.05;const L=dynLv();if(DYN.i>=L.length)DYN.i=L.length-1;
+  if(DYN.ema>24){DYN.slow+=ms;DYN.fast=0}else if(DYN.ema<18.5){DYN.fast+=ms;DYN.slow=0}else{DYN.slow=0;DYN.fast=0}
+  const set=i=>{if(i<DYN.i&&now-DYN.tc<12)DYN.lock=1;/* went up and right back down: stay down */DYN.i=i;DYN.tc=now;DYN.slow=DYN.fast=0;DYN.ema=17;R.setPixelRatio(L[i]);resize()};
+  if(DYN.slow>2500&&now-DYN.tc>4&&DYN.i<L.length-1)set(DYN.i+1);else if(DYN.fast>10000&&now-DYN.tc>8&&DYN.i>0&&!DYN.lock)set(DYN.i-1)}
+function applyQuality(){DYN.i=0;DYN.lock=0;R.setPixelRatio(qCap());resize()}
 let lastVK='';function applyVol(){const vk=[!!AC,muted,state==='pause',state==='demo',SET.vol,SET.sfx,SET.bgm].join();if(vk===lastVK||!AC||!master)return;lastVK=vk;const t=AC.currentTime;
   master.gain.setTargetAtTime(muted||state==='pause'?0:.9*SET.vol/100,t,.06);sfxG.gain.setTargetAtTime(SET.sfx/100*(state==='demo'?.3:1),t,.06);musG.gain.setTargetAtTime(.5*SET.bgm/100,t,.06)}
 const SROWS=[['サウンド'],['vol','マスター音量','r',0,100,5,'%'],['sfx','効果音','r',0,100,5,'%'],['bgm','BGM','r',0,100,5,'%'],
@@ -6840,7 +6870,7 @@ const WIP_MODELS={ship2Model:['w_ms2','w_dcr'],rapt2Model:['w_rapt2'],rex2Model:
 /* the first versions of the remade mechs, weapons and aliens (w_vang … spider) are no longer downloaded: the v2 models replaced them */const MODEL_ALL=["w_ion2","w_nova2","w_dbl2","w_rex2","w_rapt2","w_ms2","w_dcr","w_htw","w_hsh","w_hrk","w_hct","w_hcr","w_hdr","w_hlf","w_hgcr","w_hpis","w_hlamp","w_htr","w_hwb","drone2","hound2","drone2L","hound2L","bugL","jellyL","snipL","mortL","shldL","shldNL","logiL","dvalL","spider2","w_barL","w_bd1L","w_bd2L","w_bd3L","w_bd1F","w_bd2F","w_bd3F","w_rkt2","w_pod2","w_tesla2","w_cannon2","w_burst2","w_shot2","w_flame2","w_twin2","w_msl2","w_beam2","w_melt2","w_char2","w_lanc2","w_lsh2","w_drk","w_dmp","w_dmt","w_dbh","w_dba","w_dbt","w_dbf","w_drib","w_dtrk","w_ddrm","w_sko","w_ran","w_ms","w_gas","w_bar","w_cnr","w_bd3","w_wtw","w_bus","w_lamp","w_rub","w_tlt","w_car","w_tower","w_bd1","w_bd2","w_jcu","w_kol","w_dri","w_mjo","w_sur","w_hru","w_aeg","w_bal","w_nag","w_hcrn","w_hwh","w_hcon","w_hice","w_hfk","w_nid","w_vang2","w_vlegs2","w_tem2","w_sq2","w_cerb2","w_fort2","w_jug2","w_legion2","w_drag2","w_sl2","w_phan2","w_dfly2","w_qk2","w_tar2","tempest","bug","fenrir","jelly","snip","arma","mort","shld","shldS","shldN","logi","dval"];
 const MODEL_IDS=MODEL_ALL.filter(id=>window.HP_TEST||!Object.keys(WIP_MODELS).some(k=>WIP[k]&&WIP_MODELS[k].includes(id)));let modelsOK=false,modelsP=null,modelsN=0;
 const MP={},getModel=id=>MP[id]||(MP[id]=fetch('models/'+id+'.json?v='+(AH[id]||BUILD)).then(r=>r.ok?r.json():null).then(d=>{if(!d)return;dqModel(d);MD[id]=d;if(id.startsWith('w_')){const im=src=>{const i=new Image();i.src=src;return(i.decode?i.decode():new Promise(r=>{i.onload=r})).catch(()=>{}).then(()=>i)};return Promise.all([d.tex?im(d.tex):null,d.em?im(d.em):null]).then(([a,b])=>{d._t=a;d._e=b})}}).catch(()=>{}).then(()=>{modelsN++;ldDone(id);ldProg()}));
-function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;
+function loadModels(first){const f=Promise.all((first||[]).map(getModel));modelsP=f.then(()=>Promise.all(MODEL_IDS.filter(id=>!(first||[]).includes(id)).map(getModel))).then(()=>{modelsOK=true;setTimeout(prewarmModels,3000);
   for(const k in MESH)if(MESH[k]==null)delete MESH[k];for(const k in TH)delete TH[k];
   // the home-screen battle started while models were still loading, so its enemies and props used the old stand-ins: restart it now
   if(state==='demo')try{startDemo();for(let k=0;k<6;k++){const a=rnd()*TAU,r=34+rnd()*22;spawn(DEMO_E[Math.floor(rnd()*DEMO_E.length)],new V(P.pos.x+Math.cos(a)*r,0,P.pos.z+Math.sin(a)*r))}}catch(e){}else if(state==='menu')try{if($('menu').classList.contains('hh'))goHome();else buildMech()}catch(e){}});return f}
@@ -8826,10 +8856,10 @@ function hudUpdate(){
   {const W=innerWidth,H=innerHeight;for(const o of dhP){if(!o||!o.on)continue;const a=now-o.t0;if(a>.5){o.on=false;o.el.style.display='none';continue}tv.copy(o.p);tv.project(cam);if(tv.z>1){o.el.style.display='none';continue}o.el.style.display='block';
     o.el.style.opacity=(Math.min(1,(.5-a)/.18)).toFixed(2);/* flicks out sideways (alternately left / right) and drops a little: the enemy itself stays in view */const f=1-Math.pow(1-Math.min(1,a/.16),3),dx=o.sd*(o.rx*.4+14+34*f)+o.jx,dy=-8*f+Math.max(0,a-.16)*40;o.el.style.transform=`translate(${((tv.x+1)/2*W+dx).toFixed(0)}px,${((1-tv.y)/2*H+dy).toFixed(0)}px) translate(${o.sd>0?'0':'-100%'},-50%)`}}
   $('plh').classList.toggle('on',state==='play'&&document.pointerLockElement!==cv&&now-(P.t0||0)<9999);
-  $('apT').textContent=fmt(P.hp);{const t=MAP==='canyonb'&&state!=='menu'?'コア '+(P.runCoreN||0):String(P.runScrap||0);if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
+  stx($('apT'),fmt(P.hp));{const t=MAP==='canyonb'&&state!=='menu'?'コア '+(P.runCoreN||0):String(P.runScrap||0);if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
   $('apB').style.background=P.hp/P.max<.3?'linear-gradient(#ff8a5a,#d8321e)':'';
-  const tkS=tkOn();$('bbW').classList.toggle('hide',!(P.bar>0||tkS));$('scrapH').classList.toggle('bbOn',P.bar>0||tkS||cfg.A==='bulwark');if(tkS&&!(P.bar>0)){$('bbB').style.width=(P.thp/tkCap()*100)+'%';$('bbT').textContent=fmt(P.thp)}$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';$('sbT').textContent=P.shB?'盾 破損':'盾 '+fmt(P.shp||0);$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(P.bhp0||ABIL.barrier.cap*abLB())*100)+'%';$('bbT').textContent=fmt(P.bhp)}
-  $('waveT').textContent=stageLabel();$('scoreT').textContent=score.toLocaleString();{const te=$('tmr');te.textContent=TUT||TEST?'':fmtT(RUN.t);{const v=String(Math.round(P.kmh||0));if($('spdN').textContent!==v)$('spdN').textContent=v}const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
+  const tkS=tkOn();$('bbW').classList.toggle('hide',!(P.bar>0||tkS));$('scrapH').classList.toggle('bbOn',P.bar>0||tkS||cfg.A==='bulwark');if(tkS&&!(P.bar>0)){$('bbB').style.width=(P.thp/tkCap()*100)+'%';stx($('bbT'),fmt(P.thp))}$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';stx($('sbT'),P.shB?'盾 破損':'盾 '+fmt(P.shp||0));$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(P.bhp0||ABIL.barrier.cap*abLB())*100)+'%';stx($('bbT'),fmt(P.bhp))}
+  stx($('waveT'),stageLabel());stx($('scoreT'),NF.format(score));{const te=$('tmr');stx(te,TUT||TEST?'':fmtT(RUN.t));{const v=String(Math.round(P.kmh||0));if($('spdN').textContent!==v)$('spdN').textContent=v}const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
   const left=enemies.length-enemies.reduce((a,o)=>a+(o.type==='fjcry'),0)+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0),ps='残り '+left;if(ps!==pipS){$('pips').textContent=ps;pipS=ps}
   const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?(boss.fthr||.2)*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);$('bossW').classList.toggle('heal',!!boss.healing);{const g=boss.gbar;$('bossG').classList.toggle('hide',g==null);if(g!=null){$('bossG').classList.toggle('brk',g<0);if(g>=0)$('bossGi').style.width=(g*100).toFixed(1)+'%'}}const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
   $('hurt').style.opacity=hurtT>0&&SET.hurt?.8:0;
@@ -8852,7 +8882,7 @@ function hudUpdate(){
   {const ap=$('aimP'),uy=upper.rotation.y,dl=lockT&&enemies.includes(lockT)?Math.max(10,Math.hypot(lockT.m.position.x-P.pos.x,lockT.m.position.z-P.pos.z)):40;tv.set(P.pos.x+Math.sin(uy)*dl,lockT&&enemies.includes(lockT)?lockT.m.position.y:2.8+P.y,P.pos.z+Math.cos(uy)*dl).project(cam);
    if(tv.z<1&&Math.abs(tv.x)<1.1&&Math.abs(tv.y)<1.1){ap.style.opacity=.9;ap.style.left=((tv.x+1)/2*W)+'px';ap.style.top=((1-tv.y)/2*H)+'px'}else ap.style.opacity=0}
   lockHud(W,H);heatHud(W,H);const lk=$('lock');
-  if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=.72;{const sc=Math.max(.45,Math.min(lockT.type==='boss'?2.2:1,scrR(lockT,H)*2.5/40));lk.style.transform=`scale(${sc})`;/* keep the distance text readable */$('lockD').style.transform=`scale(${1/sc})`};$('lockD').textContent=Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m'}else lk.style.opacity=0}else lk.style.opacity=0;
+  if(lockT){tv.copy(lockT.m.position).project(cam);if(tv.z<1){lk.style.left=(tv.x+1)/2*W+'px';lk.style.top=(1-tv.y)/2*H+'px';lk.style.opacity=.72;{const sc=Math.max(.45,Math.min(lockT.type==='boss'?2.2:1,scrR(lockT,H)*2.5/40));lk.style.transform=`scale(${sc})`;/* keep the distance text readable */$('lockD').style.transform=`scale(${1/sc})`};stx($('lockD'),Math.round(lockT.m.position.distanceTo(P.pos)*M_SCALE)+'m')}else lk.style.opacity=0}else lk.style.opacity=0;
   arms.forEach((a,i)=>{const r=ringRefs[i];if(!r)return;const Wp=a.W;let f,t;
     if(a.liq){const fr=a.rl>0?Math.min(1,1-a.rl/a.rlT):a.ammo/magOf(a);a.liq.scale.y=Math.max(.03,fr);if(a.lqU)a.lqU.value=a.lqD.t0+(a.lqD.t1-a.lqD.t0)*Math.max(.03,fr)}if(a.ist)ionTick(a);
     {const sn=$('sn'+i);if(sn){const v=Wp.gauss&&!(a.rl>0)?String(a.ammo):'';if(sn.textContent!==v)sn.textContent=v}}
@@ -9260,9 +9290,9 @@ function rpMatDef(R,m){let id=R.mat.get(m);if(id!=null)return id;id=R.matN++;R.m
 function rpUniList(m){const L=[];const add=(o,p)=>{for(const k in o){const u=o[k];if(u&&typeof u==='object'&&'value'in u&&(typeof u.value==='number'||(u.value&&(u.value.isColor||u.value.isVector2||u.value.isVector3))))L.push([p+k,u])}};
   if(m.isShaderMaterial)add(m.uniforms,'');if(m.userData)for(const k in m.userData){const v=m.userData[k];if(v&&typeof v==='object'){if('value'in v&&typeof v.value==='number')L.push(['@'+k,v]);else add(v,'@'+k+'.')}}return L}
 function rpMatWatch(R,m,id){R.mats.push({m,id,u:rpUniList(m),last:''})}
-function rpMatState(w){const m=w.m,a=[m.visible?1:0,+(m.opacity??1).toFixed(3)];for(const k of['color','emissive'])if(m[k]&&m[k].isColor)a.push(+m[k].r.toFixed(3),+m[k].g.toFixed(3),+m[k].b.toFixed(3));if(m.emissiveIntensity!=null)a.push(+m.emissiveIntensity.toFixed(3));
-  if(m.map&&m.map.isTexture)a.push(+m.map.offset.x.toFixed(4),+m.map.offset.y.toFixed(4),+m.map.repeat.x.toFixed(4),+m.map.repeat.y.toFixed(4));if(m.size!=null)a.push(+m.size.toFixed(3));
-  for(const [,u] of w.u){const v=u.value;if(typeof v==='number')a.push(+v.toFixed(4));else if(v.isColor)a.push(+v.r.toFixed(3),+v.g.toFixed(3),+v.b.toFixed(3));else a.push(...v.toArray().map(x=>+x.toFixed(3)))}return a}
+function rpMatState(w){/* numbers rounded without building strings (this runs for every recorded material on every sample) */const m=w.m,r3=x=>Math.round(x*1e3)/1e3,r4=x=>Math.round(x*1e4)/1e4,a=[m.visible?1:0,r3(m.opacity??1)];for(const k of['color','emissive'])if(m[k]&&m[k].isColor)a.push(r3(m[k].r),r3(m[k].g),r3(m[k].b));if(m.emissiveIntensity!=null)a.push(r3(m.emissiveIntensity));
+  if(m.map&&m.map.isTexture)a.push(r4(m.map.offset.x),r4(m.map.offset.y),r4(m.map.repeat.x),r4(m.map.repeat.y));if(m.size!=null)a.push(r3(m.size));
+  for(const [,u] of w.u){const v=u.value;if(typeof v==='number')a.push(r4(v));else if(v.isColor)a.push(r3(v.r),r3(v.g),r3(v.b));else for(const x of v.toArray())a.push(r3(x))}return a}
 /* a subtree the game itself rebuilds in the viewer: ids go to its nodes in traversal order, its resources are referred to by node */
 function rpAnchor(R,root,info){const nodes=[];root.traverse(o=>nodes.push(o));info.i=R.id;info.n=nodes.length;
   for(const o of nodes){const old=R.obj.get(o);if(old)old.dead=true;const r=rpNewRec(R,o,R.id++);r.an=1;
@@ -9285,11 +9315,13 @@ function rpVisW(o){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return fals
 /* one recorded frame */
 function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);
   const skip=o=>o===ground||(typeof SNOW!=='undefined'&&o===SNOW)||o.isLight&&o.parent===scene||o.isCamera;
+  const mark=par=>{for(const x of par.children){const q=R.obj.get(x);if(q&&!q.dead)q.st=st;mark(x)}};
   const visit=par=>{for(const c of par.children){if(skip(c))continue;let r=R.obj.get(c);
     if(!r){const b=R.base.get(c);if(b){const same=c.visible===b.v&&c.position.equals(b.p)&&c.quaternion.equals(b.q)&&c.scale.equals(b.s)&&(c.matrixAutoUpdate||c.matrix.equals(b.m));
         if(same&&!(R.first&&c.visible&&(c.isMesh||c.isSprite||c.isPoints||c.isLine)&&rpVisW(c))){visit(c);continue}}
       r=rpDefObj(R,c)}
     if(r.dead)continue;r.st=st;const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
+    if(!c.visible&&r.vis===false){/* hidden now and at the last sample (pooled effects…): nothing of it or under it is drawn, so only keep its recorded children alive; they are read again once it shows */mark(c);continue}
     const o=c;let pp=o.position,qq=o.quaternion,ss=o.scale;if(!o.matrixAutoUpdate){/* placed by its matrix (blob shadows…): read the matrix */o.matrix.decompose(_rpP,_rpQ,_rpS);pp=_rpP;qq=_rpQ;ss=_rpS}
     _rpa3[0]=pp.x;_rpa3[1]=pp.y;_rpa3[2]=pp.z;r.P.feed(f,_rpa3);
     _rpa4[0]=qq.x;_rpa4[1]=qq.y;_rpa4[2]=qq.z;_rpa4[3]=qq.w;r.Q.feed(f,_rpa4);
@@ -9302,7 +9334,7 @@ function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);
     visit(c)}};
   visit(scene);R.first=false;
   for(const r of R.recs)if(!r.dead&&r.st!==st&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}
-  for(const w of R.mats){const a=rpMatState(w),s=a.join(',');if(s!==w.last){w.last=s;R.ev.push([f,'m',w.id,a])}}
+  for(const w of R.mats){const a=rpMatState(w),l=w.last;let same=!!l&&l.length===a.length;if(same)for(let i=0;i<a.length;i++)if(a[i]!==l[i]){same=false;break}if(!same){w.last=a;R.ev.push([f,'m',w.id,a])}}
   for(const d of R.dyn){let ch=null;for(const k in d.g.attributes){const at=d.g.attributes[k];if(at.version!==d.ver[k]){d.ver[k]=at.version;if(at.array.byteLength<4e5)(ch=ch||{})[k]=rpArr(at.array)}}const dr=d.g.drawRange.start+','+d.g.drawRange.count;if(dr!==d.dr){d.dr=dr;(ch=ch||{}).dr=[d.g.drawRange.start,d.g.drawRange.count]}if(ch)R.ev.push([f,'u',d.id,ch])}
   for(const L of R.lights){const o=L.o;_rpa3[0]=o.position.x;_rpa3[1]=o.position.y;_rpa3[2]=o.position.z;L.P.feed(f,_rpa3);const s=o.intensity.toFixed(3)+','+o.color.getHex()+','+(o.visible?1:0);if(s!==L.last){L.last=s;R.ev.push([f,'l',R.lights.indexOf(L),o.intensity,o.color.getHex(),o.visible?1:0])}}
   {const fg=scene.fog,bg=scene.background,s=(fg?[fg.color.getHex(),fg.near|0,fg.far|0].join(','):'')+'|'+(bg&&bg.isColor?bg.getHex():'')+'|'+(typeof SNOW!=='undefined'&&SNOW&&SNOW.visible?1:0)+'|'+(typeof SNOW!=='undefined'&&SNOW?SNOW.material.size.toFixed(2):'');if(s!==R.env){R.env=s;R.ev.push([f,'E',s])}}
@@ -9575,7 +9607,7 @@ function rpKeysMove(V,dt){const k=RPS.keys||{};const fx=(k.KeyD?1:0)-(k.KeyA?1:0
   const s=dt*Math.max(10,V.dist*1.2),r=new THREE.Vector3(Math.cos(V.yaw),0,-Math.sin(V.yaw)),f=new THREE.Vector3(-Math.sin(V.yaw),0,-Math.cos(V.yaw));V.tgt.addScaledVector(r,fx*s).addScaledVector(f,fz*s);V.tgt.y=Math.max(0,V.tgt.y+fy*s)}
 /* ===== REPLAY END ===== */
 function loop(t){
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop);dynRes(t-last);
   const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
   if(portrait.matches)return;
   if(state==='replay'){applyVol();rpFrame(dt);R.render(scene,cam);rpVrDraw();return}
@@ -9589,7 +9621,7 @@ function loop(t){
   else if(state==='intro'){introTick(dt);hudUpdate()}
   else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);flingTick(sdt);brkTick(sdt);gooTick(sdt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
-  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();rpTick(dt);if(RIP)ripRender(dt);else R.render(scene,cam);
+  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);if(RIP)ripRender(dt);else R.render(scene,cam);
 }
 applyCtl();helpKeys();resetU();buildLevel('ruins');renderMenu();buildMech();applyQuality();goHome();requestAnimationFrame(loop);acBoot(tutWelcome);
 // before a big download (first visit, or many models changed) ask first: on mobile data it costs the player's data plan
