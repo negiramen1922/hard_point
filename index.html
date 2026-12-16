@@ -4957,9 +4957,10 @@ function ooAcid(e,p){let fm;if(e.muz){e.muz.getWorldPosition(t3);fm=t3.clone()}e
    ('oosac', can be locked on): burst it there and it goes off on the big Draugr, killing it outright and blasting everything within 9 m
    (the player is not hurt). Killing the big Draugr while it inflates sets the bomb off the same way */
 const SAC=[],SAC_T=3.2,SAC_HP=240;
-function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xb8ff30,emissive:0x5a9a00,transparent:true,opacity:.85}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
+function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x3a8a00,transparent:true,opacity:.9}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
   const c=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshBasicMaterial({color:0xeaffb0}));root.add(c);return{root,legs:[],cy:3,s:1,mt,ball:b}}
-function sacHead(o,r,out){if(o.muz){o.muz.getWorldPosition(out)}else out.copy(o.m.position).setY(o.m.position.y+o.y);out.y+=r*.85+.6*(o.sz||1);return out}
+/* sits on top of the body: the height of its model's top above its origin is measured once */
+function sacHead(o,r,out){if(o.hTop==null){const b=new THREE.Box3().setFromObject(o.m);o.hTop=b.isEmpty()?o.y:b.max.y-o.m.position.y}out.copy(o.m.position);out.y+=o.hTop+r*.72-.9*(o.sz||1);return out}
 function ooDraugr(e,p,d,dt){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
   const sc=e.bmb&&e.bmb.e;if(sc){const u=Math.min(1,(e.bmb.t+=dt)/SAC_T);if(e.ru)e.ru.uC.value=Math.min(1,e.ru.uC.value+dt*5);e.m.lookAt(P.pos.x,p.y,P.pos.z);
     if((e.bmb.bt-=dt)<=0){e.bmb.bt=.42-u*.28;play('bup',{...sp(p,.55+u*.45),rate:.45+u*1.1})}
@@ -4971,9 +4972,9 @@ function ooDraugr(e,p,d,dt){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4)
     if(!e.bmbN){e.bmbN=1;mimi('大型Draugr が爆弾をふくらませています！ 頭の爆弾を撃って！')}return true}
   return false}
 function sacTick(s,dt){const o=s.own,p=s.m.position;if(!o||!enemies.includes(o)||!o.bmb||o.bmb.e!==s){sacGone(s);return}if(s.hp<=0){kill(s);return}
-  const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.5+u*2;sacHead(o,r,p);s.y=p.y;s.r=r+.4;
+  const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.6+u*2.4;sacHead(o,r,p);s.y=p.y;s.r=r+.4;
   const w=1+Math.sin(now*(6+u*14))*.04*(.3+u);s.ball.scale.set(r*w,r/w,r*w);s.m.children[1].scale.setScalar(r*(.35+.25*Math.abs(Math.sin(now*9))));
-  s.flash-=dt;s.mt.emissive.setHex(s.flash>0?0xd0ffb0:u>.8&&Math.sin(now*30)>0?0xc8ff40:0x5a9a00)}
+  s.flash-=dt;s.mt.emissive.setHex(s.flash>0?0xc0ffa0:u>.8&&Math.sin(now*30)>0?0x9adf20:0x3a8a00)}
 function sacGone(s){const i=enemies.indexOf(s);if(i>=0)enemies.splice(i,1);const j=SAC.indexOf(s);if(j>=0)SAC.splice(j,1);if(lockT===s)lockT=null;if(LKM===s)LKM=null;scene.remove(s.m)}
 /* the bomb bursts on its head: it takes the big Draugr with it and blasts everything near it */
 function sacPop(s,dead){const o=s.own,c=s.m.position.clone(),r=s.sr||1;sacGone(s);if(state!=='play')return;
