@@ -1082,6 +1082,41 @@ const muzL=new THREE.PointLight(0xffa040,0,16);scene.add(muzL);
 const VLS=new Set(),VL_N=3,VLP=[];for(let i=0;i<VL_N;i++){const l=new THREE.PointLight(0xffffff,0,1);scene.add(l);VLP.push(l)}
 class VLight extends THREE.Object3D{constructor(c,i,d,dc){super();this.color=new THREE.Color(c);this.intensity=i||0;this.distance=d||0;this.decay=dc??1;this.isVLight=true;this._d=0;VLS.add(this)}}
 const _vlp=new THREE.Vector3(),_vla=[];
+/* ===== crowd drawing: creatures of one kind are drawn in one go (InstancedMesh) instead of one draw per body =====
+   Every creature keeps its own mesh, HP, AI and material (nothing in the game changes); each frame the meshes that look plain are left out of the
+   camera's view (layer 31) and their pose is copied into one instance of their kind's batch: matrix, colour (hit flash), glow, and the walk values
+   of the rig shader (uG, uA, …), so each still walks at its own pace. A mesh whose material is doing something special (fading, clipping out of a
+   gate, transparent…) is simply drawn the old way that frame. The replay records the real meshes, not the batches. */
+const CRW={reg:new Set(),bat:new Map(),g:new THREE.Group(),on:true};scene.add(CRW.g);
+function crwReg(mesh,kind){if(!RIG_GLSL[kind])return;mesh.userData.crw=kind;mesh.userData.crwD=0;CRW.reg.add(mesh)}
+function crwMat(src,kind){const m=new THREE.MeshLambertMaterial({map:src.map,emissive:0xffffff,emissiveMap:src.emissiveMap,emissiveIntensity:1});
+  m.onBeforeCompile=sh=>{sh.vertexShader='attribute vec4 rig;attribute vec4 rig2;attribute vec4 iA;attribute vec4 iB;attribute vec4 iE;varying vec3 vIE;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nfloat uG=iA.x,uA=iA.y,uT=iA.z,uC=iA.w,uU=iB.x,uK=iB.y,uR=iB.z,uP=iB.w,uM=iE.w;vIE=iE.xyz;\n'+RIG_GLSL[kind]);
+    sh.fragmentShader='varying vec3 vIE;\n'+sh.fragmentShader.replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = vIE;')};
+  m.customProgramCacheKey=()=>'crw_'+kind;return m}
+function crwBatch(g,src,kind,cap){const b={cap:cap||32,mat:null};b.mat=crwMat(src,kind);const im=b.im=new THREE.InstancedMesh(g,b.mat,b.cap);im.frustumCulled=false;
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);im.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(b.cap*3).fill(1),3);im.count=0;im.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  const at=k=>{const a=new THREE.InstancedBufferAttribute(new Float32Array(b.cap*4),4);a.setUsage(THREE.DynamicDrawUsage);return a};b.iA=at();b.iB=at();b.iE=at();
+  /* the per-instance values live on a copy of the geometry's attribute list (the shared geometry itself stays untouched) */
+  const ig=new THREE.BufferGeometry();for(const k in g.attributes)ig.setAttribute(k,g.attributes[k]);ig.setIndex(g.index);ig.setAttribute('iA',b.iA);ig.setAttribute('iB',b.iB);ig.setAttribute('iE',b.iE);im.geometry=ig;b.ig=ig;
+  CRW.g.add(im);return b}
+function crwOk(o,m){return o.isMesh&&!Array.isArray(m)&&m&&m.isMeshLambertMaterial&&m.userData.ru&&m.map&&m.visible&&!m.transparent&&m.opacity>=1&&m.side===THREE.FrontSide&&!m.wireframe&&!(m.clippingPlanes&&m.clippingPlanes.length)}
+const _crF=new THREE.Frustum(),_crM=new THREE.Matrix4(),_crS=new THREE.Sphere();
+function crwTick(){CRW.g.visible=true;for(const b of CRW.bat.values())b.L.length=0;
+  cam.updateMatrixWorld();_crM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_crF.setFromProjectionMatrix(_crM);
+  for(const o of CRW.reg){let x=o,vis=true;while(x&&x!==scene){if(!x.visible)vis=false;x=x.parent}
+    if(x!==scene){if(++o.userData.crwD>900){CRW.reg.delete(o);o.layers.set(0)}continue}o.userData.crwD=0;const m=o.material;
+    if(!CRW.on||!vis||!crwOk(o,m)){o.layers.set(0);continue}
+    o.updateWorldMatrix(true,false);const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_crS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);o.layers.set(31);
+    if(!_crF.intersectsSphere(_crS))continue;
+    const key=g.id+'|'+o.userData.crw+'|'+m.map.id+'|'+(m.emissiveMap?m.emissiveMap.id:0);let b=CRW.bat.get(key);if(!b){b={L:[],im:null,cap:0,g,m,kind:o.userData.crw};CRW.bat.set(key,b)}b.L.push(o)}
+  for(const b of CRW.bat.values()){const n=b.L.length;
+    if(n>b.cap){/* first use, or full: a batch big enough (doubling) */if(b.im){CRW.g.remove(b.im);b.ig.dispose();b.mat.dispose()}let c=Math.max(32,b.cap);while(c<n)c*=2;Object.assign(b,crwBatch(b.g,b.m,b.kind,c))}
+    if(!b.im)continue;b.im.count=n;if(!n)continue;const A=b.iA.array,B=b.iB.array,E=b.iE.array;
+    for(let i=0;i<n;i++){const o=b.L[i],m=o.material,u=m.userData.ru,j=i*4,ei=m.emissiveIntensity;b.im.setMatrixAt(i,o.matrixWorld);b.im.setColorAt(i,m.color);
+      A[j]=u.uG.value;A[j+1]=u.uA.value;A[j+2]=u.uT.value;A[j+3]=u.uC.value;B[j]=u.uU.value;B[j+1]=u.uK.value;B[j+2]=u.uR.value;B[j+3]=u.uP.value;
+      E[j]=m.emissive.r*ei;E[j+1]=m.emissive.g*ei;E[j+2]=m.emissive.b*ei;E[j+3]=u.uM.value}
+    b.im.instanceMatrix.needsUpdate=true;b.im.instanceColor.needsUpdate=true;b.iA.needsUpdate=b.iB.needsUpdate=b.iE.needsUpdate=true}}
+
 function vlTick(){_vla.length=0;for(const v of VLS){if(!(v.intensity>0))continue;let x=v,vis=true;while(x&&x!==scene){if(!x.visible)vis=false;x=x.parent}
     if(x!==scene){if(++v._d>900)VLS.delete(v);continue}v._d=0;if(!vis)continue;v.getWorldPosition(_vlp);const d=_vlp.distanceTo(cam.position),sc=v.intensity*Math.max(0,1-d/(v.distance+60));if(sc>0){v._s=sc;v._x=_vlp.x;v._y=_vlp.y;v._z=_vlp.z;_vla.push(v)}}
   _vla.sort((a,b)=>b._s-a._s);for(let i=0;i<VL_N;i++){const l=VLP[i],v=_vla[i];if(v){l.position.set(v._x,v._y,v._z);l.color.copy(v.color);l.intensity=v.intensity;l.distance=v.distance;l.decay=v.decay}else l.intensity=0}}
@@ -3971,12 +4006,12 @@ function sculptMat(g,kind,u0){if(g&&g.userData.map){const m=new THREE.MeshLamber
   return m}return new THREE.MeshBasicMaterial({vertexColors:true})}
 function matProxy(m){const C=(r,g,b)=>{m.color.setRGB(r,g,b);if(m.userData.tw)m.userData.tw.color.setRGB(r,g,b)};return{emissive:{setHex:v=>C(v?2.4:1,v?2.4:1,v?2.4:1),setRGB:(r,g,b)=>C(1+r*2,1+g*2,1+b*2)},dispose:()=>{m.dispose();if(m.userData.tw)m.userData.tw.dispose()}}}
 function makeSculpt(id,L,kind,rotY){const geo=meshData(id);if(!geo)return null;const bm=geo.userData.bmin,bx=geo.userData.bmax,sc=L/Math.max(bx[0]-bm[0],bx[2]-bm[2]),cy=-bm[1]*sc;
-  const root=new THREE.Group(),sm=sculptMat(geo,kind),mesh=new THREE.Mesh(geo,sm);mesh.scale.setScalar(sc);mesh.rotation.y=rotY||0;const wrap=new THREE.Group();wrap.add(mesh);root.add(wrap);
+  const root=new THREE.Group(),sm=sculptMat(geo,kind),mesh=new THREE.Mesh(geo,sm);mesh.scale.setScalar(sc);mesh.rotation.y=rotY||0;const wrap=new THREE.Group();wrap.add(mesh);root.add(wrap);crwReg(mesh,kind);
   return{root,legs:[],cy,s:.6,kind,mt:matProxy(sm),mdl:wrap,mat3:sm,sc,ru:sm.userData.ru}}
 function makeHound(mt){
   const geo=meshData(AID('hound'));
   if(geo){const L=7.8,bm=geo.userData.bmin,bx=geo.userData.bmax,sc=L/(bx[2]-bm[2]),cy=-bm[1]*sc;
-    const root=new THREE.Group(),sm=sculptMat(geo,'hound'),mesh=new THREE.Mesh(geo,sm);mesh.scale.setScalar(sc);root.add(mesh);
+    const root=new THREE.Group(),sm=sculptMat(geo,'hound'),mesh=new THREE.Mesh(geo,sm);mesh.scale.setScalar(sc);root.add(mesh);crwReg(mesh,'hound');
     return{root,legs:[],cy,s:.7,kind:'hound',mt:matProxy(sm),mdl:mesh,ru:sm.userData.ru}}
   return makeHoundProc(mt);
 }
@@ -6047,7 +6082,7 @@ function refit(){for(const a of arms){if(a.brk)a.brk.rotation.x=0;if(a.W.mag)a.a
    material / texture is prepared in the middle of the fight, on the frame it is first drawn. */
 const PREW=[];/* the creatures' walk shaders (one per rig kind): kept alive here so their programs stay compiled */
 function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=MESH[k];if(q&&q.userData&&q.userData.map&&q.attributes&&q.attributes.rig){g=q;break}}if(!g){const q=meshData('bug');if(q&&q.attributes&&q.attributes.rig)g=q}
-    if(g)for(const kind in RIG_GLSL)PREW.push(new THREE.Mesh(g,sculptMat(g,kind)))}
+    if(g)for(const kind in RIG_GLSL){const sm=sculptMat(g,kind);PREW.push(new THREE.Mesh(g,sm));/* and the crowd batch's version of it */const im=new THREE.InstancedMesh(g,crwMat(sm,kind),1);im.setColorAt(0,new THREE.Color(1,1,1));PREW.push(im)}}
   const tmp=new THREE.Group();tmp.visible=false;for(const m of PREW)tmp.add(m);scene.add(tmp);R.compile(scene,cam);scene.remove(tmp);const seen=new Set(),up=t=>{if(t&&t.isTexture&&t.image&&!seen.has(t)){seen.add(t);R.initTexture(t)}};
   scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of['map','emissiveMap','alphaMap'])up(m[k])});
   for(const k in MESH){const g=MESH[k];if(g&&g.userData){up(g.userData.map);up(g.userData.em)}}for(const k in WPT){const m=WPT[k];if(m){up(m.map);up(m.emissiveMap)}}}catch(e){}}
@@ -9317,7 +9352,7 @@ function rpStart(){RPS.rec=null;if(!rpOk()||TUT||TEST||demo)return;
 function rpVisW(o){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;return true}
 /* one recorded frame */
 function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);
-  const skip=o=>o===ground||(typeof SNOW!=='undefined'&&o===SNOW)||o.isLight&&o.parent===scene||o.isCamera;
+  const skip=o=>o===CRW.g||o===ground||(typeof SNOW!=='undefined'&&o===SNOW)||o.isLight&&o.parent===scene||o.isCamera;
   const mark=par=>{for(const x of par.children){const q=R.obj.get(x);if(q&&!q.dead)q.st=st;mark(x)}};
   const visit=par=>{for(const c of par.children){if(skip(c))continue;let r=R.obj.get(c);
     if(!r){const b=R.base.get(c);if(b){const same=c.visible===b.v&&c.position.equals(b.p)&&c.quaternion.equals(b.q)&&c.scale.equals(b.s)&&(c.matrixAutoUpdate||c.matrix.equals(b.m));
@@ -9613,7 +9648,7 @@ function loop(t){
   requestAnimationFrame(loop);dynRes(t-last);
   const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
   if(portrait.matches)return;
-  if(state==='replay'){applyVol();rpFrame(dt);R.render(scene,cam);rpVrDraw();return}
+  if(state==='replay'){applyVol();rpFrame(dt);if(CRW.g.visible){CRW.g.visible=false;for(const o of CRW.reg)o.layers.set(0)}R.render(scene,cam);rpVrDraw();return}
   /* hit-stop (a boss phase change): the whole game holds still, the player included; then the slow-motion runs out */let sdt=slowT>0?dt*.3:dt;slowT-=dt;if(hstopT>0){hstopT-=dt;if(state==='play')sdt=dt*.02}
   applyVol();
   if(state!=='play'&&state!=='demo'){quietMotors();/* the red hurt edge is drawn only by the in-play HUD: clear it in the hangar and menus */if(hurtT>0||$('hurt').style.opacity!=='0'){hurtT=0;$('hurt').style.opacity=0}}
@@ -9624,7 +9659,7 @@ function loop(t){
   else if(state==='intro'){introTick(dt);hudUpdate()}
   else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);flingTick(sdt);brkTick(sdt);gooTick(sdt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
-  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);if(RIP)ripRender(dt);else R.render(scene,cam);
+  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();if(RIP)ripRender(dt);else R.render(scene,cam);
 }
 applyCtl();helpKeys();resetU();buildLevel('ruins');renderMenu();buildMech();applyQuality();goHome();requestAnimationFrame(loop);acBoot(tutWelcome);
 // before a big download (first visit, or many models changed) ask first: on mobile data it costs the player's data plan
