@@ -1033,3 +1033,27 @@ Finish: dark gunmetal grey armor, orange accent plates, brass fittings, copper c
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Zeus v5（重・雷撃砲。Helix。今の形はやめて「電気の単発大砲」として図形から作り直し：白い角丸の砲尾・光る線3本・左右斜めに短い棒＋放電球・カプセル形のバッテリー・光る芯を白いレール3本のかごで囲む砲身・細い加速リング3つ・3本の爪の電極と雷の玉）— 2026-12-16
+添付：`zeus_v5_blockout.png` の1枚だけ
+```
+Concept art turnaround sheet of a heavy lightning cannon for a sci-fi mech game where human soldiers fight an alien invasion. It fires one huge bolt of lightning at a time and then has to recharge. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The attached image is a grey-box blockout of this weapon from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, sleek high-tech sci-fi weapon. Add rich detail ON the existing parts (panel lines, seams, small vents, bolts, connectors, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A big white breech block with strongly rounded edges, an orange plate on top, and a dark block at the back. On each side, three horizontal glowing blue lines of different lengths (a charge gauge).
+- On each upper corner of the breech, a SHORT dark rod sticking out diagonally up and outward, with two white insulator rings on it, ending in a polished silver discharge sphere with a thin glowing blue band around its middle.
+- A slim dark capsule-shaped battery pod lying lengthwise under the breech.
+- A dark flared collar where the barrel meets the breech.
+- The barrel is an OPEN CAGE: three white rails, 120 degrees apart, around a glowing blue energy core rod that you can see through the gaps.
+- Three thin white accelerator rings around the rails along the barrel, each with a glowing blue inner edge.
+- At the muzzle the three rails end in three dark claw electrodes bending inward, each with a small glowing blue tip, around a glowing ball of lightning.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Finish: clean white armor shell, dark gunmetal frame, orange accent plate, polished silver spheres, glowing electric BLUE light only on the core, the ball, the ring edges, the claw tips, the sphere bands and the side lines, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
