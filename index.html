@@ -4246,9 +4246,9 @@ let sqDir=null,sqT=0,sqLast=0,sqN=0,bmN=0,DCQ=null;
 const DC_GATE={N:[-16.5,63.5],NE:[63.5,63.5],E:[63.5,-16.5],SE:[63.5,-56.5],S:[23.5,-56.5],SW:[-56.5,-56.5],W:[-56.5,23.5],NW:[-56.5,63.5]},DC_GO=['N','NE','E','SE','S','SW','W','NW'];
 const DC_T={d:'drone',s:'shooter',f:'flyer',h:'hound',m:'mortar',n:'sniper',g:'guard',b:'brokkr'};
 const DC_WAVES=[
- [ // STAGE 1（Surtling・Draugr から。1-2 から Garm。オオモノは 1-2 から各ウェーブ2体、Brokkr は 1-3 から）
-  ['N d7 s2','NE d8 s1','NW d6 s2','E d8 s1','N d7 s2'],
-  ['E d9 h1 s2','S d8 h1 s2 M1','N d9 h1 s2','W d8 h1 s2','NE d9 h1 s2 G1'],
+ [ // STAGE 1（Surtling・Draugr から。1-2 から Garm。オオモノは 1-2 から各ウェーブ2体、Brokkr は 1-1 から（1-1・1-2 は各2体））
+  ['N d7 s2','NE d8 s1','NW d6 s2 b1','E d8 s1','N d7 s2 b1'],
+  ['E d9 h1 s2','S d8 h1 s2 M1','N d9 h1 s2 b1','W d8 h1 s2','NE d9 h1 s2 G1 b1'],
   ['S d8 h2 s2','SW d8 h1 s2','E d9 h1 s2 M1','N d8 h2 s2 b1','NW d8 h1 s2','NE d9 h1 s2 G1']],
  [ // STAGE 2（Huginn と Muspel が加わる。2-3 から Svalinn）
   ['N d10 h2 s2 f1','E d11 h1 s2 f1 G1','W d9 h2 s2 f1 m1','S d11 h1 s3 f1 M1','NE d10 h2 s2 f1 b1','SW d12 h1 s2','NW d10 h1 s2 f1 m1'],
@@ -4290,7 +4290,7 @@ const DS_WAVES_H=[
 // two per squad then three in stage 3, Ullr teams from 2-2), plus themed squads: a Garm pack, two Ullr teams from opposite sides, a Svalinn battery,
 // a ten-strong Garm horde, Svalinn shielding Ullr, a Huginn air wing
 const DC_WAVES_H=[
- [['N d8 s2 h1','NE d9 s2 h1','NW d8 s2 h1','E d9 s2 h1 M1','N d8 s3 h1 G1'],
+ [['N d8 s2 h1','NE d9 s2 h1','NW d8 s2 h1 b1','E d9 s2 h1 M1','N d8 s3 h1 G1 b1'],
   ['E d10 h1 s2 f1','S d9 h2 s2 m1 M1','N d10 h1 s3 f1 b1','W h6 s1 G1','NE d10 h1 s2 m1 b1'],
   ['S d10 h2 s2 f1 b1','SW d9 h2 s3 m1 M1','E h6 d4','N d10 h2 s2 f1 b1 F1','NW d9 h2 s3 m1 G1','NE d11 h2 s2 f1 M1']],
  [['N d12 h2 s3 f1 g2','E d13 h2 s2 f1 m1 M1','W d11 h3 s3 f1 g2 b1','S d13 h2 s3 m1 G1','NE d12 h2 s3 f1 g2 b1','SW d14 h2 s2 m1 M1','NW d12 h2 s3 f1 g2'],
@@ -6217,7 +6217,7 @@ const betaG=i=>i<BETA_GS.length?BETA_GS[i]:BETA_GS[BETA_GS.length-1]+(i-BETA_GS.
 const betaMap=()=>MAP==='deadcity'||MAP==='desert',BETA_OO=[['mortar','guard'],['mortar','guard','flyer'],['sniper','mortar','guard','flyer']],BETA_OI=[45,40,35];
 /* each wave (1-1, 1-2, 1-3 of the table) comes from one side of the four, every squad of it out of that side's middle gate (a corner gate of the same side only when the player stands by it); the side turns a quarter each wave */const BETA_SIDE=[['N','NW','NE'],['E','NE','SE'],['S','SE','SW'],['W','SW','NW']];
 /* DEAD CITY β: no Draugr (shooter); each one becomes two Garm, and there is half as many Garm again on top */function betaMelee(t){if(MAP!=='deadcity')return t;let h=0,sh=0;t=t.map(x=>{if(x.startsWith('shooter')){sh++;return'hound'+(x.endsWith('!')?'!':'')}if(x.startsWith('hound'))h++;return x});const add=sh+Math.ceil(h*.5),out=[];let j=0;for(let i=0;i<t.length;i++){out.push(t[i]);if(j<add&&i%2===1){out.push('hound');j++}}while(j++<add)out.push('hound');return out}
-function betaQ(){/* DEAD CITY β: every squad 50% bigger from the first lap */const out=[],k=(MAP==='deadcity'?.5:0)+.25*BETA.L;for(let s=1;s<=3;s++){const w=dcWave(stage,s);if(!w)continue;const sd=(BETA.L*3+s-1)%4,S=BETA_SIDE[sd];w.forEach((q,j)=>{let t=betaMelee(q.types.filter(x=>!x.endsWith('*')));if(k>0){/* each lap brings 25% more of the small ones (Ullr teams stay as they are) */const add=[];let acc=0;for(const x of t){if(x.startsWith('sniper'))continue;acc+=k;while(acc>=1){add.push(x.replace(/!$/,''));acc--}}t=t.concat(add)}out.push({gate:S[0],alt:S,side:sd,types:t})})}return out}
+function betaQ(){/* DEAD CITY β: every squad 50% bigger from the first lap */const out=[],k=(MAP==='deadcity'?.5:0)+.25*BETA.L;for(let s=1;s<=3;s++){const w=dcWave(stage,s);if(!w)continue;const sd=(BETA.L*3+s-1)%4,S=BETA_SIDE[sd];w.forEach((q,j)=>{let t=betaMelee(q.types.filter(x=>!x.endsWith('*')));if(k>0){/* each lap brings 25% more of the small ones (Ullr teams stay as they are) */const add=[];let acc=0;for(const x of t){if(x.startsWith('sniper')||x.startsWith('brokkr'))continue;/* Brokkr (big blast) never multiplied */acc+=k;while(acc>=1){add.push(x.replace(/!$/,''));acc--}}t=t.concat(add)}out.push({gate:S[0],alt:S,side:sd,types:t})})}return out}
 function betaStage(){const B=BETA;Object.assign(B,{side:null,t:0,L:0,end:0,et:0,f0:0,ooT:30,ooN:0,ooI:BETA_OI[Math.min(2,stage-1)],ooL:BETA_OO[Math.min(2,stage-1)],say:0});DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types)}
 function betaOO(){let n=0;for(const e of enemies)if(e.oo)n++;for(const q of portals)for(const t of q.types)if(String(t).endsWith('*'))n++;return n}
 /* the next gate: the first 30 or so come all at once, then every 20 s or when 5 or fewer small ones are left */
