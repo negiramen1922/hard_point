@@ -1007,3 +1007,29 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Gauss v2（図形からやり直し。v1 の GPT の絵からコンデンサ・ケーブル・支え3つを図形に取り込み、レールは長く細く、レールのコイルはなし）— 2026-12-16
+添付：①`gauss_v2_blockout.png` ②`gauss_v2_closed.png` ③`style_tempest_v4.webp`（`gemini/tempest_v4_gpt.webp`。作り込みの見本）
+```
+Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a grey-box blockout of this weapon from the same four angles. The SECOND image is the side view while reloading, when the two rails slide together (only to explain the mechanism; draw it OPEN like the first image). The THIRD image shows the level of detail and finish we want.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, cable clamps, service hatches, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A big boxy receiver with an orange plate on top and a small dark block on the orange plate. ONE thin glowing cyan strip along the upper part of each side.
+- On EACH side of the receiver: TWO copper capacitor cylinders lying lengthwise, one above the other, with dark end caps and a dark strap around them.
+- A smaller dark block sticking out of the back of the receiver.
+- A brass-colored box magazine under the receiver with three dark horizontal ribs.
+- The barrel is TWO LONG, SLIM rails, one upper and one lower, much longer than the receiver, with an open slit between them that you can see through in the side view. A thin glowing cyan strip on each rail's inner face. The rails are plain dark metal: NO coils, rings or anything wrapped around them.
+- The rail tips are cut on a slant so the inner edges reach furthest forward and form a pointed, open beak. No muzzle block.
+- THREE dark rectangular support frames around both rails, evenly spaced between the receiver and the tips.
+- Two round brass knobs on each rail's side, at the same places as in the blockout.
+- On each side, TWO thick dark power cables run from the front of the capacitors forward to the first support frame, one to the upper rail and one to the lower rail.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Finish: dark gunmetal grey armor, orange accent plates, brass fittings, copper capacitors, glowing CYAN light only in the thin strips, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
