@@ -1175,3 +1175,26 @@ Finish: biomechanical. Olive-green chitin with darker olive and brown in the gap
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Muspel v2c（画像なし・文だけ。v2b の文から、図形の段落を全体の形の説明に置きかえた）— 2026-12-16
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a squat, heavy creature, about twice as wide as it is tall, standing low on six splayed legs (three on each side). On top of its back sits ONE very wide, short launch tube that opens upward (as wide as the body, much shorter than it is wide). On the front of the body is a big glowing sac, and below the sac, at the very front and low to the ground, is the head. The legs reach out to the sides about as far as the body is wide again, so from the front the whole creature is wider than it is tall.
+
+Design ideas (use them):
+- Body: not a ball. A layered, segmented carapace like a giant tick crossed with a hermit crab: overlapping curved plates of different sizes, a bulging segmented abdomen at the back with soft ribbed membrane between the segments, small spines along the plate edges.
+- Launch tube: not a plain cylinder. It grows out of the back like a volcanic chimney or a barnacle: built from fused, stacked chitin rings, ribbed and slightly uneven, with a thick fleshy lip made of 5 to 6 petal-like flaps that are peeled open around a deep dark mouth. Wet strands of slime stretch across the inside of the mouth. Glowing yellow-green veins run up the outside of the tube from the body. The mouth is empty: do NOT draw anything coming out of it.
+- Sac: a big translucent bulging sac on the front with visible fluid and darker cell shapes inside, held in place by a cage of curved rib-like plates and sinew straps.
+- Head: low and wedge-shaped, tucked under the sac, with a hooded brow plate, a cluster of 4 to 6 small glowing eyes of different sizes, short feeler antennae, and two thick hooked mandibles with smaller mouthparts between them.
+- Legs: six crab-like jointed legs, each with 3 visible segments, different from each other in plate shape, with spiky ridges on the upper segment, knobby joints, and hooked claws at the tips. Not cones.
+- A few rusted salvaged metal pieces and cables fused into the carapace (a bent pipe, a torn plate with rivets), partly overgrown by chitin.
+
+The creature is an invertebrate (insect / arachnid / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Olive-green chitin with darker olive and brown in the gaps, dark purple-black joints, claws and mandibles, a little slime in the seams. Glow color is toxic yellow-green (sac, eyes, veins, a faint glow deep inside the mouth). NO orange glow, NO cyan or blue. A strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
