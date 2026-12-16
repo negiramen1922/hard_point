@@ -1057,3 +1057,27 @@ Finish: clean white armor shell, dark gunmetal frame, orange accent plate, polis
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Crescendo（軽・5点バーストSMG。東方重工、Dragoon 用。ユーザーの指示で今の形のまま、細部だけ足す：ねじ・パネルの継ぎ目・銃口の溝・照準器のレンズ・上のレールのリブ・下の排莢口）— 2026-12-16
+添付：`cres_blockout.png` の1枚だけ
+```
+Concept art turnaround sheet of a light burst-fire submachine gun for a sci-fi mech game where human soldiers fight an alien invasion. It fires bursts of five rounds. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The attached image is a grey-box blockout of this weapon from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, service hatches, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A compact bullpup body: a long boxy upper body, and below it at the back a deep stock block with a thumbhole opening between the stock and the front block, and a small trigger inside that opening.
+- Light-colored inset side panels on the body, the stock and the front block, held by small screws. Three dark vent slots on the stock panel.
+- One orange stripe along each side of the upper body.
+- A CLEAR, see-through magazine lying flat along the top of the body, with about twenty brass rounds visible inside in two staggered rows. Dark end caps at both ends.
+- A boxy dark optic on the front of the top, with a small round amber lens on its front, and a row of FIVE small amber lamps on its back facing the user.
+- A small orange charging handle sticking out on each side near the front, in a short dark slot.
+- A short thin barrel out of the front, ending in a thicker dark muzzle with three small slots on each side.
+- Fine ribs on top of the body behind the magazine, and a small ejection port under the stock.
+
+Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, brass rounds, amber lamps and lens, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
