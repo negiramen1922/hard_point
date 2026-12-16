@@ -1109,3 +1109,24 @@ Finish: dark gunmetal grey body, light bone-colored side panels, orange accents,
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Muspel（オオモノ・背中で酸の爆弾をふくらませる甲虫。図形 v3。ふつうの Muspel とは別の見た目）— 2026-12-16
+添付：`oo_muspel_blockout.png` の1枚だけ（羽の殻を開いた形。爆弾はゲームの中で出すので描かせない）
+
+```
+Concept art turnaround sheet of a large alien beetle creature (an elite "big" enemy, about 6 meters long) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Use the attached blockout for the overall shape, proportions and pose. Do NOT trace it: it is only made of plain spheres. Turn it into a detailed creature with shell plate seams, ridges, small bumps, sinew and wet membranes.
+
+Key layout (must match the blockout):
+- A low, wide, smooth beetle body hugging the ground. The legs are almost fully hidden under the body: only three pairs of short, pointed leg tips stick out at the sides.
+- Two big wing covers (like a beetle's elytra), each one a smooth half-dome. They are hinged at the OUTER edge of the body and both are swung OPEN, standing up at an angle to the creature's left and right like two open doors (in the front and back views they appear on the left and right of the image). Leave a clear gap between each cover and the body. The inner side of each cover is ribbed and membranous.
+- On the back, between the open covers: a soft fleshy bed with ONE round, flat, glowing toxic-green socket in the middle, ringed with green glowing veins. Do NOT draw a bomb, sphere or egg on it: keep the socket empty and flat.
+- At the front: a short rounded shield plate over the front of the body, and in front of it a round head with two short curved mandibles and two small glowing magenta eyes.
+
+The creature is an invertebrate (insect / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Glossy very dark purple-black chitin shell, deep violet underside, magenta-pink flesh and membranes with a little slime. A few fragments of rusted salvaged metal and short cables embedded in the shell edges. Glow color is toxic green (socket and veins) and magenta (eyes). NO orange glow, NO cyan or blue. Clean, readable chunky shapes with a strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
