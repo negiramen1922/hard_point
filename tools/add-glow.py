@@ -4,6 +4,7 @@
 #        amber : warm amber / yellow lights
 #        cyan  : cyan lights (Bastion, Juggernaut)
 #        blue  : electric-blue lights (Arc Chain); the copper and orange paint stay unlit
+#        lime  : toxic yellow-green glow (big Muspel)
 # The game reads 'em' (wpMat: emissive white x emissiveMap). The texture itself is not touched, so running it again just replaces 'em'.
 import json,base64,io,sys
 import numpy as np
@@ -16,6 +17,7 @@ if mode=='red':w=np.clip((r-1.6*g-.3*b)/70,0,1)*(r>90)
 elif mode=='amber':w=np.clip((np.minimum(r,g*1.2)-b-90)/50,0,1)*(r>225)*(g>165)   # bright yellow-amber lamps; the darker orange paint (g < 165) stays unlit
 elif mode=='cyan':w=np.clip((np.minimum(g,b)-r*1.3)/60,0,1)*(b>120)
 elif mode=='blue':w=np.clip((b-np.maximum(r*1.15,g*.9)-20)/50,0,1)*(b>150)
+elif mode=='lime':w=np.clip((g-b-90)/50,0,1)*(g>175)   # toxic yellow-green glow (big Muspel's sac, eyes, mouth); the olive shell (g < 175) stays unlit
 else:raise SystemExit('mode?')
 w=np.asarray(Image.fromarray((w*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)/255
 e=np.clip(a*w[...,None]*gain,0,255).astype(np.uint8)
