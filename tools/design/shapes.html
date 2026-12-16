@@ -1145,10 +1145,14 @@ function mkCres(){wpal();const R=new T.Group(),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024
  CLR=new T.MeshStandardMaterial({color:0x7a5424,transparent:true,opacity:.55,roughness:.2,metalness:.1,depthWrite:false}),AM=GL(0xffc060,0xff9a20),LN=GL(0xff8a40,0xff5a10);
  const X=Math.PI/2;
  /* trace */
- box(R,.34,.42,2.0,G,0,.24,.1,0,0,0,.12);box(R,.36,.5,.74,G,0,-.2,-.55,0,0,0,.14);box(R,.3,.12,.62,DK,0,-.39,.12,0,0,0,.05);box(R,.32,.5,.32,G,0,-.17,.62,0,0,0,.1);
- box(R,.3,.12,.4,DK,0,-.39,.82,0,0,0,.05);box(R,.28,.48,.14,G,0,-.17,1.03,0,0,0,.05);box(R,.37,.56,.16,DK,0,-.16,-.92,.12,0,0,.05);
+ box(R,.34,.42,2.0,G,0,.24,.1,0,0,0,.12);box(R,.36,.5,.74,G,0,-.2,-.55,0,0,0,.14);box(R,.32,.5,.32,G,0,-.17,.62,0,0,0,.1);
+ box(R,.28,.48,.14,G,0,-.17,1.03,0,0,0,.05);
  for(const sx of[-1,1]){box(R,.03,.4,.62,PA,sx*.185,-.18,-.55,0,0,0,.02);box(R,.03,.22,1.1,PA,sx*.175,.32,.3,0,0,0,.02);box(R,.03,.3,.26,PA,sx*.168,-.15,.62,0,0,0,.02);
   box(R,.02,.05,1.3,AC,sx*.172,.12,-.05);box(R,.02,.05,.5,DK,sx*.172,.33,.82)}
+ /* v2 (the user, 2026-12-16): the parts that looked loose (the bar under the gap, the slanted butt plate, the bar under the front loop) are gone,
+    and the thumbhole gap and the front loop are filled, so the lower half is one solid block */
+ box(R,.34,.5,.66,G,0,-.2,.14,0,0,0,.06);box(R,.32,.5,.2,G,0,-.17,.88,0,0,0,.05);
+ for(const sx of[-1,1]){box(R,.03,.3,.5,PA,sx*.172,-.18,.14,0,0,0,.02);box(R,.01,.34,.012,DK,sx*.188,-.18,-.2);box(R,.01,.34,.012,DK,sx*.165,-.17,.47)}
  /* no trigger: it is bolted onto a mech, not held by hand (the user, 2026-12-16) */
  for(let i=0;i<3;i++)box(R,.04,.04,.2,DK,.18,-.2+(i-1)*.12,-.6);for(let i=0;i<3;i++)box(R,.04,.04,.2,DK,-.18,-.2+(i-1)*.12,-.6);
  /* v2 (the user, 2026-12-16): no clear magazine on top. A plain box magazine goes up into the bottom of the stock (bullpup), with a dark well collar,
@@ -1172,7 +1176,6 @@ function mkCres(){wpal();const R=new T.Group(),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024
  const SC=M(0x8a8e94,.3,.8);
  for(const sx of[-1,1]){for(const [y,z] of[[-.02,-.8],[-.34,-.8],[-.02,-.3],[-.34,-.3],[.4,-.2],[.4,.8],[.24,-.2],[.24,.8],[-.04,.52],[-.04,.72]])cyl(R,.016,.016,.01,SC,sx*.202,y,z,0,0,X,8);
   box(R,.006,.36,.012,DK,sx*.202,-.18,-.42);box(R,.006,.18,.012,DK,sx*.191,.32,.3)}
- box(R,.18,.01,.3,DK,0,-.451,-.05);box(R,.12,.012,.16,M(0x5b5f62,.35,.8),0,-.455,-.05);
  return R}
 /* Gauss (light railgun, 東方重工). Traced from the current game model (index.html, t==='gauss'), nothing added:
    receiver box with an orange top plate and a small dark block on top, a dark block behind it, a magazine under it with 3 stripes,

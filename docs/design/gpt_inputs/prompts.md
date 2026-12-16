@@ -1086,7 +1086,7 @@ Finish: dark gunmetal grey body, light bone-colored side panels, orange accents,
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-v2 の文（全文。v1 から：トリガーなし・コッキングレバーは片側だけ・マガジンは見せない（上の透明マガジンもストックの下の箱形もなし）・上面に長いリブのレール・照準器の横に赤いレーザーの発射口。レーザーの線はゲームの中で出す）：
+v2 の文（全文。v1 から：トリガーなし・コッキングレバーは片側だけ・マガジンは見せない（上の透明マガジンもストックの下の箱形もなし）・上面に長いリブのレール・照準器の横に赤いレーザーの発射口。レーザーの線はゲームの中で出す・下半分の穴と浮いた部品をなくして1つの塊に）：
 ```
 Concept art turnaround sheet of a light burst-fire submachine gun for a sci-fi mech game where human soldiers fight an alien invasion. It fires bursts of five rounds. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
@@ -1095,16 +1095,15 @@ The attached image is a grey-box blockout of this weapon from the same four angl
 KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, service hatches, armor plate edges), but do NOT add any new large parts.
 
 Key layout (must match the blockout):
-- A compact bullpup body: a long boxy upper body, and below it at the back a deep stock block with an open gap between the stock and the front block. NO trigger, NO grip: it is bolted onto a mech, never held by hand.
+- A compact, solid bullpup body: a long boxy upper body, and a deep lower half that is ONE SOLID block from the back to the front, made of three sections side by side (stock, middle, front). NO opening, NO thumbhole, NO trigger, NO grip: it is bolted onto a mech, never held by hand. Nothing hangs below the body.
 - A long ribbed rail along the whole top of the body.
 - NO visible magazine anywhere: none on top, none underneath.
-- Light-colored inset side panels on the body, the stock and the front block, held by small screws. Three dark vent slots on the stock panel.
+- Light-colored inset side panels on the upper body and on each of the three lower sections, held by small screws. Three dark vent slots on the stock panel.
 - One orange stripe along each side of the upper body.
 - On ONE side only (the left side of the gun), a long dark slot running lengthwise with a BIG orange T-shaped charging handle sticking far out of its front end. The other side has no handle.
 - A boxy dark optic on the front of the top rail, with a small round amber lens on its front, and a row of FIVE small amber lamps on its back facing the user.
 - A small laser sight housing on the left side of the optic, with a tiny RED lens at its front. Do NOT draw a laser beam.
 - A short thin barrel out of the front, ending in a thicker dark muzzle with three small slots on each side.
-- A small ejection port under the body, in the gap.
 
 Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, amber lamps and lens, a red laser lens, light wear and scratches.
 
