@@ -914,7 +914,7 @@ const BODY={
     mt:[{k:'arm',p:[.95,1.25,0],s:1},{k:'top',p:[1.62,1.5,-.05],s:1,boom:1},{k:'top',p:[1.02,2.22,-.28],s:1,st:[.42,1.5,-.78]},{k:'top',p:[0,2.12,.08],s:1,st:[-.32,1.45,-.86]}]},
   lanc:{n:'Lancelot',ab:'bulwark',turn:210,ty:'ナイト',slots:['重','軽'],sn:['右腕','右肩'],hp:680,wt:92,d:'Knight Rounds の騎士。右側に武装を集め、左腕に大盾を持つ。盾には耐久があり、構える・横に下ろすを切り替えて攻撃を受け止める　スロット：重1・軽1',
     mt:[{k:'arm',p:[-1.02,1.25,0],s:-1},{k:'top',p:[-1.02,2.08,-.28],s:-1}]},
-  rapt:{n:'Raptor',ab:'glare',dw:'dbl',turn:280,ty:'強襲',slots:['軽','軽','軽'],sn:['左前脚','右前脚','背部'],hp:470,wt:56,sp:1.12,d:'ATLAS の強襲用ボディ。Rex と組む前提で作られている。前傾姿勢の速い強襲型。頭の赤い単眼から熱線を放つ　スロット：軽3',
+  rapt:{n:'Raptor',ab:'glare',dw:'dbl',turn:280,ty:'強襲',slots:['軽','軽','軽'],sn:['左前脚','右前脚','背部'],hp:420,wt:56,sp:1.12,d:'ATLAS の強襲用ボディ。Rex と組む前提で作られている。前傾姿勢の速い強襲型。頭の赤い単眼から熱線を放つ　スロット：軽3',
     mt:[{k:'arm',p:[.8,1.0,.78],s:1},{k:'arm',p:[-.8,1.0,.78],s:-1},{k:'top',p:[0,2.02,-.45],s:1}]},
   turr:{n:'Ironside',ab:'maingun',turn:150,ty:'戦車砲塔',slots:['軽','軽'],sn:['左上部','右上部'],hp:880,wt:108,d:'Valkyrja Industrial が、前線で使っていた戦車の砲塔をそのままフレームに載せたボディ。主砲（HE弾）は射撃ボタンを押すと武器と一緒に撃つ。1発ごとに3秒の装填　スロット：軽2',
     mt:[{k:'top',p:[1.15,1.62,-.7],s:1},{k:'top',p:[-1.15,1.62,-.7],s:-1}]},
@@ -945,7 +945,7 @@ const ABIL={
   overload:{n:'Overload',ty:'リミッター解除',sn:'Overload',cd:26,dur:6,wt:8,ic:'overload',d:'6秒間リミッターを外し、全武器の連射と威力が上がる。終わると1.5秒間オーバーヒートして動けず撃てない'},
   deploy:{n:'Unfold',ty:'武装展開',sn:'Unfold',cd:12,dur:10,wt:8,ic:'deploy',d:'背中に格納した左肩の軽武器と頭部の重武器を展開し、10秒間4門すべてで撃てる'},
   flock:{n:'Flock',ty:'ドローン展開',sn:'Flock',cd:18,dur:10,wt:8,ic:'flock',d:'背中のコンテナから攻撃ドローン4機を放つ。10秒間、機体のまわりを飛びながら近くの敵を自動で撃つ'},
-  glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。ロック中（なければ正面）の敵へ向けて薙ぎ払い、貫通して当たった敵を焼く'},
+  glare:{n:'Glare',ty:'頭部熱線',sn:'Glare',cd:14,dur:2.4,wt:8,ic:'glare',d:'頭の赤い単眼から極太の熱線を2.4秒間照射する。狙っている敵（いなければ正面）へ向けて薙ぎ払う。敵を貫通するが、1体抜けるごとに威力が4割落ちる。建物と、こちらに盾を向けた Svalinn で止まる'},
   maingun:{n:'Main Gun',ty:'主砲（HE）',sn:'Main Gun',cd:3,wt:8,ic:'maingun',d:'砲塔の主砲。射撃ボタンを押している間、装填が終わるたびに武器と一緒に自動で撃つ（アビリティボタンでも撃てる）。着弾で大爆発するHE弾。1発ごとに3秒の装填'},
   reap:{n:'Reaper Charge',ty:'突進',sn:'Charge',cd:10,dur:1.4,x:2.5,wt:8,ic:'reap',d:'1.4秒間、向いている方へ一気に突進する。突進中は左腕のチェンソーが全開で回り、触れた敵を2.5倍の威力で切り裂いて弾き飛ばす'},
   emp:{n:'EMP Burst',ty:'電磁パルス',sn:'EMP',cd:25,wt:8,ic:'emp',d:'自分を中心に白い電磁パルスの波紋を一気に広げる（半径50m）。当たった雑魚は2.5秒しびれて動けず撃てない。ボスは一瞬ひるみ、6秒間受けるダメージが30%増える'},
@@ -5910,6 +5910,7 @@ function kill0(e){const i=enemies.indexOf(e);if(i<0)return;if(e.type==='oosac'){
 }
 let eVol=0,curVol=0;const volHit=new Map();
 function eShoot(e,dir,spd,dmg,col,size,from3){const b=eb[ei++%eb.length];b.vol=curVol||++eVol;b.by=e?eName(e)+'の'+({shooter:'酸弾',flyer:'光弾',sniper:'狙撃',guard:'三連射',mortar:'砲撃',boss:'砲撃',gatd:'ガトリング'}[e.type]||'攻撃'):'';if(from3){b.m.position.copy(from3);b.v.copy(dir).normalize().multiplyScalar(spd)}else{b.m.position.set(e.m.position.x,2.6,e.m.position.z);b.v.copy(dir).setY(0).normalize().multiplyScalar(spd)}if(P.clk)b.v.applyAxisAngle(up,(rnd()<.5?-1:1)*(.25+rnd()*.5));b.col=col||'red';b.sk=null;b.m.material=ebMats[b.col];b.m.scale.setScalar(size||1.5);b.life=7;b.dmg=dmg;b.on=true;b.m.visible=true}
+function nearestFront(max){const fx=Math.sin(upper.rotation.y),fz=Math.cos(upper.rotation.y);let b=null,bd=max;for(const e of enemies){if(e.hid||e.mat>0)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,d=Math.hypot(dx,dz);if(d<bd&&dx*fx+dz*fz>0){bd=d;b=e}}return b}
 function nearest(p,max){let b=null,bd=max||80;for(const e of enemies){const d=e.m.position.distanceTo(p);if(d<bd){bd=d;b=e}}return b}
 
 // ---------- state ----------
@@ -8224,13 +8225,18 @@ function glareTick(dt,act){if(rapTail)rapTail.rotation.y=Math.sin(now*2.1)*.12;
   if(rapEyeM){const h=act?1:.55+.25*Math.sin(now*3);rapEyeM.color.setRGB(1,.16+.5*(act?Math.abs(Math.sin(now*30)):0)*h,.1)}
   if(!rapBm){rapBm=[new THREE.Mesh(beamGeo,mkAdd(0xff3a1a,.7)),new THREE.Mesh(beamGeo,mkAdd(0xffe6c8,.95))];for(const m of rapBm){m.visible=false;scene.add(m)}}
   const on=act&&rapEye&&(state==='play'||state==='demo');for(const m of rapBm)m.visible=!!on;if(!on)return;
-  rapEye.getWorldPosition(t3);const tg=lockT&&enemies.includes(lockT)&&!lockT.hid?lockT:nearest(P.pos,70);
+  /* aims only at the target the player has (the lock / reticle target), never at an enemy behind: with none it fires straight ahead (the user, 2026-12-16) */
+  rapEye.getWorldPosition(t3);const tg=lockT&&enemies.includes(lockT)&&!lockT.hid?lockT:null;
   if(tg)t2.copy(tg.m.position).sub(t3).normalize();else t2.set(Math.sin(upper.rotation.y),-.06,Math.cos(upper.rotation.y)).normalize();
-  rapDir.lerp(t2,Math.min(1,dt*5)).normalize();const L=72,end=_pv.copy(t3).addScaledVector(rapDir,L);
+  rapDir.lerp(t2,Math.min(1,dt*5)).normalize();let L=72,end=_pv.copy(t3).addScaledVector(rapDir,L);
+  /* stops at buildings and at the first prop it burns (it used to go through them all) */
+  {let tm=1;for(const b of blds){const t=segBox(t3.x,t3.y,t3.z,end.x,end.y,end.z,b);if(t<tm)tm=t}const ph=propSeg(t3.x,t3.y,t3.z,end.x,end.y,end.z);if(ph&&ph.t<tm){tm=ph.t;hitProp(ph.pr,900*dt)}L*=tm;end.copy(t3).addScaledVector(rapDir,L)}
+  /* the enemies along it, nearest first. A Svalinn with its shield turned to the player stops it there. Each enemy it goes through takes 40% less than the one before */
+  const hit=[];for(const e of enemies){if(e.mat>0||e.hid)continue;if(segHit(t3,end,e.m.position,e.r+.8))hit.push([e,_gp.copy(e.m.position).sub(t3).dot(rapDir)])}hit.sort((x,y)=>x[1]-y[1]);
+  {const k=hit.findIndex(([e])=>gShd(e));if(k>=0){hit.length=k+1;L=Math.max(1,hit[k][1]);end.copy(t3).addScaledVector(rapDir,L)}}
   const w=1.15*(1+Math.sin(now*50)*.08);rapBm.forEach((m,i)=>{const k=i?.38:1;m.position.copy(t3);m.quaternion.setFromUnitVectors(up,rapDir);m.scale.set(w*k,L,w*k)});
-  for(const e of enemies.slice()){if(e.mat>0||e.hid)continue;if(segHit(t3,end,e.m.position,e.r+.8)){e.hp-=520*dt*amBoss('HE',e)*fpM()*abLB();e.flash=.05;e.burn=Math.max(e.burn||0,1.2);if(rnd()<.3)spark(e.m.position,2,9);if(e.hp<=0)kill(e)}}
-  for(const pr of props)if(pr.alive&&segBox(t3.x,1.2,t3.z,end.x,1.2,end.z,pr)<1)hitProp(pr,900*dt);
-  for(let k=0;k<2;k++){const q=t2.copy(t3).addScaledVector(rapDir,rnd()*L);if(q.y<3)spark(q,1,6)}shake=Math.max(shake,.12)}
+  let pm=1;for(const [e] of hit){const q_=520*dt*amBoss('HE',e)*fpM()*abLB()*pm;gTag(e,'HE',q_);e.hp-=q_;pm*=.6;e.flash=.05;e.burn=Math.max(e.burn||0,1.2);if(rnd()<.3)spark(e.m.position,2,9);if(e.hp<=0)kill(e)}
+  if(rnd()<.5)spark(end,2,8);for(let k=0;k<2;k++){const q=t2.copy(t3).addScaledVector(rapDir,rnd()*L);if(q.y<3)spark(q,1,6)}shake=Math.max(shake,.12)}
 // ===== hangar: outline the part being changed (weapon slot / body / drive / whole mech for paint) in a pale blue glow =====
 const hlMat=new THREE.MeshBasicMaterial({color:0xa8ecff,side:THREE.BackSide,transparent:true,opacity:.9,depthWrite:false});const HL={key:null,mech:null,list:[]};
 function hlClear(){for(const o of HL.list)if(o.parent)o.parent.remove(o);HL.list=[]}
@@ -8649,7 +8655,7 @@ let TKF=0;function update(dt){TKF++;
   if(turretG){
     const on=AB.body.act>0;turretBar.rotation.z+=(on?40:0)*dt;
     {const L=turretG.userData.leg;if(L){/* Legion: rises out of the back silo while active, sinks back in after */L.up=la(L.up,on?1:0,dt*(on?5:3));turretG.position.y=L.y-.8+L.up*1.35;if(L.lids)for(const h of L.lids)h.rotation.z=-h.userData.sd*Math.min(1,L.up*5)*1.9;turretG.visible=L.up>.02}}
-    if(on){const tg=nearest(P.pos,55);if(tg){const ty=Math.atan2(tg.m.position.x-P.pos.x,tg.m.position.z-P.pos.z),dd=((ty-upper.rotation.y-turretG.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;turretG.rotation.y+=Math.max(-2.6*dt,Math.min(2.6*dt,dd));{const G=turretG.userData.gun;if(G){turretMz.getWorldPosition(t3);const hz=Math.hypot(tg.m.position.x-t3.x,tg.m.position.z-t3.z),pa=Math.max(-.35,Math.min(1.25,Math.atan2(tg.m.position.y+tg.r*.3-t3.y,hz)));G.rotation.x+=(-pa-G.rotation.x)*Math.min(1,dt*6)}}
+    if(on){/* Sentry: shoots the player's target (lock / reticle); with none, the nearest enemy within 55 m in front (not behind) (the user, 2026-12-16) */const tg=lockT&&enemies.includes(lockT)&&!lockT.hid&&lockT.m.position.distanceTo(P.pos)<110?lockT:nearestFront(55);if(tg){const ty=Math.atan2(tg.m.position.x-P.pos.x,tg.m.position.z-P.pos.z),dd=((ty-upper.rotation.y-turretG.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI;turretG.rotation.y+=Math.max(-2.6*dt,Math.min(2.6*dt,dd));{const G=turretG.userData.gun;if(G){turretMz.getWorldPosition(t3);const hz=Math.hypot(tg.m.position.x-t3.x,tg.m.position.z-t3.z),pa=Math.max(-.35,Math.min(1.25,Math.atan2(tg.m.position.y+tg.r*.3-t3.y,hz)));G.rotation.x+=(-pa-G.rotation.x)*Math.min(1,dt*6)}}
       if(Math.abs(dd)<.22&&(!turretG.userData.leg||turretG.userData.leg.up>.8))turretG.userData.acc=(turretG.userData.acc||0)+16*(1+U.abTur*.5)*dt;while(turretG.userData.acc>=1){turretG.userData.acc--;turretMz.getWorldPosition(tv);{const yw=upper.rotation.y+turretG.rotation.y,h=Math.hypot(tg.m.position.x-tv.x,tg.m.position.z-tv.z),pt=Math.atan2(tg.m.position.y-tv.y,h);t2.set(Math.sin(yw)*Math.cos(pt),Math.sin(pt),Math.cos(yw)*Math.cos(pt))}fireBullet(tv,t2,.05,120,9*abLB(),.8);muzL.intensity=2.5;muzL.position.copy(tv);if(now-(turretG.userData.ls||0)>.055){SFX.gun('turret');turretG.userData.ls=now}}}}
     else{turretG.rotation.y=la(turretG.rotation.y,0,dt*4);if(turretG.userData.gun)turretG.userData.gun.rotation.x*=Math.max(0,1-dt*4)}
   }
