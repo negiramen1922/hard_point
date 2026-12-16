@@ -1108,7 +1108,7 @@ const _crF=new THREE.Frustum(),_crM=new THREE.Matrix4(),_crS=new THREE.Sphere();
 function crwTick(){CRW.g.visible=true;for(const b of CRW.bat.values())b.L.length=0;
   cam.updateMatrixWorld();_crM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_crF.setFromProjectionMatrix(_crM);
   for(const o of CRW.reg){let x=o,vis=true;while(x&&x!==scene){if(!x.visible)vis=false;x=x.parent}
-    if(x!==scene){if(++o.userData.crwD>900){CRW.reg.delete(o);o.layers.set(0)}continue}o.userData.crwD=0;const m=o.material;
+    if(x!==scene){if(++o.userData.crwD>240){CRW.reg.delete(o);o.layers.set(0)}continue}o.userData.crwD=0;const m=o.material;
     if(!CRW.on||!vis||!crwOk(o,m)){o.layers.set(0);continue}
     o.updateWorldMatrix(true,false);const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();_crS.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);o.layers.set(31);
     if(!_crF.intersectsSphere(_crS))continue;
@@ -5009,7 +5009,8 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
    (radius 5, 14 s, 35/s; all its pools dry up when it dies). The bomb is its own target the whole time ('oosac', can be locked on):
    burst it and it goes off on the big Muspel, killing it outright, and every small alien within 9 m dies with it (the player is not hurt).
    Killing the big Muspel while it inflates sets the bomb off the same way. Its body takes only x0.2 (OO_ARM) */
-const SAC=[],SAC_T=3.2,SAC_HP=240,OO_ARM=.2;
+const SAC=[],SAC_T=3.2,SAC_HP=240,OO_ARM=.2;const hitList=()=>SAC.length?SAC.concat(enemies):enemies;
+/* a shot that reaches the big Muspel's body and would go on to its bomb (sitting in the body's hit sphere) hits the bomb */const _sq=new V(),_se=new V();function sacThru(p0,p1,m){for(const q of SAC){const o=q.own;if(q.hid||!o||!enemies.includes(o))continue;if(!segHit(p0,p1,o.m.position,o.r+m))continue;_sq.subVectors(p1,p0);const L=_sq.length()||1;_se.copy(p0).addScaledVector(_sq,(L+2*o.r+q.r)/L);if(segHit(p0,_se,q.m.position,q.r+m))return q}return null}
 function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x3a8a00,transparent:true,opacity:.9}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
   const c=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshBasicMaterial({color:0xeaffb0}));root.add(c);return{root,legs:[],cy:3,s:1,mt,ball:b}}
 /* sits on top of the body: the height of its model's top above its origin is measured once */
@@ -6287,7 +6288,7 @@ const XS_MAP={deadcity:1,desert:1.4,harbor:1.8,canyon:2.2,canyonb:2.2};/* later 
 function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DIF<1)return;const k=XS_MAP[MAP]||1,n=e.elite?(rnd()<.35*k?1:0):rnd()<.002*k?1:0;if(!n)return;xsGain(n);for(let k=0;k<n;k++)xsFly(e.m.position)}
 function xsGain(n){XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
 const coreGeo=new THREE.OctahedronGeometry(.32,0),coreM=new THREE.MeshBasicMaterial({color:0x6affd8});
-function coreCash(){/* cores picked up this sortie → scrap (result screen, game over, retreat) */const v=P.runCore||0;if(!v)return 0;SCRAP+=v;P.runScrap=(P.runScrap||0)+v;P.runCore=0;saveScrap();return v}
+function coreCash(){/* cores picked up this sortie → scrap (result screen, game over, retreat) */if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}const v=P.runCore||0;if(!v)return 0;SCRAP+=v;P.runScrap=(P.runScrap||0)+v;P.runCore=0;saveScrap();return v}
 /* オオモノ (any map), like Salmon Run's big ones: a burst of small cores that fly out and then pour into the machine one after another
    (each pickup a "po", rising in pitch: po-po-po-po), plus gold cores left on the ground that have to be walked over to (OO_GOLD,
    worth GOLD_K x the type's scrap each). Gold cores are not picked up for you at the end and fade after GOLD_LIFE s */
@@ -6304,16 +6305,18 @@ function dropScrap(e){const d=SCR_DROP[e.type];if(e.oo&&BETA&&BETA.end&&!arenaBo
   const o=scrapObj();if(!o)return;
   /* maps with オオモノ (RUST CANYON（オオモノ）, and DEAD CITY in the test build) drop cores instead of scrap; they turn into scrap on the result screen and fly straight into the machine */const cr=coreMap();o.core=cr;if(cr)o.hw=.12+k*.05;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
-function updateScraps(dt){xsFlyTick(dt);for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
+let SCR_DIRTY=0,SCR_SV=0;
+function updateScraps(dt){xsFlyTick(dt);/* pickups are saved at most once a second (a burst of cores used to write the storage twice per core, in the same frame) */if(SCR_DIRTY&&now-SCR_SV>1){SCR_DIRTY=0;SCR_SV=now;saveScrap()}
+  for(const o of scraps){if(!o.on){o.gt=0;continue}/* ones left on the ground fly in by themselves after 12 s (up to 140 used to pile up round the map, each 4 meshes, and the late game got heavy) */if(!o.gold&&!o.mag&&(o.gt=(o.gt||0)+dt)>12)o.mag=true;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
   if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
   if(o.gold){o.life-=dt;if(o.life<=0){o.on=false;o.g.visible=false;continue}o.g.visible=o.life>5||Math.sin(o.life*18)>-.3;/* blinks for its last 5 s */}
   const pull=o.gold?4:o.hw>0?0:12;
   if(o.mag||d<pull){const sp=Math.min(o.mag?40:Math.max(10,30-d*1.5),d/Math.max(dt,1e-3));/* never step past the machine (a long frame used to make them hop back and forth) */o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
-  if(d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold)P.runGold=(P.runGold||0)+1}saveScrap();
+  if(d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold)P.runGold=(P.runGold||0)+1}SCR_DIRTY=1;
     /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
     if(o.gold){play('chak',{v:.9,rate:1.2});play('blip',{v:.6,rate:1.1});play('blip',{v:.45,rate:1.65});spark(p,10,7)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
-function clearScraps(){for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
+function clearScraps(){if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 /* everything an enemy (or its parts table) put straight into the scene — stun stars, beams, rings, lasers... — so none of it outlives the fight when the player leaves mid-way */
 function dropOwned(o,dp){for(const k in o){const v=o[k];if(!v||typeof v!=='object'||k==='m')continue;if(v.isObject3D){if(v.parent===scene)scene.remove(v)}else if(dp<2&&(Array.isArray(v)||Object.getPrototypeOf(v)===Object.prototype))dropOwned(v,dp+1)}}
@@ -8814,7 +8817,7 @@ let TKF=0;function update(dt){TKF++;
       if(ang>1e-4){const k=Math.min(1,mx/ang);t2.lerp(tv,k).normalize()}m.v.copy(t2).multiplyScalar(sp)}else if(m.dumb){m.v.setLength(Math.min(78,m.v.length()+dt*55));if(rnd()<.6)puff(m.m.position,.45,0x8a8580,.3)}else{m.v.y-=4*dt;m.v.setLength(sp)}}
     m.p.copy(m.m.position);m.m.position.addScaledVector(m.v,dt);t2.copy(m.m.position).add(m.v);m.m.lookAt(t2);
     if(rnd()<.6)spark(m.p,1,1.5);if(rnd()<.45)puff(m.p,.32+rnd()*.15,0xb8b2a6,.45);if(m.m.userData.fl)m.m.userData.fl.scale.set(1,.7+rnd()*.7,1);
-    let hit=false;for(const e of enemies){if(e.hid)continue;if(segHit(m.p,m.m.position,e.m.position,e.r+.4)){{const q_=(m.dmg||90)*hitMul(e)*(m.dumb?amBoss('HE',e):1);gTag(e,'HE',q_);e.hp-=q_};e.flash=.1;if(m.dumb)aoe(m.m.position,m.aoe,m.dmg*.7,e);if(!m.dumb)aoe(m.m.position,U.mB?4.5:2.2,(m.dmg||90)*(U.mB?.6:.3),e);if(e.hp<=0)kill(e);hit=true;break}}
+    let hit=false;const sq_=SAC.length?sacThru(m.p,m.m.position,.4):null;for(const e of sq_?[sq_]:hitList()){if(e.hid)continue;if(e===sq_||segHit(m.p,m.m.position,e.m.position,e.r+.4)){{const q_=(m.dmg||90)*hitMul(e)*(m.dumb?amBoss('HE',e):1);gTag(e,'HE',q_);e.hp-=q_};e.flash=.1;if(m.dumb)aoe(m.m.position,m.aoe,m.dmg*.7,e);if(!m.dumb)aoe(m.m.position,U.mB?4.5:2.2,(m.dmg||90)*(U.mB?.6:.3),e);if(e.hp<=0)kill(e);hit=true;break}}
     if(m.dumb&&!hit){const ph=propSeg(m.p.x,m.p.y,m.p.z,m.m.position.x,m.m.position.y,m.m.position.z);if(ph){hitProp(ph.pr,m.dmg);hit=true}}
     if(hit||m.life<=0||m.m.position.y<0||(m.t>.4&&inBld(m.m.position))){if(m.dumb){if(!hit)aoe(m.m.position,m.aoe,m.dmg*.7,null);explode(m.m.position.clone(),1.3);if(m.cl)cluster(m.m.position.clone(),m.dmg);m.dumb=false;m.cl=false}else explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false}
   }
@@ -8822,7 +8825,7 @@ let TKF=0;function update(dt){TKF++;
   for(const b of bullets){if(!b.on){if(b.vis){b.vis.visible=false;b.vis=null}continue}b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.vis){b.vis.position.copy(b.m.position);plasmaTick(b.vis,dt,b.pl);if(rnd()<dt*14)spark(b.m.position,1,4)}
     {const ph=propSeg(b.p.x,b.p.y,b.p.z,b.m.position.x,b.m.position.y,b.m.position.z);if(ph){b.m.position.lerpVectors(b.p,b.m.position,ph.t);hitProp(ph.pr,b.dmg);spark(b.m.position,2,6);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);b.on=false;b.m.visible=false;continue}}
     if(b.life<=0||b.m.position.y<0||inBld(b.m.position)){if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
-    for(const e of enemies){if(e.hid)continue;if(segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1,gs=0;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){/* physical shield: AP bites 1.3x, EN is stopped (0.8x), HE hits both the shield and the body in full */gs=1;gm=b.am==='HE'?1:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:b.am==='EN'?.8:1);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);shHit(b.m.position,_pv,b.am);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5));if(b.am==='EN')play('zap',{...sp(e.m.position,.35),rate:1.6+rnd()*.3});else if(b.am==='AP')play('clankH',{...sp(e.m.position,.4),rate:1.3+rnd()*.2})}}}{e.hitP=(e.hitP||new V()).copy(b.m.position);e.hitT=now;const q_=b.dmg*hitMul(e)*gm*amMul(b,e);if(gs){if(e.lhp!=null)e.lhp-=q_}else gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
+    /* the big Muspel's bomb sits inside its body's hit sphere: it is checked first, or the armoured body (x0.2) took every shot */const sq_=SAC.length?sacThru(b.p,b.m.position,0):null;for(const e of sq_?[sq_]:hitList()){if(e.hid)continue;if(e===sq_||segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1,gs=0;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){/* physical shield: AP bites 1.3x, EN is stopped (0.8x), HE hits both the shield and the body in full */gs=1;gm=b.am==='HE'?1:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:b.am==='EN'?.8:1);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);shHit(b.m.position,_pv,b.am);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5));if(b.am==='EN')play('zap',{...sp(e.m.position,.35),rate:1.6+rnd()*.3});else if(b.am==='AP')play('clankH',{...sp(e.m.position,.4),rate:1.3+rnd()*.2})}}}{e.hitP=(e.hitP||new V()).copy(b.m.position);e.hitT=now;const q_=b.dmg*hitMul(e)*gm*amMul(b,e);if(gs){if(e.lhp!=null)e.lhp-=q_}else gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
   }
   // enemies
   for(let i=enemies.length-1;i>=0;i--){
