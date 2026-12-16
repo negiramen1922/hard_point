@@ -1157,7 +1157,7 @@ function mkGauss(c=0,tp=0,bg=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40
  return R}
 /* Gauss v2 (2026-12-16, the user: the GPT sheet with capacitors, coils and cables is the look; the rails a bit longer and thinner).
    Same layout as mkGauss(0,1,1) plus the parts GPT drew, now decided here: two capacitor cylinders on each side of the receiver,
-   copper coil rings along both rails between the supports, three supports instead of two, thick cables from the receiver to the first support.
+   three supports instead of two, thick cables from the receiver to the first support.
    Rails 2.6 -> 3.6 long, .2 -> .13 tall, .1 -> .08 wide. c=1: rails closed (reload) */
 function mkGauss2(c=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40c8ff),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024,.55,.5),MG=M(0x6b5a3a,.6,.2),
  CU=new T.MeshStandardMaterial({color:LC(0xb8743a),emissive:LC(0x2a1204),roughness:.4,metalness:.6}),D=c?.07:.13,RH=.13,RW=.08,Z0=.85,Z1=4.45;
@@ -1171,8 +1171,7 @@ function mkGauss2(c=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40c8ff),G=M
   add(R,wdG(RW,[[Z1-.05,yo],[Z1-.05,yi],[zi,yi],[zo,yo]],.015),G);
   box(R,RW+.01,.016,Z1+.15-Z0,BL,0,yi,(Z0+Z1+.15)/2);
   for(const z of[1.5,3.4])cyl(R,.05,.05,RW+.04,MG,0,y,z,0,0,Math.PI/2,12);
-  /* copper coil rings round each rail, in the bays between the supports (they leave the inner face open, so the slit stays see-through) */
-  for(const [a,b] of[[1.05,1.8],[2.1,2.85],[3.15,3.85]])for(let z=a;z<=b+.001;z+=.05)box(R,RW+.05,RH*.8,.036,CU,0,y+sd*RH*.2,z,0,0,0,.008)}
+  /* (no coils on the rails: the user, 2026-12-16) */}
  {const my=-.41;box(R,.2,.3,.46,MG,0,my,.32,0,0,0,.04);for(let q=0;q<3;q++)box(R,.21,.04,.06,DK,0,my+.08,.16+q*.14)}
  /* three supports round both rails */
  for(const z of[1.95,3.0,4.0]){for(const sx of[-1,1])box(R,.04,.48,.12,DK,sx*.07,0,z,0,0,0,.01);for(const sy of[-1,1])box(R,.18,.04,.12,DK,0,sy*.22,z,0,0,0,.01)}
