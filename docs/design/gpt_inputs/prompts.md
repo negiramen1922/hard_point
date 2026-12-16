@@ -1009,11 +1009,11 @@ Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
 ## Gauss v2（図形からやり直し。v1 の GPT の絵からコンデンサ・ケーブル・支え3つを図形に取り込み、レールは長く細く、レールのコイルはなし）— 2026-12-16
-添付：①`gauss_v2_blockout.png` ②`gauss_v2_closed.png` ③`style_tempest_v4.webp`（`gemini/tempest_v4_gpt.webp`。作り込みの見本）
+添付：`gauss_v2_blockout.png` の1枚だけ（2枚以上付けると、2枚目もデザインの元にされて崩れる。ユーザー 2026-12-16）
 ```
 Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
-The FIRST attached image is a grey-box blockout of this weapon from the same four angles. The SECOND image is the side view while reloading, when the two rails slide together (only to explain the mechanism; draw it OPEN like the first image). The THIRD image shows the level of detail and finish we want.
+The attached image is a grey-box blockout of this weapon from the same four angles.
 
 KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, cable clamps, service hatches, armor plate edges), but do NOT add any new large parts.
 

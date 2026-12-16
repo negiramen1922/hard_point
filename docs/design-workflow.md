@@ -29,7 +29,8 @@
 
 ### 1-2. プロンプト（GPT Image 2.5）
 - ユーザーには**毎回プロンプトの全文**を渡す（`prompts.md` にも残す）。英語で書く
-- 付ける画像は2枚：①図形モデル（「なぞらせない、形の目安だけ」と書く）②作り込みの見本（決定した Vanguard `style_vanguard.webp`、またはセットの相手の GPT 画像）
+- **付ける画像は図形モデルの1枚だけ**（2026-12-16 ユーザー：2枚以上付けると、見本や別の形の絵もデザインの元にされて崩れる）。作り込みの量は文で書く
+- 図形モデルが今の形をなぞっただけだと、GPT の絵も図形とほぼ同じになり、Tripo に払う意味がない（Gauss v1）。部品は図形モデルの段階で足して決める
 - 型（`prompts.md` の各機体を写して直す）：
   - `Concept art turnaround sheet of ... 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.`
   - `Do NOT trace it` ＋ 細部を足させる一文
