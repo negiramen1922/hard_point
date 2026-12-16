@@ -3336,7 +3336,7 @@ function initAudio(){
       const n=AC.sampleRate*2;nB=AC.createBuffer(1,n,AC.sampleRate);bB=AC.createBuffer(1,n,AC.sampleRate);const a=nB.getChannelData(0),b=bB.getChannelData(0);let l=0;for(let i=0;i<n;i++){a[i]=rnd()*2-1;l=(l+.02*a[i])/1.02;b[i]=l*3.5}
       distC=new Float32Array(1024);for(let i=0;i<1024;i++)distC[i]=Math.tanh((i/512-1)*2.6);
       shS=AC.createWaveShaper();shS.curve=distC;shS.oversample='none';shS.connect(sfxG);shM=AC.createWaveShaper();shM.curve=distC;shM.connect(musG);
-      setTimeout(buildBank,0);
+      setTimeout(()=>buildBank(true),0);
     }
     if(AC.state!=='running')AC.resume();
   }catch(e){AC=null}
@@ -3736,8 +3736,15 @@ const DEF=[
  ['engLoop',1,1,(c,o)=>{const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.Q.value=3;lp.connect(sat(c,o,1.8));const a=c.createOscillator();a.type='sawtooth';a.frequency.value=35;steady(c,lp,a,.4);const q=c.createOscillator();q.type='square';q.frequency.value=70;steady(c,lp,q,.15);
    const am=c.createGain();am.gain.value=.5;const nn=c.createBufferSource();nn.buffer=bB;nn.connect(am);am.connect(lp);nn.start(0);const lf=c.createOscillator();lf.frequency.value=17;const lg=c.createGain();lg.gain.value=.4;lf.connect(lg);lg.connect(am.gain);lf.start(0)}]
 ];
-async function buildBank(){if(bankBusy||!OAC)return;bankBusy=true;
-  for(const [name,n,dur,fn,ch] of DEF){for(let k=0;k<n;k++){try{const b=await rend(dur,fn,ch);if(b)(SBK[name]=SBK[name]||[]).push(b)}catch(e){}}await new Promise(r=>setTimeout(r,0))}}
+/* the sound effects are rendered in two parts: the few menu/hangar sounds at the first tap, everything else behind the sortie loading screen (prewarmRun),
+   never in the hangar or mid-fight (each one costs the main thread up to ~80 ms) */
+const BANK_MENU=d=>d[0].startsWith('ui')||['reward','hgDoor','hgLift','lvRoll','lvUp','blip'].includes(d[0]);
+const BANK={done:new Set(),p:null,n:0,t:0};const bankLeft=()=>!!OAC&&!!AC&&DEF.some(d=>!BANK.done.has(d[0]));
+function buildBank(menu){if(!OAC||!AC)return Promise.resolve();return BANK.p=(BANK.p||Promise.resolve()).then(async()=>{
+  const L=DEF.filter(d=>!BANK.done.has(d[0])&&(!menu||BANK_MENU(d)));BANK.n=0;BANK.t=L.length;
+  /* four at a time: the rendering itself runs off the main thread */
+  for(let i=0;i<L.length;i+=4){await Promise.all(L.slice(i,i+4).map(async([name,n,dur,fn,ch])=>{const A=[];for(let k=0;k<n;k++){try{const b=await rend(dur,fn,ch);if(b)A.push(b)}catch(e){}}if(A.length)SBK[name]=A;BANK.done.add(name);BANK.n++}));
+    if(typeof ldProg==='function'&&PW_BUSY)ldProg();await new Promise(r=>setTimeout(r,0))}})}
 const _pv=new V();
 function panOf(p){if(!p)return 0;_pv.copy(p).applyMatrix4(cam.matrixWorldInverse);return cl(_pv.x/(Math.abs(_pv.z)+6),-.75,.75)}
 /* distance fade for explosions and impacts (half at ~35 m) */
@@ -6179,8 +6186,9 @@ function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=
    (not in the hangar, which must stay smooth). Only what is not built yet, so after the first sortie there is nothing left to wait for */
 let PW_BUSY=0;const PW_HB=['mjo','dri','kol','ran','aeg','bal','nag','sko','hru','sur'];
 function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&MESH[id]===undefined);for(const h of PW_HB)if(MD['w_'+h]&&MD['w_'+h].parts&&!WGC[h+'|'+Object.keys(MD['w_'+h].parts)[0]])a.push('hb:'+h);return a}
-const PWP={n:0,t:0,map:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
-    if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0}
+const PWP={n:0,t:0,map:0,snd:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
+    if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0;
+  if(bankLeft()){PWP.snd=1;ldProg();await buildBank(false);PWP.snd=0}}
 function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop();prewarm()}
 function nextWave(){
   if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
@@ -6466,7 +6474,7 @@ newsLoad();addEventListener('visibilitychange',()=>{if(!document.hidden)newsLoad
 function tutWelcome(){let seen=false;try{seen=localStorage.getItem('rg_tut')==='1'}catch(e){}if(!seen){STF=true;setTimeout(storyIntro,700);return}if(stGet()==='1'){STF=true;setTimeout(storyAfter,900)}}
 let dropNext=false,BTQ=0;/* dropNext: the drop-in plays once per sortie (not again for each stage / boss); BTQ: the boss-fight test skips the lift and the drop */
 function sortie(n){const bq=BTQ;dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)return;ldOpen(true);modelsP.then(()=>{sortie(n)});return}
-  /* the enemies' models are built behind the loading screen ("getting ready, please wait"), never in the hangar or mid-fight */if(prewarmIds().length){if(PW_BUSY)return;PW_BUSY=1;if(!ldOn())ldOpen(true);prewarmRun().then(()=>{PW_BUSY=0;BTQ=bq;sortie(n)});return}/* the map is built and the first frames drawn behind the same loading screen too; it closes once the game runs smoothly */if(PWP.map===1||PW_BUSY)return;if(!PWP.map){PWP.map=1;if(!ldOn())ldOpen(true);ldProg();BTQ=bq;setTimeout(()=>{PWP.map=2;try{sortie(n)}finally{if(PWP.map===2){PWP.map=0;ldClose()}}},60);return}HG_PLAY=true;dqEv('sortie',MAP);if(!TUT&&!TEST)pst('sortie');
+  /* the enemies' models are built behind the loading screen ("getting ready, please wait"), never in the hangar or mid-fight */initAudio();if(prewarmIds().length||bankLeft()){if(PW_BUSY)return;PW_BUSY=1;if(!ldOn())ldOpen(true);prewarmRun().then(()=>{PW_BUSY=0;BTQ=bq;sortie(n)});return}/* the map is built and the first frames drawn behind the same loading screen too; it closes once the game runs smoothly */if(PWP.map===1||PW_BUSY)return;if(!PWP.map){PWP.map=1;if(!ldOn())ldOpen(true);ldProg();BTQ=bq;setTimeout(()=>{PWP.map=2;try{sortie(n)}finally{if(PWP.map===2){PWP.map=0;ldClose()}}},60);return}HG_PLAY=true;dqEv('sortie',MAP);if(!TUT&&!TEST)pst('sortie');
 
   if(slamG)slamG.visible=false;
   n=n||1;hideAll();
@@ -7027,7 +7035,7 @@ const ldCat=id=>/^w_(bd\d|lamp|car|bus|tlt|gas|wtw|cnr|rub|bar|tower|ms|d(rk|mp|
 const LDC=[[0,0],[0,0],[0,0]],LDN=['機体・武器','敵','マップ'],DL={need:0,got:0,old:{}};MODEL_IDS.forEach(id=>LDC[ldCat(id)][1]++);
 try{DL.old=JSON.parse(localStorage.getItem('rg_dlh')||'{}')}catch(e){}MODEL_IDS.forEach(id=>{if(DL.old[id]!==(AH[id]||''))DL.need+=AZ[id]||0});
 function ldDone(id){LDC[ldCat(id)][0]++;if(DL.old[id]!==(AH[id]||''))DL.got+=AZ[id]||0;DL.old[id]=AH[id]||'';try{localStorage.setItem('rg_dlh',JSON.stringify(DL.old))}catch(e){}}
-function ldProg(){const p=$('ldP'),c=$('ldC'),st=$('ldS');if(!p)return;if(PWP.map&&!PW_BUSY){p.style.width='100%';c.textContent='';if(st)st.textContent='準備中（マップの組み立て）';return}if(PW_BUSY&&PWP.t){/* sortie: building the enemy models behind the loading screen */const k=PWP.n/PWP.t;p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%';if(st)st.textContent='準備中（敵の組み立て '+PWP.n+'/'+PWP.t+'）';return}const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';
+function ldProg(){const p=$('ldP'),c=$('ldC'),st=$('ldS');if(!p)return;if(PWP.map&&!PW_BUSY){p.style.width='100%';c.textContent='';if(st)st.textContent='準備中（マップの組み立て）';return}if(PW_BUSY&&PWP.snd){const k=BANK.t?BANK.n/BANK.t:0;p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%';if(st)st.textContent='準備中（効果音 '+BANK.n+'/'+BANK.t+'）';return}if(PW_BUSY&&PWP.t){/* sortie: building the enemy models behind the loading screen */const k=PWP.n/PWP.t;p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%';if(st)st.textContent='準備中（敵の組み立て '+PWP.n+'/'+PWP.t+'）';return}const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';
   const mb=x=>(x/1024).toFixed(1);c.textContent=DL.need>512&&k<1?mb(DL.got)+' / '+mb(DL.need)+' MB':Math.round(k*100)+'%';
   if(st)st.textContent=k>=1?'準備完了':LDC.map((q,i)=>LDN[i]+' '+q[0]+'/'+q[1]).join('　')}
 const ldDeps=it=>it.t==='tip'?['w_'+it.id]:it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?[WIP.wp2Models&&MODEL_ALL.includes('w_'+it.id+'2')?'w_'+it.id+'2':'w_'+it.id]:[];
@@ -9781,6 +9789,7 @@ function loop(t){
   requestAnimationFrame(loop);dynRes(t-last);
   const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
   if(portrait.matches)return;
+  /* the loading screen covers everything while the models and sounds are built: give it the whole main thread */if(PW_BUSY)return;
   if(state==='replay'){applyVol();rpFrame(dt);if(CRW.g.visible){CRW.g.visible=false;for(const o of CRW.reg)o.layers.set(0)}R.render(scene,cam);rpVrDraw();return}
   /* hit-stop (a boss phase change): the whole game holds still, the player included; then the slow-motion runs out */let sdt=slowT>0?dt*.3:dt;slowT-=dt;if(hstopT>0){hstopT-=dt;if(state==='play')sdt=dt*.02}
   applyVol();
