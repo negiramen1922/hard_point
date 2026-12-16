@@ -1198,3 +1198,28 @@ Finish: biomechanical. Olive-green chitin with darker olive and brown in the gap
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Muspel v2d（文だけ。v2c の GPT `gemini/oo_mortar_v2_gpt.webp` はけっこうグロい（ユーザー）→ 卵のような袋の中身・細かいとげ・ぼろぼろのひだ・ぬめり・目と口の多さをやめ、つるっとした大きな殻に）— 2026-12-16
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a squat, heavy creature, about twice as wide as it is tall, standing low on six splayed legs (three on each side). On top of its back sits ONE very wide, short launch tube that opens upward (as wide as the body, much shorter than it is wide). On the front of the body is a big glowing sac, and below the sac, at the very front and low to the ground, is the head. The legs reach out to the sides about as far as the body is wide again, so from the front the whole creature is wider than it is tall.
+
+Design (keep every part simple, smooth and readable):
+- Body: a smooth, glossy armored carapace made of a few LARGE overlapping curved plates (like a beetle or a hermit crab's shell), with clean edges. A rounded segmented abdomen at the back with 4 to 5 smooth bands. Only a few small spines on the outer edges.
+- Launch tube: grows out of the back like a short, wide volcanic chimney made of 3 stacked smooth chitin rings. The rim is made of 4 thick, hard, smooth plates that curl slightly outward around a dark round mouth, like a blooming bud. A soft yellow-green glow deep inside the mouth. Nothing comes out of the mouth.
+- Sac: a big, smooth, round, clear glowing sac of yellow-green liquid on the front, held by 3 or 4 smooth curved straps of shell. The inside is just clear glowing liquid with a soft brighter core: NO eggs, NO bubbles, NO cell clusters inside.
+- Head: small, low and rounded, tucked under the sac, with a smooth brow plate, TWO glowing eyes, and two short hooked mandibles. No other mouthparts, no tentacles.
+- Legs: six crab-like jointed legs with 3 smooth segments each, rounded joints and a single hooked claw at each tip.
+- One or two rusted salvaged metal pieces fused into the shell (a short bent pipe, a riveted plate).
+
+The creature is an invertebrate (insect / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, bubbles or eggs, many small spikes, ragged or leaf-like flaps, many eyes.
+
+Finish: olive-green glossy chitin with darker olive in the seams, dark purple-black joints, claws and mandibles. Glow color is toxic yellow-green (sac, eyes, inside of the mouth). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
