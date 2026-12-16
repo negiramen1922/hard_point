@@ -1086,7 +1086,7 @@ Finish: dark gunmetal grey body, light bone-colored side panels, orange accents,
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-v2 の文（全文。v1 から：トリガーなし・コッキングレバーは片側だけ・上の透明マガジンをやめてストックの下に箱形マガジン・上面に長いリブのレール）：
+v2 の文（全文。v1 から：トリガーなし・コッキングレバーは片側だけ・上の透明マガジンをやめてストックの下に箱形マガジン・上面に長いリブのレール・照準器の横に赤いレーザーの発射口。レーザーの線はゲームの中で出す）：
 ```
 Concept art turnaround sheet of a light burst-fire submachine gun for a sci-fi mech game where human soldiers fight an alien invasion. It fires bursts of five rounds. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
 
@@ -1102,10 +1102,11 @@ Key layout (must match the blockout):
 - One orange stripe along each side of the upper body.
 - On ONE side only (the left side of the gun), a long dark slot running lengthwise with a BIG orange T-shaped charging handle sticking far out of its front end. The other side has no handle.
 - A boxy dark optic on the front of the top rail, with a small round amber lens on its front, and a row of FIVE small amber lamps on its back facing the user.
+- A small laser sight housing on the left side of the optic, with a tiny RED lens at its front. Do NOT draw a laser beam.
 - A short thin barrel out of the front, ending in a thicker dark muzzle with three small slots on each side.
 - A small ejection port under the body, in the gap.
 
-Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, amber lamps and lens, light wear and scratches.
+Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, amber lamps and lens, a red laser lens, light wear and scratches.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
