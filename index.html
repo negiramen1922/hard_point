@@ -7460,7 +7460,7 @@ function buildButtons(){
   {const hc=arms.map(()=>0);let lg={s:[],t:-1e9};const setW=(j,d)=>{hc[j]=Math.max(0,hc[j]+d);inp.w[j]=hc[j]>0;const el=$('sg'+j);if(el)el.classList.toggle('on',hc[j]>0)};
    // 武器ボタンを短い間隔(0.35秒以内)で続けて押すと、直前に押した武器も一緒に撃ち続ける（2スロットだけ同時射撃など）
    arms.forEach((a,i)=>{let grp=null;hold($('sg'+i),v=>{const t=performance.now();if(v){grp=(t-lg.t<350?lg.s.filter(j=>j!==i):[]).concat(i);lg={s:grp,t};grp.forEach(j=>setW(j,1))}else if(grp){grp.forEach(j=>setW(j,-1));lg={s:grp,t};grp=null}},true)})}
-  if(LKON){tap($('lkC'),lockPress);lkHud();const rb=$('rlB');rb.classList.toggle('hide',!hasGun);rb.querySelector('.kb').textContent=keyName(KB.reload[0]);if(!rb.dataset.on){rb.dataset.on=1;tap(rb,()=>{if(state==='play')reloadAll()})}}
+  if(LKON){tap($('lkC'),lockPress);lkHud();const rb=$('rlB');/* it has to sit in the controls layer above the touch-look area (#look), or the look pad swallows the taps */if(rb.parentElement!==$('ctl'))$('ctl').appendChild(rb);rb.classList.toggle('hide',!hasGun);rb.querySelector('.kb').textContent=keyName(KB.reload[0]);if(!rb.dataset.on){rb.dataset.on=1;tap(rb,()=>{if(state==='play')reloadAll()})}}
   else if(hasGun)tap($('rlC'),reloadAll);
   const ab=$('abil');ab.innerHTML='';abBtns=[];
   for(const [k,def,fn] of [['leg',LEGS[cfg.G].ab,useLeg],['body',ABIL[cfg.A],useBody]]){
