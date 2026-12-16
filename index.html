@@ -6049,7 +6049,7 @@ function multiKill(){const MK=MKC;if(now-MK.t>1.2)MK.n=0;MK.n++;MK.t=now;if(MK.n
 let stage=1,sub=0,phase='ruins',clearT=0,slowT=0,hstopT=0,dying=[];
 let state='menu',wave=0,score=0,toSpawn=[],spawnT=0,waveT=0,shake=0,menuA=0,overT=0,now=0,lockT=null,LKM=null;/* LKM: the enemy locked by hand (lock button) */const LKON=!(WIP.lockon&&!window.HP_TEST);
 let camYaw=0,camPitch=.3,lookActive=0;
-const P={hov:0,so:0,ls:0,eng:null,pos:new V(),vel:new V(),y:0,vy:0,hp:1000,max:1000,ph:0,legA:0,dash:0,dashDir:new V(),bar:0,bhp:0,last:new V(0,0,1)};
+const P={wm:1,hov:0,so:0,ls:0,eng:null,pos:new V(),vel:new V(),y:0,vy:0,hp:1000,max:1000,ph:0,legA:0,dash:0,dashDir:new V(),bar:0,bhp:0,last:new V(0,0,1)};
 const AB={leg:{cd:0,act:0},body:{cd:0,act:0}};
 /* Chronos: where the mech was over the last 5 s (cleared whenever the player is placed: sortie, new stage, boss arena) */
 var RW={h:[],t:0},chronRing=null;
@@ -6236,7 +6236,10 @@ function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')re
 /* the pod lands: the small ones close by are thrown clear */function betaBlast(to){for(const e of enemies){if(e.type==='boss'||e.oo||e.hid||e.type==='oosac')continue;const p=e.m.position,dx=p.x-to.x,dz=p.z-to.z,d=Math.hypot(dx,dz);if(d>10)continue;const k=(d||1);p.x+=dx/k*(10-d+4);p.z+=dz/k*(10-d+4);e.hp-=40;e.flash=.2;e.gst=1.2;e.gsp=p.clone();e.mA=0;if(e.hp<=0)OO_KILL.push(e)}explode(tv.set(to.x,1,to.z).clone(),2.2);shake=Math.max(shake,.8)}
 // ===== supply drop: the mothership passes over and drops a pod; upgrades come out of it =====
 let supply=null;const podMat=M(0x8c8478);
-function supplyDrop(rare,cb,near){if(!ship)buildShip();const dd=near?15:9,to=new V(P.pos.x+fw.x*dd+rt.x*3,0,P.pos.z+fw.z*dd+rt.z*3);if(near&&Math.hypot(to.x,to.z)>ARENA-10)to.multiplyScalar((ARENA-10)/Math.hypot(to.x,to.z));for(let k=0;k<8&&inBld(tv.set(to.x,1,to.z),2);k++){to.x+=(rnd()-.5)*8;to.z+=(rnd()-.5)*8}
+/* the pod must land clear of buildings and props (it used to step randomly 8 times and could stay inside one): rings round the spot, nearest free one wins; the player's own spot is the last resort */
+function podFree(x,z){const m=2.6;if(Math.hypot(x,z)>ARENA-8||inBld(tv.set(x,1,z),m))return false;for(const q of props)if(q.alive&&q.hw!=null&&Math.abs(x-q.x)<q.hw+m&&Math.abs(z-q.z)<q.hd+m)return false;return true}
+function podSpot(to){if(podFree(to.x,to.z))return;for(let r=3;r<=24;r+=3)for(let i=0;i<16;i++){const a=i/16*TAU,x=to.x+Math.sin(a)*r,z=to.z+Math.cos(a)*r;if(podFree(x,z)){to.x=x;to.z=z;return}}to.x=P.pos.x;to.z=P.pos.z}
+function supplyDrop(rare,cb,near){if(!ship)buildShip();const dd=near?15:9,to=new V(P.pos.x+fw.x*dd+rt.x*3,0,P.pos.z+fw.z*dd+rt.z*3);if(near&&Math.hypot(to.x,to.z)>ARENA-10)to.multiplyScalar((ARENA-10)/Math.hypot(to.x,to.z));podSpot(to);
   const pod=new THREE.Group();scene.add(pod);cyl(.9,2.4,podMat,0,0,0,pod);cyl(.95,.25,MK.dk,0,.9,0,pod);cyl(.95,.25,MK.dk,0,-.9,0,pod);box(.2,1.4,1.92,rare?MKY:mat.acc,0,0,0,pod);box(1.92,1.4,.2,rare?MKY:mat.acc,0,0,0,pod);
   const bc=new THREE.Mesh(new THREE.SphereGeometry(.22,8,6),new THREE.MeshBasicMaterial({color:rare?0xffd24a:0x7fe0ff}));bc.position.y=1.35;pod.add(bc);const fl=new THREE.Mesh(flameCone,flameMat);fl.rotation.x=Math.PI;fl.position.y=-1.9;fl.scale.set(2,1.6,2);pod.add(fl);
   pod.scale.setScalar(1.4);ship.visible=true;ship.position.set(to.x,74,to.z-42);shipV.set(0,0,30);shipCone.material.opacity=0;pod.visible=false;
@@ -8690,7 +8693,7 @@ let TKF=0;function update(dt){TKF++;
   const mvx=rt.x*ix-fw.x*iz,mvz=rt.z*ix-fw.z*iz;
   if(il>.15)P.last.set(mvx,0,mvz).normalize();else P.last.copy(fw);
   const air=P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05,guarding=arms.some(a=>a.W.kind==='shield'&&a.guard>.5);
-  const spd=L.spd*P.wm*U.spd*(stowed()?STOW.spd:1)*(cfg.G==='skate'?((P.skK||0)>.95?1.8*(U.skS?1.15:1):1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(cfg.G==='uni'&&U.unS?1.12:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hvt'||cfg.G==='rex')?(cfg.G==='hvt'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8)*(1+(IMPT.acc||0)):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
+  const spd=L.spd*(P.wm||1)*U.spd*(stowed()?STOW.spd:1)*(cfg.G==='skate'?((P.skK||0)>.95?1.8*(U.skS?1.15:1):1-.55*Math.sin(Math.PI*Math.min(1,P.skK||0))):1)*(P.clk?1.25+(U.clS||0)*.2:1)*(P.blk>.5?.55:1)*(P.stun>0?0:1)*(cfg.G==='uni'&&U.unS?1.12:1)*(guarding&&!U.sCut?.6:1)*(AB.leg.act>0&&(cfg.G==='tank'||cfg.G==='horse'||cfg.G==='hvt'||cfg.G==='rex')?(cfg.G==='hvt'?2.1:cfg.G==='horse'?2.3:cfg.G==='rex'?1.6:1.8)*(1+(IMPT.acc||0)):1)*(cfg.G==='spider'&&P.anc?0:1)*(air?1.25:1);
   if(P.dash>0){P.dash-=dt;P.vel.copy(P.dashDir).multiplyScalar(L.spd*3.4*(1+(IMPT.acc||0)))}
   else if(cfg.G==='roll')rollMove(dt,mvx,mvz,il,spd);
   else if(cfg.G==='uni'&&AB.leg.act>0)uniMove(dt);
@@ -8700,7 +8703,7 @@ let TKF=0;function update(dt){TKF++;
     /* sideways and backward moves are slower than forward (DIRK: side, back; forward = the way the camera looks) */const DK=DIRK[cfg.G]||[1,1],sx=ix*DK[0],sz=iz>0?iz*DK[1]:iz,vx=rt.x*sx-fw.x*sz,vz=rt.z*sx-fw.z*sz;
     P.vel.x+=(vx*spd-P.vel.x)*k;P.vel.z+=(vz*spd-P.vel.z)*k}
   if(cfg.A==='reap'&&AB.body.act>0&&!(P.stun>0)){const uy=P.rpY==null?upper.rotation.y:P.rpY;P.vel.x=Math.sin(uy)*34;P.vel.z=Math.cos(uy)*34;if(rnd()<dt*20){t3.set(P.pos.x+(rnd()-.5)*3,.6,P.pos.z+(rnd()-.5)*3);puff(t3,1.2,0x8a7a68,1.2)}}
-  P.vel.y=0;P.pos.addScaledVector(P.vel,dt);P.pos.y=0;
+  if(P.vel.x!==P.vel.x||P.vel.z!==P.vel.z)P.vel.set(0,0,0);P.vel.y=0;P.pos.addScaledVector(P.vel,dt);P.pos.y=0;
   const pr=Math.hypot(P.pos.x,P.pos.z);if(pr>ARENA){P.pos.x*=ARENA/pr;P.pos.z*=ARENA/pr}if(naglStage()&&P.pos.z>SHORE-2){P.pos.z=SHORE-2;if(P.vel.z>0)P.vel.z=0}
   /* walking into small street props (cars, buses, barricades, street lamps, traffic lights) tramples them — no need to aim at them. Rubble, cover walls and tanks stay */
   for(const q of props){if(!q.alive||(q.kind!=='car'&&q.kind!=='pole'&&q.kind!=='bar')||P.y>q.h+.5)continue;if(Math.abs(P.pos.x-q.x)<q.hw+1.5&&Math.abs(P.pos.z-q.z)<q.hd+1.5){hitProp(q,1e9);shake=Math.max(shake,.22)}}
@@ -9416,7 +9419,7 @@ function camUpdate(dt){
       t2.set(P.pos.x,hipY*.6,P.pos.z+3);tv.copy(P.pos).addScaledVector(fw,12);tv.y=3.9+(hipY-3.15)*.8;t2.lerp(tv,v);d.look.lerp(t2,Math.min(1,dt*8))}
     camPos.copy(cam.position);
     cam.position.x+=(rnd()-.5)*shake*SET.shake/100;cam.position.y+=(rnd()-.5)*shake*SET.shake/100;cam.lookAt(d.look);shake=Math.max(0,shake-dt*2.5);return}
-  const big=cfg.B==='kngt'?1.3:1,dist=CAMD()*big,c=Math.cos(camPitch),s=Math.sin(camPitch),SH=SHO_X*big*(camSide+=(Math.max(-1,Math.min(1,(P.vel.x*rt.x+P.vel.z*rt.z)/7))-camSide)*Math.min(1,dt*1.8)),hk=(hipY-3.15)*.8+(big-1)*4;
+  /* a NaN here (from one bad frame) would stick for good and the screen goes blank: start again from straight behind */if(camSide!==camSide)camSide=0;if(camPos.x!==camPos.x||camPos.z!==camPos.z)camPos.copy(P.pos).setY(8);const big=cfg.B==='kngt'?1.3:1,dist=CAMD()*big,c=Math.cos(camPitch),s=Math.sin(camPitch),SH=SHO_X*big*(camSide+=(Math.max(-1,Math.min(1,(P.vel.x*rt.x+P.vel.z*rt.z)/7))-camSide)*Math.min(1,dt*1.8)),hk=(hipY-3.15)*.8+(big-1)*4;
   tv.copy(P.pos).addScaledVector(fw,-dist*c).addScaledVector(rt,SH);tv.y=3.8+hk+dist*s+P.y+Math.min(4,P.y*.12);
   {const hx=P.pos.x,hy=P.y+3.2,hz=P.pos.z;let tm=1;for(const b of blds){const t=segBox(hx,hy,hz,tv.x,tv.y,tv.z,b);if(t<tm)tm=t}if(tm<1){const L=Math.hypot(tv.x-hx,tv.y-hy,tv.z-hz)||1,k=Math.min(1,tm+1.5/L);tv.set(hx+(tv.x-hx)*k,hy+(tv.y-hy)*k,hz+(tv.z-hz)*k)}}
   camPos.lerp(tv,Math.min(1,dt*(P.dash>0?5:12)));
