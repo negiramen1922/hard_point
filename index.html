@@ -3755,7 +3755,7 @@ const BV={grotti:['hornCall',1.3],colossus:['vChitterBig',1.3],spider:['queenTri
 /* boss roar: the whole screen ripples out from the boss (a short screen-space distortion, about 1.1 s; drawn through a render target only while it runs) */
 let RIP=null;const RIPQ={};
 /* big: the entrance roar (stronger, longer, five rings instead of three) */function roarFx(e,big){if(!SET.shake)return;const p=e&&e.m?e.m.position:P.pos;RIP={t:0,T:big?2:1.15,s:big?2:1,p:new V(p.x,p.y+(e&&e.r?e.r*.6:3),p.z)};shake=Math.max(shake,big?1.3:.9)}
-function ripRender(dt){const Q=RIPQ;if(!Q.rt){const sz=R.getDrawingBufferSize(new THREE.Vector2());Q.rt=new THREE.WebGLRenderTarget(sz.x,sz.y,{stencilBuffer:true});
+/* built (and its shader compiled) by prewarm at the stage start, not at the first roar mid-fight */function ripInit(){const Q=RIPQ;if(Q.rt)return Q;{const sz=R.getDrawingBufferSize(new THREE.Vector2());Q.rt=new THREE.WebGLRenderTarget(sz.x,sz.y,{stencilBuffer:true});
     Q.m=new THREE.ShaderMaterial({uniforms:{tex:{value:Q.rt.texture},c:{value:new THREE.Vector2(.5,.5)},t:{value:0},asp:{value:1},s:{value:1}},depthTest:false,depthWrite:false,
       vertexShader:'varying vec2 vU;void main(){vU=uv;gl_Position=vec4(position.xy,0.,1.);}',
       fragmentShader:'uniform sampler2D tex;uniform vec2 c;uniform float t,asp,s;varying vec2 vU;'+
@@ -3764,7 +3764,8 @@ function ripRender(dt){const Q=RIPQ;if(!Q.rt){const sz=R.getDrawingBufferSize(ne
         'float k=s*(ring(d,t*1.5,.05*s)*.034*f+ring(d,max(0.,t-.16)*1.5,.04*s)*.022*f+ring(d,max(0.,t-.32)*1.5,.035*s)*.014*f)+(s-1.)*(ring(d,max(0.,t-.48)*1.5,.05)*.016*f+ring(d,max(0.,t-.64)*1.5,.045)*.011*f);'+
         'vec2 o=n*k;o.x/=asp;vec3 col;col.r=texture2D(tex,vU-o*1.25).r;col.g=texture2D(tex,vU-o).g;col.b=texture2D(tex,vU-o*.75).b;'+
         'col+=vec3(1.,.95,.9)*abs(k)*2.2;gl_FragColor=vec4(col,1.);}'});
-    Q.s=new THREE.Scene();Q.c=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),Q.m);q.frustumCulled=false;Q.s.add(q)}
+    Q.s=new THREE.Scene();Q.c=new THREE.OrthographicCamera(-1,1,1,-1,0,1);const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),Q.m);q.frustumCulled=false;Q.s.add(q)}return Q}
+function ripRender(dt){const Q=ripInit();
   const sz=R.getDrawingBufferSize(Q.v2||(Q.v2=new THREE.Vector2()));if(Q.rt.width!==sz.x||Q.rt.height!==sz.y)Q.rt.setSize(sz.x,sz.y);
   RIP.t+=dt;const u=RIP.t/RIP.T;tv.copy(RIP.p).project(cam);const vis=tv.z<1;
   Q.m.uniforms.c.value.set(vis?Math.min(1.2,Math.max(-.2,(tv.x+1)/2)):.5,vis?Math.min(1.2,Math.max(-.2,(tv.y+1)/2)):.5);Q.m.uniforms.t.value=u;Q.m.uniforms.asp.value=sz.x/sz.y;Q.m.uniforms.s.value=RIP.s||1;
@@ -6171,7 +6172,7 @@ function refit(){for(const a of arms){if(a.brk)a.brk.rotation.x=0;if(a.W.mag)a.a
 const PREW=[];/* the creatures' walk shaders (one per rig kind): kept alive here so their programs stay compiled */
 function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=MESH[k];if(q&&q.userData&&q.userData.map&&q.attributes&&q.attributes.rig){g=q;break}}if(!g){const q=meshData('bug');if(q&&q.attributes&&q.attributes.rig)g=q}
     if(g)for(const kind in RIG_GLSL){const sm=sculptMat(g,kind);PREW.push(new THREE.Mesh(g,sm));/* and the crowd batch's version of it */const im=new THREE.InstancedMesh(g,crwMat(sm,kind),1);im.setColorAt(0,new THREE.Color(1,1,1));PREW.push(im)}}
-  const tmp=new THREE.Group();tmp.visible=false;for(const m of PREW)tmp.add(m);scene.add(tmp);R.compile(scene,cam);scene.remove(tmp);const seen=new Set(),up=t=>{if(t&&t.isTexture&&t.image&&!seen.has(t)){seen.add(t);R.initTexture(t)}};
+  const tmp=new THREE.Group();tmp.visible=false;for(const m of PREW)tmp.add(m);scene.add(tmp);R.compile(scene,cam);scene.remove(tmp);try{const Q=ripInit();R.compile(Q.s,Q.c);const sz=R.getDrawingBufferSize(new THREE.Vector2());if(Q.rt.width!==sz.x||Q.rt.height!==sz.y)Q.rt.setSize(sz.x,sz.y);R.setRenderTarget(Q.rt);R.clear();R.setRenderTarget(null)}catch(e){}const seen=new Set(),up=t=>{if(t&&t.isTexture&&t.image&&!seen.has(t)){seen.add(t);R.initTexture(t)}};
   scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of['map','emissiveMap','alphaMap'])up(m[k])});
   for(const k in MESH){const g=MESH[k];if(g&&g.userData){up(g.userData.map);up(g.userData.em)}}for(const k in WPT){const m=WPT[k];if(m){up(m.map);up(m.emissiveMap)}}}catch(e){}}
 /* the creature models are turned into meshes the first time one spawns (tens of ms each): do it beforehand, behind the sortie loading screen
