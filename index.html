@@ -4180,7 +4180,7 @@ let sqDir=null,sqT=0,sqLast=0,sqN=0,bmN=0,DCQ=null;
 // Gates are road crossings around the drop plaza (+z = straight ahead at the drop). A squad comes in when the previous one is mostly
 // down (35% left) or after 24 s, as before. If the player stands within 30 m of a squad's gate it uses the next gate round instead.
 // Letters: d=Surtling(drone) s=Draugr(shooter) f=Huginn(flyer) h=Garm(hound) m=Muspel(mortar) n=Ullr(sniper, comes as 3) g=Svalinn(guard) b=Brokkr(big Surtling)
-// オオモノ (one each, test build only while WIP.oomono): G=big Svalinn N=big Ullr M=big Muspel S=big Draugr (acid bomb)
+// オオモノ (one each, test build only while WIP.oomono): G=big Svalinn N=big Ullr M=big Muspel S=big Draugr (acid bomb) F=big Huginn (jellyfish)
 const DC_GATE={N:[-16.5,63.5],NE:[63.5,63.5],E:[63.5,-16.5],SE:[63.5,-56.5],S:[23.5,-56.5],SW:[-56.5,-56.5],W:[-56.5,23.5],NW:[-56.5,63.5]},DC_GO=['N','NE','E','SE','S','SW','W','NW'];
 const DC_T={d:'drone',s:'shooter',f:'flyer',h:'hound',m:'mortar',n:'sniper',g:'guard',b:'brokkr'};
 const DC_WAVES=[
@@ -4190,12 +4190,12 @@ const DC_WAVES=[
   ['S d8 h2 s2','SW d8 h1 s2','E d9 h1 s2 S1','N d8 h2 s2 b1','NW d8 h1 s2','NE d9 h1 s2 G1']],
  [ // STAGE 2（Huginn と Muspel が加わる。2-3 から Svalinn）
   ['N d10 h2 s2 f1','E d11 h1 s2 f1 G1','W d9 h2 s2 f1 m1','S d11 h1 s3 f1 M1','NE d10 h2 s2 f1 b1','SW d12 h1 s2','NW d10 h1 s2 f1 m1'],
-  ['E d12 h2 s2 f1 b1','N d11 h2 s3 f1','SE d12 h1 s2 f1 m1 G1','W d10 h2 s3 f1','S d13 h1 s2 f1 b1','NE d12 h2 s3 S1','NW d12 h1 s2 f1 m1'],
+  ['E d12 h2 s2 f1 b1','N d11 h2 s3 f1 F1','SE d12 h1 s2 f1 m1 G1','W d10 h2 s3 f1','S d13 h1 s2 f1 b1','NE d12 h2 s3 S1','NW d12 h1 s2 f1 m1'],
   ['N d10 h2 s2 f1 g1','NE d11 h2 s3 f1 b1','NW d12 h1 s2 f1 g1','E d9 h2 s2 f1 m1 g1 M1','W d10 h2 s3 f1 S1','S d13 h1 s2 g1 b1','SE d11 h2 s3 f1','N d10 h1 s2 f1 m1 g1 N1']],
  [ // STAGE 3（Ullr の3体チームが加わる）
-  ['N d14 h2 s3 f1 g1','E d12 h2 s3 f1 n3 S1','W d11 h2 s3 f2 m1 g1 b1','NE d16 h2 s2 f1','NW d13 h2 s3 f1 m1 g1 G1','S d11 h2 s3 f1 n3 N1','SE d14 h2 s3 f1 g1 b1','SW d15 h1 s3 f1 m1'],
+  ['N d14 h2 s3 f1 g1','E d12 h2 s3 f1 n3 S1','W d11 h2 s3 f2 m1 g1 b1','NE d16 h2 s2 f1 F1','NW d13 h2 s3 f1 m1 g1 G1','S d11 h2 s3 f1 n3 N1','SE d14 h2 s3 f1 g1 b1','SW d15 h1 s3 f1 m1'],
   ['E d14 h3 s3 f1 g1 b1','N d13 h2 s3 f2 n3 N1','S d15 h2 s3 f1 m1 g1','W d16 h2 s3 f1 G1','NE d13 h2 s4 f1 m1 g1 b1','NW d13 h2 s3 f2 n3 S1','SE d16 h2 s3 f1 g1','SW d15 h2 s3 f1 m1 b1'],
-  ['N d16 h3 s3 f1 g1 b1','NE d13 h2 s4 f2 n3 N1','NW d16 h2 s3 f1 m1 g1','E d18 h2 s3 f1 M1','W d14 h3 s4 f1 m1 g1 G1 b1','S d14 h2 s3 f2 n3 N1','SE d16 h2 s4 f1 g1 b1','SW d17 h2 s3 f1 m1 S1']]];
+  ['N d16 h3 s3 f1 g1 b1','NE d13 h2 s4 f2 n3 N1','NW d16 h2 s3 f1 m1 g1','E d18 h2 s3 f1 M1 F1','W d14 h3 s4 f1 m1 g1 G1 b1','S d14 h2 s3 f2 n3 N1','SE d16 h2 s4 f1 g1 b1','SW d17 h2 s3 f1 m1 S1']]];
 // ===== SCORCHED DUNES waves (fixed, like DEAD CITY). Gates are the gaps round the drop plaza. Letters as above plus
 // k=Skoll(scorpion) l=Logi(fire lizard) v=Dvalin(burrower)
 const DS_GATE={N:[0,72],NE:[52,52],E:[74,0],SE:[52,-52],S:[0,-74],SW:[-52,-52],W:[-74,0],NW:[-52,52]};
@@ -4230,17 +4230,17 @@ const DS_WAVES_H=[
 const DC_WAVES_H=[
  [['N d8 s2 h1','NE d9 s2 h1','NW d8 s2 h1','E d9 s2 h1 M1','N d8 s3 h1 G1'],
   ['E d10 h1 s2 f1','S d9 h2 s2 m1 S1','N d10 h1 s3 f1 b1','W h6 s1 G1','NE d10 h1 s2 m1 b1'],
-  ['S d10 h2 s2 f1 b1','SW d9 h2 s3 m1 M1','E h6 d4','N d10 h2 s2 f1 b1','NW d9 h2 s3 m1 G1','NE d11 h2 s2 f1 S1']],
+  ['S d10 h2 s2 f1 b1','SW d9 h2 s3 m1 M1','E h6 d4','N d10 h2 s2 f1 b1 F1','NW d9 h2 s3 m1 G1','NE d11 h2 s2 f1 S1']],
  [['N d12 h2 s3 f1 g2','E d13 h2 s2 f1 m1 M1','W d11 h3 s3 f1 g2 b1','S d13 h2 s3 m1 G1','NE d12 h2 s3 f1 g2 b1','SW d14 h2 s2 m1 S1','NW d12 h2 s3 f1 g2'],
-  ['E d14 h2 s3 f1 g2 b1','N d4 n3 s2 N1','SE d14 h2 s3 m1 g2 G1','S d4 n3 s2','W d12 h3 s3 f1 g2 S1','NE d14 h2 s3 m1 b2','NW d14 h2 s3 f1 g2 G1'],
+  ['E d14 h2 s3 f1 g2 b1 F1','N d4 n3 s2 N1','SE d14 h2 s3 m1 g2 G1','S d4 n3 s2','W d12 h3 s3 f1 g2 S1','NE d14 h2 s3 m1 b2','NW d14 h2 s3 f1 g2 G1'],
   ['N d12 h2 s3 f1 g2 b1','SE d6 g2 m2 s2 M1','NW d14 h2 s3 f1 n3 N1','E d11 h3 s3 m1 g2 b1','W d12 h2 s4 f1 n3','S d15 h2 s3 g2 G1','SW d13 h3 s4 f1 b1 S1','N d12 h2 s3 m1 g2']],
- [['N h10 s2 b2','E d15 h2 s4 f1 g3 M1','W d14 h3 s4 f2 n3 N1','NE d18 h2 s3 m1 g3 S1','NW d15 h3 s4 f1 n3 b1','S d14 h2 s4 m1 g3 G1','SE d16 h3 s4 f1 b1','SW d17 h2 s4 m1 g3 G1'],
+ [['N h10 s2 b2','E d15 h2 s4 f1 g3 M1','W d14 h3 s4 f2 n3 N1','NE d18 h2 s3 m1 g3 S1','NW d15 h3 s4 f1 n3 b1','S d14 h2 s4 m1 g3 G1','SE d16 h3 s4 f1 b1 F1','SW d17 h2 s4 m1 g3 G1'],
   ['E d16 h3 s4 f1 g3 b1','N g3 n3 s3 N1','S g3 n3 s3 S1','W d18 h3 s4 f1 g3 b1','NE d15 h3 s5 m1 G1','NW d15 h3 s4 f2 n3 b1','SE d18 h3 s4 f1 g3 G1','SW d17 h3 s4 m1 M1'],
-  ['N d18 h4 s4 f1 g3 b2','NE f6 s2 S1','NW d18 h3 s4 m1 g3 b1','E d20 h3 s4 f1 n3 N1','W d16 h4 s5 m1 g3 G2','S d16 h3 s4 f2 n3 N1','SE d18 h3 s5 f1 g3 b2','SW d19 h3 s4 m1 n3 M1']]];
+  ['N d18 h4 s4 f1 g3 b2','NE f6 s2 S1 F1','NW d18 h3 s4 m1 g3 b1','E d20 h3 s4 f1 n3 N1','W d16 h4 s5 m1 g3 G2','S d16 h3 s4 f2 n3 N1','SE d18 h3 s5 f1 g3 b2','SW d19 h3 s4 m1 n3 M1']]];
 let sqK=1;
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
 const NM=()=>difNow().id==='night',ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'],ELITE_DS=['logi','dvalin','skoll'];/* the desert's red elites are only its own creatures */
-function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);if(p[0]==='b'&&!OO_ON())continue;/* Brokkr in DEAD CITY: test build only with the オオモノ */if(OO_T[p[0]]){/* big ones (オオモノ): G = big Svalinn, N = big Ullr, M = big Muspel, S = big Draugr; never scaled by the difficulty count; left out while WIP */if(OO_ON())c[OO_T[p[0]]+'*']=n;continue}c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
+function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);if(p[0]==='b'&&!OO_ON())continue;/* Brokkr in DEAD CITY: test build only with the オオモノ */if(OO_T[p[0]]){/* big ones (オオモノ): G = big Svalinn, N = big Ullr, M = big Muspel, S = big Draugr, F = big Huginn; never scaled by the difficulty count; left out while WIP */if(OO_ON())c[OO_T[p[0]]+'*']=n;continue}c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
   /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin'),types=[...ns,...vs,...rest];
   /* NIGHTMARE: every third squad brings one red elite, always the toughest type in it (fixed, so each run meets the same ones) */if(NM()&&si%3===2){let b=-1;const pr=MAP==='desert'?/* rotate which desert creature leads, so the elites vary */ELITE_DS.map((t,j,A)=>A[(j+Math.floor(si/3))%A.length]):ELITE_PR;for(const t of pr){b=types.indexOf(t);if(b>=0)break}if(b>=0)types[b]+='!'}return{gate:g,types}}
@@ -4921,7 +4921,7 @@ function gAbsorb(e){if(e.lhp==null){e.lhp=e.hp;e.heD=e.enD=0;return}const d=e.lh
   if(d>0&&gShd(e)&&e.shp>0){e.hp=e.lhp-he;e.shp-=he+en*.8+ap*1.3;if(now-(e.bk||0)>.12){e.bk=now;e.ex.shd.getWorldPosition(_gp);spark(_gp,3,7);play('clankL',sp(e.m.position,.5));/* beams, flames and blasts on the shield get the same AP / EN flash as rounds */e.m.getWorldDirection(_gn);_gn.y=0;_gn.normalize();_gp.addScaledVector(_gn,e.r*.5);shHit(_gp,_gn,en>ap?'EN':ap>0?'AP':'')}if(e.shp<=0)breakShield(e)}e.lhp=e.hp}
 const _gn=new V();
 /* ===== オオモノ (big ones): tougher, slower versions with their own way to be beaten. Test build only while WIP.oomono ===== */
-const OO_ON=()=>!(WIP.oomono&&!window.HP_TEST),OO_T={G:'guard',N:'sniper',M:'mortar',S:'shooter'};
+const OO_ON=()=>!(WIP.oomono&&!window.HP_TEST),OO_T={G:'guard',N:'sniper',M:'mortar',S:'shooter',F:'flyer'};
 /* HUD: a name tag with an HP bar over each big one on screen, an arrow at the screen edge for those off it */
 const _oov=new V();let ooEls=[];
 function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>e.oo&&!(e.mat>0)&&e.hp>0);while(ooEls.length<L.length*2){const t=document.createElement('div');H.appendChild(t);ooEls.push(t)}
@@ -4938,6 +4938,8 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
     mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。真下までは狙えません')}
   else if(e.type==='shooter'){e.sz=1.9;e.r*=1.9;const k=1100/160;e.hp*=k;e.max*=k;e.spd=3.2;e.bt=3+rnd()*2;e.cd=99;
     mimi('大型Draugr が現れました！ 体は硬い殻でおおわれていて、ダメージをほとんど通しません。弱点は頭の上でふくらませる酸の爆弾。撃ち割ればその場で爆発します')}
+  else if(e.type==='flyer'){e.sz=3;e.r*=3;const k=1400/70;e.hp*=k;e.max*=k;e.spd=3.5;e.jl='idle';e.jt=0;e.cd=3;e.y0=JL_Y;
+    mimi('大型Huginn が現れました！ 体は硬い。真下に入ると放電してきます。よけたあと、開いた下側がチャンスです')}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=1500/240;e.hp*=k;e.max*=k;e.spd*=.8;e.ac=4;e.cd=2.5;
     mimi('大型Muspel が現れました！ 酸の池で道をふさいできます。倒すと池は乾きます')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
@@ -4985,6 +4987,23 @@ function sacPop(s,dead){const o=s.own,c=s.m.position.clone(),r=s.sr||1;sacGone(s
   aoe(c,9,300,o);/* small aliens that close are sure to go */for(const q of enemies.slice()){if(q===o||q.oo||q.type==='boss'||q.mat>0||q.hid||q.type==='fjcry'||q.type==='oosac')continue;if(q.m.position.distanceTo(c)<9+q.r){q.shp=0;q.hp=0;q.flash=.2;kill(q)}}propsAoe(c,6,300);
   if(o&&!dead&&enemies.includes(o)){o.bmb=null;o.hp=0;o.flash=.2;kill(o);mimi('爆弾を撃ち抜いた！ 大型Draugr ごと吹き飛びました')}
   else if(dead)mimi('爆弾が誘爆！ まわりの敵を巻き込みました')}
+/* big Huginn (jellyfish): floats high (16 m) and drifts over the player; from afar it fires its light-orb fan every ~3.5 s.
+   Its body takes x0.3 damage. When the player comes within 8 m of the spot under it, it warns for 1.2 s (red circle on the ground,
+   tentacles glowing) and then discharges straight down (110, knocked outward). Right after, its underside opens for 3.5 s: it sinks
+   to 11 m, takes x1.5 (CHANCE), then rises again and rests 2.5 s before it can strike again */
+const JL_Y=16,JL_R=8,JL_ARM=.3;
+function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;let ty=e.y0;for(const rd of e.rot||[])rd.rotation.y+=dt*(e.jl==='warn'?5:.8);
+  if(e.jl==='idle'||e.jl==='cool'){if(d>3.5)p.addScaledVector(md,e.spd*(d>30?1.4:1)*dt);
+    e.cd-=dt;if(e.cd<=0&&d>14&&d<60){e.cd=3.5+rnd();const from=p.clone().setY(p.y-2),aim=_pv.set(P.pos.x,P.y+2.6,P.pos.z).sub(from).normalize(),a0=Math.atan2(aim.x,aim.z);curVol=++eVol;for(const k of[-2,-1,0,1,2]){t2.set(Math.sin(a0+k*.13),aim.y,Math.cos(a0+k*.13));eShoot(e,t2,14,35,'cyan',2,from)}curVol=0;SFX.enemyShot(p)}
+    if(e.jl==='cool'&&e.jt>2.5){e.jl='idle';e.jt=0}
+    if(e.jl==='idle'&&d<JL_R&&P.y<e.y-4){e.jl='warn';e.jt=0;e.warn=makeWarn(p,JL_R);play('bup',{...sp(p,.9),rate:.5});if(!e.jlN){e.jlN=1;mimi('大型Huginn の真下は放電がきます！ 円の外へ')}}}
+  else if(e.jl==='warn'){if(e.ru)e.ru.uK.value=1;if(e.warn){e.warn.position.set(p.x,.07,p.z);const on=Math.sin(e.jt*TAU*4)>-.2;e.warn.userData.fill.material.opacity=on?.4:.1}
+    if(e.jt>=1.2){dropWarn(e.warn);e.warn=null;e.jl='open';e.jt=0;e.os='stun';
+      const top=p.clone().setY(p.y-2);for(let k=0;k<7;k++){const a=rnd()*TAU,r=rnd()*JL_R;bolt(top,t3.set(p.x+Math.cos(a)*r,0,p.z+Math.sin(a)*r).clone())}explode(t3.set(p.x,.8,p.z).clone(),3,false,'b');shake=Math.max(shake,.4);SFX.bossShot(p);
+      const hd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(hd<JL_R+.5&&P.y<e.y-3){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(110,t2,P.pos.clone().setY(2),'大型Huginnの放電',1);P.vel.addScaledVector(t2,-12)}
+      banner('CHANCE');if(!e.jlO){e.jlO=1;mimi('下側が開きました！ 今のうちに撃って')}}}
+  else if(e.jl==='open'){ty=e.y0-5;if(e.ru)e.ru.uK.value=.5+.5*Math.sin(now*12);if(e.jt>=3.5){e.jl='cool';e.jt=0;e.os=null}}
+  e.y+=(ty-e.y)*Math.min(1,dt*(e.jl==='open'?3:1.2))}
 function ooDry(e){let n=0;for(const h of HZ)if(h.own===e){h.life=Math.min(h.life,h.t+.8);n++}if(n)mimi('酸の池が乾いていきます')}
 /* the player is behind it (its back is the soft side) */
 function ooBack(e){e.m.getWorldDirection(_gv);const dx=P.pos.x-e.m.position.x,dz=P.pos.z-e.m.position.z,l=Math.hypot(dx,dz)||1,g=Math.hypot(_gv.x,_gv.z)||1;return(_gv.x*dx+_gv.z*dz)/(g*l)<-.3}
@@ -7974,7 +7993,7 @@ function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo clas
 const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
-function hitMul(e){let m=1;if(e.oo){if(e.os==='stun')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2;/* big Draugr: armoured all over; the bomb on its head is the weak point */if(e.type==='shooter')m*=OO_ARM}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
+function hitMul(e){let m=1;if(e.oo){if(e.os==='stun')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2;/* big Draugr: armoured all over; the bomb on its head is the weak point */if(e.type==='shooter')m*=OO_ARM;/* big Huginn: tough until its underside opens */if(e.type==='flyer'&&e.os!=='stun')m*=JL_ARM}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r));gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
@@ -8717,6 +8736,7 @@ let TKF=0;function update(dt){TKF++;
         if(e.pj<=0){p.y=e.y;e.cd=1.4+rnd()}}
       else if(!melee(e,d,dt,2.8,1.1,.35,()=>{t2.copy(tv).negate();damage(25,t2,p,'Garmの噛みつき');SFX.clank(false)})){const wv=Math.sin(now*3.2+e.ph)*(d>12?.7:.2);p.x+=(md.x-md.z*wv)*e.spd*dt;p.z+=(md.z+md.x*wv)*e.spd*dt;e.cd-=dt;
         if(d<11&&d>3.5&&e.cd<=0){e.pj=.55;e.bit=false;e.pv=new V(tv.x,0,tv.z).multiplyScalar(d/.55);cry(e,1.2)}}}
+    else if(e.type==='flyer'&&e.oo)ooJelly(e,p,d,md,tv,dt);
     else if(e.type==='flyer'){const want=d>30?1:d<18?-1:0,sd=e.ph>3?1:-1;e.hold=Math.max(0,(e.hold||0)-dt);/* stops to charge (last .7s) and for a moment after the volley */const mv=e.cd<.7&&d<55||e.hold>0?0:1;p.x+=(md.x*want-tv.z*sd*.9)*e.spd*dt*mv;p.z+=(md.z*want+tv.x*sd*.9)*e.spd*dt*mv;
       for(const rd of e.rot){rd.rotation.y+=dt*1.2;rd.rotation.x=Math.sin(now*2+e.ph)*.12}e.cd-=dt;if(e.ru)e.ru.uK.value=e.cd<.6?1-e.cd/.6:Math.max(0,e.ru.uK.value-dt*3);
       if(e.cd<=0&&d<55){e.cd=(stage<2?3.4:2.6)+rnd();e.hold=.45;const from=p.clone().setY(p.y-.4),aim=_pv.set(P.pos.x,P.y+2.6,P.pos.z).sub(from).normalize(),a0=Math.atan2(aim.x,aim.z);
