@@ -4998,8 +4998,8 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
     mimi('大型Svalinn が現れました！ 盾は硬い。背中か、壁にぶつけてよろけた所を狙って')}
   else if(e.type==='sniper'){e.sz=4.2;e.r*=4.2;const k=900/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
     mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。真下までは狙えません')}
-  else if(e.type==='flyer'){e.sz=3;e.r*=3;const k=1400/70;e.hp*=k;e.max*=k;e.spd=3.5;e.jl='idle';e.jt=0;e.cd=3;e.y0=JL_Y;
-    mimi('大型Huginn が現れました！ 体は硬い。真下に入るとビリビリしたあと落ちてきます。よけたあと、開いた下側がチャンスです')}
+  else if(e.type==='flyer'){e.sz=3;e.r*=3;const k=1400/70;e.hp*=k;e.max*=k;e.spd=3.5;e.jl='idle';e.jt=0;e.cd=3;e.y0=JL_Y;jlShield(e,1);
+    mimi('大型Huginn が現れました！ シールドで弾がほとんど効きません。真下に入るとビリビリして、シールドが消えて落ちてきます。よけたあと、開いた下側がチャンスです')}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=1100/240;e.hp*=k;e.max*=k;e.spd*=.8;e.bt=3+rnd()*2;e.cd=2.5;
     mimi('大型Muspel が現れました！ 体は硬い殻でおおわれています。弱点は背中でふくらませる酸の爆弾。撃ち割ればその場で爆発します')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
@@ -5042,15 +5042,17 @@ function sacPop(s,dead){const o=s.own,c=s.m.position.clone(),r=s.sr||1;sacGone(s
    Its body takes x0.3 damage. When the player comes within 8 m of the spot under it, it warns for 1.2 s (red circle on the ground,
    tentacles glowing) and then discharges straight down (110, knocked outward). Right after, its underside opens for 3.5 s: it sinks
    to 11 m, takes x1.5 (CHANCE), then rises again and rests 2.5 s before it can strike again */
-const JL_Y=16,JL_R=8,JL_ARM=.3,JL_G=4.5;
-function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;let ty=e.y0;for(const rd of e.rot||[])rd.rotation.y+=dt*(e.jl==='warn'?5:.8);
+const JL_Y=16,JL_R=8,JL_ARM=.12,JL_G=4.5,jlGeo=new THREE.IcosahedronGeometry(1,2);
+/* its shield: a pale bubble (the barrier's material, so no new shader), on until it discharges, back when it has risen and rested */
+function jlShield(e,on){e.jsh=on?1:0;if(!e.jsm){const m=new THREE.Mesh(jlGeo,bubMat.clone());m.material.color.setHex(0x9fd8ff);const sc=e.m.scale.x||1;m.scale.setScalar(e.r*1.15/sc);m.visible=false;e.m.add(m);e.jsm=m}/* shown by ooJelly (not while it is still coming out of its gate) */if(!on)e.jsm.visible=false}
+function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;if(e.jsm)e.jsm.visible=!!e.jsh;if(e.jsm&&e.jsm.visible){/* the shield flashes where it is hit, and crackles while it charges */const hit=e.jlh!=null&&e.hp<e.jlh;e.jsf=hit?1:Math.max(0,(e.jsf||0)-dt*4);e.jsm.material.opacity=.2+.3*e.jsf+(e.jl==='warn'?.15*(Math.sin(e.jt*40)>0?1:0):0);e.jsm.rotation.y+=dt*.4;{const sc=e.m.scale.x||1;e.jsm.scale.setScalar(e.r*1.55/sc);e.jsm.position.y=e.r*.75/sc}if(hit&&now-(e.jsk||0)>.15){e.jsk=now;play('clankL',sp(p,.35))}}e.jlh=e.hp;let ty=e.y0;for(const rd of e.rot||[])rd.rotation.y+=dt*(e.jl==='warn'?5:.8);
   if(e.jl==='idle'||e.jl==='cool'){if(d>3.5)p.addScaledVector(md,e.spd*(d>30?1.4:1)*dt);
     e.cd-=dt;if(e.cd<=0&&d>14&&d<60){e.cd=3.5+rnd();const from=p.clone().setY(p.y-2),aim=_pv.set(P.pos.x,P.y+2.6,P.pos.z).sub(from).normalize(),a0=Math.atan2(aim.x,aim.z);curVol=++eVol;for(const k of[-2,-1,0,1,2]){t2.set(Math.sin(a0+k*.13),aim.y,Math.cos(a0+k*.13));eShoot(e,t2,14,35,'cyan',2,from)}curVol=0;SFX.enemyShot(p)}
-    if(e.jl==='cool'&&e.jt>2.5){e.jl='idle';e.jt=0}
+    if(e.jl==='cool'&&e.jt>2.5){e.jl='idle';e.jt=0;jlShield(e,1);play('bup',{...sp(p,.6),rate:1.4})}
     if(e.jl==='idle'&&d<JL_R&&P.y<e.y-4){e.jl='warn';e.jt=0;e.warn=makeWarn(p,JL_R);play('bup',{...sp(p,.9),rate:.5});if(!e.jlN){e.jlN=1;mimi('大型Huginn がビリビリしています！ 落ちてくるので円の外へ')}}}
   else if(e.jl==='warn'){/* crackles all over for 1.4 s (red circle under it), then drops */if(e.ru)e.ru.uK.value=1;if(e.warn){e.warn.position.set(p.x,.07,p.z);const on=Math.sin(e.jt*TAU*4)>-.2;e.warn.userData.fill.material.opacity=on?.4:.1}
     e.zt=(e.zt||0)-dt;if(e.zt<=0){e.zt=.09;const a=rnd()*TAU,r=2+rnd()*4;bolt(t3.set(p.x,p.y-1,p.z).clone(),new V(p.x+Math.cos(a)*r,p.y-2-rnd()*4,p.z+Math.sin(a)*r));if(rnd()<.5)play('zap',{...sp(p,.7,.2),rate:.8+rnd()*.5,lim:6})}
-    if(e.jt>=1.4){e.jl='fall';e.jt=0;e.fv=0}}
+    if(e.jt>=1.4){e.jl='fall';e.jt=0;e.fv=0;jlShield(e,0);spark(p,24,12);play('zap',{...sp(p,1),rate:.6});if(!e.jlS){e.jlS=1;mimi('シールドが消えた！ 落ちてきます')}}}
   else if(e.jl==='fall'){/* falls onto the circle: 120 and knocked outward, then lies on the ground with its underside open */ty=JL_G;e.fv+=dt*70;e.y=Math.max(JL_G,e.y-e.fv*dt);if(e.warn)e.warn.position.set(p.x,.07,p.z);
     if(e.y<=JL_G+.01){dropWarn(e.warn);e.warn=null;e.jl='open';e.jt=0;e.os='stun';
       for(let k=0;k<7;k++){const a=rnd()*TAU,r=rnd()*JL_R;bolt(t3.set(p.x,2,p.z).clone(),new V(p.x+Math.cos(a)*r,0,p.z+Math.sin(a)*r))}explode(t3.set(p.x,.8,p.z).clone(),4,false,'b');shake=Math.max(shake,.9);SFX.boom(2,p);SFX.bossShot(p);
@@ -8113,7 +8115,7 @@ function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo clas
 const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
-function hitMul(e){let m=1;if(e.oo){if(e.os==='stun')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2;/* big Muspel: armoured all over; the bomb on its back is the weak point */if(e.type==='mortar')m*=OO_ARM;/* big Huginn: tough until its underside opens */if(e.type==='flyer'&&e.os!=='stun')m*=JL_ARM}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
+function hitMul(e){let m=1;if(e.oo){/* the CHANCE bonus is for the body: a big Svalinn's front shield blocks as usual while it reels */if(e.os==='stun'&&!(e.type==='guard'&&gShd(e)))m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2;/* big Muspel: armoured all over; the bomb on its back is the weak point */if(e.type==='mortar')m*=OO_ARM;/* big Huginn: its shield takes almost nothing (x0.12); the shield is gone from its discharge until it has risen again */if(e.type==='flyer'&&e.jsh)m*=JL_ARM}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r));gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
