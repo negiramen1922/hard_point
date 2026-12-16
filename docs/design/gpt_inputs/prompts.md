@@ -1130,3 +1130,25 @@ Finish: biomechanical. Glossy very dark purple-black chitin shell, deep violet u
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Muspel v2（大型の迫撃虫。今の迫撃虫をもとに、発射口を太く短く。そこから酸の爆弾がふくらむ。頭を追加）— 2026-12-16
+添付：`oo_mortar_blockout.png` の1枚だけ（爆弾なしの形。爆弾はゲームの中で出す）。上の甲虫の案（`oo_muspel_blockout.png`）は使わない
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Use the attached blockout for the overall shape, proportions and pose. Do NOT trace it: it is only made of plain spheres, cylinders and boxes. Turn it into a detailed creature with chitin plate seams, ridges, small bumps, sinew between the plates and wet membranes.
+
+Key layout (must match the blockout):
+- A round, heavy body standing on six thick, armored, splayed legs (three on each side), like a big tick or spider crab. Each leg has a thick upper segment going out to the side, a dark knobby knee joint, and a tapering lower segment ending in a dark pointed claw.
+- On top of the body: ONE very wide, SHORT organic launch tube, like a stubby crater-shaped mortar. It is about as wide as the body and only slightly taller than it is thick, with a thick rolled rim and a big dark open mouth at the top, tilted a little backward. A ring of small glowing nodes runs around the tube's base. The mouth is empty: do NOT draw anything coming out of it.
+- On the front of the body: a big, round, translucent glowing sac (pale yellow-green), framed by armor plates.
+- Below the sac, at the very front: a low, round head with a curved armor brow plate on top, two small glowing eyes, and two short dark curved mandibles pointing down and forward.
+- Overlapping armor plates cover the back and the sides of the body.
+
+The creature is an invertebrate (insect / arachnid / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Thick olive-green chitin armor plates with darker olive gaps, dark purple-black joints and claws, a little slime in the seams. A few fragments of rusted salvaged metal and short cables embedded in the plate edges. Glow color is toxic yellow-green (sac, eyes, nodes around the tube, a faint glow deep inside the mouth). NO orange glow, NO cyan or blue. Clean, readable chunky shapes with a strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
