@@ -870,3 +870,118 @@ Finish: industrial safety-yellow paint and dark gunmetal steel, black-and-yellow
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 - ゲームでは腕の長さを機体の高さに合わせて伸ばすので、取り込みのときは「台車／伸びる腕（外筒・中筒・ロッド）／つかみ具」を分ける
+
+## Raptor（ボディ・Glare＝赤いモノアイの熱線。Rex とセット）— 2026-12-15
+添付：①`raptor_blockout.png`（図形の4方向。武器なし）②`style_vanguard.webp`
+（参考：Rex に載せた形は `raptor_rex_blockout.png`、武器を持たせた姿）
+- 2026-12-15 ユーザー指示：胴体は新しい図形のまま、頭はゲーム内の今の頭（まっすぐな首＋箱の頭＋前の面に大きな赤い目、上にオレンジの板、あごなし）に戻す。そのあと頭を約1.3倍に大きく
+```
+Concept art turnaround sheet of a mech UPPER BODY shaped like a predatory dinosaur (a raptor) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the head pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable fast assault war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish only (NOT its light color): cream armor plates on a dark gunmetal frame, orange accent stripes, stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Lights: the big mono-eye glows RED (this machine fires a heat ray from its eye). Every other light is a small warm amber indicator light. NO cyan or blue.
+
+Key layout (must match the blockout):
+- A wedge-shaped armored torso, pitched forward (nose-down), with cream side plates, orange stripes along the top edges and small vents on the flanks.
+- Three swept-back dorsal fins on top of the torso (the front one orange).
+- A low empty weapon cradle on the back between and behind the fins (a weapon mounts here; show it empty).
+- A short, straight, thick armored neck reaching straight forward from the front of the torso (dark, with a few ribbed collar rings).
+- A big boxy cream head on the end of the neck (large compared with the torso, clearly the focal point), with a flat orange plate on top. NO jaw, NO teeth, NO snout.
+- ONE big round red camera eye (a mono-eye) in a dark round housing filling most of the FRONT face of the head, clearly visible in the front view.
+- A long, thick tail of six armored segments sticking straight back and tapering, with an orange fin at the tip.
+- Two short forelimbs under the front of the torso: a round shoulder joint, an upper arm going down and back, a forearm going down and forward, ending in an empty weapon clamp with two small hooks (a weapon mounts on each; show them empty).
+- A dark underside block with a round mounting ring underneath, where the legs attach.
+- Upper body only: no legs, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 真横の図の向き：頭が画像の右 → Tripo の Right の枠
+- 目が赤く、正面から見えているかを最初に見る
+
+## Rex（ドライブ・恐竜脚。Raptor とセット。Prowl＝低くかがんで速く走る）— 2026-12-15
+添付：①`rex_blockout.png`（図形の4方向）②Raptor の GPT 画像（できてから）。かがんだ形を見せたいときは `rex_prowl_blockout.png` も足す
+```
+Concept art turnaround sheet of a mech LOWER BODY (pelvis and two dinosaur legs) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the toes pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable fast-running war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for style: it is the dinosaur-shaped upper body that sits on these legs, built by the same maker. Same cream armor plates on a dark gunmetal frame, orange accent stripes, small warm amber indicator lights only (NO cyan or blue), stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as the legs of a running predatory dinosaur:
+- A compact pelvis block with a round dark mounting ring on top, where the upper body sits.
+- Huge, powerful thighs like a dinosaur's drumsticks, with a big cream armor plate on the outside of each and an orange stripe, angled forward to the knee. A thick muscle-like hydraulic piston on the front of each thigh.
+- A forward knee joint, then a slimmer shin running back and down, with a tendon piston behind it.
+- A long metatarsus running forward and down to the foot (the ankle is high off the ground, like a bird's).
+- Feet with three long armored toes pointing forward, each ending in a dark metal claw, a short heel spur at the back, and on the INNER toe of each foot a big raised sickle claw held up off the ground (the raptor's killing claw).
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- Prowl（低くかがむ）はゲーム側で関節を曲げて作る。立った形で作る
+
+## Talon（軽・水平二連の中折れ式ショットガン。Raptor の専用武器）— 2026-12-15
+添付：①`talon_blockout.png`（閉じた形の4方向）②`talon_open_blockout.png`（中折れして弾を込める形。真横の図を見る）
+```
+Concept art turnaround sheet of a light side-by-side DOUBLE-BARREL break-action combat shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right, the muzzles pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views. Draw it CLOSED (ready to fire) in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. The SECOND attached image shows how the gun breaks open for reloading (only for understanding the hinge; do not draw it open). Do NOT trace them. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only one or two small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as a classic SIDE-BY-SIDE double-barrel shotgun:
+- TWO thick barrels side by side (left and right, NOT stacked), two big muzzle holes clearly visible in the front view, joined by a flat top rib and a barrel band near the muzzles.
+- A chunky cream fore-end under the rear half of the barrels, with grooves.
+- A short boxy receiver behind the barrels with cream side plates and an orange stripe on top, and a small amber sight lamp on the top front.
+- A big, clearly visible hinge pin across the bottom front of the receiver: the barrels swing down on it to expose the two chambers for reloading.
+- A small hydraulic ram on one side that breaks the gun open, and a flat mounting plate on that same side.
+- A heavy recoil buffer block at the back with an orange end cap.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 取り込みのときは「本体／銃身のまとまり（蝶番で回す）」に分ける（リロードで中折れさせる）
+
+## Ion（軽・プラズマ砲。3点バースト。Helix 製：白い殻＋上に並ぶ青いセル3本（1発ごとに1本消え、次のバーストまでに光り直す）＋3段に縮む衝撃緩和の銃身（1発ごとに1段縮み、バーストのあとで伸びる）＋青い液体のボトル弾倉）— 2026-12-15
+添付：①`ion_blockout.png`（伸びた形の4方向）②`ion_recoil.png`（上が伸びた形、下が3発撃って縮みきった形。真横の図を見る）
+```
+Concept art turnaround sheet of a light 3-round-burst plasma cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. The SECOND attached image shows how the barrel collapses while firing (top: extended, bottom: fully collapsed after the 3-round burst; only for understanding the mechanism; draw it EXTENDED). Do NOT trace them. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, orange trim on the top edges, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- A compact, rounded receiver with a smooth off-white shell, orange trim along both top edges and a thin glowing blue line along each side.
+- THREE burst cells standing upright in a row (front to back) on a dark rail on top of the receiver: short clear glass capsules with a glowing blue core, a dark socket at the bottom and a dark cap on top. They hold the charge for one 3-round burst: each shot empties one cell, and all three refill between bursts. They must be clearly visible as three separate cells in the side view.
+- A RECOIL-ABSORBING TELESCOPING BARREL instead of a plain barrel: three smooth off-white sleeve stages going forward out of a dark collar on the receiver's front face, each one slightly thinner than the one behind it, with a dark rim and a thin glowing blue ring at the front edge of each stage. Each shot of the 3-round burst pushes one stage back into the one behind it, and the barrel springs back out between bursts.
+- Two hydraulic shock dampers (dark cylinders with polished piston rods) running along the lower left and lower right of the barrel, from the receiver's front to the middle stage; they absorb the kick.
+- A short rounded off-white muzzle collar at the tip with a small glowing blue bore.
+- The magazine: a clear glass bottle filled with glowing blue liquid plasma, plugged into the top rear of the receiver and leaning BACK at about 45 degrees, with a dark socket at its base and a dark cap on top. The liquid level is clearly visible through the glass.
+- A flat mounting plate on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Nova（重・プラズマガトリング。3本の銃身が回る。Helix 製：大きい白い殻＋大きな青いリング3つ＋青い液体の大きなタンク）— 2026-12-15
+添付：`nova_blockout.png`
+```
+Concept art turnaround sheet of a heavy plasma gatling cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, an orange accent plate on top, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- A big, rounded, chunky receiver with a smooth off-white shell, an orange plate on top, a thin glowing blue line along each side, and a dark power drum hanging under its front half.
+- A dark rotor hub on the receiver's front face holding THREE dark barrels in a triangle around a thin center spindle (a gatling cluster that spins while firing).
+- THREE big glowing blue accelerator rings around the whole barrel cluster, spaced along it, each sitting in a thin dark mounting ring.
+- A tapered off-white muzzle shroud at the front that holds the three barrel tips together.
+- The magazine: a big clear water-cooler-jug tank filled with glowing blue liquid plasma, plugged into the top rear of the receiver and leaning BACK at about 45 degrees, with a dark socket at its base and a dark cap on top. The liquid level is clearly visible through the clear shell.
+- A flat mounting plate on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
