@@ -4929,14 +4929,14 @@ function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>e.oo&
     const T=ooEls[n++];T.className='ooL';T.style.left=(ax-Math.cos(a)*30)+'px';T.style.top=(ay-Math.sin(a)*22)+'px';T.style.transform='translate(-50%,-50%)';T.textContent=eName(e)}
   for(let i=0;i<ooEls.length;i++)ooEls[i].style.display=i<n?'':'none'}
 function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
-  if(e.type==='guard'){e.sz=1.9;e.r*=1.9;const k=500/280;e.hp*=k;e.max*=k;e.shp=(e.shp||260)/260*4000;e.spd=5;e.trn=99;e.os='walk';e.ot=0;e.cd=3;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
+  if(e.type==='guard'){e.sz=1.9;e.r*=1.9;const k=800/280;e.hp*=k;e.max*=k;e.shp=(e.shp||260)/260*4000;e.spd=5;e.trn=99;e.os='walk';e.ot=0;e.cd=3;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
     mimi('大型Svalinn が現れました！ 盾は硬い。背中か、壁にぶつけてよろけた所を狙って')}
   else if(e.type==='sniper'){e.sz=4.2;e.r*=4.2;const k=900/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
     mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。真下までは狙えません')}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=1500/240;e.hp*=k;e.max*=k;e.spd*=.8;e.ac=4;e.cd=2.5;
     mimi('大型Muspel が現れました！ 酸の池で道をふさいできます。倒すと池は乾きます')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
-/* big Muspel: moves and lobs its shells like a Muspel; every 6-8 s it rears up for 1.2 s (damage x1.5 meanwhile, the acid sac glowing)
+/* big Muspel: moves and lobs its shells like a Muspel; every 6-8 s it rears up for 1.2 s (the acid sac glowing)
    and lobs five globs in a row across the player's way (7 m apart, warned by red circles). Each leaves an acid pool for 16 s, so the open
    ground shrinks. Up to 15 of its pools at once; when it dies all of them dry up within a second. Returns true while rearing (it stands still) */
 function ooMuspel(e,p,d,dt){e.ot=(e.ot||0)+dt;
@@ -4967,7 +4967,7 @@ function ooGuard(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((w
     let hit=false;t3.set(p.x+fx*e.r*.85,1,p.z+fz*e.r*.85);if(inBld(t3)||Math.hypot(t3.x,t3.z)>ARENA-3)hit=true;
     for(const o of enemies.slice()){if(o===e||o.hid||o.mat>0||o.type==='fjcry')continue;const op=o.m.position;if(Math.hypot(op.x-p.x,op.z-p.z)>e.r+o.r)continue;
       if(o.type==='boss'||o.oo||o.r>=2.5){hit=true;break}/* small ones are run over (killed after the enemy loop) */if(o.hp>0){o.hp=0;o.flash=.2;spark(op,4,8);OO_KILL.push(o)}}
-    if(hit){e.os='stun';e.ot=0;explode(t3.clone().setY(2),2,true);shake=Math.max(shake,1);SFX.bossLand(t3);play('clankL',sp(p,1));for(let q=0;q<10;q++)puff(tv.set(t3.x+(rnd()-.5)*8,.5+rnd()*3,t3.z+(rnd()-.5)*8),2.2,0x5a4a3a,1.4);mimi('大型Svalinn がよろけた！ チャンスです')}
+    if(hit){/* a breakable building in the way is smashed down, but the impact still stops it and it reels */const br=bossSmash(t3,1.5);if(br)mimi('大型Svalinn がビルを突き破った！ でも止まってよろけています');e.os='stun';e.ot=0;explode(t3.clone().setY(2),2,true);shake=Math.max(shake,1);SFX.bossLand(t3);play('clankL',sp(p,1));for(let q=0;q<10;q++)puff(tv.set(t3.x+(rnd()-.5)*8,.5+rnd()*3,t3.z+(rnd()-.5)*8),2.2,0x5a4a3a,1.4);mimi('大型Svalinn がよろけた！ チャンスです')}
     else if(e.ot>OO_CHT){e.os='walk';e.ot=0;e.cd=3+rnd()}}
   else{/* a building ahead: turn away from it (toward the freer side) and walk on round it for a moment before heading for the player again (it used to stand pushing into walls) */
     const ah=t3.set(p.x+Math.sin(e.oyaw)*(e.r+2.5),1,p.z+Math.cos(e.oyaw)*(e.r+2.5));
@@ -6130,7 +6130,7 @@ function coreCash(){/* cores picked up this sortie → scrap (result screen, gam
 /* オオモノ (any map), like Salmon Run's big ones: a burst of small cores that fly out and then pour into the machine one after another
    (each pickup a "po", rising in pitch: po-po-po-po), plus gold cores left on the ground that have to be walked over to (OO_GOLD,
    worth GOLD_K x the type's scrap each). Gold cores are not picked up for you at the end and fade after GOLD_LIFE s */
-const OO_POP=14,OO_GOLD=3,GOLD_K=2,GOLD_LIFE=25,goldM=new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00}),goldG=glowTex('255,200,70'),PICK={n:0,t:-9};
+const coreMap=()=>MAP==='canyonb'||(MAP==='deadcity'&&OO_ON()),OO_POP=14,OO_GOLD=3,GOLD_K=2,GOLD_LIFE=25,goldM=new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00}),goldG=glowTex('255,200,70'),PICK={n:0,t:-9};
 function scrapObj(){let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=140)return null;const g=new THREE.Group(),ms=new THREE.Mesh(scrGeo,scrM),mc=new THREE.Mesh(coreGeo,coreM),mg=new THREE.Mesh(coreGeo,goldM);g.add(ms,mc,mg);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false,ms,mc,mg,sp};scraps.push(o)}
   if(!o.mg){o.mg=new THREE.Mesh(coreGeo,goldM);o.g.add(o.mg)}o.gold=0;o.hw=0;o.life=0;o.mg.visible=false;o.sp.material.map=scrG;o.sp.scale.setScalar(1.4);return o}
 function ooDrop(e,d){const sc=difNow().scr,p=e.m.position,v=Math.max(1,Math.round(d[1]*sc*3/OO_POP));
@@ -6141,7 +6141,7 @@ function ooDrop(e,d){const sc=difNow().scr,p=e.m.position,v=Math.max(1,Math.roun
   play('chak',{v:.8,rate:.7});play('blip',{v:.5,rate:.9})}
 function dropScrap(e){const d=SCR_DROP[e.type];if(d&&e.oo){ooDrop(e,d);return}if(!d||(!e.elite&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
   const o=scrapObj();if(!o)return;
-  /* the big-enemy map drops cores instead of scrap: they turn into scrap on the result screen */const cr=MAP==='canyonb';o.core=cr;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
+  /* maps with オオモノ (RUST CANYON（オオモノ）, and DEAD CITY in the test build) drop cores instead of scrap; they turn into scrap on the result screen and fly straight into the machine */const cr=coreMap();o.core=cr;if(cr)o.hw=.12+k*.05;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
 function updateScraps(dt){xsFlyTick(dt);for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
   if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
@@ -7935,7 +7935,7 @@ function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo clas
 const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
-function hitMul(e){let m=1;if(e.oo){if(e.os==='stun'||e.os==='wind')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
+function hitMul(e){let m=1;if(e.oo){if(e.os==='stun')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r));gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
@@ -8888,7 +8888,7 @@ function hudUpdate(){
   {const W=innerWidth,H=innerHeight;for(const o of dhP){if(!o||!o.on)continue;const a=now-o.t0;if(a>.5){o.on=false;o.el.style.display='none';continue}tv.copy(o.p);tv.project(cam);if(tv.z>1){o.el.style.display='none';continue}o.el.style.display='block';
     o.el.style.opacity=(Math.min(1,(.5-a)/.18)).toFixed(2);/* flicks out sideways (alternately left / right) and drops a little: the enemy itself stays in view */const f=1-Math.pow(1-Math.min(1,a/.16),3),dx=o.sd*(o.rx*.4+14+34*f)+o.jx,dy=-8*f+Math.max(0,a-.16)*40;o.el.style.transform=`translate(${((tv.x+1)/2*W+dx).toFixed(0)}px,${((1-tv.y)/2*H+dy).toFixed(0)}px) translate(${o.sd>0?'0':'-100%'},-50%)`}}
   $('plh').classList.toggle('on',state==='play'&&document.pointerLockElement!==cv&&now-(P.t0||0)<9999);
-  $('apT').textContent=fmt(P.hp);{const t=MAP==='canyonb'&&state!=='menu'?'コア '+(P.runCoreN||0):String(P.runScrap||0)+(P.runCoreN&&state!=='menu'?'・コア '+P.runCoreN:'');if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
+  $('apT').textContent=fmt(P.hp);{const t=coreMap()&&state!=='menu'?'コア '+(P.runCoreN||0):String(P.runScrap||0)+(P.runCoreN&&state!=='menu'?'・コア '+P.runCoreN:'');if($('scrapN').textContent!==t)$('scrapN').textContent=t}$('apB').style.width=(P.hp/P.max*100)+'%';
   $('apB').style.background=P.hp/P.max<.3?'linear-gradient(#ff8a5a,#d8321e)':'';
   const tkS=tkOn();$('bbW').classList.toggle('hide',!(P.bar>0||tkS));$('scrapH').classList.toggle('bbOn',P.bar>0||tkS||cfg.A==='bulwark');if(tkS&&!(P.bar>0)){$('bbB').style.width=(P.thp/tkCap()*100)+'%';$('bbT').textContent=fmt(P.thp)}$('sbW').classList.toggle('hide',cfg.A!=='bulwark');if(cfg.A==='bulwark'){$('sbB').style.width=((P.shp||0)/(shMax()||1)*100)+'%';$('sbT').textContent=P.shB?'盾 破損':'盾 '+fmt(P.shp||0);$('sbW').classList.toggle('brk',!!P.shB)}if(P.bar>0){$('bbB').style.width=(P.bhp/(P.bhp0||ABIL.barrier.cap*abLB())*100)+'%';$('bbT').textContent=fmt(P.bhp)}
   $('waveT').textContent=stageLabel();$('scoreT').textContent=score.toLocaleString();{const te=$('tmr');te.textContent=TUT||TEST?'':fmtT(RUN.t);{const v=String(Math.round(P.kmh||0));if($('spdN').textContent!==v)$('spdN').textContent=v}const bt=bestTime();te.classList.toggle('pb',RUN.s0===1&&bt>0&&RUN.t<bt)}
