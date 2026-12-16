@@ -3518,6 +3518,8 @@ const DEF=[
  /* Ricochet disc bouncing off a target: a short bright 'カキン' */['kakin',2,.6,(c,o)=>{const b=chain(c,o,2,.8,.16,9000),t=.003;eN(c,b,t,{type:'highpass',f:4500,v:.8,d:.004});modal(c,b,t,2300*vr(.04),.18,.3,[1,1.51,2.76]);eO(c,b,t,{f:3400,f1:3050,v:.1,d:.22});eO(c,b,t,{f:900,f1:600,v:.25,d:.03})}],
  /* barrier hit: the old 'ピィン' plus crackle and a buzzing 'ヴォン' (sci-fi deflector) */['bhit',2,1,(c,o)=>{const b=chain(c,o,1.6,1,.3,7000),t=.004;eO(c,b,t,{f:1500,f1:1100,v:.3,d:.25});eO(c,b,t,{f:2250,f1:1650,v:.14,d:.2});eN(c,b,t,{type:'highpass',f:5000,v:.5,d:.02});
    for(let k=0;k<12;k++)eN(c,b,t+rnd()*.12,{f:2500+rnd()*4500,q:4,v:.15+rnd()*.2,d:.002+rnd()*.006});sHum(c,b,t,{f:120,f1:95,fd:.25,v:.3,a:.01,h:.06,d:.1,lp:2200})}],
+ /* an alien squashed: a shell crack, a short wet squelch and a soft thump (not gory) */
+ ['gusha',.6,1.2,(c,o)=>{const b=chain(c,o,1.4,.6,.1,5000),t=.004;eN(c,b,t,{f:2600,f1:700,fd:.08,q:1.4,v:.55,d:.09});eN(c,b,t+.025,{type:'lowpass',f:1100,f1:160,fd:.22,q:3,v:.5,a:.01,d:.26});eO(c,b,t,{f:120,f1:45,fd:.16,v:.45,d:.18});for(const k of[.03,.055,.08])eN(c,b,t+k,{f:1800+k*9000,q:6,v:.18,d:.025})}],
  ['bup',1,1.4,(c,o)=>{const b=chain(c,o,1.3,1.1,.25,9000,sE1),t=.005;eO(c,b,t,{f:220,f1:880,fd:.3,v:.25,a:.03,h:.2,d:.25});eO(c,b,t,{type:'triangle',f:440,f1:1760,fd:.3,v:.07,a:.03,h:.2,d:.25});eN(c,b,t,{f:800,f1:5000,fd:.3,q:4,v:.2,a:.2,d:.1});rmod(c,b,t+.3,{f:880,m:12,v:.08,h:.2,d:.25})}],
  /* barrier breaks: a crunchy 'ガシャッ' (few shards, no sparkle) and the field dying away 'ヴゥン' */['bdown',1,1.6,(c,o)=>{const b=chain(c,o,1.8,1.2,.25,6000,[[.11,.2,3000]]),t=.005;eN(c,b,t,{type:'highpass',f:2500,v:.9,d:.03});eO(c,b,t,{f:85,f1:35,v:1,d:.25});eN(c,b,t,{buf:bB,type:'lowpass',f:900,v:.7,d:.15});
    for(let k=0;k<12;k++)modal(c,b,t+Math.pow(rnd(),1.6)*.25,1500+rnd()*3000,.04+rnd()*.04,.03+rnd()*.09,[1,1.53,2.3]);eN(c,b,t+.01,{f:2500,q:1,v:.4,d:.08});sHum(c,b,t,{f:220,f1:40,fd:.5,v:.25,a:.005,h:.1,d:.15,lp:1500})}],
@@ -4935,7 +4937,7 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
   else if(e.type==='sniper'){e.sz=4.2;e.r*=4.2;const k=900/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
     mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。真下までは狙えません')}
   else if(e.type==='shooter'){e.sz=1.9;e.r*=1.9;const k=1100/160;e.hp*=k;e.max*=k;e.spd=3.2;e.bt=3+rnd()*2;e.cd=99;
-    mimi('大型Draugr が現れました！ 体は硬い殻でおおわれています。弱点は頭の上でふくらませる酸の爆弾。撃ち割ればその場で爆発します')}
+    mimi('大型Draugr が現れました！ 体は硬い殻でおおわれていて、ダメージをほとんど通しません。弱点は頭の上でふくらませる酸の爆弾。撃ち割ればその場で爆発します')}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=1500/240;e.hp*=k;e.max*=k;e.spd*=.8;e.ac=4;e.cd=2.5;
     mimi('大型Muspel が現れました！ 酸の池で道をふさいできます。倒すと池は乾きます')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
@@ -4956,7 +4958,7 @@ function ooAcid(e,p){let fm;if(e.muz){e.muz.getWorldPosition(t3);fm=t3.clone()}e
    a red circle of radius 7.5 m, 150 damage at the centre, and it smashes buildings. While it is on the head the bomb is its own target
    ('oosac', can be locked on): burst it there and it goes off on the big Draugr, killing it outright and blasting everything within 9 m
    (the player is not hurt). Killing the big Draugr while it inflates sets the bomb off the same way */
-const SAC=[],SAC_T=3.2,SAC_HP=240,OO_ARM=.25;
+const SAC=[],SAC_T=3.2,SAC_HP=240,OO_ARM=.2;
 function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x3a8a00,transparent:true,opacity:.9}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
   const c=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshBasicMaterial({color:0xeaffb0}));root.add(c);return{root,legs:[],cy:3,s:1,mt,ball:b}}
 /* sits on top of the body: the height of its model's top above its origin is measured once */
@@ -4980,7 +4982,7 @@ function sacGone(s){const i=enemies.indexOf(s);if(i>=0)enemies.splice(i,1);const
 function sacPop(s,dead){const o=s.own,c=s.m.position.clone(),r=s.sr||1;sacGone(s);if(state!=='play')return;
   explode(c,2.5+r*1.3,false,true);explode(c.clone().setY(Math.max(1,c.y-2)),2+r,true,true);shake=Math.max(shake,.45);play('eMortar',sp(c,1.2,.5));
   for(let k=0;k<16;k++)spark(t3.set(c.x+(rnd()-.5)*r*2,c.y+(rnd()-.5)*r*2,c.z+(rnd()-.5)*r*2),3,12);
-  aoe(c,9,300,o);propsAoe(c,6,300);
+  aoe(c,9,300,o);/* small aliens that close are sure to go */for(const q of enemies.slice()){if(q===o||q.oo||q.type==='boss'||q.mat>0||q.hid||q.type==='fjcry'||q.type==='oosac')continue;if(q.m.position.distanceTo(c)<9+q.r){q.shp=0;q.hp=0;q.flash=.2;kill(q)}}propsAoe(c,6,300);
   if(o&&!dead&&enemies.includes(o)){o.bmb=null;o.hp=0;o.flash=.2;kill(o);mimi('爆弾を撃ち抜いた！ 大型Draugr ごと吹き飛びました')}
   else if(dead)mimi('爆弾が誘爆！ まわりの敵を巻き込みました')}
 function ooDry(e){let n=0;for(const h of HZ)if(h.own===e){h.life=Math.min(h.life,h.t+.8);n++}if(n)mimi('酸の池が乾いていきます')}
@@ -5906,6 +5908,7 @@ function kill0(e){const i=enemies.indexOf(e);if(i<0)return;if(e.type==='oosac'){
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);e._kd=dd;if(dd>.5&&state==='play'){if(SET.dmgM==='all')popHit(e,dd,now-(e.crt||-9)<.5);else if(e===lockT||e.type==='boss')popE(e,dd,now-(e.crt||-9)<.5?'crit':'big')}e.dacc=0}
   if(e.type==='boss'){if(e.kind==='nidhogg'&&SINK.D){SINK.D=0;groundSink()}dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;/* AEGIR's telegraphs */if(e.sL){e.sL.forEach(dropFx);e.sL=null}if(e.sln&&e.sln.forEach){e.sln.forEach(dropFx);e.sln=null}dropFx(e.rl);e.rl=null;if(e.lw&&e.lw.userData&&e.lw.userData.inner)dropWarn(e.lw);e.lw=null;dropFx(e.bm);dropFx(e.bc);dropFx(e.gsh);/* every beam and warning line it still had out (NAGLFAR's eye laser used to stay on after the win) */dropFx(e.el);e.el=null;dropFx(e.ewl);e.ewl=null;if(e.laser){dropFx(e.laser);e.laser=null}while(bossFx.length)dropFx(bossFx[0]);if(e.glow)e.glow.visible=false;e.bs=null;megaLoop(false);e.js=null;e.m.scale.set(1,1,1);enemies.splice(i,1);if(lockT===e)lockT=null;score+=5000;dying.push({e,t:0,next:0});toSpawn=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const b of eb){b.on=false;b.m.visible=false}const rest=enemies.slice();rest.forEach(o=>o.wipe=1);rest.forEach((o,k)=>setTimeout(()=>{if(enemies.includes(o))kill(o)},300+k*90));return}
   if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)mimi('大型ミサイルを撃墜しました！')}
+  if(e.type!=='boss'&&e.type!=='gmsl'&&e.type!=='tentacle')play('gusha',{...sp(e.m.position,e.oo?1:.7,.2),rate:(.88+rnd()*.24)*(e.oo?.7:e.r>2.6?.85:1),lim:45});
   explode(e.m.position,{gatd:2.2,olva:1.5,brokkr:2.4,galar:1.6,fjalar:1.5,motso:.9,motmid:2.2,andvari:1.1,gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15,false,e.type==='gmsl'?false:FLUID(e));if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+=({galar:300,fjalar:350,motso:150,motmid:800,andvari:250,gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type]||200)*(e.elite?3:1);if(e.elite&&!e.wipe)mimi('強化個体を撃破しました！');if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,GOOC[FLUID(e)][3],.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}if(!brkBody(e)&&!flingBody(e)){scene.remove(e.m);e.mt.dispose()}if(!e.wipe&&state==='play')multiKill();enemies.splice(i,1);if(lockT===e)lockT=null;
 }
 let eVol=0,curVol=0;const volHit=new Map();
