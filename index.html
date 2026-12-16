@@ -6090,7 +6090,7 @@ function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=
    (not in the hangar, which must stay smooth). Only what is not built yet, so after the first sortie there is nothing left to wait for */
 let PW_BUSY=0;const PW_HB=['mjo','dri','kol','ran','aeg','bal','nag','sko','hru','sur'];
 function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&MESH[id]===undefined);for(const h of PW_HB)if(MD['w_'+h]&&MD['w_'+h].parts&&!WGC[h+'|'+Object.keys(MD['w_'+h].parts)[0]])a.push('hb:'+h);return a}
-const PWP={n:0,t:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
+const PWP={n:0,t:0,map:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
     if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0}
 function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop();prewarm()}
 function nextWave(){
@@ -6359,8 +6359,8 @@ $('newsB').addEventListener('click',e=>{e.stopPropagation();openNews()});$('news
 newsLoad();addEventListener('visibilitychange',()=>{if(!document.hidden)newsLoad()});
 function tutWelcome(){let seen=false;try{seen=localStorage.getItem('rg_tut')==='1'}catch(e){}if(!seen){STF=true;setTimeout(storyIntro,700);return}if(stGet()==='1'){STF=true;setTimeout(storyAfter,900)}}
 let dropNext=false,BTQ=0;/* dropNext: the drop-in plays once per sortie (not again for each stage / boss); BTQ: the boss-fight test skips the lift and the drop */
-function sortie(n){const bq=BTQ;dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)return;ldOpen(true);modelsP.then(()=>{ldClose();sortie(n)});return}
-  /* the enemies' models are built behind the loading screen ("getting ready, please wait"), never in the hangar or mid-fight */if(prewarmIds().length){if(PW_BUSY)return;PW_BUSY=1;ldOpen(true);prewarmRun().then(()=>{PW_BUSY=0;ldClose();BTQ=bq;sortie(n)});return}HG_PLAY=true;dqEv('sortie',MAP);if(!TUT&&!TEST)pst('sortie');
+function sortie(n){const bq=BTQ;dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)return;ldOpen(true);modelsP.then(()=>{sortie(n)});return}
+  /* the enemies' models are built behind the loading screen ("getting ready, please wait"), never in the hangar or mid-fight */if(prewarmIds().length){if(PW_BUSY)return;PW_BUSY=1;if(!ldOn())ldOpen(true);prewarmRun().then(()=>{PW_BUSY=0;BTQ=bq;sortie(n)});return}/* the map is built and the first frames drawn behind the same loading screen too; it closes once the game runs smoothly */if(PWP.map===1||PW_BUSY)return;if(!PWP.map){PWP.map=1;if(!ldOn())ldOpen(true);ldProg();BTQ=bq;setTimeout(()=>{PWP.map=2;try{sortie(n)}finally{if(PWP.map===2){PWP.map=0;ldClose()}}},60);return}HG_PLAY=true;dqEv('sortie',MAP);if(!TUT&&!TEST)pst('sortie');
 
   if(slamG)slamG.visible=false;
   n=n||1;hideAll();
@@ -6372,7 +6372,7 @@ function sortie(n){const bq=BTQ;dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)re
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
   resetU();pkRR=5;pkSK=2;pkBon=false;impStart();P.shp=shMax();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
   buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('jet'));else if(cfg.G==='hvt')motors.push(P.eng=motor('eng'));else P.eng=null;
-  if(state!=='drop')state='play';$('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
+  if(PWP.map){PWP.map=0;requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!PWP.map)ldClose()})))}if(state!=='drop')state='play';$('menu').classList.add('hide');$('over').classList.add('hide');$('hud').classList.remove('hide');$('ctl').classList.remove('hide');
 }
 const MAXST=3;
 function clrList(){try{return JSON.parse(localStorage.getItem('rg_clr')||'[]')}catch(e){return[]}}
@@ -6921,7 +6921,7 @@ const ldCat=id=>/^w_(bd\d|lamp|car|bus|tlt|gas|wtw|cnr|rub|bar|tower|ms|d(rk|mp|
 const LDC=[[0,0],[0,0],[0,0]],LDN=['機体・武器','敵','マップ'],DL={need:0,got:0,old:{}};MODEL_IDS.forEach(id=>LDC[ldCat(id)][1]++);
 try{DL.old=JSON.parse(localStorage.getItem('rg_dlh')||'{}')}catch(e){}MODEL_IDS.forEach(id=>{if(DL.old[id]!==(AH[id]||''))DL.need+=AZ[id]||0});
 function ldDone(id){LDC[ldCat(id)][0]++;if(DL.old[id]!==(AH[id]||''))DL.got+=AZ[id]||0;DL.old[id]=AH[id]||'';try{localStorage.setItem('rg_dlh',JSON.stringify(DL.old))}catch(e){}}
-function ldProg(){const p=$('ldP'),c=$('ldC'),st=$('ldS');if(!p)return;if(PW_BUSY&&PWP.t){/* sortie: building the enemy models behind the loading screen */const k=PWP.n/PWP.t;p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%';if(st)st.textContent='準備中（敵の組み立て '+PWP.n+'/'+PWP.t+'）';return}const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';
+function ldProg(){const p=$('ldP'),c=$('ldC'),st=$('ldS');if(!p)return;if(PWP.map&&!PW_BUSY){p.style.width='100%';c.textContent='';if(st)st.textContent='準備中（マップの組み立て）';return}if(PW_BUSY&&PWP.t){/* sortie: building the enemy models behind the loading screen */const k=PWP.n/PWP.t;p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%';if(st)st.textContent='準備中（敵の組み立て '+PWP.n+'/'+PWP.t+'）';return}const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';
   const mb=x=>(x/1024).toFixed(1);c.textContent=DL.need>512&&k<1?mb(DL.got)+' / '+mb(DL.need)+' MB':Math.round(k*100)+'%';
   if(st)st.textContent=k>=1?'準備完了':LDC.map((q,i)=>LDN[i]+' '+q[0]+'/'+q[1]).join('　')}
 const ldDeps=it=>it.t==='tip'?['w_'+it.id]:it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?[WIP.wp2Models&&MODEL_ALL.includes('w_'+it.id+'2')?'w_'+it.id+'2':'w_'+it.id]:[];
@@ -6981,7 +6981,7 @@ function ldOpen(onlyLoaded,x0){$('ldTip').innerHTML='<b>TIPS</b>'+tipFor(null,tr
   let last=performance.now();(function tick(t){if(!LD||!LD.run)return;requestAnimationFrame(tick);const dt=Math.min(.05,(t-last)/1000);last=t;const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*LD.R.getPixelRatio())||cv.height!==Math.round(h*LD.R.getPixelRatio())){LD.R.setSize(w,h,false);LD.C.aspect=w/Math.max(1,h);LD.C.updateProjectionMatrix()}
     if(LD.q){LD.a+=dt*.7;/* one full turn about every 9 s; the camera also drifts up and down so the top shows too */const c=LD.tgt,D=LD.dist,el=.18+.22*(.5+.5*Math.sin(LD.a*.6));LD.C.position.set(c.x+Math.sin(LD.a)*D*Math.cos(el),c.y+D*Math.sin(el),c.z+Math.cos(LD.a)*D*Math.cos(el));LD.C.lookAt(c.x,c.y,c.z);const u=LD.q.ru;if(u){u.uT.value=t/1000;u.uA.value=.7;u.uG.value+=dt*3.2}}
     LD.R.render(LD.S,LD.C)})(last)}
-function ldClose(){if(!LD)return;const W=$('ldW');W.classList.add('out');if(refundMsg){const m=refundMsg;refundMsg='';setTimeout(()=>{$('rfT').innerHTML=m;$('rfW').classList.remove('hide');$('rfOk').onclick=()=>{$('rfW').classList.add('hide');play('uiOk',{v:.55})}},900)}setTimeout(()=>{if(!W.classList.contains('out'))return;W.classList.add('hide');if(LD){LD.run=false;if(LD.q)LD.S.remove(LD.q.root);LD.q=null}},520)}
+const ldOn=()=>{const c=$('ldW').classList;return !c.contains('hide')&&!c.contains('out')};function ldClose(){if(!LD)return;const W=$('ldW');W.classList.add('out');if(refundMsg){const m=refundMsg;refundMsg='';setTimeout(()=>{$('rfT').innerHTML=m;$('rfW').classList.remove('hide');$('rfOk').onclick=()=>{$('rfW').classList.add('hide');play('uiOk',{v:.55})}},900)}setTimeout(()=>{if(!W.classList.contains('out'))return;W.classList.add('hide');if(LD){LD.run=false;if(LD.q)LD.S.remove(LD.q.root);LD.q=null}},520)}
 let PNAME='';try{PNAME=localStorage.getItem('rg_name')||''}catch(e){}
 /* career counters (kept from now on) */
 let PST={};try{PST=JSON.parse(localStorage.getItem('rg_pst')||'{}')||{}}catch(e){}
