@@ -1109,3 +1109,26 @@ Finish: dark gunmetal grey body, light bone-colored side panels, orange accents,
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## Gyro（ドライブ・一輪。東方重工。大きな装甲球1つに乗る）— 2026-12-16
+ユーザーの指示：玉はほぼ今のまま、カバーを作り直す。3案（`mkGyro(0/1/2)`、キー Ϩ/Ϫ/Ϭ）から A（重ねた装甲板）を選んだ。
+添付：`gyro_blockout.png`（図形の4方向）だけ
+```
+Concept art turnaround sheet of a mech LOWER BODY that rides on ONE big armored ball (a single-wheel gyro-balanced drive) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the front pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The attached image is a grey-box blockout of this drive from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable machine. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, armor plate edges, hinges, service hatches, cables), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- One big dark ball at the bottom: it is the wheel and it rolls freely in every direction. Keep it a clean, round sphere of dark gunmetal armor with thin warm yellow seams in a geodesic (triangle) pattern. Nothing is attached to the ball itself.
+- Over the upper half of the ball, a cover made of THREE overlapping curved armor bands running from side to side, stacked from the front to the back like the back of a pill-bug, each band slightly larger than the one in front of it. Light bone-colored armor with an orange edge line on each band. The cover floats just above the ball with a small visible gap: it does not touch the ball.
+- On each side, a short axle hub at the center of the ball holding it, and above it a small angled bone-colored armor pod.
+- On top of the cover, a boxy dark block with a small cyan light on its front, and a round mounting ring on top of it, where the upper body sits.
+- No upper body, no arms, no weapons.
+
+Finish: dark gunmetal ball and frame, light bone-colored armor bands and pods, orange accents, a small cyan light, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- ゲームでは玉だけを転がすので、取り込むときに玉とカバーを分ける（カバーが玉から少し浮いている形にしてある）
