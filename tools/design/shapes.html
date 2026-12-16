@@ -1228,7 +1228,19 @@ function mkZeus3(){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),
   sph(R,.06,BL,Math.cos(a)*.13,Math.sin(a)*.13,3.7)}
  for(const z of[1.5,2.25,3.0]){add(R,new T.TorusGeometry(.42,.045,8,32),P.W,0,0,z);add(R,new T.TorusGeometry(.36,.02,6,32),BL,0,0,z)}
  sph(R,.17,ZG,0,0,3.55);
+ /* lightning feel (the user, 2026-12-16): a small tesla tower on the breech (insulator stack + a glowing toroid and ball on top),
+    zig-zag arcs from the core to each rail between the rings, and short arcs from each claw tip to the ball */
+ const AR=new T.MeshStandardMaterial({color:LC(0x2f7cff),emissive:LC(0x2a6cff),emissiveIntensity:1.2,roughness:.3});
+ const zz=(a,b,n,amp)=>{const P0=new T.Vector3(...a),P1=new T.Vector3(...b),pts=[P0];const d=P1.clone().sub(P0),side=new T.Vector3(0,0,1).cross(d).normalize();if(side.lengthSq()<1e-6)side.set(1,0,0);
+  for(let i=1;i<n;i++){const p=P0.clone().addScaledVector(d,i/n).addScaledVector(side,(i%2?1:-1)*amp);pts.push(p)}pts.push(P1);
+  for(let i=0;i<pts.length-1;i++){const u=pts[i],v=pts[i+1],dv=v.clone().sub(u),L=dv.length();const o=cyl(R,.035,.035,L,AR,(u.x+v.x)/2,(u.y+v.y)/2,(u.z+v.z)/2,0,0,0,6);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.normalize())}};
+ for(let k=0;k<4;k++)cyl(R,.09-k*.01,.09-k*.01,.06,P.W,0,.46+k*.07,.05,0,0,0,12);cyl(R,.03,.03,.35,P.D,0,.6,.05,0,0,0,8);
+ {const t=add(R,new T.TorusGeometry(.13,.04,8,20),P.W,0,.8,.05);t.rotation.x=Math.PI/2}sph(R,.07,BL,0,.84,.05);
+ zz([0,.86,.05],[.25,.95,.1],4,.04);zz([0,.86,.05],[-.22,.97,-.05],4,.04);
+ for(const a of RA)for(const [z0,z1] of[[1.6,2.15],[2.35,2.9]]){const cx=Math.cos(a),cy=Math.sin(a);zz([cx*.1,cy*.1,z0],[cx*.25,cy*.25,z1],5,.06)}
+ for(const a of RA)zz([Math.cos(a)*.13,Math.sin(a)*.13,3.7],[0,0,3.6],3,.03);
  return R}
+
 /* Zeus (heavy lightning projector, Helix). Traced from the current game model (index.html, t==='zeus'), nothing added:
    receiver box with an orange top plate and 3 vents on the outer side, a dark block under it, a long thin barrel with a dark collar at its root,
    three copper coil rings round the barrel (each inside a faint blue glow), two dark prongs at the muzzle angled outward with a glowing ball between them,
