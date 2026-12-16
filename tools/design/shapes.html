@@ -1494,10 +1494,13 @@ function mkBombBug3(open=1,bomb=1){const A=apal(),R=new T.Group();
 /* ===== big Muspel (mortar bug オオモノ) v4: the regular mortar bug's body (olive plates, glowing sac, six splayed legs)
    with the mortar tube made wide and short; the acid bomb swells out of its mouth. inf: 0 = none, 0..1 = bomb size ===== */
 function mkMortBig(inf=1){const R=new T.Group(),OL=M(0x5c6128,.55,.15),OL2=M(0x474b1e,.6,.15),DK=M(0x2a2233,.6,.2),SAC=GL(0xd8f030,0x8aa800),LT=GL(0x60e8ff,0x30c8ff),IN=M(0x141010,.9,0),GR=GL(0xa8f040,0x3a8a00);
- const lim=(a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(R,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ const lim2=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c},lim=(a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(R,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
  /* body: round core with the glowing sac in front, armour plates over the back and sides */
  sph(R,1,OL2,0,1.15,-.1,1.05,.85,1.15);sph(R,.8,SAC,0,1.12,.5,1.0,.85,.8);
  for(const [x,y,z,rx,ry,rz,w,h,d] of[[0,1.75,-.25,-.25,0,0,1.3,.35,1.2],[0,1.55,-.95,.7,0,0,1.25,.35,.8],[.85,1.2,-.2,0,0,-1.0,.9,.3,1.3],[-.85,1.2,-.2,0,0,1.0,.9,.3,1.3],[.62,1.55,.35,-.3,0,-.7,.55,.25,.6],[-.62,1.55,.35,-.3,0,.7,.55,.25,.6],[0,.55,.15,0,0,0,1.0,.3,1.1]])box(R,w,h,d,OL,x,y,z,rx,ry,rz,.12);
+ /* head: low at the front under the sac, armoured dome with a brow plate, mandibles and small glowing eyes */
+ const hd=new T.Group();hd.position.set(0,.72,1.12);R.add(hd);sph(hd,.5,OL2,0,0,0,1.05,.85,1.0);box(hd,.85,.18,.5,OL,0,.3,.05,-.35,0,0,.08);
+ for(const sx of[-1,1]){sph(hd,.08,SAC,sx*.2,.12,.42);lim2(hd,[sx*.2,-.22,.35],[sx*.07,-.38,.7],.09,.02,DK)}
  /* six legs: thick plated upper segment out to the side, lower segment down to a claw */
  for(const sx of[-1,1])for(const [z,sp] of[[.75,.55],[-.05,0],[-.85,-.5]]){const k=[sx*1.55,1.45,z+sp*.9],f=[sx*2.05,0,z+sp*1.5];lim([sx*.7,1.05,z*.8],k,.32,.27,OL);sph(R,.27,DK,...k);lim(k,f,.27,.12,OL);lim([f[0],.25,f[2]],[f[0]+sx*.08,0,f[2]+sp*.1],.1,.02,DK)}
  /* mortar: wide, short tube on top (the regular one is tall and narrow), ring of lights, dark mouth */
