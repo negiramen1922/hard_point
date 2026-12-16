@@ -4935,7 +4935,7 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
   else if(e.type==='sniper'){e.sz=4.2;e.r*=4.2;const k=900/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
     mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。真下までは狙えません')}
   else if(e.type==='shooter'){e.sz=1.9;e.r*=1.9;const k=1100/160;e.hp*=k;e.max*=k;e.spd=3.2;e.bt=3+rnd()*2;e.cd=99;
-    mimi('大型Draugr が現れました！ 頭の上で酸の爆弾をふくらませて投げてきます。ふくらんでいる間に爆弾を撃てば、その場で爆発します')}
+    mimi('大型Draugr が現れました！ 体は硬い殻でおおわれています。弱点は頭の上でふくらませる酸の爆弾。撃ち割ればその場で爆発します')}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=1500/240;e.hp*=k;e.max*=k;e.spd*=.8;e.ac=4;e.cd=2.5;
     mimi('大型Muspel が現れました！ 酸の池で道をふさいできます。倒すと池は乾きます')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
@@ -4956,7 +4956,7 @@ function ooAcid(e,p){let fm;if(e.muz){e.muz.getWorldPosition(t3);fm=t3.clone()}e
    a red circle of radius 7.5 m, 150 damage at the centre, and it smashes buildings. While it is on the head the bomb is its own target
    ('oosac', can be locked on): burst it there and it goes off on the big Draugr, killing it outright and blasting everything within 9 m
    (the player is not hurt). Killing the big Draugr while it inflates sets the bomb off the same way */
-const SAC=[],SAC_T=3.2,SAC_HP=240;
+const SAC=[],SAC_T=3.2,SAC_HP=240,OO_ARM=.25;
 function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x3a8a00,transparent:true,opacity:.9}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
   const c=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshBasicMaterial({color:0xeaffb0}));root.add(c);return{root,legs:[],cy:3,s:1,mt,ball:b}}
 /* sits on top of the body: the height of its model's top above its origin is measured once */
@@ -7970,7 +7970,7 @@ function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo clas
 const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
-function hitMul(e){let m=1;if(e.oo){if(e.os==='stun')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
+function hitMul(e){let m=1;if(e.oo){if(e.os==='stun')m*=1.5;if(e.type==='guard'&&ooBack(e))m*=2;/* big Draugr: armoured all over; the bomb on its head is the weak point */if(e.type==='shooter')m*=OO_ARM}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r));gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
