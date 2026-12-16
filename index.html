@@ -6123,14 +6123,31 @@ function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DIF
 function xsGain(n){XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
 const coreGeo=new THREE.OctahedronGeometry(.32,0),coreM=new THREE.MeshBasicMaterial({color:0x6affd8});
 function coreCash(){/* cores picked up this sortie → scrap (result screen, game over, retreat) */const v=P.runCore||0;if(!v)return 0;SCRAP+=v;P.runScrap=(P.runScrap||0)+v;P.runCore=0;saveScrap();return v}
-function dropScrap(e){const d=SCR_DROP[e.type],bg=!!e.oo;/* an オオモノ (any map) always drops a handful of cores worth three times as much */if(!d||(!e.elite&&!bg&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1)*(bg?3:1);const n=e.type==='boss'?Math.min(12,5+stage):bg?4:1;for(let k=0;k<n;k++){const val=Math.round(v/n);
-  let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=80)return;const g=new THREE.Group(),ms=new THREE.Mesh(scrGeo,scrM),mc=new THREE.Mesh(coreGeo,coreM);g.add(ms,mc);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false,ms,mc,sp};scraps.push(o)}
-  /* the big-enemy map drops cores instead of scrap: they turn into scrap on the result screen */const cr=MAP==='canyonb'||bg;o.core=cr;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
+/* オオモノ (any map), like Salmon Run's big ones: a burst of small cores that fly out and then pour into the machine one after another
+   (each pickup a "po", rising in pitch: po-po-po-po), plus gold cores left on the ground that have to be walked over to (OO_GOLD,
+   worth GOLD_K x the type's scrap each). Gold cores are not picked up for you at the end and fade after GOLD_LIFE s */
+const OO_POP=14,OO_GOLD=3,GOLD_K=2,GOLD_LIFE=25,goldM=new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00}),goldG=glowTex('255,200,70'),PICK={n:0,t:-9};
+function scrapObj(){let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=140)return null;const g=new THREE.Group(),ms=new THREE.Mesh(scrGeo,scrM),mc=new THREE.Mesh(coreGeo,coreM),mg=new THREE.Mesh(coreGeo,goldM);g.add(ms,mc,mg);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false,ms,mc,mg,sp};scraps.push(o)}
+  if(!o.mg){o.mg=new THREE.Mesh(coreGeo,goldM);o.g.add(o.mg)}o.gold=0;o.hw=0;o.life=0;o.mg.visible=false;o.sp.material.map=scrG;o.sp.scale.setScalar(1.4);return o}
+function ooDrop(e,d){const sc=difNow().scr,p=e.m.position,v=Math.max(1,Math.round(d[1]*sc*3/OO_POP));
+  for(let k=0;k<OO_POP;k++){const o=scrapObj();if(!o)break;o.core=true;o.ms.visible=false;o.mc.visible=true;o.sp.material.color.setHex(0x7affe0);o.on=true;o.val=v;o.mag=false;o.hw=.5+k*.05;o.g.visible=true;o.g.position.set(p.x,Math.max(1.5,(e.y||1)*.8),p.z);
+    const a=rnd()*TAU,h=9+rnd()*9;o.v.set(Math.cos(a)*h,9+rnd()*7,Math.sin(a)*h);o.g.scale.setScalar(1)}
+  for(let k=0;k<OO_GOLD;k++){const o=scrapObj();if(!o)break;o.core=true;o.gold=1;o.life=GOLD_LIFE;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=Math.round(d[1]*sc*GOLD_K);o.mag=false;o.g.visible=true;o.g.position.set(p.x,1.5,p.z);
+    const a=k/OO_GOLD*TAU+rnd(),h=3+rnd()*3;o.v.set(Math.cos(a)*h,8+rnd()*3,Math.sin(a)*h);o.g.scale.setScalar(2.2)}
+  play('chak',{v:.8,rate:.7});play('blip',{v:.5,rate:.9})}
+function dropScrap(e){const d=SCR_DROP[e.type];if(d&&e.oo){ooDrop(e,d);return}if(!d||(!e.elite&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
+  const o=scrapObj();if(!o)return;
+  /* the big-enemy map drops cores instead of scrap: they turn into scrap on the result screen */const cr=MAP==='canyonb';o.core=cr;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
 function updateScraps(dt){xsFlyTick(dt);for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
-  if(o.mag||d<12){const sp=o.mag?40:Math.max(10,30-d*1.5);o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
-  p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=12){p.y=.4;o.v.y=Math.abs(o.v.y)*.3}o.g.rotation.y+=dt*3;
-  if(d<2.4&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}saveScrap();play('blip',{v:.25,rate:1.7});spark(p,3,4)}}}
+  if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
+  if(o.gold){o.life-=dt;if(o.life<=0){o.on=false;o.g.visible=false;continue}o.g.visible=o.life>5||Math.sin(o.life*18)>-.3;/* blinks for its last 5 s */}
+  const pull=o.gold?4:o.hw>0?0:12;
+  if(o.mag||d<pull){const sp=Math.min(o.mag?40:Math.max(10,30-d*1.5),d/Math.max(dt,1e-3));/* never step past the machine (a long frame used to make them hop back and forth) */o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
+  p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
+  if(d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold)P.runGold=(P.runGold||0)+1}saveScrap();
+    /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
+    if(o.gold){play('chak',{v:.9,rate:1.2});play('blip',{v:.6,rate:1.1});play('blip',{v:.45,rate:1.65});spark(p,10,7)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
 function clearScraps(){for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 /* everything an enemy (or its parts table) put straight into the scene — stun stars, beams, rings, lasers... — so none of it outlives the fight when the player leaves mid-way */
@@ -6329,7 +6346,7 @@ function sortie(n){dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)return;ldOpen(t
   initAudio();
   try{const de=document.documentElement;if(de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
   fixW(!!TRY);buildMech();clearField();
-  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,runCore:0,runCoreN:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
+  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,runCore:0,runCoreN:0,runGold:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
   resetU();pkRR=5;pkSK=2;pkBon=false;impStart();P.shp=shMax();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
   buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('jet'));else if(cfg.G==='hvt')motors.push(P.eng=motor('eng'));else P.eng=null;
@@ -6355,7 +6372,7 @@ function starAward(){if(TUT||TEST||demo)return null;const hp=RUN.hpE!=null?RUN.h
 function starHTML(r){if(!r)return '';const{b,old,hp,t,full}=r;
   return `<span class="rstar"><span class="ss">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${b>>i&1?'on':'off'}">${STAR_SVG}</svg>`).join('')}</span><ul>${STAR_D.map((d,i)=>`<li class="${b>>i&1?'ok':'ng'}"><b>★${i+1}</b>${d}${i===1?`（HP ${Math.round(hp*100)}%）`:i===2?(full?`（${fmtT(t)}）`:'（ステージ1からの出撃のみ）'):''}${b>>i&1&&!(old>>i&1)?'<em>NEW</em>':''}</li>`).join('')}</ul></span>`}
 function starAnim(r){if(!r)return;document.querySelectorAll('#res .rstar .ss svg').forEach((v,i)=>setTimeout(()=>{v.classList.add('in');if(r.b>>i&1)play('blip',{v:.6,rate:1.3+i*.15})},900+i*320))}
-function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}const cN=P.runCoreN||0;coreCash();saveScrap();
+function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;if(o.gold)continue;/* gold cores must be picked up by hand */const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}const cN=P.runCoreN||0;coreCash();saveScrap();
   dqEv('mclr',MAP);pst('clear');if(DIF>=1&&!TUT&&!TEST)xsGain(Math.round((DIF>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
   const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(MAP)<DIF+1)localStorage.setItem(difKey(MAP),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
