@@ -1058,7 +1058,11 @@ Finish: clean white armor shell, dark gunmetal frame, orange accent plate, polis
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## Crescendo（軽・5点バーストSMG。東方重工、Dragoon 用。ユーザーの指示で今の形のまま、細部だけ足す：ねじ・パネルの継ぎ目・銃口の溝・照準器のレンズ・上のレールのリブ・下の排莢口）— 2026-12-16
+## Crescendo v2（v1 は GPT が図形そのままの絵になった。トリガーを外し、横のコッキングレバーを大きく）— 2026-12-16
+添付：`cres_v2_blockout.png` の1枚だけ
+(v1 の文から下の2行を変えた)
+
+## Crescendo v1（軽・5点バーストSMG。東方重工、Dragoon 用。ユーザーの指示で今の形のまま、細部だけ足す：ねじ・パネルの継ぎ目・銃口の溝・照準器のレンズ・上のレールのリブ・下の排莢口）— 2026-12-16
 添付：`cres_blockout.png` の1枚だけ
 ```
 Concept art turnaround sheet of a light burst-fire submachine gun for a sci-fi mech game where human soldiers fight an alien invasion. It fires bursts of five rounds. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
@@ -1080,4 +1084,10 @@ Key layout (must match the blockout):
 Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, brass rounds, amber lamps and lens, light wear and scratches.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+v2 で変えた行：
+```
+- A compact bullpup body: a long boxy upper body, and below it at the back a deep stock block with an open gap between the stock and the front block. NO trigger, NO grip: it is bolted onto a mech, never held by hand.
+- On EACH side of the upper body, a long dark slot running lengthwise, with a BIG orange T-shaped charging handle sticking far out of its front end. The handle must be clearly visible in every view.
 ```
