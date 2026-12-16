@@ -6090,8 +6090,8 @@ function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=
    (not in the hangar, which must stay smooth). Only what is not built yet, so after the first sortie there is nothing left to wait for */
 let PW_BUSY=0;const PW_HB=['mjo','dri','kol','ran','aeg','bal','nag','sko','hru','sur'];
 function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&MESH[id]===undefined);for(const h of PW_HB)if(MD['w_'+h]&&MD['w_'+h].parts&&!WGC[h+'|'+Object.keys(MD['w_'+h].parts)[0]])a.push('hb:'+h);return a}
-async function prewarmRun(){const ids=prewarmIds();let t0=performance.now();for(const id of ids){try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
-    if(performance.now()-t0>30){await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}}
+const PWP={n:0,t:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
+    if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0}
 function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();startDrop();prewarm()}
 function nextWave(){
   if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
@@ -6921,7 +6921,7 @@ const ldCat=id=>/^w_(bd\d|lamp|car|bus|tlt|gas|wtw|cnr|rub|bar|tower|ms|d(rk|mp|
 const LDC=[[0,0],[0,0],[0,0]],LDN=['機体・武器','敵','マップ'],DL={need:0,got:0,old:{}};MODEL_IDS.forEach(id=>LDC[ldCat(id)][1]++);
 try{DL.old=JSON.parse(localStorage.getItem('rg_dlh')||'{}')}catch(e){}MODEL_IDS.forEach(id=>{if(DL.old[id]!==(AH[id]||''))DL.need+=AZ[id]||0});
 function ldDone(id){LDC[ldCat(id)][0]++;if(DL.old[id]!==(AH[id]||''))DL.got+=AZ[id]||0;DL.old[id]=AH[id]||'';try{localStorage.setItem('rg_dlh',JSON.stringify(DL.old))}catch(e){}}
-function ldProg(){const p=$('ldP'),c=$('ldC'),st=$('ldS');if(!p)return;const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';
+function ldProg(){const p=$('ldP'),c=$('ldC'),st=$('ldS');if(!p)return;if(PW_BUSY&&PWP.t){/* sortie: building the enemy models behind the loading screen */const k=PWP.n/PWP.t;p.style.width=(k*100).toFixed(0)+'%';c.textContent=Math.round(k*100)+'%';if(st)st.textContent='準備中（敵の組み立て '+PWP.n+'/'+PWP.t+'）';return}const k=Math.min(1,modelsN/MODEL_IDS.length);p.style.width=(k*100).toFixed(0)+'%';
   const mb=x=>(x/1024).toFixed(1);c.textContent=DL.need>512&&k<1?mb(DL.got)+' / '+mb(DL.need)+' MB':Math.round(k*100)+'%';
   if(st)st.textContent=k>=1?'準備完了':LDC.map((q,i)=>LDN[i]+' '+q[0]+'/'+q[1]).join('　')}
 const ldDeps=it=>it.t==='tip'?['w_'+it.id]:it.t==='e'?LD_MODEL[it.x.k]:it.t==='w'&&(it.id==='gat'||it.id==='mini')&&!(WIP.tempestModel&&!window.HP_TEST)?['tempest']:it.t==='w'&&WPM[it.id]&&!(WIP.wpModels&&!window.HP_TEST)?[WIP.wp2Models&&MODEL_ALL.includes('w_'+it.id+'2')?'w_'+it.id+'2':'w_'+it.id]:[];
