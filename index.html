@@ -4176,22 +4176,23 @@ let sqDir=null,sqT=0,sqLast=0,sqN=0,bmN=0,DCQ=null;
 // ===== DEAD CITY waves, written by hand: every squad's size, make-up, order and entry point is fixed (same every run).
 // Gates are road crossings around the drop plaza (+z = straight ahead at the drop). A squad comes in when the previous one is mostly
 // down (35% left) or after 24 s, as before. If the player stands within 30 m of a squad's gate it uses the next gate round instead.
-// Letters: d=Surtling(drone) s=Draugr(shooter) f=Huginn(flyer) h=Garm(hound) m=Muspel(mortar) n=Ullr(sniper, comes as 3) g=Svalinn(guard)
+// Letters: d=Surtling(drone) s=Draugr(shooter) f=Huginn(flyer) h=Garm(hound) m=Muspel(mortar) n=Ullr(sniper, comes as 3) g=Svalinn(guard) b=Brokkr(big Surtling)
+// オオモノ (one each, test build only while WIP.oomono): G=big Svalinn N=big Ullr M=big Muspel
 const DC_GATE={N:[-16.5,63.5],NE:[63.5,63.5],E:[63.5,-16.5],SE:[63.5,-56.5],S:[23.5,-56.5],SW:[-56.5,-56.5],W:[-56.5,23.5],NW:[-56.5,63.5]},DC_GO=['N','NE','E','SE','S','SW','W','NW'];
-const DC_T={d:'drone',s:'shooter',f:'flyer',h:'hound',m:'mortar',n:'sniper',g:'guard'};
+const DC_T={d:'drone',s:'shooter',f:'flyer',h:'hound',m:'mortar',n:'sniper',g:'guard',b:'brokkr'};
 const DC_WAVES=[
- [ // STAGE 1（Surtling・Draugr から。1-2 から Garm）
+ [ // STAGE 1（Surtling・Draugr から。1-2 から Garm。オオモノは 1-2 から各ウェーブ2体、Brokkr は 1-3 から）
   ['N d7 s2','NE d8 s1','NW d6 s2','E d8 s1','N d7 s2'],
-  ['E d9 h1 s2','S d8 h1 s2','N d9 h1 s2','W d8 h1 s2 S1','NE d9 h1 s2'],
-  ['S d8 h2 s2','SW d8 h1 s2','E d9 h1 s2','N d8 h2 s2','NW d8 h1 s2','NE d9 h1 s2 G1']],
+  ['E d9 h1 s2','S d8 h1 s2 M1','N d9 h1 s2','W d8 h1 s2','NE d9 h1 s2 G1'],
+  ['S d8 h2 s2','SW d8 h1 s2','E d9 h1 s2 M1','N d8 h2 s2 b1','NW d8 h1 s2','NE d9 h1 s2 G1']],
  [ // STAGE 2（Huginn と Muspel が加わる。2-3 から Svalinn）
-  ['N d10 h2 s2 f1','E d11 h1 s2 f1','W d9 h2 s2 f1 m1','S d11 h1 s3 f1 S1','NE d10 h2 s2 f1','SW d12 h1 s2','NW d10 h1 s2 f1 m1'],
-  ['E d12 h2 s2 f1','N d11 h2 s3 f1','SE d12 h1 s2 f1 m1 G1','W d10 h2 s3 f1','S d13 h1 s2 f1','NE d12 h2 s3','NW d12 h1 s2 f1 m1'],
-  ['N d10 h2 s2 f1 g1','NE d11 h2 s3 f1','NW d12 h1 s2 f1 g1','E d9 h2 s2 f1 m1 g1','W d10 h2 s3 f1','S d13 h1 s2 g1','SE d11 h2 s3 f1','N d10 h1 s2 f1 m1 g1 N1']],
+  ['N d10 h2 s2 f1','E d11 h1 s2 f1 G1','W d9 h2 s2 f1 m1','S d11 h1 s3 f1 M1','NE d10 h2 s2 f1 b1','SW d12 h1 s2','NW d10 h1 s2 f1 m1'],
+  ['E d12 h2 s2 f1 b1','N d11 h2 s3 f1','SE d12 h1 s2 f1 m1 G1','W d10 h2 s3 f1','S d13 h1 s2 f1 b1','NE d12 h2 s3 M1','NW d12 h1 s2 f1 m1'],
+  ['N d10 h2 s2 f1 g1','NE d11 h2 s3 f1 b1','NW d12 h1 s2 f1 g1','E d9 h2 s2 f1 m1 g1 M1','W d10 h2 s3 f1','S d13 h1 s2 g1 b1','SE d11 h2 s3 f1','N d10 h1 s2 f1 m1 g1 N1']],
  [ // STAGE 3（Ullr の3体チームが加わる）
-  ['N d14 h2 s3 f1 g1','E d12 h2 s3 f1 n3','W d11 h2 s3 f2 m1 g1','NE d16 h2 s2 f1','NW d13 h2 s3 f1 m1 g1 G1','S d11 h2 s3 f1 n3 N1','SE d14 h2 s3 f1 g1','SW d15 h1 s3 f1 m1'],
-  ['E d14 h3 s3 f1 g1','N d13 h2 s3 f2 n3 N1','S d15 h2 s3 f1 m1 g1 G1','W d16 h2 s3 f1 S1','NE d13 h2 s4 f1 m1 g1','NW d13 h2 s3 f2 n3','SE d16 h2 s3 f1 g1','SW d15 h2 s3 f1 m1'],
-  ['N d16 h3 s3 f1 g1','NE d13 h2 s4 f2 n3 N1','NW d16 h2 s3 f1 m1 g1','E d18 h2 s3 f1 S1','W d14 h3 s4 f1 m1 g1 G1','S d14 h2 s3 f2 n3 N1','SE d16 h2 s4 f1 g1','SW d17 h2 s3 f1 m1']]];
+  ['N d14 h2 s3 f1 g1','E d12 h2 s3 f1 n3 M1','W d11 h2 s3 f2 m1 g1 b1','NE d16 h2 s2 f1','NW d13 h2 s3 f1 m1 g1 G1','S d11 h2 s3 f1 n3 N1','SE d14 h2 s3 f1 g1 b1','SW d15 h1 s3 f1 m1'],
+  ['E d14 h3 s3 f1 g1 b1','N d13 h2 s3 f2 n3 N1','S d15 h2 s3 f1 m1 g1','W d16 h2 s3 f1 G1','NE d13 h2 s4 f1 m1 g1 b1','NW d13 h2 s3 f2 n3 M1','SE d16 h2 s3 f1 g1','SW d15 h2 s3 f1 m1 b1'],
+  ['N d16 h3 s3 f1 g1 b1','NE d13 h2 s4 f2 n3 N1','NW d16 h2 s3 f1 m1 g1','E d18 h2 s3 f1 M1','W d14 h3 s4 f1 m1 g1 G1 b1','S d14 h2 s3 f2 n3 N1','SE d16 h2 s4 f1 g1 b1','SW d17 h2 s3 f1 m1 M1']]];
 // ===== SCORCHED DUNES waves (fixed, like DEAD CITY). Gates are the gaps round the drop plaza. Letters as above plus
 // k=Skoll(scorpion) l=Logi(fire lizard) v=Dvalin(burrower)
 const DS_GATE={N:[0,72],NE:[52,52],E:[74,0],SE:[52,-52],S:[0,-74],SW:[-52,-52],W:[-74,0],NW:[-52,52]};
@@ -4224,19 +4225,19 @@ const DS_WAVES_H=[
 // two per squad then three in stage 3, Ullr teams from 2-2), plus themed squads: a Garm pack, two Ullr teams from opposite sides, a Svalinn battery,
 // a ten-strong Garm horde, Svalinn shielding Ullr, a Huginn air wing
 const DC_WAVES_H=[
- [['N d8 s2 h1','NE d9 s2 h1','NW d8 s2 h1','E d9 s2 h1','N d8 s3 h1 G1'],
-  ['E d10 h1 s2 f1','S d9 h2 s2 m1','N d10 h1 s3 f1','W h6 s1 S1','NE d10 h1 s2 m1'],
-  ['S d10 h2 s2 f1','SW d9 h2 s3 m1','E h6 d4','N d10 h2 s2 f1','NW d9 h2 s3 m1','NE d11 h2 s2 f1 G1']],
- [['N d12 h2 s3 f1 g2','E d13 h2 s2 f1 m1 S1','W d11 h3 s3 f1 g2','S d13 h2 s3 m1 G1','NE d12 h2 s3 f1 g2','SW d14 h2 s2 m1','NW d12 h2 s3 f1 g2'],
-  ['E d14 h2 s3 f1 g2','N d4 n3 s2 N1','SE d14 h2 s3 m1 g2 G1','S d4 n3 s2','W d12 h3 s3 f1 g2','NE d14 h2 s3 m1','NW d14 h2 s3 f1 g2'],
-  ['N d12 h2 s3 f1 g2','SE d6 g2 m2 s2','NW d14 h2 s3 f1 n3 N1','E d11 h3 s3 m1 g2','W d12 h2 s4 f1 n3','S d15 h2 s3 g2 G1','SW d13 h3 s4 f1','N d12 h2 s3 m1 g2']],
- [['N h10 s2','E d15 h2 s4 f1 g3','W d14 h3 s4 f2 n3 N1','NE d18 h2 s3 m1 g3 S1','NW d15 h3 s4 f1 n3','S d14 h2 s4 m1 g3 G1','SE d16 h3 s4 f1','SW d17 h2 s4 m1 g3'],
-  ['E d16 h3 s4 f1 g3','N g3 n3 s3 N1','S g3 n3 s3','W d18 h3 s4 f1 g3','NE d15 h3 s5 m1','NW d15 h3 s4 f2 n3','SE d18 h3 s4 f1 g3 G1','SW d17 h3 s4 m1'],
-  ['N d18 h4 s4 f1 g3','NE f6 s2 S1','NW d18 h3 s4 m1 g3','E d20 h3 s4 f1 n3 N1','W d16 h4 s5 m1 g3 G2','S d16 h3 s4 f2 n3','SE d18 h3 s5 f1 g3','SW d19 h3 s4 m1 n3']]];
+ [['N d8 s2 h1','NE d9 s2 h1','NW d8 s2 h1','E d9 s2 h1 M1','N d8 s3 h1 G1'],
+  ['E d10 h1 s2 f1','S d9 h2 s2 m1 M1','N d10 h1 s3 f1 b1','W h6 s1 G1','NE d10 h1 s2 m1 b1'],
+  ['S d10 h2 s2 f1 b1','SW d9 h2 s3 m1 M1','E h6 d4','N d10 h2 s2 f1 b1','NW d9 h2 s3 m1 G1','NE d11 h2 s2 f1 M1']],
+ [['N d12 h2 s3 f1 g2','E d13 h2 s2 f1 m1 M1','W d11 h3 s3 f1 g2 b1','S d13 h2 s3 m1 G1','NE d12 h2 s3 f1 g2 b1','SW d14 h2 s2 m1 M1','NW d12 h2 s3 f1 g2'],
+  ['E d14 h2 s3 f1 g2 b1','N d4 n3 s2 N1','SE d14 h2 s3 m1 g2 G1','S d4 n3 s2','W d12 h3 s3 f1 g2 M1','NE d14 h2 s3 m1 b2','NW d14 h2 s3 f1 g2 G1'],
+  ['N d12 h2 s3 f1 g2 b1','SE d6 g2 m2 s2 M1','NW d14 h2 s3 f1 n3 N1','E d11 h3 s3 m1 g2 b1','W d12 h2 s4 f1 n3','S d15 h2 s3 g2 G1','SW d13 h3 s4 f1 b1 M1','N d12 h2 s3 m1 g2']],
+ [['N h10 s2 b2','E d15 h2 s4 f1 g3 M1','W d14 h3 s4 f2 n3 N1','NE d18 h2 s3 m1 g3 M1','NW d15 h3 s4 f1 n3 b1','S d14 h2 s4 m1 g3 G1','SE d16 h3 s4 f1 b1','SW d17 h2 s4 m1 g3 G1'],
+  ['E d16 h3 s4 f1 g3 b1','N g3 n3 s3 N1','S g3 n3 s3 M1','W d18 h3 s4 f1 g3 b1','NE d15 h3 s5 m1 G1','NW d15 h3 s4 f2 n3 b1','SE d18 h3 s4 f1 g3 G1','SW d17 h3 s4 m1 M1'],
+  ['N d18 h4 s4 f1 g3 b2','NE f6 s2 M1','NW d18 h3 s4 m1 g3 b1','E d20 h3 s4 f1 n3 N1','W d16 h4 s5 m1 g3 G2','S d16 h3 s4 f2 n3 N1','SE d18 h3 s5 f1 g3 b2','SW d19 h3 s4 m1 n3 M1']]];
 let sqK=1;
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
 const NM=()=>difNow().id==='night',ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'],ELITE_DS=['logi','dvalin','skoll'];/* the desert's red elites are only its own creatures */
-function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);if(OO_T[p[0]]){/* big ones (オオモノ): G = big Svalinn, N = big Ullr, S = big Draugr; never scaled by the difficulty count; left out while WIP */if(OO_ON())c[OO_T[p[0]]+'*']=n;continue}c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
+function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);if(p[0]==='b'&&!OO_ON())continue;/* Brokkr in DEAD CITY: test build only with the オオモノ */if(OO_T[p[0]]){/* big ones (オオモノ): G = big Svalinn, N = big Ullr, M = big Muspel; never scaled by the difficulty count; left out while WIP */if(OO_ON())c[OO_T[p[0]]+'*']=n;continue}c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
   /* an Ullr team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='dvalin'),types=[...ns,...vs,...rest];
   /* NIGHTMARE: every third squad brings one red elite, always the toughest type in it (fixed, so each run meets the same ones) */if(NM()&&si%3===2){let b=-1;const pr=MAP==='desert'?/* rotate which desert creature leads, so the elites vary */ELITE_DS.map((t,j,A)=>A[(j+Math.floor(si/3))%A.length]):ELITE_PR;for(const t of pr){b=types.indexOf(t);if(b>=0)break}if(b>=0)types[b]+='!'}return{gate:g,types}}
@@ -4482,9 +4483,9 @@ function mechStencil(){if(!mech)return;mech.traverse(o=>{if(!o.isMesh||!o.materi
 function beamLen(o,dir,L){const bx=o.x+dir.x*L,by=o.y+dir.y*L,bz=o.z+dir.z*L;let t=1;for(const b of blds){const q=segBox(o.x,o.y,o.z,bx,by,bz,b);if(q<t)t=q}
   /* props: checked over the whole span (propSeg's quick skip is meant for short bullet steps) */const x0=Math.min(o.x,bx),x1=Math.max(o.x,bx),z0=Math.min(o.z,bz),z1=Math.max(o.z,bz);
   for(const pr of props){if(!pr.alive||pr.x+pr.hw<x0-1||pr.x-pr.hw>x1+1||pr.z+pr.hd<z0-1||pr.z-pr.hd>z1+1)continue;const q=segBox(o.x,o.y,o.z,bx,by,bz,pr);if(q<t)t=q}if(dir.y<0&&o.y>0)t=Math.min(t,o.y/(-dir.y*L));return L*Math.max(0,t)}
-function snipeBeam(e,o,dir){const L=beamLen(o,dir,160);e.bmL=L;e.laser.material.color.setRGB(1,.16,.06);e.laser.visible=true;e.laser.position.copy(o);e.laser.quaternion.setFromUnitVectors(up,dir);e.laser.scale.set(.4,L,.4);e.bmT=e.oo?2.6:1.5;e.bmK=0;e.bmO=o.clone();e.bmD=dir.clone()}
-/* the big Ullr's beam follows the player slowly while it burns (about 14 deg/s), so it has to be outrun sideways or ducked behind cover */
-function ooSweep(e,dt){e.muz.getWorldPosition(e.bmO);const D=e.bmD,tx=P.pos.x-e.bmO.x,ty=P.y+1.6-e.bmO.y,tz=P.pos.z-e.bmO.z,tl=Math.hypot(tx,ty,tz)||1;_pv.set(tx/tl,ty/tl,tz/tl);const a=Math.acos(Math.max(-1,Math.min(1,D.dot(_pv))));const mx=.25*dt;if(a>1e-4)D.lerp(_pv,Math.min(1,mx/a)).normalize();
+function snipeBeam(e,o,dir){const L=beamLen(o,dir,160);e.bmL=L;e.laser.material.color.setRGB(1,.16,.06);e.laser.visible=true;e.laser.position.copy(o);e.laser.quaternion.setFromUnitVectors(up,dir);e.laser.scale.set(.4,L,.4);e.bmT=e.oo?2:1.5;e.bmK=0;e.bmO=o.clone();e.bmD=dir.clone()}
+/* the big Ullr's beam follows the player slowly while it burns (OO_SWP rad/s, about 7.5 deg/s; was 14), so it has to be outrun sideways or ducked behind cover */const OO_SWP=.13;
+function ooSweep(e,dt){e.muz.getWorldPosition(e.bmO);const D=e.bmD,tx=P.pos.x-e.bmO.x,ty=P.y+1.6-e.bmO.y,tz=P.pos.z-e.bmO.z,tl=Math.hypot(tx,ty,tz)||1;_pv.set(tx/tl,ty/tl,tz/tl);const a=Math.acos(Math.max(-1,Math.min(1,D.dot(_pv))));const mx=OO_SWP*dt;if(a>1e-4)D.lerp(_pv,Math.min(1,mx/a)).normalize();
   e.bmL=beamLen(e.bmO,D,160);e.laser.position.copy(e.bmO);e.laser.quaternion.setFromUnitVectors(up,D);e.laser.scale.y=e.bmL}
 function ullrBeamTick(e){const o=e.bmO,dir=e.bmD,L=e.bmL??160;if(!o)return;spark(t3.copy(o),2,6);
   /* the beam stops at the first building / prop: it burns there (sparks, scorch) and nothing behind it is hit */if(L<159){t3.copy(o).addScaledVector(dir,L);spark(t3,4,10);if(rnd()<.6)puff(tv.copy(t3),1.2,0x3a3430,1)}
@@ -4917,7 +4918,7 @@ function gAbsorb(e){if(e.lhp==null){e.lhp=e.hp;e.heD=e.enD=0;return}const d=e.lh
   if(d>0&&gShd(e)&&e.shp>0){e.hp=e.lhp-he;e.shp-=he+en*.8+ap*1.3;if(now-(e.bk||0)>.12){e.bk=now;e.ex.shd.getWorldPosition(_gp);spark(_gp,3,7);play('clankL',sp(e.m.position,.5));/* beams, flames and blasts on the shield get the same AP / EN flash as rounds */e.m.getWorldDirection(_gn);_gn.y=0;_gn.normalize();_gp.addScaledVector(_gn,e.r*.5);shHit(_gp,_gn,en>ap?'EN':ap>0?'AP':'')}if(e.shp<=0)breakShield(e)}e.lhp=e.hp}
 const _gn=new V();
 /* ===== オオモノ (big ones): tougher, slower versions with their own way to be beaten. Test build only while WIP.oomono ===== */
-const OO_ON=()=>!(WIP.oomono&&!window.HP_TEST),OO_T={G:'guard',N:'sniper',S:'shooter'};
+const OO_ON=()=>!(WIP.oomono&&!window.HP_TEST),OO_T={G:'guard',N:'sniper',M:'mortar'};
 /* HUD: a name tag with an HP bar over each big one on screen, an arrow at the screen edge for those off it */
 const _oov=new V();let ooEls=[];
 function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>e.oo&&!(e.mat>0)&&e.hp>0);while(ooEls.length<L.length*2){const t=document.createElement('div');H.appendChild(t);ooEls.push(t)}
@@ -4932,24 +4933,21 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
     mimi('大型Svalinn が現れました！ 盾は硬い。背中か、壁にぶつけてよろけた所を狙って')}
   else if(e.type==='sniper'){e.sz=4.2;e.r*=4.2;const k=900/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
     mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。真下までは狙えません')}
-  else if(e.type==='shooter'){e.sz=2.2;e.r*=2.2;const k=900/160;e.hp*=k;e.max*=k;e.spd=4;e.ac=3;e.cd=2;
-    mimi('大型Draugr が現れました！ 酸の池で道をふさいできます。倒すと池は乾きます')}
+  else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=1500/240;e.hp*=k;e.max*=k;e.spd*=.8;e.ac=4;e.cd=2.5;
+    mimi('大型Muspel が現れました！ 酸の池で道をふさいできます。倒すと池は乾きます')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
-/* big Draugr: keeps 26-40 m off, strafing, spitting a wide fan of acid. Every 6-8 s it rears up for 1.2 s (damage x1.5 meanwhile, the
-   acid sac glowing) and lobs five globs in a row across the player's way (7 m apart, warned by red circles). Each leaves an acid pool
-   for 16 s, so the open ground shrinks. Up to 15 of its pools at once; when it dies all of them dry up within a second */
-function ooDraugr(e,p,d,dt,md,tv){e.ot=(e.ot||0)+dt;if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
-  if(e.os==='wind'){if(e.ru)e.ru.uC.value=Math.min(1,e.ru.uC.value+dt*4);if(e.ot>=1.2){e.os=null;e.ot=0;ooAcid(e,p)}return}
-  if(e.ru)e.ru.uC.value=Math.max(0,e.ru.uC.value-dt*3);
-  const want=d>40?1:d<26?-1:0,sw=Math.sin(now*.5+e.ph);p.addScaledVector(want>0?md:tv,want*e.spd*dt);p.x+=-tv.z*sw*e.spd*.6*dt;p.z+=tv.x*sw*e.spd*.6*dt;
-  e.ac-=dt;if(e.ac<=0&&d<70){e.os='wind';e.ot=0;e.ac=6+rnd()*2;play('bup',{v:.8,rate:.7});SFX.enemyShot(p,'spit');return}
-  e.cd-=dt;if(e.cd<=0&&d<55){e.cd=2.2+rnd();let fm=null,dy=0;if(e.muz){e.muz.getWorldPosition(t3);fm=t3.clone();dy=(P.y+2.2-fm.y)/Math.max(6,d);spark(fm,4,8);if(e.ru)e.ru.uR.value=1}const a0=Math.atan2(tv.x,tv.z);for(const k of[-2,-1,0,1,2])eShoot(e,t2.set(Math.sin(a0+k*.14),dy,Math.cos(a0+k*.14)).normalize(),16,45,'grn',2.2,fm&&fm.clone());SFX.enemyShot(fm||p,'spit')}}
+/* big Muspel: moves and lobs its shells like a Muspel; every 6-8 s it rears up for 1.2 s (damage x1.5 meanwhile, the acid sac glowing)
+   and lobs five globs in a row across the player's way (7 m apart, warned by red circles). Each leaves an acid pool for 16 s, so the open
+   ground shrinks. Up to 15 of its pools at once; when it dies all of them dry up within a second. Returns true while rearing (it stands still) */
+function ooMuspel(e,p,d,dt){e.ot=(e.ot||0)+dt;
+  if(e.os==='wind'){if(e.ru)e.ru.uC.value=Math.min(1,e.ru.uC.value+dt*4);if(e.ot>=1.2){e.os=null;e.ot=0;ooAcid(e,p)}return true}
+  e.ac-=dt;if(e.ac<=0&&d<80){e.os='wind';e.ot=0;e.ac=6+rnd()*2;play('bup',{v:.8,rate:.6});SFX.enemyShot(p,'spit');return true}return false}
 function ooAcid(e,p){let fm;if(e.muz){e.muz.getWorldPosition(t3);fm=t3.clone()}else fm=p.clone().setY(p.y+3);if(e.ru)e.ru.uR.value=1;
   const own=HZ.filter(h=>h.own===e).length;if(own>=15)return;
   const ax=P.pos.x+P.vel.x*.8,az=P.pos.z+P.vel.z*.8,dx=ax-p.x,dz=az-p.z,l=Math.hypot(dx,dz)||1,px=-dz/l,pz=dx/l;
   for(let k=-2;k<=2;k++){const to=new V(ax+px*k*7,0,az+pz*k*7),r=Math.hypot(to.x,to.z);if(r>ARENA-4){to.x*=(ARENA-4)/r;to.z*=(ARENA-4)/r}
-    lobShell(fm,to,'大型Draugrの酸',{T:1.3+Math.abs(k)*.08,R:4,dmg:60,h:16,pool:[4.2,16,35,'大型Draugrの酸の池',0],own:e})}
-  SFX.enemyShot(fm,'spit');play('eMortar',sp(p,1.1,.2));mimi('大型Draugr の酸！ 池が残ります')}
+    lobShell(fm,to,'大型Muspelの酸',{T:1.3+Math.abs(k)*.08,R:4,dmg:60,h:16,pool:[4.2,16,35,'大型Muspelの酸の池',0],own:e})}
+  SFX.enemyShot(fm,'spit');play('eMortar',sp(p,1.1,.2));mimi('大型Muspel の酸！ 池が残ります')}
 function ooDry(e){let n=0;for(const h of HZ)if(h.own===e){h.life=Math.min(h.life,h.t+.8);n++}if(n)mimi('酸の池が乾いていきます')}
 /* the player is behind it (its back is the soft side) */
 function ooBack(e){e.m.getWorldDirection(_gv);const dx=P.pos.x-e.m.position.x,dz=P.pos.z-e.m.position.z,l=Math.hypot(dx,dz)||1,g=Math.hypot(_gv.x,_gv.z)||1;return(_gv.x*dx+_gv.z*dz)/(g*l)<-.3}
@@ -4957,6 +4955,8 @@ function ooBack(e){e.m.getWorldDirection(_gv);const dx=P.pos.x-e.m.position.x,dz
    shows a red lane, then charges straight down it; a building, the arena edge or a big alien stops it dead and it reels for 2.6 s
    (damage x1.5). Small aliens in the way are run over. Its back takes double damage; blasts pass the shield as on every Svalinn */
 const OO_KILL=[],OO_TRN=.52,OO_CHV=30,OO_CHT=2.2;
+/* no building between it and the player along its facing: it only charges when the run would reach the player (dodging still sends it into a wall behind) */
+function ooLane(e,p,d){for(let s=e.r+2;s<Math.min(d,OO_CHV*OO_CHT);s+=3){if(inBld(_gv.set(p.x+Math.sin(e.oyaw)*s,1,p.z+Math.cos(e.oyaw)*s),1))return false}return true}
 function ooGuard(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.ot+=dt;
   if(e.os==='stun'){stunStars(e);if(e.ot>=2.6){e.os='walk';e.ot=0;e.cd=2.5+rnd();stunStarsOff(e)}}
   else if(e.os==='aim'){if(e.wl){e.wl.position.set(p.x,.08,p.z);e.wl.rotation.y=e.oyaw;lineHot(e.wl,Math.min(1,e.ot/1.1))}
@@ -4969,9 +4969,13 @@ function ooGuard(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((w
       if(o.type==='boss'||o.oo||o.r>=2.5){hit=true;break}/* small ones are run over (killed after the enemy loop) */if(o.hp>0){o.hp=0;o.flash=.2;spark(op,4,8);OO_KILL.push(o)}}
     if(hit){e.os='stun';e.ot=0;explode(t3.clone().setY(2),2,true);shake=Math.max(shake,1);SFX.bossLand(t3);play('clankL',sp(p,1));for(let q=0;q<10;q++)puff(tv.set(t3.x+(rnd()-.5)*8,.5+rnd()*3,t3.z+(rnd()-.5)*8),2.2,0x5a4a3a,1.4);mimi('大型Svalinn がよろけた！ チャンスです')}
     else if(e.ot>OO_CHT){e.os='walk';e.ot=0;e.cd=3+rnd()}}
-  else{e.oyaw+=Math.max(-OO_TRN*dt,Math.min(OO_TRN*dt,df));const fw=Math.max(0,Math.cos(df));if(d>e.r+2){p.x+=Math.sin(e.oyaw)*e.spd*fw*dt;p.z+=Math.cos(e.oyaw)*e.spd*fw*dt}
+  else{/* a building ahead: turn away from it (toward the freer side) and walk on round it for a moment before heading for the player again (it used to stand pushing into walls) */
+    const ah=t3.set(p.x+Math.sin(e.oyaw)*(e.r+2.5),1,p.z+Math.cos(e.oyaw)*(e.r+2.5));
+    if(inBld(ah)){if(!e.sd){const L=!inBld(t3.set(p.x+Math.sin(e.oyaw+1.1)*(e.r+5),1,p.z+Math.cos(e.oyaw+1.1)*(e.r+5))),Rt=!inBld(t3.set(p.x+Math.sin(e.oyaw-1.1)*(e.r+5),1,p.z+Math.cos(e.oyaw-1.1)*(e.r+5)));e.sd=L&&!Rt?1:Rt&&!L?-1:df>0?1:-1}e.oyaw+=e.sd*OO_TRN*2.5*dt;e.sdT=1.4}
+    else if(e.sdT>0){e.sdT-=dt;p.x+=Math.sin(e.oyaw)*e.spd*dt;p.z+=Math.cos(e.oyaw)*e.spd*dt}
+    else{e.sd=0;e.oyaw+=Math.max(-OO_TRN*dt,Math.min(OO_TRN*dt,df));const fw=Math.max(0,Math.cos(df));if(d>e.r+2){p.x+=Math.sin(e.oyaw)*e.spd*fw*dt;p.z+=Math.cos(e.oyaw)*e.spd*fw*dt}}
     e.bc=(e.bc||0)-dt;if(d<e.r+3.5&&P.y<4&&e.bc<=0&&Math.abs(df)<1){e.bc=1.4;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(120,t2,P.pos.clone().setY(2),'大型Svalinnの盾突進');P.vel.addScaledVector(t2,-18);SFX.clank(true);shake=Math.max(shake,.6);play('clankL',sp(p,.9))}
-    e.cd-=dt;if(e.cd<=0&&d>12&&d<60&&Math.abs(df)<.22){e.os='aim';e.ot=0;e.wl=makeLine(e.r*1.5);e.wl.scale.z=OO_CHV*OO_CHT/140;e.wl.position.set(p.x,.08,p.z);e.wl.rotation.y=e.oyaw;mimi('大型Svalinn の突進！ 赤い線から離れて');play('bup',{v:.7,rate:.6})}}
+    e.cd-=dt;if(e.cd<=0&&d>12&&d<60&&Math.abs(df)<.22&&!(e.sdT>0)&&ooLane(e,p,d)){e.os='aim';e.ot=0;e.wl=makeLine(e.r*1.5);e.wl.scale.z=OO_CHV*OO_CHT/140;e.wl.position.set(p.x,.08,p.z);e.wl.rotation.y=e.oyaw;mimi('大型Svalinn の突進！ 赤い線から離れて');play('bup',{v:.7,rate:.6})}}
   e.bs='oo';e.bdir=(e.bdir||new V()).set(Math.sin(e.oyaw),0,Math.cos(e.oyaw))}
 function breakShield(e){if(!e.ex||!e.ex.shd||!e.ex.shd.visible)return;e.shp=0;shatter(e.ex.shd,e.ex.shc||0x2a2230,10,false);if(e.ex.nb){e.ex.nb.visible=true;e.ex.body.visible=false;e.ex.shd.visible=false}e.flash=.2}
 // lingering venom pools (HRUNGNIR); ticked with the shells
@@ -5861,7 +5865,7 @@ function stunStars(e,fw){if(!e.stars){const g=new THREE.Group();for(let i=0;i<5;
   g.children.forEach((st,i)=>{const a=now*3.4+i/5*TAU;st.position.set(Math.cos(a)*R,Math.sin(a*2)*.3,Math.sin(a)*R);st.scale.setScalar(S*(.8+.2*Math.sin(now*9+i*2)))})}
 function stunStarsOff(e){if(!e.stars)return;scene.remove(e.stars);for(const st of e.stars.children)st.material.dispose();e.stars=null}
 function kill(e){if(e.hid&&e.type!=='boss'&&e.hh!=null&&e.hp<=0){e.hp=e.hh;return}const T0=SND_T;SND_T=e.type==='boss'||e.type==='tentacle'||e.type==='gmsl'||e.boss?'b':'e';try{kill0(e)}finally{SND_T=T0}}
-function kill0(e){const i=enemies.indexOf(e);if(i<0)return;if(e.oo&&e.type==='shooter')ooDry(e);/* Legion card: each kill while the Sentry is up keeps it running 0.5 s longer (up to +10 s per use) */if(U.abTK&&cfg.A==='turret'&&AB.body.act>0&&!e.dummy){const a=Math.min(.5,10-(P.tkx||0));if(a>0){AB.body.act+=a;P.tkx=(P.tkx||0)+a}}if(e.type==='fjcry'){fjCryGone(e);return}if(e.type==='fjalar'&&e.cry&&enemies.includes(e.cry)){e.cry.own=null;fjCryGone(e.cry)}/* its shield crystal crumbles with it */if(e.type==='gatd'&&e.ewl){dropFx(e.ewl);e.ewl=null}if(e.type==='olva'&&!e.wipe&&state==='play'){/* melts into a big poison pool where it dies */addPool(e.m.position.x,e.m.position.z,e.sm?2.6:e.r*1.5,7,30,'Ölvaldiの毒だまり');play('bup',{...sp(e.m.position,.8),rate:.45});if(!e.sm){/* the big one splits into two small ones that crawl out of the pool */OLV_SM=1;try{for(let k=-1;k<=1;k+=2){const a=Math.atan2(e.m.position.x-P.pos.x,e.m.position.z-P.pos.z)+k*1.3;spawn('olva',new V(e.m.position.x+Math.sin(a)*3.5,0,e.m.position.z+Math.cos(a)*3.5));const c=enemies[enemies.length-1];if(c&&c.type==='olva')c.ptr=1.5}}finally{OLV_SM=0}}}if(e.type==='tentacle'&&e.slot&&e.slot.on===e&&!e.wipe)nglTenDown(e);if(e.kind==='colossus'){swfClear();for(const m of enemies.filter(o=>o.boss===e)){m.hp=0;kill(m)}}if(e.type==='andvari'&&e.stol>0){/* takes back exactly what it stole (no bonus: it must not be worth letting it steal), and the scrap on the field flies to the player */SCRAP+=e.stol;P.runScrap=(P.runScrap||0)+e.stol;saveScrap();toast(`スクラップ ${e.stol} を取り返した`);e.stol=0;for(const o of scraps)if(o.on)o.mag=true}if(e.kind==='turtle'&&e.sph!=null){tSpinAbs(e);if(e.hp>0)return}stunStarsOff(e);if(e.type==='guard'&&e.hp<=0&&e.shp>0){gAbsorb(e);if(e.hp>0)return}achSis(e.type);if(e.type!=='boss'&&e.wl){dropFx(e.wl);e.wl=null}if(e.type==='tentacle'){dropFx(e.wl);e.wl=null;if(e.par&&enemies.includes(e.par)&&!e.par.wipe&&e.wipe!==1){e.par.hp-=e.par.max*.04;e.par.flash=.2;mimi('触手撃破！ 大ダメージ！');if(e.par.hp<=0)setTimeout(()=>kill(e.par),0)}}if(e.warn&&e.type!=='boss'){dropWarn(e.warn);e.warn=null}if(e.tw){dropWarn(e.tw);e.tw=null}
+function kill0(e){const i=enemies.indexOf(e);if(i<0)return;if(e.oo&&e.type==='mortar')ooDry(e);/* Legion card: each kill while the Sentry is up keeps it running 0.5 s longer (up to +10 s per use) */if(U.abTK&&cfg.A==='turret'&&AB.body.act>0&&!e.dummy){const a=Math.min(.5,10-(P.tkx||0));if(a>0){AB.body.act+=a;P.tkx=(P.tkx||0)+a}}if(e.type==='fjcry'){fjCryGone(e);return}if(e.type==='fjalar'&&e.cry&&enemies.includes(e.cry)){e.cry.own=null;fjCryGone(e.cry)}/* its shield crystal crumbles with it */if(e.type==='gatd'&&e.ewl){dropFx(e.ewl);e.ewl=null}if(e.type==='olva'&&!e.wipe&&state==='play'){/* melts into a big poison pool where it dies */addPool(e.m.position.x,e.m.position.z,e.sm?2.6:e.r*1.5,7,30,'Ölvaldiの毒だまり');play('bup',{...sp(e.m.position,.8),rate:.45});if(!e.sm){/* the big one splits into two small ones that crawl out of the pool */OLV_SM=1;try{for(let k=-1;k<=1;k+=2){const a=Math.atan2(e.m.position.x-P.pos.x,e.m.position.z-P.pos.z)+k*1.3;spawn('olva',new V(e.m.position.x+Math.sin(a)*3.5,0,e.m.position.z+Math.cos(a)*3.5));const c=enemies[enemies.length-1];if(c&&c.type==='olva')c.ptr=1.5}}finally{OLV_SM=0}}}if(e.type==='tentacle'&&e.slot&&e.slot.on===e&&!e.wipe)nglTenDown(e);if(e.kind==='colossus'){swfClear();for(const m of enemies.filter(o=>o.boss===e)){m.hp=0;kill(m)}}if(e.type==='andvari'&&e.stol>0){/* takes back exactly what it stole (no bonus: it must not be worth letting it steal), and the scrap on the field flies to the player */SCRAP+=e.stol;P.runScrap=(P.runScrap||0)+e.stol;saveScrap();toast(`スクラップ ${e.stol} を取り返した`);e.stol=0;for(const o of scraps)if(o.on)o.mag=true}if(e.kind==='turtle'&&e.sph!=null){tSpinAbs(e);if(e.hp>0)return}stunStarsOff(e);if(e.type==='guard'&&e.hp<=0&&e.shp>0){gAbsorb(e);if(e.hp>0)return}achSis(e.type);if(e.type!=='boss'&&e.wl){dropFx(e.wl);e.wl=null}if(e.type==='tentacle'){dropFx(e.wl);e.wl=null;if(e.par&&enemies.includes(e.par)&&!e.par.wipe&&e.wipe!==1){e.par.hp-=e.par.max*.04;e.par.flash=.2;mimi('触手撃破！ 大ダメージ！');if(e.par.hp<=0)setTimeout(()=>kill(e.par),0)}}if(e.warn&&e.type!=='boss'){dropWarn(e.warn);e.warn=null}if(e.tw){dropWarn(e.tw);e.tw=null}
   if(e.type==='boss'&&e.js==='air'){e.hp=Math.max(e.hp,1);return}
   if(state==='play'&&!TUT&&!TEST&&!e.wipe){dexAdd(e);dropScrap(e);xsDrop(e);dqEv('kill',e.type)}else if(state==='play'&&!TUT&&!TEST){dexAdd(e);dropScrap(e)}
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);e._kd=dd;if(dd>.5&&state==='play'){if(SET.dmgM==='all')popHit(e,dd,now-(e.crt||-9)<.5);else if(e===lockT||e.type==='boss')popE(e,dd,now-(e.crt||-9)<.5?'crit':'big')}e.dacc=0}
@@ -6123,14 +6127,31 @@ function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DIF
 function xsGain(n){XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
 const coreGeo=new THREE.OctahedronGeometry(.32,0),coreM=new THREE.MeshBasicMaterial({color:0x6affd8});
 function coreCash(){/* cores picked up this sortie → scrap (result screen, game over, retreat) */const v=P.runCore||0;if(!v)return 0;SCRAP+=v;P.runScrap=(P.runScrap||0)+v;P.runCore=0;saveScrap();return v}
-function dropScrap(e){const d=SCR_DROP[e.type],bg=!!e.oo;/* an オオモノ (any map) always drops a handful of cores worth three times as much */if(!d||(!e.elite&&!bg&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1)*(bg?3:1);const n=e.type==='boss'?Math.min(12,5+stage):bg?4:1;for(let k=0;k<n;k++){const val=Math.round(v/n);
-  let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=80)return;const g=new THREE.Group(),ms=new THREE.Mesh(scrGeo,scrM),mc=new THREE.Mesh(coreGeo,coreM);g.add(ms,mc);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false,ms,mc,sp};scraps.push(o)}
-  /* the big-enemy map drops cores instead of scrap: they turn into scrap on the result screen */const cr=MAP==='canyonb'||bg;o.core=cr;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
+/* オオモノ (any map), like Salmon Run's big ones: a burst of small cores that fly out and then pour into the machine one after another
+   (each pickup a "po", rising in pitch: po-po-po-po), plus gold cores left on the ground that have to be walked over to (OO_GOLD,
+   worth GOLD_K x the type's scrap each). Gold cores are not picked up for you at the end and fade after GOLD_LIFE s */
+const OO_POP=14,OO_GOLD=3,GOLD_K=2,GOLD_LIFE=25,goldM=new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00}),goldG=glowTex('255,200,70'),PICK={n:0,t:-9};
+function scrapObj(){let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=140)return null;const g=new THREE.Group(),ms=new THREE.Mesh(scrGeo,scrM),mc=new THREE.Mesh(coreGeo,coreM),mg=new THREE.Mesh(coreGeo,goldM);g.add(ms,mc,mg);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:scrG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(1.4);g.add(sp);scene.add(g);o={g,v:new V(),on:false,ms,mc,mg,sp};scraps.push(o)}
+  if(!o.mg){o.mg=new THREE.Mesh(coreGeo,goldM);o.g.add(o.mg)}o.gold=0;o.hw=0;o.life=0;o.mg.visible=false;o.sp.material.map=scrG;o.sp.scale.setScalar(1.4);return o}
+function ooDrop(e,d){const sc=difNow().scr,p=e.m.position,v=Math.max(1,Math.round(d[1]*sc*3/OO_POP));
+  for(let k=0;k<OO_POP;k++){const o=scrapObj();if(!o)break;o.core=true;o.ms.visible=false;o.mc.visible=true;o.sp.material.color.setHex(0x7affe0);o.on=true;o.val=v;o.mag=false;o.hw=.5+k*.05;o.g.visible=true;o.g.position.set(p.x,Math.max(1.5,(e.y||1)*.8),p.z);
+    const a=rnd()*TAU,h=9+rnd()*9;o.v.set(Math.cos(a)*h,9+rnd()*7,Math.sin(a)*h);o.g.scale.setScalar(1)}
+  for(let k=0;k<OO_GOLD;k++){const o=scrapObj();if(!o)break;o.core=true;o.gold=1;o.life=GOLD_LIFE;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=Math.round(d[1]*sc*GOLD_K);o.mag=false;o.g.visible=true;o.g.position.set(p.x,1.5,p.z);
+    const a=k/OO_GOLD*TAU+rnd(),h=3+rnd()*3;o.v.set(Math.cos(a)*h,8+rnd()*3,Math.sin(a)*h);o.g.scale.setScalar(2.2)}
+  play('chak',{v:.8,rate:.7});play('blip',{v:.5,rate:.9})}
+function dropScrap(e){const d=SCR_DROP[e.type];if(d&&e.oo){ooDrop(e,d);return}if(!d||(!e.elite&&rnd()>d[0]))return;let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
+  const o=scrapObj();if(!o)return;
+  /* the big-enemy map drops cores instead of scrap: they turn into scrap on the result screen */const cr=MAP==='canyonb';o.core=cr;o.ms.visible=!cr;o.mc.visible=cr;o.sp.material.color.setHex(cr?0x7affe0:0xffffff);
   o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.copy(e.m.position);o.g.position.y=1;o.v.set((rnd()-.5)*8,6+rnd()*4,(rnd()-.5)*8);o.g.scale.setScalar(val>=8?1.6:val>=4?1.25:1)}}
 function updateScraps(dt){xsFlyTick(dt);for(const o of scraps){if(!o.on)continue;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
-  if(o.mag||d<12){const sp=o.mag?40:Math.max(10,30-d*1.5);o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
-  p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=12){p.y=.4;o.v.y=Math.abs(o.v.y)*.3}o.g.rotation.y+=dt*3;
-  if(d<2.4&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}saveScrap();play('blip',{v:.25,rate:1.7});spark(p,3,4)}}}
+  if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
+  if(o.gold){o.life-=dt;if(o.life<=0){o.on=false;o.g.visible=false;continue}o.g.visible=o.life>5||Math.sin(o.life*18)>-.3;/* blinks for its last 5 s */}
+  const pull=o.gold?4:o.hw>0?0:12;
+  if(o.mag||d<pull){const sp=Math.min(o.mag?40:Math.max(10,30-d*1.5),d/Math.max(dt,1e-3));/* never step past the machine (a long frame used to make them hop back and forth) */o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
+  p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
+  if(d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold)P.runGold=(P.runGold||0)+1}saveScrap();
+    /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
+    if(o.gold){play('chak',{v:.9,rate:1.2});play('blip',{v:.6,rate:1.1});play('blip',{v:.45,rate:1.65});spark(p,10,7)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
 function clearScraps(){for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 /* everything an enemy (or its parts table) put straight into the scene — stun stars, beams, rings, lasers... — so none of it outlives the fight when the player leaves mid-way */
@@ -6329,7 +6350,7 @@ function sortie(n){dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)return;ldOpen(t
   initAudio();
   try{const de=document.documentElement;if(de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
   fixW(!!TRY);buildMech();clearField();
-  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,runCore:0,runCoreN:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
+  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,runCore:0,runCoreN:0,runGold:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
   resetU();pkRR=5;pkSK=2;pkBon=false;impStart();P.shp=shMax();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
   buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('jet'));else if(cfg.G==='hvt')motors.push(P.eng=motor('eng'));else P.eng=null;
@@ -6355,7 +6376,7 @@ function starAward(){if(TUT||TEST||demo)return null;const hp=RUN.hpE!=null?RUN.h
 function starHTML(r){if(!r)return '';const{b,old,hp,t,full}=r;
   return `<span class="rstar"><span class="ss">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${b>>i&1?'on':'off'}">${STAR_SVG}</svg>`).join('')}</span><ul>${STAR_D.map((d,i)=>`<li class="${b>>i&1?'ok':'ng'}"><b>★${i+1}</b>${d}${i===1?`（HP ${Math.round(hp*100)}%）`:i===2?(full?`（${fmtT(t)}）`:'（ステージ1からの出撃のみ）'):''}${b>>i&1&&!(old>>i&1)?'<em>NEW</em>':''}</li>`).join('')}</ul></span>`}
 function starAnim(r){if(!r)return;document.querySelectorAll('#res .rstar .ss svg').forEach((v,i)=>setTimeout(()=>{v.classList.add('in');if(r.b>>i&1)play('blip',{v:.6,rate:1.3+i*.15})},900+i*320))}
-function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}const cN=P.runCoreN||0;coreCash();saveScrap();
+function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;if(o.gold)continue;/* gold cores must be picked up by hand */const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}const cN=P.runCoreN||0;coreCash();saveScrap();
   dqEv('mclr',MAP);pst('clear');if(DIF>=1&&!TUT&&!TEST)xsGain(Math.round((DIF>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
   const c=clrList();if(!c.includes(MAP))c.push(MAP);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(MAP)<DIF+1)localStorage.setItem(difKey(MAP),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
@@ -6847,7 +6868,7 @@ const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
 const AH={"arma":"399c8b39","bug":"2dfb4fea","bugL":"772d7385","drone":"27da7c02","drone2":"b2a6c608","drone2L":"e09b5354","dval":"c88883cd","dvalL":"a11b0b17","fenrir":"b6c7cd5b","hound":"b01d5b6b","hound2":"8a7c7818","hound2L":"9ba8e7e2","jelly":"2158742a","jellyL":"db5f6004","logi":"4216015d","logiL":"2adac826","mort":"2634ff24","mortL":"f2fb9655","shld":"4f556d48","shldL":"f4cf5166","shldN":"c28c6f98","shldNL":"f353dd70","shldS":"f705d4ba","snip":"095f7e1e","snipL":"8cf3e608","spider":"5abc7c0d","spider2":"1f0e5c7c","tempest":"a3bfc18e","w_aeg":"ff925cb6","w_bal":"7916332b","w_bar":"54985e2b","w_barL":"531f9603","w_bd1":"e9353c7c","w_bd1F":"2502fa99","w_bd1L":"094a31d6","w_bd2":"1acb931d","w_bd2F":"110fd68f","w_bd2L":"82bcb8e6","w_bd3":"7bd6f369","w_bd3F":"c5f767fc","w_bd3L":"e093a7cb","w_beam":"db087526","w_beam2":"ea9f8068","w_burst":"de71dbda","w_burst2":"43c2c2b9","w_bus":"7452cd5a","w_cannon":"ae8dd772","w_cannon2":"8068ed7a","w_car":"99de9c0d","w_cerb":"d01eaa88","w_cerb2":"20ca5a7c","w_char2":"1060bcbb","w_cnr":"a5790b9b","w_dba":"9950144b","w_dbf":"72501303","w_dbh":"518d0226","w_dbl2":"ce507ea0","w_dbt":"128d0faf","w_dcr":"1521895e","w_ddrm":"5d5a2928","w_dfly":"23208500","w_dfly2":"f16ebbe6","w_dmp":"f2f6c64a","w_dmt":"e1d29545","w_drag":"2857ec10","w_drag2":"e8ef2c15","w_dri":"61e3d56e","w_drib":"e05455b2","w_drk":"e8c6885b","w_dtrk":"7f615e33","w_flame":"b960f8c2","w_flame2":"c2a993aa","w_fort":"5d7f51fd","w_fort2":"652f9df5","w_gas":"c6de1e22","w_hcon":"9b8e60c4","w_hcr":"7cc4bc0b","w_hcrn":"f73463de","w_hct":"6ffb3bad","w_hdr":"042aae48","w_hfk":"0c05f189","w_hgcr":"b264ad17","w_hice":"8d828648","w_hlamp":"06b79638","w_hlf":"4802481c","w_hpis":"d1df8f14","w_hrk":"3d5e309e","w_hrs":"f105af3d","w_hru":"f947cad3","w_hsh":"363703a2","w_htr":"ff80465b","w_htw":"7d278ba1","w_hwb":"8ecffe69","w_hwh":"4c6a4acf","w_ion2":"9270c71c","w_jcu":"5ca6ae2b","w_jug":"0bcc4079","w_jug2":"0eeb3bbe","w_kol":"d8f8c1bf","w_lamp":"0f1ef618","w_lanc":"bcf80ee4","w_lanc2":"bdac625f","w_legion":"e719f6cd","w_legion2":"99c9473d","w_lsh":"c601e6b4","w_lsh2":"cf2bee38","w_melt":"a93f9dde","w_melt2":"f96bdeb8","w_mjo":"fdc35a6a","w_ms":"405a0d73","w_ms2":"ea969148","w_msl":"48f04fbf","w_msl2":"da4104cc","w_nag":"56acaf74","w_nid":"580cfdf7","w_nova2":"b2dd8e4b","w_phan":"35f6915c","w_phan2":"e8eb8231","w_pod":"630bf0ac","w_pod2":"79025844","w_qk":"e82f8b14","w_qk2":"6ca8c6a3","w_ran":"9d893c8e","w_rapt2":"87398517","w_rex2":"f290f734","w_rkt":"ca2ddca4","w_rkt2":"bc1438f2","w_rub":"fa28546c","w_shot":"f4d96902","w_shot2":"bdcfd34f","w_sko":"482640ae","w_sl2":"a7bfb72c","w_sq2":"b1e90edb","w_sur":"f58c25c7","w_tar":"8df55caf","w_tar2":"1d7f4cab","w_tem2":"4784e11c","w_tesla":"e6844989","w_tesla2":"eef71acc","w_tlt":"885d7d28","w_tower":"a6542563","w_twin":"36b0c16b","w_twin2":"60a09443","w_vang":"77ac8d19","w_vang2":"bfb206a3","w_vlegs":"d28a1b06","w_vlegs2":"f4b785d2","w_wtw":"fe616ae5","tex/ground_basalt":"803a54a7","tex/ground_city":"548d03bf","tex/ground_sand":"3cb3b59f","tex/ground_snow":"bf09a5e9","tex/hangar_ceil":"ddd4a11a","tex/hangar_floor":"8db3457a","tex/hangar_lift":"a1ef519e","tex/hangar_wall":"4a14ed8a","tex/macro_basalt":"885e18dc","tex/macro_city":"ced2e3bb","tex/macro_sand":"5218d08c","tex/macro_snow":"68ecd526"};const AZ={"arma":355,"bug":324,"bugL":63,"drone":255,"drone2":196,"drone2L":47,"dval":315,"dvalL":56,"fenrir":441,"hound":492,"hound2":240,"hound2L":68,"jelly":303,"jellyL":62,"logi":357,"logiL":64,"mort":309,"mortL":60,"shld":256,"shldL":57,"shldN":293,"shldNL":59,"shldS":36,"snip":294,"snipL":64,"spider":1017,"spider2":422,"tempest":307,"w_aeg":643,"w_bal":603,"w_bar":346,"w_barL":46,"w_bd1":453,"w_bd1F":82,"w_bd1L":117,"w_bd2":422,"w_bd2F":78,"w_bd2L":137,"w_bd3":467,"w_bd3F":84,"w_bd3L":178,"w_beam":788,"w_beam2":442,"w_burst":471,"w_burst2":389,"w_bus":266,"w_cannon":472,"w_cannon2":360,"w_car":156,"w_cerb":595,"w_cerb2":617,"w_char2":595,"w_cnr":206,"w_dba":465,"w_dbf":483,"w_dbh":435,"w_dbl2":427,"w_dbt":447,"w_dcr":261,"w_ddrm":392,"w_dfly":605,"w_dfly2":594,"w_dmp":230,"w_dmt":162,"w_drag":650,"w_drag2":587,"w_dri":479,"w_drib":384,"w_drk":242,"w_dtrk":446,"w_flame":530,"w_flame2":330,"w_fort":645,"w_fort2":576,"w_gas":253,"w_hcon":113,"w_hcr":146,"w_hcrn":258,"w_hct":158,"w_hdr":133,"w_hfk":170,"w_hgcr":204,"w_hice":153,"w_hlamp":169,"w_hlf":310,"w_hpis":119,"w_hrk":157,"w_hrs":557,"w_hru":612,"w_hsh":207,"w_htr":100,"w_htw":175,"w_hwb":99,"w_hwh":216,"w_ion2":496,"w_jcu":484,"w_jug":540,"w_jug2":618,"w_kol":527,"w_lamp":137,"w_lanc":614,"w_lanc2":557,"w_legion":573,"w_legion2":598,"w_lsh":523,"w_lsh2":554,"w_melt":632,"w_melt2":375,"w_mjo":481,"w_ms":555,"w_ms2":500,"w_msl":667,"w_msl2":377,"w_nag":635,"w_nid":1170,"w_nova2":522,"w_phan":581,"w_phan2":616,"w_pod":463,"w_pod2":405,"w_qk":591,"w_qk2":627,"w_ran":426,"w_rapt2":610,"w_rex2":610,"w_rkt":699,"w_rkt2":396,"w_rub":208,"w_shot":515,"w_shot2":381,"w_sko":344,"w_sl2":604,"w_sq2":371,"w_sur":526,"w_tar":589,"w_tar2":610,"w_tem2":402,"w_tesla":758,"w_tesla2":424,"w_tlt":142,"w_tower":451,"w_twin":477,"w_twin2":377,"w_vang":531,"w_vang2":619,"w_vlegs":550,"w_vlegs2":603,"w_wtw":197,"tex/ground_basalt":297,"tex/ground_city":302,"tex/ground_sand":286,"tex/ground_snow":201,"tex/hangar_ceil":56,"tex/hangar_floor":192,"tex/hangar_lift":71,"tex/hangar_wall":49,"tex/macro_basalt":4,"tex/macro_city":3,"tex/macro_sand":4,"tex/macro_snow":3};// content hash of each model / ground texture, written by tools/asset-hash.py: a file is downloaded again only when it changed
-const BUILD=555;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=557;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -8655,10 +8676,10 @@ let TKF=0;function update(dt){TKF++;
       for(const rd of e.rot){rd.rotation.y+=dt*1.2;rd.rotation.x=Math.sin(now*2+e.ph)*.12}e.cd-=dt;if(e.ru)e.ru.uK.value=e.cd<.6?1-e.cd/.6:Math.max(0,e.ru.uK.value-dt*3);
       if(e.cd<=0&&d<55){e.cd=(stage<2?3.4:2.6)+rnd();e.hold=.45;const from=p.clone().setY(p.y-.4),aim=_pv.set(P.pos.x,P.y+2.6,P.pos.z).sub(from).normalize(),a0=Math.atan2(aim.x,aim.z);
         for(const k of(stage<2?[-1,0,1]:[-2,-1,0,1,2])){t2.set(Math.sin(a0+k*.13),aim.y,Math.cos(a0+k*.13));eShoot(e,t2,14,35,'cyan',1.3,from)}SFX.enemyShot(p)}}
-    else if(e.type==='mortar'){const want=d>48?1:d<30?-1:0;p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.cd-=dt;
+    else if(e.type==='mortar'){if(e.oo&&ooMuspel(e,p,d,dt)){}else{const want=d>48?1:d<30?-1:0;p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.cd-=dt;
       if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);
       if(e.ru){const ct=e.cd<.7&&d<75?1:0;e.ru.uC.value+=(ct-e.ru.uC.value)*Math.min(1,dt*(ct?6:2.5))}
-      if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();/* a soft green mist puffs out of the turret's muzzle on top of its back */for(let k=0;k<8;k++)puff(t2.set(from.x+(rnd()-.5)*1,from.y+rnd()*1.4,from.z+(rnd()-.5)*1),1.2+rnd()*1.2,k<4?0x8fdc5a:0x6aa84a,1.5+rnd()*2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('eMortar',sp(p,1.1,.2))}}
+      if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();/* a soft green mist puffs out of the turret's muzzle on top of its back */for(let k=0;k<8;k++)puff(t2.set(from.x+(rnd()-.5)*1,from.y+rnd()*1.4,from.z+(rnd()-.5)*1),1.2+rnd()*1.2,k<4?0x8fdc5a:0x6aa84a,1.5+rnd()*2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('eMortar',sp(p,1.1,.2))}}}
     else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);const O=e.oo,want=O?(d>105?1:d<70?-1:0):d>62?1:d<42?-1:0;if(!e.aim&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0))e.cd-=dt;
       /* the big Ullr stands taller than the buildings: it sights from its muzzle, reaches 130 m, but cannot aim down at anyone within 16 m of its feet */
       if(!e.aim&&e.cd<=0&&d<(O?130:85)&&!(O&&d<16)){let o3;if(O&&e.muz){e.muz.getWorldPosition(t3);o3=t3}else o3=t3.set(p.x,p.y+1,p.z);tv.set(P.pos.x-o3.x,P.y+1.6-o3.y,P.pos.z-o3.z);const dl=tv.length();tv.normalize();let ok2=beamLen(o3,tv,dl)>=dl-.5;if(ok2){e.aim=O?2.3:1.7;play('blip',{v:.5*att(p),rate:O?1.4:2})}else e.cd=.8}
@@ -8668,7 +8689,6 @@ let TKF=0;function update(dt){TKF++;
       if(e.bmT>0){e.bmT-=dt;const f=Math.min(1,e.bmT/.25);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=((.3+.1*Math.sin(now*50))*f+.05)*(e.oo?3:1);if(e.oo&&e.bmO)ooSweep(e,dt);e.laser.material.opacity=.55+.45*f;
         e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}}
     else if(e.type==='guard'&&e.oo)ooGuard(e,p,d,dt);
-    else if(e.type==='shooter'&&e.oo)ooDraugr(e,p,d,dt,md,tv);
     else if(e.type==='guard'){ // pushes in behind its shield and rams the player at close range
       /* no gun: it charges in fast behind the shield and bashes the player at close range */
       const want=d>4.5?1:d<3.2?-.4:0;if(e.esc>0){e.esc-=dt;p.addScaledVector(e.escD,e.spd*.8*dt)}else p.addScaledVector(want>0?md:tv,want*e.spd*dt);e.bc=(e.bc||0)-dt;
