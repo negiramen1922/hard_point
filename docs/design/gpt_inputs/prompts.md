@@ -1007,3 +1007,27 @@ Key layout (must match the blockout):
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+### Gauss v2（v1 は図形とほとんど同じ、のっぺりした絵になった。原因：「表面の細部だけ」「部品を足さない」と縛りすぎ、作り込みの見本の画像も付けていなかった）— 2026-12-15
+添付：①`gauss_blockout.png` ②`gauss_closed.png` ③作り込みの見本 `docs/design/gemini/swarm_v4_gpt.webp`（同じ東方重工・グレー）
+```
+Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout: use it ONLY for the overall silhouette, proportions and where the main parts go. Do NOT trace it and do NOT keep its flat, plain boxes. The SECOND attached image shows the side view while reloading, when the two rails slide together and close the gap (only for understanding the mechanism; draw it OPEN). The THIRD attached image is the target level of detail and finish (another weapon from the same maker): match THAT richness, not the blockout's plainness.
+
+Turn every plain box into a richly engineered, believable machine part: layered and stepped armor plates, recessed panels, deep panel lines, bolts and rivets, small vents and grilles, hydraulic lines and cables running between parts, conductor coils and insulator segments along the rails, heat-sink fins, access hatches, small stenciled markings and hazard stripes. Every surface should have clear mechanical detail, like the third image. Do not add or remove any MAJOR part listed below.
+
+Finish: dark gunmetal grey armor and frame (keep it grey), an orange plate on top, brass-colored round fittings, glowing CYAN light only where listed below, battle-worn with scratches, chipped edges and grime, like the third image. No extra indicator lights.
+
+Key layout (must match the blockout):
+- A big grey receiver with an orange plate on top and a small dark block on the orange plate. ONE thin glowing cyan strip runs along the UPPER part of each side of the receiver.
+- A smaller dark block sticking out of the back of the receiver.
+- A brass-colored box magazine under the receiver with three dark horizontal ribs.
+- The barrel is TWO long separate rails, one upper and one lower, running forward from the receiver's front face, with an open slit between them that you can see through in the side view. Each rail has a thin glowing cyan strip on its inner face (the face toward the slit).
+- The front end of each rail is cut on a slant so that the INNER edge (the slit side) reaches furthest forward: together the two rail tips form a pointed, open beak. NO muzzle block at the tips.
+- Two round brass knobs on each rail's side, at the same places as in the blockout.
+- Two dark support frames that wrap around BOTH rails, placed between the receiver and the tips. They hold the rails; the rails slide inside them when they close.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
