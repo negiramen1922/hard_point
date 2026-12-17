@@ -1292,3 +1292,27 @@ Finish: glossy chitin in dusty purple-mauve, alternating slightly lighter and da
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 火を吐く甲虫 v1（オオモノ・DEAD CITY 追加案。岩を吐き、羽を広げて背中の弱点を見せながら逃げる。図形 `oo_firebeetle_blockout.png`（左＝閉じ、右＝開き）。Tripo 用は羽を閉じた姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien beetle creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a round, heavy rhinoceros-beetle-like body WITHOUT a horn, about 1.6 times as long as it is wide. The back is one big smooth glossy dome shaped like an egg cut in half: a rounded front shield (pronotum) followed by two wing covers (elytra) that meet in a straight line down the middle of the back and close tightly. The wing covers are CLOSED in this sheet. The head is small, low and tucked under the front of the dome. It stands low on six short, sturdy legs that come out from under the dome, so the dome nearly touches the ground.
+
+Design (keep every part simple, smooth and readable):
+- Dome: very smooth, glossy and rounded, like a polished chestnut, with only a few soft grooves along the wing covers. The front shield and the wing covers have clean, slightly raised rims.
+- Mouth (it spits rocks): the front of the head is a wide, round, fleshy mouth with thick soft lips, like a short open tube of flesh, dark inside with a soft violet glow deep in the throat.
+- Head: two small glowing violet eyes above the mouth, two short hooked mandibles below the mouth. No antennae, no horn.
+- Legs: six short, thick beetle legs with 2 or 3 smooth segments, rounded joints and small hooked tips.
+- Underside: dark, with a paler soft belly visible from the back below the wing covers.
+
+The creature is an invertebrate (beetle). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: a horn, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes.
+
+Finish: glossy warm chestnut-brown chitin with darker brown in the seams; dark brown-black legs and underside; pale beige soft belly; muted rose-pink lips. Glow color is violet (eyes and deep inside the mouth only). NO orange glow, NO cyan or blue. Strong, simple, round silhouette that reads from far away.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
