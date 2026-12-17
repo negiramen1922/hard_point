@@ -1383,3 +1383,25 @@ Draw the creature a little smaller in each cell so that every part has a clear w
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Huginn v1（オオモノ・クラゲ。浮いて真下に放電→落ちてきて下側の花びらが開き、光る芯が弱点。図形 `oo_jelly_blockout.png`（上＝閉じ、下＝開き）。Tripo 用は閉じた姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien jellyfish creature (an elite "big" enemy that floats high in the air and shoots lightning straight down) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is soft tissue, jelly and membrane, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), view from BELOW at an angle, looking up at the underside (bottom-right). Same creature, same pose, same scale in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a heavy, wide, low bell, about twice as wide as it is tall, floating in the air, with long soft tentacles hanging below it.
+- Bell: a broad, low dome of thick translucent jelly, with a thick rolled rim all around its edge and six soft raised lobes arranged in a ring on top. Three small glowing yellow eyes sit side by side on the front of the bell, just above the rim.
+- Underside (this sheet shows it CLOSED): under the bell, a flat membrane. In its center hangs a closed bud made of six thick, smooth, dark petal plates that meet in a point below, like a closed flower bud pointing down; it completely hides what is inside. A short glowing yellow spike (the lightning emitter) sticks out of the tip of the bud.
+- Tentacles: eight long, soft, rounded tentacles hang from under the rim, evenly spaced, gently waving and tapering to thin tips. No stingers, no hooks.
+
+Design (keep every part simple, smooth and readable): the bell is smooth and glossy, slightly translucent so a soft inner glow is visible through it; the petals are firm and smooth like leathery shell.
+
+The creature is an invertebrate (jellyfish). No spine, no bones, no fur, no skin, no teeth.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, lights in a row, machined shapes), gore, slime, dripping, veins, wrinkled or bumpy skin, clusters of small holes, spikes on the bell, many eyes, a single big eye.
+
+Finish: translucent dusty pink-mauve jelly for the bell and tentacles, a darker mauve rolled rim and lobes, dark plum-purple petals. Glow color is electric yellow (eyes, the spike, a faint glow inside the bell). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away: a wide heavy bell with a closed bud underneath.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
