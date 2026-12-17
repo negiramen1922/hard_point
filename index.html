@@ -9501,10 +9501,10 @@ function rpGeoDef(R,g){let id=R.geo.get(g);if(id!=null)return id;id=R.geoN++;R.g
     if(ok)try{const q=new THREE[g.type](...Object.values(g.parameters)),A=q.attributes.position.array,B=g.attributes.position&&g.attributes.position.array;if(!B||A.length!==B.length)ok=false;else for(let i=0;i<A.length;i++)if(Math.abs(A[i]-B[i])>1e-4){ok=false;break}q.dispose()}catch(e){ok=false}
     if(ok){d={ty:g.type,p:g.parameters};/* attributes the game added on top of the primitive (e.g. per-instance alpha) */
     for(const k in g.attributes){if(k==='position'||k==='normal'||k==='uv')continue;const at=g.attributes[k];if(at.isInterleavedBufferAttribute)continue;(d.xa=d.xa||{})[k]={s:at.itemSize,n:at.normalized?1:0,x:rpArr(at.array),in:at.isInstancedBufferAttribute?1:0}}
-    if(d.xa)R.dyn.push({g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
+    if(d.xa)rpDynAdd(R,{g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
   if(!d){d={a:{}};let sz=0;for(const k in g.attributes){const at=g.attributes[k];if(at.isInterleavedBufferAttribute)continue;sz+=at.array.byteLength;d.a[k]={s:at.itemSize,n:at.normalized?1:0,x:rpArr(at.array),in:at.isInstancedBufferAttribute?1:0}}
     if(g.index){sz+=g.index.array.byteLength;d.ix=rpArr(g.index.array)}if(g.groups.length)d.gr=g.groups;if(sz>3e6)d={skip:1}
-    else{R.dyn.push({g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
+    else{rpDynAdd(R,{g,id,ver:Object.fromEntries(Object.entries(g.attributes).map(([k,a])=>[k,a.version])),dr:g.drawRange.start+','+g.drawRange.count})}}
   if(g.drawRange&&(g.drawRange.start||g.drawRange.count!==Infinity))d.dr=[g.drawRange.start,g.drawRange.count];
   R.ev.push([R.f,'G',id,d]);return id}
 const RP_MP=['transparent','opacity','blending','side','depthWrite','depthTest','wireframe','vertexColors','fog','toneMapped','alphaTest','size','sizeAttenuation','linewidth','flatShading','rotation','shininess','emissiveIntensity','polygonOffset','polygonOffsetFactor','polygonOffsetUnits','colorWrite','reflectivity','skinning','dashSize','gapSize','scale','stencilWrite','stencilRef','stencilFunc','stencilFail','stencilZFail','stencilZPass'];
@@ -9518,7 +9518,8 @@ function rpMatDef(R,m){let id=R.mat.get(m);if(id!=null)return id;id=R.matN++;R.m
 /* uniforms a material changes over time: shader uniforms, the rig values (ru) and any {value} kept in userData */
 function rpUniList(m){const L=[];const add=(o,p)=>{for(const k in o){const u=o[k];if(u&&typeof u==='object'&&'value'in u&&(typeof u.value==='number'||(u.value&&(u.value.isColor||u.value.isVector2||u.value.isVector3))))L.push([p+k,u])}};
   if(m.isShaderMaterial)add(m.uniforms,'');if(m.userData)for(const k in m.userData){const v=m.userData[k];if(v&&typeof v==='object'){if('value'in v&&typeof v.value==='number')L.push(['@'+k,v]);else add(v,'@'+k+'.')}}return L}
-function rpMatWatch(R,m,id){R.mats.push({m,id,u:rpUniList(m),last:''})}
+function rpDynAdd(R,d){R.dyn.push(d);R.dynW.set(d.g,d)}
+function rpMatWatch(R,m,id){const w={m,id,u:rpUniList(m),last:''};R.mats.push(w);R.matW.set(m,w)}
 function rpMatState(w){/* numbers rounded without building strings (this runs for every recorded material on every sample) */const m=w.m,r3=x=>Math.round(x*1e3)/1e3,r4=x=>Math.round(x*1e4)/1e4,a=[m.visible?1:0,r3(m.opacity??1)];for(const k of['color','emissive'])if(m[k]&&m[k].isColor)a.push(r3(m[k].r),r3(m[k].g),r3(m[k].b));if(m.emissiveIntensity!=null)a.push(r3(m.emissiveIntensity));
   if(m.map&&m.map.isTexture)a.push(r4(m.map.offset.x),r4(m.map.offset.y),r4(m.map.repeat.x),r4(m.map.repeat.y));if(m.size!=null)a.push(r3(m.size));
   for(const [,u] of w.u){const v=u.value;if(typeof v==='number')a.push(r4(v));else if(v.isColor)a.push(r3(v.r),r3(v.g),r3(v.b));else for(const x of v.toArray())a.push(r3(x))}return a}
@@ -9538,18 +9539,18 @@ const _rpm=new THREE.Matrix4(),_rpP=new THREE.Vector3(),_rpQ=new THREE.Quaternio
 function rpInstPack(o){const n=o.count,a=o.instanceMatrix.array,q=new Int16Array(n*8);for(let i=0;i<n;i++){_rpm.fromArray(a,i*16);_rpm.decompose(_rpP,_rpQ,_rpS);const k=i*8,c=x=>Math.max(-32767,Math.min(32767,Math.round(x)));q[k]=c(_rpP.x*64);q[k+1]=c(_rpP.y*64);q[k+2]=c(_rpP.z*64);q[k+3]=c(_rpQ.x*32767);q[k+4]=c(_rpQ.y*32767);q[k+5]=c(_rpQ.z*32767);q[k+6]=c(_rpQ.w*32767);q[k+7]=c((_rpS.x+_rpS.y+_rpS.z)/3*512)}return rpArr(q)}
 function rpInstSet(o,n,d){const q=rpUnArr(d);n=Math.min(n,o.instanceMatrix.count,q.length/8|0);for(let i=0;i<n;i++){const k=i*8,s=q[k+7]/512;_rpP.set(q[k]/64,q[k+1]/64,q[k+2]/64);_rpQ.set(q[k+3],q[k+4],q[k+5],q[k+6]).normalize();_rpS.set(s,s,s);_rpm.compose(_rpP,_rpQ,_rpS);_rpm.toArray(o.instanceMatrix.array,i*16)}o.count=n;o.instanceMatrix.needsUpdate=true}
 function rpStart(){RPS.rec=null;if(!rpOk()||TUT||TEST||demo)return;
-  const R=RPS.rec={f:-1,clk:0,id:1,obj:new Map(),recs:[],ev:[],tex:new Map(),geo:new Map(),mat:new Map(),texN:0,geoN:0,matN:0,aGeo:new Map(),aMat:new Map(),aTex:new Map(),mats:[],dyn:[],base:new Map(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
+  const R=RPS.rec={f:-1,clk:0,id:1,obj:new Map(),recs:[],ev:[],tex:new Map(),geo:new Map(),mat:new Map(),matW:new Map(),dynW:new Map(),act:new Set(),mSeen:[],dSeen:[],texN:0,geoN:0,matN:0,aGeo:new Map(),aMat:new Map(),aTex:new Map(),mats:[],dyn:[],base:new Map(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
   scene.traverse(o=>{if(o===scene)return;if(o.isLight&&o.parent===scene){R.lights.push({o,k:o.type,P:new RpTrack(3,.01),last:''});return}R.base.set(o,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),v:o.visible,m:o.matrix.clone()})})}
 function rpVisW(o){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;return true}
 /* one recorded frame */
-function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);
+function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);R.mSeen.length=0;R.dSeen.length=0;
   const skip=o=>o===CRW.g||o===ground||(typeof SNOW!=='undefined'&&o===SNOW)||o.isLight&&o.parent===scene||o.isCamera;
   const mark=par=>{for(const x of par.children){const q=R.obj.get(x);if(q&&!q.dead)q.st=st;mark(x)}};
   const visit=par=>{for(const c of par.children){if(skip(c))continue;let r=R.obj.get(c);
     if(!r){const b=R.base.get(c);if(b){const same=c.visible===b.v&&c.position.equals(b.p)&&c.quaternion.equals(b.q)&&c.scale.equals(b.s)&&(c.matrixAutoUpdate||c.matrix.equals(b.m));
         if(same&&!(R.first&&c.visible&&(c.isMesh||c.isSprite||c.isPoints||c.isLine)&&rpVisW(c))){visit(c);continue}}
       r=rpDefObj(R,c)}
-    if(r.dead)continue;r.st=st;const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
+    if(r.dead)continue;r.st=st;R.act.add(r);const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
     if(!c.visible&&r.vis===false){/* hidden now and at the last sample (pooled effects…): nothing of it or under it is drawn, so only keep its recorded children alive; they are read again once it shows */mark(c);continue}
     const o=c;let pp=o.position,qq=o.quaternion,ss=o.scale;if(!o.matrixAutoUpdate){/* placed by its matrix (blob shadows…): read the matrix */o.matrix.decompose(_rpP,_rpQ,_rpS);pp=_rpP;qq=_rpQ;ss=_rpS}
     _rpa3[0]=pp.x;_rpa3[1]=pp.y;_rpa3[2]=pp.z;r.P.feed(f,_rpa3);
@@ -9558,13 +9559,14 @@ function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);
     if(r.vis!==o.visible){r.vis=o.visible;r.V.push(f*2+(o.visible?1:0))}
     if(o.isLight){const s=o.intensity.toFixed(3)+','+o.color.getHex();if(s!==r.ls){r.ls=s;R.ev.push([f,'L',r.id,o.intensity,o.color.getHex()])}}
     if(r.inst&&(f&1)===0){const at=o.instanceMatrix;if(at.version!==r.iv||o.count!==r.ic){r.iv=at.version;r.ic=o.count;R.ev.push([f,'I',r.id,o.count,rpInstPack(o)])}const ic=o.instanceColor;if(ic&&ic.version!==r.icv){r.icv=ic.version;const c=new Uint8Array(o.count*3);for(let i=0;i<c.length;i++)c[i]=Math.round(Math.max(0,Math.min(1,ic.array[i]))*255);R.ev.push([f,'J',r.id,rpArr(c)])}}
-    if(o.isMesh||o.isSprite||o.isPoints||o.isLine){const ms=Array.isArray(o.material)?o.material:[o.material];const mi=ms.map(m=>R.mat.has(m)?R.mat.get(m):rpMatDef(R,m)).join(',');if(r.ms!==mi){if(r.ms!=null)R.ev.push([f,'S',r.id,mi]);r.ms=mi}
-      if(o.geometry){const gi=R.geo.has(o.geometry)?R.geo.get(o.geometry):rpGeoDef(R,o.geometry);if(r.gs!==gi){if(r.gs!=null)R.ev.push([f,'g',r.id,gi]);r.gs=gi}}}
+    if(o.isMesh||o.isSprite||o.isPoints||o.isLine){const ms=Array.isArray(o.material)?o.material:[o.material];const mi=ms.map(m=>R.mat.has(m)?R.mat.get(m):rpMatDef(R,m)).join(',');for(const m of ms){const w=R.matW.get(m);if(w&&w.st!==st){w.st=st;R.mSeen.push(w)}}if(r.ms!==mi){if(r.ms!=null)R.ev.push([f,'S',r.id,mi]);r.ms=mi}
+      if(o.geometry){const gi=R.geo.has(o.geometry)?R.geo.get(o.geometry):rpGeoDef(R,o.geometry);{const dw=R.dynW.get(o.geometry);if(dw&&dw.st!==st){dw.st=st;R.dSeen.push(dw)}}if(r.gs!==gi){if(r.gs!=null)R.ev.push([f,'g',r.id,gi]);r.gs=gi}}}
     visit(c)}};
   visit(scene);R.first=false;
-  for(const r of R.recs)if(!r.dead&&r.st!==st&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}
-  for(const w of R.mats){const a=rpMatState(w),l=w.last;let same=!!l&&l.length===a.length;if(same)for(let i=0;i<a.length;i++)if(a[i]!==l[i]){same=false;break}if(!same){w.last=a;R.ev.push([f,'m',w.id,a])}}
-  for(const d of R.dyn){let ch=null;for(const k in d.g.attributes){const at=d.g.attributes[k];if(at.version!==d.ver[k]){d.ver[k]=at.version;if(at.array.byteLength<4e5)(ch=ch||{})[k]=rpArr(at.array)}}const dr=d.g.drawRange.start+','+d.g.drawRange.count;if(dr!==d.dr){d.dr=dr;(ch=ch||{}).dr=[d.g.drawRange.start,d.g.drawRange.count]}if(ch)R.ev.push([f,'u',d.id,ch])}
+  /* only what was seen last sample is checked (all the objects and materials ever recorded used to be walked every sample: every killed enemy left its own material behind, and a long fight got slower and slower) */
+  for(const r of R.act)if(r.st!==st){if(!r.dead&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}R.act.delete(r)}
+  for(const w of R.mSeen){const a=rpMatState(w),l=w.last;let same=!!l&&l.length===a.length;if(same)for(let i=0;i<a.length;i++)if(a[i]!==l[i]){same=false;break}if(!same){w.last=a;R.ev.push([f,'m',w.id,a])}}
+  for(const d of R.dSeen){let ch=null;for(const k in d.g.attributes){const at=d.g.attributes[k];if(at.version!==d.ver[k]){d.ver[k]=at.version;if(at.array.byteLength<4e5)(ch=ch||{})[k]=rpArr(at.array)}}const dr=d.g.drawRange.start+','+d.g.drawRange.count;if(dr!==d.dr){d.dr=dr;(ch=ch||{}).dr=[d.g.drawRange.start,d.g.drawRange.count]}if(ch)R.ev.push([f,'u',d.id,ch])}
   for(const L of R.lights){const o=L.o;_rpa3[0]=o.position.x;_rpa3[1]=o.position.y;_rpa3[2]=o.position.z;L.P.feed(f,_rpa3);const s=o.intensity.toFixed(3)+','+o.color.getHex()+','+(o.visible?1:0);if(s!==L.last){L.last=s;R.ev.push([f,'l',R.lights.indexOf(L),o.intensity,o.color.getHex(),o.visible?1:0])}}
   {const fg=scene.fog,bg=scene.background,s=(fg?[fg.color.getHex(),fg.near|0,fg.far|0].join(','):'')+'|'+(bg&&bg.isColor?bg.getHex():'')+'|'+(typeof SNOW!=='undefined'&&SNOW&&SNOW.visible?1:0)+'|'+(typeof SNOW!=='undefined'&&SNOW?SNOW.material.size.toFixed(2):'');if(s!==R.env){R.env=s;R.ev.push([f,'E',s])}}
   _rpa3[0]=cam.position.x;_rpa3[1]=cam.position.y;_rpa3[2]=cam.position.z;R.cam.P.feed(f,_rpa3);_rpa4[0]=cam.quaternion.x;_rpa4[1]=cam.quaternion.y;_rpa4[2]=cam.quaternion.z;_rpa4[3]=cam.quaternion.w;R.cam.Q.feed(f,_rpa4);if(cam.fov!==R.fov){R.fov=cam.fov;R.ev.push([f,'C',cam.fov])}
