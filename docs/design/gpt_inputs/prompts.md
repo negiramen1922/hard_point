@@ -1405,3 +1405,18 @@ Finish: translucent dusty pink-mauve jelly for the bell and tentacles, a darker 
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Svalinn v3（v2 の GPT `gemini/oo_guard_v2_gpt.webp` は盾殻が高くなったが、細長くとがってしまった（ユーザー「ほそながくなっちゃった」）→ 高さはそのまま、横に広く・上を丸く）— 2026-12-17
+添付：`gemini/oo_guard_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien shield beetle. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same head, eyes, legs, colors, the same soft pale abdomen with its glowing toxic-green bands (no green dome on top), and the same stone-like brown shell texture and plate pattern.
+
+Only change the shape of the front shell: keep its current height, but make it much WIDER, about 1.6 times as wide as now, so it is clearly wider than the abdomen and reaches out over the legs on both sides. Its top is a broad rounded arch, NOT a pointed peak. From the front it looks like a huge, heavy, rounded wall that hides the whole body; seen from the back, its left and right edges stick out well beyond the sides of the abdomen.
+
+The body and abdomen stay as they are (not narrower, not taller).
+
+Draw the creature a little smaller in each cell so that every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
