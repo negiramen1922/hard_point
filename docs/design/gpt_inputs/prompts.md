@@ -1344,3 +1344,27 @@ Only change the framing: zoom out. Draw the creature smaller in each of the four
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Svalinn v1（オオモノ・盾虫。前は固い盾殻、後ろがやわらかく光る腹＝弱点で、背中だけ効く。図形 `oo_guard_blockout.png`。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shield beetle creature (an elite "big" enemy that charges at the player) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: two clearly different halves, front and back, about 1.8 times as long as it is wide, standing on six thick legs.
+- FRONT HALF (armored, bullets do nothing): one huge, thick, hard shell shaped like a big rounded dome or a riot shield, wider than the whole body, covering the head, the front legs and the top of the front half. Seen from the front, you see almost only this shell; a small dark head with two small glowing yellow eyes peeks out from under its lower rim, close to the ground. The shell's back edge is a thick clean rim.
+- BACK HALF (THE WEAK POINT): behind the shell, a big soft, swollen, rounded abdomen, lower than the shell, pale beige-pink and smooth, with 3 or 4 glowing toxic-green bands around it and a large glowing toxic-green core bulging out at the top-back. It must clearly look soft and vulnerable compared with the hard front shell.
+- Legs: six thick, sturdy, crab-like legs with 2 or 3 smooth segments, rounded joints and blunt hooked tips; the front pair comes out from under the shell.
+
+Design (keep every part simple, smooth and readable):
+- The front shell is very thick and heavy, slightly battered, with a few large smooth plates and a low ridge down the middle, like layered horn or tortoise shell. No small spikes.
+- The abdomen is smooth and soft with gentle folds between the bands, not wrinkled, not gory.
+
+The creature is an invertebrate (beetle / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, many eyes.
+
+Finish: front shell in warm brown chitin with darker brown in the seams; dark brown legs; a dark purple-black head; pale beige-pink soft abdomen. Glow color is toxic green (abdomen bands and core) and yellow (eyes). NO orange glow, NO cyan or blue. Strong, simple silhouette: hard shield in front, soft glowing body behind.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
