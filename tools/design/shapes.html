@@ -1532,7 +1532,8 @@ function mkCenti(coil=0){const R=new T.Group(),CH=M(0x6a3650,.5,.15),CH2=M(0x834
     glowing pores on the last segment */
  {const t=seg(N-1);
   for(const sx of[-1,1]){const a=[sx*.55,.05,-.35],b=[sx*1.15,.75,-1.8],c=[sx*1.5,1.15,-3.4];lim(t,a,b,.3,.24,LG);sph(t,.26,LG,...b);lim(t,b,c,.24,.08,TG);for(let k=1;k<4;k++){const u=k/4;sph(t,.1,LG,b[0]+(c[0]-b[0])*u,b[1]+(c[1]-b[1])*u+.16,b[2]+(c[2]-b[2])*u)}}
-  for(const [x,z] of[[-.35,-.25],[.35,-.25],[0,-.45],[-.18,0],[.18,0]])sph(t,.15,TG,x,.4,z)}
+  for(const [x,z] of[[-.35,-.25],[.35,-.25],[0,-.45],[-.18,0],[.18,0]])sph(t,.15,TG,x,.4,z);
+  /* weak point: a round glowing orb at the very end, between the tail legs */sph(t,.62,TG,0,.4,-1.05)}
  return R}
 /* ===== hangar (home screen background): one mech bay. The mech stands on a square lift in the middle of the floor;
    at game start the two floor doors slide apart and the lift brings the mech up. Camera orbits the mech, so the bay is closed on all sides.
