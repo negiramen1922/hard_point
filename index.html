@@ -6370,7 +6370,7 @@ function refit(){for(const a of arms){if(a.brk)a.brk.rotation.x=0;if(a.W.mag)a.a
    included, hidden or not) and send the textures to the GPU, plus the creature models' textures decoded so far. Otherwise each new
    material / texture is prepared in the middle of the fight, on the frame it is first drawn. */
 const PREW=[];/* the creatures' walk shaders (one per rig kind): kept alive here so their programs stay compiled */
-function prewarm(){try{if(!PREW.length){let g=null;for(const k in MESH){const q=MESH[k];if(q&&q.userData&&q.userData.map&&q.attributes&&q.attributes.rig){g=q;break}}if(!g){const q=meshData('bug');if(q&&q.attributes&&q.attributes.rig)g=q}
+function prewarm(){try{swarmInit();if(!PREW.length){let g=null;for(const k in MESH){const q=MESH[k];if(q&&q.userData&&q.userData.map&&q.attributes&&q.attributes.rig){g=q;break}}if(!g){const q=meshData('bug');if(q&&q.attributes&&q.attributes.rig)g=q}
     if(g)for(const kind in RIG_GLSL){const sm=sculptMat(g,kind);PREW.push(new THREE.Mesh(g,sm));/* and the crowd batch's version of it */const im=new THREE.InstancedMesh(g,crwMat(sm,kind),1);im.setColorAt(0,new THREE.Color(1,1,1));PREW.push(im)}}
   const tmp=new THREE.Group();tmp.visible=false;for(const m of PREW)tmp.add(m);scene.add(tmp);R.compile(scene,cam);scene.remove(tmp);try{const Q=ripInit();R.compile(Q.s,Q.c);const sz=R.getDrawingBufferSize(new THREE.Vector2());if(Q.rt.width!==sz.x||Q.rt.height!==sz.y)Q.rt.setSize(sz.x,sz.y);R.setRenderTarget(Q.rt);R.clear();R.setRenderTarget(null)}catch(e){}const seen=new Set(),up=t=>{if(t&&t.isTexture&&t.image&&!seen.has(t)){seen.add(t);R.initTexture(t)}};
   scene.traverse(o=>{const ms=o.material;if(!ms)return;for(const m of Array.isArray(ms)?ms:[ms])for(const k of['map','emissiveMap','alphaMap'])up(m[k])});
@@ -6427,7 +6427,7 @@ function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')re
   else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!enemies.length&&!dying.length){B.end=2;sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
   /* gold cores → supply pods (one at a time; the rest wait their turn) */const g=P.runGold||0;while(g>=betaG(B.gi)){B.gi++;B.pend=(B.pend||0)+1}
-  if(B.pend>0&&!supply){B.pend--;/* a small repair comes with each pod (the normal mode's 20% after x-1 and x-2 are gone here; ~7 pods a stage x 6% + 20% on SURVIVED is about the old total) */repairDrone(.06);supplyDrop(false,()=>openPick(false,()=>clearSupply()),1)}}
+  if(B.pend>0&&!supply){B.pend--;/* a small repair comes with each pod (the normal mode's 20% after x-1 and x-2 are gone here; ~7 pods a stage x 6% + 20% on SURVIVED is about the old total): three small drones with green fans */repairSwarm(.06);supplyDrop(false,()=>openPick(false,()=>clearSupply()),1)}}
 /* the pod lands: the small ones close by are thrown clear */function betaBlast(to){for(const e of enemies){if(e.type==='boss'||e.oo||e.hid||e.type==='oosac')continue;const p=e.m.position,dx=p.x-to.x,dz=p.z-to.z,d=Math.hypot(dx,dz);if(d>10)continue;const k=(d||1);p.x+=dx/k*(10-d+4);p.z+=dz/k*(10-d+4);e.hp-=40;e.flash=.2;e.gst=1.2;e.gsp=p.clone();e.mA=0;if(e.hp<=0)OO_KILL.push(e)}explode(tv.set(to.x,1,to.z).clone(),2.2);shake=Math.max(shake,.8)}
 // ===== supply drop: the mothership passes over and drops a pod; upgrades come out of it =====
 let supply=null;const podMat=M(0x8c8478);
@@ -6458,7 +6458,29 @@ function repairTick(dt){const R=RPD;if(!R)return;R.t+=dt;const t=R.t,base=mech.p
     const add=Math.min(R.amt-R.done,R.amt*dt/(T2-T1));R.done+=add;P.hp=Math.min(P.max,P.hp+add);$('apB').parentNode.classList.add('heal');if(rnd()<dt*14)spark(tv.set(base.x+(rnd()-.5)*2.4,ry,base.z+(rnd()-.5)*2.4),1,3)}
   else $('apB').parentNode.classList.remove('heal');
   if(t>=T3){scene.remove(R.g);scene.remove(R.ring);RPD=null;$('apB').parentNode.classList.remove('heal')}}
-function updateSupply(dt){repairTick(dt);const q=supply;if(!q)return;q.t+=dt;const T0=1.35,TF=1.1;
+/* β supply pods: three small repair drones fly in around the mech and play green fan-shaped beams on it while the HP climbs, then leave.
+   Built once behind the stage start (prewarm), reused after that: nothing is made mid-fight */
+let SWM=null,SWA=null;
+function swarmInit(){if(SWM)return;const L=[];for(let i=0;i<3;i++){const g=new THREE.Group();
+    cbox(.55,.2,.55,MK.gm,0,0,0,g,.06);cbox(.3,.14,.3,MK.dk,0,-.16,0,g,.04);for(const [x,z] of[[1,1],[-1,1],[1,-1],[-1,-1]]){const r=new THREE.Mesh(new THREE.TorusGeometry(.17,.03,5,12),MK.dk);r.rotation.x=Math.PI/2;r.position.set(x*.36,.05,z*.36);g.add(r)}
+    const eye=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),new THREE.MeshBasicMaterial({color:0x6aff9a}));eye.position.set(0,-.18,.2);g.add(eye);
+    /* the fan: a flat sector from the drone's eye toward the mech, plus a second one crossed through it so it reads from any side */
+    const fan=new THREE.Group();fan.position.copy(eye.position);g.add(fan);for(let k=0;k<2;k++){const sg=new THREE.CircleGeometry(1,14,-.3,.6);sg.rotateY(-Math.PI/2);/* apex at the origin, opening along +z */const m=new THREE.Mesh(sg,rpGlow.clone());m.rotation.z=k*Math.PI/2;fan.add(m)}
+    g.scale.setScalar(1.7);g.visible=false;scene.add(g);L.push({g,fan,eye})}SWM=L}
+function repairSwarm(pct){if(!mech)return;swarmInit();if(SWA){P.hp=Math.min(P.max,P.hp+SWA.amt-SWA.done);for(const d of SWM)d.g.visible=false}
+  pct*=(U.rep?1.5:1)*(1+(IMPT.rep||0));SWA={t:0,amt:P.max*pct,done:0,a0:rnd()*TAU};play('warp',{v:.3,rate:2})}
+function swarmTick(dt){const S=SWA;if(!S||!SWM)return;S.t+=dt;const t=S.t,T1=.8,T2=2.6,T3=3.4,base=mech.position,cy=base.y+hipY+.6;
+  const on=t>T1&&t<T2;for(let i=0;i<3;i++){const d=SWM[i],a=S.a0+i*TAU/3+t*.6,R=3.6,H=cy+2.6+Math.sin(t*3+i*2)*.25;
+    const fly=t<T1?(1-t/T1)**2:t>T2?((t-T2)/(T3-T2))**2:0;d.g.visible=true;
+    d.g.position.set(base.x+Math.cos(a)*(R+fly*10),H+fly*16,base.z+Math.sin(a)*(R+fly*10));
+    tv.set(base.x,cy,base.z);d.g.lookAt(tv.x,d.g.position.y,tv.z);
+    d.fan.visible=on;if(on){/* aim the fan at the chest and stretch it to reach; it flickers and sweeps a little */d.fan.lookAt(tv.set(base.x,cy-.4+Math.sin(t*5+i)*.5,base.z));const L=d.fan.getWorldPosition(t3).distanceTo(tv)*1.05/1.7;d.fan.scale.set(2.2,1.3,L);
+      for(const m of d.fan.children)m.material.opacity=.34+.12*Math.sin(t*25+i*3)}}
+  if(on){const add=Math.min(S.amt-S.done,S.amt*dt/(T2-T1));S.done+=add;P.hp=Math.min(P.max,P.hp+add);$('apB').parentNode.classList.add('heal');if(rnd()<dt*16)spark(tv.set(base.x+(rnd()-.5)*2.2,cy-1+rnd()*2.4,base.z+(rnd()-.5)*2.2),1,3)}
+  else if(!RPD)$('apB').parentNode.classList.remove('heal');
+  if(t>=T3){for(const d of SWM)d.g.visible=false;SWA=null;if(!RPD)$('apB').parentNode.classList.remove('heal')}}
+function swarmClear(){if(SWM)for(const d of SWM)d.g.visible=false;SWA=null}
+function updateSupply(dt){repairTick(dt);swarmTick(dt);const q=supply;if(!q)return;q.t+=dt;const T0=1.35,TF=1.1;
   if(q.t<T0){if(q.t>T0-.1&&!q.from){q.from=ship.position.clone().setY(70);q.pod.visible=true}}
   {const u=q.landed?1:Math.max(0,(q.t-.3)/(T0+TF-.3));q.shd.material.opacity=q.landed?Math.max(0,.55-(q.t-q.lt)*2):.15+.45*u;q.shd.scale.setScalar(.5+u*.8);if(q.landed&&q.swr){dropWarn(q.swr);q.swr=null}}
   if(q.from&&!q.landed){const u=Math.min(1,(q.t-T0)/TF),e=u*u;q.pod.position.set(q.from.x+(q.to.x-q.from.x)*Math.min(1,u*1.6),q.from.y+(1.2-q.from.y)*e,q.from.z+(q.to.z-q.from.z)*Math.min(1,u*1.6));q.pod.rotation.y+=dt*3;q.fl.visible=u>.6;
@@ -6521,7 +6543,7 @@ function bossStunCancel(e){if(e.kind==='colossus')return;const nm=eName(e);for(c
   for(let i=enemies.length-1;i>=0;i--){const o=enemies[i];if(o.type==='gmsl'){explode(o.m.position.clone(),2.5);dropWarn(o.warn);o.warn=null;scene.remove(o.m);enemies.splice(i,1);if(lockT===o)lockT=null}
     else if(o.type==='tentacle'&&o.par===e&&o.ts!=='back'&&!(o.hp<=0)){dropFx(o.wl);o.wl=null;o.ts='back';o.tt=0}}}
 function bossDown(){for(const e of enemies)if(e.type==='boss'&&e.chOn&&e.kind!=='colossus')return e;return null}
-function clearField(){flingClear();brkClear();MKC.n=0;NAP.length=0;GCH.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);for(const D of CN_DIE)D.sm.dispose();CN_DIE.length=0;CN_ON=0;RKS.length=0;megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;LKM=null;lkHud();for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
+function clearField(){flingClear();swarmClear();brkClear();MKC.n=0;NAP.length=0;GCH.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);for(const D of CN_DIE)D.sm.dispose();CN_DIE.length=0;CN_ON=0;RKS.length=0;megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;LKM=null;lkHud();for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null,TRY=null;/* TRY: the real loadout (JSON) while a not-owned part is being tried in the test range */
 function tryEnd(){if(!TRY)return;const T=JSON.parse(TRY);TRY=null;/* only the parts still not owned go back to what was mounted before */
