@@ -6225,7 +6225,7 @@ function betaStage(){const B=BETA;Object.assign(B,{side:null,t:0,L:0,end:0,et:0,
 function betaOO(){let n=0;for(const e of enemies)if(e.oo)n++;for(const q of portals)for(const t of q.types)if(String(t).endsWith('*'))n++;return n}
 /* the next gate: the first 30 or so come all at once, then every 20 s or when 5 or fewer small ones are left */
 function betaGate(alive){const B=BETA;if(B.end||!DCQ||!DCQ.length)return false;const go=B.f0<30||alive-betaOO()<=5||sqT>=20;if(!go)return false;const q=DCQ[0];B.f0+=q.types.length;
-  /* at most 2 オオモノ at once: a squad's オオモノ that would make a third stays behind (like the cap on big ones out at once) */const oi=q.types.findIndex(t=>String(t).endsWith('*'));if(oi>=0&&betaOO()>=2){q.types.splice(oi,1);toSpawn.splice(oi,1)}return true}
+  /* at most 3 オオモノ at once: a squad's オオモノ that would make a fourth stays behind (like the cap on big ones out at once) */const oi=q.types.findIndex(t=>String(t).endsWith('*'));if(oi>=0&&betaOO()>=3){q.types.splice(oi,1);toSpawn.splice(oi,1)}return true}
 function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
   t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div>`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
 function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')return;
