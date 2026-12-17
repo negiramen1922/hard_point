@@ -1618,11 +1618,11 @@ function mkShellMouth(open=0){/* 2026-12-17 user: the Tripo shell bug came witho
  add(R,new T.TorusGeometry(.75,.24,12,28),LIP,0,.3,0,Math.PI/2,0,0);sph(R,.7,IN,0,.28,0,1,.3,1);
  /* acid glowing in the throat */
  sph(R,.42,GW,0,.32,0,1,.6,1);
- /* two hooked jaws (side profile extruded), hinged at their base: the front one big, hooking back over the smaller back one */
- const J=[[-.35,0],[.45,0],[.47,.3],[.38,.6],[.18,.86],[-.08,1.02],[-.4,.98],[-.22,.84],[-.06,.62],[-.12,.32],[-.35,.16]];
- const jf=grp(R,0,open?.42:.3,.22,open?.6:0),jb=grp(R,0,open?.42:.3,-.3,open?-.6:0);
- add(jf,wdG(.62,J,.07),BK,0,0,0);add(jb,wdG(.5,J.map(([z,y])=>[-z*.85,y*.8]),.06),BK,0,0,0);
- if(open){/* the acid ball coming out between the parted jaws, with a few drips */sph(R,.4,GW,0,1.55,0);sph(R,.13,GW,.05,1.05,.05);sph(R,.1,GW,.08,2.1,.05)}
+ /* four hooked fangs from the four sides of the lip ring (front, back, left, right), curving up and in: closed their tips meet over the middle;
+    open=1 (2026-12-17 user: fangs from four directions) they fold out like petals and the acid ball comes out between them */
+ const F=[[-.16,0],[.16,0],[.15,.35],[.08,.75],[-.06,1.05],[-.24,1.2],[-.12,.95],[-.12,.55]];
+ for(let k=0;k<4;k++){const a=k*Math.PI/2,g=grp(R,Math.sin(a)*.62,.32,Math.cos(a)*.62,0,a,0),h=grp(g,0,0,0,open?.95:-.42);add(h,wdG(.34,F,.05),BK,0,0,0)}
+ if(open){/* the acid ball coming out between the open fangs, with a few drips */sph(R,.45,GW,0,1.15,0);sph(R,.13,GW,.05,.6,.05);sph(R,.1,GW,.08,1.8,.05)}
  return R}
 function mkMoleCricket(pose=0){/* pose 2 = coming in under the sand, only the top of its back showing, a furrow behind */const R=new T.Group(),SH=M(0x8a6a44,.35,.2),SH2=M(0x6a4e32,.4,.2),DK=M(0x3a2a1e,.5,.15),LG=M(0x5a4430,.5,.15),CL=M(0x2a1e16,.25,.3),SOFT=M(0xd8c0a0,.7,.05),GW=GL(0xffa040,0xe06010),EY=GL(0xffe8a0,0xd0a040),SAND=M(0xc8aa78,.95,0);
  const B=new T.Group();R.add(B);
