@@ -1368,3 +1368,18 @@ Finish: front shell in warm brown chitin with darker brown in the seams; dark br
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Svalinn v2（v1 の GPT `gemini/oo_guard_v1_gpt.webp` から：盾殻をもっと縦に大きく、背中の緑の丸はいらない（ユーザー））— 2026-12-17
+添付：`gemini/oo_guard_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien shield beetle. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same head, eyes, legs, colors, the same soft pale abdomen with its glowing toxic-green bands, and the same stone-like brown shell texture.
+
+Only change these two things:
+1. The front shell is much TALLER: make it about 1.5 times as high as now, rising well above the abdomen like a tall riot shield or a tall bulldozer blade, so that from the front it hides the whole body and from the side it clearly towers over the soft abdomen behind it. Keep its width and its plate pattern.
+2. Remove the big glowing green dome on the top of the abdomen. The top of the abdomen is now the same soft pale flesh with the glowing green bands continuing over it.
+
+Draw the creature a little smaller in each cell so that every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
