@@ -1517,3 +1517,27 @@ Finish: glossy dark olive-green shell with a darker green-black rim and darker s
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型ケラ v1（オオモノ・砂漠の「地面から攻撃する」役。背中を少し出して地中を近づき、オレンジの警告のあと一気に飛び出して体当たり、そのまま逃げてまた潜る。図形 `oo_molecricket_blockout.png`（地上の姿）。お腹は光らせない（ユーザー）、手は大きく（ユーザー）。Tripo 用は地上の姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien burrowing creature based on a mole cricket (an elite "big" enemy that tunnels under the sand and bursts out of the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a long, low, heavy body close to the ground, in two clear halves. The front half is a big, smooth, rounded barrel-shaped chest shield (like a mole cricket's pronotum), the biggest and hardest part of the body. In front of it sits a small round head, low and tucked in. The back half is a long, plump, rounded abdomen made of a few wide rings, a little narrower than the chest shield, ending in two short, thin, pointed tail spikes.
+
+Design (keep every part simple, smooth and readable):
+- Digging hands (the most important feature): the two front legs are short, very thick and powerful, and end in HUGE flat digging shovels held forward on both sides of the head, each shovel as wide as the head or wider, with four big blunt claws in a row along its front edge, like a mole cricket's digging hands but much bigger.
+- Head: small and round, with two small glowing pale-yellow eyes. No antennae, no horn, no mandibles sticking out.
+- Middle legs: two short legs on the sides of the chest.
+- Hind legs: two strong, thicker jumping legs at the front of the abdomen, bending up to a high knee and down to a pointed foot.
+- Surfaces: the chest shield and the head are hard, glossy and smooth; the abdomen is a slightly softer, satin chitin with clear grooves between its rings. Nothing on the body glows except the two small eyes.
+
+The creature is an invertebrate (insect). No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: wings, antennae, anything mechanical (metal parts, pipes, cables, rivets, bolts, drills, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, glowing stripes or glowing belly.
+
+Finish: glossy warm sand-brown chest shield and head; slightly darker brown abdomen with dark brown grooves; dark brown-black digging shovels and claws; brown legs. The only glow is the two small pale-yellow eyes. NO cyan or blue, NO green glow. Strong, simple silhouette that reads from far away: a low, heavy burrowing bug with two huge shovel hands.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
