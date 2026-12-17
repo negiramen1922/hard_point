@@ -6384,7 +6384,7 @@ function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')re
   else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!enemies.length&&!dying.length){B.end=2;sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
   /* gold cores → supply pods (one at a time; the rest wait their turn) */const g=P.runGold||0;while(g>=betaG(B.gi)){B.gi++;B.pend=(B.pend||0)+1}
-  if(B.pend>0&&!supply){B.pend--;supplyDrop(false,()=>openPick(false,()=>clearSupply()),1)}}
+  if(B.pend>0&&!supply){B.pend--;/* a small repair comes with each pod (the normal mode's 20% after x-1 and x-2 are gone here; ~7 pods a stage x 6% + 20% on SURVIVED is about the old total) */repairDrone(.06);supplyDrop(false,()=>openPick(false,()=>clearSupply()),1)}}
 /* the pod lands: the small ones close by are thrown clear */function betaBlast(to){for(const e of enemies){if(e.type==='boss'||e.oo||e.hid||e.type==='oosac')continue;const p=e.m.position,dx=p.x-to.x,dz=p.z-to.z,d=Math.hypot(dx,dz);if(d>10)continue;const k=(d||1);p.x+=dx/k*(10-d+4);p.z+=dz/k*(10-d+4);e.hp-=40;e.flash=.2;e.gst=1.2;e.gsp=p.clone();e.mA=0;if(e.hp<=0)OO_KILL.push(e)}explode(tv.set(to.x,1,to.z).clone(),2.2);shake=Math.max(shake,.8)}
 // ===== supply drop: the mothership passes over and drops a pod; upgrades come out of it =====
 let supply=null;const podMat=M(0x8c8478);
