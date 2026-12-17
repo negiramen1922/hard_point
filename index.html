@@ -4150,9 +4150,9 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
     const nx=e.cx+Math.sin(e.ca)*e.cR,nz=e.cz+Math.cos(e.ca)*e.cR;e.hd=Math.atan2(nx-hx,nz-hz);e.hx=nx;e.hz=nz;
     const dc=Math.hypot(P.pos.x-e.cx,P.pos.z-e.cz);
     if(!sq&&(dc>e.cR+CN_TW||P.y>9)){e.cs='app';e.cd=2.5;e.ct=0;if(!e.cnE){e.cnE=1;mimi('抜けた！ 巻きつかれる前に輪の外へ出れば大丈夫')}}
-    else if(!sq&&e.cA>=TAU*.92){e.cs='sq';e.ct=0;e.sqT=0;bossDanger(e);play('bup',{...sp(p,1),rate:.35});shake=Math.max(shake,.4);if(!e.cnS){e.cnS=1;mimi('締めつけてくる！ ジャンプで飛び越えて外へ')}}
+    else if(!sq&&e.cA>=TAU*.92){e.cs='sq';e.ct=0;e.sqT=0;play('bup',{...sp(p,1),rate:.35});shake=Math.max(shake,.4);if(!e.cnS){e.cnS=1;mimi('締めつけてくる！ ジャンプで飛び越えて外へ')}}
     else if(sq){e.sqT-=dt;if(e.ct>1&&e.sqT<=0&&dc<e.cR&&P.y<7){e.sqT=.5;t2.set(e.cx-P.pos.x,0,e.cz-P.pos.z).normalize();damage(55,t2,P.pos.clone().setY(2),'大型ムカデの締めつけ');shake=Math.max(shake,.5)}
-      if(e.ct>3.5){e.cs='rest';e.ct=0;banner('CHANCE');play('bup',{...sp(p,.8),rate:.7});if(!e.cnR){e.cnR=1;mimi('大型ムカデ が止まった！ 今のうちにお尻の光る玉を撃って')}}}}
+      if(e.ct>3.5){/* lets go and crawls straight on (it does not stop) */e.cs='app';e.cd=4;e.ct=0;e.side=-(e.side||1)}}}
   else if(e.cs==='rest'){sp0=0;if(e.ct>5){e.cs='app';e.cd=3;e.ct=0;e.side=-(e.side||1)}}
   if(sp0){e.hx+=Math.sin(e.hd)*sp0*dt;e.hz+=Math.cos(e.hd)*sp0*dt;const r=Math.hypot(e.hx,e.hz);if(r>ARENA-6){e.hx*=(ARENA-6)/r;e.hz*=(ARENA-6)/r;e.hd+=dt*2}}
   /* the path: the head's newest point first */const T=e.pts;T[0]={x:e.hx,z:e.hz};if(Math.hypot(T[0].x-T[1].x,T[0].z-T[1].z)>.8)T.unshift({x:e.hx,z:e.hz});let acc=0;for(let k=1;k<T.length;k++){acc+=Math.hypot(T[k].x-T[k-1].x,T[k].z-T[k-1].z);if(acc>CN_L+4){T.length=k+1;break}}
@@ -4172,18 +4172,22 @@ function makeRockb(){const q=makeSculpt('oorock',7.5,'bug',0);if(!q)return null;
 function rkOpen(e,on){const X=e.ex;if(X&&X.op){X.op.visible=!!on;X.cl.visible=!on}}
 function rkRock(){if(!rkGeo){rkGeo=new THREE.IcosahedronGeometry(RK_R,2);const a=rkGeo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+.16*Math.sin(x*1.9+y*1.3)*Math.cos(z*1.6-y*.8)+.07*Math.sin(x*4.1-z*3.3);a.setXYZ(i,x*k,y*k,z*k)}rkGeo.computeVertexNormals();rkMat=new THREE.MeshLambertMaterial({color:0x7a6a58})}
   return new THREE.Mesh(rkGeo,rkMat)}
-function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.rt+=dt;const fx=Math.sin(e.oyaw),fz=Math.cos(e.oyaw);
-  if(e.rs==='walk'){/* walks into range (30-60 m) and turns to face the player */e.oyaw+=Math.max(-1.1*dt,Math.min(1.1*dt,df));const fw=Math.max(0,Math.cos(df));
-    if(d>55){p.x+=fx*e.spd*fw*dt;p.z+=fz*e.spd*fw*dt}else if(d<22){p.x-=fx*e.spd*.6*dt;p.z-=fz*e.spd*.6*dt}
+function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.rt+=dt;const fx=Math.sin(e.oyaw),fz=Math.cos(e.oyaw);let lean=0;
+  if(e.rs==='walk'){/* walks into range (30-55 m) facing the player, then keeps sidestepping round them (so it is always walking) */e.oyaw+=Math.max(-1.1*dt,Math.min(1.1*dt,df));const fw=Math.max(0,Math.cos(df));
+    if(d>55){p.x+=fx*e.spd*fw*dt;p.z+=fz*e.spd*fw*dt}else if(d<26){p.x-=fx*e.spd*.6*dt;p.z-=fz*e.spd*.6*dt}else{const sd=e.rsd||(e.rsd=rnd()<.5?1:-1);p.x+=fz*sd*e.spd*.55*dt;p.z-=fx*sd*e.spd*.55*dt}
     e.cd-=dt;if(e.cd<=0&&d<90&&Math.abs(df)<.2){e.rs='in';e.rt=0;e.wl=makeLine(RK_R*2.2);e.wl.scale.z=RK_L/140;play('inhale',sp(p,1));if(!e.rkN){e.rkN=1;mimi('大型イワハキ が息を吸っている！ 赤い線の上から離れて（岩がまっすぐ転がってきます）')}}}
-  else if(e.rs==='in'){/* breathes in: turns slowly to keep aim, swells, dust is drawn into the mouth */e.oyaw+=Math.max(-.25*dt,Math.min(.25*dt,df));const k=Math.min(1,e.rt/RK_IN);
+  else if(e.rs==='in'){/* breathes in: rears its head up and swells, turns slowly to keep aim, dust is drawn into the mouth */e.oyaw+=Math.max(-.25*dt,Math.min(.25*dt,df));const k=Math.min(1,e.rt/RK_IN);lean=-.16*Math.sin(Math.min(1,k*1.3)*Math.PI/2);
     if(e.wl){e.wl.position.set(p.x+fx*e.r,.08,p.z+fz*e.r);e.wl.rotation.y=e.oyaw;lineHot(e.wl,k)}e.mdl.scale.set(1+.1*k,1+.06*k,1+.04*k);
     if(rnd()<.8){const a=e.oyaw+(rnd()-.5)*1.4,r=e.r+3+16*(1-((e.rt*3)%1));puff(t3.set(p.x+Math.sin(a)*r,1+rnd()*3,p.z+Math.cos(a)*r),1.2,0x8a7a64,.2)}
-    if(e.rt>=RK_IN){e.rs='open';e.rt=0;dropFx(e.wl);e.wl=null;e.mdl.scale.set(1,1,1);/* spit */const m=rkRock();m.position.set(p.x+fx*(e.r+RK_R),RK_R,p.z+fz*(e.r+RK_R));scene.add(m);bossFx.push(m);
+    if(e.rt>=RK_IN){e.rs='open';e.rt=0;dropFx(e.wl);e.wl=null;e.mdl.scale.set(1,1,1);e.spT=0;/* spit */const m=rkRock();m.position.set(p.x+fx*(e.r+RK_R),RK_R,p.z+fz*(e.r+RK_R));scene.add(m);bossFx.push(m);
       RKS.push({m,dx:fx,dz:fz,t:0,own:e,hitP:0});SFX.boom(1.4,p);shake=Math.max(shake,.6);for(let q=0;q<8;q++)puff(t3.set(m.position.x+(rnd()-.5)*4,1+rnd()*3,m.position.z+(rnd()-.5)*4),2,0x8a7a64,1);
-      rkOpen(e,1);play('bup',{...sp(p,.8),rate:.5});banner('CHANCE');if(!e.rkO){e.rkO=1;mimi('大型イワハキ が背中を開いた！ 横か後ろから、光る背中を撃って')}}}
-  else if(e.rs==='open'){if(e.rt>=RK_OPEN){e.rs='walk';e.rt=0;e.cd=RK_CD;rkOpen(e,0);play('clankL',sp(p,.8))}}
-  e.bs='oo';e.bdir=(e.bdir||new V()).set(fx,0,fz)}
+      rkOpen(e,1);play('bup',{...sp(p,.8),rate:.5});if(!e.rkO){e.rkO=1;mimi('大型イワハキ が背中を開いて逃げていく！ 光る背中を撃って')}}}
+    else if(e.rs==='open'){/* spat: turns its back (the open, glowing back) on the player and runs away for a while */const away=((want+Math.PI-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.oyaw+=Math.max(-1.8*dt,Math.min(1.8*dt,away));
+    if(e.rt>.5){const v=e.spd*1.3*Math.max(0,Math.cos(away));p.x+=Math.sin(e.oyaw)*v*dt;p.z+=Math.cos(e.oyaw)*v*dt;const r=Math.hypot(p.x,p.z);if(r>ARENA-8){p.x*=(ARENA-8)/r;p.z*=(ARENA-8)/r}}
+    if(e.rt>=RK_OPEN){e.rs='walk';e.rt=0;e.cd=RK_CD;rkOpen(e,0);play('clankL',sp(p,.8))}}
+  /* spit: the head lunges forward and down, then comes back */if(e.spT!=null){e.spT+=dt;const t=e.spT/.45;if(t>=1)e.spT=null;else lean=.3*Math.sin(t*Math.PI)}
+  /* walk: a small roll and bob with the steps (its own: gaitBody is off while it steers with bs) */const u=e.ru;if(u&&e.mdl){const a=u.uA.value,c=u.uG.value;e.mdl.rotation.z=Math.sin(c)*.05*a;e.mdl.rotation.x+=(lean+Math.sin(c*2)*.025*a-e.mdl.rotation.x)*Math.min(1,dt*(e.spT!=null?30:8))}
+  e.bs='oo';e.bdir=(e.bdir||new V()).set(Math.sin(e.oyaw),0,Math.cos(e.oyaw))}
 /* the boulders roll straight on; ticked with the enemies */
 function rkRollTick(dt){for(let i=RKS.length-1;i>=0;i--){const R=RKS[i],m=R.m,p=m.position,st=RK_V*dt;p.x+=R.dx*st;p.z+=R.dz*st;R.t+=st;m.rotateOnWorldAxis(_pv.set(R.dz,0,-R.dx),st/RK_R);
     if(rnd()<.5)puff(t3.set(p.x-R.dx*RK_R+(rnd()-.5)*3,.4,p.z-R.dz*RK_R+(rnd()-.5)*3),1.4,0x8a7a64,.5);
@@ -5185,7 +5189,7 @@ function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;if(e.jsm)e.jsm.visible=!!e.jsh;if(e.js
   else if(e.jl==='fall'){/* drops where the lane ended: 120 and knocked outward if right under it */ty=JL_G;e.fv+=dt*70;e.y=Math.max(JL_G,e.y-e.fv*dt);
     if(e.y<=JL_G+.01){e.jl='open';e.jt=0;e.os='stun';explode(t3.set(p.x,.8,p.z).clone(),4,false,'b');shake=Math.max(shake,.9);SFX.boom(2,p);
       const hd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(hd<e.r+.5&&P.y<6){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(120,t2,P.pos.clone().setY(2),'大型Huginnの落下',1);P.vel.addScaledVector(t2,-14)}
-      banner('CHANCE');if(!e.jlO){e.jlO=1;mimi('大型Huginn が落ちてきた！ 動けない今がチャンス')}}}
+      if(!e.jlO){e.jlO=1;mimi('大型Huginn が落ちてきた！ 動けない今がチャンス')}}}
   else if(e.jl==='open'){ty=JL_G;if(e.ru)e.ru.uK.value=.5+.5*Math.sin(now*12);if(e.jt>=JL_OPEN){e.jl='rise';e.jt=0;e.os=null;jlShield(e,1);e.jop=0;jlOpen(e,0);play('bup',{...sp(p,.6),rate:1.4})}}
   else if(e.jl==='rise'){if(e.ru)e.ru.uK.value=0;if(e.y>e.y0-1){e.jl='cool';e.jt=0;e.cd=JL_CD}}
   if(e.jl!=='fall')e.y+=(ty-e.y)*Math.min(1,dt*(e.jl==='open'?3:1.2))}
