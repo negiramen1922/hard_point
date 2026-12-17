@@ -1420,3 +1420,16 @@ Draw the creature a little smaller in each cell so that every part has a clear w
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Huginn 開いた版 v1（閉じた版 `gemini/oo_jelly_v1_gpt.webp` をもとに、花びらを開いて黄色い核を見せる）— 2026-12-17
+添付：`gemini/oo_jelly_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien jellyfish. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and the same four views and angles, the same bell, rim, lobes, three yellow eyes, the same eight tentacles, the same colors and translucent jelly look.
+
+Only change the bud under the bell: its six dark plum petal plates are now OPEN, spread outward and curled back like a fully opened flower, so the inside is completely exposed. In the middle of the open petals is a large round glowing electric-yellow core (a smooth glowing orb), clearly visible from every view. The short glowing yellow spike now sticks out from the bottom of the core.
+
+Draw the creature a little smaller in each cell so that every part, including the open petals and the tentacle tips, has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
