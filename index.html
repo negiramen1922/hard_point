@@ -1266,7 +1266,7 @@ function updateProps(dt){lodTick(dt);for(const pr of props){if(pr.fl>0){pr.fl-=d
     if(pole&&pr.t>=1&&!pr.dk){pr.dk=1;const lp=new V(pr.x+Math.sin(pr.rz||0)*3,.5,pr.z);play('poleLand',sp(lp,.42,.12));shake=Math.max(shake,.12*att(lp));puff(lp,1,0x7a6a58,.4)}if(!pole&&pr.t>.35&&!pr.dk){pr.dk=1;for(const m of pr.ms)m.material=LM[4]}}}}
 function propSeg(ax,ay,az,bx,by,bz){let best=null,bt=1;for(const pr of props){if(!pr.alive)continue;if(Math.abs(bx-pr.x)>pr.hw+4&&Math.abs(ax-pr.x)>pr.hw+4)continue;if(Math.abs(bz-pr.z)>pr.hd+4&&Math.abs(az-pr.z)>pr.hd+4)continue;const t=segBox(ax,ay,az,bx,by,bz,pr);if(t<bt){bt=t;best=pr}}return best?{pr:best,t:bt}:null}
 // a boss's charge, roll, landing or beam is lethal to the small fry caught in it (only the boss's own kind of thing survives: other bosses)
-function bossCrush(pos,r){for(const e of enemies.slice()){if(e.type==='boss'||e.type==='gmsl'||e.type==='tentacle'||e.mat>0||e.hid)continue;if(Math.hypot(e.m.position.x-pos.x,e.m.position.z-pos.z)<r+e.r){e.hp=0;e.flash=.2;kill(e)}}}
+function bossCrush(pos,r){for(const e of enemies.slice()){if(e.type==='boss'||e.type==='gmsl'||e.type==='tentacle'||e.oo||e.mat>0||e.hid)continue;/* a falling building never kills the big ones (the big Svalinn smashed one and died under it) */if(Math.hypot(e.m.position.x-pos.x,e.m.position.z-pos.z)<r+e.r){e.hp=0;e.flash=.2;kill(e)}}}
 function bossCrushSeg(a,b,w){for(const e of enemies.slice()){if(e.type==='boss'||e.type==='gmsl'||e.type==='tentacle'||e.mat>0||e.hid)continue;if(segHit(a,b,e.m.position,w+e.r)){e.hp=0;kill(e)}}
   /* gas tanks along the whole beam go up, not only the ones near the boss */for(const pr of props)if(pr.alive&&pr.kind==='gas'&&segBox(a.x,1.2,a.z,b.x,1.2,b.z,pr)<1)hitProp(pr,1e9)}
 const SOLID={pillar:1,wall:1,ruin:1};function propAt(x,z,r,f){for(const pr of props){if(!pr.alive||!f(pr))continue;if(Math.hypot(Math.max(0,Math.abs(x-pr.x)-pr.hw),Math.max(0,Math.abs(z-pr.z)-pr.hd))<r)return pr}return null}
@@ -1843,8 +1843,12 @@ function buildCanyon(boss,free){cyPit();
     for(const [x,z,R] of[[-55,-20,2.4],[55,-25,2.2],[-20,-5,1.6],[25,5,1.8]])cyOre(x,z,R);
   }}
 let LVK='';/* the map whose weather/effects belong on screen: none in the hangar or on the training ground (MAP keeps the last stage's map there). Map-only effects must check this, not MAP, so nothing follows the player indoors */const fieldMap=()=>LVK==='hangar'||LVK==='train'?'':MAP;function buildLevel(kind){LVK=kind;const keep=RNG;RNG=mkRng(seedOf(kind,cl(stage,1,3),((SEEDS[MAPT()]||SEEDS.deadcity)[kind]||[])[cl(stage,1,3)]||0));try{buildLevel0(kind)}finally{RNG=keep}}
+/* the old stage's map leaves the scene: free its GPU buffers (they used to stay on the GPU for the whole run: +100-150 geometries a stage).
+   Kept: anything still in the scene, and the shared model caches (enemy / weapon meshes are reused later; disposing them would mean a re-upload mid-battle) */
+function lvlFree(old){const keep=new Set();scene.traverse(o=>{if(o.geometry)keep.add(o.geometry)});for(const k in MESH){const g=MESH[k];if(g)keep.add(g)}for(const k in WGC){const g=WGC[k];if(g&&g.isBufferGeometry)keep.add(g)}for(const m of PREW)keep.add(m.geometry);
+  const done=new Set();old.traverse(o=>{const g=o.geometry;if(!g||done.has(g)||keep.has(g))return;done.add(g);g.dispose()})}
 function buildLevel0(kind){
-  if(levelG)scene.remove(levelG);levelG=new THREE.Group();HG.pf=null;ground.visible=kind!=='hangar';/* the hangar has its own floor with the lift shaft */scene.add(levelG);blds.length=0;props.length=0;SB=LM.map(()=>[]);
+  if(levelG){scene.remove(levelG);lvlFree(levelG)}levelG=new THREE.Group();HG.pf=null;ground.visible=kind!=='hangar';/* the hangar has its own floor with the lift shaft */scene.add(levelG);blds.length=0;props.length=0;SB=LM.map(()=>[]);
   if(kind==='train'){applyTheme('deadcity',false);buildTrain();flushSB();return}
   if(kind==='hangar'){applyTheme('deadcity',false);buildHangar();flushSB();return}
   const boss=kind==='boss';ARENA=boss?85:120;applyTheme(MAPT(),boss&&!(MAP==='desert'&&stage<3));// desert: only SURTR's arena is volcanic
@@ -4001,7 +4005,7 @@ snip:`float w=rig.x,c=uG+rig.y*6.2832,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cn*.14*uR;transformed.y+=cn*.04*uR+cn*.02*uK*sin(uT*40.);`,
 /* big Ullr: the snip rig plus its sac (found by position: the hanging part under the belly) swelling with uP (0..1) before the beam */
 ullr:`{float sy=position.y,sm=(1.-smoothstep(.38,.5,sy))*smoothstep(-.05,.12,sy)*(1.-smoothstep(.3,.46,length(position.xz-vec2(0.,-.11)))),k=uP*sm;
- transformed.x*=1.+.75*k;transformed.z=-.11+(transformed.z+.11)*(1.+.75*k);transformed.y=.28+(transformed.y-.28)*(1.+.55*k)-.07*k;}
+ transformed.x*=1.+1.05*k;transformed.z=-.11+(transformed.z+.11)*(1.+1.05*k);transformed.y=.28+(transformed.y-.28)*(1.+.8*k)-.1*k;}
 float w=rig.x,c=uG+rig.y*6.2832,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cos(c)*.2*uA*w;transformed.y+=sw*.17*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.4)*.008);
  transformed.z-=cn*.14*uR;transformed.y+=cn*.04*uR+cn*.02*uK*sin(uT*40.);`,
@@ -4150,9 +4154,9 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
     const nx=e.cx+Math.sin(e.ca)*e.cR,nz=e.cz+Math.cos(e.ca)*e.cR;e.hd=Math.atan2(nx-hx,nz-hz);e.hx=nx;e.hz=nz;
     const dc=Math.hypot(P.pos.x-e.cx,P.pos.z-e.cz);
     if(!sq&&(dc>e.cR+CN_TW||P.y>9)){e.cs='app';e.cd=2.5;e.ct=0;if(!e.cnE){e.cnE=1;mimi('抜けた！ 巻きつかれる前に輪の外へ出れば大丈夫')}}
-    else if(!sq&&e.cA>=TAU*.92){e.cs='sq';e.ct=0;e.sqT=0;bossDanger(e);play('bup',{...sp(p,1),rate:.35});shake=Math.max(shake,.4);if(!e.cnS){e.cnS=1;mimi('締めつけてくる！ ジャンプで飛び越えて外へ')}}
+    else if(!sq&&e.cA>=TAU*.92){e.cs='sq';e.ct=0;e.sqT=0;play('bup',{...sp(p,1),rate:.35});shake=Math.max(shake,.4);if(!e.cnS){e.cnS=1;mimi('締めつけてくる！ ジャンプで飛び越えて外へ')}}
     else if(sq){e.sqT-=dt;if(e.ct>1&&e.sqT<=0&&dc<e.cR&&P.y<7){e.sqT=.5;t2.set(e.cx-P.pos.x,0,e.cz-P.pos.z).normalize();damage(55,t2,P.pos.clone().setY(2),'大型ムカデの締めつけ');shake=Math.max(shake,.5)}
-      if(e.ct>3.5){e.cs='rest';e.ct=0;banner('CHANCE');play('bup',{...sp(p,.8),rate:.7});if(!e.cnR){e.cnR=1;mimi('大型ムカデ が止まった！ 今のうちにお尻の光る玉を撃って')}}}}
+      if(e.ct>3.5){/* lets go and crawls straight on (it does not stop) */e.cs='app';e.cd=4;e.ct=0;e.side=-(e.side||1)}}}
   else if(e.cs==='rest'){sp0=0;if(e.ct>5){e.cs='app';e.cd=3;e.ct=0;e.side=-(e.side||1)}}
   if(sp0){e.hx+=Math.sin(e.hd)*sp0*dt;e.hz+=Math.cos(e.hd)*sp0*dt;const r=Math.hypot(e.hx,e.hz);if(r>ARENA-6){e.hx*=(ARENA-6)/r;e.hz*=(ARENA-6)/r;e.hd+=dt*2}}
   /* the path: the head's newest point first */const T=e.pts;T[0]={x:e.hx,z:e.hz};if(Math.hypot(T[0].x-T[1].x,T[0].z-T[1].z)>.8)T.unshift({x:e.hx,z:e.hz});let acc=0;for(let k=1;k<T.length;k++){acc+=Math.hypot(T[k].x-T[k-1].x,T[k].z-T[k-1].z);if(acc>CN_L+4){T.length=k+1;break}}
@@ -4166,24 +4170,28 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
    path are crushed, a building or the arena edge breaks it (a breakable building goes down with it). After spitting it is out of breath:
    it stops, opens its shell and wings for 4.5 s and shows the glowing back (CHANCE). Only the back takes damage, and only while open
    (not from in front of it). Closed and open are two models (oorock / oorocko) swapped like the big Huginn's */
-const RK_R=2.6,RK_V=22,RK_L=110,RK_IN=1.8,RK_OPEN=4.5,RK_CD=4,RKS=[];let rkGeo=null,rkMat=null;
+const RK_R=4.2,RK_V=22,RK_L=110,RK_IN=1.8,RK_OPEN=4.5,RK_CD=4,RKS=[];let rkGeo=null,rkMat=null;
 function makeRockb(){const q=makeSculpt('oorock',7.5,'bug',0);if(!q)return null;q.s=1.6;const cl=q.mdl.children[0],g=meshData('oorocko');
   if(g){const m2=sculptMat(g,'bug',q.ru);q.mat3.userData.tw=m2;const op=new THREE.Mesh(g,m2);op.scale.copy(cl.scale);op.visible=false;q.mdl.add(op);crwReg(op,'bug');q.ex={cl,op}}return q}
 function rkOpen(e,on){const X=e.ex;if(X&&X.op){X.op.visible=!!on;X.cl.visible=!on}}
 function rkRock(){if(!rkGeo){rkGeo=new THREE.IcosahedronGeometry(RK_R,2);const a=rkGeo.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=1+.16*Math.sin(x*1.9+y*1.3)*Math.cos(z*1.6-y*.8)+.07*Math.sin(x*4.1-z*3.3);a.setXYZ(i,x*k,y*k,z*k)}rkGeo.computeVertexNormals();rkMat=new THREE.MeshLambertMaterial({color:0x7a6a58})}
   return new THREE.Mesh(rkGeo,rkMat)}
-function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.rt+=dt;const fx=Math.sin(e.oyaw),fz=Math.cos(e.oyaw);
-  if(e.rs==='walk'){/* walks into range (30-60 m) and turns to face the player */e.oyaw+=Math.max(-1.1*dt,Math.min(1.1*dt,df));const fw=Math.max(0,Math.cos(df));
-    if(d>55){p.x+=fx*e.spd*fw*dt;p.z+=fz*e.spd*fw*dt}else if(d<22){p.x-=fx*e.spd*.6*dt;p.z-=fz*e.spd*.6*dt}
+function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.rt+=dt;const fx=Math.sin(e.oyaw),fz=Math.cos(e.oyaw);let lean=0;
+  if(e.rs==='walk'){/* walks into range (30-55 m) facing the player, then keeps sidestepping round them (so it is always walking) */e.oyaw+=Math.max(-1.1*dt,Math.min(1.1*dt,df));const fw=Math.max(0,Math.cos(df));
+    if(d>55){p.x+=fx*e.spd*fw*dt;p.z+=fz*e.spd*fw*dt}else if(d<26){p.x-=fx*e.spd*.6*dt;p.z-=fz*e.spd*.6*dt}else{const sd=e.rsd||(e.rsd=rnd()<.5?1:-1);p.x+=fz*sd*e.spd*.55*dt;p.z-=fx*sd*e.spd*.55*dt}
     e.cd-=dt;if(e.cd<=0&&d<90&&Math.abs(df)<.2){e.rs='in';e.rt=0;e.wl=makeLine(RK_R*2.2);e.wl.scale.z=RK_L/140;play('inhale',sp(p,1));if(!e.rkN){e.rkN=1;mimi('大型イワハキ が息を吸っている！ 赤い線の上から離れて（岩がまっすぐ転がってきます）')}}}
-  else if(e.rs==='in'){/* breathes in: turns slowly to keep aim, swells, dust is drawn into the mouth */e.oyaw+=Math.max(-.25*dt,Math.min(.25*dt,df));const k=Math.min(1,e.rt/RK_IN);
+  else if(e.rs==='in'){/* breathes in: rears its head up and swells, turns slowly to keep aim, dust is drawn into the mouth */e.oyaw+=Math.max(-.25*dt,Math.min(.25*dt,df));const k=Math.min(1,e.rt/RK_IN);lean=-.16*Math.sin(Math.min(1,k*1.3)*Math.PI/2);
     if(e.wl){e.wl.position.set(p.x+fx*e.r,.08,p.z+fz*e.r);e.wl.rotation.y=e.oyaw;lineHot(e.wl,k)}e.mdl.scale.set(1+.1*k,1+.06*k,1+.04*k);
     if(rnd()<.8){const a=e.oyaw+(rnd()-.5)*1.4,r=e.r+3+16*(1-((e.rt*3)%1));puff(t3.set(p.x+Math.sin(a)*r,1+rnd()*3,p.z+Math.cos(a)*r),1.2,0x8a7a64,.2)}
-    if(e.rt>=RK_IN){e.rs='open';e.rt=0;dropFx(e.wl);e.wl=null;e.mdl.scale.set(1,1,1);/* spit */const m=rkRock();m.position.set(p.x+fx*(e.r+RK_R),RK_R,p.z+fz*(e.r+RK_R));scene.add(m);bossFx.push(m);
+    if(e.rt>=RK_IN){e.rs='open';e.rt=0;dropFx(e.wl);e.wl=null;e.mdl.scale.set(1,1,1);e.spT=0;/* spit */const m=rkRock();m.position.set(p.x+fx*(e.r+RK_R),RK_R,p.z+fz*(e.r+RK_R));scene.add(m);bossFx.push(m);
       RKS.push({m,dx:fx,dz:fz,t:0,own:e,hitP:0});SFX.boom(1.4,p);shake=Math.max(shake,.6);for(let q=0;q<8;q++)puff(t3.set(m.position.x+(rnd()-.5)*4,1+rnd()*3,m.position.z+(rnd()-.5)*4),2,0x8a7a64,1);
-      rkOpen(e,1);play('bup',{...sp(p,.8),rate:.5});banner('CHANCE');if(!e.rkO){e.rkO=1;mimi('大型イワハキ が背中を開いた！ 横か後ろから、光る背中を撃って')}}}
-  else if(e.rs==='open'){if(e.rt>=RK_OPEN){e.rs='walk';e.rt=0;e.cd=RK_CD;rkOpen(e,0);play('clankL',sp(p,.8))}}
-  e.bs='oo';e.bdir=(e.bdir||new V()).set(fx,0,fz)}
+      rkOpen(e,1);play('bup',{...sp(p,.8),rate:.5});if(!e.rkO){e.rkO=1;mimi('大型イワハキ が背中を開いて逃げていく！ 光る背中を撃って')}}}
+    else if(e.rs==='open'){/* spat: turns its back (the open, glowing back) on the player and runs away for a while */const away=((want+Math.PI-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.oyaw+=Math.max(-1.8*dt,Math.min(1.8*dt,away));
+    if(e.rt>.5){const v=e.spd*1.3*Math.max(0,Math.cos(away));p.x+=Math.sin(e.oyaw)*v*dt;p.z+=Math.cos(e.oyaw)*v*dt;const r=Math.hypot(p.x,p.z);if(r>ARENA-8){p.x*=(ARENA-8)/r;p.z*=(ARENA-8)/r}}
+    if(e.rt>=RK_OPEN){e.rs='walk';e.rt=0;e.cd=RK_CD;rkOpen(e,0);play('clankL',sp(p,.8))}}
+  /* spit: the head lunges forward and down, then comes back */if(e.spT!=null){e.spT+=dt;const t=e.spT/.45;if(t>=1)e.spT=null;else lean=.3*Math.sin(t*Math.PI)}
+  /* walk: a small roll and bob with the steps (its own: gaitBody is off while it steers with bs) */const u=e.ru;if(u&&e.mdl){const a=u.uA.value,c=u.uG.value;e.mdl.rotation.z=Math.sin(c)*.05*a;e.mdl.rotation.x+=(lean+Math.sin(c*2)*.025*a-e.mdl.rotation.x)*Math.min(1,dt*(e.spT!=null?30:8))}
+  e.bs='oo';e.bdir=(e.bdir||new V()).set(Math.sin(e.oyaw),0,Math.cos(e.oyaw))}
 /* the boulders roll straight on; ticked with the enemies */
 function rkRollTick(dt){for(let i=RKS.length-1;i>=0;i--){const R=RKS[i],m=R.m,p=m.position,st=RK_V*dt;p.x+=R.dx*st;p.z+=R.dz*st;R.t+=st;m.rotateOnWorldAxis(_pv.set(R.dz,0,-R.dx),st/RK_R);
     if(rnd()<.5)puff(t3.set(p.x-R.dx*RK_R+(rnd()-.5)*3,.4,p.z-R.dz*RK_R+(rnd()-.5)*3),1.4,0x8a7a64,.5);
@@ -5130,7 +5138,9 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
    (radius 5, 14 s, 35/s; all its pools dry up when it dies). The bomb is its own target the whole time ('oosac', can be locked on):
    burst it and it goes off on the big Muspel, killing it outright, and every small alien within 9 m dies with it (the player is not hurt).
    Killing the big Muspel while it inflates sets the bomb off the same way. Its body takes nothing (ooArm) */
-const SAC=[],SAC_T=3.2,SAC_HP=240;const hitList=()=>SAC.length?SAC.concat(enemies):enemies;
+const SAC=[],SAC_T=3.2,SAC_HP=240;
+/* 2026-12-17 (user: the ball, the hit area and the pool did not match): the bomb grows to OO_BR, the same ball flies, and the red circle, the blast and the acid pool all have radius OO_BLR */
+const OO_BR=3.8,OO_BLR=9;let ooBallG=null,ooBallM=null;function ooBall(){if(!ooBallG){ooBallG=new THREE.SphereGeometry(OO_BR,20,14);ooBallM=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x5ab010,transparent:true,opacity:.92})}return new THREE.Mesh(ooBallG,ooBallM)}const hitList=()=>SAC.length?SAC.concat(enemies):enemies;
 /* a shot that reaches the big Muspel's body and would go on to its bomb (sitting in the body's hit sphere) hits the bomb */const _sq=new V(),_se=new V();function sacThru(p0,p1,m){for(const q of SAC){const o=q.own;if(q.hid||!o||!enemies.includes(o))continue;if(!segHit(p0,p1,o.m.position,o.r+m))continue;_sq.subVectors(p1,p0);const L=_sq.length()||1;_se.copy(p0).addScaledVector(_sq,(L+2*o.r+q.r)/L);if(segHit(p0,_se,q.m.position,q.r+m))return q}return null}
 function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x3a8a00,transparent:true,opacity:.9}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
   const c=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshBasicMaterial({color:0xeaffb0}));root.add(c);return{root,legs:[],cy:3,s:1,mt,ball:b}}
@@ -5141,14 +5151,14 @@ function ooBomb(e,p,d,dt){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
   const sc=e.bmb&&e.bmb.e;if(sc){const u=Math.min(1,(e.bmb.t+=dt)/SAC_T);if(e.ru)e.ru.uC.value=Math.min(1,e.ru.uC.value+dt*5);e.m.lookAt(P.pos.x,p.y,P.pos.z);
     if((e.bmb.bt-=dt)<=0){e.bmb.bt=.42-u*.3;play('bup',{...sp(p,.55+u*.45),rate:.45+u*1.2})}
     if(u>=1){const fm=sacHead(e,sc.sr,new V()),ax=P.pos.x+P.vel.x*.9,az=P.pos.z+P.vel.z*.9,to=new V(ax,0,az),r=Math.hypot(ax,az);if(r>ARENA-4)to.multiplyScalar((ARENA-4)/r);
-      e.bmb=null;sacGone(sc);lobShell(fm,to,'大型Muspelの酸の爆弾',{T:1.5,R:7.5,dmg:150,h:16,sz:5,bs:5,pool:[5,14,35,'大型Muspelの酸の池',0],own:e});SFX.enemyShot(fm,'spit');play('eMortar',sp(p,1.1,.2));e.bt=6+rnd()*2}
+      e.bmb=null;sacGone(sc);lobShell(fm,to,'大型Muspelの酸の爆弾',{T:1.5,R:OO_BLR,dmg:150,h:16,mesh:ooBall,bs:6,pool:[OO_BLR,14,35,'大型Muspelの酸の池',0],own:e});SFX.enemyShot(fm,'spit');play('eMortar',sp(p,1.1,.2));e.bt=6+rnd()*2}
     return true}
   if(e.ru)e.ru.uC.value=Math.max(0,e.ru.uC.value-dt*3);
   e.bt-=dt;if(e.bt<=0&&d<60){spawn('oosac',p.clone());const s=enemies[enemies.length-1];s.mat=0;s.own=e;s.sr=.5;s.m.scale.setScalar(1);SAC.push(s);e.bmb={t:0,bt:0,e:s};sacTick(s,0);
     if(!e.bmbN){e.bmbN=1;mimi('大型Muspel が背中で爆弾をふくらませています！ 爆弾を撃って！')}return true}
   return false}
 function sacTick(s,dt){const o=s.own,p=s.m.position;if(!o||!enemies.includes(o)||!o.bmb||o.bmb.e!==s){sacGone(s);return}if(s.hp<=0){kill(s);return}
-  const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.6+u*2.4;sacHead(o,r,p);s.y=p.y;s.r=r+.4;
+  const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.8+u*(OO_BR-.8);sacHead(o,r,p);s.y=p.y;s.r=r+.4;
   const w=1+Math.sin(now*(6+u*14))*.04*(.3+u);s.ball.scale.set(r*w,r/w,r*w);s.m.children[1].scale.setScalar(r*(.35+.25*Math.abs(Math.sin(now*9))));
   s.flash-=dt;s.mt.emissive.setHex(s.flash>0?0xc0ffa0:u>.8&&Math.sin(now*30)>0?0x9adf20:0x3a8a00)}
 function sacGone(s){const i=enemies.indexOf(s);if(i>=0)enemies.splice(i,1);const j=SAC.indexOf(s);if(j>=0)SAC.splice(j,1);if(lockT===s)lockT=null;if(LKM===s)LKM=null;scene.remove(s.m)}
@@ -5185,7 +5195,7 @@ function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;if(e.jsm)e.jsm.visible=!!e.jsh;if(e.js
   else if(e.jl==='fall'){/* drops where the lane ended: 120 and knocked outward if right under it */ty=JL_G;e.fv+=dt*70;e.y=Math.max(JL_G,e.y-e.fv*dt);
     if(e.y<=JL_G+.01){e.jl='open';e.jt=0;e.os='stun';explode(t3.set(p.x,.8,p.z).clone(),4,false,'b');shake=Math.max(shake,.9);SFX.boom(2,p);
       const hd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(hd<e.r+.5&&P.y<6){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(120,t2,P.pos.clone().setY(2),'大型Huginnの落下',1);P.vel.addScaledVector(t2,-14)}
-      banner('CHANCE');if(!e.jlO){e.jlO=1;mimi('大型Huginn が落ちてきた！ 動けない今がチャンス')}}}
+      if(!e.jlO){e.jlO=1;mimi('大型Huginn が落ちてきた！ 動けない今がチャンス')}}}
   else if(e.jl==='open'){ty=JL_G;if(e.ru)e.ru.uK.value=.5+.5*Math.sin(now*12);if(e.jt>=JL_OPEN){e.jl='rise';e.jt=0;e.os=null;jlShield(e,1);e.jop=0;jlOpen(e,0);play('bup',{...sp(p,.6),rate:1.4})}}
   else if(e.jl==='rise'){if(e.ru)e.ru.uK.value=0;if(e.y>e.y0-1){e.jl='cool';e.jt=0;e.cd=JL_CD}}
   if(e.jl!=='fall')e.y+=(ty-e.y)*Math.min(1,dt*(e.jl==='open'?3:1.2))}
@@ -6104,7 +6114,7 @@ function bossBeam(e,p,d,dt){
 const _pv2=new V();
 const shells=[];
 const rockG=new THREE.DodecahedronGeometry(1,0),rockMt=new THREE.MeshLambertMaterial({color:0x6e4e34});
-function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava||o.ore==='o'||o.gch?'org':o.ice||o.ore==='b'?'cyan':'grn']);m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,bomb:o.bomb,ore:o.ore,gch:o.gch,ice:o.ice,pool:o.pool,own:o.own,bs:o.bs,warn:makeWarn(to,o.R||5)})}
+function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.mesh?o.mesh():o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava||o.ore==='o'||o.gch?'org':o.ice||o.ore==='b'?'cyan':'grn']);if(!o.mesh)m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,bomb:o.bomb,ore:o.ore,gch:o.gch,ice:o.ice,pool:o.pool,own:o.own,bs:o.bs,warn:makeWarn(to,o.R||5)})}
 function updateShells(dt){for(let i=shells.length-1;i>=0;i--){const q=shells[i];q.t+=dt;const u=Math.min(1,q.t/q.T);q.m.position.set(q.from.x+(q.to.x-q.from.x)*u,q.from.y*(1-u)+4*q.h*u*(1-u),q.from.z+(q.to.z-q.from.z)*u);
   if(q.rock){q.m.rotation.x+=dt*6;q.m.rotation.y+=dt*4}if(rnd()<(q.lava?.9:.5))puff(q.m.position,q.lava||q.rock?1:.5,q.lava?0x2a2220:q.rock?0x9a7048:0x5a4a3a,.2);const W=q.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-u));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(8+u*14)));
   if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);if(q.bomb)nidBomb(q.to.x,q.to.z);const c=new V(q.to.x,.8,q.to.z);if(!q.gch)explode(c,q.bs||(q.lava?3:q.rock?2.6:2.2),false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);if(q.pool){addPool(c.x,c.z,q.pool[0],q.pool[1],q.pool[2],q.pool[3],q.pool[4]!==undefined?q.pool[4]:0xff6a1a);if(q.own)HZ[HZ.length-1].own=q.own}if(q.ore)oreRock(q.to.x,q.to.z,q.ore);else if(q.gch)gchPlace(q.to.x,q.to.z);else propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
@@ -7199,7 +7209,7 @@ const DEMO_E=['drone','drone','drone','shooter','shooter','hound','flyer','guard
 function hideAll(){lgEdHide();for(const id of['home','stsel','setW','dexW','newsW','histW','shrW','pauseW','over','menu','hud','ctl','sheet','pick','help'])$(id).classList.add('hide');menuFocus=null;cam.clearViewOffset()}
 // build number: +1 on every update pushed to the test site. Test shows 1.1.<build>, production 1.0.<build>
 const AH={"arma":"399c8b39","bug":"2dfb4fea","bugL":"772d7385","drone":"27da7c02","drone2":"b2a6c608","drone2L":"e09b5354","dval":"c88883cd","dvalL":"a11b0b17","fenrir":"b6c7cd5b","hound":"b01d5b6b","hound2":"8a7c7818","hound2L":"9ba8e7e2","jelly":"2158742a","jellyL":"db5f6004","logi":"4216015d","logiL":"2adac826","mort":"2634ff24","mortL":"f2fb9655","oocenti":"213c021a","oojel":"b3a416be","oojelo":"e0211d51","oomort":"392d53fd","oorock":"0eeae853","oorocko":"2c138055","ooshld":"b99c15c8","ooullr":"242b6a3b","shld":"4f556d48","shldL":"f4cf5166","shldN":"c28c6f98","shldNL":"f353dd70","shldS":"f705d4ba","snip":"095f7e1e","snipL":"8cf3e608","spider":"5abc7c0d","spider2":"7f74fcf6","tempest":"a3bfc18e","w_aeg":"ff925cb6","w_bal":"7916332b","w_bar":"54985e2b","w_barL":"531f9603","w_bd1":"e9353c7c","w_bd1F":"2502fa99","w_bd1L":"094a31d6","w_bd2":"1acb931d","w_bd2F":"110fd68f","w_bd2L":"82bcb8e6","w_bd3":"7bd6f369","w_bd3F":"c5f767fc","w_bd3L":"e093a7cb","w_beam":"db087526","w_beam2":"258b4046","w_burst":"de71dbda","w_burst2":"43c2c2b9","w_bus":"7452cd5a","w_cannon":"ae8dd772","w_cannon2":"8068ed7a","w_car":"99de9c0d","w_cerb":"d01eaa88","w_cerb2":"bff112ef","w_char2":"8c09edc7","w_cnr":"a5790b9b","w_cres2":"d0de0558","w_dba":"9950144b","w_dbf":"72501303","w_dbh":"518d0226","w_dbl2":"7717d5bb","w_dbt":"128d0faf","w_dcr":"1521895e","w_ddrm":"5d5a2928","w_dfly":"23208500","w_dfly2":"1e511b0a","w_dmp":"f2f6c64a","w_dmt":"e1d29545","w_drag":"2857ec10","w_drag2":"e5db42a0","w_dri":"61e3d56e","w_drib":"e05455b2","w_drk":"e8c6885b","w_dtrk":"7f615e33","w_flame":"b960f8c2","w_flame2":"d54f73a0","w_fort":"5d7f51fd","w_fort2":"652f9df5","w_gas":"c6de1e22","w_gauss2":"1726dad4","w_gyro2":"6627cef2","w_hcon":"9b8e60c4","w_hcr":"7cc4bc0b","w_hcrn":"f73463de","w_hct":"6ffb3bad","w_hdr":"042aae48","w_hfk":"0c05f189","w_hgcr":"b264ad17","w_hice":"8d828648","w_hlamp":"06b79638","w_hlf":"4802481c","w_hpis":"d1df8f14","w_hrk":"3d5e309e","w_hrs":"f105af3d","w_hru":"f947cad3","w_hsh":"363703a2","w_htr":"ff80465b","w_htw":"7d278ba1","w_hwb":"8ecffe69","w_hwh":"4c6a4acf","w_ion2":"97a51f1b","w_jcu":"5ca6ae2b","w_jug":"0bcc4079","w_jug2":"0eeb3bbe","w_kol":"d8f8c1bf","w_lamp":"0f1ef618","w_lanc":"bcf80ee4","w_lanc2":"f2983e46","w_legion":"e719f6cd","w_legion2":"99c9473d","w_lsh":"c601e6b4","w_lsh2":"64aadfd6","w_melt":"a93f9dde","w_melt2":"184c4ad4","w_mjo":"fdc35a6a","w_ms":"405a0d73","w_ms2":"651cf002","w_msl":"48f04fbf","w_msl2":"c38ad97a","w_nag":"56acaf74","w_nid":"580cfdf7","w_nova2":"9bf6d150","w_phan":"35f6915c","w_phan2":"0375755e","w_pod":"630bf0ac","w_pod2":"79025844","w_qk":"e82f8b14","w_qk2":"6ca8c6a3","w_ran":"9d893c8e","w_rapt2":"6f1eba30","w_rex2":"fe3fc967","w_rkt":"ca2ddca4","w_rkt2":"496ddd91","w_rub":"fa28546c","w_shot":"f4d96902","w_shot2":"bdcfd34f","w_sko":"482640ae","w_sl2":"a7bfb72c","w_sq2":"b1e90edb","w_sur":"f58c25c7","w_tar":"8df55caf","w_tar2":"a044bb09","w_tem2":"4784e11c","w_tesla":"e6844989","w_tesla2":"fe2f90b9","w_tlt":"885d7d28","w_tower":"a6542563","w_twin":"36b0c16b","w_twin2":"60a09443","w_vang":"77ac8d19","w_vang2":"33448672","w_vlegs":"d28a1b06","w_vlegs2":"7d0b655e","w_wtw":"fe616ae5","w_zeus2":"fa9cb707","tex/ground_basalt":"803a54a7","tex/ground_city":"548d03bf","tex/ground_sand":"3cb3b59f","tex/ground_snow":"bf09a5e9","tex/hangar_ceil":"ddd4a11a","tex/hangar_floor":"8db3457a","tex/hangar_lift":"a1ef519e","tex/hangar_wall":"4a14ed8a","tex/macro_basalt":"885e18dc","tex/macro_city":"ced2e3bb","tex/macro_sand":"5218d08c","tex/macro_snow":"68ecd526"};const AZ={"arma":355,"bug":324,"bugL":63,"drone":255,"drone2":196,"drone2L":47,"dval":315,"dvalL":56,"fenrir":441,"hound":492,"hound2":240,"hound2L":68,"jelly":303,"jellyL":62,"logi":357,"logiL":64,"mort":309,"mortL":60,"oocenti":273,"oojel":256,"oojelo":291,"oomort":307,"oorock":288,"oorocko":322,"ooshld":302,"ooullr":306,"shld":256,"shldL":57,"shldN":293,"shldNL":59,"shldS":36,"snip":294,"snipL":64,"spider":1017,"spider2":400,"tempest":307,"w_aeg":643,"w_bal":603,"w_bar":346,"w_barL":46,"w_bd1":453,"w_bd1F":82,"w_bd1L":117,"w_bd2":422,"w_bd2F":78,"w_bd2L":137,"w_bd3":467,"w_bd3F":84,"w_bd3L":178,"w_beam":788,"w_beam2":404,"w_burst":471,"w_burst2":389,"w_bus":266,"w_cannon":472,"w_cannon2":360,"w_car":156,"w_cerb":595,"w_cerb2":593,"w_char2":588,"w_cnr":206,"w_cres2":371,"w_dba":465,"w_dbf":483,"w_dbh":435,"w_dbl2":420,"w_dbt":447,"w_dcr":261,"w_ddrm":392,"w_dfly":605,"w_dfly2":571,"w_dmp":230,"w_dmt":162,"w_drag":650,"w_drag2":565,"w_dri":479,"w_drib":384,"w_drk":242,"w_dtrk":446,"w_flame":530,"w_flame2":322,"w_fort":645,"w_fort2":576,"w_gas":253,"w_gauss2":427,"w_gyro2":409,"w_hcon":113,"w_hcr":146,"w_hcrn":258,"w_hct":158,"w_hdr":133,"w_hfk":170,"w_hgcr":204,"w_hice":153,"w_hlamp":169,"w_hlf":310,"w_hpis":119,"w_hrk":157,"w_hrs":557,"w_hru":612,"w_hsh":207,"w_htr":100,"w_htw":175,"w_hwb":99,"w_hwh":216,"w_ion2":442,"w_jcu":484,"w_jug":540,"w_jug2":618,"w_kol":527,"w_lamp":137,"w_lanc":614,"w_lanc2":550,"w_legion":573,"w_legion2":598,"w_lsh":523,"w_lsh2":539,"w_melt":632,"w_melt2":352,"w_mjo":481,"w_ms":555,"w_ms2":496,"w_msl":667,"w_msl2":368,"w_nag":635,"w_nid":1170,"w_nova2":462,"w_phan":581,"w_phan2":595,"w_pod":463,"w_pod2":405,"w_qk":591,"w_qk2":627,"w_ran":426,"w_rapt2":598,"w_rex2":603,"w_rkt":699,"w_rkt2":376,"w_rub":208,"w_shot":515,"w_shot2":381,"w_sko":344,"w_sl2":604,"w_sq2":371,"w_sur":526,"w_tar":589,"w_tar2":601,"w_tem2":402,"w_tesla":758,"w_tesla2":408,"w_tlt":142,"w_tower":451,"w_twin":477,"w_twin2":377,"w_vang":531,"w_vang2":612,"w_vlegs":550,"w_vlegs2":597,"w_wtw":197,"w_zeus2":561,"tex/ground_basalt":297,"tex/ground_city":302,"tex/ground_sand":286,"tex/ground_snow":201,"tex/hangar_ceil":56,"tex/hangar_floor":192,"tex/hangar_lift":71,"tex/hangar_wall":49,"tex/macro_basalt":4,"tex/macro_city":3,"tex/macro_sand":4,"tex/macro_snow":3};// content hash of each model / ground texture, written by tools/asset-hash.py: a file is downloaded again only when it changed
-const BUILD=613;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
+const BUILD=618;setTimeout(()=>{dcGround();for(const k of['sand','basalt','snow'])GROUND[k]();for(const k of['city','sand','basalt','snow'])GROUND.macro(k)},1500);
 // ===== 3D models live in models/<id>.json and load in the background (the page itself stays light) =====
 // model files store positions/UVs as uint16 (pq/pr, uq/ur = values + per-axis min..max); turn them back into the base64 float32 'p'/'u' the builders read
 function dqArr(s,r,n){const bin=atob(s),N=bin.length>>1,f=new Float32Array(N);for(let i=0,j=0;i<N;i++,j+=2){const c=i%n,q=bin.charCodeAt(j)|bin.charCodeAt(j+1)<<8;f[i]=r[c]+q/65535*(r[n+c]-r[c])}return f}
@@ -9028,14 +9038,16 @@ let TKF=0;function update(dt){TKF++;
       if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);
       if(e.ru){const ct=e.cd<.7&&d<75?1:0;e.ru.uC.value+=(ct-e.ru.uC.value)*Math.min(1,dt*(ct?6:2.5))}
       if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();/* a soft green mist puffs out of the turret's muzzle on top of its back */for(let k=0;k<8;k++)puff(t2.set(from.x+(rnd()-.5)*1,from.y+rnd()*1.4,from.z+(rnd()-.5)*1),1.2+rnd()*1.2,k<4?0x8fdc5a:0x6aa84a,1.5+rnd()*2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('eMortar',sp(p,1.1,.2))}}}
-    else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);/* big Ullr: the sac swells all through the aim, then empties while the beam pours out */if(e.oo&&e.ru){const k=e.aim>0?Math.pow(Math.max(0,1-e.aim/2.3),1.4):e.bmT>0?Math.min(1,e.bmT/1.6):0;e.ru.uP.value+=(k-e.ru.uP.value)*Math.min(1,dt*(e.bmT>0?3:8));if(e.aim>0&&rnd()<.5){e.m.getWorldPosition(t3);t3.y-=1;puff(t3.set(t3.x+(rnd()-.5)*12,t3.y-6-rnd()*4,t3.z+(rnd()-.5)*12),.9,0x7fe8ff,.6)}}const O=e.oo,want=O?(d>105?1:d<70?-1:0):d>62?1:d<42?-1:0;if(!e.aim&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0))e.cd-=dt;
+    else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);/* big Ullr: the sac swells all through the aim, then empties while the beam pours out */if(e.oo&&e.ru){/* 2026-12-17 (user: hard to tell when it fires): swells through the wind-up, throbs fast while the line is locked, and squeezes flat the moment the beam comes out */const k=e.aim>0?(e.aim<.55?.95+.12*Math.sin(now*38):Math.pow(Math.max(0,1-(e.aim-.55)/1.75),1.3)):e.bmT>0?.45*Math.min(1,e.bmT/2):0;e.ru.uP.value+=(k-e.ru.uP.value)*Math.min(1,dt*(e.bmT>0?14:e.aim<.55?20:8));if(e.aim>0&&rnd()<.5){e.m.getWorldPosition(t3);t3.y-=1;puff(t3.set(t3.x+(rnd()-.5)*12,t3.y-6-rnd()*4,t3.z+(rnd()-.5)*12),.9,0x7fe8ff,.6)}}const O=e.oo,want=O?(d>105?1:d<70?-1:0):d>62?1:d<42?-1:0;if(!e.aim&&!(e.trk>0)&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0)&&!(e.trk>0))e.cd-=dt;
       /* the big Ullr stands taller than the buildings: it sights from its muzzle, reaches 130 m, but cannot aim down at anyone within 16 m of its feet */
-      if(!e.aim&&e.cd<=0&&d<(O?130:85)&&!(O&&d<16)){let o3;if(O&&e.muz){e.muz.getWorldPosition(t3);o3=t3}else o3=t3.set(p.x,p.y+1,p.z);tv.set(P.pos.x-o3.x,P.y+1.6-o3.y,P.pos.z-o3.z);const dl=tv.length();tv.normalize();let ok2=beamLen(o3,tv,dl)>=dl-.5;if(ok2){e.aim=O?2.3:1.7;play('blip',{v:.5*att(p),rate:O?1.4:2})}else e.cd=.8}
-      if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+4);if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
-        /* tracking: a thin pale red line. last .55 s (locked): it thickens and deepens to a dark red and blinks faster and faster until the shot */const k=e.aim<.55?Math.min(1,(.55-e.aim)/.45):0;e.laser.visible=k===0||Math.sin((.55-e.aim)*(18+40*k))>-.2;e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=.04+.08*k;e.laser.scale.set(w,len,w);e.laser.material.opacity=.55+.45*k;e.laser.material.color.setRGB(1-.3*k,.2-.15*k,.12-.1*k)
-        if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(e.oo?.9:.5,p);if(e.oo)shake=Math.max(shake,.3)}}
+      if(!e.aim&&!(e.trk>0)&&e.cd<=0&&d<(O?130:85)&&!(O&&d<16)){let o3;if(O&&e.muz){e.muz.getWorldPosition(t3);o3=t3}else o3=t3.set(p.x,p.y+1,p.z);tv.set(P.pos.x-o3.x,P.y+1.6-o3.y,P.pos.z-o3.z);const dl=tv.length();tv.normalize();let ok2=beamLen(o3,tv,dl)>=dl-.5;if(ok2){/* first the thin line finds and follows the player (TRK), then the wind-up starts while it keeps following */e.trk=O?1.6:1.1;e.ld=null;play('blip',{v:.35*att(p),rate:O?1.1:1.6})}else e.cd=.8}
+      if(e.trk>0){e.trk-=dt;if(e.trk<=0){e.trk=0;e.aim=O?2.3:1.7;play('blip',{v:.5*att(p),rate:O?1.4:2})}}
+      if(e.aim||e.trk>0){if(e.aim)e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(!e.aim||e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+4);if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
+        /* tracking: a thin pale red line. last .55 s (locked): it thickens and deepens to a dark red and blinks faster and faster until the shot */const k=e.aim&&e.aim<.55?Math.min(1,(.55-e.aim)/.45):0;e.laser.visible=k===0||Math.sin((.55-e.aim)*(18+40*k))>-.2;e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=.04+.08*k;e.laser.scale.set(w,len,w);e.laser.material.opacity=.55+.45*k;e.laser.material.color.setRGB(1-.3*k,.2-.15*k,.12-.1*k)
+        if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim&&e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(e.oo?.9:.5,p);if(e.oo){shake=Math.max(shake,.45);/* the shot: a cyan burst at the muzzle and a puff from the squeezed sac */explode(t3.clone(),2.6,true,'b');for(let q=0;q<10;q++)puff(tv.set(p.x+(rnd()-.5)*8,p.y-4+(rnd()-.5)*4,p.z+(rnd()-.5)*8),1.6,0x7fe8ff,.5)}else spark(t3,6,10)}}
       if(e.bmT>0){e.bmT-=dt;const f=Math.min(1,e.bmT/.25);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=((.3+.1*Math.sin(now*50))*f+.05)*(e.oo?3:1);if(e.oo&&e.bmO)ooSweep(e,dt);e.laser.material.opacity=.55+.45*f;
-        e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}}
+        e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}
+      else if(e.laser&&e.laser.visible&&!e.aim&&!(e.trk>0))e.laser.visible=false}
     else if(e.type==='guard'&&e.oo)ooGuard(e,p,d,dt);
     else if(e.type==='rockb')rkTick(e,p,d,dt);
     else if(e.type==='guard'){ // pushes in behind its shield and rams the player at close range
@@ -9603,7 +9615,7 @@ let last=performance.now();
    everything else (bullets, sparks, boss effects) is copied: its geometry, material and texture are written into the replay. */
 const RP_HZ=20,RP_VER=1;
 const RPS={rec:null,last:null,v:null,quiet:0};
-const rpOk=()=>!(WIP.replay&&!window.HP_TEST);
+/* replay switched off for now (test version too): recording a long fight cost hundreds of MB on phones. The code stays; set RP_OFF=false to bring it back */const RP_OFF=true;const rpOk=()=>!RP_OFF&&!(WIP.replay&&!window.HP_TEST);
 function rpCtx(){return{MAP,stage,DIF,BK:BK_OVR,ph:phase,ab:arenaBoss,sub,wave}}
 function rpSetCtx(c){MAP=c.MAP;stage=c.stage;DIF=c.DIF;BK_OVR=c.BK;phase=c.ph;arenaBoss=c.ab;sub=c.sub;wave=c.wave}
 const RP_SLOTS=['map','emissiveMap','alphaMap','normalMap','bumpMap','lightMap','aoMap','specularMap','envMap'];
@@ -9632,7 +9644,7 @@ class RpTrack{constructor(w,eps){this.w=w;this.eps=eps;this.fr=new RpBuf(Uint32A
     this.lf=f;this.last.set(a)}
   out(){const v=this.v.get();if(this.w===4){const q=new Int16Array(v.length);for(let i=0;i<v.length;i++)q[i]=Math.round(Math.max(-1,Math.min(1,v[i]))*32767);return{f:rpArr(this.fr.get()),v:rpArr(q),q:1}}return{f:rpArr(this.fr.get()),v:rpArr(this.v.get())}}}
 const _rpa3=new Float32Array(3),_rpa4=new Float32Array(4);
-function rpNewRec(R,o,id){const r={id,o,par:-2,vis:null,P:new RpTrack(3,.008),Q:new RpTrack(4,.003),S:new RpTrack(3,.004),V:new RpBuf(Uint32Array),st:0,dead:false};R.obj.set(o,r);R.recs.push(r);return r}
+function rpNewRec(R,o,id){const r={id,par:-2,vis:null,P:new RpTrack(3,.008),Q:new RpTrack(4,.003),S:new RpTrack(3,.004),V:new RpBuf(Uint32Array),st:0,dead:false};R.obj.set(o,r);R.recs.push(r);return r}
 /* ---------- resources (geometry / material / texture): written once, the first time an object uses them ---------- */
 /* the game's own caches (prop / weapon models and their materials) are referred to by name: the viewer has them too */
 const RPC={n:-1,g:new Map(),m:new Map(),t:new Map()};
@@ -9670,8 +9682,8 @@ function rpMatDef(R,m){let id=R.mat.get(m);if(id!=null)return id;id=R.matN++;R.m
 /* uniforms a material changes over time: shader uniforms, the rig values (ru) and any {value} kept in userData */
 function rpUniList(m){const L=[];const add=(o,p)=>{for(const k in o){const u=o[k];if(u&&typeof u==='object'&&'value'in u&&(typeof u.value==='number'||(u.value&&(u.value.isColor||u.value.isVector2||u.value.isVector3))))L.push([p+k,u])}};
   if(m.isShaderMaterial)add(m.uniforms,'');if(m.userData)for(const k in m.userData){const v=m.userData[k];if(v&&typeof v==='object'){if('value'in v&&typeof v.value==='number')L.push(['@'+k,v]);else add(v,'@'+k+'.')}}return L}
-function rpDynAdd(R,d){R.dyn.push(d);R.dynW.set(d.g,d)}
-function rpMatWatch(R,m,id){const w={m,id,u:rpUniList(m),last:''};R.mats.push(w);R.matW.set(m,w)}
+function rpDynAdd(R,d){R.dynW.set(d.g,d)}
+function rpMatWatch(R,m,id){const w={m,id,u:rpUniList(m),last:''};R.matW.set(m,w)}
 function rpMatState(w){/* numbers rounded without building strings (this runs for every recorded material on every sample) */const m=w.m,r3=x=>Math.round(x*1e3)/1e3,r4=x=>Math.round(x*1e4)/1e4,a=[m.visible?1:0,r3(m.opacity??1)];for(const k of['color','emissive'])if(m[k]&&m[k].isColor)a.push(r3(m[k].r),r3(m[k].g),r3(m[k].b));if(m.emissiveIntensity!=null)a.push(r3(m.emissiveIntensity));
   if(m.map&&m.map.isTexture)a.push(r4(m.map.offset.x),r4(m.map.offset.y),r4(m.map.repeat.x),r4(m.map.repeat.y));if(m.size!=null)a.push(r3(m.size));
   for(const [,u] of w.u){const v=u.value;if(typeof v==='number')a.push(r4(v));else if(v.isColor)a.push(r3(v.r),r3(v.g),r3(v.b));else for(const x of v.toArray())a.push(r3(x))}return a}
@@ -9691,7 +9703,7 @@ const _rpm=new THREE.Matrix4(),_rpP=new THREE.Vector3(),_rpQ=new THREE.Quaternio
 function rpInstPack(o){const n=o.count,a=o.instanceMatrix.array,q=new Int16Array(n*8);for(let i=0;i<n;i++){_rpm.fromArray(a,i*16);_rpm.decompose(_rpP,_rpQ,_rpS);const k=i*8,c=x=>Math.max(-32767,Math.min(32767,Math.round(x)));q[k]=c(_rpP.x*64);q[k+1]=c(_rpP.y*64);q[k+2]=c(_rpP.z*64);q[k+3]=c(_rpQ.x*32767);q[k+4]=c(_rpQ.y*32767);q[k+5]=c(_rpQ.z*32767);q[k+6]=c(_rpQ.w*32767);q[k+7]=c((_rpS.x+_rpS.y+_rpS.z)/3*512)}return rpArr(q)}
 function rpInstSet(o,n,d){const q=rpUnArr(d);n=Math.min(n,o.instanceMatrix.count,q.length/8|0);for(let i=0;i<n;i++){const k=i*8,s=q[k+7]/512;_rpP.set(q[k]/64,q[k+1]/64,q[k+2]/64);_rpQ.set(q[k+3],q[k+4],q[k+5],q[k+6]).normalize();_rpS.set(s,s,s);_rpm.compose(_rpP,_rpQ,_rpS);_rpm.toArray(o.instanceMatrix.array,i*16)}o.count=n;o.instanceMatrix.needsUpdate=true}
 function rpStart(){RPS.rec=null;if(!rpOk()||TUT||TEST||demo)return;
-  const R=RPS.rec={f:-1,clk:0,id:1,obj:new Map(),recs:[],ev:[],tex:new Map(),geo:new Map(),mat:new Map(),matW:new Map(),dynW:new Map(),act:new Set(),mSeen:[],dSeen:[],texN:0,geoN:0,matN:0,aGeo:new Map(),aMat:new Map(),aTex:new Map(),mats:[],dyn:[],base:new Map(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
+  const R=RPS.rec={f:-1,clk:0,id:1,/* keyed weakly: the recorder must not keep killed enemies' meshes, geometries and materials alive (it used to: about +45 MB a minute of fighting) */obj:new WeakMap(),recs:[],ev:[],tex:new WeakMap(),geo:new WeakMap(),mat:new WeakMap(),matW:new WeakMap(),dynW:new WeakMap(),act:new Set(),mSeen:[],dSeen:[],texN:0,geoN:0,matN:0,aGeo:new WeakMap(),aMat:new WeakMap(),aTex:new WeakMap(),base:new WeakMap(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
   scene.traverse(o=>{if(o===scene)return;if(o.isLight&&o.parent===scene){R.lights.push({o,k:o.type,P:new RpTrack(3,.01),last:''});return}R.base.set(o,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),v:o.visible,m:o.matrix.clone()})})}
 function rpVisW(o){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;return true}
 /* one recorded frame */
@@ -9702,7 +9714,7 @@ function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);R.mSeen.length=
     if(!r){const b=R.base.get(c);if(b){const same=c.visible===b.v&&c.position.equals(b.p)&&c.quaternion.equals(b.q)&&c.scale.equals(b.s)&&(c.matrixAutoUpdate||c.matrix.equals(b.m));
         if(same&&!(R.first&&c.visible&&(c.isMesh||c.isSprite||c.isPoints||c.isLine)&&rpVisW(c))){visit(c);continue}}
       r=rpDefObj(R,c)}
-    if(r.dead)continue;r.st=st;R.act.add(r);const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
+    if(r.dead)continue;r.st=st;R.act.add(r);if(c.isInstancedMesh)r.inst=c;const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
     if(!c.visible&&r.vis===false){/* hidden now and at the last sample (pooled effects…): nothing of it or under it is drawn, so only keep its recorded children alive; they are read again once it shows */mark(c);continue}
     const o=c;let pp=o.position,qq=o.quaternion,ss=o.scale;if(!o.matrixAutoUpdate){/* placed by its matrix (blob shadows…): read the matrix */o.matrix.decompose(_rpP,_rpQ,_rpS);pp=_rpP;qq=_rpQ;ss=_rpS}
     _rpa3[0]=pp.x;_rpa3[1]=pp.y;_rpa3[2]=pp.z;r.P.feed(f,_rpa3);
@@ -9716,7 +9728,7 @@ function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);R.mSeen.length=
     visit(c)}};
   visit(scene);R.first=false;
   /* only what was seen last sample is checked (all the objects and materials ever recorded used to be walked every sample: every killed enemy left its own material behind, and a long fight got slower and slower) */
-  for(const r of R.act)if(r.st!==st){if(!r.dead&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}R.act.delete(r)}
+  for(const r of R.act)if(r.st!==st){if(!r.dead&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}r.inst=null;R.act.delete(r)}
   for(const w of R.mSeen){const a=rpMatState(w),l=w.last;let same=!!l&&l.length===a.length;if(same)for(let i=0;i<a.length;i++)if(a[i]!==l[i]){same=false;break}if(!same){w.last=a;R.ev.push([f,'m',w.id,a])}}
   for(const d of R.dSeen){let ch=null;for(const k in d.g.attributes){const at=d.g.attributes[k];if(at.version!==d.ver[k]){d.ver[k]=at.version;if(at.array.byteLength<4e5)(ch=ch||{})[k]=rpArr(at.array)}}const dr=d.g.drawRange.start+','+d.g.drawRange.count;if(dr!==d.dr){d.dr=dr;(ch=ch||{}).dr=[d.g.drawRange.start,d.g.drawRange.count]}if(ch)R.ev.push([f,'u',d.id,ch])}
   for(const L of R.lights){const o=L.o;_rpa3[0]=o.position.x;_rpa3[1]=o.position.y;_rpa3[2]=o.position.z;L.P.feed(f,_rpa3);const s=o.intensity.toFixed(3)+','+o.color.getHex()+','+(o.visible?1:0);if(s!==L.last){L.last=s;R.ev.push([f,'l',R.lights.indexOf(L),o.intensity,o.color.getHex(),o.visible?1:0])}}
