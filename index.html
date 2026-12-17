@@ -1106,6 +1106,8 @@ function crwBatch(g,src,kind,cap){const b={cap:cap||32,mat:null};b.mat=crwMat(sr
   CRW.g.add(im);return b}
 function crwOk(o,m){return o.isMesh&&!Array.isArray(m)&&m&&m.isMeshLambertMaterial&&m.userData.ru&&m.map&&m.visible&&!m.transparent&&m.opacity>=1&&m.side===THREE.FrontSide&&!m.wireframe&&!(m.clippingPlanes&&m.clippingPlanes.length)}
 const _crF=new THREE.Frustum(),_crM=new THREE.Matrix4(),_crS=new THREE.Sphere();
+/* an instanced batch with nothing in it still costs a draw call (and its state setup) every frame: hide the empty ones (the sprite / spark / goo pools and the crowd batches sit at 0 most of the time) */
+function imCull(){for(const o of scene.children)if(o.isInstancedMesh)o.visible=o.count>0;for(const o of CRW.g.children)if(o.isInstancedMesh)o.visible=o.count>0}
 function crwTick(){CRW.g.visible=true;for(const b of CRW.bat.values())b.L.length=0;
   cam.updateMatrixWorld();_crM.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);_crF.setFromProjectionMatrix(_crM);
   for(const o of CRW.reg){let x=o,vis=true;while(x&&x!==scene){if(!x.visible)vis=false;x=x.parent}
@@ -3300,13 +3302,15 @@ function gooMats(k){if(GOOM[k])return GOOM[k];const C=GOOC[k],c=new THREE.Color(
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,128,128);g.globalCompositeOperation='source-over';
   GOOT[k]=new THREE.CanvasTexture(cv);return GOOM[k]}
 /* which fluid an enemy spills: oil for the machines, alien blood for the rest */const FLUID=e=>!e?'bio':e.type==='motso'||e.type==='motmid'||e.type==='andvari'||e.type==='gatd'||e.kind==='colossus'?'oil':/* half machine, half flesh: GRÓTTI (a mining robot) and NAGLFAR (the parasite's ship) spill both */e.type==='boss'&&(e.kind==='grotti'||e.kind==='naglfar')?(rnd()<.5?'oil':'bio'):'bio';
-function bioBurst(p,size,kind){kind=GOOC[kind]?kind:'bio';if(!GOO.length){for(let k=0;k<200;k++){const m=new THREE.Mesh(gooG,gooMats('bio')[0]);m.visible=false;scene.add(m);GOO.push({m,v:new V(),on:false})}
-    for(let k=0;k<24;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:0}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);GSPL.push({m,t:0})}}
-  const M=gooMats(kind),n=Math.min(80,Math.round(22+size*16));/* capped: a boss's death bursts several at once and the pool is shared */for(let k=0;k<n;k++){const o=GOO[gooI++%GOO.length];o.on=true;o.kind=kind;o.m.material=M[k%5===0?0:k%2?1:2];o.m.visible=true;o.m.position.copy(p);
+function bioBurst(p,size,kind){kind=GOOC[kind]?kind:'bio';if(!GSPL.length){for(let k=0;k<24;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,depthWrite:false,opacity:0}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);GSPL.push({m,t:0})}}
+  const M=gooMats(kind),n=Math.min(80,Math.round(22+size*16));/* capped: a boss's death bursts several at once and the pool is shared */for(let k=0;k<n;k++){const o=GOO[gooI++%GOO.length];o.on=true;o.kind=kind;o.im=GOOIM[kind][k%5===0?0:k%2?1:2];o.m.position.copy(p);
     const fine=k%4!==0;o.v.set(rnd()-.5,rnd()*.9+.3,rnd()-.5).normalize().multiplyScalar((fine?6+rnd()*13:3+rnd()*7)*Math.sqrt(size));o.s=(fine?.2+rnd()*.25:.45+Math.pow(rnd(),2)*.55)*Math.sqrt(size);o.m.scale.setScalar(o.s)}
   /* a little mist of the same colour */for(let k=0;k<3+size*2;k++)puff(tv.set(p.x+(rnd()-.5)*size,p.y+rnd()*size*.4,p.z+(rnd()-.5)*size),size*(.45+rnd()*.35),GOOC[kind][3],.4)}
-function gooTick(dt){for(const o of GOO){if(!o.on)continue;o.v.y-=24*dt;o.m.position.addScaledVector(o.v,dt);o.m.lookAt(tv.copy(o.m.position).add(o.v));/* stretched by its speed: fast drops are thin streaks, slow ones round up */{const sp=o.v.length(),st=1+Math.min(2,sp*.1);o.m.scale.set(o.s/Math.sqrt(st),o.s/Math.sqrt(st),o.s*st)}/* stretched along the flight: reads as a splash of liquid */if(o.m.position.y<.05){o.on=false;o.m.visible=false;const q=GSPL[gsI++%GSPL.length];q.t=0;q.m.visible=true;q.m.material.map=GOOT[o.kind]||GOOT.bio;q.m.position.set(o.m.position.x,.04+rnd()*.01,o.m.position.z);q.m.scale.setScalar(.9+rnd()*1.6*o.m.scale.x);q.m.rotation.z=rnd()*6}}
+function gooTick(dt){for(const o of GOO){if(!o.on)continue;o.v.y-=24*dt;o.m.position.addScaledVector(o.v,dt);o.m.lookAt(tv.copy(o.m.position).add(o.v));/* stretched by its speed: fast drops are thin streaks, slow ones round up */{const sp=o.v.length(),st=1+Math.min(2,sp*.1);o.m.scale.set(o.s/Math.sqrt(st),o.s/Math.sqrt(st),o.s*st)}/* stretched along the flight: reads as a splash of liquid */if(o.m.position.y<.05){o.on=false;const q=GSPL[gsI++%GSPL.length];q.t=0;q.m.visible=true;q.m.material.map=GOOT[o.kind]||GOOT.bio;q.m.position.set(o.m.position.x,.04+rnd()*.01,o.m.position.z);q.m.scale.setScalar(.9+rnd()*1.6*o.m.scale.x);q.m.rotation.z=rnd()*6}}
+  /* the drops are drawn as 6 instanced batches (one per colour), not 200 meshes: a kill no longer adds up to 80 draw calls */for(const im of GOOIL)im.count=0;for(const o of GOO){if(!o.on)continue;o.m.updateMatrix();const im=o.im;im.setMatrixAt(im.count++,o.m.matrix)}for(const im of GOOIL)if(im.count||im.__c){im.instanceMatrix.needsUpdate=true;im.__c=im.count}
   for(const q of GSPL){if(!q.m.visible)continue;q.t+=dt;q.m.material.opacity=Math.max(0,.9*Math.min(1,(3.5-q.t)/1.3));if(q.t>3.5)q.m.visible=false}}
+/* built up front (materials, splat textures, the instanced batches) so the first kill has nothing to build; prewarm() compiles their shaders behind the drop */
+const GOOIM={},GOOIL=[];for(const k in GOOC){GOOIM[k]=gooMats(k).map(mt=>{const im=new THREE.InstancedMesh(gooG,mt,200);im.count=0;im.frustumCulled=false;scene.add(im);GOOIL.push(im);return im})}for(let k=0;k<200;k++)GOO.push({m:new THREE.Object3D(),v:new V(),on:false,im:null});
 function explode(p,size,quiet,grn){
   const FL=grn==='bio'||grn==='oil';if(FL){bioBurst(p,size,grn);size*=.4}/* fluid: only a small, short flash; the fluid does the work */
   const b=booms[oi++%booms.length];b.m.position.copy(p);b.t=0;b.s=size;b.m.visible=true;b.g=grn==='b'||FL?grn:!!grn;
@@ -6241,7 +6245,7 @@ function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')re
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
 
-    if(B.t>=BETA_LIM){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
+    if(B.t>=BETA_LIM&&P.hp>0/* destroyed on the very last frame: it is a loss, so no SURVIVED */){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
       for(const o of scraps)if(o.on)o.mag=true;banner('SURVIVED');SFX.stinger();mimi('生き延びた！ このあとボスが来ます')}}
   else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!enemies.length&&!dying.length){B.end=2;sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
@@ -7772,16 +7776,16 @@ function zap(a,tgt){const W=a.W;a.mz.getWorldPosition(tv);const from=tv.clone(),
   if(rnd()<.3)play('zap',{v:.55,rate:.9+rnd()*.3});shake=Math.max(shake,.04);a.w.position.z=-.05;
 }
 function blast(p,R,dmg,ex,blu){p.y=Math.max(p.y,.4);aoe(p,R,dmg,ex);explode(p,Math.max(1.2,R*(blu?.42:.3)),false,blu?'b':false)}
-const casings=[],casG=new THREE.CylinderGeometry(.04,.04,.16,6);
+const casings=[],casG=new THREE.CylinderGeometry(.04,.04,.16,6);/* drawn as one instanced batch (each casing was its own draw call: 40+ of them while firing) */const CASIM=new THREE.InstancedMesh(casG,MKB,70);CASIM.count=0;CASIM.frustumCulled=false;scene.add(CASIM);
 const revSpent=new THREE.MeshStandardMaterial({color:0x4a3418,roughness:.7,metalness:.5});
 // model: every chamber empties (spent and live rounds alike) while the cylinder is swung out
-function dumpShellsS(a){for(const k of a.sch||[]){let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Mesh(casG,MKB),v:new V(),on:false,life:0};scene.add(c.m);casings.push(c)}
+function dumpShellsS(a){for(const k of a.sch||[]){let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Object3D(),v:new V(),on:false,life:0};casings.push(c)}
   k.getWorldPosition(c.m.position);a.w.getWorldDirection(t3);c.v.set(P.vel.x*.8-t3.x*2+(rnd()-.5)*1.2,-.6-rnd()*.8,P.vel.z*.8-t3.z*2+(rnd()-.5)*1.2);c.m.scale.setScalar(1.7);c.m.rotation.set(Math.PI/2+(rnd()-.5)*.5,0,(rnd()-.5)*.5);c.life=1.8;c.on=true;c.m.visible=true}
   if(a.srd)a.srd.forEach(m=>m.visible=false)}
-function dumpShells(a){for(let i=0;i<6;i++){const r=a.rims[i];if(r.material!==revSpent)continue;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Mesh(casG,MKB),v:new V(),on:false,life:0};scene.add(c.m);casings.push(c)}
+function dumpShells(a){for(let i=0;i<6;i++){const r=a.rims[i];if(r.material!==revSpent)continue;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Object3D(),v:new V(),on:false,life:0};casings.push(c)}
   r.getWorldPosition(c.m.position);c.v.set(P.vel.x*.8+(rnd()-.5)*1.4,-.4-rnd()*.8,P.vel.z*.8+(rnd()-.5)*1.4);c.m.scale.setScalar(3.2);c.m.rotation.set(Math.PI/2+(rnd()-.5)*.5,0,(rnd()-.5)*.5);c.life=1.8;c.on=true;c.m.visible=true}}
 function cluster(p,d){for(let k=0;k<3;k++)setTimeout(()=>{if(state!=='play')return;const q=p.clone();const an=rnd()*TAU,r=1.8+rnd()*2.2;q.x+=Math.cos(an)*r;q.z+=Math.sin(an)*r;q.y=Math.max(.4,q.y-.5);aoe(q,2.4,d*.35,null);explode(q,.6)},150+k*110)}
-function ejectCase(a,big){if(!a.ej)return;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Mesh(casG,MKB),v:new V(),on:false,life:0};scene.add(c.m);casings.push(c)}
+function ejectCase(a,big){if(!a.ej)return;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Object3D(),v:new V(),on:false,life:0};casings.push(c)}
   c.m.position.copy(a.ej);a.w.localToWorld(c.m.position);const yw=upper.rotation.y,sx=Math.cos(yw)*a.s,sz=-Math.sin(yw)*a.s;
   c.v.set(sx*(3+rnd()*2)+P.vel.x*.8,3+rnd()*2.5,sz*(3+rnd()*2)+P.vel.z*.8);c.m.scale.setScalar(big?3.2:1);c.m.rotation.set(rnd()*3,0,rnd()*3);c.life=1.4;c.on=true;c.m.visible=true}
 const shellP=[],shRed=new THREE.MeshLambertMaterial({color:0xc4261c,emissive:0x2a0604}),shG1=new THREE.CylinderGeometry(.075,.075,.24,8),shG2=new THREE.CylinderGeometry(.08,.08,.07,8);
@@ -7792,7 +7796,8 @@ function ejectShell(a,lp,back,quiet){let c=shellP.find(x=>!x.on);if(!c){if(shell
   c.m.rotation.set(rnd()*3,rnd()*3,rnd()*3);c.life=2.2;c.b=0;c.q=!!quiet;c.on=true;c.m.visible=true}
 function updateCasings(dt){for(const c of shellP){if(!c.on)continue;c.life-=dt;c.v.y-=22*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*10*(1-c.b*.3);c.m.rotation.z+=dt*7;
     if(c.m.position.y<.08){c.m.position.y=.08;if(c.v.y<-2&&c.b<2){c.b++}c.v.y*=-.32;c.v.x*=.5;c.v.z*=.5}if(c.life<=0){c.on=false;c.m.visible=false}}
-for(const c of casings){if(!c.on)continue;c.life-=dt;c.v.y-=22*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*14;c.m.rotation.z+=dt*9;if(c.m.position.y<.06){c.m.position.y=.06;c.v.y*=-.3;c.v.x*=.55;c.v.z*=.55}if(c.life<=0){c.on=false;c.m.visible=false}}}
+for(const c of casings){if(!c.on)continue;c.life-=dt;c.v.y-=22*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*14;c.m.rotation.z+=dt*9;if(c.m.position.y<.06){c.m.position.y=.06;c.v.y*=-.3;c.v.x*=.55;c.v.z*=.55}if(c.life<=0){c.on=false;c.m.visible=false}}
+  {let n=0;for(const c of casings){if(!c.on)continue;c.m.updateMatrix();CASIM.setMatrixAt(n++,c.m.matrix)}if(n||CASIM.count){CASIM.count=n;CASIM.instanceMatrix.needsUpdate=true}}}
 function laserTick(a,tgt,dt){const W=a.W;a.mz.getWorldPosition(tv);aimDir(tv,tgt,t2,a);let len=W.range;t3.copy(t2).multiplyScalar(len).add(tv);
   let tm=1;for(const b of blds){const q=segBox(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z,b);if(q<tm)tm=q}
   let hitE=null,he=tm;for(const e of enemies){if(e.mat>0||e.hid)continue;_pv.copy(e.m.position).sub(tv);const pr2=_pv.dot(t2)/len;if(pr2<0||pr2>he)continue;_pv2.copy(t2).multiplyScalar(pr2*len).add(tv);if(_pv2.distanceTo(e.m.position)<e.r+.4){he=pr2;hitE=e}}
@@ -9870,7 +9875,7 @@ function loop(t){
   else if(state==='intro'){introTick(dt);hudUpdate()}
   else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);flingTick(sdt);brkTick(sdt);gooTick(sdt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
-  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();if(RIP)ripRender(dt);else R.render(scene,cam);
+  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();imCull();if(RIP)ripRender(dt);else R.render(scene,cam);
 }
 applyCtl();helpKeys();resetU();buildLevel('ruins');renderMenu();buildMech();applyQuality();goHome();requestAnimationFrame(loop);acBoot(tutWelcome);
 // before a big download (first visit, or many models changed) ask first: on mobile data it costs the player's data plan
