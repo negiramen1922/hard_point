@@ -1565,3 +1565,23 @@ Finish: glossy dark olive-green shell with a darker green-black rim and darker s
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型殻虫のお腹の口（別パーツ）v1（Tripo の殻虫 `ooshell` にはクチバシが出なかった（ユーザー「やっぱクチバシはなかったですね」）→ お腹の口だけを別パーツで作る。ユーザー「四方向からキバのびるかたちがいい」：唇の輪の前後左右から1本ずつ、計4本の鉤形のキバが内側へ曲がって、閉じると先が真ん中で合わさる。玉を吐くときは花びらのように外へ開き、間から酸の玉が出る。図形 `oo_shellmouth_blockout.png`（閉じ）・`oo_shellmouth_open_blockout.png`（開き）。Tripo 用は閉じた形（左上）。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art sheet of ONE creature body part on its own: the mouth on the underside of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living part: chitin and soft tissue only, nothing artificial. The part is shown on its own, standing upright on a flat base as if the belly were the ground, with the fangs pointing UP. 2x2 grid on plain white background, same part, same scale in all four views: top-left = CLOSED mouth, side view; top-right = CLOSED mouth, seen from above at a 3/4 angle; bottom-left = OPEN mouth spitting, side view; bottom-right = OPEN mouth spitting, seen from above at a 3/4 angle. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Design (keep every part simple, smooth and readable):
+- Base: a round, flat, slightly domed patch of pale beige soft belly, wider than the mouth. This is only the piece of belly the mouth sits in.
+- Lip: in the middle of the patch, a thick, smooth, rounded ring of soft fleshy lip (like a short, fat donut), with a dark hole in its middle.
+- Fangs: exactly FOUR fangs, one growing from each side of the lip ring (front, back, left and right), evenly spaced. Each fang is a hard, dark, glossy, curved hook, thick at its root on the lip ring and narrowing to a sharp tip, curving up and INWARD toward the middle, like four claws of a grabber or the four mandibles of a squid-like beak.
+- CLOSED: the four fangs curve in so that their four tips meet and touch at one point above the middle of the hole, forming a low, pointed, four-sided dome of fangs over the mouth, like a closed flower bud. A faint yellow-green acid glow shows in the gaps between the fangs at their roots.
+- OPEN (spitting): the same four fangs have folded OUTWARD from their roots, spread wide apart like the petals of an opening flower, so the mouth hole is uncovered. A glowing yellow-green acid ball is coming out of the hole and floats just above it, between the open fangs, with one or two small glowing drops.
+
+Avoid: more or fewer than four fangs, teeth inside the hole, a tongue, eyes, a face, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping goo, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, small spikes, ragged flaps, tentacles.
+
+Finish: pale beige soft belly patch; muted brown lip ring; very dark brown-black glossy fangs; glow color is yellow-green (the acid in the hole, the acid ball). NO orange glow, NO cyan or blue. Strong, simple silhouette.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
