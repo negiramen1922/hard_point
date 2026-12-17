@@ -1469,3 +1469,27 @@ Every part has a clear white margin: nothing may touch the edge of the image or 
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 殻にこもる虫 v1（オオモノ・DEAD CITY 追加案。地面を歩き、殻にこもると固い。ひっくり返るとお腹のクチバシから酸を連射＝口が弱点。図形 `oo_shellbug_blockout.png`（歩く姿）。Tripo 用は歩く姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside and the mouth are visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: one big, round, high dome shell, like a giant tortoise shell or a huge pill bug seen from above, slightly longer than it is wide. Around the bottom of the dome runs a thick, rounded rim that sticks out a little all the way around. It walks: the body stands on six legs that come out from under the rim, so there is a clear gap between the rim and the ground.
+
+Design (keep every part simple, smooth and readable):
+- Shell: very smooth, glossy and rounded, made of a few big plates with only three or four soft grooves running across it from side to side. No spikes, no bumps.
+- Head: small and round, poking out from under the front of the rim, with two small glowing yellow eyes. No antennae.
+- Legs: six slender insect legs, three on each side, each bending out to a high knee and then down to a pointed tip, with smooth segments and rounded joints.
+- Underside: a flat, pale, soft belly plate fills the whole area inside the rim.
+- Mouth (the weak point, it spits acid): in the middle of the belly, a hard hooked beak like a squid's beak peeks out downward from under the shell: two dark, glossy, curved jaws, the front one bigger and hooking back over the smaller back one. Around the beak is a thick ring of soft fleshy lip, and a yellow-green acid glow shines between the two jaws.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: wings, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes, saucer or vehicle look), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, tentacles.
+
+Finish: glossy dark olive-green shell with a darker green-black rim and darker seams; dark olive-brown legs; pale beige soft belly; muted brown lip ring; very dark brown-black glossy beak. Glow color is yellow-green (between the jaws of the beak); the two eyes are pale yellow. NO orange glow, NO cyan or blue. Strong, simple, round silhouette that reads from far away: a big round shell on six legs.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
