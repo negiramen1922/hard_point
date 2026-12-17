@@ -9611,7 +9611,7 @@ let last=performance.now();
    everything else (bullets, sparks, boss effects) is copied: its geometry, material and texture are written into the replay. */
 const RP_HZ=20,RP_VER=1;
 const RPS={rec:null,last:null,v:null,quiet:0};
-const rpOk=()=>!(WIP.replay&&!window.HP_TEST);
+/* replay switched off for now (test version too): recording a long fight cost hundreds of MB on phones. The code stays; set RP_OFF=false to bring it back */const RP_OFF=true;const rpOk=()=>!RP_OFF&&!(WIP.replay&&!window.HP_TEST);
 function rpCtx(){return{MAP,stage,DIF,BK:BK_OVR,ph:phase,ab:arenaBoss,sub,wave}}
 function rpSetCtx(c){MAP=c.MAP;stage=c.stage;DIF=c.DIF;BK_OVR=c.BK;phase=c.ph;arenaBoss=c.ab;sub=c.sub;wave=c.wave}
 const RP_SLOTS=['map','emissiveMap','alphaMap','normalMap','bumpMap','lightMap','aoMap','specularMap','envMap'];
@@ -9640,7 +9640,7 @@ class RpTrack{constructor(w,eps){this.w=w;this.eps=eps;this.fr=new RpBuf(Uint32A
     this.lf=f;this.last.set(a)}
   out(){const v=this.v.get();if(this.w===4){const q=new Int16Array(v.length);for(let i=0;i<v.length;i++)q[i]=Math.round(Math.max(-1,Math.min(1,v[i]))*32767);return{f:rpArr(this.fr.get()),v:rpArr(q),q:1}}return{f:rpArr(this.fr.get()),v:rpArr(this.v.get())}}}
 const _rpa3=new Float32Array(3),_rpa4=new Float32Array(4);
-function rpNewRec(R,o,id){const r={id,o,par:-2,vis:null,P:new RpTrack(3,.008),Q:new RpTrack(4,.003),S:new RpTrack(3,.004),V:new RpBuf(Uint32Array),st:0,dead:false};R.obj.set(o,r);R.recs.push(r);return r}
+function rpNewRec(R,o,id){const r={id,par:-2,vis:null,P:new RpTrack(3,.008),Q:new RpTrack(4,.003),S:new RpTrack(3,.004),V:new RpBuf(Uint32Array),st:0,dead:false};R.obj.set(o,r);R.recs.push(r);return r}
 /* ---------- resources (geometry / material / texture): written once, the first time an object uses them ---------- */
 /* the game's own caches (prop / weapon models and their materials) are referred to by name: the viewer has them too */
 const RPC={n:-1,g:new Map(),m:new Map(),t:new Map()};
@@ -9678,8 +9678,8 @@ function rpMatDef(R,m){let id=R.mat.get(m);if(id!=null)return id;id=R.matN++;R.m
 /* uniforms a material changes over time: shader uniforms, the rig values (ru) and any {value} kept in userData */
 function rpUniList(m){const L=[];const add=(o,p)=>{for(const k in o){const u=o[k];if(u&&typeof u==='object'&&'value'in u&&(typeof u.value==='number'||(u.value&&(u.value.isColor||u.value.isVector2||u.value.isVector3))))L.push([p+k,u])}};
   if(m.isShaderMaterial)add(m.uniforms,'');if(m.userData)for(const k in m.userData){const v=m.userData[k];if(v&&typeof v==='object'){if('value'in v&&typeof v.value==='number')L.push(['@'+k,v]);else add(v,'@'+k+'.')}}return L}
-function rpDynAdd(R,d){R.dyn.push(d);R.dynW.set(d.g,d)}
-function rpMatWatch(R,m,id){const w={m,id,u:rpUniList(m),last:''};R.mats.push(w);R.matW.set(m,w)}
+function rpDynAdd(R,d){R.dynW.set(d.g,d)}
+function rpMatWatch(R,m,id){const w={m,id,u:rpUniList(m),last:''};R.matW.set(m,w)}
 function rpMatState(w){/* numbers rounded without building strings (this runs for every recorded material on every sample) */const m=w.m,r3=x=>Math.round(x*1e3)/1e3,r4=x=>Math.round(x*1e4)/1e4,a=[m.visible?1:0,r3(m.opacity??1)];for(const k of['color','emissive'])if(m[k]&&m[k].isColor)a.push(r3(m[k].r),r3(m[k].g),r3(m[k].b));if(m.emissiveIntensity!=null)a.push(r3(m.emissiveIntensity));
   if(m.map&&m.map.isTexture)a.push(r4(m.map.offset.x),r4(m.map.offset.y),r4(m.map.repeat.x),r4(m.map.repeat.y));if(m.size!=null)a.push(r3(m.size));
   for(const [,u] of w.u){const v=u.value;if(typeof v==='number')a.push(r4(v));else if(v.isColor)a.push(r3(v.r),r3(v.g),r3(v.b));else for(const x of v.toArray())a.push(r3(x))}return a}
@@ -9699,7 +9699,7 @@ const _rpm=new THREE.Matrix4(),_rpP=new THREE.Vector3(),_rpQ=new THREE.Quaternio
 function rpInstPack(o){const n=o.count,a=o.instanceMatrix.array,q=new Int16Array(n*8);for(let i=0;i<n;i++){_rpm.fromArray(a,i*16);_rpm.decompose(_rpP,_rpQ,_rpS);const k=i*8,c=x=>Math.max(-32767,Math.min(32767,Math.round(x)));q[k]=c(_rpP.x*64);q[k+1]=c(_rpP.y*64);q[k+2]=c(_rpP.z*64);q[k+3]=c(_rpQ.x*32767);q[k+4]=c(_rpQ.y*32767);q[k+5]=c(_rpQ.z*32767);q[k+6]=c(_rpQ.w*32767);q[k+7]=c((_rpS.x+_rpS.y+_rpS.z)/3*512)}return rpArr(q)}
 function rpInstSet(o,n,d){const q=rpUnArr(d);n=Math.min(n,o.instanceMatrix.count,q.length/8|0);for(let i=0;i<n;i++){const k=i*8,s=q[k+7]/512;_rpP.set(q[k]/64,q[k+1]/64,q[k+2]/64);_rpQ.set(q[k+3],q[k+4],q[k+5],q[k+6]).normalize();_rpS.set(s,s,s);_rpm.compose(_rpP,_rpQ,_rpS);_rpm.toArray(o.instanceMatrix.array,i*16)}o.count=n;o.instanceMatrix.needsUpdate=true}
 function rpStart(){RPS.rec=null;if(!rpOk()||TUT||TEST||demo)return;
-  const R=RPS.rec={f:-1,clk:0,id:1,obj:new Map(),recs:[],ev:[],tex:new Map(),geo:new Map(),mat:new Map(),matW:new Map(),dynW:new Map(),act:new Set(),mSeen:[],dSeen:[],texN:0,geoN:0,matN:0,aGeo:new Map(),aMat:new Map(),aTex:new Map(),mats:[],dyn:[],base:new Map(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
+  const R=RPS.rec={f:-1,clk:0,id:1,/* keyed weakly: the recorder must not keep killed enemies' meshes, geometries and materials alive (it used to: about +45 MB a minute of fighting) */obj:new WeakMap(),recs:[],ev:[],tex:new WeakMap(),geo:new WeakMap(),mat:new WeakMap(),matW:new WeakMap(),dynW:new WeakMap(),act:new Set(),mSeen:[],dSeen:[],texN:0,geoN:0,matN:0,aGeo:new WeakMap(),aMat:new WeakMap(),aTex:new WeakMap(),base:new WeakMap(),lights:[],hud:'',env:'',cam:{P:new RpTrack(3,.003),Q:new RpTrack(4,.001)},fov:0,snd:[],t0:Date.now(),c0:rpCtx(),cfg:JSON.parse(JSON.stringify(cfg)),first:true};
   scene.traverse(o=>{if(o===scene)return;if(o.isLight&&o.parent===scene){R.lights.push({o,k:o.type,P:new RpTrack(3,.01),last:''});return}R.base.set(o,{p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone(),v:o.visible,m:o.matrix.clone()})})}
 function rpVisW(o){for(let q=o;q&&q!==scene;q=q.parent)if(!q.visible)return false;return true}
 /* one recorded frame */
@@ -9710,7 +9710,7 @@ function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);R.mSeen.length=
     if(!r){const b=R.base.get(c);if(b){const same=c.visible===b.v&&c.position.equals(b.p)&&c.quaternion.equals(b.q)&&c.scale.equals(b.s)&&(c.matrixAutoUpdate||c.matrix.equals(b.m));
         if(same&&!(R.first&&c.visible&&(c.isMesh||c.isSprite||c.isPoints||c.isLine)&&rpVisW(c))){visit(c);continue}}
       r=rpDefObj(R,c)}
-    if(r.dead)continue;r.st=st;R.act.add(r);const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
+    if(r.dead)continue;r.st=st;R.act.add(r);if(c.isInstancedMesh)r.inst=c;const pid=par===scene?0:(R.obj.get(par)||{}).id||0;if(r.par!==pid){r.par=pid;R.ev.push([f,'P',r.id,pid])}
     if(!c.visible&&r.vis===false){/* hidden now and at the last sample (pooled effects…): nothing of it or under it is drawn, so only keep its recorded children alive; they are read again once it shows */mark(c);continue}
     const o=c;let pp=o.position,qq=o.quaternion,ss=o.scale;if(!o.matrixAutoUpdate){/* placed by its matrix (blob shadows…): read the matrix */o.matrix.decompose(_rpP,_rpQ,_rpS);pp=_rpP;qq=_rpQ;ss=_rpS}
     _rpa3[0]=pp.x;_rpa3[1]=pp.y;_rpa3[2]=pp.z;r.P.feed(f,_rpa3);
@@ -9724,7 +9724,7 @@ function rpSample(R){R.f++;const f=R.f,st=++R.stamp||(R.stamp=1);R.mSeen.length=
     visit(c)}};
   visit(scene);R.first=false;
   /* only what was seen last sample is checked (all the objects and materials ever recorded used to be walked every sample: every killed enemy left its own material behind, and a long fight got slower and slower) */
-  for(const r of R.act)if(r.st!==st){if(!r.dead&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}R.act.delete(r)}
+  for(const r of R.act)if(r.st!==st){if(!r.dead&&r.st>0&&r.par!==-1){r.par=-1;R.ev.push([f,'P',r.id,-1])}r.inst=null;R.act.delete(r)}
   for(const w of R.mSeen){const a=rpMatState(w),l=w.last;let same=!!l&&l.length===a.length;if(same)for(let i=0;i<a.length;i++)if(a[i]!==l[i]){same=false;break}if(!same){w.last=a;R.ev.push([f,'m',w.id,a])}}
   for(const d of R.dSeen){let ch=null;for(const k in d.g.attributes){const at=d.g.attributes[k];if(at.version!==d.ver[k]){d.ver[k]=at.version;if(at.array.byteLength<4e5)(ch=ch||{})[k]=rpArr(at.array)}}const dr=d.g.drawRange.start+','+d.g.drawRange.count;if(dr!==d.dr){d.dr=dr;(ch=ch||{}).dr=[d.g.drawRange.start,d.g.drawRange.count]}if(ch)R.ev.push([f,'u',d.id,ch])}
   for(const L of R.lights){const o=L.o;_rpa3[0]=o.position.x;_rpa3[1]=o.position.y;_rpa3[2]=o.position.z;L.P.feed(f,_rpa3);const s=o.intensity.toFixed(3)+','+o.color.getHex()+','+(o.visible?1:0);if(s!==L.last){L.last=s;R.ev.push([f,'l',R.lights.indexOf(L),o.intensity,o.color.getHex(),o.visible?1:0])}}
