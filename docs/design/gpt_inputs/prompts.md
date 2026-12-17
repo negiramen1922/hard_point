@@ -1456,3 +1456,16 @@ Finish: dark teal-green shell and legs, dark violet-black joints and underside, 
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Ullr v2（v1 の GPT `gemini/oo_ullr_v1_gpt.webp` は首と頭が1本の管（ホース）になって顔に見えない（ユーザー「顔がちょっと？」）→ 首を短く太く、くさび形の硬い頭）— 2026-12-17
+添付：`gemini/oo_ullr_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien stilt-legged creature. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same four long legs, the same armored body shell, the same pale sac with glowing cyan bands and the glowing cyan bulb underneath, the same colors.
+
+Only change the neck and head. Now they look like one long thin tube, like a hose, and do not read as a head. Make the neck SHORT and THICK. On it sits a clear, hard, armored HEAD, wider than the neck, shaped like a wedge or an arrowhead pointing forward, like the head of a mantis or a beetle. Two glowing yellow eyes sit on the left and right sides of the head, clearly visible from the front. The front of the head narrows into a short pointed snout with the round glowing cyan lens (the beam emitter) at its tip. The head points forward. From the front, it should read clearly as a face looking at the viewer.
+
+Every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
