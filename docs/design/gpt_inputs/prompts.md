@@ -1269,3 +1269,26 @@ Finish: olive-green glossy chitin with darker olive in the seams, dark purple-bl
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 巻きつくムカデ v1（オオモノ・DEAD CITY 追加案。後ろが弱点：お尻の光る玉と、後ろに伸びて光る尾脚。図形 `oo_centipede_blockout.png`。大型Muspel の流れにならって文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien centipede creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a long, low centipede, about 6 times as long as it is wide, lying almost flat on the ground in a gentle S-curve, with the head and the first segment lifted slightly. 11 body segments in a row: the head at the front, 9 body segments, and the tail segment at the back. The body is widest in the middle and a little narrower toward both ends. Each body segment has ONE pair of thick legs that go out to the sides and then bend down to the ground, so the legs reach out about half the body width on each side.
+
+Design (keep every part simple, smooth and readable):
+- Body segments: each one is a broad, smooth, glossy back plate that overhangs the sides of the body like a wide shield, with clean rounded edges, over a softer rounded body. The plates overlap slightly from front to back. The underside is a paler, smoother belly.
+- Legs: thick and strong, 2 smooth segments each (an upper part going out sideways, a lower part going down), a rounded joint between them and a single hooked tip. All legs similar.
+- Head (front, armored, NOT the weak point): a hard, dark helmet plate that is wider than the body, two small glowing eyes on the front, two thin bent antennae pointing forward, and under the head two big curved poison fangs that close toward each other like pincers.
+- Tail (back, THE WEAK POINT): the last pair of legs is very long and reaches backward and upward like a second pair of antennae (a fake head). They are thick at the base and their outer half glows bright magenta-pink, with a few small dark knobs along them. At the very end of the body, between these two tail legs, sits ONE big round glowing orb of magenta-pink light, about as wide as half the body, held in a smooth cup of shell, clearly looking like something you can shoot and break. A few small glowing round pores on the top of the last segment around it.
+
+The creature is an invertebrate (centipede / arthropod). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, too many thin legs.
+
+Finish: glossy chitin in dusty purple-mauve, alternating slightly lighter and darker from segment to segment, darker purple in the seams; pale beige-pink belly; dark purple-brown legs; a dark, almost black-purple head; dark red fangs. Glow color is magenta-pink (tail orb, outer half of the tail legs, pores) and purple (eyes). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away; the glowing tail must stand out more than anything else.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
