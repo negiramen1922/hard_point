@@ -71,7 +71,7 @@
    | `tools/wp-frame.py` | 武器：ゲームの武器の座標（銃口 +z、z -1〜0）に置き直し、動く部品を箱で切り出す。`rc`（r を測る軸をずらす）・`more`（箱を足す）・`cyl`（斜めの円柱で切る＝タンク） | 作り直した武器11本（設定は 4 章）、Ion・Nova（`docs/design/tripo/<名前>_v1_parts.json`） |
    | `tools/design/cut-box.py`・`tools/design/cap-holes.py` | Tripo が作った余計な部分（箱の中の三角形）を消し、あいた穴を1色でふさぐ。できた json は `creature-model.py` にそのまま渡せる | 大型Ullr の背中にできた2つ目の頭 `"-0.16,0.16,0.72,1.01,-0.62,-0.05"`、ふた `"-0.4,0.4,0.6,1.1,-0.8,0.2" "0.15,0.6,-0.45"` → `docs/design/tripo/oo_ullr_v1_fixed.json` |
    | `tools/split-box.py` | 箱の中の三角形を別部品に（扉・ビーコンなど） | Phantom のビーコン `body bcn -0.1,0.1,0.44,1,-0.45,-0.2 0,0.44,-0.33` |
-5. 光らせる：`python3 tools/add-glow.py <json> amber|red|cyan|blue 1.2`（光の色は下の表）。GPT が水色で描いたライトは、先にテクスチャをアンバーに塗り替える（Vanguard v6 でやった）
+5. 光らせる：`python3 tools/add-glow.py <json> amber|red|cyan|blue|lime|magenta 1.2`（光の色は下の表）。GPT が水色で描いたライトは、先にテクスチャをアンバーに塗り替える（Vanguard v6 でやった）
 6. 軽量化（**1回だけ**。もう一度かけると画質が落ちる）：作業フォルダに新しいファイルだけを置いて `python3 tools/compress-models.py <作業フォルダ> <出力フォルダ> 80 80` → `models/` へコピー
 7. `index.html` に登録：`MODEL_ALL`、`WIP_MODELS`（フラグ → id）、`PAINT_IDS`、`const WIP` にフラグ `xxx2Model:true`
 8. コードを書く：ボディは `xxxSculpt(n)` で古い形を隠してモデルを足す（`VG2` などの定数に 大きさ・高さ・武器の位置）。ドライブは脚のビルダーで関節の位置を合わせ、腰の高さを返す。`HP_TEST&&WIP.xxx2Model&&MD.w_xxx2` のときだけ新しいモデルを使う
