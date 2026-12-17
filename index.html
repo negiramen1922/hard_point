@@ -4001,7 +4001,7 @@ snip:`float w=rig.x,c=uG+rig.y*6.2832,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cn*.14*uR;transformed.y+=cn*.04*uR+cn*.02*uK*sin(uT*40.);`,
 /* big Ullr: the snip rig plus its sac (found by position: the hanging part under the belly) swelling with uP (0..1) before the beam */
 ullr:`{float sy=position.y,sm=(1.-smoothstep(.38,.5,sy))*smoothstep(-.05,.12,sy)*(1.-smoothstep(.3,.46,length(position.xz-vec2(0.,-.11)))),k=uP*sm;
- transformed.x*=1.+.75*k;transformed.z=-.11+(transformed.z+.11)*(1.+.75*k);transformed.y=.28+(transformed.y-.28)*(1.+.55*k)-.07*k;}
+ transformed.x*=1.+1.05*k;transformed.z=-.11+(transformed.z+.11)*(1.+1.05*k);transformed.y=.28+(transformed.y-.28)*(1.+.8*k)-.1*k;}
 float w=rig.x,c=uG+rig.y*6.2832,cn=rig.w,b=1.-w,sw=max(0.,sin(c));
  transformed.z-=cos(c)*.2*uA*w;transformed.y+=sw*.17*uA*w*w;transformed.y+=b*(abs(sin(uG))*.02*uA+sin(uT*1.4)*.008);
  transformed.z-=cn*.14*uR;transformed.y+=cn*.04*uR+cn*.02*uK*sin(uT*40.);`,
@@ -4166,7 +4166,7 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
    path are crushed, a building or the arena edge breaks it (a breakable building goes down with it). After spitting it is out of breath:
    it stops, opens its shell and wings for 4.5 s and shows the glowing back (CHANCE). Only the back takes damage, and only while open
    (not from in front of it). Closed and open are two models (oorock / oorocko) swapped like the big Huginn's */
-const RK_R=2.6,RK_V=22,RK_L=110,RK_IN=1.8,RK_OPEN=4.5,RK_CD=4,RKS=[];let rkGeo=null,rkMat=null;
+const RK_R=4.2,RK_V=22,RK_L=110,RK_IN=1.8,RK_OPEN=4.5,RK_CD=4,RKS=[];let rkGeo=null,rkMat=null;
 function makeRockb(){const q=makeSculpt('oorock',7.5,'bug',0);if(!q)return null;q.s=1.6;const cl=q.mdl.children[0],g=meshData('oorocko');
   if(g){const m2=sculptMat(g,'bug',q.ru);q.mat3.userData.tw=m2;const op=new THREE.Mesh(g,m2);op.scale.copy(cl.scale);op.visible=false;q.mdl.add(op);crwReg(op,'bug');q.ex={cl,op}}return q}
 function rkOpen(e,on){const X=e.ex;if(X&&X.op){X.op.visible=!!on;X.cl.visible=!on}}
@@ -5134,7 +5134,9 @@ function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
    (radius 5, 14 s, 35/s; all its pools dry up when it dies). The bomb is its own target the whole time ('oosac', can be locked on):
    burst it and it goes off on the big Muspel, killing it outright, and every small alien within 9 m dies with it (the player is not hurt).
    Killing the big Muspel while it inflates sets the bomb off the same way. Its body takes nothing (ooArm) */
-const SAC=[],SAC_T=3.2,SAC_HP=240;const hitList=()=>SAC.length?SAC.concat(enemies):enemies;
+const SAC=[],SAC_T=3.2,SAC_HP=240;
+/* 2026-12-17 (user: the ball, the hit area and the pool did not match): the bomb grows to OO_BR, the same ball flies, and the red circle, the blast and the acid pool all have radius OO_BLR */
+const OO_BR=3.8,OO_BLR=9;let ooBallG=null,ooBallM=null;function ooBall(){if(!ooBallG){ooBallG=new THREE.SphereGeometry(OO_BR,20,14);ooBallM=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x5ab010,transparent:true,opacity:.92})}return new THREE.Mesh(ooBallG,ooBallM)}const hitList=()=>SAC.length?SAC.concat(enemies):enemies;
 /* a shot that reaches the big Muspel's body and would go on to its bomb (sitting in the body's hit sphere) hits the bomb */const _sq=new V(),_se=new V();function sacThru(p0,p1,m){for(const q of SAC){const o=q.own;if(q.hid||!o||!enemies.includes(o))continue;if(!segHit(p0,p1,o.m.position,o.r+m))continue;_sq.subVectors(p1,p0);const L=_sq.length()||1;_se.copy(p0).addScaledVector(_sq,(L+2*o.r+q.r)/L);if(segHit(p0,_se,q.m.position,q.r+m))return q}return null}
 function makeSac(){const root=new THREE.Group(),mt=new THREE.MeshLambertMaterial({color:0xa8f040,emissive:0x3a8a00,transparent:true,opacity:.9}),b=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),mt);root.add(b);
   const c=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshBasicMaterial({color:0xeaffb0}));root.add(c);return{root,legs:[],cy:3,s:1,mt,ball:b}}
@@ -5145,14 +5147,14 @@ function ooBomb(e,p,d,dt){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
   const sc=e.bmb&&e.bmb.e;if(sc){const u=Math.min(1,(e.bmb.t+=dt)/SAC_T);if(e.ru)e.ru.uC.value=Math.min(1,e.ru.uC.value+dt*5);e.m.lookAt(P.pos.x,p.y,P.pos.z);
     if((e.bmb.bt-=dt)<=0){e.bmb.bt=.42-u*.3;play('bup',{...sp(p,.55+u*.45),rate:.45+u*1.2})}
     if(u>=1){const fm=sacHead(e,sc.sr,new V()),ax=P.pos.x+P.vel.x*.9,az=P.pos.z+P.vel.z*.9,to=new V(ax,0,az),r=Math.hypot(ax,az);if(r>ARENA-4)to.multiplyScalar((ARENA-4)/r);
-      e.bmb=null;sacGone(sc);lobShell(fm,to,'大型Muspelの酸の爆弾',{T:1.5,R:7.5,dmg:150,h:16,sz:5,bs:5,pool:[5,14,35,'大型Muspelの酸の池',0],own:e});SFX.enemyShot(fm,'spit');play('eMortar',sp(p,1.1,.2));e.bt=6+rnd()*2}
+      e.bmb=null;sacGone(sc);lobShell(fm,to,'大型Muspelの酸の爆弾',{T:1.5,R:OO_BLR,dmg:150,h:16,mesh:ooBall,bs:6,pool:[OO_BLR,14,35,'大型Muspelの酸の池',0],own:e});SFX.enemyShot(fm,'spit');play('eMortar',sp(p,1.1,.2));e.bt=6+rnd()*2}
     return true}
   if(e.ru)e.ru.uC.value=Math.max(0,e.ru.uC.value-dt*3);
   e.bt-=dt;if(e.bt<=0&&d<60){spawn('oosac',p.clone());const s=enemies[enemies.length-1];s.mat=0;s.own=e;s.sr=.5;s.m.scale.setScalar(1);SAC.push(s);e.bmb={t:0,bt:0,e:s};sacTick(s,0);
     if(!e.bmbN){e.bmbN=1;mimi('大型Muspel が背中で爆弾をふくらませています！ 爆弾を撃って！')}return true}
   return false}
 function sacTick(s,dt){const o=s.own,p=s.m.position;if(!o||!enemies.includes(o)||!o.bmb||o.bmb.e!==s){sacGone(s);return}if(s.hp<=0){kill(s);return}
-  const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.6+u*2.4;sacHead(o,r,p);s.y=p.y;s.r=r+.4;
+  const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.8+u*(OO_BR-.8);sacHead(o,r,p);s.y=p.y;s.r=r+.4;
   const w=1+Math.sin(now*(6+u*14))*.04*(.3+u);s.ball.scale.set(r*w,r/w,r*w);s.m.children[1].scale.setScalar(r*(.35+.25*Math.abs(Math.sin(now*9))));
   s.flash-=dt;s.mt.emissive.setHex(s.flash>0?0xc0ffa0:u>.8&&Math.sin(now*30)>0?0x9adf20:0x3a8a00)}
 function sacGone(s){const i=enemies.indexOf(s);if(i>=0)enemies.splice(i,1);const j=SAC.indexOf(s);if(j>=0)SAC.splice(j,1);if(lockT===s)lockT=null;if(LKM===s)LKM=null;scene.remove(s.m)}
@@ -6108,7 +6110,7 @@ function bossBeam(e,p,d,dt){
 const _pv2=new V();
 const shells=[];
 const rockG=new THREE.DodecahedronGeometry(1,0),rockMt=new THREE.MeshLambertMaterial({color:0x6e4e34});
-function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava||o.ore==='o'||o.gch?'org':o.ice||o.ore==='b'?'cyan':'grn']);m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,bomb:o.bomb,ore:o.ore,gch:o.gch,ice:o.ice,pool:o.pool,own:o.own,bs:o.bs,warn:makeWarn(to,o.R||5)})}
+function lobShell(from,to,by,o){o=o||{};if(P.clk){to=to.clone();to.x+=(rnd()-.5)*26;to.z+=(rnd()-.5)*26}const m=o.mesh?o.mesh():o.rock?new THREE.Mesh(rockG,rockMt):new THREE.Sprite((atkOf(by)==='KN'?ebHE:atkOf(by)==='EN'?ebEN:ebMats)[o.lava||o.ore==='o'||o.gch?'org':o.ice||o.ore==='b'?'cyan':'grn']);if(!o.mesh)m.scale.setScalar(o.sz||(o.lava?3.6:2.4));m.position.copy(from);scene.add(m);shells.push({m,by,from:from.clone().setY(from.y+1.5),to,t:0,T:o.T||1.7,R:o.R||5,dmg:o.dmg||150,h:o.h||22,lava:o.lava,rock:o.rock,bomb:o.bomb,ore:o.ore,gch:o.gch,ice:o.ice,pool:o.pool,own:o.own,bs:o.bs,warn:makeWarn(to,o.R||5)})}
 function updateShells(dt){for(let i=shells.length-1;i>=0;i--){const q=shells[i];q.t+=dt;const u=Math.min(1,q.t/q.T);q.m.position.set(q.from.x+(q.to.x-q.from.x)*u,q.from.y*(1-u)+4*q.h*u*(1-u),q.from.z+(q.to.z-q.from.z)*u);
   if(q.rock){q.m.rotation.x+=dt*6;q.m.rotation.y+=dt*4}if(rnd()<(q.lava?.9:.5))puff(q.m.position,q.lava||q.rock?1:.5,q.lava?0x2a2220:q.rock?0x9a7048:0x5a4a3a,.2);const W=q.warn.userData;W.inner.scale.setScalar(Math.max(.02,1-u));W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*(8+u*14)));
   if(u>=1){scene.remove(q.m);dropWarn(q.warn);shells.splice(i,1);if(q.bomb)nidBomb(q.to.x,q.to.z);const c=new V(q.to.x,.8,q.to.z);if(!q.gch)explode(c,q.bs||(q.lava?3:q.rock?2.6:2.2),false,!q.lava&&!q.rock&&!q.ice);if(q.ice)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*5,.5,c.z+(rnd()-.5)*5),1.4,0xe8f2f8,1.5);if(q.rock)for(let k=0;k<6;k++)puff(t3.set(c.x+(rnd()-.5)*6,.5,c.z+(rnd()-.5)*6),1.8,0x9a7048,1.5);if(q.lava)for(let k=0;k<5;k++)spark(c,3,12);if(q.pool){addPool(c.x,c.z,q.pool[0],q.pool[1],q.pool[2],q.pool[3],q.pool[4]!==undefined?q.pool[4]:0xff6a1a);if(q.own)HZ[HZ.length-1].own=q.own}if(q.ore)oreRock(q.to.x,q.to.z,q.ore);else if(q.gch)gchPlace(q.to.x,q.to.z);else propsAoe(c,q.R,300);const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<q.R+.5&&P.y<4){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(q.dmg*(1-dd/(q.R+2)),t2,P.pos.clone().setY(2),q.by||'Muspelの迫撃弾',1)}}}}
@@ -9032,14 +9034,16 @@ let TKF=0;function update(dt){TKF++;
       if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);
       if(e.ru){const ct=e.cd<.7&&d<75?1:0;e.ru.uC.value+=(ct-e.ru.uC.value)*Math.min(1,dt*(ct?6:2.5))}
       if(e.cd<=0&&d<75){e.cd=3.8+rnd()*1.5;const to=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);let from=p;if(e.muz){e.muz.getWorldPosition(t3);from=t3.clone();/* a soft green mist puffs out of the turret's muzzle on top of its back */for(let k=0;k<8;k++)puff(t2.set(from.x+(rnd()-.5)*1,from.y+rnd()*1.4,from.z+(rnd()-.5)*1),1.2+rnd()*1.2,k<4?0x8fdc5a:0x6aa84a,1.5+rnd()*2);spark(from,4,8);if(e.ru)e.ru.uR.value=1}lobShell(from,to);play('eMortar',sp(p,1.1,.2))}}}
-    else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);/* big Ullr: the sac swells all through the aim, then empties while the beam pours out */if(e.oo&&e.ru){const k=e.aim>0?Math.pow(Math.max(0,1-e.aim/2.3),1.4):e.bmT>0?Math.min(1,e.bmT/1.6):0;e.ru.uP.value+=(k-e.ru.uP.value)*Math.min(1,dt*(e.bmT>0?3:8));if(e.aim>0&&rnd()<.5){e.m.getWorldPosition(t3);t3.y-=1;puff(t3.set(t3.x+(rnd()-.5)*12,t3.y-6-rnd()*4,t3.z+(rnd()-.5)*12),.9,0x7fe8ff,.6)}}const O=e.oo,want=O?(d>105?1:d<70?-1:0):d>62?1:d<42?-1:0;if(!e.aim&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0))e.cd-=dt;
+    else if(e.type==='sniper'){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*3);/* big Ullr: the sac swells all through the aim, then empties while the beam pours out */if(e.oo&&e.ru){/* 2026-12-17 (user: hard to tell when it fires): swells through the wind-up, throbs fast while the line is locked, and squeezes flat the moment the beam comes out */const k=e.aim>0?(e.aim<.55?.95+.12*Math.sin(now*38):Math.pow(Math.max(0,1-(e.aim-.55)/1.75),1.3)):e.bmT>0?.45*Math.min(1,e.bmT/2):0;e.ru.uP.value+=(k-e.ru.uP.value)*Math.min(1,dt*(e.bmT>0?14:e.aim<.55?20:8));if(e.aim>0&&rnd()<.5){e.m.getWorldPosition(t3);t3.y-=1;puff(t3.set(t3.x+(rnd()-.5)*12,t3.y-6-rnd()*4,t3.z+(rnd()-.5)*12),.9,0x7fe8ff,.6)}}const O=e.oo,want=O?(d>105?1:d<70?-1:0):d>62?1:d<42?-1:0;if(!e.aim&&!(e.trk>0)&&!(e.bmT>0))p.addScaledVector(want>0?md:tv,want*e.spd*dt);if(!(e.bmT>0)&&!(e.trk>0))e.cd-=dt;
       /* the big Ullr stands taller than the buildings: it sights from its muzzle, reaches 130 m, but cannot aim down at anyone within 16 m of its feet */
-      if(!e.aim&&e.cd<=0&&d<(O?130:85)&&!(O&&d<16)){let o3;if(O&&e.muz){e.muz.getWorldPosition(t3);o3=t3}else o3=t3.set(p.x,p.y+1,p.z);tv.set(P.pos.x-o3.x,P.y+1.6-o3.y,P.pos.z-o3.z);const dl=tv.length();tv.normalize();let ok2=beamLen(o3,tv,dl)>=dl-.5;if(ok2){e.aim=O?2.3:1.7;play('blip',{v:.5*att(p),rate:O?1.4:2})}else e.cd=.8}
-      if(e.aim){e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+4);if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
-        /* tracking: a thin pale red line. last .55 s (locked): it thickens and deepens to a dark red and blinks faster and faster until the shot */const k=e.aim<.55?Math.min(1,(.55-e.aim)/.45):0;e.laser.visible=k===0||Math.sin((.55-e.aim)*(18+40*k))>-.2;e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=.04+.08*k;e.laser.scale.set(w,len,w);e.laser.material.opacity=.55+.45*k;e.laser.material.color.setRGB(1-.3*k,.2-.15*k,.12-.1*k)
-        if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(e.oo?.9:.5,p);if(e.oo)shake=Math.max(shake,.3)}}
+      if(!e.aim&&!(e.trk>0)&&e.cd<=0&&d<(O?130:85)&&!(O&&d<16)){let o3;if(O&&e.muz){e.muz.getWorldPosition(t3);o3=t3}else o3=t3.set(p.x,p.y+1,p.z);tv.set(P.pos.x-o3.x,P.y+1.6-o3.y,P.pos.z-o3.z);const dl=tv.length();tv.normalize();let ok2=beamLen(o3,tv,dl)>=dl-.5;if(ok2){/* first the thin line finds and follows the player (TRK), then the wind-up starts while it keeps following */e.trk=O?1.6:1.1;e.ld=null;play('blip',{v:.35*att(p),rate:O?1.1:1.6})}else e.cd=.8}
+      if(e.trk>0){e.trk-=dt;if(e.trk<=0){e.trk=0;e.aim=O?2.3:1.7;play('blip',{v:.5*att(p),rate:O?1.4:2})}}
+      if(e.aim||e.trk>0){if(e.aim)e.aim-=dt;e.muz.getWorldPosition(t3);const tgp=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(!e.aim||e.aim>.55||!e.ld)e.ld=(e.ld||new V()).copy(tgp).sub(t3).normalize();/* tracks, then locks its line for the last .55 s */const dir=t2.copy(e.ld),len=beamLen(t3,dir,tgp.distanceTo(t3)+4);if(len<tgp.distanceTo(t3)-1&&rnd()<.5)spark(tv.copy(t3).addScaledVector(dir,len),1,3);
+        /* tracking: a thin pale red line. last .55 s (locked): it thickens and deepens to a dark red and blinks faster and faster until the shot */const k=e.aim&&e.aim<.55?Math.min(1,(.55-e.aim)/.45):0;e.laser.visible=k===0||Math.sin((.55-e.aim)*(18+40*k))>-.2;e.laser.position.copy(t3);e.laser.quaternion.setFromUnitVectors(up,dir);const w=.04+.08*k;e.laser.scale.set(w,len,w);e.laser.material.opacity=.55+.45*k;e.laser.material.color.setRGB(1-.3*k,.2-.15*k,.12-.1*k)
+        if(e.ru)e.ru.uK.value=e.aim>0?1:0;if(e.aim&&e.aim<=0){e.aim=0;e.laser.visible=false;e.cd=2.6+rnd()*1.2;if(e.ru){e.ru.uR.value=1;e.ru.uK.value=0}snipeBeam(e,t3,dir);play('ar',sp(p,1,.3));SFX.boom(e.oo?.9:.5,p);if(e.oo){shake=Math.max(shake,.45);/* the shot: a cyan burst at the muzzle and a puff from the squeezed sac */explode(t3.clone(),2.6,true,'b');for(let q=0;q<10;q++)puff(tv.set(p.x+(rnd()-.5)*8,p.y-4+(rnd()-.5)*4,p.z+(rnd()-.5)*8),1.6,0x7fe8ff,.5)}else spark(t3,6,10)}}
       if(e.bmT>0){e.bmT-=dt;const f=Math.min(1,e.bmT/.25);e.laser.visible=true;e.laser.scale.x=e.laser.scale.z=((.3+.1*Math.sin(now*50))*f+.05)*(e.oo?3:1);if(e.oo&&e.bmO)ooSweep(e,dt);e.laser.material.opacity=.55+.45*f;
-        e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}}
+        e.bmK=(e.bmK||0)-dt;if(e.bmK<=0&&e.bmT>.1){e.bmK=.2;ullrBeamTick(e)}}
+      else if(e.laser&&e.laser.visible&&!e.aim&&!(e.trk>0))e.laser.visible=false}
     else if(e.type==='guard'&&e.oo)ooGuard(e,p,d,dt);
     else if(e.type==='rockb')rkTick(e,p,d,dt);
     else if(e.type==='guard'){ // pushes in behind its shield and rams the player at close range
