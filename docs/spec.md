@@ -356,6 +356,7 @@ python3 -m http.server 8000
 | 2026-12-17 | 描く回数を減らす：撃破の体液の粒 `GOO`（200個の Mesh）を色ごとの `InstancedMesh` 6本（`GOOIM`/`GOOIL`、最初に作って `prewarm` でシェーダーを準備）に、薬莢 `casings` を `CASIM` 1本に。`imCull()`（`crwTick` の後）で中身0の `InstancedMesh`（シーン直下と `CRW.g`）を隠す（count=0 でも描画1回と状態の切り替えがかかっていた）。DEAD CITY βの戦闘の場面で 282→141 回。プレイ中のシェーダーの作り直し 0 |
 | 2026-12-17 | 前のステージの片付け：`buildLevel0` で古い `levelG` を外すとき `lvlFree` で形を `dispose`（シーンに残っている物と、`MESH`・`WGC`・`PREW` の使い回す形は残す）。DEAD CITY をステージ1→4（ボス戦をはさんで7回建て直し）で GPU の形の数が増えなくなった（前は建て直しごとに増えていた） |
 | 2026-12-17 | リプレイを止めた（`RP_OFF=true`、`rpOk()` が false。コードは残す）。記録 `RPS.rec` が戦闘1分ごとに JS のメモリを約+50MB（記録データ `R.ev` 約10MB/分＋倒した敵の形・材質を手放さない分）。手放さない分は `WeakMap` にして直したが、データ自体が重いので止める。戻すときは `RP_OFF=false` |
+| 2026-12-17 | テスト版だけ：大型ケラ（`oomole`、仮モデル `dval` 長さ12m。HP 1400・半径 4・速さ 13）：`krTick` で dive→dig（`e.hid`、背中だけ出す、建物の下を通る）→ warn（`makeWarn` 半径 `KR_R` 6.5・`KR_WARN` 1.1秒）→ burst（120ダメージ・吹き飛び、背を向けて跳ぶ）→ run（`KR_RUN` 4.5秒逃げる）。弱点＝お尻（`ooRear`、burst・run の間だけ）。大型殻虫（`shellb`、仮モデル `oorock` 閉じ。HP 1400・半径 4.4・速さ 4）：`sbTick` で walk→flip（`SB_FLIP` 0.7秒、z 軸で 180°）→ vol（`SB_VOL` 4.2秒、`lobShell` 7発 R4・70ダメージ・酸の池 R4 8秒）→ back。弱点＝ひっくり返っている間（vol）。どちらも訓練場の `#pOo` だけ（`BETA_OO` には入れていない）。OO_T：K・S |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
