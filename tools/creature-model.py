@@ -1,5 +1,5 @@
 # Replace an alien's model (models/<id>.json, top-level format with a 'g' rig) with a new Tripo GLB of the same design.
-# Usage: python3 tools/creature-model.py <new.glb> <old models/<id>.json> <out.json> <tex px> <turn deg> [tris] [glow spec] [preview.png]
+# Usage: python3 tools/creature-model.py <new.glb or glb2model .json> <old models/<id>.json> <out.json> <tex px> <turn deg> [tris] [glow spec] [preview.png]
 #   turn deg : turn the new mesh around y so it faces +z like the old one (0, 90, 180, -90)
 #   tris     : reduce to this many triangles first (tools/decimate-model.py), 0 = keep
 #   glow spec: comma list of mode:gain for the emissive map, e.g. "orange:1.5,cyan:1.4" (modes as in add-glow.py, plus orange)
@@ -12,7 +12,8 @@ from PIL import Image,ImageFilter,ImageDraw
 glb,old,out,TS,turn=sys.argv[1],sys.argv[2],sys.argv[3],int(sys.argv[4]),float(sys.argv[5])
 tris=int(sys.argv[6]) if len(sys.argv)>6 else 0;glow=sys.argv[7] if len(sys.argv)>7 else '';prev=sys.argv[8] if len(sys.argv)>8 else ''
 T=os.path.dirname(os.path.abspath(__file__));tmp=tempfile.mkdtemp()
-subprocess.run(['python3',T+'/glb2model.py',glb,tmp+'/a.json',str(TS)],check=True,stdout=subprocess.DEVNULL)
+if glb.endswith('.json'):import shutil;shutil.copy(glb,tmp+'/a.json')   # an already converted (and hand-fixed) model, e.g. from tools/design/cut-box.py
+else:subprocess.run(['python3',T+'/glb2model.py',glb,tmp+'/a.json',str(TS)],check=True,stdout=subprocess.DEVNULL)
 if tris:
     subprocess.run(['python3',T+'/compress-models.py',tmp,tmp,'95','95'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run(['python3',T+'/decimate-model.py',tmp+'/a.json',tmp+'/a.json',str(tris)],check=True)
