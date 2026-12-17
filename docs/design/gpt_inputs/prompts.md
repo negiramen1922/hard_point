@@ -1333,3 +1333,14 @@ Glow color is violet (the exposed back, the eyes and deep inside the mouth). NO 
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 火を吐く甲虫 羽を開いた版 v2（v1 の GPT `gemini/oo_firebeetle_open_v1_gpt.webp` は絵は良いが、透けた羽が画像の端や隣の図にかかって4枚に切り分けられない → 同じ絵を小さく描き直させる）— 2026-12-17
+添付：`gemini/oo_firebeetle_open_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet. Keep EVERYTHING exactly the same: the same creature, the same open wing covers, the same membrane wings, the same glowing back, the same colors, the same 2x2 layout and the same four views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right).
+
+Only change the framing: zoom out. Draw the creature smaller in each of the four cells (about 75% of the current size), centered in its cell, so that every part, including the tips of the wide membrane wings and the open wing covers, has a clear white margin around it. Nothing may touch or cross the edge of the image, and nothing may touch or overlap the neighboring view. Leave a wide empty white gap between the four views. Same scale in all four views.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
