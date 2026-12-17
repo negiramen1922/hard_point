@@ -359,6 +359,7 @@ python3 -m http.server 8000
 | 2026-12-17 | オオモノの HP：`makeOomono` の倍率 `k` を 大型Ullr（`sniper`）900/110→600/110、大型Huginn（`flyer`）1400/70→600/70（画面の値 90,000→60,000、140,000→60,000。弱点を突いたあと初期装備で約1.5秒。`docs/oomono-hp-balance.md`） |
 | 2026-12-17 | テスト版だけ：大型ケラ（`oomole`、仮モデル `dval` 長さ12m。HP 600（イワハキと同じ）・半径 4・速さ 13）：`krTick` で dive→dig（`e.hid`、背中だけ出す、建物の下を通る）→ warn（`makeWarn` 半径 `KR_R` 6.5・`KR_WARN` 1.1秒）→ burst（120ダメージ・吹き飛び、背を向けて跳ぶ）→ run（`KR_RUN` 4.5秒逃げる）。弱点＝お尻（`ooRear`、burst・run の間だけ）。大型殻虫（`shellb`、仮モデル `oorock` 閉じ。HP 600（イワハキと同じ）・半径 4.4・速さ 4）：`sbTick` で walk→flip（`SB_FLIP` 0.7秒、z 軸で 180°）→ vol（`SB_VOL` 4.2秒、`lobShell` 7発 R4・70ダメージ・酸の池 R4 8秒）→ back。弱点＝ひっくり返っている間（vol）。どちらも訓練場の `#pOo` だけ（`BETA_OO` には入れていない）。OO_T：K・S |
 | 2026-12-17 | オオモノの HP の見直し（ユーザー決定）：`makeOomono` の `k` を 大型Muspel 1100/240→800/240、大型Huginn 600/70→800/70、大型Svalinn 1400/280→800/280。`spawn` の `hp` を centi 1000→800、rockb 1400→600。画面の値は Muspel 80,000・Ullr 60,000・Huginn 80,000・ムカデ 80,000・Svalinn 80,000・イワハキ 60,000 |
+| 2026-12-17 | 大型ケラのモデル `oomole`（Tripo、9,990三角形・768px、光る所なし＝16pxの黒い `em`。`em` が無いと `sculptMat` の emissive 0xffffff で真っ白になる）。リグは `dval` から写したあと手（前の左右）と脚を形で付け直した。`WIP_MODELS.oomono` に追加。読み込み前は `dval` で代用 |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
