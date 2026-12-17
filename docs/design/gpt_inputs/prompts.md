@@ -1433,3 +1433,26 @@ Draw the creature a little smaller in each cell so that every part, including th
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Ullr v1（オオモノ・長い脚の狙撃虫。ビルより高い所からビームを撃つ。弱点はお腹の下にぶら下がった光る袋＝真下に入ると撃てる。図形 `oo_ullr_blockout.png`・真下から `oo_ullr_blockout_below.png`。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a huge alien stilt-legged creature (an elite "big" enemy that stands taller than a building and fires a long beam from its head) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature like a giant arthropod: hard shell and soft tissue only, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside is visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part, including all four feet, has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a small compact body hanging high in the air between four extremely long, thin legs, like a giant harvestman. The body is small compared to the legs.
+- Legs: four very long, thin legs, one at each corner. Each leg rises steeply UP from the body to a high knee that is clearly higher than the body, then reaches far down and out to a pointed foot on the ground, so the four feet stand far apart. A few small round joints along the lower part of each leg.
+- Body: a round, compact body. Its top is covered by a hard, smooth armored dome shell with a low ridge of three plates along the middle.
+- Head: at the front of the body, a short thick neck rising up and forward, holding a long narrow head that points forward. Two small glowing yellow eyes on top of the head. At the tip of the snout is a round glowing cyan lens (the beam emitter).
+- Weak point: under the body hangs a big round soft sac, pale and smooth, with three thick glowing cyan bands around it and a large glowing cyan bulb at its very bottom. It is clearly visible from below and from the side, and hidden from above by the shell.
+
+Design (keep every part simple, smooth and readable): the shell and legs are hard and glossy like a beetle's shell; the sac is soft and slightly translucent.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, lights in a row, machined shapes, robot or walker-tank look), gore, slime, dripping, veins, wrinkled or bumpy skin, clusters of small holes, extra legs, many eyes.
+
+Finish: dark teal-green shell and legs, dark violet-black joints and underside, a pale grey-green sac. Glow color is cyan (the snout lens, the bands and bulb of the sac); the two eyes are yellow. NO orange glow. Strong, simple silhouette that reads from far away: a tiny body on four towering legs with a glowing sac hanging underneath.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
