@@ -1517,3 +1517,51 @@ Finish: glossy dark olive-green shell with a darker green-black rim and darker s
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型ケラ v1（オオモノ・砂漠の「地面から攻撃する」役。背中を少し出して地中を近づき、オレンジの警告のあと一気に飛び出して体当たり、そのまま逃げてまた潜る。図形 `oo_molecricket_blockout.png`（地上の姿）。お腹は光らせない（ユーザー）、手は大きく（ユーザー）。Tripo 用は地上の姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien burrowing creature based on a mole cricket (an elite "big" enemy that tunnels under the sand and bursts out of the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a long, low, heavy body close to the ground, in two clear halves. The front half is a big, smooth, rounded barrel-shaped chest shield (like a mole cricket's pronotum), the biggest and hardest part of the body. In front of it sits a small round head, low and tucked in. The back half is a long, plump, rounded abdomen made of a few wide rings, a little narrower than the chest shield, ending in two short, thin, pointed tail spikes.
+
+Design (keep every part simple, smooth and readable):
+- Digging hands (the most important feature): the two front legs are short, very thick and powerful, and end in HUGE flat digging shovels held forward on both sides of the head, each shovel as wide as the head or wider, with four big blunt claws in a row along its front edge, like a mole cricket's digging hands but much bigger.
+- Head: small and round, with two small glowing pale-yellow eyes. No antennae, no horn, no mandibles sticking out.
+- Middle legs: two short legs on the sides of the chest.
+- Hind legs: two strong, thicker jumping legs at the front of the abdomen, bending up to a high knee and down to a pointed foot.
+- Surfaces: the chest shield and the head are hard, glossy and smooth; the abdomen is a slightly softer, satin chitin with clear grooves between its rings. Nothing on the body glows except the two small eyes.
+
+The creature is an invertebrate (insect). No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: wings, antennae, anything mechanical (metal parts, pipes, cables, rivets, bolts, drills, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, glowing stripes or glowing belly.
+
+Finish: glossy warm sand-brown chest shield and head; slightly darker brown abdomen with dark brown grooves; dark brown-black digging shovels and claws; brown legs. The only glow is the two small pale-yellow eyes. NO cyan or blue, NO green glow. Strong, simple silhouette that reads from far away: a low, heavy burrowing bug with two huge shovel hands.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 殻にこもる虫 v3（v2 の GPT `gemini/oo_shellbug_v2_gpt.webp` はクチバシがお腹に付いたが、頭が殻の外へ丸く飛び出した。ユーザー「殻の下に顔があって目が覗く感じが良い」（v1 `gemini/oo_shellbug_v1_gpt.webp` の顔）、「もっと薄っぺらいほうがいい？ くちばしのせいで脚が長すぎるかも」→ 顔は殻の縁の下に隠れて目だけ覗く、殻を低く平たく、脚を短く低い構え、クチバシは短くお腹に収まる）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the front pointing to the right (top-right), back view (bottom-left), and a view from BELOW the creature, looking up at its underside from low in front (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: one big, LOW, FLAT, wide shell, like a flattened tortoise shell or a giant pill bug pressed down, about twice as wide as it is tall, slightly longer than it is wide. Around the bottom of the shell runs a thick, rounded rim that sticks out a little all the way around. It crouches low: the rim is only a short distance above the ground.
+
+Design (keep every part simple, smooth and readable):
+- Shell: very smooth, glossy and gently rounded, made of a few big plates with only three or four soft grooves running across it from side to side. No spikes, no bumps.
+- Face: the head is hidden UNDER the front of the rim, in its shadow. Only the face peeks out from under the rim: a dark, smooth face with two glowing yellow eyes looking out from the shadow under the shell, like a creature peering out from under a lid. The head does NOT stick out in front of the rim. The face has NO mouth, NO jaws, NO beak and NO mandibles.
+- Legs: six SHORT, sturdy insect legs, three on each side, coming out from under the rim and bending out to a low knee just beside the rim, then down to a short pointed tip. A low, crouching, wide stance.
+- Underside: a flat, pale, soft belly plate fills the whole area inside the rim.
+- Mouth (the weak point, it spits acid): the ONLY mouth is in the exact CENTER of the belly. A SHORT hard hooked beak like a squid's beak sits there, mostly sunk into a thick ring of soft fleshy lip, pointing down: two dark, glossy, curved jaws, the front one bigger and hooking back over the smaller back one, with a yellow-green acid glow between them. The beak is short and does not reach down to the ground; from the front, side and back it is hidden or only just visible under the belly; in the view from below the whole beak and lip ring are clearly visible in the middle of the belly.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: a round head sticking out in front of the shell, a mouth, jaws or beak on the face, long legs, a tall dome, wings, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes, saucer or vehicle look), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, tentacles.
+
+Finish: glossy dark olive-green shell with a darker green-black rim and darker seams; dark olive-brown legs; a very dark face in the shadow under the rim; pale beige soft belly; muted brown lip ring; very dark brown-black glossy beak. Glow color is yellow-green (between the jaws of the beak); the two eyes are yellow. NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away: a low, flat, wide shell with two glowing eyes peeking out from under its front edge.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
