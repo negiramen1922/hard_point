@@ -1344,3 +1344,128 @@ Only change the framing: zoom out. Draw the creature smaller in each of the four
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 大型Svalinn v1（オオモノ・盾虫。前は固い盾殻、後ろがやわらかく光る腹＝弱点で、背中だけ効く。図形 `oo_guard_blockout.png`。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shield beetle creature (an elite "big" enemy that charges at the player) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: two clearly different halves, front and back, about 1.8 times as long as it is wide, standing on six thick legs.
+- FRONT HALF (armored, bullets do nothing): one huge, thick, hard shell shaped like a big rounded dome or a riot shield, wider than the whole body, covering the head, the front legs and the top of the front half. Seen from the front, you see almost only this shell; a small dark head with two small glowing yellow eyes peeks out from under its lower rim, close to the ground. The shell's back edge is a thick clean rim.
+- BACK HALF (THE WEAK POINT): behind the shell, a big soft, swollen, rounded abdomen, lower than the shell, pale beige-pink and smooth, with 3 or 4 glowing toxic-green bands around it and a large glowing toxic-green core bulging out at the top-back. It must clearly look soft and vulnerable compared with the hard front shell.
+- Legs: six thick, sturdy, crab-like legs with 2 or 3 smooth segments, rounded joints and blunt hooked tips; the front pair comes out from under the shell.
+
+Design (keep every part simple, smooth and readable):
+- The front shell is very thick and heavy, slightly battered, with a few large smooth plates and a low ridge down the middle, like layered horn or tortoise shell. No small spikes.
+- The abdomen is smooth and soft with gentle folds between the bands, not wrinkled, not gory.
+
+The creature is an invertebrate (beetle / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, many eyes.
+
+Finish: front shell in warm brown chitin with darker brown in the seams; dark brown legs; a dark purple-black head; pale beige-pink soft abdomen. Glow color is toxic green (abdomen bands and core) and yellow (eyes). NO orange glow, NO cyan or blue. Strong, simple silhouette: hard shield in front, soft glowing body behind.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Svalinn v2（v1 の GPT `gemini/oo_guard_v1_gpt.webp` から：盾殻をもっと縦に大きく、背中の緑の丸はいらない（ユーザー））— 2026-12-17
+添付：`gemini/oo_guard_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien shield beetle. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same head, eyes, legs, colors, the same soft pale abdomen with its glowing toxic-green bands, and the same stone-like brown shell texture.
+
+Only change these two things:
+1. The front shell is much TALLER: make it about 1.5 times as high as now, rising well above the abdomen like a tall riot shield or a tall bulldozer blade, so that from the front it hides the whole body and from the side it clearly towers over the soft abdomen behind it. Keep its width and its plate pattern.
+2. Remove the big glowing green dome on the top of the abdomen. The top of the abdomen is now the same soft pale flesh with the glowing green bands continuing over it.
+
+Draw the creature a little smaller in each cell so that every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Huginn v1（オオモノ・クラゲ。浮いて真下に放電→落ちてきて下側の花びらが開き、光る芯が弱点。図形 `oo_jelly_blockout.png`（上＝閉じ、下＝開き）。Tripo 用は閉じた姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien jellyfish creature (an elite "big" enemy that floats high in the air and shoots lightning straight down) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is soft tissue, jelly and membrane, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside is visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a heavy, wide, low bell, about twice as wide as it is tall, floating in the air, with long soft tentacles hanging below it.
+- Bell: a broad, low dome of thick translucent jelly, with a thick rolled rim all around its edge and six soft raised lobes arranged in a ring on top. Three small glowing yellow eyes sit side by side on the front of the bell, just above the rim.
+- Underside (this sheet shows it CLOSED): under the bell, a flat membrane. In its center hangs a closed bud made of six thick, smooth, dark petal plates that meet in a point below, like a closed flower bud pointing down; it completely hides what is inside. A short glowing yellow spike (the lightning emitter) sticks out of the tip of the bud.
+- Tentacles: eight long, soft, rounded tentacles hang from under the rim, evenly spaced, gently waving and tapering to thin tips. No stingers, no hooks.
+
+Design (keep every part simple, smooth and readable): the bell is smooth and glossy, slightly translucent so a soft inner glow is visible through it; the petals are firm and smooth like leathery shell.
+
+The creature is an invertebrate (jellyfish). No spine, no bones, no fur, no skin, no teeth.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, lights in a row, machined shapes), gore, slime, dripping, veins, wrinkled or bumpy skin, clusters of small holes, spikes on the bell, many eyes, a single big eye.
+
+Finish: translucent dusty pink-mauve jelly for the bell and tentacles, a darker mauve rolled rim and lobes, dark plum-purple petals. Glow color is electric yellow (eyes, the spike, a faint glow inside the bell). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away: a wide heavy bell with a closed bud underneath.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Svalinn v3（v2 の GPT `gemini/oo_guard_v2_gpt.webp` は盾殻が高くなったが、細長くとがってしまった（ユーザー「ほそながくなっちゃった」）→ 高さはそのまま、横に広く・上を丸く）— 2026-12-17
+添付：`gemini/oo_guard_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien shield beetle. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same head, eyes, legs, colors, the same soft pale abdomen with its glowing toxic-green bands (no green dome on top), and the same stone-like brown shell texture and plate pattern.
+
+Only change the shape of the front shell: keep its current height, but make it much WIDER, about 1.6 times as wide as now, so it is clearly wider than the abdomen and reaches out over the legs on both sides. Its top is a broad rounded arch, NOT a pointed peak. From the front it looks like a huge, heavy, rounded wall that hides the whole body; seen from the back, its left and right edges stick out well beyond the sides of the abdomen.
+
+The body and abdomen stay as they are (not narrower, not taller).
+
+Draw the creature a little smaller in each cell so that every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Huginn 開いた版 v1（閉じた版 `gemini/oo_jelly_v1_gpt.webp` をもとに、花びらを開いて黄色い核を見せる）— 2026-12-17
+添付：`gemini/oo_jelly_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien jellyfish. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and the same four views and angles, the same bell, rim, lobes, three yellow eyes, the same eight tentacles, the same colors and translucent jelly look.
+
+Only change the bud under the bell: its six dark plum petal plates are now OPEN, spread outward and curled back like a fully opened flower, so the inside is completely exposed. In the middle of the open petals is a large round glowing electric-yellow core (a smooth glowing orb), clearly visible from every view. The short glowing yellow spike now sticks out from the bottom of the core.
+
+Draw the creature a little smaller in each cell so that every part, including the open petals and the tentacle tips, has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Ullr v1（オオモノ・長い脚の狙撃虫。ビルより高い所からビームを撃つ。弱点はお腹の下にぶら下がった光る袋＝真下に入ると撃てる。図形 `oo_ullr_blockout.png`・真下から `oo_ullr_blockout_below.png`。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a huge alien stilt-legged creature (an elite "big" enemy that stands taller than a building and fires a long beam from its head) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature like a giant arthropod: hard shell and soft tissue only, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside is visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part, including all four feet, has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a small compact body hanging high in the air between four extremely long, thin legs, like a giant harvestman. The body is small compared to the legs.
+- Legs: four very long, thin legs, one at each corner. Each leg rises steeply UP from the body to a high knee that is clearly higher than the body, then reaches far down and out to a pointed foot on the ground, so the four feet stand far apart. A few small round joints along the lower part of each leg.
+- Body: a round, compact body. Its top is covered by a hard, smooth armored dome shell with a low ridge of three plates along the middle.
+- Head: at the front of the body, a short thick neck rising up and forward, holding a long narrow head that points forward. Two small glowing yellow eyes on top of the head. At the tip of the snout is a round glowing cyan lens (the beam emitter).
+- Weak point: under the body hangs a big round soft sac, pale and smooth, with three thick glowing cyan bands around it and a large glowing cyan bulb at its very bottom. It is clearly visible from below and from the side, and hidden from above by the shell.
+
+Design (keep every part simple, smooth and readable): the shell and legs are hard and glossy like a beetle's shell; the sac is soft and slightly translucent.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, lights in a row, machined shapes, robot or walker-tank look), gore, slime, dripping, veins, wrinkled or bumpy skin, clusters of small holes, extra legs, many eyes.
+
+Finish: dark teal-green shell and legs, dark violet-black joints and underside, a pale grey-green sac. Glow color is cyan (the snout lens, the bands and bulb of the sac); the two eyes are yellow. NO orange glow. Strong, simple silhouette that reads from far away: a tiny body on four towering legs with a glowing sac hanging underneath.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Ullr v2（v1 の GPT `gemini/oo_ullr_v1_gpt.webp` は首と頭が1本の管（ホース）になって顔に見えない（ユーザー「顔がちょっと？」）→ 首を短く太く、くさび形の硬い頭）— 2026-12-17
+添付：`gemini/oo_ullr_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien stilt-legged creature. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same four long legs, the same armored body shell, the same pale sac with glowing cyan bands and the glowing cyan bulb underneath, the same colors.
+
+Only change the neck and head. Now they look like one long thin tube, like a hose, and do not read as a head. Make the neck SHORT and THICK. On it sits a clear, hard, armored HEAD, wider than the neck, shaped like a wedge or an arrowhead pointing forward, like the head of a mantis or a beetle. Two glowing yellow eyes sit on the left and right sides of the head, clearly visible from the front. The front of the head narrows into a short pointed snout with the round glowing cyan lens (the beam emitter) at its tip. The head points forward. From the front, it should read clearly as a face looking at the viewer.
+
+Every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
