@@ -1316,3 +1316,20 @@ Finish: glossy warm chestnut-brown chitin with darker brown in the seams; dark b
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 火を吐く甲虫 v1 羽を開いた版（v1 の GPT `gemini/oo_firebeetle_v1_gpt.webp` が良い（ユーザー「殻かたいし 今の形いいかも」）→ 同じ甲虫で羽を開いた姿を描かせる。逃げるときに背中の弱点が出る）— 2026-12-17
+添付：`gemini/oo_firebeetle_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien beetle. Keep EVERYTHING the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same scale, the same head, mouth, eyes, mandibles, legs, front shield, colors and glossy finish.
+
+Only change this: the two big wing covers (elytra) on the back are now OPEN, like a beetle about to fly away.
+- Each wing cover is lifted up and swung outward from its front hinge, so the two covers stand up at about 45 degrees on the left and right sides of the back, showing their darker inner side. Their shape, size and color stay exactly the same as in the original.
+- From under the covers, two large thin translucent membrane wings unfold sideways and backward, pale lilac with darker veins, spread wide.
+- Now the top of the body under the covers is exposed: a soft, rounded, pale beige segmented back (the weak point) with a big bright glowing violet core in the middle and glowing violet stripes between the soft segments, clearly looking like the vulnerable spot to shoot.
+- The front shield (pronotum) stays closed and in place.
+
+Glow color is violet (the exposed back, the eyes and deep inside the mouth). NO orange glow, NO cyan or blue. Not gory, no slime.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
