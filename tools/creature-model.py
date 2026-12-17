@@ -2,7 +2,7 @@
 # Usage: python3 tools/creature-model.py <new.glb or glb2model .json> <old models/<id>.json> <out.json> <tex px> <turn deg> [tris] [glow spec] [preview.png]
 #   turn deg : turn the new mesh around y so it faces +z like the old one (0, 90, 180, -90)
 #   tris     : reduce to this many triangles first (tools/decimate-model.py), 0 = keep
-#   glow spec: comma list of mode:gain for the emissive map, e.g. "orange:1.5,cyan:1.4" (modes as in add-glow.py, plus orange)
+#   glow spec: comma list of mode:gain for the emissive map, e.g. "orange:1.5,cyan:1.4" (orange, cyan, green, yellow, purple)
 #   preview  : top / side point clouds of old and new (colour = leg weight rig.x) to check the fit
 # The new mesh is centred and scaled to the old one's box, then every vertex takes the rig of the nearest old vertex
 # (rig = leg weight, gait phase, tail/sac, head — what the vertex shader in RIG_GLSL moves). Compress afterwards:
@@ -69,6 +69,7 @@ if glow:
         elif m=='cyan':w=np.clip((np.minimum(g,b)-r*1.3)/60,0,1)*(b>120)
         elif m=='green':w=np.clip((g-np.maximum(r,b)*1.1)/50,0,1)*(g>140)
         elif m=='yellow':w=np.clip((np.minimum(r,g)-b*1.4-60)/50,0,1)*(g>150)
+        elif m=='purple':w=np.clip((np.minimum(r*1.2,b)-g-60)/50,0,1)*(b>130)   # violet glow (the rock beetle's eyes, throat and back)
         else:raise SystemExit('glow mode?')
         W=np.maximum(W,np.clip(w*gn,0,1))
     W=np.asarray(Image.fromarray((W*255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.2))).astype(float)/255
