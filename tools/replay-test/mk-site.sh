@@ -9,7 +9,7 @@ OUT=${1:?out dir}
 rm -rf "$OUT"; mkdir -p "$OUT"; cd "$(git rev-parse --show-toplevel)"; git ls-files -z | xargs -0 -I{} cp --parents {} "$OUT"/
 python3 - "$OUT/index.html" <<'P'
 import sys;p=sys.argv[1];s=open(p).read()
-a='mechStencil();rpTick(dt);if(RIP)ripRender(dt);else R.render(scene,cam);\n}\n';assert s.count(a)==1
+a='if(RIP)ripRender(dt);else R.render(scene,cam);\n}\n';assert s.count(a)==1  # the end of the main loop
 s=s.replace(a,a+'window.TX=k=>eval(k);window.T={get mok(){return modelsOK},get st(){return state}};\n')
 b="if(!/\\/test\\//.test(location.pathname))return;window.HP_TEST";assert s.count(b)==1
 s=s.replace(b,"if(!/\\/test\\/|forceTest/.test(location.href))return;window.HP_TEST")

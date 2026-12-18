@@ -1034,7 +1034,8 @@ function fixW(nl){if(!BODY[cfg.B])cfg.B='std';if(!LEGS[cfg.G])cfg.G='bip';if(!nl
 const NOWP={n:'なし',s:'-',c:'',ty:'武器なし',wt:0,kind:'none',d:'このスロットには武器を積まない。積載が軽くなるぶん、速度と旋回が上がる'};const wpOf=id=>id==='none'?NOWP:WP[id];
 function totWt(){return BODY[cfg.B].wt+LEGS[cfg.G].wt+BODY[cfg.B].slots.reduce((t,c,i)=>t+((wpOf(cfg.W[i])||NOWP).wt),0)}
 /* load: body + weapons against the drive's rated load. Lighter: a little faster and quicker to turn; over the rating: clearly slower */
-function payload(){return BODY[cfg.B].wt+BODY[cfg.B].slots.reduce((t,c,i)=>t+((wpOf(cfg.W[i])||NOWP).wt),0)}
+let GCY=0;/* βモード: gold cores being carried */
+function payload(){return BODY[cfg.B].wt+BODY[cfg.B].slots.reduce((t,c,i)=>t+((wpOf(cfg.W[i])||NOWP).wt),0)+GCY*8/* βモード: gold cores being carried (CARRY_WT each) */}
 const ldR=()=>payload()/(LEGS[cfg.G].cap||110);
 /* the light-load bonus is measured against at most 110 (Strider's rating): a big-capacity drive does not turn a normal load into a free speed bonus */
 const ldB=()=>Math.min(1,payload()/Math.min(LEGS[cfg.G].cap||110,110));
@@ -6443,7 +6444,7 @@ function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&M
 const PWP={n:0,t:0,map:0,snd:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
     if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0;
   if(bankLeft()){PWP.snd=1;ldProg();await buildBank(false);PWP.snd=0}}
-function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();if(BETA)betaStage();startDrop();prewarm()}
+function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();xfer=null;if(BETA){betaStage();betaPod()}startDrop();prewarm()}
 function nextWave(){
   if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];BIG.t=6;sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
@@ -6477,9 +6478,24 @@ function betaOO(){let n=0;for(const e of enemies)if(e.oo)n++;for(const q of port
 /* the next gate: the first 30 or so come all at once, then every 20 s or when 5 or fewer small ones are left */
 function betaGate(alive){const B=BETA;if(B.end||!DCQ||!DCQ.length)return false;const go=B.f0<30||alive-betaOO()<=5||sqT>=20;if(!go)return false;const q=DCQ[0];B.f0+=q.types.length;
   /* at most 3 オオモノ at once: a squad's オオモノ that would make a fourth stays behind (like the cap on big ones out at once) */const oi=q.types.findIndex(t=>String(t).endsWith('*'));if(oi>=0&&betaOO()>=3){q.types.splice(oi,1);toSpawn.splice(oi,1)}return true}
+/* βモード: gold cores are carried, at most CARRY_MAX at a time, each adding CARRY_WT to the load (so a big-capacity drive carries them without slowing down),
+   and they only count (toward the supply pods) once dropped into the transfer pod near the middle of the map. Their scrap value is still paid on pickup */
+const CARRY_MAX=5,CARRY_WT=8,XFER_R=5;let xfer=null;
+function carryWt(){P.wm=wtMul();P.tm=trnMul()}
+function betaPod(){/* the transfer pod (temporary look): a squat dark base, a cream drum, a gold funnel on top, a cyan ring on the ground for its reach and a tall cyan light */
+  const to={x:12,z:4};/* near the middle but off the start spot and out of the start camera's line (the camera sits behind the machine, toward -z) */podSpot(to);const g=new THREE.Group();g.position.set(to.x,0,to.z);levelG.add(g);
+  cyl(2.2,.4,MK.dk,0,.2,0,g);cyl(1.25,2.2,podMat,0,1.5,0,g);cyl(1.3,.22,MK.dk,0,1.1,0,g);cyl(1.3,.22,MK.dk,0,2.3,0,g);
+  const fun=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.55,.7,16,1,true),new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00,side:THREE.DoubleSide}));fun.position.y=2.95;g.add(fun);
+  const ring=new THREE.Mesh(new THREE.RingGeometry(XFER_R-.35,XFER_R,48),rpGlow.clone());ring.material.color.setHex(0x5fe0ff);ring.material.opacity=.35;ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
+  const bm=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,40,10,1,true),rpGlow.clone());bm.material.color.setHex(0x5fe0ff);bm.material.opacity=.25;bm.position.y=20;g.add(bm);
+  xfer={g,x:to.x,z:to.z,ring,bm,t:0}}
+function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.bm.material.opacity=GCY?.3+.15*Math.sin(xfer.t*6):.18;xfer.ring.material.opacity=GCY?.45+.2*Math.sin(xfer.t*6):.25;
+  if(GCY>0&&P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R){const n=GCY;P.runGold=(P.runGold||0)+n;GCY=0;carryWt();
+    play('chak',{v:.9,rate:1});play('blip',{v:.6,rate:1.3});play('blip',{v:.45,rate:1.9});spark(tv.set(xfer.x,3.2,xfer.z).clone(),14,8);mimi(`金コア ${n}個を移送しました`)}
+  else if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
 function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
-  t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div>`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
-function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')return;
+  t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div><div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">運んでいる ${c}/${CARRY_MAX}${c?'　→ 移送ポッドへ':''}</div>`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
+function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')return;betaXfer(dt);
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
 
@@ -6575,7 +6591,7 @@ function scrapObj(){let o=scraps.find(x=>!x.on);if(!o){if(scraps.length>=140)ret
 function ooDrop(e,d){const sc=difNow().scr,p=e.m.position,v=Math.max(1,Math.round(d[1]*sc*3/OO_POP));
   for(let k=0;k<OO_POP;k++){const o=scrapObj();if(!o)break;o.core=true;o.ms.visible=false;o.mc.visible=true;o.sp.material.color.setHex(0x7affe0);o.on=true;o.val=v;o.mag=false;o.hw=.5+k*.05;o.g.visible=true;o.g.position.set(p.x,Math.max(1.5,(e.y||1)*.8),p.z);
     const a=rnd()*TAU,h=9+rnd()*9;o.v.set(Math.cos(a)*h,9+rnd()*7,Math.sin(a)*h);o.g.scale.setScalar(1)}
-  for(let k=0;k<OO_GOLD;k++){const o=scrapObj();if(!o)break;o.core=true;o.gold=1;o.life=GOLD_LIFE;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=Math.round(d[1]*sc*GOLD_K);o.mag=false;o.g.visible=true;o.g.position.set(p.x,1.5,p.z);
+  for(let k=0;k<OO_GOLD;k++){const o=scrapObj();if(!o)break;o.core=true;o.gold=1;o.life=BETA?60:GOLD_LIFE;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=Math.round(d[1]*sc*GOLD_K);o.mag=false;o.g.visible=true;o.g.position.set(p.x,1.5,p.z);
     const a=k/OO_GOLD*TAU+rnd(),h=3+rnd()*3;o.v.set(Math.cos(a)*h,8+rnd()*3,Math.sin(a)*h);o.g.scale.setScalar(2.2)}
   play('chak',{v:.8,rate:.7});play('blip',{v:.5,rate:.9})}
 function dropScrap(e){const d=SCR_DROP[e.type];if(e.oo&&BETA&&BETA.end&&!arenaBoss)return;if(d&&e.oo){ooDrop(e,d);return}if(!d||(!e.elite&&!coreMap()&&rnd()>d[0]))return;/* オオモノ maps (test build): every small enemy drops its core */let v=(e.type==='boss'?50*Math.max(1,stage):d[1])*difNow().scr*(e.elite?3:1);const n=e.type==='boss'?Math.min(12,5+stage):1;for(let k=0;k<n;k++){const val=Math.round(v/n);
@@ -6587,10 +6603,11 @@ function updateScraps(dt){xsFlyTick(dt);/* pickups are saved at most once a seco
   for(const o of scraps){if(!o.on){o.gt=0;continue}/* ones left on the ground fly in by themselves after 12 s (up to 140 used to pile up round the map, each 4 meshes, and the late game got heavy) */if(!o.gold&&!o.mag&&(o.gt=(o.gt||0)+dt)>12)o.mag=true;const p=o.g.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,dy=P.y+2-p.y,d=Math.hypot(dx,dz);
   if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
   if(o.gold){o.life-=dt;if(o.life<=0){o.on=false;o.g.visible=false;continue}o.g.visible=o.life>5||Math.sin(o.life*18)>-.3;/* blinks for its last 5 s */}
-  const pull=o.gold?4:o.hw>0?0:12;
+  const cfull=o.gold&&BETA&&GCY>=CARRY_MAX;if(cfull)o.mag=false;/* βモード: hands full, it stays on the ground */
+  const pull=cfull?0:o.gold?4:o.hw>0?0:12;
   if(o.mag||d<pull){const sp=Math.min(o.mag?40:Math.max(10,30-d*1.5),d/Math.max(dt,1e-3));/* never step past the machine (a long frame used to make them hop back and forth) */o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
-  if(d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold)P.runGold=(P.runGold||0)+1}SCR_DIRTY=1;
+  if(!cfull&&d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold){if(BETA){GCY++;carryWt()}else P.runGold=(P.runGold||0)+1}}SCR_DIRTY=1;
     /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
     if(o.gold){play('chak',{v:.9,rate:1.2});play('blip',{v:.6,rate:1.1});play('blip',{v:.45,rate:1.65});spark(p,10,7)}else if(o.core){play('coreGet',{v:.45,rate:Math.min(1.9,.95+PICK.n*.06),lim:25});spark(p,5,5)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
 function clearScraps(){if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
@@ -6792,7 +6809,7 @@ function sortie(n){const bq=BTQ;dropNext=!BTQ;BTQ=0;if(!modelsOK){if(!modelsP)re
   initAudio();
   try{const de=document.documentElement;if(de.requestFullscreen&&matchMedia('(pointer:coarse)').matches)de.requestFullscreen().then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape')).catch(()=>{})}catch(e){}
   fixW(!!TRY);buildMech();clearField();
-  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;Object.assign(P,{runScrap:0,runCore:0,runCoreN:0,runGold:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
+  const hp=BODY[cfg.B].hp+LEGS[cfg.G].hp;GCY=0;Object.assign(P,{runScrap:0,runCore:0,runCoreN:0,runGold:0,anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,slam:0,jmp:0,slI:0,dep:0,stun:0,ovW:false,amb:0,blk:0});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;
   resetU();pkRR=5;pkSK=2;pkBon=false;impStart();P.shp=shMax();camPitch=.3;score=0;waveT=0;spawnT=1;P.hov=0;RUN.t=0;RUN.s0=n;RUN.sp=[];RUN.hpE=null;RUN.nork=0;BETA=MODE_B&&!TUT&&!TEST&&window.HP_TEST&&betaMap()?{gi:0,pend:0}:null;if(BETA)RUN.nork=1;if(TUT)startTraining();else if(TEST)startTest();else{achHold=true;startStage(n);achGet('first')}
   buildButtons();stopMotors();arms.forEach(a=>{if(a.bar)motors.push(a.motor=motor('gat'));else if(a.W.kind==='laser')motors.push(a.motor=motor('melt'));else if(a.W.kind==='beam')motors.push(a.motor=motor('beam'));else if(a.W.kind==='flame')motors.push(a.motor=motor('fire'));else if(a.W.kind==='saw')motors.push(a.motor=motor('gat'));else if(a.W.kind==='tesla')motors.push(a.motor=motor('arc'))});if(turretG)motors.push(turretG.userData.motor=motor('gat'));if(cfg.G==='tank')motors.push(P.eng=motor('diesel'));else if(cfg.G==='drone')motors.push(P.eng=motor('jet'));else if(cfg.G==='hvt')motors.push(P.eng=motor('eng'));else P.eng=null;
@@ -7614,7 +7631,7 @@ function homeCur(){const c=demo?JSON.parse(demo.keep):cfg;$('hScrap').innerHTML=
 function startDemo(){if(!demo)demo={keep:JSON.stringify(cfg)};Object.assign(demo,{t:0,sw:0,shot:0,ang:rnd()*TAU,ab:3,lg:5,cut:true,look:null});
   Object.assign(cfg,JSON.parse(demo.keep));fixW(true);// the home-screen demo fights with the player's own loadout (matches the 現在の機体 panel)
   
-  clearField();resetU();buildLevel('ruins');buildMech();const hp=1e7;Object.assign(P,{anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,hov:0,eng:null});P.pos.set(0,0,0);P.vel.set(0,0,0);
+  clearField();resetU();buildLevel('ruins');buildMech();const hp=1e7;GCY=0;Object.assign(P,{anc:0,ancK:0,ancT:0,hb:'',hp,max:hp,wm:wtMul(),tm:trnMul(),shp:shMax(),shB:0,shUp:false,legA:0,y:0,vy:0,dash:0,bar:0,bhp:0,hov:0,eng:null});P.pos.set(0,0,0);P.vel.set(0,0,0);
   AB.leg.cd=AB.leg.act=AB.body.cd=AB.body.act=0;AB.leg.ch=null;AB.leg.lock=0;stage=2;sub=2;wave=6;phase='next';placePlayer(0,0);toSpawn=[];for(let k=0;k<14;k++)toSpawn.push(DEMO_E[Math.floor(rnd()*DEMO_E.length)]);spawnT=.3;sqDir=null;sqLast=0;
   MUS.lvl=1;state='demo';homeCur();$('home').classList.remove('hide')}
 function endDemo(){if(!demo)return;Object.assign(cfg,JSON.parse(demo.keep));demo=null;inp.all=false;joy.x=joy.y=0;cam.clearViewOffset();clearField();stopMotors();buildMech()}
