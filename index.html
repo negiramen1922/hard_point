@@ -5279,7 +5279,7 @@ function sacGone(s){const i=enemies.indexOf(s);if(i>=0)enemies.splice(i,1);const
 function sacPop(s,dead){const o=s.own,c=s.m.position.clone(),r=s.sr||1;sacGone(s);if(state!=='play')return;
   explode(c,2.5+r*1.3,false,true);explode(c.clone().setY(Math.max(1,c.y-2)),2+r,true,true);shake=Math.max(shake,.45);play('eMortar',sp(c,1.2,.5));
   for(let k=0;k<16;k++)spark(t3.set(c.x+(rnd()-.5)*r*2,c.y+(rnd()-.5)*r*2,c.z+(rnd()-.5)*r*2),3,12);
-  aoe(c,9,300,o);/* small aliens that close are sure to go */for(const q of enemies.slice()){if(q===o||q.oo||q.type==='boss'||q.mat>0||q.hid||q.type==='fjcry'||q.type==='oosac')continue;if(q.m.position.distanceTo(c)<9+q.r){q.shp=0;q.hp=0;q.flash=.2;kill(q)}}propsAoe(c,6,300);
+  {const b0=BLV;BLV=2;/* the bomb is a big blast: level 2 */aoe(c,9,300,o);BLV=b0}/* small aliens that close are sure to go */for(const q of enemies.slice()){if(q===o||q.oo||q.type==='boss'||q.mat>0||q.hid||q.type==='fjcry'||q.type==='oosac')continue;if(q.m.position.distanceTo(c)<9+q.r){q.shp=0;q.hp=0;q.flash=.2;kill(q)}}propsAoe(c,6,300);
   if(o&&!dead&&enemies.includes(o)){o.bmb=null;o.hp=0;o.flash=.2;kill(o);mimi('爆弾を撃ち抜いた！ 大型Muspel ごと吹き飛びました')}
   else if(dead)mimi('爆弾が誘爆！ まわりの敵を巻き込みました')}
 /* big Huginn (jellyfish), reworked 2026-12-17 (user): floats high (JL_Y) behind a shield that only energy weapons get through (ooArm).
@@ -7971,12 +7971,12 @@ const _ap=new V(),_aq=new THREE.Quaternion();
 function aimDir(from,tgt,out,a){if(a&&a.mz){a.mz.getWorldDirection(out);return out}if(tgt){out.copy(tgt.m.position).sub(from);const ty=Math.atan2(out.x,out.z),dy=Math.abs(((ty-upper.rotation.y+Math.PI)%TAU+TAU)%TAU-Math.PI);if(dy<(LKON&&!LKM?.1:.2))return out.normalize();const hd=Math.hypot(out.x,out.z),uy=upper.rotation.y;return out.set(Math.sin(uy)*hd,out.y,Math.cos(uy)*hd).normalize()}const uy=upper.rotation.y;t3.set(P.pos.x+Math.sin(uy)*60,2.8+P.y,P.pos.z+Math.cos(uy)*60);return out.copy(t3).sub(from).normalize()}
 function fireBullet(from,dir,spread,vel,dmg,scale){
   dir.x+=(rnd()-.5)*spread*2;dir.y+=(rnd()-.5)*spread;dir.z+=(rnd()-.5)*spread*2;dir.normalize();
-  const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.nap=0;b.blu=0;b.pl=0;if(b.vis){b.vis.visible=false;b.vis=null}b.m.material=bMat;b.m.geometry=bGeo;b.am=null;b.spl=0;b.fo=curFo;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
+  const b=bullets[bi++%bullets.length];b.m.position.copy(from);b.p.set(P.pos.x,P.y+3,P.pos.z);b.v.copy(dir).multiplyScalar(vel);b.life=curLife||1;b.dmg=dmg;b.aoe=0;b.nap=0;b.blu=0;b.pl=0;if(b.vis){b.vis.visible=false;b.vis=null}b.m.material=bMat;b.m.geometry=bGeo;b.am=null;b.spl=0;b.fo=curFo;b.bl=curBl;(b.o||(b.o=new V())).copy(from);b.on=true;b.m.visible=true;
   b.m.lookAt(from.x+dir.x,from.y+dir.y,from.z+dir.z);b.m.scale.setScalar(scale);return b;
 }
 const GAUSSM=[1,1.4,2.1,3,4.2,6];// damage by charge level: grows faster than the wait, so a full charge beats tapping
 const gaussLv=a=>Math.min(5,Math.floor((now-(a.lgs==null?-99:a.lgs))/.9));// Gauss charge level from the time since its last shot
-let curLife=0,curFo=null,crMagM=null;function shoot(a,tgt){curFo=a.W.fo||null;if(!a.inB)a.lf=now;/* every gun remembers its last shot, so tapping can't beat the fire rate */curLife=a.W.rng&&a.W.vel?a.W.rng/a.W.vel:0;try{shoot0(a,tgt)}finally{curLife=0;curFo=null}}
+let curLife=0,curFo=null,crMagM=null,curBl=1;function shoot(a,tgt){curFo=a.W.fo||null;curBl=a.W.c==='重'?2:1;/* blast level of its rounds: heavy 2, light 1 */if(!a.inB)a.lf=now;/* every gun remembers its last shot, so tapping can't beat the fire rate */curLife=a.W.rng&&a.W.vel?a.W.rng/a.W.vel:0;try{shoot0(a,tgt)}finally{curLife=0;curFo=null;curBl=1}}
 /* Zeus: fires only at the locked enemy, within range and in sight */
 function zeusTgt(a,t){if(!t||!enemies.includes(t)||t.mat>0||t.hid)return false;const d=Math.hypot(t.m.position.x-P.pos.x,t.m.position.z-P.pos.z)-t.r;return d<a.W.rng&&arcLOS(_zp.set(P.pos.x,P.y+3,P.pos.z),t.m.position)}
 const _zp=new V();
@@ -8038,7 +8038,7 @@ function fireBeam(a,tgt){
 function beamTick(a,tgt,dt){
   const W=a.W;a.mz.getWorldPosition(tv);aimDir(tv,tgt,t2,a);let len=110;
   t3.copy(t2).multiplyScalar(len).add(tv);let tm=1;for(const b of blds){const t=segBox(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z,b);if(t<tm)tm=t}{const ph=propSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z);if(ph&&ph.t<tm){tm=ph.t;hitProp(ph.pr,W.dps*U.bW*dt)}}len*=tm;t3.copy(t2).multiplyScalar(len).add(tv);
-  _pv2.set(P.pos.x,P.y+3,P.pos.z);for(const e of enemies.slice()){if(e.hid)continue;if(segHit(tv,t3,e.m.position,e.r+.6)||segHit(_pv2,tv,e.m.position,e.r+.6)){{const q_=W.dps*U.bW*twM()*fpM()*dt*(U.phase&&(e.type==='boss'||e.r>=3)?1.25:1)*amBoss('AP',e);gTag(e,'EN',q_);e.hp-=q_};e.flash=.05;if(rnd()<.4)spark(e.m.position,2,10);if(e.hp<=0)kill(e)}}
+  _pv2.set(P.pos.x,P.y+3,P.pos.z);for(const e of enemies.slice()){if(e.hid)continue;if(segHit(tv,t3,e.m.position,e.r+.6)||segHit(_pv2,tv,e.m.position,e.r+.6)){{const q_=W.dps*U.bW*twM()*fpM()*dt*amBoss('AP',e);gTag(e,'EN',q_);e.hp-=q_};e.flash=.05;if(rnd()<.4)spark(e.m.position,2,10);if(e.hp<=0)kill(e)}}
   const w=(.42+Math.sin(now*60)*.06+rnd()*.04)*U.bW;
   for(const [m,k] of [[a.bm,1],[a.bc,.38]]){m.visible=true;m.position.copy(tv);m.quaternion.setFromUnitVectors(up,t2);m.scale.set(w*k,len,w*k)}
   a.bm.material.opacity=.55+rnd()*.25;
@@ -8075,7 +8075,7 @@ function dumpShellsS(a){for(const k of a.sch||[]){let c=casings.find(x=>!x.on);i
   if(a.srd)a.srd.forEach(m=>m.visible=false)}
 function dumpShells(a){for(let i=0;i<6;i++){const r=a.rims[i];if(r.material!==revSpent)continue;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Object3D(),v:new V(),on:false,life:0};casings.push(c)}
   r.getWorldPosition(c.m.position);c.v.set(P.vel.x*.8+(rnd()-.5)*1.4,-.4-rnd()*.8,P.vel.z*.8+(rnd()-.5)*1.4);c.m.scale.setScalar(3.2);c.m.rotation.set(Math.PI/2+(rnd()-.5)*.5,0,(rnd()-.5)*.5);c.life=1.8;c.on=true;c.m.visible=true}}
-function cluster(p,d){for(let k=0;k<3;k++)setTimeout(()=>{if(state!=='play')return;const q=p.clone();const an=rnd()*TAU,r=1.8+rnd()*2.2;q.x+=Math.cos(an)*r;q.z+=Math.sin(an)*r;q.y=Math.max(.4,q.y-.5);aoe(q,2.4,d*.35,null);explode(q,.6)},150+k*110)}
+function cluster(p,d){const bl=BLV;for(let k=0;k<3;k++)setTimeout(()=>{if(state!=='play')return;BLV=bl;const q=p.clone();const an=rnd()*TAU,r=1.8+rnd()*2.2;q.x+=Math.cos(an)*r;q.z+=Math.sin(an)*r;q.y=Math.max(.4,q.y-.5);aoe(q,2.4,d*.35,null);BLV=1;explode(q,.6)},150+k*110)}
 function ejectCase(a,big){if(!a.ej)return;let c=casings.find(x=>!x.on);if(!c){if(casings.length>=70)return;c={m:new THREE.Object3D(),v:new V(),on:false,life:0};casings.push(c)}
   c.m.position.copy(a.ej);a.w.localToWorld(c.m.position);const yw=upper.rotation.y,sx=Math.cos(yw)*a.s,sz=-Math.sin(yw)*a.s;
   c.v.set(sx*(3+rnd()*2)+P.vel.x*.8,3+rnd()*2.5,sz*(3+rnd()*2)+P.vel.z*.8);c.m.scale.setScalar(big?3.2:1);c.m.rotation.set(rnd()*3,0,rnd()*3);c.life=1.4;c.on=true;c.m.visible=true}
@@ -8392,7 +8392,7 @@ const UP=[
  {id:'lnR',n:'報復の盾',d:'盾で攻撃を受けると、1.5秒間 威力+20%',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.lnR=1},max:1},
  {id:'twin',n:'火器管制統合',d:'全ての武器を同時に撃っている間、威力+25%',tag:'レア',rare:1,f:()=>{U.twin=1},max:1},
  {id:'od',n:'緊急出力解放',d:'HP30%以下で攻撃速度+50%、被ダメージ-20%',tag:'レア',rare:1,f:()=>{U.od=1},max:1},
- {id:'phase',n:'対大型弾芯',d:'ボスと大型の敵への威力+25%',tag:'レア',rare:1,f:()=>{U.phase=1},max:1},
+ {id:'phase',n:'対大型弾芯',d:'ボス・オオモノ・大型の敵への威力+25%（どの武器・爆風・アビリティでも）',tag:'レア',rare:1,f:()=>{U.phase=1},max:1},
  {id:'crit',n:'弱点解析AI',d:'20%の確率でダメージ3倍',tag:'レア',rare:1,f:()=>{U.crit=.2},max:1},
  {id:'rep',n:'修復ドローン増強',d:'ウェーブクリア・ボス撃破時の修復ドローンの回復量+50%',tag:'レア',rare:1,f:()=>{U.rep=1},max:1},
  {id:'shk',n:'衝撃緩衝装置',d:'1回で最大HPの8%を超えるダメージは、超えた分が半分になる',tag:'レア',rare:1,f:()=>{U.shk=1},max:1},
@@ -8431,7 +8431,7 @@ function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo clas
 const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
-function hitMul(e,am){let m=1;if(e.oo&&!ooArm(e,am))return 0;if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}if(U.phase&&(e.type==='boss'||e.r>=3))m*=1.25;return m}
+function hitMul(e,am){let m=1;if(e.oo&&!ooArm(e,am))return 0;if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r))*(e.oo&&e.type!=='guard'?ooArm(e):1);gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
@@ -8583,11 +8583,14 @@ function hvRam(dt){/* Hover Dash rams: each enemy is hit once per dash, small on
     const q=(U.hvR?1.5:1)*170*abLG()*hitMul(e);e.hp-=q;e.flash=.08;spark(e.m.position,8,10);const kx=dx/(dd||1),kz=dz/(dd||1);e.m.position.x+=kx*4;e.m.position.z+=kz*4;shake=Math.max(shake,.2);play('clankL',{v:.6,rate:.9});if(e.hp<=0)kill(e)}}
 /* Gyro: moves like any legged drive (no quirks); only the Tackle is driven here: a straight dash along the heading it had when pressed */
 function uniMove(dt){if(P.rh==null)P.rh=P.legA||camYaw;const tk=true,top=LEGS.uni.spd*(U.unS?1.12:1);P.rsp=top*2.6*(1+(IMPT.acc||0));P.vel.x=Math.sin(P.rh)*P.rsp;P.vel.z=Math.cos(P.rh)*P.rsp;
-  if(tk&&P.rsp>12)for(const e of enemies){if(e.hid||e.js==='air'||e.m.position.y>4||e.unD===P.unD||e.hp<=0||e.mat>0)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,dd=Math.hypot(dx,dz);if(dd>e.r+2.2)continue;e.unD=P.unD;
-    /* hits the first thing and stops dead there: a big crash, then 3 s of 50% damage cut */const boss=e.type==='boss',q=(boss?70:(U.unT?1.5:1)*140)*abLG()*hitMul(e);e.hp-=q;e.flash=.12;
-    if(!boss){e.m.position.x+=dx/(dd||1)*8;e.m.position.z+=dz/(dd||1)*8;e.gst=Math.max(e.gst||0,1.2);e.gsp=e.m.position.clone();e.mA=0}
+  if(tk&&P.rsp>12)for(const e of enemies){if(e.hid||e.js==='air'||e.unD===P.unD||e.hp<=0||e.mat>0)continue;let ex=e.m.position.x,ez=e.m.position.z,rr=e.r,nd=false;
+    if(e.type==='centi'&&e.ex&&e.ex.pcs){/* the big centipede: its body (the nearest ring) stops the ball; the body is hard, so no damage */if(P.y>7)continue;let b=1e9;for(const g of e.ex.pcs){const l=Math.hypot(g.position.x-P.pos.x,g.position.z-P.pos.z);if(l<b){b=l;ex=g.position.x;ez=g.position.z}}rr=CN_TW*.55;nd=true}
+    else{if(e.oo&&e.type==='sniper')nd=true;/* big Ullr: the ball hits the legs and shell, not the sac under its belly *//* by where its feet are, not its centre (the big ones and the bosses have their centre well above 4 m); worked out once from the model's box */if(e.unB==null){_unBB.setFromObject(e.m);e.unB=isFinite(_unBB.min.y)?_unBB.min.y-e.m.position.y:-e.r}if(e.m.position.y+e.unB>P.y+4)continue}
+    const dx=ex-P.pos.x,dz=ez-P.pos.z,dd=Math.hypot(dx,dz);if(dd>rr+2.2)continue;e.unD=P.unD;
+    /* hits the first thing and stops dead there: a big crash, then 3 s of 50% damage cut */const boss=e.type==='boss',q=nd?0:(boss?70:(U.unT?1.5:1)*140)*abLG()*hitMul(e);e.hp-=q;e.flash=.12;
+    if(!boss&&!e.oo){e.m.position.x+=dx/(dd||1)*8;e.m.position.z+=dz/(dd||1)*8;e.gst=Math.max(e.gst||0,1.2);e.gsp=e.m.position.clone();e.mA=0}
     P.rsp=0;P.vel.set(0,0,0);AB.leg.act=0;P.unG=now+3;uniCrash(t3.set(P.pos.x+dx/(dd||1)*Math.min(dd,2.4),2,P.pos.z+dz/(dd||1)*Math.min(dd,2.4)).clone());if(e.hp<=0&&enemies.includes(e))kill(e);break}}
-let uniFx=null;
+let uniFx=null;const _unBB=new THREE.Box3();
 function uniCrash(p){shake=Math.max(shake,.9);hurtT=0;play('clankL',{v:1,rate:.55});play('boom',{v:.7,rate:1.2});play('stake',{v:.6,rate:1.3});explode(p.clone(),2.2,true);for(let k=0;k<3;k++)spark(p,10,16);
   if(!uniFx){const m=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});uniFx={m:new THREE.Mesh(new THREE.RingGeometry(.7,1,40),m),t:9}}
   if(uniFx.m.parent!==scene)scene.add(uniFx.m);uniFx.p=p.clone();uniFx.t=0;uniFx.m.visible=true;muzL.intensity=7;muzL.color.setHex(0xfff0c0);muzL.position.copy(p)}
@@ -9140,7 +9143,7 @@ let TKF=0;function update(dt){TKF++;
     if(hit||m.life<=0||m.m.position.y<0||(m.t>.4&&inBld(m.m.position))){if(m.dumb){if(!hit)aoe(m.m.position,m.aoe,m.dmg*.7,null);explode(m.m.position.clone(),1.3);if(m.cl)cluster(m.m.position.clone(),m.dmg);m.dumb=false;m.cl=false}else explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false}
   }BLV=1;
   // bullets
-  for(const b of bullets){if(!b.on){if(b.vis){b.vis.visible=false;b.vis=null}continue}BLV=b.am==='HE'?2:1;/* the HE rounds are the heavy guns' (Gemini, Behemoth) */b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.vis){b.vis.position.copy(b.m.position);plasmaTick(b.vis,dt,b.pl);if(rnd()<dt*14)spark(b.m.position,1,4)}
+  for(const b of bullets){if(!b.on){if(b.vis){b.vis.visible=false;b.vis=null}continue}BLV=b.bl||1;/* the HE rounds are the heavy guns' (Gemini, Behemoth) */b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.vis){b.vis.position.copy(b.m.position);plasmaTick(b.vis,dt,b.pl);if(rnd()<dt*14)spark(b.m.position,1,4)}
     {const ph=propSeg(b.p.x,b.p.y,b.p.z,b.m.position.x,b.m.position.y,b.m.position.z);if(ph){b.m.position.lerpVectors(b.p,b.m.position,ph.t);hitProp(ph.pr,b.dmg);spark(b.m.position,2,6);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);b.on=false;b.m.visible=false;continue}}
     if(b.life<=0||b.m.position.y<0||inBld(b.m.position)||CN_ON&&cnBlock(b)){if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
     /* the big Muspel's bomb sits inside its body's hit sphere: it is checked first, or the armoured body (x0.2) took every shot */const sq_=SAC.length?sacThru(b.p,b.m.position,0):null;for(const e of sq_?[sq_]:hitList()){if(e.hid)continue;if(e===sq_||segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1,gs=0;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){/* physical shield: AP bites 1.3x, EN is stopped (0.8x), HE hits both the shield and the body in full */gs=1;gm=b.am==='HE'&&BLV>=(e.oo?2:1)?1:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:b.am==='EN'?.8:1);if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);shHit(b.m.position,_pv,b.am);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5));if(b.am==='EN')play('zap',{...sp(e.m.position,.35),rate:1.6+rnd()*.3});else if(b.am==='AP')play('clankH',{...sp(e.m.position,.4),rate:1.3+rnd()*.2})}}}{e.hitP=(e.hitP||new V()).copy(b.m.position);e.hitT=now;const q_=b.dmg*hitMul(e,b.am)*gm*amMul(b,e);if(gs){if(e.lhp!=null)e.lhp-=q_}else gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
@@ -9397,7 +9400,7 @@ function hudUpdate(){
   gaugeUpdate();ooHud();
   const hdt=Math.min(.05,now-(hudLast||now));hudLast=now;
   for(const e of enemies.slice()){if(e.mat>0)continue;if(e.php==null){e.php=e.hp;continue}let dd=e.php-e.hp;
-    if(dd>0){if(e.type==='boss'&&e.js==='air'){e.hp=Math.max(1,e.php-dd*.5);dd=e.php-e.hp;if(rnd()<.3)spark(e.m.position,2,6)}if(e.melt>=1){const ex=dd*HEATK*Math.min(5,Math.floor(e.melt));e.hp-=ex;dd+=ex}}
+    if(dd>0){if(e.type==='boss'&&e.js==='air'){e.hp=Math.max(1,e.php-dd*.5);dd=e.php-e.hp;if(rnd()<.3)spark(e.m.position,2,6)}if(e.melt>=1){const ex=dd*HEATK*Math.min(5,Math.floor(e.melt));e.hp-=ex;dd+=ex}/* 対大型弾芯: +25% of whatever a boss, an オオモノ or a big one lost this frame (every weapon, blast, beam, ability and tackle alike) */if(U.phase&&(e.type==='boss'||e.oo||e.r>=3)){const ex=dd*.25;e.hp-=ex;dd+=ex}}
     if(e.melt>0&&now-(e.mlt||0)>.4&&!(e.burn>0&&e.melt<=3))e.melt=Math.max(0,e.melt-hdt/1.4);
     if(dd>.05)e.dacc=(e.dacc||0)+dd;e.php=e.hp;if(e.hp<=0&&enemies.includes(e)){kill(e);continue}if(SET.dmgM==='all'){if(e.dacc>.5&&now-(e.dnt||0)>.06){popHit(e,e.dacc,now-(e.crt||-9)<.5);e.dacc=0;e.dnt=now}}else if(e.dacc>.5&&now-(e.dnt||0)>.2){if(e===lockT||e.type==='boss')popE(e,e.dacc,now-(e.crt||-9)<.5?'crit':'');e.dacc=0;e.dnt=now}}
   {const W=innerWidth,H=innerHeight;for(const o of dnP){if(!o||!o.on)continue;const a=now-o.t0;if(a>.9){o.on=false;o.el.style.display='none';continue}if(o.e&&enemies.includes(o.e))o.p.set(o.e.m.position.x,o.e.m.position.y+o.r*.5,o.e.m.position.z);tv.copy(o.p);tv.project(cam);if(tv.z>1){o.el.style.display='none';continue}o.el.style.display='block';
