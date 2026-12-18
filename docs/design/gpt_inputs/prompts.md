@@ -1669,3 +1669,32 @@ Finish: grey-tan drum, cream lid plates, dark gunmetal base and bands, small ora
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+### E-4b. 補給ポッド 開いた版（閉じた版 `gemini/suppod_v1_gpt.webp` をもとに、4面の壁を花びらのように外へ倒した姿。図形 `suppod_open_blockout.png`（`mkSupA(1)`、キー Ӑ）と同じ開き方）— 2026-12-18
+添付：`gemini/suppod_v1_gpt.webp` の1枚だけ
+```
+Edit the attached concept art turnaround sheet of a gear drop container. Keep EVERYTHING the same: the same container, the same 2x2 layout and the same four views (front view top-left, right side view top-right, back view bottom-left, 3/4 view from above and in front bottom-right), the same scale, the same base with its corner bumper blocks, the same top cap with the stabilizer fins, lifting eyes and cyan beacon, the same colors, markings and battle-worn finish.
+
+Only change this: the container is now OPEN, after landing.
+- All four cream side walls have folded outward and down on their bottom hinges, like the petals of a flower, and now lie almost flat (tilted slightly up) on all four sides of the base. Each wall keeps its exact look: the orange stripe (now at the outer end), the hazard bar, the edge ribs, the latches and the "03" stencil. Show their plain inner side facing up.
+- With the walls gone, the inside is revealed: a tall square dark gunmetal rack column standing in the middle of the base, holding up the top cap. On each of its four faces, three slots with glowing cyan upgrade cartridges (thin rectangular modules with a cyan light strip), clamped in place, ready to be taken.
+- The top cap stays on top of the rack column at the same height as before.
+
+Zoom out so the open walls fit: draw the object smaller in each of the four cells, centered, with a clear white margin around it. Nothing may touch the edge of the image or overlap the neighboring view. Same scale in all four views.
+
+The only lights are cyan (the beacon and the cartridges). Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-5b. 移送ポッド 開いた版（閉じた版 `gemini/xferpod_v1_gpt.webp` をもとに、上の6枚のふたが開いて中が光る姿。図形 `xferpod_open_blockout.png`（`mkXferPod2(1)`、キー Ӌ）と同じ開き方）— 2026-12-18
+添付：`gemini/xferpod_v1_gpt.webp` の1枚だけ
+```
+Edit the attached concept art turnaround sheet of an intake station. Keep EVERYTHING the same: the same machine, the same 2x2 layout and the same four views (front view top-left, right side view top-right, back view bottom-left, 3/4 view from above and in front bottom-right), the same scale, the same base with its anchor blocks, the same drum with the four cyan windows and the dark ribs, the same dark collar, the same colors, markings and battle-worn finish.
+
+Only change this: the iris lid on top is now OPEN.
+- The six cream wedge-shaped lid plates (with the gold strip on their outer edge) have each swung up on a hinge at the outer rim and now stand tilted outward at about 50 degrees, like a blooming flower or an open iris, all six evenly around the top. Show their plain inner side.
+- Inside the open top: a round intake well with a ring of dark machinery, glowing bright cyan from deep inside, and a soft column of cyan light rising a little above the opening.
+
+Keep a clear white margin around the machine in each cell; nothing may touch the edge of the image or overlap the neighboring view. Same scale in all four views.
+
+The only lights are cyan (the windows, the seams and the intake well). Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
