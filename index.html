@@ -6527,7 +6527,7 @@ function gaugeDraw(r){const c=r.userData.cv,x=c.getContext('2d'),W=c.width,H=c.h
   for(let i=0;i<n;i++){const X=pad+i*(sw+gap);if(i<GCY){const g=x.createLinearGradient(0,pad,0,H-pad);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffc83a');g.addColorStop(1,'#c8860a');x.fillStyle=g}else x.fillStyle='rgba(255,210,74,.14)';x.fillRect(X,pad,sw,H-pad*2)}
   r.userData.tx.needsUpdate=true;r.userData.n=GCY}
 function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.rack;if(!xfer||!upper)return null;if(xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);
-  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.max.y+.6,bb.min.z+sz.z*.3)));r.position.x=0;/* centred on the body (the box leans toward the bigger weapon) */upper.add(r);
+  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.min.y+sz.y*.84,bb.min.z-.2)));/* about shoulder height, just behind the back (the user, 2026-12-18) */r.position.x=GAUGE_W*.85;/* over the left shoulder (from behind), clear of the crosshair and the ammo numbers next to it */upper.add(r);
   const cv=document.createElement('canvas');cv.width=256;cv.height=40;const tx=new THREE.CanvasTexture(cv),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));sp.scale.set(GAUGE_W,GAUGE_W*40/256,1);sp.renderOrder=5;r.add(sp);
   Object.assign(r.userData,{cv,tx,sp,n:-1});xfer.rack=r;return r}
 /* where segment i of the gauge is in the world (the moving cores start from it) */
