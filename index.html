@@ -6461,7 +6461,7 @@ function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&M
 const PWP={n:0,t:0,map:0,snd:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
     if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0;
   if(bankLeft()){PWP.snd=1;ldProg();await buildBank(false);PWP.snd=0}}
-function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();xfer=null;if(BETA){betaStage();betaPod()}startDrop();prewarm()}
+function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();if(xfer&&xfer.fly.length)P.runGold=(P.runGold||0)+xfer.fly.length;xfer=null;if(BETA){betaStage();betaPod()}startDrop();prewarm()}
 function nextWave(){
   if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];BIG.t=6;sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
@@ -6500,7 +6500,7 @@ function betaGate(alive){const B=BETA;if(B.end||!DCQ||!DCQ.length)return false;c
   /* a squad's オオモノ over the cap (NORMAL 2, HARD / NIGHTMARE 3 at once) stay behind */let n=betaOO();for(let i=0;i<q.types.length;i++){if(!String(q.types[i]).endsWith('*'))continue;if(n>=betaCap()){q.types.splice(i,1);toSpawn.splice(i,1);i--}else n++}return true}
 /* βモード: gold cores are carried, at most CARRY_MAX at a time, each adding CARRY_WT to the load (so a big-capacity drive carries them without slowing down),
    and they only count (toward the supply pods) once dropped into the transfer pod near the middle of the map. Their scrap value is still paid on pickup */
-const CARRY_MAX=5,CARRY_WT=8,XFER_R=5;let xfer=null;
+const CARRY_MAX=5,CARRY_WT=8,XFER_R=5,XFER_GAP=.28,XFER_FT=.55;let xfer=null;
 function carryWt(){P.wm=wtMul();P.tm=trnMul()}
 function betaPod(){/* the transfer pod (temporary look): a squat dark base, a cream drum, a gold funnel on top, a cyan ring on the ground for its reach and a tall cyan light */
   const to={x:12,z:4};/* near the middle but off the start spot and out of the start camera's line (the camera sits behind the machine, toward -z) */podSpot(to);const g=new THREE.Group();g.position.set(to.x,0,to.z);levelG.add(g);
@@ -6508,11 +6508,17 @@ function betaPod(){/* the transfer pod (temporary look): a squat dark base, a cr
   const fun=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.55,.7,16,1,true),new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00,side:THREE.DoubleSide}));fun.position.y=2.95;g.add(fun);
   const ring=new THREE.Mesh(new THREE.RingGeometry(XFER_R-.35,XFER_R,48),rpGlow.clone());ring.material.color.setHex(0x5fe0ff);ring.material.opacity=.35;ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,40,10,1,true),rpGlow.clone());bm.material.color.setHex(0x5fe0ff);bm.material.opacity=.25;bm.position.y=20;g.add(bm);
-  xfer={g,x:to.x,z:to.z,ring,bm,t:0}}
-function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.bm.material.opacity=GCY?.3+.15*Math.sin(xfer.t*6):.18;xfer.ring.material.opacity=GCY?.45+.2*Math.sin(xfer.t*6):.25;
-  if(GCY>0&&P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R){const n=GCY;P.runGold=(P.runGold||0)+n;GCY=0;carryWt();
-    play('chak',{v:.9,rate:1});play('blip',{v:.6,rate:1.3});play('blip',{v:.45,rate:1.9});spark(tv.set(xfer.x,3.2,xfer.z).clone(),14,8);mimi(`金コア ${n}個を移送しました`)}
-  else if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
+  xfer={g,x:to.x,z:to.z,ring,bm,fun,t:0,gap:0,fly:[],got:0,sn:0}}
+function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.bm.material.opacity=GCY||xfer.fly.length?.3+.15*Math.sin(xfer.t*6):.18;xfer.ring.material.opacity=GCY?.45+.2*Math.sin(xfer.t*6):.25;
+  /* in the ring: the carried cores leave the machine one at a time (every XFER_GAP s) and arc into the funnel; each counts when it lands */
+  const inR=P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R;xfer.gap-=dt;
+  if(GCY>0&&inR&&xfer.gap<=0){xfer.gap=XFER_GAP;GCY--;carryWt();const k=xfer.sn++;const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(2.4);g.add(m,sp);
+    const a=new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,3.1,xfer.z),t:0,k});play('blip',{v:.55,rate:1.1+k*.12});spark(a.clone(),4,4)}
+  for(let i=xfer.fly.length-1;i>=0;i--){const f=xfer.fly[i];f.t+=dt/XFER_FT;const u=Math.min(1,f.t);f.g.position.lerpVectors(f.a,f.b,u);f.g.position.y+=Math.sin(u*Math.PI)*4;f.g.rotation.y+=dt*8;
+    if(u>=1){levelG.remove(f.g);f.g.children[1].material.dispose();xfer.fly.splice(i,1);P.runGold=(P.runGold||0)+1;xfer.got++;play('chak',{v:.8,rate:1+f.k*.08});play('coreGet',{v:.5,rate:1.2+f.k*.1});spark(f.b.clone(),8,6);xfer.fun.scale.setScalar(1.25)}}
+  xfer.fun.scale.setScalar(Math.max(1,xfer.fun.scale.x-dt*1.5));/* the funnel bumps as each one drops in */
+  if(!GCY&&!xfer.fly.length&&xfer.got){mimi(`金コア ${xfer.got}個を移送しました`);xfer.got=0;xfer.sn=0}
+  if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
 function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
   t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div><div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">運んでいる ${c}/${CARRY_MAX}${c?'　→ 移送ポッドへ':''}</div>`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
 function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')return;betaXfer(dt);
@@ -6624,7 +6630,7 @@ function updateScraps(dt){xsFlyTick(dt);/* pickups are saved at most once a seco
   if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
   if(o.gold){o.life-=dt;if(o.life<=0){o.on=false;o.g.visible=false;continue}o.g.visible=o.life>5||Math.sin(o.life*18)>-.3;/* blinks for its last 5 s */}
   const cfull=o.gold&&BETA&&GCY>=CARRY_MAX;if(cfull)o.mag=false;/* βモード: hands full, it stays on the ground */
-  const pull=cfull?0:o.gold?5.5/* gold cores: drawn in from 4 → 5.5 m (2026-12-18) */:o.hw>0?0:12;
+  const pull=cfull?0:o.gold?8/* gold cores: drawn in from 4 → 5.5 → 8 m (2026-12-18) */:o.hw>0?0:12;
   if(o.mag||d<pull){const sp=Math.min(o.mag?40:Math.max(10,30-d*1.5),d/Math.max(dt,1e-3));/* never step past the machine (a long frame used to make them hop back and forth) */o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
   if(!cfull&&d<(o.gold?3.5:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold){if(BETA){GCY++;carryWt()}else P.runGold=(P.runGold||0)+1}}SCR_DIRTY=1;
