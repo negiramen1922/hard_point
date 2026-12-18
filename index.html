@@ -6508,23 +6508,31 @@ function betaPod(){/* the transfer pod (temporary look): a squat dark base, a cr
   const fun=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.55,.7,16,1,true),new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00,side:THREE.DoubleSide}));fun.position.y=2.95;g.add(fun);
   const ring=new THREE.Mesh(new THREE.RingGeometry(XFER_R-.35,XFER_R,48),rpGlow.clone());ring.material.color.setHex(0x5fe0ff);ring.material.opacity=.35;ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,40,10,1,true),rpGlow.clone());bm.material.color.setHex(0x5fe0ff);bm.material.opacity=.25;bm.position.y=20;g.add(bm);
-  xfer={g,x:to.x,z:to.z,ring,bm,fun,t:0,gap:0,fly:[],got:0,sn:0}}
+  xfer={g,x:to.x,z:to.z,ring,bm,fun,t:0,gap:0,fly:[],got:0,sn:0};const r=carryRack();if(r){gaugeDraw(r);r.visible=false}/* made at the stage start (behind the drop), not mid-fight */}
 function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.bm.material.opacity=GCY||xfer.fly.length?.3+.15*Math.sin(xfer.t*6):.18;xfer.ring.material.opacity=GCY?.45+.2*Math.sin(xfer.t*6):.25;
   /* in the ring: the carried cores leave the machine one at a time (every XFER_GAP s) and arc into the funnel; each counts when it lands */
   const inR=P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R;xfer.gap-=dt;
   if(GCY>0&&inR&&xfer.gap<=0){xfer.gap=XFER_GAP;GCY--;carryWt();const k=xfer.sn++;const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(2.4);g.add(m,sp);
-    const rk=carryRack(),a=rk?rk.userData.o[GCY].getWorldPosition(new V()):new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,3.1,xfer.z),t:0,k});play('blip',{v:.55,rate:1.1+k*.12});spark(a.clone(),4,4)}
+    const rk=carryRack(),a=rk?gaugeSeg(rk,GCY):new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,3.1,xfer.z),t:0,k});play('blip',{v:.55,rate:1.1+k*.12});spark(a.clone(),4,4)}
   for(let i=xfer.fly.length-1;i>=0;i--){const f=xfer.fly[i];f.t+=dt/XFER_FT;const u=Math.min(1,f.t);f.g.position.lerpVectors(f.a,f.b,u);f.g.position.y+=Math.sin(u*Math.PI)*4;f.g.rotation.y+=dt*8;
     if(u>=1){levelG.remove(f.g);f.g.children[1].material.dispose();xfer.fly.splice(i,1);P.runGold=(P.runGold||0)+1;xfer.got++;play('chak',{v:.8,rate:1+f.k*.08});play('coreGet',{v:.5,rate:1.2+f.k*.1});spark(f.b.clone(),8,6);xfer.fun.scale.setScalar(1.25)}}
   xfer.fun.scale.setScalar(Math.max(1,xfer.fun.scale.x-dt*1.5));/* the funnel bumps as each one drops in */
   if(!GCY&&!xfer.fly.length&&xfer.got){mimi(`金コア ${xfer.got}個を移送しました`);xfer.got=0;xfer.sn=0}
   if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
-/* what is being carried, shown twice: gold cores riding above the machine's back (one per core) and 5 slots under the core counter at the top left */
+/* what is being carried, shown twice: a 5-part gauge floating above the machine's back (always faces the camera, drawn on a small canvas, only while carrying)
+   and 5 slots under the core counter at the top left */
+const GAUGE_W=2.8;
+function gaugeDraw(r){const c=r.userData.cv,x=c.getContext('2d'),W=c.width,H=c.height,n=CARRY_MAX,pad=6,gap=5,sw=(W-pad*2-gap*(n-1))/n,full=GCY>=n;x.clearRect(0,0,W,H);
+  x.fillStyle='rgba(10,12,16,.72)';x.fillRect(0,0,W,H);x.strokeStyle=full?'#ff9a7a':'#ffd24a';x.lineWidth=3;x.strokeRect(1.5,1.5,W-3,H-3);
+  for(let i=0;i<n;i++){const X=pad+i*(sw+gap);if(i<GCY){const g=x.createLinearGradient(0,pad,0,H-pad);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffc83a');g.addColorStop(1,'#c8860a');x.fillStyle=g}else x.fillStyle='rgba(255,210,74,.14)';x.fillRect(X,pad,sw,H-pad*2)}
+  r.userData.tx.needsUpdate=true;r.userData.n=GCY}
 function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.rack;if(!xfer||!upper)return null;if(xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);
-  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.max.y+.45,bb.min.z+sz.z*.3)));r.position.x=0;/* centred on the body (the box leans toward the bigger weapon) */upper.add(r);
-  r.userData.o=[];for(let i=0;i<CARRY_MAX;i++){const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.setScalar(.85);sp.scale.setScalar(1.5);g.add(m,sp);g.position.x=(i-(CARRY_MAX-1)/2)*.62;g.visible=false;r.add(g);r.userData.o.push(g)}
-  xfer.rack=r;return r}
-function carryShow(dt){const r=carryRack();if(r){r.userData.o.forEach((g,i)=>{g.visible=i<GCY;g.rotation.y+=dt*2;g.position.y=Math.sin(now*3+i)*.08})}
+  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.max.y+.6,bb.min.z+sz.z*.3)));r.position.x=0;/* centred on the body (the box leans toward the bigger weapon) */upper.add(r);
+  const cv=document.createElement('canvas');cv.width=256;cv.height=40;const tx=new THREE.CanvasTexture(cv),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));sp.scale.set(GAUGE_W,GAUGE_W*40/256,1);sp.renderOrder=5;r.add(sp);
+  Object.assign(r.userData,{cv,tx,sp,n:-1});xfer.rack=r;return r}
+/* where segment i of the gauge is in the world (the moving cores start from it) */
+function gaugeSeg(r,i){const p=r.getWorldPosition(new V()),rt=new V(1,0,0).applyQuaternion(cam.quaternion);return p.addScaledVector(rt,((i+.5)/CARRY_MAX-.5)*GAUGE_W*.94)}
+function carryShow(dt){const r=carryRack();if(r){r.visible=GCY>0;if(r.userData.n!==GCY)gaugeDraw(r)}
   let h=$('gcyH');if(!h){h=document.createElement('div');h.id='gcyH';h.style.cssText='position:absolute;left:10px;display:flex;align-items:center;gap:3px;font:700 11px "Chakra Petch",sans-serif;color:#ffd24a;background:rgba(12,16,20,.55);padding:3px 8px;border-radius:2px;pointer-events:none';$('hud').appendChild(h);h._n=-1}
   const sh=$('scrapH');h.style.top=(sh.offsetTop+sh.offsetHeight+4)+'px';h.style.display='flex';if(h._n!==GCY){h._n=GCY;const d=(on)=>`<svg viewBox="0 0 12 12" width="15" height="15"><path d="M6 .8L11.2 6 6 11.2.8 6z" fill="${on?'#ffc83a':'none'}" stroke="${on?'#fff3c0':'#8a6a2a'}" stroke-width="1.2"/></svg>`;
     h.innerHTML=`<span style="margin-right:4px;color:${GCY>=CARRY_MAX?'#ff9a7a':'#ffd24a'}">金コア</span>`+Array.from({length:CARRY_MAX},(_,i)=>d(i<GCY)).join('')}}
