@@ -1608,3 +1608,65 @@ Finish: pale beige soft belly patch; muted brown lip ring; very dark brown-black
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+### E-3. 修復ドローン（`repairDrone`・`swarmInit`。案1）— 2026-12-18
+添付：`repdrone_blockout.png` だけ
+```
+Concept art turnaround sheet of a small military repair drone for a mech game. About 1.8 m across, 0.7 m tall. It flies in over a damaged combat mech and repairs it with a green scanning light. Rugged mass-produced American military design: chamfered edges, bolts, panel lines, symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right, the front pointing to the RIGHT of the image), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable drone part with panel lines, vents, small hatches, cables and sensor detail.
+
+Key layout (must match the blockout):
+- Body: a flat square cream box in the middle with a smaller dark gunmetal box under it.
+- Four short arms go out diagonally to FOUR ducted fans at the corners. Each fan is a short round duct (a thick cream ring) with a dark inside, three rotor blades and a small hub. The ducts sit level with the body.
+- Top of the body: a flat green glowing cross (the repair sign), inset into the armor.
+- Under the body: a round dark sensor mount with a green glowing lens pointing straight down (the repair scanner).
+- Under the front of the body: two small folded repair arms (left and right), each with two short segments and a small orange tool tip, pointing forward and down.
+
+Finish: cream armor plates on a dark gunmetal frame, small orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. The only lights are green (the cross and the scanner lens), NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-4. 補給ポッド（`supplyDrop`。案1）— 2026-12-18
+添付：`suppod_blockout.png` だけ（扉を閉じた形。Tripo には閉じた形を出す）
+```
+Concept art turnaround sheet of a military supply drop pod for a mech game. About 2.6 m across and 4.5 m tall with its legs. A mothership drops it from the sky; it lands on four legs with retro rockets and opens its side doors to hand out upgrades to a combat mech. Rugged mass-produced American military design: heavy, chamfered, bolted, symmetrical.
+
+2x2 grid on plain white background: front view (top-left, looking at one side door), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable pod part with panel lines, bolts, latches, vents and small hatches.
+
+Key layout (must match the blockout):
+- Body: an upright round canister (grey-tan) with two thick dark armored bands, one near the top and one near the bottom.
+- Top: a short cone roof, a dark collar on its tip and a round glowing cyan beacon light on top.
+- Two big flat side doors, one on the front and one on the back of the canister, both CLOSED. Each door is a cream armor panel between the two bands with an orange stripe across its top and a dark handle, with visible hinges on one edge.
+- Bottom: four landing legs, one at each diagonal corner, angled outward and down from the lower band, each with a hydraulic strut and a flat foot pad.
+- Under the canister: four short dark retro-rocket nozzles pointing straight down.
+
+Finish: grey-tan canister, cream doors, dark gunmetal bands, legs and nozzles, orange accent stripes, small stenciled warning markings and a supply number, battle-worn with scorch marks from re-entry, scratches, chipped edges and grime. The only light is the cyan beacon on top.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-5. 移送ポッド（`betaPod`。案1）— 2026-12-18
+添付：`xferpod_blockout.png` だけ（ふたを閉じた形。Tripo には閉じた形を出す）
+```
+Concept art turnaround sheet of a military intake station for a mech game: a squat machine standing on the ground that receives glowing gold energy cores. Combat mechs bring the cores to it, the lid on top opens like an iris and the cores fly in. About 4.6 m across and 3 m tall. Rugged mass-produced American military design: heavy, chamfered, bolted, round and symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable machine part with panel lines, bolts, vents, pipes and small hatches.
+
+Key layout (must match the blockout):
+- Base: a wide, low, dark round foundation plate with eight dark gunmetal anchor blocks spaced evenly around it.
+- Body: a round grey-tan drum standing on the base, a little narrower at the top, with a thick dark band at the bottom and another at the top.
+- Around the drum: four tall narrow windows glowing cyan from inside (the core chamber), with four dark gunmetal armor ribs between them.
+- Top: a dark collar and a lid made of SIX cream wedge-shaped plates that meet in the middle like an iris, CLOSED. Each plate has a gold-colored strip along its outer edge. A faint cyan glow shows in the thin seams between the plates.
+
+Finish: grey-tan drum, cream lid plates, dark gunmetal base and bands, small orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. The only lights are cyan (the windows and the seams).
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
