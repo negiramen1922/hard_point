@@ -1608,3 +1608,93 @@ Finish: pale beige soft belly patch; muted brown lip ring; very dark brown-black
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+### E-3. 修復ドローン（`repairDrone`・`swarmInit`。案1）— 2026-12-18
+添付：`repdrone_blockout.png` だけ
+```
+Concept art turnaround sheet of a small military repair drone for a mech game. About 1.8 m across, 0.7 m tall. It flies in over a damaged combat mech and repairs it with a green scanning light. Rugged mass-produced American military design: chamfered edges, bolts, panel lines, symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right, the front pointing to the RIGHT of the image), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable drone part with panel lines, vents, small hatches, cables and sensor detail.
+
+Key layout (must match the blockout):
+- Body: a flat square cream box in the middle with a smaller dark gunmetal box under it.
+- Four short arms go out diagonally to FOUR ducted fans at the corners. Each fan is a short round duct (a thick cream ring) with a dark inside, three rotor blades and a small hub. The ducts sit level with the body.
+- Top of the body: a flat green glowing cross (the repair sign), inset into the armor.
+- Under the body: a round dark sensor mount with a green glowing lens pointing straight down (the repair scanner).
+- Under the front of the body: two small folded repair arms (left and right), each with two short segments and a small orange tool tip, pointing forward and down.
+
+Finish: cream armor plates on a dark gunmetal frame, small orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. The only lights are green (the cross and the scanner lens), NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-4. 補給ポッド（`supplyDrop`。案A 箱形）— 2026-12-18
+最初の脚付きの筒（`mkSupPod2`、キー Ӆ/Ӈ）は脱出ポッドに見える（ユーザー）→「上から装備を落とすポッド」の3案から A（`mkSupA`、キー Ӎ＝閉じ・Ӑ＝開き）に決定。B 突き刺さる爆弾形（Ӓ/Ӕ）・C 吊り枠付きの平たい箱（Ӗ/Ә）は不採用。
+添付：`suppod_blockout.png` だけ（閉じた形。Tripo にも閉じた形を出す。壁が開く動きはゲームで作る）
+```
+Concept art turnaround sheet of a military gear drop container for a mech game. About 2.4 m wide and 4.2 m tall. A mothership drops it from high in the sky; it slams down upright on its shock base, then its four side walls fold out flat like petals and the upgrade gear inside is handed to a combat mech. It must read clearly as a cargo crate for equipment, NOT an escape pod or a capsule. Rugged mass-produced American military design: square, heavy, chamfered, bolted, symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable container part with panel lines, bolts, latches, hinges, vents and stenciled cargo markings.
+
+Key layout (must match the blockout):
+- Body: a tall SQUARE box. Its four side walls are big cream armor panels, all CLOSED. Each wall has an orange stripe across its top, a short yellow-and-black hazard bar near its bottom, and dark gunmetal reinforcing ribs up both vertical edges. Show heavy hinges along the bottom edge of each wall (the walls fold outward from the bottom) and latches at their top corners.
+- Bottom: a thick dark shock-absorbing base plate, a little wider than the box, with four chunky crushable bumper blocks at the corners.
+- Top: a dark armored cap slightly wider than the box, a smaller gunmetal block on it, four short stabilizer fins arranged in a cross (diagonal) on top, four lifting eyes (steel rings) near the corners, and a round glowing cyan beacon light in the middle.
+
+Finish: cream wall panels, dark gunmetal base, cap, ribs and fins, orange accent stripes, yellow-and-black hazard bars, small stenciled warning markings and a large stenciled supply number on the walls, battle-worn with scorch marks from the drop, scratches, chipped edges and grime. The only light is the cyan beacon on top.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-5. 移送ポッド（`betaPod`。案1）— 2026-12-18
+添付：`xferpod_blockout.png` だけ（ふたを閉じた形。Tripo には閉じた形を出す）
+```
+Concept art turnaround sheet of a military intake station for a mech game: a squat machine standing on the ground that receives glowing gold energy cores. Combat mechs bring the cores to it, the lid on top opens like an iris and the cores fly in. About 4.6 m across and 3 m tall. Rugged mass-produced American military design: heavy, chamfered, bolted, round and symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable machine part with panel lines, bolts, vents, pipes and small hatches.
+
+Key layout (must match the blockout):
+- Base: a wide, low, dark round foundation plate with eight dark gunmetal anchor blocks spaced evenly around it.
+- Body: a round grey-tan drum standing on the base, a little narrower at the top, with a thick dark band at the bottom and another at the top.
+- Around the drum: four tall narrow windows glowing cyan from inside (the core chamber), with four dark gunmetal armor ribs between them.
+- Top: a dark collar and a lid made of SIX cream wedge-shaped plates that meet in the middle like an iris, CLOSED. Each plate has a gold-colored strip along its outer edge. A faint cyan glow shows in the thin seams between the plates.
+
+Finish: grey-tan drum, cream lid plates, dark gunmetal base and bands, small orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. The only lights are cyan (the windows and the seams).
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-4b. 補給ポッド 開いた版（閉じた版 `gemini/suppod_v1_gpt.webp` をもとに、4面の壁を花びらのように外へ倒した姿。図形 `suppod_open_blockout.png`（`mkSupA(1)`、キー Ӑ）と同じ開き方）— 2026-12-18
+添付：`gemini/suppod_v1_gpt.webp` の1枚だけ
+```
+Edit the attached concept art turnaround sheet of a gear drop container. Keep EVERYTHING the same: the same container, the same 2x2 layout and the same four views (front view top-left, right side view top-right, back view bottom-left, 3/4 view from above and in front bottom-right), the same scale, the same base with its corner bumper blocks, the same top cap with the stabilizer fins, lifting eyes and cyan beacon, the same colors, markings and battle-worn finish.
+
+Only change this: the container is now OPEN, after landing.
+- All four cream side walls have folded outward and down on their bottom hinges, like the petals of a flower, and now lie almost flat (tilted slightly up) on all four sides of the base. Each wall keeps its exact look: the orange stripe (now at the outer end), the hazard bar, the edge ribs, the latches and the "03" stencil. Show their plain inner side facing up.
+- With the walls gone, the inside is revealed: a tall square dark gunmetal rack column standing in the middle of the base, holding up the top cap. On each of its four faces, three slots with glowing cyan upgrade cartridges (thin rectangular modules with a cyan light strip), clamped in place, ready to be taken.
+- The top cap stays on top of the rack column at the same height as before.
+
+Zoom out so the open walls fit: draw the object smaller in each of the four cells, centered, with a clear white margin around it. Nothing may touch the edge of the image or overlap the neighboring view. Same scale in all four views.
+
+The only lights are cyan (the beacon and the cartridges). Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-5b. 移送ポッド 開いた版（閉じた版 `gemini/xferpod_v1_gpt.webp` をもとに、上の6枚のふたが開いて中が光る姿。図形 `xferpod_open_blockout.png`（`mkXferPod2(1)`、キー Ӌ）と同じ開き方）— 2026-12-18
+添付：`gemini/xferpod_v1_gpt.webp` の1枚だけ
+```
+Edit the attached concept art turnaround sheet of an intake station. Keep EVERYTHING the same: the same machine, the same 2x2 layout and the same four views (front view top-left, right side view top-right, back view bottom-left, 3/4 view from above and in front bottom-right), the same scale, the same base with its anchor blocks, the same drum with the four cyan windows and the dark ribs, the same dark collar, the same colors, markings and battle-worn finish.
+
+Only change this: the iris lid on top is now OPEN.
+- The six cream wedge-shaped lid plates (with the gold strip on their outer edge) have each swung up on a hinge at the outer rim and now stand tilted outward at about 50 degrees, like a blooming flower or an open iris, all six evenly around the top. Show their plain inner side.
+- Inside the open top: a round intake well with a ring of dark machinery, glowing bright cyan from deep inside, and a soft column of cyan light rising a little above the opening.
+
+Keep a clear white margin around the machine in each cell; nothing may touch the edge of the image or overlap the neighboring view. Same scale in all four views.
+
+The only lights are cyan (the windows, the seams and the intake well). Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
