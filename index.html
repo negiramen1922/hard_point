@@ -6521,13 +6521,13 @@ function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.
   if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
 /* what is being carried, shown twice: a 5-part gauge floating above the machine's back (always faces the camera, drawn on a small canvas, only while carrying)
    and 5 slots under the core counter at the top left */
-const GAUGE_W=2.8;
+let GAUGE_W=2.0;/* 2.8 → 2.0 (smaller, 2026-12-18) */let GAUGE_Y=.84;
 function gaugeDraw(r){const c=r.userData.cv,x=c.getContext('2d'),W=c.width,H=c.height,n=CARRY_MAX,pad=6,gap=5,sw=(W-pad*2-gap*(n-1))/n,full=GCY>=n;x.clearRect(0,0,W,H);
   x.fillStyle='rgba(10,12,16,.72)';x.fillRect(0,0,W,H);x.strokeStyle=full?'#ff9a7a':'#ffd24a';x.lineWidth=3;x.strokeRect(1.5,1.5,W-3,H-3);
   for(let i=0;i<n;i++){const X=pad+i*(sw+gap);if(i<GCY){const g=x.createLinearGradient(0,pad,0,H-pad);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffc83a');g.addColorStop(1,'#c8860a');x.fillStyle=g}else x.fillStyle='rgba(255,210,74,.14)';x.fillRect(X,pad,sw,H-pad*2)}
   r.userData.tx.needsUpdate=true;r.userData.n=GCY}
 function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.rack;if(!xfer||!upper)return null;if(xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);
-  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.min.y+sz.y*.84,bb.min.z-.2)));/* about shoulder height, just behind the back (the user, 2026-12-18) */r.position.x=GAUGE_W*.85;/* over the left shoulder (from behind), clear of the crosshair and the ammo numbers next to it */upper.add(r);
+  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.min.y+sz.y*GAUGE_Y,bb.min.z-.2)));/* about shoulder height, just behind the back (the user, 2026-12-18) */r.position.x=0;/* centred on the back */upper.add(r);
   const cv=document.createElement('canvas');cv.width=256;cv.height=40;const tx=new THREE.CanvasTexture(cv),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,depthWrite:false}));sp.scale.set(GAUGE_W,GAUGE_W*40/256,1);sp.renderOrder=5;r.add(sp);
   Object.assign(r.userData,{cv,tx,sp,n:-1});xfer.rack=r;return r}
 /* where segment i of the gauge is in the world (the moving cores start from it) */
@@ -6538,7 +6538,10 @@ function carryShow(dt){const r=carryRack();if(r){r.visible=GCY>0;if(r.userData.n
     h.innerHTML=`<span style="margin-right:4px;color:${GCY>=CARRY_MAX?'#ff9a7a':'#ffd24a'}">金コア</span>`+Array.from({length:CARRY_MAX},(_,i)=>d(i<GCY)).join('')}}
 function carryHide(){const h=$('gcyH');if(h)h.style.display='none'}
 function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
-  t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div>${c?`<div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">→ 移送ポッド（水色の光）へ</div>`:''}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
+  t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,p0=B.gi>0?betaG(B.gi-1):0,need=betaG(B.gi)-p0,have=Math.max(0,Math.min(need,g-p0)),
+  /* the delivered gold cores as a gauge toward the next supply pod (one part per core still needed), like the carried one */
+  gb=`<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;font-size:12px;color:#ffd24a"><span>補給</span><span style="display:inline-flex;gap:2px;padding:2px;border:1.5px solid #ffd24a;background:rgba(10,12,16,.6)">${Array.from({length:need},(_,i)=>`<i style="display:block;width:${need>7?10:14}px;height:9px;background:${i<have?'linear-gradient(#fff3b0,#ffc83a 50%,#c8860a)':'rgba(255,210,74,.14)'}"></i>`).join('')}</span></div>`,
+  s=`${t}${gb}${c?`<div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">→ 移送ポッド（水色の光）へ</div>`:''}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
