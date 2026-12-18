@@ -6622,10 +6622,10 @@ function updateScraps(dt){xsFlyTick(dt);/* pickups are saved at most once a seco
   if(o.hw>0){o.hw-=dt;if(o.hw<=0)o.mag=true}/* オオモノ burst: flies out first, then pours in */
   if(o.gold){o.life-=dt;if(o.life<=0){o.on=false;o.g.visible=false;continue}o.g.visible=o.life>5||Math.sin(o.life*18)>-.3;/* blinks for its last 5 s */}
   const cfull=o.gold&&BETA&&GCY>=CARRY_MAX;if(cfull)o.mag=false;/* βモード: hands full, it stays on the ground */
-  const pull=cfull?0:o.gold?4:o.hw>0?0:12;
+  const pull=cfull?0:o.gold?5.5/* gold cores: drawn in from 4 → 5.5 m (2026-12-18) */:o.hw>0?0:12;
   if(o.mag||d<pull){const sp=Math.min(o.mag?40:Math.max(10,30-d*1.5),d/Math.max(dt,1e-3));/* never step past the machine (a long frame used to make them hop back and forth) */o.v.set(dx/(d||1)*sp,dy*3,dz/(d||1)*sp)}else{o.v.y-=20*dt;o.v.x*=.97;o.v.z*=.97}
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
-  if(!cfull&&d<(o.gold?3:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold){if(BETA){GCY++;carryWt()}else P.runGold=(P.runGold||0)+1}}SCR_DIRTY=1;
+  if(!cfull&&d<(o.gold?3.5:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold){if(BETA){GCY++;carryWt()}else P.runGold=(P.runGold||0)+1}}SCR_DIRTY=1;
     /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
     if(o.gold){play('chak',{v:.9,rate:1.2});play('blip',{v:.6,rate:1.1});play('blip',{v:.45,rate:1.65});spark(p,10,7)}else if(o.core){play('coreGet',{v:.45,rate:Math.min(1.9,.95+PICK.n*.06),lim:25});spark(p,5,5)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
 function clearScraps(){if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
