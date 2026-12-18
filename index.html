@@ -6533,15 +6533,24 @@ function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.ra
 /* where segment i of the gauge is in the world (the moving cores start from it) */
 function gaugeSeg(r,i){const p=r.getWorldPosition(new V()),rt=new V(1,0,0).applyQuaternion(cam.quaternion);return p.addScaledVector(rt,((i+.5)/CARRY_MAX-.5)*GAUGE_W*.94)}
 function carryShow(dt){const r=carryRack();if(r){r.visible=GCY>0;if(r.userData.n!==GCY)gaugeDraw(r)}
-  let h=$('gcyH');if(!h){h=document.createElement('div');h.id='gcyH';h.style.cssText='position:absolute;left:10px;display:flex;align-items:center;gap:3px;font:700 11px "Chakra Petch",sans-serif;color:#ffd24a;background:rgba(12,16,20,.55);padding:3px 8px;border-radius:2px;pointer-events:none';$('hud').appendChild(h);h._n=-1}
-  const sh=$('scrapH');h.style.top=(sh.offsetTop+sh.offsetHeight+4)+'px';h.style.display='flex';if(h._n!==GCY){h._n=GCY;const d=(on)=>`<svg viewBox="0 0 12 12" width="15" height="15"><path d="M6 .8L11.2 6 6 11.2.8 6z" fill="${on?'#ffc83a':'none'}" stroke="${on?'#fff3c0':'#8a6a2a'}" stroke-width="1.2"/></svg>`;
-    h.innerHTML=`<span style="margin-right:4px;color:${GCY>=CARRY_MAX?'#ff9a7a':'#ffd24a'}">金コア</span>`+Array.from({length:CARRY_MAX},(_,i)=>d(i<GCY)).join('')}}
-function carryHide(){const h=$('gcyH');if(h)h.style.display='none'}
+  let h=$('gcyH');if(!h){h=document.createElement('div');h.id='gcyH';h.style.cssText='position:absolute;left:10px;display:flex;align-items:center;gap:3px;font:700 11px "Chakra Petch",sans-serif;color:#ffd24a;background:rgba(12,16,20,.55);padding:3px 8px;border-radius:2px;pointer-events:none';$('hud').appendChild(h);h._k=''}
+  h.style.display='flex';$('tmr').style.display='none';/* βモード: one timer only (残り at the top) */
+  const g=P.runGold||0,key=GCY+'|'+g;if(h._k!==key){h._k=key;const sh=$('scrapH');h.style.top=(sh.offsetTop+sh.offsetHeight+4)+'px';/* read the layout only when the line changes */
+    const d=(on)=>`<svg viewBox="0 0 12 12" width="15" height="15"><path d="M6 .8L11.2 6 6 11.2.8 6z" fill="${on?'#ffc83a':'none'}" stroke="${on?'#fff3c0':'#8a6a2a'}" stroke-width="1.2"/></svg>`;
+    h.innerHTML=`<span style="margin-right:4px;color:${GCY>=CARRY_MAX?'#ff9a7a':'#ffd24a'}">金コア</span>`+Array.from({length:CARRY_MAX},(_,i)=>d(i<GCY)).join('')+`<span style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25);color:#ffe7a0">入れた <b style="font-size:13px;color:#fff">${g}</b></span>`}
+  xferArrow()}
+/* while carrying, a cyan arrow on the screen edge points at the transfer pod (not shown while the pod is on screen) */
+const _xa=new V();function xferArrow(){let a=$('xfArr');if(!a){a=document.createElement('div');a.id='xfArr';a.style.cssText='position:absolute;left:0;top:0;width:44px;height:32px;margin:-16px 0 0 -22px;background:#5fe0ff;clip-path:polygon(0 18%,58% 18%,58% 0,100% 50%,58% 100%,58% 82%,0 82%);filter:drop-shadow(0 0 4px #5fe0ff);pointer-events:none;display:none;z-index:3';$('hud').appendChild(a)}
+  if(!xfer||!GCY||P.hp<=0){if(a._on){a.style.display='none';a._on=0}return}
+  _xa.set(xfer.x,2.5,xfer.z).project(cam);let x=_xa.x,y=_xa.y;const back=_xa.z>1;if(!back&&Math.abs(x)<.92&&Math.abs(y)<.86){if(a._on){a.style.display='none';a._on=0}return}
+  if(back){x=-x;y=-y}if(Math.abs(x)<1e-3&&Math.abs(y)<1e-3)y=-1;const W=innerWidth,H=innerHeight,ang=Math.atan2(-y*H,x*W),R=Math.min(W,H)*.34;/* on a ring round the crosshair, not the screen edge (the edge holds the buttons) */const px=W/2+Math.cos(ang)*R*1.25,py=H/2+Math.sin(ang)*R;
+  if(!a._on){a.style.display='block';a._on=1}a.style.transform=`translate(${px.toFixed(0)}px,${py.toFixed(0)}px) rotate(${ang.toFixed(3)}rad)`}
+function carryHide(){const h=$('gcyH');if(h)h.style.display='none';const a=$('xfArr');if(a&&a._on){a.style.display='none';a._on=0}if(!BETA)$('tmr').style.display=''}
 function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
   t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,p0=B.gi>0?betaG(B.gi-1):0,need=betaG(B.gi)-p0,have=Math.max(0,Math.min(need,g-p0)),
   /* the delivered gold cores as a gauge toward the next supply pod (one part per core still needed), like the carried one */
   gb=`<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;font-size:12px;color:#ffd24a"><span>補給</span><span style="display:inline-flex;gap:2px;padding:2px;border:1.5px solid #ffd24a;background:rgba(10,12,16,.6)">${Array.from({length:need},(_,i)=>`<u style="display:block;width:${need>7?10:14}px;height:9px;background:${i<have?'linear-gradient(#fff3b0,#ffc83a 50%,#c8860a)':'rgba(255,210,74,.14)'}"></u>`/* not <i>: #pips i is the red wave pip shape */).join('')}</span></div>`,
-  s=`${t}${gb}${c?`<div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">→ 移送ポッド（水色の光）へ</div>`:''}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
+  s=`${t}${gb}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
