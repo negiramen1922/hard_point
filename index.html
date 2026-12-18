@@ -6461,7 +6461,7 @@ function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&M
 const PWP={n:0,t:0,map:0,snd:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
     if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0;
   if(bankLeft()){PWP.snd=1;ldProg();await buildBank(false);PWP.snd=0}}
-function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();if(xfer&&xfer.fly.length)P.runGold=(P.runGold||0)+xfer.fly.length;xfer=null;if(BETA){betaStage();betaPod()}startDrop();prewarm()}
+function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();if(xfer&&xfer.fly.length)P.runGold=(P.runGold||0)+xfer.fly.length;if(xfer&&xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);xfer=null;if(BETA){betaStage();betaPod()}startDrop();prewarm()}
 function nextWave(){
   if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];BIG.t=6;sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
@@ -6513,15 +6513,25 @@ function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.
   /* in the ring: the carried cores leave the machine one at a time (every XFER_GAP s) and arc into the funnel; each counts when it lands */
   const inR=P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R;xfer.gap-=dt;
   if(GCY>0&&inR&&xfer.gap<=0){xfer.gap=XFER_GAP;GCY--;carryWt();const k=xfer.sn++;const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(2.4);g.add(m,sp);
-    const a=new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,3.1,xfer.z),t:0,k});play('blip',{v:.55,rate:1.1+k*.12});spark(a.clone(),4,4)}
+    const rk=carryRack(),a=rk?rk.userData.o[GCY].getWorldPosition(new V()):new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,3.1,xfer.z),t:0,k});play('blip',{v:.55,rate:1.1+k*.12});spark(a.clone(),4,4)}
   for(let i=xfer.fly.length-1;i>=0;i--){const f=xfer.fly[i];f.t+=dt/XFER_FT;const u=Math.min(1,f.t);f.g.position.lerpVectors(f.a,f.b,u);f.g.position.y+=Math.sin(u*Math.PI)*4;f.g.rotation.y+=dt*8;
     if(u>=1){levelG.remove(f.g);f.g.children[1].material.dispose();xfer.fly.splice(i,1);P.runGold=(P.runGold||0)+1;xfer.got++;play('chak',{v:.8,rate:1+f.k*.08});play('coreGet',{v:.5,rate:1.2+f.k*.1});spark(f.b.clone(),8,6);xfer.fun.scale.setScalar(1.25)}}
   xfer.fun.scale.setScalar(Math.max(1,xfer.fun.scale.x-dt*1.5));/* the funnel bumps as each one drops in */
   if(!GCY&&!xfer.fly.length&&xfer.got){mimi(`金コア ${xfer.got}個を移送しました`);xfer.got=0;xfer.sn=0}
   if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
+/* what is being carried, shown twice: gold cores riding above the machine's back (one per core) and 5 slots under the core counter at the top left */
+function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.rack;if(!xfer||!upper)return null;if(xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);
+  const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.max.y+.45,bb.min.z+sz.z*.3)));r.position.x=0;/* centred on the body (the box leans toward the bigger weapon) */upper.add(r);
+  r.userData.o=[];for(let i=0;i<CARRY_MAX;i++){const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.scale.setScalar(.85);sp.scale.setScalar(1.5);g.add(m,sp);g.position.x=(i-(CARRY_MAX-1)/2)*.62;g.visible=false;r.add(g);r.userData.o.push(g)}
+  xfer.rack=r;return r}
+function carryShow(dt){const r=carryRack();if(r){r.userData.o.forEach((g,i)=>{g.visible=i<GCY;g.rotation.y+=dt*2;g.position.y=Math.sin(now*3+i)*.08})}
+  let h=$('gcyH');if(!h){h=document.createElement('div');h.id='gcyH';h.style.cssText='position:absolute;left:10px;display:flex;align-items:center;gap:3px;font:700 11px "Chakra Petch",sans-serif;color:#ffd24a;background:rgba(12,16,20,.55);padding:3px 8px;border-radius:2px;pointer-events:none';$('hud').appendChild(h);h._n=-1}
+  const sh=$('scrapH');h.style.top=(sh.offsetTop+sh.offsetHeight+4)+'px';h.style.display='flex';if(h._n!==GCY){h._n=GCY;const d=(on)=>`<svg viewBox="0 0 12 12" width="15" height="15"><path d="M6 .8L11.2 6 6 11.2.8 6z" fill="${on?'#ffc83a':'none'}" stroke="${on?'#fff3c0':'#8a6a2a'}" stroke-width="1.2"/></svg>`;
+    h.innerHTML=`<span style="margin-right:4px;color:${GCY>=CARRY_MAX?'#ff9a7a':'#ffd24a'}">金コア</span>`+Array.from({length:CARRY_MAX},(_,i)=>d(i<GCY)).join('')}}
+function carryHide(){const h=$('gcyH');if(h)h.style.display='none'}
 function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
-  t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div><div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">運んでいる ${c}/${CARRY_MAX}${c?'　→ 移送ポッドへ':''}</div>`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
-function betaTick(dt){const B=BETA;if(!B)return;if(arenaBoss||phase!=='ruins')return;betaXfer(dt);
+  t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,s=`${t}<div style="font-size:13px;color:#ffd24a">金コア ${g}　次の補給まで あと ${Math.max(0,betaG(B.gi)-g)}</div>${c?`<div style="font-size:12px;color:${c>=CARRY_MAX?'#ff9a7a':'#9fe8ff'}">→ 移送ポッド（水色の光）へ</div>`:''}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
+function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
 
@@ -9393,7 +9403,7 @@ let TKF=0;function update(dt){TKF++;
   /* the harbor bosses now act out the call (the same roar-and-gates as the other maps), but only between attacks; NAGLFAR's come in from the pier's edges as before */
   if(minion>=6+stage*2)P.bsT=12;else if(!B.call&&!intro&&(B.kind==='crab'?B.cs==='guard':B.kind==='whale'?B.ws==='cruise'&&!B.sp:B.kind==='naglfar'?!B.bz&&!(B.rest>0):true)){P.bsT=12;B.call={t:0,harb:1};RUN.callT=RUN.t}else P.bsT=1}}
   spawnT-=dt;updatePortals(dt);updateShells(dt);updateHaz(dt);if(bigOn())bigTick(dt);
-  sqT+=dt;if(BETA)betaTick(dt);
+  sqT+=dt;if(BETA)betaTick(dt);else carryHide();
   if(toSpawn.length&&spawnT<=0){
     if(toSpawn[0]==='boss'){toSpawn.shift();/* SWARM COLOSSUS forms out of the canyon's central pit */const bp0=bossKind()==='colossus'?new V(0,0,0):new V(0,0,30);if(TUT||TEST||demo||!SET.drop)openPortal(naglStage()?new V(0,2,NG_Z):bp0,['boss']);else bossIntroStart(naglStage()?new V(0,0,NG_Z):bp0);spawnT=9;sqT=0;sqLast=1}
     else{const alive=enemies.length-SAC.length+portals.reduce((a,q)=>a+q.types.length,0);if(BETA&&!arenaBoss?betaGate(alive):sqLast===0||alive<=Math.max(2,Math.floor(sqLast*.35))||sqT>=24){spawnSquad();spawnT=BETA&&!arenaBoss&&BETA.f0<30?.4:5}}}
