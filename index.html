@@ -1839,8 +1839,12 @@ function buildCanyon(boss,free){cyPit();
     for(const [x,z,R] of[[-55,-20,2.4],[55,-25,2.2],[-20,-5,1.6],[25,5,1.8]])cyOre(x,z,R);
   }}
 let LVK='';/* the map whose weather/effects belong on screen: none in the hangar or on the training ground (MAP keeps the last stage's map there). Map-only effects must check this, not MAP, so nothing follows the player indoors */const fieldMap=()=>LVK==='hangar'||LVK==='train'?'':MAP;function buildLevel(kind){LVK=kind;const keep=RNG;RNG=mkRng(seedOf(kind,cl(stage,1,3),((SEEDS[MAPT()]||SEEDS.deadcity)[kind]||[])[cl(stage,1,3)]||0));try{buildLevel0(kind)}finally{RNG=keep}}
+/* the old stage's map leaves the scene: free its GPU buffers (they used to stay on the GPU for the whole run: +100-150 geometries a stage).
+   Kept: anything still in the scene, and the shared model caches (enemy / weapon meshes are reused later; disposing them would mean a re-upload mid-battle) */
+function lvlFree(old){const keep=new Set();scene.traverse(o=>{if(o.geometry)keep.add(o.geometry)});for(const k in MESH){const g=MESH[k];if(g)keep.add(g)}for(const k in WGC){const g=WGC[k];if(g&&g.isBufferGeometry)keep.add(g)}for(const m of PREW)keep.add(m.geometry);
+  const done=new Set();old.traverse(o=>{const g=o.geometry;if(!g||done.has(g)||keep.has(g))return;done.add(g);g.dispose()})}
 function buildLevel0(kind){
-  if(levelG)scene.remove(levelG);levelG=new THREE.Group();HG.pf=null;ground.visible=kind!=='hangar';/* the hangar has its own floor with the lift shaft */scene.add(levelG);blds.length=0;props.length=0;SB=LM.map(()=>[]);
+  if(levelG){scene.remove(levelG);lvlFree(levelG)}levelG=new THREE.Group();HG.pf=null;ground.visible=kind!=='hangar';/* the hangar has its own floor with the lift shaft */scene.add(levelG);blds.length=0;props.length=0;SB=LM.map(()=>[]);
   if(kind==='train'){applyTheme('deadcity',false);buildTrain();flushSB();return}
   if(kind==='hangar'){applyTheme('deadcity',false);buildHangar();flushSB();return}
   const boss=kind==='boss';ARENA=boss?85:120;applyTheme(MAPT(),boss&&!(MAP==='desert'&&stage<3));// desert: only SURTR's arena is volcanic
