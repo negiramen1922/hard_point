@@ -6546,11 +6546,18 @@ const _xa=new V();function xferArrow(){let a=$('xfArr');if(!a){a=document.create
   if(back){x=-x;y=-y}if(Math.abs(x)<1e-3&&Math.abs(y)<1e-3)y=-1;const W=innerWidth,H=innerHeight,ang=Math.atan2(-y*H,x*W),R=Math.min(W,H)*.34;/* on a ring round the crosshair, not the screen edge (the edge holds the buttons) */const px=W/2+Math.cos(ang)*R*1.25,py=H/2+Math.sin(ang)*R;
   if(!a._on){a.style.display='block';a._on=1}a.style.transform=`translate(${px.toFixed(0)}px,${py.toFixed(0)}px) rotate(${ang.toFixed(3)}rad)`}
 function carryHide(){const h=$('gcyH');if(h)h.style.display='none';const a=$('xfArr');if(a&&a._on){a.style.display='none';a._on=0}if(!BETA)$('tmr').style.display=''}
-function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins')return false;const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
+function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins'){supBarHide();return false}const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
   t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,p0=B.gi>0?betaG(B.gi-1):0,need=betaG(B.gi)-p0,have=Math.max(0,Math.min(need,g-p0)),
-  /* the delivered gold cores as a gauge toward the next supply pod (one part per core still needed), like the carried one */
-  gb=`<div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;font-size:12px;color:#ffd24a"><span>補給</span><span style="display:inline-flex;gap:2px;padding:2px;border:1.5px solid #ffd24a;background:rgba(10,12,16,.6)">${Array.from({length:need},(_,i)=>`<u style="display:block;width:${need>7?10:14}px;height:9px;background:${i<have?'linear-gradient(#fff3b0,#ffc83a 50%,#c8860a)':'rgba(255,210,74,.14)'}"></u>`/* not <i>: #pips i is the red wave pip shape */).join('')}</span></div>`,
-  s=`${t}${gb}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}return true}
+  s=`${t}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}supBar(have/need,p0);return true}
+/* the delivered gold cores toward the next supply pod, as one continuous bar like an experience bar (the user, 2026-12-18): it slides up with each core,
+   and when a supply pod is earned it shows full for a moment and starts again from empty. Kept outside #pips so the slide is not cut by the timer redrawing */
+function supBar(f,p0){let b=$('supB');if(!b){b=document.createElement('div');b.id='supB';b.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;font:700 12px "Chakra Petch",sans-serif;color:#ffd24a;pointer-events:none';
+    b.innerHTML='<span>補給</span><span style="position:relative;width:150px;height:9px;border:1.5px solid #ffd24a;background:rgba(10,12,16,.6)"><span id="supF" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#fff3b0,#ffc83a 50%,#c8860a);transition:width .35s ease-out"></span></span>';$('mid').appendChild(b);b._p0=null;b._f=-1}
+  if(b.style.display==='none')b.style.display='flex';const F=$('supF');
+  if(b._p0!==null&&p0!==b._p0){/* a supply pod was earned: full, then back to empty without sliding down */F.style.width='100%';b._rs=now+.5}b._p0=p0;
+  if(b._rs){if(now<b._rs)return;b._rs=0;F.style.transition='none';F.style.width='0%';void F.offsetWidth;F.style.transition='width .35s ease-out';b._f=0}
+  if(Math.abs(f-b._f)>1e-4){b._f=f;F.style.width=(f*100).toFixed(1)+'%'}}
+function supBarHide(){const b=$('supB');if(b&&b.style.display!=='none')b.style.display='none'}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
