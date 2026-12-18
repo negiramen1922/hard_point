@@ -101,7 +101,7 @@
 | 弾種 | 武器 | 性格 | 距離による威力の低下（武器の性能 `fo`） | Svalinn の盾 |
 |---|---|---|---|---|
 | AP（実弾） | Tempest・Squall・Breacher・Hammerhead | 素の威力が高め（+10%）。散弾は1粒ごとに小さく爆発する | 100mまで100% → 250mで60%（以降60%） | 盾を1.3倍削る |
-| HE（爆発弾） | Gemini・Behemoth・Volley・Trident・Swarm（小さな爆風：Gauss・Ion・Nova・Breacher・Talon・Hammerhead も） | 着弾で爆発して周りの敵も巻き込む | なし | 盾が受ける（等倍）。爆風レベル（軽武器1・重武器2）が盾の装甲レベル（Svalinn 1・大型Svalinn 2）以上なら盾を抜けて本体にも当たる。軽武器（Volley・Swarm）の爆風は大型Svalinn の盾で止まる |
+| HE（爆発弾） | Gemini・Behemoth・Volley・Trident・Swarm（小さな爆風：Gauss・Ion・Nova・Breacher・Talon・Hammerhead も） | 着弾で爆発して周りの敵も巻き込む | なし | 盾が受ける（等倍）。爆風レベル（Behemoth・Trident・Volley 3／Gemini・Swarm・Hailstorm・Grasshopper の着地 2／Nova・Gauss・Ion 1／散弾の小さな爆風 0）が盾の装甲レベル（Svalinn 2・大型Svalinn 3）以上なら本体にも効く |
 | EN（エネルギー） | Solar Lance・Smelter・Inferno・Arc Chain | エネルギー兵器 | なし | 盾に0.8倍 |
 
 > 数値は `index.html` の `WP` を変えると変わります。調整したらこの表も作り直してください。

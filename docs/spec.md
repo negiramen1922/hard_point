@@ -381,6 +381,7 @@ python3 -m http.server 8000
 | 2026-12-18 | Gyro の Tackle（`uniMove`）：当たる高さを中心 `y>4` から足元（`e.unB`＝モデルの箱の下端−中心、敵ごとに1回だけ計算）`>P.y+4` に。大型ムカデは輪（`e.ex.pcs`）に当たる・ダメージ0、大型Ullr もダメージ0、オオモノは押し飛ばさない。対大型弾芯 `U.phase` を `hitMul` から外し、`hudUpdate` のコマごとの減ったHP（`dd`）に×0.25 を足す（ボス・`e.oo`・`r>=3`。どの攻撃でも同じ） |
 | 2026-12-18 | 爆風レベル：弾も武器の重さで（`shoot` で `curBl`＝重2・軽1 → `b.bl`。前は HE なら2）。`cluster` は呼んだときの `BLV` を引き継ぐ。大型Muspel の爆弾 `sacPop` は2 |
 | 2026-12-18 | 金コアの回収範囲：`updateScraps` の吸い寄せ（`pull`）4→5.5m、拾う距離 3→3.5m |
+| 2026-12-18 | 爆風レベルを武器ごとの表 `BLW`（`blvOf(a)`、`a.t` で引く）に：cannon・pod・rkt 3、twin・msl 2、nova・gauss・ion 1、burst・shot・dbl 0、表にない武器 1。Hailstorm `m.bl=2`、Grasshopper の着地（`U.stomp`）2、ガスタンク 3、大型Muspel の爆弾 2。盾の装甲レベル Svalinn 2・大型Svalinn 3（`gTag`・弾の `gm`）（ユーザー 2026-12-18） |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
