@@ -7276,8 +7276,8 @@ function perfTick(t,ms){const m=SET.perf;if(m!=='fps'&&m!=='all'){if(PF.on){PF.o
   const fps=Math.round(PF.n*1000/(t-PF.t0)),c=fps>=50?'#9dff8a':fps>=30?'#ffd84a':'#ff6a5a';let h=`<b style="color:${c}">FPS ${fps}</b>`;PF.el.classList.toggle('mn',state!=='play'&&state!=='pause');
   if(m==='all'){let ob=0;scene.traverse(()=>ob++);const ri=R.info,cn=a=>a.reduce((n,o)=>n+(o.on?1:0),0),k=n=>n>=1e4?(n/1e3).toFixed(0)+'k':n;
     h+=` 最長${PF.mx.toFixed(0)}ms 34ms超${PF.big}\n描画${ri.render.calls} 三角形${k(ri.render.triangles)} ×${R.getPixelRatio().toFixed(2)}\n物${ob} 敵${enemies.length} ゲート${portals.length}\nコア${cn(scraps)} 弾${cn(bullets)} 敵弾${cn(eb)} 池${HZ.length} 警告${warns.length}\nまとめ${CRW.reg.size} シェーダー${ri.programs?ri.programs.length:0}${GL_LOST?` <b style="color:#ff6a5a">GPU落ち${GL_LOST}</b>`:''}\n形${ri.memory.geometries} 画像${ri.memory.textures}`+(performance.memory?` ${performance.memory.usedJSHeapSize/1048576|0}MB`:'')}
-  PF.el.innerHTML=h;PF.t0=t;PF.n=0;PF.mx=0;PF.big=0}function dynLv(){const c=qCap(),a=[c];for(const v of[1.4,1,TOUCH?.75:1])if(v<a[a.length-1]-.01)a.push(v);return a}
-/* switched off (the user, 2026-12-18): on phones it sat at x0.75 and the blur cost more than the frames it won. The chosen 画質 stays as set. DYN_ON=true brings it back */const DYN_ON=false;
+  PF.el.innerHTML=h;PF.t0=t;PF.n=0;PF.mx=0;PF.big=0}function dynLv(){const c=qCap(),a=[c];/* lowest step x1.0 (was x0.75 on phones: too blurry, the user 2026-12-18) */for(const v of[1.4,1])if(v<a[a.length-1]-.01)a.push(v);return a}
+/* back on (the user, 2026-12-18): with it off phones drew at x2.00 and fell from ~45 to ~28 FPS. It now stops at x1.0 */const DYN_ON=true;
 function dynRes(ms){if(!DYN_ON||state!=='play'||document.hidden||!(ms>0)||ms>120)return;DYN.ema+=(ms-DYN.ema)*.05;const L=dynLv();if(DYN.i>=L.length)DYN.i=L.length-1;
   if(DYN.ema>24){DYN.slow+=ms;DYN.fast=0}else if(DYN.ema<18.5){DYN.fast+=ms;DYN.slow=0}else{DYN.slow=0;DYN.fast=0}
   const set=i=>{if(i<DYN.i&&now-DYN.tc<12)DYN.lock=1;/* went up and right back down: stay down */DYN.i=i;DYN.tc=now;DYN.slow=DYN.fast=0;DYN.ema=17;R.setPixelRatio(L[i]);resize()};
