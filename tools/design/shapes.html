@@ -1137,6 +1137,46 @@ function mkIon(c=0){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),LQ=GL(
  cyl(R,.13,.15,.2,P.W,0,0,tip+.1,Math.PI/2,0,0,16);cyl(R,.07,.07,.03,BL,0,0,tip+.21,Math.PI/2);
  const tk=grp(R,0,.22,-.12,-.75);cyl(tk,.07,.08,.12,P.D,0,.04,0);cyl(tk,.13,.13,.55,CL,0,.355,0);cyl(tk,.117,.117,.42,LQ,0,.31,0);cyl(tk,.135,.135,.06,P.D,0,.66,0);
  box(R,.1,.34,.5,P.D,.24,-.04,.3);return R}
+/* Crescendo (light burst SMG, 東方重工, Dragoon's weapon). The user (2026-12-16): keep the current shape, only add fine detail.
+   Traced from the game model (index.html t==='cres'): bullpup body, thumbhole stock, (v1: a clear magazine on the top; v2: a box magazine under the stock), a boxy optic on the front top
+   with 5 burst lamps on its back, a big orange T charging handle in a long slot on each side (no trigger), a thin barrel with a dark muzzle.
+   Fine detail only (no new large parts): screws, panel seams, ejection port under the stock, muzzle slots, optic lens, ribs on the top rail, trigger */
+function mkCres(){wpal();const R=new T.Group(),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024,.55,.5),PA=P.B,AC=P.O,BR=M(0xc9a04a,.35,.7),
+ CLR=new T.MeshStandardMaterial({color:0x7a5424,transparent:true,opacity:.55,roughness:.2,metalness:.1,depthWrite:false}),AM=GL(0xffc060,0xff9a20),LN=GL(0xff8a40,0xff5a10);
+ const X=Math.PI/2;
+ /* trace */
+ box(R,.34,.42,2.0,G,0,.24,.1,0,0,0,.12);box(R,.36,.5,.74,G,0,-.2,-.55,0,0,0,.14);box(R,.32,.5,.32,G,0,-.17,.62,0,0,0,.1);
+ box(R,.28,.48,.14,G,0,-.17,1.03,0,0,0,.05);
+ for(const sx of[-1,1]){box(R,.03,.4,.62,PA,sx*.185,-.18,-.55,0,0,0,.02);box(R,.03,.22,1.1,PA,sx*.175,.32,.3,0,0,0,.02);box(R,.03,.3,.26,PA,sx*.168,-.15,.62,0,0,0,.02);
+  box(R,.02,.05,1.3,AC,sx*.172,.12,-.05);box(R,.02,.05,.5,DK,sx*.172,.33,.82)}
+ /* v2 (the user, 2026-12-16): the parts that looked loose (the bar under the gap, the slanted butt plate, the bar under the front loop) are gone,
+    and the thumbhole gap and the front loop are filled, so the lower half is one solid block */
+ box(R,.34,.5,.66,G,0,-.2,.14,0,0,0,.06);box(R,.32,.5,.2,G,0,-.17,.88,0,0,0,.05);
+ for(const sx of[-1,1]){box(R,.03,.3,.5,PA,sx*.172,-.18,.14,0,0,0,.02);box(R,.01,.34,.012,DK,sx*.188,-.18,-.2);box(R,.01,.34,.012,DK,sx*.165,-.17,.47)}
+ /* no trigger: it is bolted onto a mech, not held by hand (the user, 2026-12-16) */
+ for(let i=0;i<3;i++)box(R,.04,.04,.2,DK,.18,-.2+(i-1)*.12,-.6);for(let i=0;i<3;i++)box(R,.04,.04,.2,DK,-.18,-.2+(i-1)*.12,-.6);
+ /* v2 (the user, 2026-12-16): no clear magazine on top. A plain box magazine goes up into the bottom of the stock (bullpup), with a dark well collar,
+    two ribs and an orange base plate; the top of the body gets a long ribbed rail instead */
+ /* the box magazine under the stock looked like a grip: removed too (the user, 2026-12-16). No magazine shows */
+ box(R,.22,.04,1.45,DK,0,.47,.05,0,0,0,.01);for(let i=0;i<14;i++)box(R,.24,.03,.04,G,0,.5,-.6+i*.1);
+ /* optic with 5 burst lamps on its back and a lens on the front */
+ box(R,.28,.3,.55,DK,0,.66,.88,0,0,0,.05);box(R,.2,.14,.03,G,0,.7,1.16);cyl(R,.06,.06,.02,LN,0,.7,1.18,X,0,0,20);
+ for(let q=0;q<5;q++)box(R,.04,.05,.02,AM,-.1+q*.05,.66,.6);
+ for(const sx of[-1,1])box(R,.02,.12,.3,G,sx*.145,.68,.9,0,0,0,.01);
+ /* laser emitter (the user, 2026-12-16): a small housing on the outer side of the optic with a red lens at the front. The short red laser line itself is drawn in the game, not in the model */
+ {const RL=GL(0xff4a3a,0xff2010);box(R,.07,.07,.2,DK,-.175,.6,1.04,0,0,0,.015);cyl(R,.025,.025,.012,RL,-.175,.6,1.146,X,0,0,12)}
+ /* barrel and muzzle (+3 slots on each side of the muzzle) */
+ cyl(R,.06,.06,.5,G,0,.2,1.33,X);cyl(R,.085,.085,.22,DK,0,.2,1.55,X);for(const sx of[-1,1])for(let i=0;i<3;i++)box(R,.012,.03,.035,G,sx*.083,.2,1.48+i*.06);
+ cyl(R,.05,.05,.02,DK,0,.2,1.665,X);
+ /* charging handles */
+ /* the user (2026-12-16): the side charging handle did not show. Now a long dark slot along each side of the upper body and a big orange T handle sticking out of it */
+ /* one side only (the user, 2026-12-16): -x, the outer side once mounted (the mount block side +x faces the machine) */
+ {const sx=-1;box(R,.03,.07,.9,DK,sx*.19,.33,.62,0,0,0,.01);box(R,.12,.06,.06,DK,sx*.25,.33,1.0,0,0,0,.01);box(R,.06,.16,.12,AC,sx*.32,.33,1.0,0,0,0,.02)}
+ /* fine detail: screws, seams, ejection port, top ribs */
+ const SC=M(0x8a8e94,.3,.8);
+ for(const sx of[-1,1]){for(const [y,z] of[[-.02,-.8],[-.34,-.8],[-.02,-.3],[-.34,-.3],[.4,-.2],[.4,.8],[.24,-.2],[.24,.8],[-.04,.52],[-.04,.72]])cyl(R,.016,.016,.01,SC,sx*.202,y,z,0,0,X,8);
+  box(R,.006,.36,.012,DK,sx*.202,-.18,-.42);box(R,.006,.18,.012,DK,sx*.191,.32,.3)}
+ return R}
 /* Gauss (light railgun, 東方重工). Traced from the current game model (index.html, t==='gauss'), nothing added:
    receiver box with an orange top plate and a small dark block on top, a dark block behind it, a magazine under it with 3 stripes,
    and a barrel of TWO long rails (upper and lower) with a slit between them; each rail has a glowing inner strip, a muzzle block at the front and two round collars.
@@ -1155,6 +1195,88 @@ function mkGauss(c=0,tp=0,bg=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40
     The frames stay put; the rails slide inside them when they close for the reload */
  for(const z of[1.95,2.9]){for(const sx of[-1,1])box(R,.04,.62,.14,DK,sx*.08,0,z,0,0,0,.01);for(const sy of[-1,1])box(R,.2,.04,.14,DK,0,sy*.29,z,0,0,0,.01)}
  return R}
+/* Gauss v2 (2026-12-16, the user: the GPT sheet with capacitors, coils and cables is the look; the rails a bit longer and thinner).
+   Same layout as mkGauss(0,1,1) plus the parts GPT drew, now decided here: two capacitor cylinders on each side of the receiver,
+   three supports instead of two, thick cables from the receiver to the first support.
+   Rails 2.6 -> 3.6 long, .2 -> .13 tall, .1 -> .08 wide. c=1: rails closed (reload) */
+function mkGauss2(c=0){wpal();const R=new T.Group(),BL=GL(0x9fe8ff,0x40c8ff),G=M(0x3a3e44,.5,.5),DK=M(0x1e2024,.55,.5),MG=M(0x6b5a3a,.6,.2),
+ CU=new T.MeshStandardMaterial({color:LC(0xb8743a),emissive:LC(0x2a1204),roughness:.4,metalness:.6}),D=c?.07:.13,RH=.13,RW=.08,Z0=.85,Z1=4.45;
+ box(R,.48,.58,1.2,G,0,0,.25,0,0,0,.07);box(R,.3,.36,.62,DK,0,-.03,-.62,0,0,0,.05);box(R,.5,.05,.95,P.O,0,.31,.27);box(R,.24,.12,.55,DK,0,.38,.45,0,0,0,.03);
+ for(const sx of[-1,1]){box(R,.02,.035,.9,BL,sx*.245,.2,.3);
+  /* capacitors: two cylinders lying along the receiver's side, with dark end caps and a strap */
+  for(const y of[.06,-.16]){cyl(R,.1,.1,.9,CU,sx*.33,y,.25,Math.PI/2,0,0,16);for(const z of[-.22,.72])cyl(R,.11,.11,.06,DK,sx*.33,y,z,Math.PI/2,0,0,16)}
+  box(R,.26,.46,.06,DK,sx*.33,-.05,.25,0,0,0,.01)}
+ for(const sd of[1,-1]){const y=sd*D,yi=y-sd*RH/2,yo=y+sd*RH/2,zi=Z1+.3,zo=Z1-.15;
+  box(R,RW,RH,Z1-Z0,G,0,y,(Z0+Z1)/2,0,0,0,.015);
+  add(R,wdG(RW,[[Z1-.05,yo],[Z1-.05,yi],[zi,yi],[zo,yo]],.015),G);
+  box(R,RW+.01,.016,Z1+.15-Z0,BL,0,yi,(Z0+Z1+.15)/2);
+  for(const z of[1.5,3.4])cyl(R,.05,.05,RW+.04,MG,0,y,z,0,0,Math.PI/2,12);
+  /* (no coils on the rails: the user, 2026-12-16) */}
+ {const my=-.41;box(R,.2,.3,.46,MG,0,my,.32,0,0,0,.04);for(let q=0;q<3;q++)box(R,.21,.04,.06,DK,0,my+.08,.16+q*.14)}
+ /* three supports round both rails */
+ for(const z of[1.95,3.0,4.0]){for(const sx of[-1,1])box(R,.04,.48,.12,DK,sx*.07,0,z,0,0,0,.01);for(const sy of[-1,1])box(R,.18,.04,.12,DK,0,sy*.22,z,0,0,0,.01)}
+ /* cables: from the front of each capacitor pair to the first support */
+ for(const sx of[-1,1])for(const yy of[1,-1]){const a=new T.Vector3(sx*.3,yy*.1,.72),b=new T.Vector3(sx*.08,yy*(D+RH/2+.02),1.95),d=b.clone().sub(a),L=d.length();
+  const o=cyl(R,.035,.035,L,DK,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
+ return R}
+/* Zeus v2 (2026-12-16, the user: Zeus fires one shot at a time, so make it an electric CANNON; change the whole design).
+   Helix (white shell + dark frame + blue electricity, like Nova). Back to front:
+   a big white breech block with an orange top plate and a charge window on each side (glows as it recharges, 5 s a shot),
+   a fat battery cell under it, a short thick cannon barrel with four ribbed white insulator collars,
+   two thick conduits from the breech to the muzzle along the barrel's upper sides,
+   a wide muzzle ring with four electrode prongs reaching forward round the bore, and a ball of lightning in the bore */
+function mkZeus2(){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),
+ ZG=new T.MeshStandardMaterial({color:LC(0x9fdcff),emissive:LC(0x60c0ff),emissiveIntensity:.9,transparent:true,opacity:.7,roughness:.2,depthWrite:false});
+ /* breech */
+ box(R,.86,.82,1.3,P.W,0,0,.2,0,0,0,.14);box(R,.62,.06,.9,P.O,0,.43,.25,0,0,0,.02);box(R,.3,.14,.4,P.D,0,.5,.1,0,0,0,.03);
+ box(R,.6,.6,.3,P.D,0,0,-.55,0,0,0,.06);
+ for(const sx of[-1,1]){box(R,.03,.36,.62,P.D,sx*.43,.02,.25,0,0,0,.01);for(let q=0;q<4;q++)box(R,.035,.28,.1,BL,sx*.44,.02,.03+q*.15)}
+ /* battery cell */
+ box(R,.5,.4,.8,P.D,0,-.6,.15,0,0,0,.06);box(R,.52,.06,.6,BL,0,-.42,.15,0,0,0,.01);
+ /* barrel */
+ cyl(R,.42,.42,.25,P.D,0,0,.95,Math.PI/2,0,0,20);
+ cyl(R,.28,.3,1.9,P.T,0,0,1.95,Math.PI/2,0,0,20);
+ for(const z of[1.35,1.75,2.15,2.55]){for(let k=0;k<3;k++)cyl(R,.4-k*.03,.4-k*.03,.06,P.W,0,0,z-.08+k*.08,Math.PI/2,0,0,20)}
+ /* conduits */
+ for(const sx of[-1,1]){cyl(R,.07,.07,2.1,P.D,sx*.3,.3,1.95,Math.PI/2,0,0,10);cyl(R,.1,.1,.12,P.D,sx*.3,.3,.9,Math.PI/2,0,0,10)}
+ /* muzzle ring, electrodes, lightning ball */
+ cyl(R,.46,.4,.35,P.W,0,0,3.05,Math.PI/2,0,0,20);add(R,new T.TorusGeometry(.33,.05,8,24),BL,0,0,3.23);
+ for(let k=0;k<4;k++){const an=Math.PI/4+k*Math.PI/2,ex=Math.cos(an)*.34,ey=Math.sin(an)*.34;box(R,.1,.1,.6,P.D,ex*.9,ey*.9,3.5,ey*.35,-ex*.35,0,.02);sph(R,.06,BL,ex*.7,ey*.7,3.8)}
+ sph(R,.2,ZG,0,0,3.3);
+ return R}
+/* Zeus v3 (2026-12-16, the user: good direction, make it more sci-fi). Same cannon layout as v2, sleeker:
+   a rounded white breech with long glowing charge slits and an orange top plate, a slim battery pod under it,
+   an open barrel: a glowing energy core inside a cage of three white rails (120 deg apart),
+   three thin accelerator rings round the rails (the rails pass through them, so nothing floats),
+   and at the muzzle the rails become three claw electrodes that bend inward round a ball of lightning */
+function mkZeus3(){wpal();const R=new T.Group(),BL=GL(0x9fd4ff,0x2a7cff),
+ ZG=new T.MeshStandardMaterial({color:LC(0x9fdcff),emissive:LC(0x60c0ff),emissiveIntensity:1.1,transparent:true,opacity:.75,roughness:.2,depthWrite:false});
+ /* breech */
+ box(R,.82,.78,1.35,P.W,0,0,.2,0,0,0,.3);box(R,.5,.05,.85,P.O,0,.4,.2,0,0,0,.02);
+ box(R,.5,.5,.35,P.D,0,0,-.55,0,0,0,.12);
+ for(const sx of[-1,1]){box(R,.02,.05,.95,BL,sx*.41,.12,.2);box(R,.02,.05,.75,BL,sx*.41,-.05,.25);box(R,.02,.05,.55,BL,sx*.41,-.22,.3)}
+ /* battery pod */
+ cyl(R,.18,.18,.9,P.D,0,-.5,.15,Math.PI/2,0,0,16);sph(R,.18,P.D,0,-.5,-.3);box(R,.04,.06,.7,BL,0,-.33,.15);
+ /* barrel: core, rails, rings */
+ cyl(R,.3,.34,.3,P.D,0,0,.98,Math.PI/2,0,0,20);
+ cyl(R,.11,.11,2.3,ZG,0,0,2.2,Math.PI/2,0,0,16);
+ const RA=[Math.PI/2,Math.PI/2+2*Math.PI/3,Math.PI/2+4*Math.PI/3];
+ for(const a of RA){const x=Math.cos(a)*.3,y=Math.sin(a)*.3;
+  const r=box(R,.12,.12,2.2,P.W,x,y,2.15,0,0,0,.04);r.rotation.z=a;
+  /* claw electrode: a short piece bending inward, ending in a glowing tip */
+  const cx=Math.cos(a)*.24,cy=Math.sin(a)*.24,c=box(R,.1,.1,.55,P.D,cx,cy,3.45,0,0,0,.03);c.rotation.set(Math.sin(a)*.3,-Math.cos(a)*.3,0);
+  sph(R,.06,BL,Math.cos(a)*.13,Math.sin(a)*.13,3.7)}
+ for(const z of[1.5,2.25,3.0]){add(R,new T.TorusGeometry(.42,.045,8,32),P.W,0,0,z);add(R,new T.TorusGeometry(.36,.02,6,32),BL,0,0,z)}
+ sph(R,.17,ZG,0,0,3.55);
+ /* discharge spheres (the user, 2026-12-16, after the tesla tower and zig-zag arcs looked cheap): from the breech box,
+    one rod sticking out diagonally up and out on each side, with insulator rings on it and a big metal ball at the end */
+ for(const sx of[-1,1]){const A=new T.Vector3(sx*.36,.22,.3),d=new T.Vector3(sx,1.1,.25).normalize(),L=.42,B=A.clone().addScaledVector(d,L);
+  const rod=cyl(R,.045,.06,L,P.D,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,0,0,0,12);rod.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);
+  for(const t of[.3,.55]){const q=A.clone().addScaledVector(d,L*t),r=cyl(R,.09,.09,.04,P.W,q.x,q.y,q.z,0,0,0,16);r.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d)}
+  const c=cyl(R,.1,.1,.08,P.D,A.x,A.y,A.z,0,0,0,12);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d);
+  sph(R,.15,M(0xc9d0d8,.25,.55),B.x,B.y,B.z);sph(R,.155,BL,B.x,B.y,B.z,1,.25,1)}
+ return R}
+
 /* Zeus (heavy lightning projector, Helix). Traced from the current game model (index.html, t==='zeus'), nothing added:
    receiver box with an orange top plate and 3 vents on the outer side, a dark block under it, a long thin barrel with a dark collar at its root,
    three copper coil rings round the barrel (each inside a faint blue glow), two dark prongs at the muzzle angled outward with a glowing ball between them,
@@ -1317,6 +1439,248 @@ function mkGarm(){const A=apal(),R=new T.Group();
  seg(R,tl[3],[0,.95,-2.35],.05,.01,A.MT);
  return R}
 
+/* bomb bug (big オオモノ, pill-bug type): a low, long dome of overlapping armour bands covers everything (shots barely hurt it);
+   a small armoured head at the front. The only soft part is the sac growing out of the top of the head: limp when idle (inf 0),
+   blown up into a big glowing acid bomb before a throw (inf 1). 7 pairs of short legs hidden under the band edges */
+function mkBombBug(inf=1){const A=apal(),R=new T.Group(),L=3.2,N=8;
+ sph(R,1,A.FL,0,.38,0,1.0,.26,1.55);
+ for(let k=0;k<N;k++){const u=k/(N-1),z=L/2-.25-u*(L-.5),q=Math.pow(Math.abs(u-.42)*1.6,2),w=1.15-q*.45,h=.95-q*.38;
+  /* overlapping plates like roof tiles: each one tips back a little over the next */
+  add(R,new T.SphereGeometry(1,28,16,0,Math.PI*2,0,Math.PI/2),k%2?A.SH2:A.SH,0,.3,z,-.12,0,0,w,h,.36);
+  if(k===2||k===5){for(const sx of[-1,1])box(R,.06,.2,.3,A.MT,sx*w*.86,.3+h*.42,z-.05,0,0,sx*.75,.02)}
+  if(k===3)add(R,new T.ConeGeometry(.06,.28,6),A.MT,.3,.3+h+.04,z,0,0,-.35)}
+ tube(R,[[.6,.95,1.0],[.66,1.18,0],[.56,.98,-1.0]],.03,A.MT);
+ const hz=L/2+.25,hy=.5;sph(R,.45,A.SH,0,hy,hz,1.15,.85,1);sph(R,.5,A.SH2,0,hy+.12,hz-.08,1.08,.5,.85);
+ for(const sx of[-1,1]){seg(R,[sx*.17,hy-.18,hz+.38],[sx*.07,hy-.26,hz+.66],.06,.015,A.BN);for(const [x,y] of[[.23,.06],[.31,0]])sph(R,.045,A.PK,sx*x,hy+y,hz+.36)}
+ for(let k=0;k<7;k++){const z=L/2-.35-k*(L-.7)/6;for(const sx of[-1,1]){const hp=[sx*.78,.26,z],ft=[sx*1.08,0,z+.08];seg(R,hp,ft,.07,.025,A.SH);sph(R,.06,A.SH2,...hp)}}
+ const sy=hy+.38,sz=hz-.05;add(R,new T.TorusGeometry(.2,.06,8,18),A.SH2,0,sy,sz,Math.PI/2);
+ if(inf){const r=.92,cy=sy+r*.82;sph(R,r,A.GR,0,cy,sz);sph(R,.22,A.FL,0,sy+.06,sz,1,.6,1);
+  for(const a of[0,1.6,3.2,4.7])tube(R,[[Math.sin(a)*.18,sy+.04,sz+Math.cos(a)*.18],[Math.sin(a)*r*.78,cy-r*.3,sz+Math.cos(a)*r*.78],[Math.sin(a)*r*.97,cy+.1,sz+Math.cos(a)*r*.97]],.025,A.FL)}
+ else{sph(R,.3,A.FL,0,sy+.12,sz,1,.55,1.1);sph(R,.16,A.GR,0,sy+.18,sz)}
+ return R}
+/* bomb bug v2 (2026-12-16 user: smooth like a ladybird / beetle, a few big shell plates, legs hidden, round head).
+   3 plates: the front shield over the neck and two wing covers with a seam down the middle. up=0: head tucked under the front shield
+   while the bomb inflates (only a glow at the seam); up=1: head raised, the bomb on top of it (the only weak point) */
+function mkBombBug2(up=1){const A=apal(),R=new T.Group(),hemi=(ps,pl,m,x,y,z,sx,sy,sz)=>add(R,new T.SphereGeometry(1,36,18,ps,pl,0,Math.PI/2),m,x,y,z,0,0,0,sx,sy,sz);
+ sph(R,1,A.FL,0,.3,-.1,1.15,.22,1.45);
+ for(const sx of[-1,1])hemi(sx>0?Math.PI/2+.015:Math.PI*1.5+.015,Math.PI-.03,A.SH,sx*.015,.28,-.35,1.25,1.0,1.3);
+ hemi(0,Math.PI*2,A.SH2,0,.28,.8,1.08,.66,.55);
+ for(const sx of[-1,1]){box(R,.05,.22,.32,A.MT,sx*.98,.62,-.55,0,0,sx*.55,.02);box(R,.05,.18,.26,A.MT,sx*.72,.95,.05,0,0,sx*.9,.02);sph(R,.05,A.MT,sx*.5,1.12,-.6)}
+ tube(R,[[-.35,1.15,-1.2],[-.4,1.25,-.4],[-.3,1.05,.4]],.025,A.MT);
+ for(let k=0;k<3;k++)for(const sx of[-1,1]){const z=.55-k*.6;seg(R,[sx*.95,.22,z],[sx*1.22,0,z+.12],.06,.03,A.SH2)}
+ const hz=up?1.5:1.3,hy=up?.72:.4;sph(R,.42,A.SH,0,hy,hz,1.05,.95,1);
+ for(const sx of[-1,1]){seg(R,[sx*.14,hy-.2,hz+.34],[sx*.06,hy-.26,hz+.56],.05,.012,A.BN);sph(R,.06,A.PK,sx*.2,hy+.08,hz+.33)}
+ if(up){const r=.85,cy=hy+.3+r*.8;add(R,new T.TorusGeometry(.18,.06,8,18),A.SH2,0,hy+.36,hz,Math.PI/2);sph(R,r,A.GR,0,cy,hz-.05);
+  for(const a of[0,1.6,3.2,4.7])tube(R,[[Math.sin(a)*.16,hy+.38,hz+Math.cos(a)*.16],[Math.sin(a)*r*.8,cy-r*.3,hz-.05+Math.cos(a)*r*.8],[Math.sin(a)*r*.97,cy+.1,hz-.05+Math.cos(a)*r*.97]],.022,A.FL)}
+ else{add(R,new T.TorusGeometry(1,.06,8,30,Math.PI),A.GR,0,.28,1.08,0,0,0,1.0,.62,1)}
+ return R}
+
+/* bomb bug v3 (2026-12-16 user: the bomb on its back). Same smooth beetle; to make a bomb it opens its two wing covers like a beetle
+   about to fly and the bomb swells up out of its back between them (open=1). From straight in front the head and front shield hide
+   the lower half of it. Closed (open=0): just the beetle */
+function mkBombBug3(open=1,bomb=1){const A=apal(),R=new T.Group();
+ sph(R,1,A.FL,0,.3,-.1,1.15,.22,1.45);
+ for(const sx of[-1,1]){/* hinged at the outer edge: the inner edges lift and the covers stand up on either side */const H=1.24,P=new T.Group();P.position.set(sx*H,.28,0);P.rotation.z=open?-sx*.8:0;R.add(P);
+  {const sm=A.SH.clone();sm.side=T.DoubleSide;add(P,new T.SphereGeometry(1,36,18,sx>0?Math.PI/2+.015:Math.PI*1.5+.015,Math.PI-.03,0,Math.PI/2),sm,-sx*(H-.015),0,-.35,0,0,0,1.25,1.0,1.3)}
+  box(P,.05,.22,.32,A.MT,sx*(.98-H),.34,-.55,0,0,sx*.55,.02);box(P,.05,.18,.26,A.MT,sx*(.72-H),.67,.05,0,0,sx*.9,.02)}
+ add(R,new T.SphereGeometry(1,36,18,0,Math.PI*2,0,Math.PI/2),A.SH2,0,.28,.8,0,0,0,1.08,.66,.55);
+ for(let k=0;k<3;k++)for(const sx of[-1,1]){const z=.55-k*.6;seg(R,[sx*.95,.22,z],[sx*1.22,0,z+.12],.06,.03,A.SH2)}
+ const hz=1.45,hy=.5;sph(R,.42,A.SH,0,hy,hz,1.05,.95,1);
+ for(const sx of[-1,1]){seg(R,[sx*.14,hy-.2,hz+.34],[sx*.06,hy-.26,hz+.56],.05,.012,A.BN);sph(R,.06,A.PK,sx*.2,hy+.08,hz+.33)}
+ if(open){sph(R,1,A.FL,0,.45,-.35,.75,.35,1.05);const r=.95,cy=.55+r*.75;if(!bomb){/* no bomb (the game draws it): a glowing socket ringed with veins */sph(R,.42,A.GR,0,.72,-.4,1,.25,1);return R}sph(R,r,A.GR,0,cy,-.4);
+  for(const a of[.4,2,3.6,5.2])tube(R,[[Math.sin(a)*.45,.6,-.4+Math.cos(a)*.6],[Math.sin(a)*r*.8,cy-r*.3,-.4+Math.cos(a)*r*.8],[Math.sin(a)*r*.97,cy+.1,-.4+Math.cos(a)*r*.97]],.022,A.FL)}
+ return R}
+
+/* ===== big Muspel (mortar bug オオモノ) v4: the regular mortar bug's body (olive plates, glowing sac, six splayed legs)
+   with the mortar tube made wide and short; the acid bomb swells out of its mouth. inf: 0 = none, 0..1 = bomb size ===== */
+function mkMortBig(inf=1){const R=new T.Group(),OL=M(0x5c6128,.55,.15),OL2=M(0x474b1e,.6,.15),DK=M(0x2a2233,.6,.2),SAC=GL(0xd8f030,0x8aa800),LT=GL(0x60e8ff,0x30c8ff),IN=M(0x141010,.9,0),GR=GL(0xa8f040,0x3a8a00);
+ const lim2=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c},lim=(a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(R,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ /* body: round core with the glowing sac in front, armour plates over the back and sides */
+ sph(R,1,OL2,0,1.15,-.1,1.05,.85,1.15);sph(R,.8,SAC,0,1.12,.5,1.0,.85,.8);
+ for(const [x,y,z,rx,ry,rz,w,h,d] of[[0,1.75,-.25,-.25,0,0,1.3,.35,1.2],[0,1.55,-.95,.7,0,0,1.25,.35,.8],[.85,1.2,-.2,0,0,-1.0,.9,.3,1.3],[-.85,1.2,-.2,0,0,1.0,.9,.3,1.3],[.62,1.55,.35,-.3,0,-.7,.55,.25,.6],[-.62,1.55,.35,-.3,0,.7,.55,.25,.6],[0,.55,.15,0,0,0,1.0,.3,1.1]])box(R,w,h,d,OL,x,y,z,rx,ry,rz,.12);
+ /* head: low at the front under the sac, armoured dome with a brow plate, mandibles and small glowing eyes */
+ const hd=new T.Group();hd.position.set(0,.72,1.12);R.add(hd);sph(hd,.5,OL2,0,0,0,1.05,.85,1.0);box(hd,.85,.18,.5,OL,0,.3,.05,-.35,0,0,.08);
+ for(const sx of[-1,1]){sph(hd,.08,SAC,sx*.2,.12,.42);lim2(hd,[sx*.2,-.22,.35],[sx*.07,-.38,.7],.09,.02,DK)}
+ /* six legs: thick plated upper segment out to the side, lower segment down to a claw */
+ for(const sx of[-1,1])for(const [z,sp] of[[.75,.55],[-.05,0],[-.85,-.5]]){const k=[sx*1.55,1.45,z+sp*.9],f=[sx*2.05,0,z+sp*1.5];lim([sx*.7,1.05,z*.8],k,.32,.27,OL);sph(R,.27,DK,...k);lim(k,f,.27,.12,OL);lim([f[0],.25,f[2]],[f[0]+sx*.08,0,f[2]+sp*.1],.1,.02,DK)}
+ /* mortar: wide, short tube on top (the regular one is tall and narrow), ring of lights, dark mouth */
+ const g=new T.Group();g.position.set(0,1.95,-.15);g.rotation.x=.18;R.add(g);
+ cyl(g,.78,.9,.5,OL,0,0,0,0,0,0,24);cyl(g,.84,.84,.12,OL2,0,.27,0,0,0,0,24);cyl(g,.6,.6,.05,IN,0,.31,0,0,0,0,24);
+ for(let i=0;i<8;i++){const a=i/8*Math.PI*2;box(g,.12,.2,.06,LT,Math.sin(a)*.9,-.08,Math.cos(a)*.9,0,a,0,.02)}
+ if(inf>0){const r=.35+inf*1.05;sph(g,r,GR,0,.3+r*.72,0);for(const a of[.3,1.9,3.5,5.1])tube(g,[[Math.sin(a)*.55,.3,Math.cos(a)*.55],[Math.sin(a)*r*.9,.3+r*.5,Math.cos(a)*r*.9],[Math.sin(a)*r*.6,.3+r*1.3,Math.cos(a)*r*.6]],.03,GL(0x6ad020,0x2a7000))}
+ return R}
+
+/* ===== big centipede (オオモノ「巻きつくムカデ」): long, low body of 15 segments; the head is hard (dark helmet plate,
+   poison fangs, short antennae); the weak point is the tail: its long last pair of legs (尾脚) reach back like a second pair
+   of antennae (a fake head) and glow, with glowing pores on the last segment. Front +z. coil=0: an easy S-curve; coil=1: wrapped round a ring ===== */
+function mkCenti(coil=0){const R=new T.Group(),CH=M(0x6a3650,.5,.15),CH2=M(0x83455f,.45,.15),BE=M(0xb08a74,.7,.05),LG=M(0x4a2a3c,.55,.15),HD=M(0x3a2230,.4,.25),FG=M(0x9a2a3a,.4,.2),TG=GL(0xff4ad8,0xc0209a),EY=GL(0xb03aff,0x7a10c0);
+ const N=coil?15:11,SL=1.25,P=[];for(let i=0;i<N;i++){const u=i/(N-1);
+   if(coil){/* ring around a target, segments packed as tight as the straight body */const ang=-Math.PI*.1+u*Math.PI*1.75,r=3.4;P.push([Math.cos(ang)*r,.75,Math.sin(ang)*r])}
+   else P.push([Math.sin(u*Math.PI*1.4)*1.1,.75+(i<2?(2-i)*.35:0),6.2-i*SL])}
+ /* each segment faces the next one forward (toward the head) */const yaw=i=>{const a=P[Math.max(0,i-1)],b=P[Math.min(N-1,i+1)];return Math.atan2(a[0]-b[0],a[2]-b[2])};
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ const seg=i=>{const g=new T.Group();g.position.set(...P[i]);g.rotation.y=yaw(i);R.add(g);return g};
+ for(let i=0;i<N;i++){const g=seg(i),tl=i===N-1,w=i===0?1.25:tl?1.05:1.5-.25*Math.min(1,Math.abs(i-4)/6);
+   /* segment: flattened body, a broad back plate that overhangs the sides, paler belly */
+   sph(g,.62,CH,0,0,0,w*1.05,.62,1.05);box(g,w*2.1,.2,1.1,i%2?CH2:CH,0,.36,0,-.06,0,0,.09);sph(g,.5,BE,0,-.2,0,w*.95,.34,.95);
+   if(i>0&&!tl)for(const sx of[-1,1]){/* one pair of thick legs per segment: out to the side, then down to a hooked tip */const k=[sx*(w+.75),.6,.12],f=[sx*(w+1.35),-.75,.4];lim(g,[sx*w*.8,0,0],k,.2,.17,LG);sph(g,.17,LG,...k);lim(g,k,f,.17,.05,LG)}}
+ /* head (front): dark helmet plate wider than the body, short antennae, two big curved poison fangs underneath, small eyes */
+ {const h=seg(0);box(h,2.6,.26,1.3,HD,0,.42,.7,-.12,0,0,.12);sph(h,.66,HD,0,.08,.75,1.55,.7,1.1);
+  for(const sx of[-1,1]){sph(h,.11,EY,sx*.6,.3,1.3);lim(h,[sx*.45,.36,1.35],[sx*1.0,.9,2.3],.08,.04,LG);lim(h,[sx*1.0,.9,2.3],[sx*1.25,.75,2.9],.04,.02,LG);
+   lim(h,[sx*.5,-.25,1.2],[sx*.6,-.35,1.9],.22,.15,FG);lim(h,[sx*.6,-.35,1.9],[sx*.15,-.38,2.35],.15,.05,FG)}}
+ /* tail (back): the long last legs reach backward and up like a second pair of antennae (a fake head), glowing from the middle out;
+    glowing pores on the last segment */
+ {const t=seg(N-1);
+  for(const sx of[-1,1]){const a=[sx*.55,.05,-.35],b=[sx*1.15,.75,-1.8],c=[sx*1.5,1.15,-3.4];lim(t,a,b,.3,.24,LG);sph(t,.26,LG,...b);lim(t,b,c,.24,.08,TG);for(let k=1;k<4;k++){const u=k/4;sph(t,.1,LG,b[0]+(c[0]-b[0])*u,b[1]+(c[1]-b[1])*u+.16,b[2]+(c[2]-b[2])*u)}}
+  for(const [x,z] of[[-.35,-.25],[.35,-.25],[0,-.45],[-.18,0],[.18,0]])sph(t,.15,TG,x,.4,z);
+  /* weak point: a round glowing orb at the very end, between the tail legs */sph(t,.62,TG,0,.4,-1.05)}
+ return R}
+function mkFireBeetle(open=0){const R=new T.Group(),SH=M(0x7a5536,.3,.25),SH2=M(0x5e4029,.35,.25),DK=M(0x3a2a2a,.5,.15),LG=M(0x3e2c2c,.5,.15),SOFT=M(0xd8bca8,.7,.05),LIP=M(0x8a4a5a,.6,.05),MEM=new T.MeshStandardMaterial({color:LC(0xd8c8e8),transparent:true,opacity:.6,side:T.DoubleSide,roughness:.4}),GW=GL(0xc070ff,0x8a20e0),IN=M(0x140c14,.9,0);
+ const SHD=SH.clone();SHD.side=T.DoubleSide;
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ /* a round, domed rhinoceros-beetle body: the pronotum dome in front and the two wing covers make one smooth egg-shaped back */
+ sph(R,1,DK,0,1.25,-.6,1.4,.55,2.0);
+ /* abdomen (the weak point): soft pale back with glowing stripes and a glowing core, hidden under the wing covers until they open */
+ sph(R,1,SOFT,0,1.35,-1.4,1.3,.75,1.65);sph(R,.7,GW,0,1.75,-1.4,1.45,.5,1.85);for(let k=0;k<4;k++)box(R,1.2-k*.15,.1,.16,SOFT,0,2.0-k*.08,-.4-k*.6,0,0,0,.05);
+ sph(R,1,SH,0,1.4,.75,1.45,1.05,1.1);
+ /* head: small, low and tucked under the dome; a wide round fleshy mouth that spits rocks (glow deep inside), two eyes, short mandibles */
+ sph(R,.7,SH2,0,1.0,1.75,1.2,.8,.9);add(R,new T.TorusGeometry(.36,.15,10,20),LIP,0,.95,2.33);sph(R,.34,IN,0,.95,2.26,1,1,.5);sph(R,.18,GW,0,.95,2.24);
+ for(const sx of[-1,1]){sph(R,.12,GW,sx*.5,1.32,2.12);lim(R,[sx*.45,.7,2.2],[sx*.55,.4,2.7],.17,.07,LG)}
+ /* wing covers: two quarter-domes that close into one round back; open = lifted up and out */
+ for(const sx of[-1,1]){const h=new T.Group();h.position.set(0,1.35,.15);R.add(h);
+   const sg=new T.SphereGeometry(1,28,14,sx>0?Math.PI/2:-Math.PI/2,Math.PI,0,Math.PI/2),sm=new T.Mesh(sg,SHD);sm.scale.set(1.5,1.2,1.75);sm.position.set(0,0,-1.6);h.add(sm);
+   if(open){h.rotation.set(.6,-sx*.35,sx*.7);
+     const w=new T.Group();w.position.set(sx*.3,1.95,0);R.add(w);const mg=new T.Mesh(new T.PlaneGeometry(1.6,3.4),MEM);mg.rotation.x=-Math.PI/2;mg.position.set(sx*.8,0,-1.5);w.add(mg);w.rotation.set(.15,-sx*.75,sx*.2)}}
+ /* six short legs */for(const sx of[-1,1])for(const [z,ang] of[[1.0,.6],[-.4,0],[-1.7,-.5]]){const k=[sx*1.75,1.3,z+ang*.5],f=[sx*2.2,0,z+ang*1.1];lim(R,[sx*1.0,1.0,z],k,.24,.19,LG);sph(R,.2,LG,...k);lim(R,k,f,.19,.06,LG)}
+ return R}
+function mkBigGuard(){const R=new T.Group(),SH=M(0x7a5232,.45,.2),SH2=M(0x5e3e24,.5,.2),DK=M(0x2e2228,.55,.15),LG=M(0x4a3426,.5,.2),SOFT=M(0xd8b8a8,.7,.05),GW=GL(0x9aff4a,0x4ac010),EY=GL(0xffe040,0xc0a000);
+ const SHD=SH.clone();SHD.side=T.DoubleSide;
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ /* the front is one huge hard shell (the shield): a thick dome that covers the head, the front legs and the top of the front half */
+ {const g=new T.SphereGeometry(1,32,18,0,Math.PI,0,1.75),m=new T.Mesh(g,SHD);m.scale.set(3.0,2.5,2.5);m.position.set(0,1.2,.2);R.add(m);
+  /* a thicker inner layer so the shell reads as heavy armour */const m2=new T.Mesh(g,SH2);m2.scale.set(2.8,2.3,2.3);m2.position.copy(m.position);R.add(m2)}
+ /* dark body under the shell and a small head peeking out under the rim, two eyes */
+ sph(R,1,DK,0,1.3,.2,1.9,1.0,1.6);sph(R,.6,DK,0,.55,2.2,1.3,.6,.9);for(const sx of[-1,1])sph(R,.13,EY,sx*.45,.62,2.7);
+ /* the back: a big soft, swollen abdomen (the weak point) with glowing bands and a glowing core bulging out at the top-back */
+ sph(R,1,SOFT,0,1.9,-1.9,2.0,1.55,2.3);
+ for(const [z,k] of[[-.9,.98],[-1.7,.99],[-2.5,.9],[-3.2,.68]]){const t=add(R,new T.TorusGeometry(1,.13,8,36),GW,0,1.9,z);t.scale.set(2.0*k,1.55*k,1)}
+ sph(R,1,GW,0,2.6,-2.9,1.25,.85,1.1);
+ /* six thick legs: the front pair under the shell, two pairs under the abdomen */
+ for(const sx of[-1,1])for(const [z,a] of[[1.3,.6],[-.6,0],[-2.3,-.5]]){const k=[sx*3.1,2.4,z+a*.7],f=[sx*3.7,0,z+a*1.6];lim(R,[sx*1.4,1.3,z],k,.38,.3,LG);sph(R,.32,LG,...k);lim(R,k,f,.3,.1,LG)}
+ return R}
+/* shell bug (2026-12-17 user: flies in the air, on the ground hides in its shell and sometimes flips over; belly up there is a mouth that spits acid).
+   pose 0 = on the ground, hidden in the shell; 1 = flying (wings out from under the shell, legs hang); 2 = flipped over, belly up, the glowing mouth on the belly */
+function mkShellBug(pose=0,wg=''){/* 2026-12-17 user: it does not fly, it walks (wg = the old wing options, kept for reference) */const R=new T.Group(),SH=M(0x4a5a3a,.35,.25),SH2=M(0x37452b,.4,.25),RIM=M(0x2a3222,.5,.2),LG=M(0x3a3a2c,.5,.15),SOFT=M(0xd8d0b0,.7,.05),LIP=M(0x7a6a4a,.6,.05),IN=M(0x141810,.9,0),GW=GL(0xb8ff3a,0x6ac010),EY=GL(0xffe040,0xc0a000),
+   MEM=new T.MeshStandardMaterial({color:LC(0xd8e0c8),transparent:true,opacity:.6,side:T.DoubleSide,roughness:.4});
+ const B=new T.Group();R.add(B);
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),C=new T.Vector3(...b),d=C.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+C.x)/2,(a[1]+C.y)/2,(a[2]+C.z)/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ const lift=pose===0?0:.35;/* on the ground the shell sits right on the ground (legs and head pulled in) */
+ /* one round, high dome shell with a thick rim; a few big plates */
+ if(pose===1&&wg==='b'){/* ladybird style: the shell splits into two halves that lift up and out, the clear wings unfold from under them */
+   const SHD=SH.clone();SHD.side=T.DoubleSide;sph(B,1,SOFT,0,.5+lift,0,1.9,.7,2.3);
+   for(const sx of[-1,1]){const h=new T.Group();h.position.set(0,.35+lift,1.6);B.add(h);const g=new T.SphereGeometry(1,28,14,sx>0?0:Math.PI,Math.PI,0,Math.PI/2),m=new T.Mesh(g,SHD);m.scale.set(2.3,1.7,2.6);m.position.z=-1.6;h.add(m);h.rotation.set(.45,0,sx*.75)}}
+ else{const g=new T.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI/2),m=new T.Mesh(g,SH);m.scale.set(2.3,1.7,2.6);m.position.y=.35+lift;B.add(m)}
+ add(B,new T.TorusGeometry(1,.16,10,40),RIM,0,.38+lift,0,Math.PI/2,0,0,2.3,2.6,1);
+ if(!(pose===1&&wg==='b'))for(let k=0;k<3;k++){const g=new T.TorusGeometry(1,.05,6,40,Math.PI),m=new T.Mesh(g,SH2);m.rotation.set(0,Math.PI/2,0);m.position.set(0,.35+lift,(k-1)*.75);m.scale.set(1.62-Math.abs(k-1)*.3,1.55-Math.abs(k-1)*.28,1);B.add(m)}
+ /* belly: a flat soft plate under the rim, the round mouth in the middle (the weak point: glowing acid inside) */
+ sph(B,1,SOFT,0,.36+lift,0,2.05,.18,2.35);
+ /* mouth: a hard hooked beak like a squid's, peeking out from the middle of the belly; a fleshy lip ring around it, acid glowing between the two jaws */
+ {const BK=M(0x2a1c16,.22,.35);add(B,new T.TorusGeometry(.75,.24,10,24),LIP,0,.2+lift,0,Math.PI/2,0,0);sph(B,.7,IN,0,.2+lift,0,1,.3,1);
+  const bk=grp(B,0,.15+lift,0,Math.PI);if(pose===0)bk.scale.setScalar(.35);else if(pose===1&&!wg)bk.scale.setScalar(.6);/* walking: half pulled in, peeking out under the shell *//* local +y points down out of the belly */
+  sph(bk,.42,GW,0,.05,0,1,.8,1);
+  /* two hooked jaws (side profile extruded): the front one big, hooking back over the smaller back one */
+  const J=[[-.35,0],[.45,0],[.47,.3],[.38,.6],[.18,.86],[-.08,1.02],[-.4,.98],[-.22,.84],[-.06,.62],[-.12,.32],[-.35,.16]];
+  add(bk,wdG(.62,J,.07),BK,0,0,.22);add(bk,wdG(.5,J.map(([z,y])=>[-z*.85,y*.8]),.06),BK,0,0,-.3)}
+ /* head: small, at the front; pulled in under the rim on the ground */
+ const hz=pose===0?2.1:2.55;sph(B,.55,SH2,0,.55+lift,hz,1.1,.75,.9);for(const sx of[-1,1])sph(B,.12,EY,sx*.32,.78+lift,hz+.38);
+ /* six legs: tucked flat under the rim on the ground; hanging when flying; kicking in the air when flipped */
+ for(const sx of[-1,1])for(const z of[1.2,0,-1.2]){
+   if(pose===0){lim(B,[sx*1.4,.3,z],[sx*2.05,.12,z*1.1],.16,.12,LG)}
+   else{const hip=[sx*1.5,.3+lift,z],k=[sx*2.4,-.2+lift,z*1.15],f=[sx*2.6,-1.1+lift,z*1.2];lim(B,hip,k,.2,.16,LG);sph(B,.17,LG,...k);lim(B,k,f,.16,.06,LG)}}
+ /* wings: two pairs of clear wings come out from under the back half of the rim when it flies */
+ if(pose===1&&wg==='c')for(let k=0;k<12;k++){/* a ring of short wings all around the rim, beating like a skirt */const a=k/12*Math.PI*2,w=new T.Group();w.position.set(Math.sin(a)*2.3,.38+lift,Math.cos(a)*2.6);w.rotation.set(0,a,0);B.add(w);
+   const mg=new T.Mesh(new T.PlaneGeometry(.9,1.2),MEM);mg.rotation.x=-Math.PI/2-.35;mg.position.z=.55;w.add(mg)}
+ if(pose===1&&wg==='b')for(const sx of[-1,1]){const w=new T.Group();w.position.set(sx*.4,1.5+lift,.6);w.rotation.set(.1,sx*.5,sx*.25);B.add(w);const mg=new T.Mesh(new T.PlaneGeometry(4.2,1.8),MEM);mg.rotation.x=-Math.PI/2;mg.position.x=sx*2.3;w.add(mg)}
+ if(pose===1&&wg==='a')for(const sx of[-1,1])for(const [z,a,L] of[[.2,.35,3.6],[-.8,.75,3.0]]){const w=new T.Group();w.position.set(sx*1.9,.6+lift,z);w.rotation.set(0,sx*a,sx*.18);B.add(w);
+   const mg=new T.Mesh(new T.PlaneGeometry(L,1.3),MEM);mg.rotation.x=-Math.PI/2;mg.position.x=sx*L/2;w.add(mg);box(w,L,.04,.06,RIM,sx*L/2,0,.6)}
+ if(pose===2){B.rotation.z=Math.PI;B.position.y=.35+lift+1.7+.2}/* flipped: lies on its dome, belly and mouth face up */
+ if(pose===1)B.position.y=wg?1.2:.75;/* walking: stands on its six legs */
+ return R}
+/* big mole cricket (2026-12-17 user: the desert "mole" big one is a mole cricket; it tunnels after the player, a red circle at the feet, bursts up and bites,
+   then sits on the ground for a few seconds (CHANCE): only the glowing part shows then). pose 0 = on the ground; 1 = bursting up out of the sand */
+function mkShellMouth(open=0){/* 2026-12-17 user: the Tripo shell bug came without the beak -> the mouth on its belly made as its own part. Shown standing up
+   (beak pointing up = out of the belly). A patch of the soft belly, a fleshy lip ring, dark inside, a hard hooked beak of two jaws like a squid's.
+   open=1: spitting -> the two jaws part and a glowing acid ball comes out between them */
+ const R=new T.Group(),SOFT=M(0xd8d0b0,.7,.05),LIP=M(0x7a6a4a,.6,.05),IN=M(0x141810,.9,0),BK=M(0x2a1c16,.22,.35),GW=GL(0xb8ff3a,0x6ac010);
+ /* the belly patch it sits in (flat, a little domed) */
+ add(R,new T.CylinderGeometry(1.7,1.8,.12,40),SOFT,0,.06,0);sph(R,1,SOFT,0,.12,0,1.65,.12,1.65);
+ /* lip ring and the dark throat */
+ add(R,new T.TorusGeometry(.75,.24,12,28),LIP,0,.3,0,Math.PI/2,0,0);sph(R,.7,IN,0,.28,0,1,.3,1);
+ /* acid glowing in the throat */
+ sph(R,.42,GW,0,.32,0,1,.6,1);
+ /* four hooked fangs from the four sides of the lip ring (front, back, left, right), curving up and in: closed their tips meet over the middle;
+    open=1 (2026-12-17 user: fangs from four directions) they fold out like petals and the acid ball comes out between them */
+ const F=[[-.16,0],[.16,0],[.15,.35],[.08,.75],[-.06,1.05],[-.24,1.2],[-.12,.95],[-.12,.55]];
+ for(let k=0;k<4;k++){const a=k*Math.PI/2,g=grp(R,Math.sin(a)*.62,.32,Math.cos(a)*.62,0,a,0),h=grp(g,0,0,0,open?.95:-.42);add(h,wdG(.34,F,.05),BK,0,0,0)}
+ if(open){/* the acid ball coming out between the open fangs, with a few drips */sph(R,.45,GW,0,1.15,0);sph(R,.13,GW,.05,.6,.05);sph(R,.1,GW,.08,1.8,.05)}
+ return R}
+function mkMoleCricket(pose=0){/* pose 2 = coming in under the sand, only the top of its back showing, a furrow behind */const R=new T.Group(),SH=M(0x8a6a44,.35,.2),SH2=M(0x6a4e32,.4,.2),DK=M(0x3a2a1e,.5,.15),LG=M(0x5a4430,.5,.15),CL=M(0x2a1e16,.25,.3),SOFT=M(0xd8c0a0,.7,.05),GW=GL(0xffa040,0xe06010),EY=GL(0xffe8a0,0xd0a040),SAND=M(0xc8aa78,.95,0);
+ const B=new T.Group();R.add(B);
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),C=new T.Vector3(...b),d=C.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+C.x)/2,(a[1]+C.y)/2,(a[2]+C.z)/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ /* hard front: a big smooth barrel-shaped shield over the chest (pronotum), the small head tucked in front of it */
+ sph(B,1,SH,0,1.5,1.2,1.3,1.15,1.5);
+ sph(B,.75,SH2,0,1.2,2.6,.95,.8,.8);for(const sx of[-1,1])sph(B,.13,EY,sx*.42,1.45,3.1);
+ /* soft back half: a long plump abdomen, pale with glowing bands and a glowing tip (the weak point), two short tail spikes */
+ sph(B,1,SH2,0,1.3,-1.6,1.15,.95,1.9);/* 2026-12-17 user: the belly does not have to glow */for(let k=0;k<4;k++){const z=-.75-k*.55,f=Math.sqrt(Math.max(0,1-((z+1.6)/1.9)**2));add(B,new T.TorusGeometry(1,.06,8,32),SH2,0,1.3,z,0,0,0,1.15*f,.95*f,1)}
+ for(const sx of[-1,1])lim(B,[sx*.3,1.3,-3.3],[sx*.7,1.6,-4.5],.12,.03,DK);
+ /* forelegs: huge flat digging shovels with four blunt claws each, held out in front beside the head */
+ for(const sx of[-1,1]){/* 2026-12-17 user: bigger hands */lim(B,[sx*.9,1.0,1.9],[sx*1.7,.8,2.8],.45,.4,LG);const h=grp(B,sx*1.9,.7,3.2,0,sx*.3,0);h.scale.setScalar(1.7);box(h,1.1,.35,.9,DK,0,0,0,0,0,0,.12);
+   for(let k=0;k<4;k++){const c=cyl(h,.03,.16,.7,CL,(k-1.5)*.27,-.05,.6,Math.PI/2+.4);}}
+ /* middle and hind legs: short, the hind ones thick for jumping */
+ for(const sx of[-1,1]){lim(B,[sx*.9,.9,.1],[sx*1.8,.9,-.2],.2,.17,LG);lim(B,[sx*1.8,.9,-.2],[sx*2.0,0,-.4],.17,.06,LG);
+   lim(B,[sx*.9,.95,-1.0],[sx*1.9,1.7,-1.8],.32,.25,LG);sph(B,.27,LG,sx*1.9,1.7,-1.8);lim(B,[sx*1.9,1.7,-1.8],[sx*2.1,0,-2.6],.22,.07,LG)}
+ if(pose===2){B.position.y=-1.45;/* a slab of sand hides what is under the ground; a low mound where the back breaks through and a furrow behind it */
+   cyl(R,7.5,7.5,.2,SAND,0,-.1,0,0,0,0,48);sph(R,1,SAND,0,0,-.6,1.75,.45,3.4);for(let k=0;k<6;k++)sph(R,.6,SAND,(k%2?1:-1)*1.2,.05,-3.6-k*.55,1,.45,1.2)}
+ if(pose===1){B.rotation.x=-.75;B.position.set(0,1.6,-.6);/* bursting up: nose high, a ring of thrown-up sand round its hind end */
+   for(let k=0;k<14;k++){const a=k/14*Math.PI*2;sph(R,.6+.3*Math.sin(k*2.3),SAND,Math.sin(a)*2.6,.25,-1.2+Math.cos(a)*2.6,1,.55,1)}add(R,new T.TorusGeometry(2.6,.5,8,32),SAND,0,.1,-1.2,Math.PI/2,0,0,1,1,.6)}
+ return R}
+function mkBigUllr(){const R=new T.Group(),SH=M(0x2c4a4c,.45,.25),SH2=M(0x1e3436,.5,.2),DK=M(0x1a1620,.55,.15),LG=M(0x2a4446,.5,.2),SOFT=M(0xc8d8d0,.7,.05),GW=GL(0x7af4ff,0x10b0d0),EY=GL(0xffe040,0xc0a000);
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ const Y=12;/* the body hangs high between the legs: taller than a building */
+ /* body: a compact round body, with a hard armoured dome on top (hit from above or the side: nothing) */
+ sph(R,1,DK,0,Y,0,2.2,1.3,2.6);
+ {const g=new T.SphereGeometry(1,32,14,0,Math.PI*2,0,Math.PI/2),m=new T.Mesh(g,SH);m.scale.set(2.5,1.6,2.9);m.position.y=Y+.1;R.add(m)}
+ for(const z of[-1.2,0,1.2])box(R,.35,.5,1.0,SH2,0,Y+1.7-Math.abs(z)*.25,z);
+ /* the weak point: a big soft sac hanging under the body, glowing cyan; only seen from right underneath */
+ sph(R,1,SOFT,0,Y-1.9,0,1.7,1.5,1.9);
+ for(const [y,k] of[[Y-1.2,.97],[Y-1.9,1.02],[Y-2.6,.82]]){const t=add(R,new T.TorusGeometry(1,.2,8,32),GW,0,y,0,Math.PI/2,0,0);t.scale.set(1.7*k,1.9*k,1)}
+ sph(R,1.0,GW,0,Y-3.1,0,1,.75,1);
+ /* head on a short thick neck at the front: a long snout with the beam lens at the tip, two eyes */
+ lim(R,[0,Y+.4,2.2],[0,Y+2.2,3.6],.7,.55,SH2);
+ sph(R,1,SH,0,Y+2.5,4.2,.9,.8,1.5);lim(R,[0,Y+2.5,5.2],[0,Y+2.4,6.8],.55,.35,SH2);sph(R,.45,GW,0,Y+2.4,6.9);
+ for(const sx of[-1,1])sph(R,.16,EY,sx*.55,Y+2.9,5.0);
+ /* four very long legs: they rise up from the body to high knees, then reach far down and out to the ground */
+ for(const sx of[-1,1])for(const sz of[-1,1]){const h=[sx*1.6,Y+.2,sz*1.6],k=[sx*5.5,Y+5,sz*5.5],f=[sx*10,0,sz*10];
+   lim(R,h,k,.7,.55,LG);sph(R,.65,SH,...k);lim(R,k,f,.55,.18,LG);for(const t of[.35,.7]){const q=k.map((v,i)=>v+(f[i]-v)*t);sph(R,.42,SH2,...q)}}
+ return R}
+function mkBigJelly(open=0){const R=new T.Group(),BL=new T.MeshStandardMaterial({color:LC(0xb07aa8),transparent:true,opacity:.88,roughness:.35,side:T.DoubleSide}),BL2=M(0x8a5480,.45,.1),PT=M(0x6e3a64,.45,.15),TN=M(0x9a6090,.5,.05),GW=GL(0xfff07a,0xd0b000),EY=GL(0xffe060,0xc09000);
+ const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
+ const Y=6;/* the bell floats: its rim is at y=Y */
+ /* bell: a wide, low, heavy dome with a thick rolled rim and 6 raised lobes on top */
+ {const g=new T.SphereGeometry(1,40,16,0,Math.PI*2,0,Math.PI/2),m=new T.Mesh(g,BL);m.scale.set(4.2,2.2,4.2);m.position.y=Y;R.add(m)}
+ add(R,new T.TorusGeometry(4.2,.38,10,48),BL2,0,Y,0,Math.PI/2,0,0);
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2;sph(R,.75,BL2,Math.sin(a)*2.6,Y+1.55,Math.cos(a)*2.6,1.1,.35,.6).rotation.y=a}
+ /* three small eyes on the front of the rim */for(const x of[-.9,0,.9])sph(R,.22,EY,x,Y+.5,4.05);
+ /* underside: a flat membrane with the glowing core in the middle (the weak point) and a short glowing discharge spike under it */
+ sph(R,1,TN,0,Y-.05,0,3.9,.25,3.9);sph(R,.95,GW,0,Y-.75,0,1,.9,1);
+ /* six petal plates around the core: closed = a bud pointing down that hides the core; open = spread out and down like a flower, the core bare */
+ for(let k=0;k<6;k++){const a=k/6*Math.PI*2,h=new T.Group();h.position.set(Math.sin(a)*1.9,Y-.25,Math.cos(a)*1.9);h.rotation.order='YXZ';h.rotation.y=a;R.add(h);
+   sph(h,1,PT,0,0,-1.25,.95,.16,1.3);h.rotation.x=open?-2.55:-.72}
+ lim(R,[0,Y-1.5,0],[0,Y-2.9,0],.3,.05,GW);
+ /* eight long soft tentacles hanging from the rim, waving */
+ for(let k=0;k<8;k++){const a=(k+.5)/8*Math.PI*2,sx=Math.sin(a),cz=Math.cos(a),tx=Math.cos(a),tz=-Math.sin(a);let pr=[sx*3.6,Y-.2,cz*3.6],w=.34;
+   for(let j=1;j<=5;j++){const sw=Math.sin(j*1.3+k)*.45,q=[sx*(3.6-j*.12)+tx*sw,Y-.2-j*1.05,cz*(3.6-j*.12)+tz*sw];lim(R,pr,q,w,w*.78,TN);w*=.78;sph(R,w,TN,...q);pr=q}}
+ return R}
 /* ===== hangar (home screen background): one mech bay. The mech stands on a square lift in the middle of the floor;
    at game start the two floor doors slide apart and the lift brings the mech up. Camera orbits the mech, so the bay is closed on all sides.
    st: -1 = doors shut (before the start), 0..1 = doors open and the lift rising (1 = flush with the floor: the home screen) */
@@ -1415,6 +1779,38 @@ function mkDropCrane(open){pal('std');const R=new T.Group();const Y=M(0xe8b020,.
  return R}
 
 /* ===== Rex (ATLAS theropod legs, pairs with Raptor). k=0 standing, k=1 Prowl (low crouch). front +z, the machine's right = -x ===== */
+/* Gyro (drive, 東方重工, one armoured ball balanced by a gyro). The user (2026-12-16): the ball is fine as it is, rework the cover.
+   Ball: r 1.4, centre y 1.4 (as in the game), dark with yellow seams (it rolls in the game: its own part). The mount ring for the body is on top at y ~3.2.
+   v=0: segmented armour shell (three overlapping bands over the top/back, bearing pods on the axle, gyro housing with a mount ring)
+   v=1: open frame (a ring round the ball's upper half, two fork arms down to the axle hubs, a small gyro drum on top)
+   v=2: fender (one long arc from the front to the low back like a motorbike fender, headlight in front, exhaust at the back, fork arms) */
+function mkGyro(v=0){pal('std');const R=new T.Group(),Y=1.4,r=1.4,X=Math.PI/2,YL=M(0xe0c030,.5,.2);
+ const ball=new T.Mesh(new T.IcosahedronGeometry(r,2),P.D);ball.position.y=Y;R.add(ball);const ln=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(r*1.012,1)),new T.LineBasicMaterial({color:0xffd23a}));ln.position.y=Y;R.add(ln);
+ const hub=(sx,big)=>{cyl(R,big?.42:.3,big?.42:.3,.3,P.T,sx*(r+.08),Y,0,0,0,X,20);cyl(R,big?.25:.18,big?.25:.18,.32,P.D,sx*(r+.1),Y,0,0,0,X,16)};
+ const top=(y)=>{cyl(R,.62,.7,.32,P.A,0,y,0,0,0,0,24);cyl(R,.4,.4,.1,P.T,0,y+.2,0,0,0,0,24);cyl(R,.25,.25,.11,P.D,0,y+.21,0,0,0,0,20)};
+ if(v===0){
+  /* three armour bands like a pill-bug's back, each a strip of a sphere shell across the ball (side to side), overlapping from the front to the back */
+  const band=(f0,f1,rr,w,m)=>{const pts=[];for(let k=0;k<=12;k++){const h=-w+2*w*k/12;pts.push(new T.Vector2(Math.sqrt(rr*rr-h*h),h))}const g=new T.LatheGeometry(pts,28,Math.PI*f0,Math.PI*(f1-f0));g.rotateZ(-Math.PI/2);const o=add(R,g,m,0,Y,0);o.material=m;m.side=T.DoubleSide;return o};
+  band(1.62,1.97,r+.16,1.0,P.A);band(1.36,1.68,r+.22,1.05,P.B);band(1.05,1.42,r+.28,1.1,P.A);
+  for(const [f,rr] of[[1.62,r+.17],[1.36,r+.23],[1.05,r+.29]]){const a=Math.PI*f,y=-Math.sin(a)*rr,z=Math.cos(a)*rr;box(R,1.9,.06,.06,P.O,0,Y+y,z,-(a-Math.PI*1.5),0,0)}
+  for(const sx of[-1,1]){box(R,.34,.9,1.0,P.A,sx*(r+.1),Y+.75,0,0,0,sx*.25,.08);hub(sx,1)}
+  box(R,1.3,.5,1.1,P.D,0,Y+r+.35,0,0,0,0,.12);top(Y+r+.7);box(R,.2,.14,.06,GL(0x50f0ff,0x30d8ff),0,Y+r+.35,.56)}
+ if(v===1){
+  /* open frame: a thick ring on the ball's upper half, fork arms from the ring down to the axle hubs, a gyro drum on top */
+  add(R,new T.TorusGeometry(r+.32,.14,10,40,Math.PI),P.A,0,Y,0,0,X,0);
+  add(R,new T.TorusGeometry(r+.32,.15,10,40,Math.PI),P.A,0,Y,0,0,0,0);
+  add(R,new T.TorusGeometry(r+.42,.04,6,40,Math.PI),P.O,0,Y,0,0,0,0);
+  for(const sx of[-1,1]){const a=grp(R,sx*(r+.25),Y+.6,0);box(a,.26,1.4,.5,P.B,0,0,0,0,0,sx*.12,.06);hub(sx,1);box(R,.1,.3,.3,P.D,sx*(r+.22),Y+1.15,0)}
+  cyl(R,.75,.75,.55,P.D,0,Y+r+.42,0,0,0,X,24);cyl(R,.78,.78,.08,P.O,0,Y+r+.42,.2,0,0,X,24);cyl(R,.78,.78,.08,P.O,0,Y+r+.42,-.2,0,0,X,24);top(Y+r+.75)}
+ if(v===2){
+  /* fender: one long arc over the ball from the upper front down to the low back (like a motorbike fender), a headlight in front, exhaust stacks at the back, fork arms to the axle */
+  const t0=.45,tl=Math.PI+.15,fd=(rr,w,m)=>{const g=new T.CylinderGeometry(rr,rr,w,40,1,true,t0,tl);g.rotateZ(X);const o=add(R,g,m,0,Y,0);m.side=T.DoubleSide;return o};
+  fd(r+.22,1.5,P.A);for(const sx of[-1,1]){const g=new T.CylinderGeometry(r+.25,r+.25,.07,40,1,true,t0,tl);g.rotateZ(X);add(R,g,P.O,sx*.74,Y,0)}
+  for(const sx of[-1,1]){box(R,.24,1.3,.5,P.B,sx*.95,Y+.4,0,0,0,0,.06);hub(sx,0)}
+  {const a=t0,yy=Math.sin(a)*(r+.3),zz=Math.cos(a)*(r+.3);box(R,.7,.3,.3,P.D,0,Y+yy,zz,0,0,0,.06);box(R,.5,.14,.05,GL(0xffb040,0xff8a20),0,Y+yy,zz+.16)}
+  for(const sx of[-1,1])cyl(R,.12,.14,.5,P.T,sx*.3,Y+.75,-(r+.2),-.6,0,0,12);
+  box(R,1.2,.45,1.0,P.D,0,Y+r+.35,0,0,0,0,.1);top(Y+r+.65)}
+ return R}
 function mkRex(k=0){pal('std');const R=new T.Group(),H=2.4,A=k?[-1.0,2.05,-1.75]:[-.45,1.35,-1.3];
  /* pelvis: dark core, cream hip cowl forward, HP mount ring on top, a short counterweight stub behind (the body's tail continues it) */
  box(R,1.1,.55,.95,P.D,0,H,0,0,0,0,.08);add(R,wdG(.95,[[0,-.28],[.3,-.18],[.36,.18],[0,.3]],.05),P.A,0,H,.45);add(R,wdG(.7,[[0,-.22],[-.3,-.1],[-.34,.2],[0,.26]],.04),P.B,0,H,-.45);
@@ -1493,7 +1889,7 @@ window.hangarShots=(W,H,open)=>{const sc=new T.Scene();sc.background=new T.Color
  return out};
 window.shots=(id,W,H)=>{const sc=new T.Scene();sc.background=new T.Color(0xffffff);
  sc.add(new T.HemisphereLight(0xffffff,0x6a6258,.55));const l=new T.DirectionalLight(0xffffff,1.0);l.position.set(4,8,6);l.intensity=1.25;sc.add(l);const l2=new T.DirectionalLight(0xffffff,.45);l2.position.set(-6,4,-5);sc.add(l2);const l3=new T.DirectionalLight(0xffffff,.35);l3.position.set(-5,2,6);sc.add(l3);
- const m={'Κ':()=>mkGauss(0,1,1),'Μ':()=>mkGauss(1,1,1),'ϰ':()=>mkGauss(0),'ϱ':()=>mkGauss(1),'ϖ':()=>mkZeus(),'Ψ':()=>mkIon(0),'Η':()=>mkIon(3),'Ι':()=>{const G=new T.Group(),a=mkIon(0),b=mkIon(3);b.position.y=-1.5;G.add(a,b);return G},'Ζ':()=>mkNova(),'Γ':()=>mkRex(0),'Θ':()=>mkRex(1),'Λ':()=>mkRaptor(0),'Ξ':()=>mkRaptorRex(0),'Π':()=>mkTalon(0),'Υ':()=>mkTalon(1),'Ω':()=>mkShip(0),'Δ':()=>mkShip(1),'Σ':()=>mkDropCrane(0),'Φ':()=>mkDropCrane(1),'ψ':()=>mkSurt(),'ω':()=>mkGarm(),'.':()=>mkBs(2,'d1',2,2,2,1,1),',':()=>mkBs(2,'d1',2,2,2,1,2),'$':()=>mkBs(2,'d1x',2,2,2,1,2),z:()=>mkQk(0),'}':()=>mkQk(0,1.35),'\\':()=>mkQk(0,1.7),"'":()=>{const G=new T.Group(),Q=mkQk(0);G.add(Q);const B=mkLg(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'"':()=>mkBs(2,'d1ry'),'`':()=>mkBs(2,'d1y'),'-':()=>mkBs(2,'d1',2,2,2,1,3),';':()=>mkBs(2,'d1',2,2,2,1),':':()=>mkBs(2,'d1',2,2,2,2),'|':()=>mkBs(2,'d1',2,2,2,3),'<':()=>mkBs(2,'d1',2,2,1),'>':()=>mkBs(2,'d1',2,2,2),'?':()=>mkBs(2,'d1',2,2,3),'[':()=>mkBs(2,'d1',2,1),']':()=>mkBs(2,'d1',2,2),'{':()=>mkBs(2,'d1',2,3),'+':()=>mkBs(2,'d1',1),'=':()=>mkBs(2,'d1',2),'~':()=>mkBs(2,'d1',3),'*':()=>mkBs(2,'d'),'(':()=>mkBs(2,'d1'),')':()=>mkBs(2,'d2'),'_':()=>mkBs(2,'d3'),'%':()=>mkBs(2,'a'),'^':()=>mkBs(2,'b'),'&':()=>mkBs(2,'c'),'0':()=>mkBs(0),'!':()=>mkBs(1),'@':()=>mkBs(2),'#':()=>mkBs(3),v:()=>mkDgL(0,0),w:()=>mkDgL(0,1),x:()=>mkDgL(.55,1),y:()=>mkDgL(1,1),'1':()=>mkDgX('a',1,-1),'2':()=>mkDgX('b',1,-1),'3':()=>mkDgX('c',1,-1),'4':()=>mkDgX('a',1,1),'5':()=>mkDgX('a',2,0),'6':()=>mkDgX('a',2,1),'7':()=>mkDgX('a',3,0),'8':()=>mkDgX('a',3,1),'9':()=>mkDgX('a',1,0),t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkSl(0),n:()=>mkSl(1),o:()=>{const G=new T.Group(),Q=mkSl(0);G.add(Q);const B=mkDgL(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),A:()=>mkPh3(),C:()=>mkDf2(),B:()=>{const G=new T.Group(),D=mkDf2();G.add(D);const B=mkPh3();B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);D.updateMatrixWorld(true);const db=new T.Box3().setFromObject(D);B.position.y=db.max.y-bb.min.y-.05;G.add(B);return G},b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1),'α':()=>mkTar(0),'β':()=>mkTar(1),'γ':()=>{const G=new T.Group(),Q=mkTar(0);Q.scale.setScalar(1.35);Q.userData.top*=1.35;G.add(Q);const B=mkCb(1,0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'δ':()=>mkLc(),'ε':()=>mkShd(0),'ζ':()=>mkCh(0),'θ':()=>mkCh(1),'ι':()=>mkShd(1),'μ':()=>mkBreach(),'ν':()=>mkVolley(),'ξ':()=>mkSwarm(),'ο':()=>mkSolar(),'π':()=>mkSmelt(),'ρ':()=>mkArc(),'σ':()=>mkBehe(),'τ':()=>mkHammer(),'υ':()=>mkGemini(),'φ':()=>mkTrident(),'χ':()=>mkInferno(),'η':()=>{const G=new T.Group(),Q=mkCh(0);G.add(Q);const B=mkLc({shield:1,down:1});B.position.set(0,Q.userData.top+.02,.55);G.add(B);const g=gatDouble(B,.8);g.position.set(-2.0,.75,.9);const l=gatSingle(B,.8);l.position.set(-1.3,3.05,.1);return G},'κ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1});B.position.y=sb.max.y-.02;G.add(B);return G},'λ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1,down:1});B.position.y=sb.max.y-.02;G.add(B);return G}}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
+ const m={'Й':()=>mkShellMouth(0),'К':()=>mkShellMouth(1),'Ϩ':()=>mkGyro(0),'Ϫ':()=>mkGyro(1),'Ϭ':()=>mkGyro(2),'Ϧ':()=>mkCres(),'Ϥ':()=>mkZeus3(),'Ϣ':()=>mkZeus2(),'Ϟ':()=>mkGauss2(0),'Ϡ':()=>mkGauss2(1),'Κ':()=>mkGauss(0,1,1),'Μ':()=>mkGauss(1,1,1),'ϰ':()=>mkGauss(0),'ϱ':()=>mkGauss(1),'ϖ':()=>mkZeus(),'Ψ':()=>mkIon(0),'Η':()=>mkIon(3),'Ι':()=>{const G=new T.Group(),a=mkIon(0),b=mkIon(3);b.position.y=-1.5;G.add(a,b);return G},'Ζ':()=>mkNova(),'Γ':()=>mkRex(0),'Θ':()=>mkRex(1),'Λ':()=>mkRaptor(0),'Ξ':()=>mkRaptorRex(0),'Π':()=>mkTalon(0),'Υ':()=>mkTalon(1),'Ω':()=>mkShip(0),'Δ':()=>mkShip(1),'Σ':()=>mkDropCrane(0),'Φ':()=>mkDropCrane(1),'ψ':()=>mkSurt(),'ϓ':()=>mkBombBug(1),'ϕ':()=>mkBombBug2(1),'Ϙ':()=>mkBombBug3(1),'ϙ':()=>mkBombBug3(0),'Ϛ':()=>mkBombBug3(1,0),'Ϝ':()=>mkMortBig(0),'ϝ':()=>mkMortBig(1),'ϟ':()=>mkMortBig(.5),'Ϻ':()=>mkCenti(0),'ϻ':()=>mkCenti(1),'Ϸ':()=>mkFireBeetle(0),'ϸ':()=>mkFireBeetle(1),'Ϲ':()=>mkBigGuard(),'Ж':()=>mkMoleCricket(0),'З':()=>mkMoleCricket(1),'И':()=>mkMoleCricket(2),'Ѐ':()=>mkShellBug(0),'Ё':()=>mkShellBug(1),'Ѕ':()=>mkShellBug(1,'a'),'Ѓ':()=>mkShellBug(1,'b'),'Є':()=>mkShellBug(1,'c'),'Ђ':()=>mkShellBug(2),'Ͻ':()=>mkBigJelly(0),'Ͼ':()=>mkBigJelly(1),'Ͽ':()=>mkBigUllr(),'Ϗ':()=>mkBombBug2(0),'ϔ':()=>mkBombBug(0),'ω':()=>mkGarm(),'.':()=>mkBs(2,'d1',2,2,2,1,1),',':()=>mkBs(2,'d1',2,2,2,1,2),'$':()=>mkBs(2,'d1x',2,2,2,1,2),z:()=>mkQk(0),'}':()=>mkQk(0,1.35),'\\':()=>mkQk(0,1.7),"'":()=>{const G=new T.Group(),Q=mkQk(0);G.add(Q);const B=mkLg(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'"':()=>mkBs(2,'d1ry'),'`':()=>mkBs(2,'d1y'),'-':()=>mkBs(2,'d1',2,2,2,1,3),';':()=>mkBs(2,'d1',2,2,2,1),':':()=>mkBs(2,'d1',2,2,2,2),'|':()=>mkBs(2,'d1',2,2,2,3),'<':()=>mkBs(2,'d1',2,2,1),'>':()=>mkBs(2,'d1',2,2,2),'?':()=>mkBs(2,'d1',2,2,3),'[':()=>mkBs(2,'d1',2,1),']':()=>mkBs(2,'d1',2,2),'{':()=>mkBs(2,'d1',2,3),'+':()=>mkBs(2,'d1',1),'=':()=>mkBs(2,'d1',2),'~':()=>mkBs(2,'d1',3),'*':()=>mkBs(2,'d'),'(':()=>mkBs(2,'d1'),')':()=>mkBs(2,'d2'),'_':()=>mkBs(2,'d3'),'%':()=>mkBs(2,'a'),'^':()=>mkBs(2,'b'),'&':()=>mkBs(2,'c'),'0':()=>mkBs(0),'!':()=>mkBs(1),'@':()=>mkBs(2),'#':()=>mkBs(3),v:()=>mkDgL(0,0),w:()=>mkDgL(0,1),x:()=>mkDgL(.55,1),y:()=>mkDgL(1,1),'1':()=>mkDgX('a',1,-1),'2':()=>mkDgX('b',1,-1),'3':()=>mkDgX('c',1,-1),'4':()=>mkDgX('a',1,1),'5':()=>mkDgX('a',2,0),'6':()=>mkDgX('a',2,1),'7':()=>mkDgX('a',3,0),'8':()=>mkDgX('a',3,1),'9':()=>mkDgX('a',1,0),t:()=>mkDg3(0,1,1),u:()=>mkDg3(1,1,1),r:()=>mkDg3(0,1),s:()=>mkDg3(1,1),p:()=>mkDg3(0),q:()=>mkDg3(1),m:()=>mkSl(0),n:()=>mkSl(1),o:()=>{const G=new T.Group(),Q=mkSl(0);G.add(Q);const B=mkDgL(0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},l:()=>{const G=new T.Group(),a=mkV(4),b=mkV(4,{});a.position.x=-3.4;b.position.x=3.4;G.add(a,b);return G},i:()=>mkV(4,{}),j:()=>mkV(4,{open:1}),k:()=>mkV(4,{guns:1}),f:()=>mkLg(0,0),g:()=>mkLg(1,0),h:()=>mkLg(0,1),c:()=>mkCb(1,0,0),d:()=>mkCb(1,1,0),e:()=>mkCb(1,0,1),A:mkA,B:mkB,C:mkC,D:mkD,V:()=>mkV(0),W:()=>mkV(1),X:()=>mkV(2),Y:()=>mkV(3),Z:()=>mkV(4),F:mkFull,S:()=>mkS(1),U:()=>mkS(2),I:()=>mkFull2(2),J:()=>mkFull2(2,.85),L:()=>mkS(4,0),a:()=>mkPh2(),A:()=>mkPh3(),C:()=>mkDf2(),B:()=>{const G=new T.Group(),D=mkDf2();G.add(D);const B=mkPh3();B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);D.updateMatrixWorld(true);const db=new T.Box3().setFromObject(D);B.position.y=db.max.y-bb.min.y-.05;G.add(B);return G},b:()=>{const G=mkDf(),B=mkPh2();B.scale.setScalar(.85);B.position.y=1.6;G.add(B);const t1=mkGun(1);t1.scale.set(-.78,.78,.78);B.add(t1);t1.position.set(1.25+.25+.11+.36,.92,.15);const t2=mkGun(1);t2.scale.setScalar(.78);B.add(t2);t2.position.set(-(1.25+.25+.11+.36),.92,.15);return G},E:()=>mkPh(1),T:()=>{const G=mkFull2(2,.85,4,0);G.remove(G.children[1]);const B=mkPh(1);B.scale.setScalar(.85);B.position.y=2.99*1.22;G.add(B);const tp=mkGun(1);tp.scale.x=-1;B.add(tp);tp.position.set(1.28+.26+.11+.45,.86,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.28+.26+.11+.45),.86,.15);return G},P:()=>mkGun(2),Q:()=>mkGun(1),R:()=>{const G=mkFull2(2,.85,4,0);const B=G.children[1];B.remove(B.children[B.children.length-1]);B.remove(B.children[B.children.length-1]);const tp=mkGun(2);tp.scale.x=-1;B.add(tp);tp.position.set(1.68+.34+.11+.58,.85,.15);const sq=mkGun(1);B.add(sq);sq.position.set(-(1.68+.34+.11+.58),.85,.15);return G},M:()=>mkS(4,1),N:()=>mkFull2(2,.85,4,0),O:()=>mkFull2(2,.85,4,1),K:()=>mkFull2(2,.75),G:()=>mkFull2(0),H:()=>mkFull2(1),'α':()=>mkTar(0),'β':()=>mkTar(1),'γ':()=>{const G=new T.Group(),Q=mkTar(0);Q.scale.setScalar(1.35);Q.userData.top*=1.35;G.add(Q);const B=mkCb(1,0,0);B.updateMatrixWorld(true);const bb=new T.Box3().setFromObject(B);B.position.y=Q.userData.top-bb.min.y-.05;G.add(B);return G},'δ':()=>mkLc(),'ε':()=>mkShd(0),'ζ':()=>mkCh(0),'θ':()=>mkCh(1),'ι':()=>mkShd(1),'μ':()=>mkBreach(),'ν':()=>mkVolley(),'ξ':()=>mkSwarm(),'ο':()=>mkSolar(),'π':()=>mkSmelt(),'ρ':()=>mkArc(),'σ':()=>mkBehe(),'τ':()=>mkHammer(),'υ':()=>mkGemini(),'φ':()=>mkTrident(),'χ':()=>mkInferno(),'η':()=>{const G=new T.Group(),Q=mkCh(0);G.add(Q);const B=mkLc({shield:1,down:1});B.position.set(0,Q.userData.top+.02,.55);G.add(B);const g=gatDouble(B,.8);g.position.set(-2.0,.75,.9);const l=gatSingle(B,.8);l.position.set(-1.3,3.05,.1);return G},'κ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1});B.position.y=sb.max.y-.02;G.add(B);return G},'λ':()=>{const G=new T.Group(),S=mkS(4,0);G.add(S);const sb=new T.Box3().setFromObject(S);const B=mkLc({shield:1,down:1});B.position.y=sb.max.y-.02;G.add(B);return G}}[id]();const piv=new T.Group();piv.add(m);sc.add(piv);
  const LM=new T.LineBasicMaterial({color:0x1a1c1f,transparent:true,opacity:.45});const ms=[];m.traverse(o=>{if(o.isMesh&&!o.userData.logo)ms.push(o)});ms.forEach(o=>o.add(new T.LineSegments(new T.EdgesGeometry(o.geometry,35),LM)));
  const bb=new T.Box3().setFromObject(m),c=bb.getCenter(new T.Vector3()),S=bb.getSize(new T.Vector3());m.position.x=-c.x;m.position.z=-c.z;
  RR.setSize(W,H);const SM=Math.max(S.y,S.x*.92,S.z*.92),hh=SM*.56,ww=hh*W/H;const oc=new T.OrthographicCamera(-ww,ww,hh,-hh,.1,100);const pc=new T.PerspectiveCamera(26,W/H,.1,200);

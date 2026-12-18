@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Shrink the textures inside already-compressed models (models/<id>.json) to at most N px.
    python3 tools/shrink-tex.py <N> <id> [<id> ...]
+   python3 tools/shrink-tex.py --em <N> <id> ...   only the glow maps ('em'): they are blurry glow, 512px is enough
    Textures already N px or smaller are left alone (so running it twice does not re-encode anything).
    Afterwards run python3 tools/asset-hash.py."""
 import sys,json,base64,io,os
 from PIL import Image
-N=int(sys.argv[1]);tot0=tot1=0
-for mid in sys.argv[2:]:
+A=sys.argv[1:];EM=A[0]=='--em'
+if EM:A=A[1:]
+N=int(A[0]);tot0=tot1=0
+for mid in A[1:]:
     p=f'models/{mid}.json';d=json.load(open(p));s0=os.path.getsize(p);n=0
     def fix(v):
         global n
@@ -19,11 +22,11 @@ for mid in sys.argv[2:]:
     def walk(o):
         if isinstance(o,dict):
             for k,v in o.items():
-                if isinstance(v,str) and v.startswith('data:image'):o[k]=fix(v)
+                if isinstance(v,str) and v.startswith('data:image'):o[k]=fix(v) if not EM or k=='em' else v
                 else:walk(v)
         elif isinstance(o,list):
             for i,v in enumerate(o):
-                if isinstance(v,str) and v.startswith('data:image'):o[i]=fix(v)
+                if isinstance(v,str) and v.startswith('data:image'):o[i]=v if EM else fix(v)
                 else:walk(v)
     walk(d)
     if n:json.dump(d,open(p,'w'),separators=(',',':'))
