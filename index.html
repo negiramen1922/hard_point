@@ -6521,7 +6521,7 @@ function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.
   if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
 /* what is being carried, shown twice: a 5-part gauge floating above the machine's back (always faces the camera, drawn on a small canvas, only while carrying)
    and 5 slots under the core counter at the top left */
-let GAUGE_W=2.0;/* 2.8 → 2.0 (smaller, 2026-12-18) */let GAUGE_Y=.84;
+let GAUGE_W=2.0;/* 2.8 → 2.0 (smaller, 2026-12-18) */let GAUGE_Y=.8;/* .84 → .80 (a little lower, the user 2026-12-18) */
 function gaugeDraw(r){const c=r.userData.cv,x=c.getContext('2d'),W=c.width,H=c.height,n=CARRY_MAX,pad=6,gap=5,sw=(W-pad*2-gap*(n-1))/n,full=GCY>=n;x.clearRect(0,0,W,H);
   x.fillStyle='rgba(10,12,16,.72)';x.fillRect(0,0,W,H);x.strokeStyle=full?'#ff9a7a':'#ffd24a';x.lineWidth=3;x.strokeRect(1.5,1.5,W-3,H-3);
   for(let i=0;i<n;i++){const X=pad+i*(sw+gap);if(i<GCY){const g=x.createLinearGradient(0,pad,0,H-pad);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffc83a');g.addColorStop(1,'#c8860a');x.fillStyle=g}else x.fillStyle='rgba(255,210,74,.14)';x.fillRect(X,pad,sw,H-pad*2)}
