@@ -382,6 +382,7 @@ python3 -m http.server 8000
 | 2026-12-18 | 爆風レベル：弾も武器の重さで（`shoot` で `curBl`＝重2・軽1 → `b.bl`。前は HE なら2）。`cluster` は呼んだときの `BLV` を引き継ぐ。大型Muspel の爆弾 `sacPop` は2 |
 | 2026-12-18 | 金コアの回収範囲：`updateScraps` の吸い寄せ（`pull`）4→5.5m、拾う距離 3→3.5m |
 | 2026-12-18 | 爆風レベルを武器ごとの表 `BLW`（`blvOf(a)`、`a.t` で引く）に：cannon・pod・rkt 3、twin・msl 2、nova・gauss・ion 1、burst・shot・dbl 0、表にない武器 1。Hailstorm `m.bl=2`、Grasshopper の着地（`U.stomp`）2、ガスタンク 3、大型Muspel の爆弾 2。盾の装甲レベル Svalinn 2・大型Svalinn 3（`gTag`・弾の `gm`）（ユーザー 2026-12-18） |
+| 2026-12-18 | 大型Svalinn の盾にショットガン無効：弾の盾判定で `e.oo&&b.spl` なら盾を削らない。散弾の小さな爆風（`BLV<=0`）は `gTag` で `nzD` に入れ、`gAbsorb` で盾の減りに数えない（本体にも通さない） |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
