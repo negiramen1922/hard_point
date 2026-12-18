@@ -6522,9 +6522,10 @@ function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.
 /* what is being carried, shown twice: a 5-part gauge floating above the machine's back (always faces the camera, drawn on a small canvas, only while carrying)
    and 5 slots under the core counter at the top left */
 let GAUGE_W=2.0;/* 2.8 → 2.0 (smaller, 2026-12-18) */let GAUGE_Y=.8;/* .84 → .80 (a little lower, the user 2026-12-18) */
-function gaugeDraw(r){const c=r.userData.cv,x=c.getContext('2d'),W=c.width,H=c.height,n=CARRY_MAX,pad=6,gap=5,sw=(W-pad*2-gap*(n-1))/n,full=GCY>=n;x.clearRect(0,0,W,H);
-  x.fillStyle='rgba(10,12,16,.72)';x.fillRect(0,0,W,H);x.strokeStyle=full?'#ff9a7a':'#ffd24a';x.lineWidth=3;x.strokeRect(1.5,1.5,W-3,H-3);
-  for(let i=0;i<n;i++){const X=pad+i*(sw+gap);if(i<GCY){const g=x.createLinearGradient(0,pad,0,H-pad);g.addColorStop(0,'#fff3b0');g.addColorStop(.5,'#ffc83a');g.addColorStop(1,'#c8860a');x.fillStyle=g}else x.fillStyle='rgba(255,210,74,.14)';x.fillRect(X,pad,sw,H-pad*2)}
+function gaugeDraw(r){/* toned-down look (the user, 2026-12-18): muted gold, slanted segments, no glow */const c=r.userData.cv,x=c.getContext('2d'),W=c.width,H=c.height,n=CARRY_MAX,pad=8,gap=6,k=8,sw=(W-pad*2-k-gap*(n-1))/n,full=GCY>=n;x.clearRect(0,0,W,H);
+  const pg=(X,Y,w,h,s)=>{x.beginPath();x.moveTo(X+s,Y);x.lineTo(X+w+s,Y);x.lineTo(X+w,Y+h);x.lineTo(X,Y+h);x.closePath()};
+  pg(0,0,W-12,H,12);x.fillStyle='rgba(10,8,4,.6)';x.fill();
+  for(let i=0;i<n;i++){const X=pad+i*(sw+gap),Y=pad,h=H-pad*2;pg(X,Y,sw,h,k);if(i<GCY){const g=x.createLinearGradient(0,Y,0,Y+h);g.addColorStop(0,'#e8c060');g.addColorStop(1,'#c8962a');x.fillStyle=g;x.fill();x.strokeStyle=full?'#e07a5a':'#d8b050'}else{x.fillStyle='rgba(255,255,255,.04)';x.fill();x.strokeStyle=full?'rgba(224,122,90,.6)':'rgba(200,160,70,.45)'}x.lineWidth=2;x.stroke()}
   r.userData.tx.needsUpdate=true;r.userData.n=GCY}
 function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.rack;if(!xfer||!upper)return null;if(xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);
   const bb=mechBB(),sz=bb.getSize(new V()),r=new THREE.Group();upper.updateMatrixWorld(true);r.position.copy(upper.worldToLocal(new V((bb.min.x+bb.max.x)/2,bb.min.y+sz.y*GAUGE_Y,bb.min.z-.2)));/* about shoulder height, just behind the back (the user, 2026-12-18) */r.position.x=0;/* centred on the back */upper.add(r);
@@ -6533,11 +6534,18 @@ function carryRack(){if(xfer&&xfer.rack&&xfer.rack.parent===upper)return xfer.ra
 /* where segment i of the gauge is in the world (the moving cores start from it) */
 function gaugeSeg(r,i){const p=r.getWorldPosition(new V()),rt=new V(1,0,0).applyQuaternion(cam.quaternion);return p.addScaledVector(rt,((i+.5)/CARRY_MAX-.5)*GAUGE_W*.94)}
 function carryShow(dt){const r=carryRack();if(r){r.visible=GCY>0;if(r.userData.n!==GCY)gaugeDraw(r)}
-  let h=$('gcyH');if(!h){h=document.createElement('div');h.id='gcyH';h.style.cssText='position:absolute;left:10px;display:flex;align-items:center;gap:3px;font:700 11px "Chakra Petch",sans-serif;color:#ffd24a;background:rgba(12,16,20,.55);padding:3px 8px;border-radius:2px;pointer-events:none';$('hud').appendChild(h);h._k=''}
+  let h=$('gcyH');if(!h){h=document.createElement('div');h.id='gcyH';$('hud').appendChild(h);h._k='';
+    const st=document.createElement('style');st.textContent=`#gcyH{position:absolute;left:10px;display:flex;align-items:center;gap:10px;padding:5px 14px 5px 9px;pointer-events:none;background:linear-gradient(90deg,rgba(16,14,12,.82),rgba(16,14,12,.7) 70%,rgba(16,14,12,0));clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);border-left:2px solid #b8902e;font-family:"Chakra Petch",sans-serif}
+#gcyH .lb{font:700 9px/1 "Chakra Petch",sans-serif;letter-spacing:.18em;color:#a89070}#gcyH .sg{display:flex;gap:3px;margin-top:3px}
+#gcyH .sg u{display:block;width:16px;height:12px;transform:skewX(-20deg);border:1px solid rgba(200,160,70,.45);background:rgba(255,255,255,.04)}
+#gcyH .sg u.on{background:linear-gradient(#e8c060,#c8962a);border-color:#d8b050;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}#gcyH.full .sg u{border-color:#e07a5a}#gcyH.full .lb.c{color:#e07a5a}
+#gcyH .nm{font:700 19px/1 "Chakra Petch",sans-serif;color:#f2ead8}#gcyH .dv{width:1px;height:24px;background:rgba(255,255,255,.18)}`;document.head.appendChild(st)}
   h.style.display='flex';$('tmr').style.display='none';/* βモード: one timer only (残り at the top) */
   const g=P.runGold||0,key=GCY+'|'+g;if(h._k!==key){h._k=key;const sh=$('scrapH');h.style.top=(sh.offsetTop+sh.offsetHeight+4)+'px';/* read the layout only when the line changes */
-    const d=(on)=>`<svg viewBox="0 0 12 12" width="15" height="15"><path d="M6 .8L11.2 6 6 11.2.8 6z" fill="${on?'#ffc83a':'none'}" stroke="${on?'#fff3c0':'#8a6a2a'}" stroke-width="1.2"/></svg>`;
-    h.innerHTML=`<span style="margin-right:4px;color:${GCY>=CARRY_MAX?'#ff9a7a':'#ffd24a'}">金コア</span>`+Array.from({length:CARRY_MAX},(_,i)=>d(i<GCY)).join('')+`<span style="margin-left:8px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25);color:#ffe7a0">入れた <b style="font-size:13px;color:#fff">${g}</b></span>`}
+    h.classList.toggle('full',GCY>=CARRY_MAX);
+    h.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 1.5L21 12 12 22.5 3 12z" fill="#c8962a" stroke="#e8c870" stroke-width="1.2"/><path d="M12 1.5L21 12H3z" fill="#f0d890" opacity=".35"/></svg>'
+      +'<div><div class="lb c">CARRY</div><div class="sg">'+Array.from({length:CARRY_MAX},(_,i)=>`<u${i<GCY?' class="on"':''}></u>`).join('')+'</div></div><div class="dv"></div>'
+      +`<div><div class="lb">入れた</div><div class="nm">${g}</div></div>`}
   xferArrow()}
 /* while carrying, a cyan arrow on the screen edge points at the transfer pod (not shown while the pod is on screen) */
 const _xa=new V();function xferArrow(){let a=$('xfArr');if(!a){a=document.createElement('div');a.id='xfArr';a.style.cssText='position:absolute;left:0;top:0;width:44px;height:32px;margin:-16px 0 0 -22px;background:#5fe0ff;clip-path:polygon(0 18%,58% 18%,58% 0,100% 50%,58% 100%,58% 82%,0 82%);filter:drop-shadow(0 0 4px #5fe0ff);pointer-events:none;display:none;z-index:3';$('hud').appendChild(a)}
@@ -6551,12 +6559,13 @@ function betaHud(){/* the timer and the gold cores sit where "残り N" is shown
   s=`${t}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}supBar(have/need,p0);return true}
 /* the delivered gold cores toward the next supply pod, as one continuous bar like an experience bar (the user, 2026-12-18): it slides up with each core,
    and when a supply pod is earned it shows full for a moment and starts again from empty. Kept outside #pips so the slide is not cut by the timer redrawing */
-function supBar(f,p0){let b=$('supB');if(!b){b=document.createElement('div');b.id='supB';b.style.cssText='display:flex;align-items:center;justify-content:center;gap:6px;margin-top:3px;font:700 12px "Chakra Petch",sans-serif;color:#ffd24a;pointer-events:none';
-    b.innerHTML='<span>補給</span><span style="position:relative;width:150px;height:9px;border:1.5px solid #ffd24a;background:rgba(10,12,16,.6)"><span id="supF" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#fff3b0,#ffc83a 50%,#c8860a);transition:width .35s ease-out"></span></span>';$('mid').appendChild(b);b._p0=null;b._f=-1}
+function supBar(f,p0){let b=$('supB');if(!b){b=document.createElement('div');b.id='supB';b.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px;font:700 9px/1 "Chakra Petch",sans-serif;letter-spacing:.18em;color:#c8a860;pointer-events:none';/* toned-down look (the user, 2026-12-18) */
+    b.innerHTML='<span>補給</span><span style="position:relative;width:200px;height:9px;background:rgba(10,10,12,.72);clip-path:polygon(5px 0,100% 0,calc(100% - 5px) 100%,0 100%);box-shadow:inset 0 0 0 1px rgba(200,160,70,.4)"><span id="supF" style="position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#e8c060,#c8962a);border-right:2px solid #f6e6b8;box-sizing:border-box;transition:width .35s ease-out"></span></span>'
+      +'<svg viewBox="0 0 24 24" width="16" height="16"><rect x="6" y="4" width="12" height="16" rx="3" fill="#8c8478" stroke="#c8a860" stroke-width="1.5"/><rect x="6" y="9" width="12" height="2.5" fill="#ff5a1f"/></svg>';$('mid').appendChild(b);b._p0=null;b._f=-1}
   if(b.style.display==='none')b.style.display='flex';const F=$('supF');
   if(b._p0!==null&&p0!==b._p0){/* a supply pod was earned: full, then back to empty without sliding down */F.style.width='100%';b._rs=now+.5}b._p0=p0;
-  if(b._rs){if(now<b._rs)return;b._rs=0;F.style.transition='none';F.style.width='0%';void F.offsetWidth;F.style.transition='width .35s ease-out';b._f=0}
-  if(Math.abs(f-b._f)>1e-4){b._f=f;F.style.width=(f*100).toFixed(1)+'%'}}
+  if(b._rs){if(now<b._rs)return;b._rs=0;F.style.transition='none';F.style.width='0%';F.style.borderRightWidth='0';void F.offsetWidth;F.style.transition='width .35s ease-out';b._f=0}
+  if(Math.abs(f-b._f)>1e-4){b._f=f;F.style.width=(f*100).toFixed(1)+'%';F.style.borderRightWidth=f>0?'2px':'0'}}
 function supBarHide(){const b=$('supB');if(b&&b.style.display!=='none')b.style.display='none'}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);
   if(!B.end){B.t+=dt;
