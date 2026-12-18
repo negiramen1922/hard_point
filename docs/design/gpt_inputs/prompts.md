@@ -1630,23 +1630,22 @@ Finish: cream armor plates on a dark gunmetal frame, small orange accent stripes
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-### E-4. 補給ポッド（`supplyDrop`。案1）— 2026-12-18
-添付：`suppod_blockout.png` だけ（扉を閉じた形。Tripo には閉じた形を出す）
+### E-4. 補給ポッド（`supplyDrop`。案A 箱形）— 2026-12-18
+最初の脚付きの筒（`mkSupPod2`、キー Ӆ/Ӈ）は脱出ポッドに見える（ユーザー）→「上から装備を落とすポッド」の3案から A（`mkSupA`、キー Ӎ＝閉じ・Ӑ＝開き）に決定。B 突き刺さる爆弾形（Ӓ/Ӕ）・C 吊り枠付きの平たい箱（Ӗ/Ә）は不採用。
+添付：`suppod_blockout.png` だけ（閉じた形。Tripo にも閉じた形を出す。壁が開く動きはゲームで作る）
 ```
-Concept art turnaround sheet of a military supply drop pod for a mech game. About 2.6 m across and 4.5 m tall with its legs. A mothership drops it from the sky; it lands on four legs with retro rockets and opens its side doors to hand out upgrades to a combat mech. Rugged mass-produced American military design: heavy, chamfered, bolted, symmetrical.
+Concept art turnaround sheet of a military gear drop container for a mech game. About 2.4 m wide and 4.2 m tall. A mothership drops it from high in the sky; it slams down upright on its shock base, then its four side walls fold out flat like petals and the upgrade gear inside is handed to a combat mech. It must read clearly as a cargo crate for equipment, NOT an escape pod or a capsule. Rugged mass-produced American military design: square, heavy, chamfered, bolted, symmetrical.
 
-2x2 grid on plain white background: front view (top-left, looking at one side door), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
 
-The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable pod part with panel lines, bolts, latches, vents and small hatches.
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable container part with panel lines, bolts, latches, hinges, vents and stenciled cargo markings.
 
 Key layout (must match the blockout):
-- Body: an upright round canister (grey-tan) with two thick dark armored bands, one near the top and one near the bottom.
-- Top: a short cone roof, a dark collar on its tip and a round glowing cyan beacon light on top.
-- Two big flat side doors, one on the front and one on the back of the canister, both CLOSED. Each door is a cream armor panel between the two bands with an orange stripe across its top and a dark handle, with visible hinges on one edge.
-- Bottom: four landing legs, one at each diagonal corner, angled outward and down from the lower band, each with a hydraulic strut and a flat foot pad.
-- Under the canister: four short dark retro-rocket nozzles pointing straight down.
+- Body: a tall SQUARE box. Its four side walls are big cream armor panels, all CLOSED. Each wall has an orange stripe across its top, a short yellow-and-black hazard bar near its bottom, and dark gunmetal reinforcing ribs up both vertical edges. Show heavy hinges along the bottom edge of each wall (the walls fold outward from the bottom) and latches at their top corners.
+- Bottom: a thick dark shock-absorbing base plate, a little wider than the box, with four chunky crushable bumper blocks at the corners.
+- Top: a dark armored cap slightly wider than the box, a smaller gunmetal block on it, four short stabilizer fins arranged in a cross (diagonal) on top, four lifting eyes (steel rings) near the corners, and a round glowing cyan beacon light in the middle.
 
-Finish: grey-tan canister, cream doors, dark gunmetal bands, legs and nozzles, orange accent stripes, small stenciled warning markings and a supply number, battle-worn with scorch marks from re-entry, scratches, chipped edges and grime. The only light is the cyan beacon on top.
+Finish: cream wall panels, dark gunmetal base, cap, ribs and fins, orange accent stripes, yellow-and-black hazard bars, small stenciled warning markings and a large stenciled supply number on the walls, battle-worn with scorch marks from the drop, scratches, chipped edges and grime. The only light is the cyan beacon on top.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
