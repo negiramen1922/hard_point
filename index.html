@@ -3303,7 +3303,13 @@ function makeMissileMesh(){if(!msGeoM){const H=Math.PI/2,W=0xe8e2d4,Rd=0xd8402a,
   const g=new THREE.Group();g.add(new THREE.Mesh(msGeoM,msMatV));
   const fl=new THREE.Mesh(msFlG,msFlame);fl.rotation.x=-Math.PI/2;fl.position.z=-.9;g.add(fl);
   if(!msGlowT)msGlowT=glowTex('255,190,110');const gl=new THREE.Sprite(new THREE.SpriteMaterial({map:msGlowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));gl.position.z=-.62;gl.scale.setScalar(.9);g.add(gl);g.userData.fl=fl;return g}
-for(let i=0;i<72;i++){const m=makeMissileMesh();m.visible=false;scene.add(m);missiles.push({m,v:new V(),p:new V(),on:false,delay:0,t:0,life:0,tgt:null,src:null})}
+for(let i=0;i<72;i++){const m=makeMissileMesh();m.visible=false;m.children.forEach(c=>c.visible=false);scene.add(m);missiles.push({m,v:new V(),p:new V(),on:false,delay:0,t:0,life:0,tgt:null,src:null})}
+/* missiles are drawn as 3 InstancedMeshes (body, flame, glow facing the camera) instead of 3 draws per missile: the pool's groups only carry the transforms */
+const MSI=(()=>{const mk=(g,mt)=>{const im=new THREE.InstancedMesh(g,mt,72);im.count=0;im.frustumCulled=false;scene.add(im);return im};
+  return {b:mk(msGeoM,msMatV),f:mk(msFlG,msFlame),g:mk(new THREE.PlaneGeometry(.9,.9),new THREE.MeshBasicMaterial({map:msGlowT,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}))}})();
+function msiFlush(){let n=0;const B=MSI.b,F=MSI.f,G=MSI.g;for(const m of missiles){const g=m.m;if(!g.visible)continue;g.updateMatrixWorld();B.setMatrixAt(n,g.matrixWorld);_m4.multiplyMatrices(g.matrixWorld,g.userData.fl.matrix);F.setMatrixAt(n,_m4);
+  _ps.set(0,0,-.62).applyMatrix4(g.matrixWorld);_m4.compose(_ps,cam.quaternion,_sc);G.setMatrixAt(n,_m4);n++}
+  if(n||B.count){B.count=F.count=G.count=n;B.instanceMatrix.needsUpdate=F.instanceMatrix.needsUpdate=G.instanceMatrix.needsUpdate=true}}
 let bi=0,ei=0,si=0,oi=0;
 function spark(p,n,spd){for(let k=0;k<n;k++){const s=sparks[si++%sparks.length];s.m.position.copy(p);s.v.set(rnd()-.5,rnd()*.9,rnd()-.5).normalize().multiplyScalar(spd*(.4+rnd()));s.life=.2+rnd()*.35;s.m.visible=true;s.m.scale.setScalar(.6+rnd()*1.2)}}
 const smokes=[],debris=[],rings=[];
@@ -10173,7 +10179,7 @@ function loop(t){
   else if(state==='intro'){introTick(dt);hudUpdate()}
   else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);flingTick(sdt);brkTick(sdt);gooTick(sdt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
-  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();imCull();if(RIP)ripRender(dt);else R.render(scene,cam);
+  fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();msiFlush();imCull();if(RIP)ripRender(dt);else R.render(scene,cam);
 }
 applyCtl();helpKeys();resetU();buildLevel('ruins');renderMenu();buildMech();applyQuality();goHome();requestAnimationFrame(loop);acBoot(tutWelcome);
 // before a big download (first visit, or many models changed) ask first: on mobile data it costs the player's data plan
