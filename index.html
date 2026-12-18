@@ -588,6 +588,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #lgEd .lgH button{flex:none;padding:4px 10px;white-space:nowrap}#lgEd button.on{background:#ffd27a;color:#1a1410;font-weight:700}#lgEd .lgN{color:#ffd27a;margin:2px 0}#lgEd .lgI{color:#bfb4a0;font-size:11px;margin-bottom:4px}
 #lgEd label{display:flex;align-items:center;gap:6px;margin:3px 0}#lgEd input{flex:1;min-width:0}#lgEd label b{width:34px;text-align:right;font-weight:400}
 #lgEd textarea{width:100%;height:48px;font:10px monospace;background:#111;color:#cfc;border:1px solid #444;box-sizing:border-box}
+#perfH{position:fixed;left:max(8px,env(safe-area-inset-left));top:29%;z-index:40;pointer-events:none;font:600 10px/1.35 ui-monospace,Menlo,monospace;color:#e8f4ff;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:4px;white-space:pre}#perfH.mn{left:auto;top:auto;right:max(8px,env(safe-area-inset-right));bottom:40px}@media (pointer:coarse){#perfH{font-size:9px}}
 </style>
 <style>
 /* hangar home (test site) */
@@ -6727,14 +6728,23 @@ function testTick(dt){P.hp=P.max;let dmg=0;const seen=new Set();for(const e of e
   if(phase==='train'){TEST.dead=TEST.dead||{};const alive=new Set(enemies.filter(e=>e.dummy).map(e=>e.slot));TEST_D.forEach((_,i)=>{if(alive.has(i)){delete TEST.dead[i];return}TEST.dead[i]=(TEST.dead[i]||0)+dt;if(TEST.dead[i]>2){delete TEST.dead[i];testDummies(i)}})}}
 function testFoes(){for(let k=0;k<6;k++){const a=rnd()*TAU;spawn(['drone','drone','hound','hound','shooter','guard'][k],new V(P.pos.x+Math.cos(a)*40,0,P.pos.z+Math.sin(a)*40))}toast('敵を出しました（こちらはダメージを受けません）')}
 // ===== settings =====
-const SETD={vol:90,sfx:100,bgm:60,fov:62,camd:100,quality:'high',shake:100,sens:100,sensT:100,sensY:100,invY:false,stk:100,ui:100,uiA:100,vib:true,tmr:true,dmgN:true,dmgM:'all',drop:true,slow:true,lines:true,hurt:true};
+const SETD={vol:90,sfx:100,bgm:60,fov:62,camd:100,quality:'high',shake:100,sens:100,sensT:100,sensY:100,invY:false,stk:100,ui:100,uiA:100,vib:true,tmr:true,perf:'off',dmgN:true,dmgM:'all',drop:true,slow:true,lines:true,hurt:true};
 const SET=Object.assign({},SETD);try{const sv=JSON.parse(localStorage.getItem('rg_set')||'{}');Object.assign(SET,sv);/* the old on/off switch: off stays off */if(sv.dmgN===false&&sv.dmgM==null)SET.dmgM='off'}catch(e){}
 function saveSet(){try{localStorage.setItem('rg_set',JSON.stringify(SET))}catch(e){}applyCtl()}
 function applyCtl(){const c=$('ctl');if(c){c.style.setProperty('--U',SET.ui/100);c.style.opacity=SET.uiA/100}const t=$('tmr');if(t)t.style.display=SET.tmr?'':'none'}
 const qCap=()=>SET.quality==='high'?Math.min(devicePixelRatio,2):SET.quality==='mid'?Math.min(devicePixelRatio,1.4):1;
 /* automatic resolution: the quality setting is the ceiling; while fighting, if frames stay slow the picture is drawn coarser (ceiling → 1.4 → 1, phones down to .75),
    and finer again once frames are fast for a while. One step at a time, at most every few seconds (a resize costs a frame) */
-const DYN={i:0,ema:16,slow:0,fast:0,tc:-99,lock:0};function dynLv(){const c=qCap(),a=[c];for(const v of[1.4,1,TOUCH?.75:1])if(v<a[a.length-1]-.01)a.push(v);return a}
+const DYN={i:0,ema:16,slow:0,fast:0,tc:-99,lock:0};
+/* 性能の表示 (settings > 画面): FPS, or FPS plus what is being drawn and how much of everything is alive, to find what makes it heavy */
+const PF={n:0,t0:0,mx:0,big:0,el:null,on:0};
+function perfTick(t,ms){const m=SET.perf;if(m!=='fps'&&m!=='all'){if(PF.on){PF.on=0;PF.el.style.display='none'}return}
+  if(!PF.el){PF.el=document.createElement('div');PF.el.id='perfH';document.body.appendChild(PF.el)}if(!PF.on){PF.on=1;PF.el.style.display='';PF.t0=t;PF.n=0;PF.mx=0;PF.big=0;return}
+  PF.n++;if(ms>PF.mx)PF.mx=ms;if(ms>34)PF.big++;if(t-PF.t0<500)return;
+  const fps=Math.round(PF.n*1000/(t-PF.t0)),c=fps>=50?'#9dff8a':fps>=30?'#ffd84a':'#ff6a5a';let h=`<b style="color:${c}">FPS ${fps}</b>`;PF.el.classList.toggle('mn',state!=='play'&&state!=='pause');
+  if(m==='all'){let ob=0;scene.traverse(()=>ob++);const ri=R.info,cn=a=>a.reduce((n,o)=>n+(o.on?1:0),0),k=n=>n>=1e4?(n/1e3).toFixed(0)+'k':n;
+    h+=` 最長${PF.mx.toFixed(0)}ms 34ms超${PF.big}\n描画${ri.render.calls} 三角形${k(ri.render.triangles)} ×${R.getPixelRatio().toFixed(2)}\n物${ob} 敵${enemies.length} ゲート${portals.length}\nコア${cn(scraps)} 弾${cn(bullets)} 敵弾${cn(eb)} 池${HZ.length} 警告${warns.length}\nまとめ${CRW.reg.size} シェーダー${ri.programs?ri.programs.length:0}\n形${ri.memory.geometries} 画像${ri.memory.textures}`+(performance.memory?` ${performance.memory.usedJSHeapSize/1048576|0}MB`:'')}
+  PF.el.innerHTML=h;PF.t0=t;PF.n=0;PF.mx=0;PF.big=0}function dynLv(){const c=qCap(),a=[c];for(const v of[1.4,1,TOUCH?.75:1])if(v<a[a.length-1]-.01)a.push(v);return a}
 function dynRes(ms){if(state!=='play'||document.hidden||!(ms>0)||ms>120)return;DYN.ema+=(ms-DYN.ema)*.05;const L=dynLv();if(DYN.i>=L.length)DYN.i=L.length-1;
   if(DYN.ema>24){DYN.slow+=ms;DYN.fast=0}else if(DYN.ema<18.5){DYN.fast+=ms;DYN.slow=0}else{DYN.slow=0;DYN.fast=0}
   const set=i=>{if(i<DYN.i&&now-DYN.tc<12)DYN.lock=1;/* went up and right back down: stay down */DYN.i=i;DYN.tc=now;DYN.slow=DYN.fast=0;DYN.ema=17;R.setPixelRatio(L[i]);resize()};
@@ -6743,7 +6753,7 @@ function applyQuality(){DYN.i=0;DYN.lock=0;R.setPixelRatio(qCap());resize()}
 let lastVK='';function applyVol(){const vk=[!!AC,muted,state==='pause',state==='demo',SET.vol,SET.sfx,SET.bgm].join();if(vk===lastVK||!AC||!master)return;lastVK=vk;const t=AC.currentTime;
   master.gain.setTargetAtTime(muted||state==='pause'?0:.9*SET.vol/100,t,.06);sfxG.gain.setTargetAtTime(SET.sfx/100*(state==='demo'?.3:1),t,.06);musG.gain.setTargetAtTime(.5*SET.bgm/100,t,.06)}
 const SROWS=[['サウンド'],['vol','マスター音量','r',0,100,5,'%'],['sfx','効果音','r',0,100,5,'%'],['bgm','BGM','r',0,100,5,'%'],
-  ['画面'],['fov','視野角','r',50,85,1,'°'],['camd','カメラの距離','r',75,140,5,'%'],['quality','画質','s',[['low','低'],['mid','標準'],['high','高']]],['shake','画面の揺れ','r',0,100,10,'%'],
+  ['画面'],['fov','視野角','r',50,85,1,'°'],['camd','カメラの距離','r',75,140,5,'%'],['quality','画質','s',[['low','低'],['mid','標準'],['high','高']]],['shake','画面の揺れ','r',0,100,10,'%'],['perf','性能の表示','s',[['off','なし'],['fps','FPS'],['all','詳しく']]],
   ['操作'],...(TOUCH?[['sensT','視点の感度','r',30,300,10,'%'],['stk','スティックの感度','r',50,200,10,'%'],['ui','ボタンの大きさ','r',70,140,5,'%'],['uiA','ボタンの濃さ','r',30,100,5,'%'],['vib','被弾時の振動','t']]:[['sens','マウスの感度','r',30,300,10,'%']]),['sensY','上下方向の感度','r',50,200,10,'%'],['invY','視点の上下反転','t'],
   ['演出'],['drop','出撃時の降下演出','t'],['slow','ボス撃破のスローモーション','t'],['lines','加速時の集中線','t'],['hurt','被弾時の赤いフラッシュ','t'],['tmr','タイムの表示','t'],['dmgM','ダメージ数値','s',[['all','全部'],['lock','ロック中とボス'],['off','なし']]]];
 function renderSet(){$('setList').innerHTML=tutSetHTML()+'<div id="acSet">'+acHTML()+'</div>'+SROWS.map(r=>{if(r[0]==='uiA'&&TOUCH)return srowHTML(r)+`<div class="srow"><span></span><div><a class="sup" href="#" id="uiPv">実際の画面で確かめる</a></div><em></em></div>`;return srowHTML(r)}).join('')+(TOUCH?'':kbHTML())+xfHTML()+supHTML()+admHTML();setTabs()}
@@ -9657,7 +9667,7 @@ function rpKeysMove(V,dt){const k=RPS.keys||{};const fx=(k.KeyD?1:0)-(k.KeyA?1:0
   const s=dt*Math.max(10,V.dist*1.2),r=new THREE.Vector3(Math.cos(V.yaw),0,-Math.sin(V.yaw)),f=new THREE.Vector3(-Math.sin(V.yaw),0,-Math.cos(V.yaw));V.tgt.addScaledVector(r,fx*s).addScaledVector(f,fz*s);V.tgt.y=Math.max(0,V.tgt.y+fy*s)}
 /* ===== REPLAY END ===== */
 function loop(t){
-  requestAnimationFrame(loop);dynRes(t-last);
+  requestAnimationFrame(loop);dynRes(t-last);perfTick(t,t-last);
   const dt=Math.min(.05,(t-last)/1000);last=t;now=t/1000;
   if(portrait.matches)return;
   /* the loading screen covers everything while the models and sounds are built: give it the whole main thread */if(PW_BUSY)return;
