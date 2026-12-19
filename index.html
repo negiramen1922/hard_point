@@ -4246,7 +4246,7 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
    path are crushed, a building or the arena edge breaks it (a breakable building goes down with it). After spitting it is out of breath:
    it stops, opens its shell and wings for 4.5 s and shows the glowing back (CHANCE). Only the back takes damage, and only while open
    (not from in front of it). Closed and open are two models (oorock / oorocko) swapped like the big Huginn's */
-const RK_R=4.2,RK_V=22,RK_L=110,RK_IN=1.8,RK_OPEN=4.5,RK_CD=4,RKS=[];let rkGeo=null,rkMat=null;
+const RK_R=6,/* was 4.2 (the user, 2026-12-19: bigger) */RK_V=22,RK_L=110,RK_IN=1.8,RK_OPEN=4.5,RK_CD=4,RKS=[];let rkGeo=null,rkMat=null;
 function makeRockb(){const q=makeSculpt('oorock',7.5,'bug',0);if(!q)return null;q.s=1.6;const cl=q.mdl.children[0],g=meshData('oorocko');
   if(g){const m2=sculptMat(g,'bug',q.ru);q.mat3.userData.tw=m2;const op=new THREE.Group();op.scale.copy(cl.scale);op.visible=false;q.mdl.add(op);const S=rkSplit(g),W=[];
     const bm=new THREE.Mesh(S[0],m2);op.add(bm);crwReg(bm,'bug');
@@ -4285,6 +4285,9 @@ function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((wa
   /* walk: a small roll and bob with the steps (its own: gaitBody is off while it steers with bs) */const u=e.ru;if(u&&e.mdl){const a=u.uA.value,c=u.uG.value;e.mdl.rotation.z=Math.sin(c)*.05*a;e.mdl.rotation.x+=(lean+Math.sin(c*2)*.025*a-e.mdl.rotation.x)*Math.min(1,dt*(e.spT!=null?30:8))}
   rkWings(e,dt);e.bs='oo';e.bdir=(e.bdir||new V()).set(Math.sin(e.oyaw),0,Math.cos(e.oyaw))}
 /* the boulders roll straight on; ticked with the enemies */
+/* the rolling rock is a wall for the player's shots: bullets, shells, rockets, missiles, beams, lasers, flames and the harpoon all stop on it (the user, 2026-12-19) */
+function rkSeg(ax,ay,az,bx,by,bz){let tm=1;const dx=bx-ax,dy=by-ay,dz=bz-az,aa=dx*dx+dy*dy+dz*dz;for(const R of RKS){const c=R.m.position,ox=ax-c.x,oy=ay-c.y,oz=az-c.z,r=RK_R*.95,cc=ox*ox+oy*oy+oz*oz-r*r;if(cc<=0)return 0;if(aa<1e-9)continue;const bb=ox*dx+oy*dy+oz*dz,D=bb*bb-aa*cc;if(D<0||bb>0)continue;const t=(-bb-Math.sqrt(D))/aa;if(t<tm)tm=t}return tm}
+function rkStop(p0,p1){const t=rkSeg(p0.x,p0.y,p0.z,p1.x,p1.y,p1.z);if(t>=1)return false;p1.lerpVectors(p0,p1,t);spark(p1,2,6);return true}
 function rkRollTick(dt){for(let i=RKS.length-1;i>=0;i--){const R=RKS[i],m=R.m,p=m.position,st=RK_V*dt;p.x+=R.dx*st;p.z+=R.dz*st;R.t+=st;m.rotateOnWorldAxis(_pv.set(R.dz,0,-R.dx),st/RK_R);
     if(rnd()<.5)puff(t3.set(p.x-R.dx*RK_R+(rnd()-.5)*3,.4,p.z-R.dz*RK_R+(rnd()-.5)*3),1.4,0x8a7a64,.5);
     if(!R.hitP&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<RK_R+1.6&&P.y<RK_R*2){R.hitP=1;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(110,t2,P.pos.clone().setY(2),'大型イワハキの岩');P.vel.addScaledVector(t2,-20);P.vy=Math.max(P.vy,8);shake=Math.max(shake,.9);SFX.clank(true)}
@@ -6617,7 +6620,8 @@ function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
 
     if(B.t>=BETA_LIM&&P.hp>0/* destroyed on the very last frame: it is a loss, so no SURVIVED */){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
-      for(const o of scraps)if(o.on)o.mag=true;repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi('生き延びた！ このあとボスが来ます')}}
+      /* gold cores not delivered (carried, or still on the ground) are taken away (the user, 2026-12-19); scrap still flies in */let lost=GCY;GCY=0;carryWt();for(const o of scraps)if(o.on){if(o.gold){o.on=false;o.g.visible=false;lost++}else o.mag=true}
+      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi('生き延びた！ このあとボスが来ます');if(lost)toast(`納品できなかった金コア ${lost}個は没収されました`)}}
   else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!(xfer&&xfer.sig)&&!enemies.length&&!dying.length){B.end=2;sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
   /* gold cores → supply pods (one at a time; the rest wait their turn) */const g=P.runGold||0;while(g>=betaG(B.gi)){B.gi++;B.pend=(B.pend||0)+1}
@@ -8181,15 +8185,15 @@ function shoot0(a,tgt){
 }
 function fireBeam(a,tgt){
   const W=a.W,ch=Math.max(.15,a.ch);a.mz.getWorldPosition(tv);aimDir(tv,tgt,t2,a);
-  const len=100,rad=.25+ch*.9,dmg=W.min+(W.max-W.min)*Math.pow(ch,1.3);
-  t3.copy(t2).multiplyScalar(len).add(tv);
+  let len=100;const rad=.25+ch*.9,dmg=W.min+(W.max-W.min)*Math.pow(ch,1.3);
+  t3.copy(t2).multiplyScalar(len).add(tv);if(RKS.length){len*=rkSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z);t3.copy(t2).multiplyScalar(len).add(tv)}
   for(const e of enemies.slice()){if(e.hid)continue;if(segHit(tv,t3,e.m.position,e.r+rad)){e.hp-=dmg;e.flash=.12;spark(e.m.position,10,12);if(e.hp<=0)kill(e)}}
   const bm=beams.find(b=>b.t>=1)||beams[0];bm.t=0;bm.w=rad;bm.m.visible=true;bm.m.position.copy(tv);bm.m.quaternion.setFromUnitVectors(up,t2);bm.m.scale.set(rad,len,rad);
   P.vel.addScaledVector(t2,-ch*10);shake=Math.max(shake,.3+ch*.6);SFX.beamFire(ch);
 }
 function beamTick(a,tgt,dt){
   const W=a.W;a.mz.getWorldPosition(tv);aimDir(tv,tgt,t2,a);let len=110;
-  t3.copy(t2).multiplyScalar(len).add(tv);let tm=1;for(const b of blds){const t=segBox(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z,b);if(t<tm)tm=t}{const ph=propSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z);if(ph&&ph.t<tm){tm=ph.t;hitProp(ph.pr,W.dps*U.bW*dt)}}len*=tm;t3.copy(t2).multiplyScalar(len).add(tv);
+  t3.copy(t2).multiplyScalar(len).add(tv);let tm=1;for(const b of blds){const t=segBox(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z,b);if(t<tm)tm=t}{const ph=propSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z);if(ph&&ph.t<tm){tm=ph.t;hitProp(ph.pr,W.dps*U.bW*dt)}}if(RKS.length)tm=Math.min(tm,rkSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z));len*=tm;t3.copy(t2).multiplyScalar(len).add(tv);
   _pv2.set(P.pos.x,P.y+3,P.pos.z);for(const e of enemies.slice()){if(e.hid)continue;if(segHit(tv,t3,e.m.position,e.r+.6)||segHit(_pv2,tv,e.m.position,e.r+.6)){{const q_=W.dps*U.bW*twM()*fpM()*dt*amBoss('AP',e);gTag(e,'EN',q_);e.hp-=q_};e.flash=.05;if(rnd()<.4)spark(e.m.position,2,10);if(e.hp<=0)kill(e)}}
   const w=(.42+Math.sin(now*60)*.06+rnd()*.04)*U.bW;
   for(const [m,k] of [[a.bm,1],[a.bc,.38]]){m.visible=true;m.position.copy(tv);m.quaternion.setFromUnitVectors(up,t2);m.scale.set(w*k,len,w*k)}
@@ -8242,7 +8246,7 @@ function updateCasings(dt){for(const c of shellP){if(!c.on)continue;c.life-=dt;c
 for(const c of casings){if(!c.on)continue;c.life-=dt;c.v.y-=22*dt;c.m.position.addScaledVector(c.v,dt);c.m.rotation.x+=dt*14;c.m.rotation.z+=dt*9;if(c.m.position.y<.06){c.m.position.y=.06;c.v.y*=-.3;c.v.x*=.55;c.v.z*=.55}if(c.life<=0){c.on=false;c.m.visible=false}}
   {let n=0;for(const c of casings){if(!c.on)continue;c.m.updateMatrix();CASIM.setMatrixAt(n++,c.m.matrix)}if(n||CASIM.count){CASIM.count=n;CASIM.instanceMatrix.needsUpdate=true}}}
 function laserTick(a,tgt,dt){const W=a.W;a.mz.getWorldPosition(tv);aimDir(tv,tgt,t2,a);let len=W.range;t3.copy(t2).multiplyScalar(len).add(tv);
-  let tm=1;for(const b of blds){const q=segBox(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z,b);if(q<tm)tm=q}
+  let tm=1;for(const b of blds){const q=segBox(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z,b);if(q<tm)tm=q}if(RKS.length)tm=Math.min(tm,rkSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z));
   let hitE=null,he=tm;for(const e of enemies){if(e.mat>0||e.hid)continue;_pv.copy(e.m.position).sub(tv);const pr2=_pv.dot(t2)/len;if(pr2<0||pr2>he)continue;_pv2.copy(t2).multiplyScalar(pr2*len).add(tv);if(_pv2.distanceTo(e.m.position)<e.r+.4){he=pr2;hitE=e}}
   const ph=propSeg(tv.x,tv.y,tv.z,t3.x,t3.y,t3.z);if(ph&&ph.t<he){he=ph.t;hitE=null;hitProp(ph.pr,W.dps*dt*1.5)}
   len*=he;t3.copy(t2).multiplyScalar(len).add(tv);
@@ -8571,8 +8575,8 @@ function harpoonArm(a,pr,dt,tgt){const W=a.W;a.cd-=dt;a.mz.getWorldPosition(t3);
       a.w.position.z=-.45;play('pashun',{v:1.3});shake=Math.max(shake,.35);puff(t3,1,0x8a8580,1);a.lf=now}
     return}
   const prev=a.hpos.clone();
-  if(a.hp==='out'){const st=W.vel*dt;a.hpos.addScaledVector(a.hdir,st);a.hd+=st;harpoonHit(a,prev,a.hpos,a.hset);
-    let stop=a.hd>=W.range*(U.hpR||1)||a.hpos.y<.2;for(const b of blds)if(!stop&&segBox(prev.x,prev.y,prev.z,a.hpos.x,a.hpos.y,a.hpos.z,b)<1){stop=true;spark(a.hpos,6,12)}
+  if(a.hp==='out'){const st=W.vel*dt;a.hpos.addScaledVector(a.hdir,st);a.hd+=st;const rkH=RKS.length&&rkStop(prev,a.hpos);harpoonHit(a,prev,a.hpos,a.hset);
+    let stop=rkH||a.hd>=W.range*(U.hpR||1)||a.hpos.y<.2;for(const b of blds)if(!stop&&segBox(prev.x,prev.y,prev.z,a.hpos.x,a.hpos.y,a.hpos.z,b)<1){stop=true;spark(a.hpos,6,12)}
     if(stop){a.hp='back';a.hset2=new Set()}}
   else{const to=t3.clone().sub(a.hpos),L=to.length(),st=W.rv*(U.hpW||1)*dt;if(a.reel)a.reel.rotation.x+=dt*25*a.s;
     if(L<=st+.3){a.hp=null;a.cd=W.cd*Math.pow(.7,U.hpWn||0);a.spike.visible=true;scene.remove(a.hm);scene.remove(a.cab);a.cab.geometry.dispose();a.hm=a.cab=null;a.w.position.z=-.2;return}
@@ -8989,7 +8993,7 @@ const fB=[];{for(let i=0;i<90;i++){const m=new THREE.Sprite(new THREE.SpriteMate
 function fireFlame(p,dir,W){const b=fB[fbi++%fB.length];b.on=true;b.m.visible=true;b.m.position.copy(p);b.v.set(dir.x+(rnd()-.5)*.08,dir.y+(rnd()-.5)*.06,dir.z+(rnd()-.5)*.08).normalize().multiplyScalar(W.vel*(U.fN||1));b.t=0;b.W=W;b.sp=(rnd()-.5)*8;b.m.material.rotation=rnd()*TAU;b.life=W.range/W.vel;b.hit.clear();b.dmg=W.dps/W.rate*fpM()*twM()}
 function fbTick(dt){for(const b of fB){if(!b.on)continue;b.t+=dt;const u=b.t/b.life;if(u>=1){b.on=false;b.m.visible=false;continue}
   b.m.position.addScaledVector(b.v,dt);b.v.y+=dt*2.5*Math.min(1,17/((b.W&&b.W.range)||17));const q=b.m.position;const r=.45+u*1.9;
-  if(inBld(q)||q.y<0){b.on=false;b.m.visible=false;flameP(q,null,0,true);continue}
+  if(inBld(q)||q.y<0||RKS.length&&rkSeg(q.x,q.y,q.z,q.x,q.y,q.z)<1){b.on=false;b.m.visible=false;flameP(q,null,0,true);continue}
   for(const e of enemies){if(e.mat>0||e.hid||b.hit.has(e))continue;if(q.distanceTo(e.m.position)<e.r+r){b.hit.add(e);{const q_=b.dmg*hitMul(e,'EN')*amBoss('HE',e);gTag(e,'EN',q_);e.hp-=q_};e.burn=2.6*(U.burnT||1);e.flash=Math.max(e.flash||0,.04)}}
   if(rnd()<.35){let hp_=null;for(const pr of props){if(pr.alive&&q.y<pr.h&&Math.abs(q.x-pr.x)<pr.hw+r&&Math.abs(q.z-pr.z)<pr.hd+r){hp_=pr;break}}if(hp_)hitProp(hp_,b.dmg*.8)}
   b.m.scale.setScalar(.9+u*3.6);b.m.material.rotation+=dt*(b.sp||3);fireCol(b.m.material,u*.85);b.m.material.opacity=u<.1?u/.1:1-(u-.1)/.9*.85;
@@ -9291,14 +9295,14 @@ let TKF=0;function update(dt){TKF++;
       if(ang>1e-4){const k=Math.min(1,mx/ang);t2.lerp(tv,k).normalize()}m.v.copy(t2).multiplyScalar(sp)}else if(m.dumb){m.v.setLength(Math.min(78,m.v.length()+dt*55));if(rnd()<.6)puff(m.m.position,.45,0x8a8580,.3)}else{m.v.y-=4*dt;m.v.setLength(sp)}}
     m.p.copy(m.m.position);m.m.position.addScaledVector(m.v,dt);t2.copy(m.m.position).add(m.v);m.m.lookAt(t2);
     if(rnd()<.6)spark(m.p,1,1.5);if(rnd()<.45)puff(m.p,.32+rnd()*.15,0xb8b2a6,.45);if(m.m.userData.fl)m.m.userData.fl.scale.set(1,.7+rnd()*.7,1);
-    BLV=m.bl==null?1:m.bl;/* the centipede's body (and big Ullr's shell) takes missiles flying at the weak spot behind it */if(CN_ON&&!m.dumb&&cnBlock(m)){explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false;continue}let hit=false;const sq_=SAC.length?sacThru(m.p,m.m.position,.4):null;for(const e of sq_?[sq_]:hitList()){if(e.hid)continue;if(e===sq_||segHit(m.p,m.m.position,e.m.position,e.r+.4)){{const q_=(m.dmg||90)*hitMul(e)*(m.dumb?amBoss('HE',e):1);gTag(e,'HE',q_);e.hp-=q_};e.flash=.1;if(m.dumb)aoe(m.m.position,m.aoe,m.dmg*.7,e);if(!m.dumb)aoe(m.m.position,U.mB?4.5:2.2,(m.dmg||90)*(U.mB?.6:.3),e);if(e.hp<=0)kill(e);hit=true;break}}
+    BLV=m.bl==null?1:m.bl;/* the centipede's body (and big Ullr's shell) takes missiles flying at the weak spot behind it */if(CN_ON&&!m.dumb&&cnBlock(m)){explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false;continue}if(RKS.length&&rkStop(m.p,m.m.position)){if(m.dumb){aoe(m.m.position,m.aoe,m.dmg*.7,null);explode(m.m.position.clone(),1.3);if(m.cl)cluster(m.m.position.clone(),m.dmg);m.dumb=false;m.cl=false}else explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false;continue}let hit=false;const sq_=SAC.length?sacThru(m.p,m.m.position,.4):null;for(const e of sq_?[sq_]:hitList()){if(e.hid)continue;if(e===sq_||segHit(m.p,m.m.position,e.m.position,e.r+.4)){{const q_=(m.dmg||90)*hitMul(e)*(m.dumb?amBoss('HE',e):1);gTag(e,'HE',q_);e.hp-=q_};e.flash=.1;if(m.dumb)aoe(m.m.position,m.aoe,m.dmg*.7,e);if(!m.dumb)aoe(m.m.position,U.mB?4.5:2.2,(m.dmg||90)*(U.mB?.6:.3),e);if(e.hp<=0)kill(e);hit=true;break}}
     if(m.dumb&&!hit){const ph=propSeg(m.p.x,m.p.y,m.p.z,m.m.position.x,m.m.position.y,m.m.position.z);if(ph){hitProp(ph.pr,m.dmg);hit=true}}
     if(hit||m.life<=0||m.m.position.y<0||(m.t>.4&&inBld(m.m.position))){if(m.dumb){if(!hit)aoe(m.m.position,m.aoe,m.dmg*.7,null);explode(m.m.position.clone(),1.3);if(m.cl)cluster(m.m.position.clone(),m.dmg);m.dumb=false;m.cl=false}else explode(m.m.position.clone(),.55);mslSet(m,null);m.on=false;m.lk=0;m.m.visible=false}
   }BLV=1;
   // bullets
   for(const b of bullets){if(!b.on){if(b.vis){b.vis.visible=false;b.vis=null}continue}BLV=b.bl==null?1:b.bl;/* the HE rounds are the heavy guns' (Gemini, Behemoth) */b.p.copy(b.m.position);b.m.position.addScaledVector(b.v,dt);b.life-=dt;if(b.vis){b.vis.position.copy(b.m.position);plasmaTick(b.vis,dt,b.pl);if(rnd()<dt*14)spark(b.m.position,1,4)}
     {const ph=propSeg(b.p.x,b.p.y,b.p.z,b.m.position.x,b.m.position.y,b.m.position.z);if(ph){b.m.position.lerpVectors(b.p,b.m.position,ph.t);hitProp(ph.pr,b.dmg);spark(b.m.position,2,6);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);b.on=false;b.m.visible=false;continue}}
-    if(b.life<=0||b.m.position.y<0||inBld(b.m.position)||CN_ON&&cnBlock(b)){if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
+    if(b.life<=0||b.m.position.y<0||inBld(b.m.position)||CN_ON&&cnBlock(b)||RKS.length&&rkStop(b.p,b.m.position)){if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,null,b.blu);else if(b.life>0)spark(b.m.position,1,5);b.on=false;b.m.visible=false;continue}
     /* the big Muspel's bomb sits inside its body's hit sphere: it is checked first, or the armoured body (x0.2) took every shot */const sq_=SAC.length?sacThru(b.p,b.m.position,0):null;for(const e of sq_?[sq_]:hitList()){if(e.hid)continue;if(e===sq_||segHit(b.p,b.m.position,e.m.position,e.r)){let gm=1,gs=0;if(e.type==='guard'&&e.shp>0){e.m.getWorldDirection(_pv);_pv.y=0;_pv.normalize();const bl=Math.hypot(b.v.x,b.v.z)||1;if(-(b.v.x*_pv.x+b.v.z*_pv.z)/bl>.45){/* physical shield: AP bites 1.3x, EN is stopped (0.8x), HE hits both the shield and the body in full */gs=1;gm=b.am==='HE'&&BLV>=(e.oo?3:2)?1:0;e.shp-=b.dmg*amMul(b,e)*(b.am==='AP'?1.3:b.am==='EN'?.8:1)*(e.oo?0:1)/* the big Svalinn's shield never breaks (like the big Iwahaki's shell): only a big enough blast reaches past it, or go round to its back */;if(e.shp<=0)breakShield(e);spark(b.m.position,3,7);shHit(b.m.position,_pv,b.am);if(now-(e.bk||0)>.12){e.bk=now;play('clankL',sp(e.m.position,.5));if(b.am==='EN')play('zap',{...sp(e.m.position,.35),rate:1.6+rnd()*.3});else if(b.am==='AP')play('clankH',{...sp(e.m.position,.4),rate:1.3+rnd()*.2})}}}{e.hitP=(e.hitP||new V()).copy(b.m.position);e.hitT=now;const q_=b.dmg*hitMul(e,b.am)*gm*amMul(b,e);if(gs){if(e.lhp!=null)e.lhp-=q_}else gTag(e,b.am,q_);e.hp-=q_}if(b.spl)aoe(b.m.position,1.8,b.dmg*.3,e);if(b.nap)napalm(b.m.position);if(b.aoe)blast(b.m.position.clone(),b.aoe,b.dmg*.6,e,b.blu);if(U.expl){aoe(b.m.position,3,b.dmg*.35,e);if(rnd()<.25){const bm=booms[oi++%booms.length];bm.m.position.copy(b.m.position);bm.t=0;bm.s=.45;bm.m.visible=true}}e.flash=.05;spark(b.m.position,2,9);b.on=false;b.m.visible=false;if(e.hp<=0)kill(e);break}}
   }BLV=1;
   // enemies
