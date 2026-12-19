@@ -4144,16 +4144,21 @@ function makeHoundProc(mt){
    it is done, every core drops back out. The sack shows what it holds: dull and slack when empty, bulging and glowing gold (with a light
    pillar) while it holds some. Its tag says what it is doing (狙っている / 消化中 + a gold bar for the time left) */
 const GV_DIM=new THREE.MeshLambertMaterial({color:0x4a3c22});
+const GV_FOOT=new THREE.MeshLambertMaterial({color:0x5a4438}),GV_SKIRT=new THREE.MeshLambertMaterial({color:0x7a5a46});
 function makeGullv(mt){mt.color.setHex(0x2a2420);const cy=1.5,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy;root.add(g);
-  const body=new THREE.Group();body.position.y=cy;g.add(body);
-  ell(body,mt,.95,.72,1.15,0,0,0);ell(body,goldM,.97,.11,1.17,0,.18,0);ell(body,goldM,.8,.09,.98,0,.5,0);/* gold bands */
-  const hd=new THREE.Group();hd.position.set(0,.05,1.05);body.add(hd);ell(hd,mt,.5,.42,.48,0,0,.1);
-  for(const x of[-1,1]){cone(hd,legMat,.08,.55,x*.2,-.12,.55,Math.PI/2,0,-x*.5);const ey=new THREE.Mesh(eyeS,goldM);ey.scale.setScalar(.5);ey.position.set(x*.2,.14,.5);hd.add(ey)}
-  const sack=ell(body,GV_DIM,.85,.8,.85,0,.95,-.55);
-  const legs=[];for(const [x,z,ph] of [[1,.65,0],[-1,.65,Math.PI],[1,0,Math.PI*.66],[-1,0,Math.PI*1.66],[1,-.65,Math.PI*1.33],[-1,-.65,Math.PI*.33]]){
-    const hip=new THREE.Group();hip.position.set(x*.8,cy-.1,z);g.add(hip);const a=box(.16,.9,.16,legMat,x*.3,-.25,0,hip);a.rotation.z=-x*.9;const b=box(.12,1.1,.12,legMat,x*.62,-.95,0,hip);b.rotation.z=x*.25;legs.push({hip,ph,by:cy-.1})}
+  /* a slug's foot: one long soft sole that glides; a ripple runs along its segments from tail to head while it moves (gvTick) */
+  const foot=[];ell(g,GV_SKIRT,.98,.1,1.75,0,.1,0);for(let k=0;k<6;k++){const z=1.3-k*.52;foot.push(ell(g,GV_FOOT,.84-Math.abs(k-2.2)*.05,.26,.6,0,.3,z))}
+  const body=new THREE.Group();body.position.y=1.0;g.add(body);
+  ell(body,mt,.92,.62,1.15,0,0,0);ell(body,goldM,.94,.1,1.17,0,.16,0);ell(body,goldM,.78,.08,.98,0,.44,0);/* gold bands */
+  /* head: a soft snail head with two eye stalks (gold eyes on the tips) and two short feelers; the mouth is at its front (z +.55 in the head) */
+  const hd=new THREE.Group();hd.position.set(0,-.05,1.05);body.add(hd);ell(hd,mt,.5,.4,.5,0,0,.12);ell(hd,GV_FOOT,.42,.16,.36,0,-.22,.32);
+  for(const x of[-1,1]){const st=new THREE.Group();st.position.set(x*.2,.25,.25);st.rotation.set(-.45,0,-x*.32);hd.add(st);cone(st,mt,.07,.85,0,.42,0);const ey=new THREE.Mesh(eyeS,goldM);ey.scale.setScalar(.55);ey.position.y=.88;st.add(ey);
+    cone(hd,mt,.05,.35,x*.25,-.18,.58,1.2,0,-x*.4)}
+  const sack=ell(body,GV_DIM,.85,.8,.85,0,.9,-.5);
+  /* swallowing: the core it has just covered (gold, in the head), then a lump that slides over the back into the sack */
+  const core=new THREE.Mesh(coreGeo,goldM);core.visible=false;body.add(core);const lump=ell(body,goldM,.42,.36,.42,0,.4,.6);lump.visible=false;
   const pil=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,30,10,1,true),rpGlow.clone());pil.material.color.setHex(0xffd24a);pil.material.opacity=.32;pil.position.y=16;pil.visible=false;root.add(pil);
-  return gq({root,legs,cy,s:.8,kind:'gullv',ex:{sack,pil,body}},1.7)/* built at small-enemy size, shown 1.7x so it stands out from the crowd */}
+  return gq({root,legs:[],cy,s:.8,kind:'gullv',ex:{sack,pil,body,hd,foot,core,lump}},1.7)/* built at small-enemy size, shown 1.7x so it stands out from the crowd */}
 // NORN QUEEN sculpt (Voidweb Colossus): faces +Z, back cannon tip at model (0,.575,.95)
 // Draugr sculpt (AlienBugSoldier, made in Meshy): faces +Z, cannon muzzle on its back at model (0,.75,1.02)
 function makeBugSculpt(){const q=makeSculpt('bug',5.3,'bug',0);if(!q)return null;const s=q.sc;q.s=.9;
@@ -6634,35 +6639,45 @@ function supBar(f,p0){let b=$('supB');if(!b){b=document.createElement('div');b.i
   if(Math.abs(f-b._f)>1e-4){b._f=f;F.style.width=(f*100).toFixed(1)+'%';F.style.borderRightWidth=f>0?'2px':'0'}}
 function supBarHide(){const b=$('supB');if(b&&b.style.display!=='none')b.style.display='none'}
 /* ===== Gullveig, the gold-core thief (βモード) ===== */
-const GV_EAT=8,GV_EAT2=2,GV_GRAB=1.6,GV_CD=20,gvCap=()=>stage>=2?2:1,gvMax=()=>3+Math.max(0,Math.min(2,DIF|0))/* cores one thief can hold: NORMAL 3, HARD 4, NIGHTMARE 5 (the user, 2026-12-19) */;let GV_LN=null;
+const GV_EAT=8,GV_EAT2=2,GV_GRAB=1.6,GV_CD=20,gvCap=()=>stage>=2?2:1,gvMax=()=>3+Math.max(0,Math.min(2,DIF|0))/* cores one thief can hold: NORMAL 3, HARD 4, NIGHTMARE 5 (the user, 2026-12-19) */;
 function gvGold(x,z,val,k,n){const o=scrapObj();if(!o)return;o.core=true;o.gold=1;o.life=60;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.set(x,1.5,z);
   const a=k/Math.max(1,n)*TAU+rnd(),h=3+rnd()*3;o.v.set(Math.cos(a)*h,8+rnd()*3,Math.sin(a)*h);o.g.scale.setScalar(2.2)}
-function gvTether(a,b){/* the gold line from the core to the sack, for the moment of the theft */if(!GV_LN){GV_LN=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1,6,1,true),rpGlow.clone());GV_LN.material.color.setHex(0xffd24a);GV_LN.material.opacity=.8;GV_LN.frustumCulled=false;scene.add(GV_LN)}
-  if(GV_LN.parent!==scene)scene.add(GV_LN);const L=a.distanceTo(b)||.01;GV_LN.position.copy(a).add(b).multiplyScalar(.5);GV_LN.quaternion.setFromUnitVectors(up,t2.copy(b).sub(a).divideScalar(L));GV_LN.scale.set(1,L,1);GV_LN.visible=true;GV_LN.userData.t=.35}
-function gvLnTick(dt){if(GV_LN&&GV_LN.visible){GV_LN.userData.t-=dt;GV_LN.material.opacity=Math.max(0,GV_LN.userData.t/.35)*.8;if(GV_LN.userData.t<=0)GV_LN.visible=false}}
 function gvSackPos(e,v){return e.ex.sack.getWorldPosition(v)}
-function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e.wy=0;e.hTop=5.6/* the tag sits over the sack, not the (hidden) light pillar */}
-  const n=e.gv.length;X.sack.scale.setScalar(n?.85*(1+.18*Math.min(4,n))*(e.gs==='eat'?1+Math.sin(now*9)*.06:1):.6);X.sack.material=n?goldM:GV_DIM;X.pil.visible=n>0;
-  if(e.gs==='eat'){e.gt+=dt;X.body.position.y=e.cy0==null?(e.cy0=X.body.position.y):e.cy0-.25+Math.sin(now*9)*.05;/* hunched over, munching */
+const GV_GULP=1.0,GV_COVER=.4;/* one swallow: covers the core with its head (0–0.4 s), then the lump slides over its back into the sack (to 1.0 s) */
+const _gvA=new V(),_gvM=new V(0,-.35,1.55),_gvB=[new V(0,.42,.85),new V(0,.62,.1),new V(0,.85,-.45)];
+function gvGulp(e,dt){const X=e.ex,G=e.gp;G.t+=dt;const t=G.t;
+  if(t<GV_COVER){/* the head drops over the core and opens wide; the core is pulled up into the mouth */const u=t/GV_COVER,k=Math.sin(Math.PI/2*Math.min(1,u*1.15));/* fully down over the core by the end */X.hd.rotation.x=.75*k;X.hd.position.z=1.05+.3*k;X.hd.scale.set(1+.35*k,1+.2*k,1+.25*k);
+    X.core.visible=true;X.core.position.lerpVectors(G.a,_gvM,u*u);X.core.scale.setScalar(1.3*(1-.4*u));X.core.rotation.y+=dt*6}
+  else{if(X.core.visible){X.core.visible=false;play('bup',{...sp(e.m.position,.8),rate:.45});play('chak',{...sp(e.m.position,.5),rate:.5})}/* gulp */
+    X.hd.rotation.x*=.85;X.hd.position.z=1.05+(X.hd.position.z-1.05)*.85;X.hd.scale.lerp(_pv.set(1,1,1),.2);
+    const u=Math.min(1,(t-GV_COVER)/(GV_GULP-GV_COVER)),f=u*(_gvB.length-1),i=Math.min(_gvB.length-2,f|0);X.lump.visible=u<1;X.lump.position.lerpVectors(_gvB[i],_gvB[i+1],f-i);X.lump.scale.setScalar(.3*(1+.3*Math.sin(Math.PI*u)))}
+  if(t>=GV_GULP){X.lump.visible=false;X.hd.rotation.x=0;X.hd.position.z=1.05;X.hd.scale.set(1,1,1);e.gv.push(G.v);e.gp=null;e.pop=.35;for(let k=0;k<6;k++)spark(gvSackPos(e,t3),2,5);play('blip',{...sp(e.m.position,.6),rate:.55});
+    if(e.gv.length===1)toast('金コア泥棒に金コアを飲み込まれた！ 消化される前に倒して');e.gw=GV_GRAB}}
+function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e.wy=0;e.hTop=5.6/* the tag sits over the sack, not the (hidden) light pillar */;e.fp=0}
+  const n=e.gv.length;if(e.pop>0)e.pop-=dt;X.sack.scale.setScalar((n?.85*(1+.18*Math.min(4,n))*(e.gs==='eat'?1+Math.sin(now*9)*.06:1):.6)*(1+(e.pop>0?Math.sin(e.pop/.35*Math.PI)*.25:0)));X.sack.material=n?goldM:GV_DIM;X.pil.visible=n>0;
+  const ox=p.x,oz=p.z;
+  if(e.gs==='eat'){e.gt+=dt;X.body.position.y=e.cy0==null?(e.cy0=X.body.position.y):e.cy0-.2+Math.sin(now*9)*.05;/* hunched over, munching */
     if(e.gt-(e.gm||0)>.5){e.gm=e.gt;play('chak',{...sp(p,.45,.1),rate:.55+rnd()*.1});if(rnd()<.6)spark(gvSackPos(e,t3),2,3)}
-    if(e.gt>=e.gT){mimi(`金コア ×${n} を金コア泥棒に消化された`);e.gv.length=0;e.gs='hunt';e.gt=0;X.body.position.y=e.cy0;for(let k=0;k<8;k++)spark(gvSackPos(e,t3),2,6);play('bup',{...sp(p,.6),rate:.5})}
-    return}
-  if(e.gv.length>=gvMax()&&e.gw>0)e.gw=.01;/* full: straight to digesting */
-  if(e.gw>0){e.gw-=dt;if(e.gw<=0&&e.gv.length){e.gs='eat';e.gt=0;e.gT=GV_EAT+(e.gv.length-1)*GV_EAT2;return}}
-  let tg=null,bd=1e9;for(const o of scraps){if(!o.on||!o.gold||o.mag)continue;const dd=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(e.gw>0&&dd>7)continue;if(dd<bd){bd=dd;tg=o}}
-  if(tg){const dx=tg.g.position.x-p.x,dz=tg.g.position.z-p.z,dl=Math.hypot(dx,dz)||1;p.x+=dx/dl*e.spd*dt;p.z+=dz/dl*e.spd*dt;e.wy=Math.atan2(dx,dz);
-    if(dl<2.6&&tg.g.position.y<2.2&&e.gv.length<gvMax()){tg.on=false;tg.g.visible=false;e.gv.push(tg.val);gvTether(tg.g.position,gvSackPos(e,t3).clone());spark(tg.g.position,6,6);play('chak',{...sp(p,.9),rate:.7});play('blip',{...sp(p,.6),rate:.6});
-      if(e.gv.length===1){e.gw=GV_GRAB;toast('金コア泥棒に金コアを取られた！ 消化される前に倒して')}}}
-  else if(e.gv.length){e.gw=Math.min(e.gw||0,.01)}
-  else{/* nothing to take: hang about at a distance from the player, waiting for the next drop */const dx=P.pos.x-p.x,dz=P.pos.z-p.z,dl=Math.hypot(dx,dz)||1,k=dl>16?1:dl<10?-1:0;if(k){p.x+=dx/dl*e.spd*.6*k*dt;p.z+=dz/dl*e.spd*.6*k*dt}e.wy=Math.atan2(dx,dz)}}
-function gvDrop(e){if(!e.gv||!e.gv.length)return;const p=e.m.position,n=e.gv.length;if(!(BETA&&BETA.end)){e.gv.forEach((v,k)=>gvGold(p.x,p.z,v,k,n));toast(`金コア ×${n} を取り返した！`);play('chak',{v:.9,rate:1.2})}e.gv.length=0}
+    if(e.gt>=e.gT){mimi(`金コア ×${n} を金コア泥棒に消化された`);e.gv.length=0;e.gs='hunt';e.gt=0;X.body.position.y=e.cy0;for(let k=0;k<8;k++)spark(gvSackPos(e,t3),2,6);play('bup',{...sp(p,.6),rate:.5})}}
+  else if(e.gp)gvGulp(e,dt);
+  else{
+    if(e.gv.length>=gvMax()&&e.gw>0)e.gw=.01;/* full: straight to digesting */
+    if(e.gw>0){e.gw-=dt;if(e.gw<=0&&e.gv.length){e.gs='eat';e.gt=0;e.gT=GV_EAT+(e.gv.length-1)*GV_EAT2}}
+    if(e.gs!=='eat'){let tg=null,bd=1e9;if(e.gv.length<gvMax())for(const o of scraps){if(!o.on||!o.gold||o.mag)continue;const dd=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(e.gw>0&&dd>10)continue;/* after a swallow: only ones close by (the cores scatter 3–9 m when they drop) */if(dd<bd){bd=dd;tg=o}}
+      if(tg){/* the mouth is about 2.6 m ahead of its middle: it stops with the core just in front of it */const dx=tg.g.position.x-p.x,dz=tg.g.position.z-p.z,dl=Math.hypot(dx,dz)||1;e.wy=Math.atan2(dx,dz);if(dl>2.8){p.x+=dx/dl*e.spd*dt;p.z+=dz/dl*e.spd*dt}
+        else if(tg.g.position.y<2.4&&Math.abs(((e.m.rotation.y-e.wy)%TAU+TAU*1.5)%TAU-Math.PI)<.5){tg.on=false;tg.g.visible=false;X.body.updateMatrixWorld(true);e.gp={t:0,v:tg.val,a:X.body.worldToLocal(_gvA.copy(tg.g.position)).clone()};e.gw=0}}
+      else if(e.gv.length)e.gw=Math.min(e.gw||0,.01);
+      else{/* nothing to take: hang about at a distance from the player, waiting for the next drop */const dx=P.pos.x-p.x,dz=P.pos.z-p.z,dl=Math.hypot(dx,dz)||1,k=dl>16?1:dl<10?-1:0;if(k){p.x+=dx/dl*e.spd*.6*k*dt;p.z+=dz/dl*e.spd*.6*k*dt}e.wy=Math.atan2(dx,dz)}}}
+  /* the sole ripples while it glides (faster with speed) and lies still otherwise */const mv=Math.hypot(p.x-ox,p.z-oz)/Math.max(dt,1e-3);e.fp+=dt*(2+mv*.9);
+  for(let k=0;k<X.foot.length;k++){const w=Math.sin(e.fp*2.2-k*1.15),a=Math.min(1,mv/4);const f=X.foot[k];f.position.y=.3+w*.05*a;f.scale.z=.6*(1+w*.15*a)}}
+function gvDrop(e){if(e.gp&&e.gv){e.gv.push(e.gp.v);e.gp=null}if(!e.gv||!e.gv.length)return;const p=e.m.position,n=e.gv.length;if(!(BETA&&BETA.end)){e.gv.forEach((v,k)=>gvGold(p.x,p.z,v,k,n));toast(`金コア ×${n} を取り返した！`);play('chak',{v:.9,rate:1.2})}e.gv.length=0}
 function gvSpawn(){let g=null,bd=1e9;for(const o of scraps){if(!o.on||!o.gold||o.mag)continue;const d=Math.hypot(o.g.position.x-P.pos.x,o.g.position.z-P.pos.z);if(d<bd){bd=d;g=o}}if(!g)return false;
   const gp=g.g.position;let dx=gp.x-P.pos.x,dz=gp.z-P.pos.z,dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;let pos=null;
   for(let k=0;k<12&&!pos;k++){const a=Math.atan2(dx,dz)+(k?(k%2?1:-1)*Math.ceil(k/2)*.35:0),x=gp.x+Math.sin(a)*26,z=gp.z+Math.cos(a)*26;if(Math.hypot(x,z)<ARENA-8&&!inBld(tv.set(x,1,z),3)&&Math.hypot(x-P.pos.x,z-P.pos.z)>18)pos=new V(x,0,z)}
   if(!pos)return false;spawn('gullv',pos);for(let k=0;k<8;k++)puff(t3.set(pos.x+(rnd()-.5)*3,.6,pos.z+(rnd()-.5)*3),1.4,0x6a5a48,1.4);
   if(!BETA.gvSay){BETA.gvSay=1;mimi('金コア泥棒が来た！ 金コアを拾って消化します。消化される前に倒せば取り返せます')}return true}
 function gvBeta(dt){const B=BETA;if(B.end)return;B.gvT=(B.gvT||0)+dt;if(B.gvT<GV_CD)return;let nG=0;for(const e of enemies)if(e.type==='gullv')nG++;if(nG>=gvCap())return;if(scraps.some(o=>o.on&&o.gold&&!o.mag)&&gvSpawn())B.gvT=0}
-function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);gvBeta(dt);gvLnTick(dt);
+function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);gvBeta(dt);
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
 
