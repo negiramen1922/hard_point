@@ -6621,7 +6621,7 @@ function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase
 
     if(B.t>=BETA_LIM&&P.hp>0/* destroyed on the very last frame: it is a loss, so no SURVIVED */){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
       /* gold cores not delivered (carried, or still on the ground) are taken away (the user, 2026-12-19); scrap still flies in */let lost=GCY;GCY=0;carryWt();for(const o of scraps)if(o.on){if(o.gold){o.on=false;o.g.visible=false;lost++}else o.mag=true}
-      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi('生き延びた！ このあとボスが来ます');if(lost)toast(`納品できなかった金コア ${lost}個は没収されました`)}}
+      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi('生き延びた！ このあとボスが来ます');if(lost)toast(`未納品の金コア ×${lost}（ボス戦には持ち込めません）`)}}
   else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!(xfer&&xfer.sig)&&!enemies.length&&!dying.length){B.end=2;sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
   /* gold cores → supply pods (one at a time; the rest wait their turn) */const g=P.runGold||0;while(g>=betaG(B.gi)){B.gi++;B.pend=(B.pend||0)+1}
