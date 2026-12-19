@@ -5279,7 +5279,7 @@ const OO_ON=()=>!(WIP.oomono&&!window.HP_TEST),OO_T={G:'guard',N:'sniper',M:'mor
 /* HUD: a name tag with an HP bar over each big one on screen, an arrow at the screen edge for those off it */
 const _oov=new V();let ooEls=[];
 /* the thief's tag: what it is doing, and while digesting a gold bar of the time left */
-function gvLabel(e){const n=e.gv?e.gv.length:0;if(e.gs==='eat')return `<u>金コア×${n} 消化中</u><s><b style="width:${Math.max(0,(1-e.gt/e.gT)*100).toFixed(1)}%"></b></s>`;return n?`<u>金コア×${n} 取った！</u>`:'<u class="e">金コアを狙っている</u>'}
+function gvLabel(e){const n=e.gv?e.gv.length:0;if(e.gs==='eat')return `<u>金コア×${n} 消化中</u><s><b style="width:${Math.max(0,(1-e.gt/e.gT)*100).toFixed(1)}%"></b></s>`;return n?`<u>金コア×${n} 取った！${n>=gvMax()?'（満タン）':''}</u>`:'<u class="e">金コアを狙っている</u>'}
 function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>(e.oo||e.type==='gullv')&&!(e.mat>0)&&e.hp>0);while(ooEls.length<L.length*3){const t=document.createElement('div');H.appendChild(t);ooEls.push(t)}
   let n=0;const W=innerWidth,Hh=innerHeight;for(const e of L){const p=e.m.position;if(e.hTop==null){const b=new THREE.Box3().setFromObject(e.m);e.hTop=b.isEmpty()?e.y:b.max.y-p.y}_oov.set(p.x,p.y,p.z).project(cam);const vis=_oov.z<1&&Math.abs(_oov.x)<1&&Math.abs(_oov.y)<1;_oov.set(p.x,p.y+Math.min(e.hTop,9)+1,p.z).project(cam);const bh=_oov.z>1;let x=(_oov.x+1)/2*W,y=(1-_oov.y)/2*Hh;/* the body is on screen: keep the tag on screen too (tall or high-flying ones used to put it above the top edge) */if(vis&&!bh)y=Math.max(y,40);
     if(!bh&&x>20&&x<W-20&&y>30&&y<Hh-20){const t=ooEls[n++];t.className=e.type==='gullv'?'ooT gv':'ooT';t.style.left=x+'px';t.style.top=y+'px';t.innerHTML=`${eName(e)}${e.type==='gullv'?gvLabel(e):''}<i><b style="width:${Math.max(0,e.hp/e.max*100).toFixed(1)}%"></b></i>`;t.style.transform='';continue}
@@ -6634,7 +6634,7 @@ function supBar(f,p0){let b=$('supB');if(!b){b=document.createElement('div');b.i
   if(Math.abs(f-b._f)>1e-4){b._f=f;F.style.width=(f*100).toFixed(1)+'%';F.style.borderRightWidth=f>0?'2px':'0'}}
 function supBarHide(){const b=$('supB');if(b&&b.style.display!=='none')b.style.display='none'}
 /* ===== Gullveig, the gold-core thief (βモード) ===== */
-const GV_EAT=8,GV_EAT2=2,GV_GRAB=1.6,GV_CD=20,gvCap=()=>stage>=2?2:1;let GV_LN=null;
+const GV_EAT=8,GV_EAT2=2,GV_GRAB=1.6,GV_CD=20,gvCap=()=>stage>=2?2:1,gvMax=()=>3+Math.max(0,Math.min(2,DIF|0))/* cores one thief can hold: NORMAL 3, HARD 4, NIGHTMARE 5 (the user, 2026-12-19) */;let GV_LN=null;
 function gvGold(x,z,val,k,n){const o=scrapObj();if(!o)return;o.core=true;o.gold=1;o.life=60;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.set(x,1.5,z);
   const a=k/Math.max(1,n)*TAU+rnd(),h=3+rnd()*3;o.v.set(Math.cos(a)*h,8+rnd()*3,Math.sin(a)*h);o.g.scale.setScalar(2.2)}
 function gvTether(a,b){/* the gold line from the core to the sack, for the moment of the theft */if(!GV_LN){GV_LN=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,1,6,1,true),rpGlow.clone());GV_LN.material.color.setHex(0xffd24a);GV_LN.material.opacity=.8;GV_LN.frustumCulled=false;scene.add(GV_LN)}
@@ -6647,10 +6647,11 @@ function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e
     if(e.gt-(e.gm||0)>.5){e.gm=e.gt;play('chak',{...sp(p,.45,.1),rate:.55+rnd()*.1});if(rnd()<.6)spark(gvSackPos(e,t3),2,3)}
     if(e.gt>=e.gT){mimi(`金コア ×${n} を金コア泥棒に消化された`);e.gv.length=0;e.gs='hunt';e.gt=0;X.body.position.y=e.cy0;for(let k=0;k<8;k++)spark(gvSackPos(e,t3),2,6);play('bup',{...sp(p,.6),rate:.5})}
     return}
+  if(e.gv.length>=gvMax()&&e.gw>0)e.gw=.01;/* full: straight to digesting */
   if(e.gw>0){e.gw-=dt;if(e.gw<=0&&e.gv.length){e.gs='eat';e.gt=0;e.gT=GV_EAT+(e.gv.length-1)*GV_EAT2;return}}
   let tg=null,bd=1e9;for(const o of scraps){if(!o.on||!o.gold||o.mag)continue;const dd=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(e.gw>0&&dd>7)continue;if(dd<bd){bd=dd;tg=o}}
   if(tg){const dx=tg.g.position.x-p.x,dz=tg.g.position.z-p.z,dl=Math.hypot(dx,dz)||1;p.x+=dx/dl*e.spd*dt;p.z+=dz/dl*e.spd*dt;e.wy=Math.atan2(dx,dz);
-    if(dl<2.6&&tg.g.position.y<2.2){tg.on=false;tg.g.visible=false;e.gv.push(tg.val);gvTether(tg.g.position,gvSackPos(e,t3).clone());spark(tg.g.position,6,6);play('chak',{...sp(p,.9),rate:.7});play('blip',{...sp(p,.6),rate:.6});
+    if(dl<2.6&&tg.g.position.y<2.2&&e.gv.length<gvMax()){tg.on=false;tg.g.visible=false;e.gv.push(tg.val);gvTether(tg.g.position,gvSackPos(e,t3).clone());spark(tg.g.position,6,6);play('chak',{...sp(p,.9),rate:.7});play('blip',{...sp(p,.6),rate:.6});
       if(e.gv.length===1){e.gw=GV_GRAB;toast('金コア泥棒に金コアを取られた！ 消化される前に倒して')}}}
   else if(e.gv.length){e.gw=Math.min(e.gw||0,.01)}
   else{/* nothing to take: hang about at a distance from the player, waiting for the next drop */const dx=P.pos.x-p.x,dz=P.pos.z-p.z,dl=Math.hypot(dx,dz)||1,k=dl>16?1:dl<10?-1:0;if(k){p.x+=dx/dl*e.spd*.6*k*dt;p.z+=dz/dl*e.spd*.6*k*dt}e.wy=Math.atan2(dx,dz)}}
