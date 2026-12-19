@@ -7014,7 +7014,7 @@ function gameOver(){state='dead';overT=1.6;stopMotors();megaLoop(false);explode(
 // ---------- menu ----------
 function spec(k,id){
   if(k==='B'){const B=BODY[id],A=ABIL[B.ab];return rankBar(BODY,id,'hp','HP '+fmt(B.hp))+rankBar(BODY,id,'wt','重量 '+B.wt,1)+rankBar(BODY,id,'turn','旋回 '+B.turn+'°/s')+`スロット ${B.slots.join('・')}<br>内蔵：${A.n}（${A.ty}）${A.dur?'効果'+A.dur+'秒・':''}リキャスト${A.cd}秒`}
-  if(k==='G'){const L=LEGS[id];return rankBar(LEGS,id,'hp','HP '+fmt(L.hp))+rankBar(LEGS,id,'spd','速度 '+kmh(L.spd))+rankBar(LEGS,id,'cap','適正積載 '+L.cap)+`${L.ab.n}　${L.ab.dur?'効果'+L.ab.dur+'秒・':''}${L.ab.toggle?'ON/OFF切替・解除後':''}リキャスト${L.ab.cd}秒`}
+  if(k==='G'){const L=LEGS[id];return rankBar(LEGS,id,'hp','HP '+fmt(L.hp))+rankBar(LEGS,id,'spd','速度 '+kmh(L.spd))+rankBar(LEGS,id,'cap','適正積載 '+L.cap)+`${L.ab.n}　${L.ab.dur?'効果'+L.ab.dur+'秒・':''}${L.ab.toggle?'ON/OFF切替・解除後':''}${LEG_CXL[id]?'もう一度押すと途中で解除（使わなかった分リキャストが短くなる）・':''}リキャスト${L.ab.cd}秒`}
   if(k==='A')return `重量 ${ABIL[id].wt}　リキャスト ${ABIL[id].cd}秒`;
   const W=WP[id],wt=`重量 ${W.wt}　${W.am?'弾種 '+W.am+'　':''}${W.fo?'威力減衰 '+Math.round(W.fo[0]*M_SCALE)+'m〜'+Math.round(W.fo[1]*M_SCALE)+'m（最低'+Math.round(W.fo[2]*100)+'%）　':''}${W.tr?'腕旋回 '+W.tr+'°/秒　':''}`;if(W.kind==='harpoon')return wt+`威力 ${dN(W.dmg)}・戻り${dN(W.dmg*.6)}（貫通）　射程${Math.round(W.range*M_SCALE)}m`;if(W.cannon)return wt+`威力 ${dN(W.dmg)}（範囲爆発）　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='gun')return wt+`火力 ${dN(W.rate*W.dmg*(W.pel||1)*(W.burst||1))}${W.rmax?'→'+dN(W.rmax*W.dmg):''}/秒　装弾 ${W.mag}　リロード ${W.rl}秒`;if(W.kind==='beam')return wt+`照射 最大${W.maxT}秒　${dN(W.dps)}/秒　貫通`;if(W.kind==='saw')return wt+`${dN(W.dps)}/秒　近接（範囲${Math.round(W.range*M_SCALE)}m）`;if(W.kind==='laser')return wt+`${dN(W.dps)}/秒　溶解で被ダメ最大+60%　連続${W.heatT}秒`;if(W.kind==='flame')return wt+`${dN(W.dps)}/秒＋炎上${dN(W.burn)}/秒　燃料${W.fuelT}秒　射程${Math.round(W.range*M_SCALE)}m`;if(W.kind==='tesla')return wt+`${dN(W.dmg)}×最大${W.chain+1}体連鎖　射程${Math.round(W.range*M_SCALE)}m`;return wt+`正面ダメージ ${W.cut*100}%カット`}
 function rankBar(src,id,key,label,low){const ids=Object.keys(src),vals=ids.map(k=>src[k][key]),v=src[id][key],sorted=[...vals].sort((a,b)=>low?a-b:b-a),r=sorted.indexOf(v)+1,mn=Math.min(...vals),mx=Math.max(...vals);let f=(v-mn)/((mx-mn)||1);if(low)f=1-f;
@@ -8758,22 +8758,23 @@ function rollMove(dt,mvx,mvz,il,spd){if(P.rh==null)P.rh=camYaw;const ad=(a,b)=>{
 function useLeg(){
   const A=LEGS[cfg.G].ab,st=AB.leg;if((state!=='play'&&state!=='demo')||P.stun>0)return;
   if(cfg.G==='rev'&&P.jmp){if(P.slam||P.vy>1.5)return;P.slam=1;P.vy=-52;P.vel.multiplyScalar(.3);play('dash',{v:.9,rate:.7});play('thrust',{v:.6,rate:.75});shake=Math.max(shake,.2);return}
-  /* Tackle: a second press ends the charge early; the recast is cut by the share of the charge left unused */
-  if(cfg.G==='tank'&&st.act>0){if((st.lock||0)>now)return;const used=1-st.act/(st.full||A.dur);st.act=0;st.cd=Math.max(1.5,A.cd*U.cd*used);SFX.clank(false);return}
+  /* timed abilities (Tackle, Flight, Gallop, Prowl, Full Throttle): a second press ends it early; the recast is cut by the share left unused (at least 1.5 s) */
+  if(LEG_CXL[cfg.G]&&st.act>0){if((st.lock||0)>now)return;const used=1-st.act/(st.full||A.dur);st.act=0;st.cd=Math.max(1.5,A.cd*U.cd*used);if(cfg.G==='tank')SFX.clank(false);else play('servo',{v:.7,rate:.9});return}
   if(cfg.G==='spider'){if(!P.anc&&st.cd>0)return}else{if(st.ch==null)st.ch=legStock();if(st.ch<=0||(st.lock||0)>now)return}
   if(cfg.G==='bip'){P.dash=.45*(U.thr?1.4:1);P.dashDir.copy(P.last);play('dash',{v:1});shake=Math.max(shake,.25);for(let k=0;k<6;k++)puff(tv.set(P.pos.x+(rnd()-.5)*2,.4,P.pos.z+(rnd()-.5)*2),.9,0x6a5a48,.3)}
   else if(cfg.G==='tank'){st.act=st.full=A.dur;P.thp=tkCap();SFX.thrust(false)}
   else if(cfg.G==='spider'){if(P.anc===2){P.anc=3;P.ancT=0;play('unlock',{v:.85})}else if(!P.anc){P.anc=1;P.ancT=0;P.vel.set(0,0,0);play('hydra',{v:.8})}return}
-  else if(cfg.G==='horse'){st.act=A.dur+(U.gal?1.5:0);SFX.thrust(false);play('roar',{v:.5,rate:1.6});play('dash',{v:.6,rate:.8});shake=Math.max(shake,.25);for(let q=0;q<10;q++)puff(tv.set(P.pos.x+(rnd()-.5)*3,.4,P.pos.z+(rnd()-.5)*3),1+rnd(),0x8a7a68,1.2)}
+  else if(cfg.G==='horse'){st.act=st.full=A.dur+(U.gal?1.5:0);SFX.thrust(false);play('roar',{v:.5,rate:1.6});play('dash',{v:.6,rate:.8});shake=Math.max(shake,.25);for(let q=0;q<10;q++)puff(tv.set(P.pos.x+(rnd()-.5)*3,.4,P.pos.z+(rnd()-.5)*3),1+rnd(),0x8a7a68,1.2)}
   else if(cfg.G==='hvt'){st.act=A.dur;P.hvD=(P.hvD||0)+1;const L=LEGS.hvt;P.vel.set(P.last.x,0,P.last.z).multiplyScalar(L.spd*3.1*(1+(IMPT.acc||0)));P.hvH=Math.atan2(P.last.x,P.last.z);SFX.thrust(true);play('dash',{v:.8,rate:.8});shake=Math.max(shake,.25)}
-  else if(cfg.G==='rex'){st.act=A.dur;play('servo',{v:.8,rate:.8});play('dash',{v:.5,rate:1.2})}
+  else if(cfg.G==='rex'){st.act=st.full=A.dur;play('servo',{v:.8,rate:.8});play('dash',{v:.5,rate:1.2})}
   else if(cfg.G==='skate'){P.skO=!P.skO;play('servo',{v:.9,rate:P.skO?.75:.95});play('hydra',{v:.5,rate:P.skO?1.2:1.4})}
   else if(cfg.G==='uni'){st.act=A.dur;P.unD=(P.unD||0)+1;P.rh=Math.atan2(P.last.x,P.last.z);play('dash',{v:.8,rate:1.1});SFX.thrust(false);shake=Math.max(shake,.2)}
-  else if(cfg.G==='roll'){st.act=A.dur;SFX.thrust(false);play('roar',{v:.4,rate:.7});shake=Math.max(shake,.3)}
-  else if(cfg.G==='drone'){st.act=A.dur+(U.dfl||0)*3;SFX.thrust(true)}
+  else if(cfg.G==='roll'){st.act=st.full=A.dur;SFX.thrust(false);play('roar',{v:.4,rate:.7});shake=Math.max(shake,.3)}
+  else if(cfg.G==='drone'){st.act=st.full=A.dur+(U.dfl||0)*3;SFX.thrust(true)}
   else{if(P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05||P.jc>0)return;if(QK_ON()){/* Quake: crouch hard first, then spring */P.jc=JC_T;play('servo',{v:.8,rate:.7})}else revLaunch()}
   st.ch--;st.lock=now+.35;if(st.ch<=0){st.ch=0;st.cd=A.cd/(cfg.G==='bip'?abLG():1)*U.cd*(cfg.G==='hvt'&&U.hvb?.65:1)}
 }
+const LEG_CXL={tank:1,drone:1,horse:1,rex:1,roll:1};
 const legStock=()=>1+((cfg.G==='bip'||cfg.G==='rev')?(U.stk||0):0);
 // ===== マルチロックオン（Swarm と Hailstorm）：最大ロック数＝残弾数（Hailstormは発射数）。ロックしていないと撃てない =====
 const LOCKT=.8,LKS={};let locks=[],lkStep=0;const lkEls=[];
