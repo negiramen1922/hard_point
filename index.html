@@ -4167,8 +4167,8 @@ function makeOoSnip(){const q=makeSculpt('ooullr',6.4,'ullr',0);if(!q)return nul
    glowing orb); every piece follows the head's path like a train, so it can curl. Only the tail orb takes damage: e.m is the orb (its hit
    sphere), the body is a wall that stops shots (cnBlock) and the player (cnPush). It arcs in, circles the player while the ring tightens,
    squeezes once the ring is closed (DANGER), then lies still for a while (CHANCE). Jump over the body or run out before it closes */
-let CN_ON=0;const CN_RL=9,CN_RH=5,CN_BW=.55,CN_BL=.4,CN_SC=18,CN_MID=26,CN_HL=.28,CN_ML=.142,CN_TL=.3,CN_L=(CN_HL+CN_MID*CN_ML+CN_TL)*CN_SC,CN_ORB=[0,.04,-.86],CN_MIN=12,CN_V=13,CN_TW=5.3,CN_DIE=[];let CN_G=null;
-/* the model's 12 pieces (head, 10 rings, tail); the game strings CN_MID rings (the 10 repeated) between head and tail, so it is about 82 m long */
+let CN_ON=0;const CN_RL=9,CN_RH=5,CN_BW=.55,CN_BL=.4,CN_SC=16.5,CN_MID=32,CN_HL=.28,CN_ML=.142,CN_TL=.3,CN_L=(CN_HL+CN_MID*CN_ML+CN_TL)*CN_SC,CN_ORB=[0,.04,-.86],CN_MIN=12,CN_V=13,CN_TW=5.3,CN_DIE=[];let CN_G=null;
+/* the model's 12 pieces (head, 10 rings, tail); the game strings CN_MID rings (the 10 repeated) between head and tail, so it is about 85 m long; 32 rings give 21 pairs of legs with the head and tail (the user, 2026-12-19; was 26 rings, 17 pairs, scale 18) */
 function cnGeo(){if(CN_G)return CN_G;const g=meshData('oocenti');if(!g)return null;const pa=g.attributes.position.array,ix=g.index.array,B=[],N=12;
   for(let k=0;k<N;k++)B.push([]);const zb=z=>z>.72?0:z<-.7?N-1:1+Math.min(N-3,Math.floor((.72-z)/(1.42/(N-2))));
   for(let t=0;t<ix.length;t+=3){const z=(pa[ix[t]*3+2]+pa[ix[t+1]*3+2]+pa[ix[t+2]*3+2])/3;B[zb(z)].push(ix[t],ix[t+1],ix[t+2])}
