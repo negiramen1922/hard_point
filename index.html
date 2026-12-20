@@ -5336,13 +5336,13 @@ const OO_ON=()=>!(WIP.oomono&&!window.HP_TEST),OO_T={G:'guard',N:'sniper',M:'mor
 /* HUD: a name tag with an HP bar over each big one on screen, an arrow at the screen edge for those off it */
 const _oov=new V();let ooEls=[];
 /* the thief's tag: what it is doing, and while digesting a gold bar of the time left */
-function gvLabel(e){const n=e.gv?e.gv.length:0;if(e.gs==='eat')return `<u>金コア×${n} 消化中</u><s><b style="width:${Math.max(0,(1-e.gt/e.gT)*100).toFixed(1)}%"></b></s>`;return n?`<u>金コア×${n} 取った！${n>=gvMax()?'（満タン）':''}</u>`:'<u class="e">金コアを狙っている</u>'}
-function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>(e.oo||e.hv||e.type==='gullv')&&!(e.mat>0)&&e.hp>0);while(ooEls.length<L.length*3){const t=document.createElement('div');H.appendChild(t);ooEls.push(t)}
+function gvLabel(e){const n=e.gv?e.gv.length:0;if(e.gs==='eat')return `<u>金コア×${n} 消化中</u><s><b style="width:${Math.max(0,(1-e.gt/e.gT)*100).toFixed(1)}%"></b></s>`;return n?`<u>金コア×${n} を捕食した！${n>=gvMax()?'（満タン）':''}</u>`:'<u class="e">金コアを捕食しようとしている</u>'}
+function ooHud(){const H=$('ooHud');if(!H)return;/* name tags for the オオモノ only (the user, 2026-12-20): JUGGERNAUT has the plain bar and no name; the thief the plain bar and a line on what it is doing (no name, no second bar) */const L=enemies.filter(e=>(e.oo||e.type==='gullv')&&!(e.mat>0)&&e.hp>0);while(ooEls.length<L.length*3){const t=document.createElement('div');H.appendChild(t);ooEls.push(t)}
   let n=0;const W=innerWidth,Hh=innerHeight;for(const e of L){const p=e.m.position;if(e.hTop==null){const b=new THREE.Box3().setFromObject(e.m);e.hTop=b.isEmpty()?e.y:b.max.y-p.y}_oov.set(p.x,p.y,p.z).project(cam);const vis=_oov.z<1&&Math.abs(_oov.x)<1&&Math.abs(_oov.y)<1;_oov.set(p.x,p.y+Math.min(e.hTop,9)+1,p.z).project(cam);const bh=_oov.z>1;let x=(_oov.x+1)/2*W,y=(1-_oov.y)/2*Hh;/* the body is on screen: keep the tag on screen too (tall or high-flying ones used to put it above the top edge) */if(vis&&!bh)y=Math.max(y,40);
-    if(!bh&&x>20&&x<W-20&&y>30&&y<Hh-20){const t=ooEls[n++];t.className=e.type==='gullv'?'ooT gv':'ooT';t.style.left=x+'px';t.style.top=y+'px';t.innerHTML=`${eName(e)}${e.type==='gullv'?gvLabel(e):''}<i><b style="width:${Math.max(0,e.hp/e.max*100).toFixed(1)}%"></b></i>`;t.style.transform='';continue}
+    if(!bh&&x>20&&x<W-20&&y>30&&y<Hh-20){const t=ooEls[n++];t.className=e.type==='gullv'?'ooT gv':'ooT';t.style.left=x+'px';t.style.top=y+'px';t.innerHTML=e.type==='gullv'?gvLabel(e):`${eName(e)}<i><b style="width:${Math.max(0,e.hp/e.max*100).toFixed(1)}%"></b></i>`;t.style.transform=e.type==='gullv'?'translate(-50%,-100%) translateY(-12px)':'';continue}
     let dx=x-W/2,dy=y-Hh/2;if(bh){dx=-dx;dy=-dy}const a=Math.atan2(dy,dx),m=34,k=Math.min((W/2-m)/Math.abs(Math.cos(a)||1e-6),(Hh/2-m*2)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*k,ay=Hh/2+Math.sin(a)*k;
     const A=ooEls[n++];A.className=e.type==='gullv'?'ooA gv':'ooA';A.innerHTML='';A.style.left=ax+'px';A.style.top=ay+'px';A.style.transform=`rotate(${a}rad)`;
-    const T=ooEls[n++];T.className=e.type==='gullv'?'ooL gv':'ooL';T.style.left=(ax-Math.cos(a)*30)+'px';T.style.top=(ay-Math.sin(a)*22)+'px';T.style.transform='translate(-50%,-50%)';T.textContent=eName(e)}
+    const T=ooEls[n++];T.className=e.type==='gullv'?'ooL gv':'ooL';T.style.left=(ax-Math.cos(a)*30)+'px';T.style.top=(ay-Math.sin(a)*22)+'px';T.style.transform='translate(-50%,-50%)';T.textContent=e.type==='gullv'?'金コア':eName(e)}
   for(let i=0;i<ooEls.length;i++)ooEls[i].style.display=i<n?'':'none'}
 /* JUGGERNAUT (DEAD CITY 2, test): the big, slow, tough one above MEGATON (BOMBER = the small swarm, MEGATON = the middle, this = the wall at the front of the pack); 1.6x the size, 4x the HP (1000), half the speed; the same fuse and blast as MEGATON (the user, 2026-12-20) */
 function makeHeavyB(e){if(!e)return;e.hv=1;const k=1.6;for(const c of e.m.children){c.scale.multiplyScalar(k);c.position.multiplyScalar(k)}e.y*=k;e.m.position.y=e.y;e.r*=k;e.hp*=4;e.max*=4;e.spd*=.5;e.hTop=null}
@@ -9867,7 +9867,7 @@ function hudUpdate(){
   const boss=enemies.find(e=>e.type==='boss');$('bossW').classList.toggle('hide',!boss);if(boss){const f=Math.max(0,boss.hp/boss.max),fin=(boss.phs||0)>=2;$('bossB').style.width=Math.min(100,(fin&&boss.fin0?(boss.fthr||.2)*boss.hp/boss.fin0:f)*100)+'%';$('bossW').classList.toggle('fin',fin);$('bossW').classList.toggle('heal',!!boss.healing);{const g=boss.gbar;$('bossG').classList.toggle('hide',g==null);if(g!=null){$('bossG').classList.toggle('brk',g<0);if(g>=0)$('bossGi').style.width=(g*100).toFixed(1)+'%'}}const nm=eName(boss)+(fin?'  —  FINAL':boss.phs?'  —  PHASE 2':'');if($('bossN').textContent!==nm)$('bossN').textContent=nm}
   $('hurt').style.opacity=hurtT>0&&SET.hurt?.8:0;
   const W=innerWidth,H=innerHeight,cx=W/2,cy=H/2;let ii=0,hi=0,mi=0;
-  for(const e of enemies){if(e.hid||e.oo||e.hv)continue;/* the big ones (オオモノ, JUGGERNAUT) have their own tag, HP bar and arrow (ooHud) */
+  for(const e of enemies){if(e.hid||e.oo)continue;/* the big ones (オオモノ) have their own tag, HP bar and arrow (ooHud) */
     const d=e.m.position.distanceTo(P.pos);
     tv.copy(e.m.position);tv.y+=e.r+.8;tv.project(cam);
     if(tv.z<1&&Math.abs(tv.x)<.98&&Math.abs(tv.y)<.98){
