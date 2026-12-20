@@ -3646,11 +3646,15 @@ const DEF=[
  /* barrier hit: the old 'ピィン' plus crackle and a buzzing 'ヴォン' (sci-fi deflector) */['bhit',2,1,(c,o)=>{const b=chain(c,o,1.6,1,.3,7000),t=.004;eO(c,b,t,{f:1500,f1:1100,v:.3,d:.25});eO(c,b,t,{f:2250,f1:1650,v:.14,d:.2});eN(c,b,t,{type:'highpass',f:5000,v:.5,d:.02});
    for(let k=0;k<12;k++)eN(c,b,t+rnd()*.12,{f:2500+rnd()*4500,q:4,v:.15+rnd()*.2,d:.002+rnd()*.006});sHum(c,b,t,{f:120,f1:95,fd:.25,v:.3,a:.01,h:.06,d:.1,lp:2200})}],
  /* a core picked up: a bright two-note chime with a little shimmer (the pitch climbs when several are picked up in a row) */
- ['coreGet',2,.6,(c,o)=>{/* small core: a soft low 'ポン' (was 1.3k→2k Hz triangles with 4k overtones: shrill and tiring when dozens come in, 2026-12-20) */const b=chain(c,o,1,.6,.12,3500),t=.004;eO(c,b,t,{f:660,v:.4,d:.07,h:.01});eO(c,b,t+.05,{f:990,v:.32,d:.14,h:.02});eO(c,b,t+.05,{type:'triangle',f:495,v:.12,d:.12})}],
- ['goldGet',2,1.2,(c,o)=>{/* gold core picked up: a heavy 'ゴトッ' and a bright major chord ring 'キラーン' */const b=chain(c,o,1.1,1.2,.22,6000,sES),t=.004;eO(c,b,t,{f:170,f1:85,v:.55,d:.09});eN(c,b,t,{buf:bB,type:'lowpass',f:700,v:.45,d:.04});modal(c,b,t,520*vr(.03),.12,.18,[1,1.48,2.31]);
-   [784,988,1175,1568].forEach((f,k)=>{eO(c,b,t+.04+k*.035,{type:'triangle',f,v:.22,d:.45,h:.03});eO(c,b,t+.04+k*.035,{f:f*2,v:.05,d:.25})});eN(c,b,t+.04,{f:7000,q:3,v:.08,a:.01,d:.3})}],
- ['goldIn',2,.9,(c,o)=>{/* gold core landing in the transfer funnel: a mechanical 'ガコン' with a suck of air, then a warm two-note chime (each one plays a little higher) */const b=chain(c,o,1.2,.9,.16,5000),t=.004;sClunk(c,b,t,.9);eN(c,b,t,{f:900,f1:2400,fd:.12,q:1.2,v:.25,a:.03,d:.1});
-   eO(c,b,t+.06,{type:'triangle',f:587,v:.3,d:.12,h:.02});eO(c,b,t+.14,{type:'triangle',f:880,v:.34,d:.35,h:.05});eO(c,b,t+.14,{f:1760,v:.06,d:.2})}],
+ ['coreGet',2,.45,(c,o)=>{/* small core: absorbed into the machine — a short soft energy 'シュン' sucked downward with a low body (no bell tones: the user found them shrill and AI-ish, 2026-12-20) */const b=chain(c,o,1.4,.5,.08,4000),t=.003;
+   eN(c,b,t,{f:3800,f1:900,fd:.09,q:2.5,v:.35,a:.006,d:.07});eO(c,b,t,{type:'sawtooth',f:420,f1:160,fd:.08,v:.07,a:.004,d:.06});eO(c,b,t,{f:220,f1:110,fd:.08,v:.35,a:.004,d:.07})}],
+ ['goldGet',2,1,(c,o)=>{/* gold core taken in: a magnetic pull 'ヒュイッ' rising into a heavy servo clamp 'ガシュン', a sub thump and a short charged hum as it locks into the rack */const b=chain(c,o,1.6,1,.16,5000),t=.003;
+   eN(c,b,t,{f:500,f1:4200,fd:.13,q:3,v:.45,a:.05,d:.04});rmod(c,b,t,{f:300,f1:1400,fd:.13,m:57,m1:180,v:.16,a:.06,d:.05});
+   const k=t+.14;sSlam(c,b,k,.75,1450);eO(c,b,k,{f:95,f1:42,v:.75,d:.16});eN(c,b,k,{type:'highpass',f:2500,f1:6000,fd:.18,v:.22,a:.002,d:.12});
+   sHum(c,b,k+.03,{f:72,f1:110,fd:.25,v:.22,lp:900,a:.01,h:.12,d:.15});rmod(c,b,k+.03,{f:880,m:120,v:.07,a:.01,h:.08,d:.12})}],
+ ['goldIn',2,.8,(c,o)=>{/* gold core landing in the transfer funnel: a pneumatic 'プシュッ', a latch 'ガコッ' and a short digital confirm (pitched up per core by the caller) */const b=chain(c,o,1.4,.8,.14,5000),t=.003;
+   eN(c,b,t,{type:'highpass',f:2200,f1:5000,fd:.1,v:.35,a:.004,d:.09});sClunk(c,b,t+.03,1);eO(c,b,t+.03,{f:120,f1:60,v:.5,d:.07});
+   rmod(c,b,t+.09,{type:'square',f:660,m:330,v:.06,a:.002,d:.04});rmod(c,b,t+.15,{type:'square',f:990,m:495,v:.06,a:.002,h:.04,d:.06})}],
  /* an alien killed (one sound for the whole death, in place of the blast): the shell cracks, the body bursts wet with a low thump, a few splatters land */
  ['gusha',3,1.4,(c,o)=>{const b=chain(c,o,1.5,.7,.12,5200),t=.004;
    eN(c,b,t,{f:2600,f1:700,fd:.08,q:1.4,v:.6,d:.09});for(const k of[.012,.03,.05])eN(c,b,t+k,{f:1700+k*14000,q:6,v:.2,d:.025});
@@ -6546,7 +6550,7 @@ function prewarm(){try{swarmInit();if(!PREW.length){let g=null;for(const k in ME
   for(const k in MESH){const g=MESH[k];if(g&&g.userData){up(g.userData.map);up(g.userData.em)}}for(const k in WPT){const m=WPT[k];if(m){up(m.map);up(m.emissiveMap)}}}catch(e){}}
 /* the creature models are turned into meshes the first time one spawns (tens of ms each): do it beforehand, behind the sortie loading screen
    (not in the hangar, which must stay smooth). Only what is not built yet, so after the first sortie there is nothing left to wait for */
-let PW_BUSY=0;const PW_HB=['mjo','dri','kol','ran','aeg','bal','nag','sko','hru','sur'];
+let PW_BUSY=0;const PW_HB=['mjo','dri','kol','ran','aeg','bal','nag','sko','hru','sur','gullv2'];
 function prewarmIds(){const a=Object.keys(MD).filter(id=>!id.startsWith('w_')&&MESH[id]===undefined);for(const h of PW_HB)if(MD['w_'+h]&&MD['w_'+h].parts&&!WGC[h+'|'+Object.keys(MD['w_'+h].parts)[0]])a.push('hb:'+h);return a}
 const PWP={n:0,t:0,map:0,snd:0};async function prewarmRun(){const ids=prewarmIds();PWP.n=0;PWP.t=ids.length;ldProg();let t0=performance.now();for(const id of ids){PWP.n++;try{if(id.startsWith('hb:')){const h=id.slice(3);for(const nm in MD['w_'+h].parts)wpGeo(h,nm);wpMat(h)}else meshData(id)}catch(e){}
     if(performance.now()-t0>30){ldProg();await new Promise(r=>setTimeout(r,0));t0=performance.now()}/* let the loading screen keep moving */}PWP.t=0;
@@ -6686,6 +6690,7 @@ function gvGulp(e,dt){const X=e.ex,G=e.gp;G.t+=dt;const t=G.t;
     const u=Math.min(1,(t-GV_COVER)/(GV_GULP-GV_COVER)),f=u*(_gvB.length-1),i=Math.min(_gvB.length-2,f|0);const B=X.v2?_gvB2:_gvB;X.lump.visible=u<1;X.lump.position.lerpVectors(B[i],B[i+1],f-i);if(X.v2)X.mdl.rotation.x=.06*Math.sin(Math.PI*u);X.lump.scale.setScalar(.3*(1+.3*Math.sin(Math.PI*u)))}
   if(t>=GV_GULP){X.lump.visible=false;if(X.v2)X.mdl.rotation.x=0;X.hd.rotation.x=0;X.hd.position.z=1.05;X.hd.scale.set(1,1,1);e.gv.push(G.v);e.gp=null;e.pop=.35;for(let k=0;k<6;k++)spark(gvSackPos(e,t3),2,5);play('blip',{...sp(e.m.position,.6),rate:.55});
     if(e.gv.length===1)toast('金コア泥棒に金コアを飲み込まれた！ 消化される前に倒して');e.gw=GV_GRAB}}
+const _gvT=new V();/* gvTick's own scratch vector (tv is the walkers' heading, used after the type ticks) */
 function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e.wy=0;e.hTop=X.v2?4.4:5.6/* the tag sits over the sack, not the (hidden) light pillar */;e.fp=0}
   const n=e.gv.length;if(e.pop>0)e.pop-=dt;const pk=1+(e.pop>0?Math.sin(e.pop/.35*Math.PI)*.25:0),mk=e.gs==='eat'?1+Math.sin(now*9)*.06:1;if(X.v2){/* flat when empty, full and round at 3 */const f=Math.min(1,n/3);X.sack.scale.set((.95+.05*f)*pk*mk,(.25+.75*f)*pk*mk,pk);/* the base always covers the back; it swells upward */for(let k=0;k<X.cores.length;k++)X.cores[k].visible=k<n}else{X.sack.scale.setScalar((n?.85*(1+.18*Math.min(4,n))*mk:.6)*pk);X.sack.material=n?goldM:GV_DIM}X.pil.visible=n>0;
   const ox=p.x,oz=p.z;
@@ -6697,7 +6702,10 @@ function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e
     if(e.gv.length>=gvMax()&&e.gw>0)e.gw=.01;/* full: straight to digesting */
     if(e.gw>0){e.gw-=dt;if(e.gw<=0&&e.gv.length){e.gs='eat';e.gt=0;e.gT=GV_EAT+(e.gv.length-1)*GV_EAT2}}
     if(e.gs!=='eat'){let tg=null,bd=1e9;if(e.gv.length<gvMax())for(const o of scraps){if(!o.on||!o.gold||o.mag)continue;const dd=Math.hypot(o.g.position.x-p.x,o.g.position.z-p.z);if(e.gw>0&&dd>10)continue;/* after a swallow: only ones close by (the cores scatter 3–9 m when they drop) */if(dd<bd){bd=dd;tg=o}}
-      if(tg){/* the mouth is about 2.6 m ahead of its middle: it stops with the core just in front of it */const dx=tg.g.position.x-p.x,dz=tg.g.position.z-p.z,dl=Math.hypot(dx,dz)||1;e.wy=Math.atan2(dx,dz);if(dl>2.8){p.x+=dx/dl*e.spd*dt;p.z+=dz/dl*e.spd*dt}
+      if(tg){/* the mouth is about 2.6 m ahead of its middle: it stops with the core just in front of it */let dx=tg.g.position.x-p.x,dz=tg.g.position.z-p.z,dl=Math.hypot(dx,dz)||1;
+        /* on its way in from the edge: next waypoint of its route (dropped once reached; given up if it goes for another core) */if(e.gpath&&e.gpath.length&&tg===e.gtg&&dl>10){let w=e.gpath[0];while(e.gpath.length&&Math.hypot(w[0]-p.x,w[1]-p.z)<3.5){e.gpath.shift();w=e.gpath[0]}if(w){const wl=Math.hypot(w[0]-p.x,w[1]-p.z)||1;dx=(w[0]-p.x)/wl*dl;dz=(w[1]-p.z)/wl*dl}}else e.gpath=null;e.wy=Math.atan2(dx,dz);if(dl>2.8){/* coming in from the edge: it hurries while far off */const sp=e.spd*(dl>35?2.2:1);let ux=dx/dl,uz=dz/dl;/* steer round buildings (coming in from the edge it used to get stuck on the first wall): look 5 m ahead, turn to the side it picked until the way is clear */
+          if(nearSolid(_gvT.set(p.x+ux*6,1,p.z+uz*6),e.r*.8)){const s0=e.avS||(e.avS=rnd()<.5?1:-1);let ok=0;for(const s of[s0,-s0])for(let k=1;k<=8&&!ok;k++){const a=Math.atan2(ux,uz)+s*k*.35,vx=Math.sin(a),vz=Math.cos(a);if(!nearSolid(_gvT.set(p.x+vx*6,1,p.z+vz*6),e.r*.8)){ux=vx;uz=vz;ok=1;e.avS=s;e.avT=1.5}}}else if((e.avT=(e.avT||0)-dt)<=0)e.avS=0;/* keeps to the side it picked for a while (it used to swap sides each time and pace along one wall) */
+          p.x+=ux*sp*dt;p.z+=uz*sp*dt;e.wy=Math.atan2(ux,uz)}
         else if(tg.g.position.y<2.4&&Math.abs(((e.m.rotation.y-e.wy)%TAU+TAU*1.5)%TAU-Math.PI)<.5){tg.on=false;tg.g.visible=false;X.body.updateMatrixWorld(true);e.gp={t:0,v:tg.val,a:X.body.worldToLocal(_gvA.copy(tg.g.position)).clone()};e.gw=0}}
       else if(e.gv.length)e.gw=Math.min(e.gw||0,.01);
       else{/* nothing to take: hang about at a distance from the player, waiting for the next drop */const dx=P.pos.x-p.x,dz=P.pos.z-p.z,dl=Math.hypot(dx,dz)||1,k=dl>16?1:dl<10?-1:0;if(k){p.x+=dx/dl*e.spd*.6*k*dt;p.z+=dz/dl*e.spd*.6*k*dt}e.wy=Math.atan2(dx,dz)}}}
@@ -6705,10 +6713,18 @@ function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e
   if(X.v2&&!e.gp){const a=Math.min(1,mv/4),w=Math.sin(e.fp*2.2);X.mdl.scale.set(1-w*.025*a,1+w*.03*a,1+w*.04*a)}for(let k=0;k<X.foot.length;k++){const w=Math.sin(e.fp*2.2-k*1.15),a=Math.min(1,mv/4);const f=X.foot[k];f.position.y=.3+w*.05*a;f.scale.z=.6*(1+w*.15*a)}}
 function gvDrop(e){if(e.gp&&e.gv){e.gv.push(e.gp.v);e.gp=null}if(!e.gv||!e.gv.length)return;const p=e.m.position,n=e.gv.length;if(!(BETA&&BETA.end)){e.gv.forEach((v,k)=>gvGold(p.x,p.z,v,k,n));toast(`金コア ×${n} を取り返した！`);play('chak',{v:.9,rate:1.2})}e.gv.length=0}
 function gvSpawn(){let g=null,bd=1e9;for(const o of scraps){if(!o.on||!o.gold||o.mag)continue;const d=Math.hypot(o.g.position.x-P.pos.x,o.g.position.z-P.pos.z);if(d<bd){bd=d;g=o}}if(!g)return false;
-  const gp=g.g.position;let dx=gp.x-P.pos.x,dz=gp.z-P.pos.z,dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;let pos=null;
-  for(let k=0;k<12&&!pos;k++){const a=Math.atan2(dx,dz)+(k?(k%2?1:-1)*Math.ceil(k/2)*.35:0),x=gp.x+Math.sin(a)*26,z=gp.z+Math.cos(a)*26;if(Math.hypot(x,z)<ARENA-8&&!inBld(tv.set(x,1,z),3)&&Math.hypot(x-P.pos.x,z-P.pos.z)>18)pos=new V(x,0,z)}
-  if(!pos)return false;spawn('gullv',pos);for(let k=0;k<8;k++)puff(t3.set(pos.x+(rnd()-.5)*3,.6,pos.z+(rnd()-.5)*3),1.4,0x6a5a48,1.4);
-  if(!BETA.gvSay){BETA.gvSay=1;mimi('金コア泥棒！ 消化される前に倒して')}return true}
+  /* it crawls in from the edge of the map (the side the core is on, away from the player) instead of popping up next to the core (the user, 2026-12-20) */
+  /* it crawls in from the edge of the map along a route found once here (a 4 m grid, breadth-first out from the core round buildings and props) instead of popping up next to the core (the user, 2026-12-20) */
+  const gp=g.g.position,a0=Math.hypot(gp.x,gp.z)>15?Math.atan2(gp.x,gp.z):Math.atan2(gp.x-P.pos.x,gp.z-P.pos.z),C=4,N=Math.ceil(ARENA*2/C),ix=x=>Math.max(0,Math.min(N-1,Math.floor((x+ARENA)/C))),cx=i=>-ARENA+(i+.5)*C;
+  const blk=new Uint8Array(N*N),par=new Int32Array(N*N).fill(-1);for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(Math.hypot(cx(i),cx(j))>ARENA-6)blk[j*N+i]=1;
+  /* buildings and props drawn into the grid (widened 3 m); testing every cell against every box took ~30 ms */for(const L of[blds,props])for(const o of L){if((L===props&&!o.alive)||o.h<=.8)continue;const i0=ix(o.x-o.hw-3),i1=ix(o.x+o.hw+3),j0=ix(o.z-o.hd-3),j1=ix(o.z+o.hd+3);for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)blk[j*N+i]=1}
+  const s0=ix(gp.z)*N+ix(gp.x);blk[s0]=0;par[s0]=s0;const Q=[s0];let best=-1,bs=-1e9;
+  for(let h=0;h<Q.length;h++){const c=Q[h],i=c%N,j=(c/N)|0,x=cx(i),z=cx(j),r=Math.hypot(x,z);
+    if(r>ARENA*.7&&Math.hypot(x-P.pos.x,z-P.pos.z)>40){let da=Math.atan2(x,z)-a0;da=Math.abs(Math.atan2(Math.sin(da),Math.cos(da)));const sc=r-da*30;if(sc>bs){bs=sc;best=c}}
+    for(const [di,dj] of[[1,0],[-1,0],[0,1],[0,-1]]){const ni=i+di,nj=j+dj;if(ni<0||nj<0||ni>=N||nj>=N)continue;const n=nj*N+ni;if(blk[n]||par[n]>=0)continue;par[n]=c;Q.push(n)}}
+  let pos=null,path=null;if(best>=0){pos=new V(cx(best%N),0,cx((best/N)|0));path=[];for(let c=par[best];c!==s0;c=par[c])path.push([cx(c%N),cx((c/N)|0)]);/* thin it: one waypoint every 3 cells */path=path.filter((_,k)=>k%3===2)}
+  if(!pos)return false;spawn('gullv',pos);{const e=enemies[enemies.length-1];if(e&&e.type==='gullv'){e.gpath=path;e.gtg=g}}
+  if(!BETA.gvSay){BETA.gvSay=1;mimi('金コア泥棒！ 金コアを狙って這ってきます')}return true}
 function gvBeta(dt){const B=BETA;if(B.end)return;B.gvT=(B.gvT||0)+dt;if(B.gvT<GV_CD)return;let nG=0;for(const e of enemies)if(e.type==='gullv')nG++;if(nG>=gvCap())return;if(scraps.some(o=>o.on&&o.gold&&!o.mag)&&gvSpawn())B.gvT=0}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);gvBeta(dt);
   if(!B.end){B.t+=dt;
@@ -6854,7 +6870,7 @@ function updateScraps(dt){xsFlyTick(dt);/* pickups are saved at most once a seco
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
   if(!cfull&&d<(o.gold?3.5:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold){if(BETA){GCY++;carryWt()}else P.runGold=(P.runGold||0)+1}}SCR_DIRTY=1;
     /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
-    if(o.gold){play('goldGet',{v:1,t:'g'});spark(p,10,7)}else if(o.core){play('coreGet',{v:.32,rate:Math.min(1.3,.92+PICK.n*.03),lim:25});spark(p,5,5)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
+    if(o.gold){play('goldGet',{v:1,t:'g'});spark(p,10,7)}else if(o.core){play('coreGet',{v:.6,rate:Math.min(1.3,.92+PICK.n*.03),lim:25});spark(p,5,5)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
 function clearScraps(){if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 /* everything an enemy (or its parts table) put straight into the scene — stun stars, beams, rings, lasers... — so none of it outlives the fight when the player leaves mid-way */
