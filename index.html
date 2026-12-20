@@ -3652,10 +3652,12 @@ const DEF=[
    eN(c,b,t,{f:500,f1:4200,fd:.13,q:3,v:.45,a:.05,d:.04});rmod(c,b,t,{f:300,f1:1400,fd:.13,m:57,m1:180,v:.16,a:.06,d:.05});
    const k=t+.14;sSlam(c,b,k,.75,1450);eO(c,b,k,{f:95,f1:42,v:.75,d:.16});eN(c,b,k,{type:'highpass',f:2500,f1:6000,fd:.18,v:.22,a:.002,d:.12});
    sHum(c,b,k+.03,{f:72,f1:110,fd:.25,v:.22,lp:900,a:.01,h:.12,d:.15});rmod(c,b,k+.03,{f:880,m:120,v:.07,a:.01,h:.08,d:.12})}],
- ['podCall',1,2.4,(c,o)=>{/* the transfer station calling the ship (1.6 s): a reactor spinning up under a rising uplink tone, data bursts climbing in pitch, then a deep 'ドゥン' as the call goes out and a long radio tail */const b=chain(c,o,1.5,1.6,.2,4500,sE1),t=.004;
-   sHum(c,b,t,{f:55,f1:110,fd:1.5,v:.22,lp:700,a:.3,h:1.1,d:.25});rmod(c,b,t,{type:'sawtooth',f:180,f1:720,fd:1.5,m:31,m1:140,v:.07,a:.4,h:1,d:.2});
-   for(let k=0;k<6;k++){const u=t+.15+k*.22;rmod(c,b,u,{type:'square',f:440*Math.pow(1.19,k),m:220*Math.pow(1.19,k),v:.045,a:.002,d:.035});eN(c,b,u,{type:'highpass',f:6000,v:.12,d:.01})}
-   const k=t+1.55;eO(c,b,k,{f:62,f1:38,v:.9,d:.45});eN(c,b,k,{buf:bB,type:'lowpass',f:420,v:.6,d:.3});eN(c,b,k,{f:1800,f1:300,fd:.6,q:1.2,v:.35,a:.01,d:.35});rmod(c,b,k,{f:1320,f1:660,fd:.7,m:90,v:.06,a:.01,h:.1,d:.4})}],
+ ['podCall',1,2.6,(c,o)=>{/* the transfer station calling the ship, as real things rather than synth tones (the rising beeps sounded generic, the user 2026-12-20): a radio key-up and squelch, a beacon fired from the station 'ガシュッ…シューッ', its pop high up, then the ship's engines answering far off, and the radio closing */const b=chain(c,o,1.3,1.8,.25,3500),t=.004,dry=chain(c,o,1.2);
+   eN(c,dry,t,{f:1800,q:1.5,v:.55,d:.03});sClick(c,dry,t,.8,2400);eN(c,dry,t+.03,{type:'highpass',f:2500,v:.22,a:.01,h:.12,d:.08});eN(c,dry,t+.03,{f:1100,q:4,v:.12,a:.01,h:.12,d:.06});
+   const L=t+.3;sClunk(c,b,L,1.1);eO(c,b,L,{f:90,f1:45,v:.6,d:.1});eN(c,b,L,{type:'highpass',f:1500,v:.5,d:.05});eN(c,b,L+.02,{f:700,f1:3200,fd:.55,q:1.4,v:.45,a:.03,h:.25,d:.25});eN(c,b,L+.02,{buf:bB,type:'lowpass',f:400,f1:1200,fd:.5,v:.3,a:.05,h:.2,d:.2});
+   const F=L+.75;eN(c,b,F,{type:'highpass',f:3000,v:.4,d:.012});eN(c,b,F,{f:1600,q:.8,v:.18,d:.05});
+   const S=L+.9;eN(c,b,S,{buf:bB,type:'lowpass',f:180,f1:650,fd:1.1,v:.55,a:.6,h:.3,d:.3});eN(c,b,S,{f:900,f1:2200,fd:1.1,q:3,v:.08,a:.7,h:.2,d:.3});
+   const E=t+2.05;eN(c,dry,E,{type:'highpass',f:2500,v:.18,a:.005,h:.06,d:.04});sClick(c,dry,E+.08,.6,2000)}],
  ['goldIn',2,.8,(c,o)=>{/* gold core landing in the transfer funnel: a pneumatic 'プシュッ', a latch 'ガコッ' and a short digital confirm (pitched up per core by the caller) */const b=chain(c,o,1.4,.8,.14,5000),t=.003;
    eN(c,b,t,{type:'highpass',f:2200,f1:5000,fd:.1,v:.35,a:.004,d:.09});sClunk(c,b,t+.03,1);eO(c,b,t+.03,{f:120,f1:60,v:.5,d:.07});
    rmod(c,b,t+.09,{type:'square',f:660,m:330,v:.06,a:.002,d:.04});rmod(c,b,t+.15,{type:'square',f:990,m:495,v:.06,a:.002,h:.04,d:.06})}],
@@ -4651,7 +4653,7 @@ function bigTick(dt){if(!toSpawn.some(t=>BIGT[t]))return;if(bigAlive()>0){BIG.t=
   const sx=Math.cos(a),sz=-Math.sin(a);ts.forEach((t,k)=>{const off=(k-(ts.length-1)/2)*9;openPortal(freeSpot(ox+sx*off,oz+sz*off,6,rnd),[t],1)});
   const es=[];for(let i=0;i<toSpawn.length&&es.length<4+ts.length*2;)if(!BIGT[toSpawn[i]])es.push(toSpawn.splice(i,1)[0]);else i++;if(es.length)openPortal(freeSpot(ox+Math.sin(a)*7,oz+Math.cos(a)*7,6,rnd),es);
   BIG.t=4;bigWarn(ts)}
-function bigWarn(ts){let c=$('bigW');if(!c){c=document.createElement('div');c.id='bigW';$('hud').appendChild(c)}ts=ts.map(t=>t.replace(/[*!]$/,''));c.innerHTML=`<b>WARNING</b>${OOW()}出現　${esc([...new Set(ts)].map(t=>OON(t)).join('・'))}${ts.length>1?` ×${ts.length}`:''}`;c.style.animation='none';void c.offsetWidth;c.style.animation='bigWa 3s ease-out forwards';play('warp',{v:.9,rate:.5});play('blip',{v:.5,rate:.6})}
+function bigWarn(ts){let c=$('bigW');if(!c){c=document.createElement('div');c.id='bigW';$('hud').appendChild(c)}ts=ts.map(t=>t.replace(/[*!]$/,''));c.innerHTML=`<b>WARNING</b>${WIP.nick?'HEAVY CLASS':OOW()+'出現'}　${esc([...new Set(ts)].map(t=>OON(t)).join('・'))}${ts.length>1?` ×${ts.length}`:''}`;c.style.animation='none';void c.offsetWidth;c.style.animation='bigWa 3s ease-out forwards';play('warp',{v:.9,rate:.5});play('blip',{v:.5,rate:.6})}
 function spawnSquad(){
   if(MAP==='canyonb'&&!demo&&toSpawn.some(t=>BIGT[t])){const bg=toSpawn.filter(t=>BIGT[t]);toSpawn=toSpawn.filter(t=>!BIGT[t]);if(toSpawn.length)spawnSquad();toSpawn.push(...bg);return}
   if(DCQ&&DCQ.length){const q=DCQ.shift(),GT=MAP==='desert'?DS_GATE:DC_GATE;let gi=DC_GO.indexOf(q.gate),G=GT[q.gate];if(q.alt){/* β: stay on the wave's side; another of its gates if the player is right by this one */const gs=[q.gate,...q.alt.filter(x=>x!==q.gate)],ok=gs.find(x=>Math.hypot(GT[x][0]-P.pos.x,GT[x][1]-P.pos.z)>=30);if(ok)G=GT[ok];if(BETA&&BETA.side!==q.side){if(BETA.side!=null)mimi('敵の来る方向が変わりました。光の柱の方に注意');BETA.side=q.side}}else for(let t=0;t<8&&Math.hypot(G[0]-P.pos.x,G[1]-P.pos.z)<30;t++){gi=(gi+1)%8;G=GT[DC_GO[gi]]}
@@ -4975,9 +4977,9 @@ function bossJump(e,p,d,dt){if(e.kind==='quad'||!e.kind)return false;
 
 // ===== STAGE 3 boss: armoured armadillo — side turrets, rolling charge, explosive leap =====
 const ENAME={gullv:'金コア泥棒',centi:'ムカデ',rockb:'イワハキ',oomole:'ケラ',shellb:'殻虫',gatd:'ガトリングドローン',fjcry:'Fjalarの結晶',oosac:'酸の爆弾',brokkr:'Brokkr',olva:'Ölvaldi',motmid:'Mótsognirの集合体',galar:'Galar',fjalar:'Fjalar',motso:'Mótsognir',andvari:'Andvari',kolga:'Kólga',drifa:'Drífa',mjoll:'Mjöll',tentacle:'NAGLFARの触手',manta:'Rán',skoll:'Skoll',logi:'Logi',dvalin:'Dvalin',drone:'Surtling',shooter:'Draugr',hound:'Garm',flyer:'Huginn',mortar:'Muspel',sniper:'Ullr',guard:'Svalinn'},BNAME={garma:'ORE JORMUNGANDR',grotti:'GRÓTTI',colossus:'SWARM COLOSSUS',quad:'FENRIR',spider:'NORN QUEEN',arma:'JORMUNGANDR',turtle:'SURTR',hrungnir:'HRUNGNIR',nidhogg:'NIDHOGG',crab:'AEGIR',whale:'BALDR',naglfar:'NAGLFAR'};
-/* field nicknames for the DEAD CITY 2 line-up (test build only while WIP.nick, 2026-12-20): the big ones are デカブツ, their big versions デカ〜; the old Norse names stay as the formal names in the 図鑑 */
-const NK={drone:'ボマー',hound:'ヒトツメ',brokkr:'デカボマー',guard:'マンホール',sniper:'ノッポ',mortar:'ポンポン',flyer:'クラゲ',centi:'ナガモノ',rockb:'ゲップ岩',oomole:'モグリ',shellb:'ヒックリ',gullv:'ガメツ'},NK_BIG={centi:1,rockb:1,oomole:1,shellb:1},ENAME0={...ENAME};if(WIP.nick)Object.assign(ENAME,NK);
-const OON=t=>WIP.nick?(NK_BIG[t]?NK[t]:'デカ'+NK[t]):'大型'+ENAME0[t],OOW=()=>WIP.nick?'デカブツ':'オオモノ';
+/* codenames for the DEAD CITY 2 line-up (test build only while WIP.nick, 2026-12-20): the big ones are HEAVY, their big versions HEAVY 〜; the old Norse names stay as the formal names in the 図鑑 */
+const NK={drone:'BOMBER',hound:'STALKER',brokkr:'MEGATON',guard:'BULWARK',sniper:'LANCER',mortar:'HOWITZER',flyer:'DRIFTER',centi:'COIL',rockb:'BOULDER',oomole:'SAPPER',shellb:'CARAPACE',gullv:'LOOTER'},NK_BIG={centi:1,rockb:1,oomole:1,shellb:1},ENAME0={...ENAME};if(WIP.nick)Object.assign(ENAME,NK);
+const OON=t=>WIP.nick?(NK_BIG[t]?NK[t]:'HEAVY '+NK[t]):'大型'+ENAME0[t],OOW=()=>WIP.nick?'HEAVY':'オオモノ';
 const eName=e=>e.type==='boss'?BNAME[e.vk||e.kind||'quad']||'BOSS':(e.oo?OON(e.type)+(e.slot?e.slot.n:''):(ENAME[e.type]||'')+(e.slot?e.slot.n:''));
 const BOSSES={canyon:[0,'garma','grotti','colossus'],harbor:[0,'crab','whale','naglfar'],deadcity:[0,'quad','spider','arma'],desert:[0,'hrungnir','nidhogg','turtle']};let BK_OVR=null;const bossKind=()=>BK_OVR||(BOSSES[MAPT()]||BOSSES.deadcity)[cl(stage,1,3)];
 function makeArma(mt){const A=2.15,cy=3.3,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy*A;g.scale.setScalar(A);root.add(g);
