@@ -1722,3 +1722,28 @@ Finish: very dark brown-black smooth body and head; warm brown foot and skirt; h
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 金コア泥棒 v2（v1 は図形モデルを付けたら球をそのままなぞった絵になった（ユーザー「そのまんま過ぎる」）→ 画像なし・文だけで描かせる）— 2026-12-20
+添付：なし
+
+```
+Concept art turnaround sheet of an alien gold-thief slug creature (a small but eye-catching enemy that steals glowing gold cores from the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: low and long, about 2.5 times as long as it is wide; the top of the sack is the highest point, about as high as the creature is wide.
+
+What it is:
+- A low, long slug. The foot and the body are ONE continuous soft form that tapers to a pointed tail at the back. The underside is a flat gliding sole with a softly frilled, wavy edge that sticks out a little all around.
+- The head flows smoothly out of the front of the body. Two long eye stalks rise from it, pointing up and slightly outward, each ending in a small glowing gold eye; two short feelers point forward and down. Like a real slug, the mouth is just a small hole on the underside at the front, not visible from the side. No lips, no jaws, no face.
+- The loot sack (the most eye-catching part): a big, heavy, half-transparent amber pouch growing out of the back half of the slug, like a swollen, stretched blister of skin, joined to the back by a soft thick neck. It is an irregular, organic teardrop / bulging bag shape (wider at the bottom, sagging a little under the weight), NOT a round ball. Three glowing gold cores are clearly visible inside it, pressing against the membrane. It must read instantly as "a bag full of stolen gold".
+- Two thin glowing gold markings run along the body, following its curves.
+
+Surface: smooth, soft skin with a subtle darker mottled pattern on the back and gentle soft folds where it bends. The sack membrane is glossy and slightly stretched.
+
+The creature is a mollusk (slug). No bones, no fur, no shell, no legs, no teeth.
+
+Avoid: perfect spheres or geometric shapes, anything mechanical, gore, dripping slime, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, spikes, many eyes.
+
+Finish: very dark brown-black body and head; warm brown sole and frilled edge; half-clear amber sack. Glow color is warm gold only (the cores inside the sack, the body markings and the eyes). NO cyan or blue, NO green. Strong, simple silhouette: a low dark slug dragging a heavy glowing bag of gold on its back.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
