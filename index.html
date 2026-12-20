@@ -606,6 +606,7 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 #lgEd .lgT{display:flex;gap:4px;margin:5px 0}#lgEd .lgT button,#lgEd .lgH button{flex:1;background:#2e261c;color:#efe8da;border:1px solid #5a4c38;border-radius:6px;padding:5px 2px;font:12px sans-serif}
 #lgEd .lgH button{flex:none;padding:4px 10px;white-space:nowrap}#lgEd button.on{background:#ffd27a;color:#1a1410;font-weight:700}#lgEd .lgN{color:#ffd27a;margin:2px 0}#lgEd .lgI{color:#bfb4a0;font-size:11px;margin-bottom:4px}
 #lgEd label{display:flex;align-items:center;gap:6px;margin:3px 0}#lgEd input{flex:1;min-width:0}#lgEd label b{width:34px;text-align:right;font-weight:400}
+/* while placing logos the hangar's cards are put away: they sat over the mech and took the taps (since the card layout of 2026-12-11) */#menu.lged #colS,#menu.lged #stats,#menu.lged #mdrag,#menu.lged #goT,#menu.lged #go,#menu.lged header,#menu.lged .hint{visibility:hidden!important;pointer-events:none!important}
 #lgEd textarea{width:100%;height:48px;font:10px monospace;background:#111;color:#cfc;border:1px solid #444;box-sizing:border-box}
 #perfH{position:fixed;left:max(8px,env(safe-area-inset-left));top:29%;z-index:40;pointer-events:none;font:600 10px/1.35 ui-monospace,Menlo,monospace;color:#e8f4ff;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:4px;white-space:pre}#perfH.mn{left:auto;top:auto;right:max(8px,env(safe-area-inset-right));bottom:40px}@media (pointer:coarse){#perfH{font-size:9px}}
 </style>
@@ -3190,7 +3191,8 @@ const LOGO_POS={"B:std":{"f":"1","s":0.8,"r":10,"p":[-1.1,1.76,1.114],"n":[0.001
 const LOGO_POS2={"B:std":{"f":"1","s":1.05,"r":0,"p":[-1.283,1.395,1.51],"n":[0.005,-0.174,0.985]},"B:cerb":{"f":"1","s":0.85,"r":0,"p":[-0.518,1.716,0.786],"n":[-0.025,0.828,0.56]},"B:quad":{"f":"1","s":0.7,"r":0,"p":[-0.372,1.074,0.869],"n":[-0.102,0.152,0.983]},"B:fort":{"f":"1","s":0.85,"r":0,"p":[-0.458,1.6,1.345],"n":[-0.281,0.542,0.792]},"G:bip":{"f":"2","s":0.7,"r":0,"p":[-1.582,2.694,0.267],"n":[-1,0,0.017]},"G:rev":{"f":"1","s":0.7,"r":0,"p":[-0.952,2.666,0.318],"n":[0.01,0.662,0.75]},"G:tank":{"f":"2","s":0.7,"r":0,"p":[2.109,1.724,0.107],"n":[0.999,0.044,-0.022]},"B:lite":{"f":"1","s":0.85,"r":0,"p":[-1.064,1.381,0.139],"n":[0.425,0.158,0.891]},"B:lanc":{"f":"1","s":0.85,"r":0,"p":[0.189,1.015,0.891],"n":[0.134,-0.011,0.991]},"G:spider":{"f":"1","s":0.8,"r":0,"p":[-0.351,2.065,1.156],"n":[-0.001,0.793,0.61]},"G:horse":{"f":"1","s":0.95,"r":0,"p":[0.372,3.21,1.628],"n":[0.019,0.48,0.877]},"G:skate":{"f":"1","s":1,"r":0,"p":[-0.957,3.013,0.173],"n":[-0.01,0.198,0.98]},"G:drone":{"f":"1","s":0.7,"r":0,"p":[-0.429,3.073,1.078],"n":[0.012,0.478,0.878]}},LOGO_V2={'B:std':['vang2Model','w_vang2'],'B:cerb':['cerb2Model','w_cerb2'],'B:quad':['leg2Model','w_legion2'],'B:fort':['fort2Model','w_fort2'],'B:lite':['phan2Model','w_phan2'],'B:lanc':['lanc2Model','w_lanc2'],'B:chim':['drag2Model','w_drag2'],'G:bip':['str2Model','w_vlegs2'],'G:rev':['qk2Model','w_qk2'],'G:tank':['jug2Model','w_jug2'],'G:spider':['tar2Model','w_tar2'],'G:horse':['char2Model','w_char2'],'G:skate':['sl2Model','w_sl2'],'G:drone':['dfly2Model','w_dfly2']};
 const logoV2=K=>{const v=LOGO_V2[K];return !!(v&&WIP[v[0]]&&MD[v[1]])};
 let LOGO_ED={};try{if(window.HP_TEST)LOGO_ED=JSON.parse(localStorage.getItem('rg_logopos')||'{}')||{}}catch(e){}
-function logoP(k,id){const K=k+':'+id;return Object.assign({},LOGO_DEF[k],(logoV2(K)?LOGO_POS2:LOGO_POS)[K]||{},LOGO_ED[K]||{})}
+/* the editor's own saves are kept per model version ('B:std@2' for the remade model): a spot tapped on the old model is not laid on the new one (it landed in the wrong place, the user 2026-12-20) */const lgK=(k,id)=>{const K=k+':'+id;return logoV2(K)?K+'@2':K};
+function logoP(k,id){const K=k+':'+id;return Object.assign({},LOGO_DEF[k],(logoV2(K)?LOGO_POS2:LOGO_POS)[K]||{},LOGO_ED[lgK(k,id)]||{})}
 function logoMs(root,skip){const ms=[];root.traverse(o=>{if(!o.isMesh||o.userData.logo)return;for(let q=o;q&&q!==root;q=q.parent){if(!q.visible||skip.has(q))return}if(o.material&&(o.material.transparent||Array.isArray(o.material)))return;ms.push(o)});return ms}
 function logoOn(root,skip,id,c){const tex=logoTex(id);if(!tex||!root||c.f==='n')return;root.updateMatrixWorld(true);_lgM.copy(root.matrixWorld).invert();const ms=logoMs(root,skip),bb=new THREE.Box3();
   for(const o of ms){if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();bb.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(_lgM,o.matrixWorld)))}
@@ -3210,12 +3212,12 @@ function lgTap(e){const rc=new THREE.Raycaster();rc.setFromCamera(new THREE.Vect
   const k=mb.includes(h.object)?'B':'G',root=k==='B'?upper:legsRoot,id=k==='B'?cfg.B:cfg.G;root.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(root.matrixWorld).invert();
   const p=h.point.clone().applyMatrix4(inv),n=h.face.normal.clone().transformDirection(h.object.matrixWorld).transformDirection(inv),c=logoP(k,id);
   if(n.dot(rc.ray.direction.clone().transformDirection(inv))>0)n.negate();
-  LOGO_ED[k+':'+id]=Object.assign(c,{f:c.f==='2'||(c.f==='s'&&k==='G')?'2':'1',p:p.toArray().map(v=>+v.toFixed(3)),n:n.toArray().map(v=>+v.toFixed(3))});
+  LOGO_ED[lgK(k,id)]=Object.assign(c,{f:c.f==='2'||(c.f==='s'&&k==='G')?'2':'1',p:p.toArray().map(v=>+v.toFixed(3)),n:n.toArray().map(v=>+v.toFixed(3))});
   $('lgEd').dataset.k=k;lgEdSave();lgRe();lgEdDraw()}
 function lgEdOpen(){let w=$('lgEd');if(!w){w=document.createElement('div');w.id='lgEd';document.body.appendChild(w);
   w.addEventListener('input',lgEdIn);w.addEventListener('change',lgEdIn);w.addEventListener('pointerdown',e=>e.stopPropagation());w.addEventListener('click',lgEdClk)}
-  LGED=1;w.classList.remove('hide');lgEdDraw()}
-function lgEdHide(){LGED=0;const w=$('lgEd'),b=$('lgBtn');if(w)w.classList.add('hide');if(b)b.classList.add('hide')}
+  LGED=1;w.classList.remove('hide');$('menu').classList.add('lged');lgEdDraw()}
+function lgEdHide(){LGED=0;$('menu').classList.remove('lged');const w=$('lgEd'),b=$('lgBtn');if(w)w.classList.add('hide');if(b)b.classList.add('hide')}
 function lgBtnShow(){if(!window.HP_TEST)return;let b=$('lgBtn');if(!b){b=document.createElement('button');b.id='lgBtn';b.textContent='ロゴ位置';document.body.appendChild(b);b.addEventListener('pointerdown',e=>e.stopPropagation());b.addEventListener('click',lgEdOpen)}b.classList.remove('hide');setTimeout(()=>{if($('menu').classList.contains('hh'))lgEdHide()},0)}
 function lgEdKey(){const k=$('lgEd').dataset.k||'B';return [k,k==='B'?cfg.B:cfg.G]}
 function lgEdDraw(){const w=$('lgEd'),[k,id]=lgEdKey(),c=logoP(k,id),nm=k==='B'?BODY[id].n:LEGS[id].n,sl=(f,l,mn,mx,st,v)=>`<label>${l}<input type="range" data-f="${f}" min="${mn}" max="${mx}" step="${st}" value="${v}"><b>${(+v).toFixed(st<1?2:0)}</b></label>`;
@@ -3227,14 +3229,14 @@ function lgEdDraw(){const w=$('lgEd'),[k,id]=lgEdKey(),c=logoP(k,id),nm=k==='B'?
   <div class="lgT"><button data-v="0">正面</button><button data-v="1">右</button><button data-v="2">後ろ</button><button data-v="3">左</button></div>
   <div class="lgT"><button data-a="reset">このパーツを元に戻す</button><button data-a="copy">全部コピー</button></div><textarea readonly class="${Object.keys(LOGO_ED).length?'':'hide'}">${JSON.stringify(LOGO_ED)}</textarea>`}
 function lgEdSave(){try{localStorage.setItem('rg_logopos',JSON.stringify(LOGO_ED))}catch(e){}const t=$('lgEd').querySelector('textarea');if(t){t.value=JSON.stringify(LOGO_ED);t.classList.toggle('hide',!Object.keys(LOGO_ED).length)}}
-function lgEdSet(f,v){const [k,id]=lgEdKey(),K=k+':'+id;LOGO_ED[K]=Object.assign(logoP(k,id),{[f]:v});lgEdSave();lgRe()}
+function lgEdSet(f,v){const [k,id]=lgEdKey(),K=lgK(k,id);LOGO_ED[K]=Object.assign(logoP(k,id),{[f]:v});lgEdSave();lgRe()}
 function lgEdIn(e){const f=e.target.dataset.f;if(!f)return;const v=+e.target.value;e.target.nextElementSibling.textContent=v.toFixed(f==='r'?0:2);lgEdSet(f,v)}
 function lgEdClk(e){const b=e.target.closest('button');if(!b)return;const w=$('lgEd'),a=b.dataset.a;
   if(b.dataset.k){w.dataset.k=b.dataset.k;lgEdDraw();return}
   if(b.dataset.face){const [k,id]=lgEdKey(),c=logoP(k,id),f=b.dataset.face;lgEdSet('f',f==='n'?'n':c.p?f:(f==='2'?(k==='G'?'s':'f'):(k==='B'?'f':'s')));if(f!=='n'&&!c.p&&f==='2'&&k==='B')toast('先に機体をタップして場所を決めてください');lgEdDraw();return}
   if(b.dataset.v){menuYaw=+b.dataset.v*Math.PI/2;mUserT=now;return}
-  if(a==='x'){LGED=0;w.classList.add('hide');return}
-  if(a==='reset'){const [k,id]=lgEdKey();delete LOGO_ED[k+':'+id];lgEdSave();lgRe();lgEdDraw();return}
+  if(a==='x'){LGED=0;w.classList.add('hide');$('menu').classList.remove('lged');return}
+  if(a==='reset'){const [k,id]=lgEdKey();delete LOGO_ED[lgK(k,id)];lgEdSave();lgRe();lgEdDraw();return}
   if(a==='copy'){const t=JSON.stringify(LOGO_ED);try{navigator.clipboard.writeText(t).then(()=>toast('コピーしました'),()=>toast('下の枠の文字をコピーしてください'))}catch(_){toast('下の枠の文字をコピーしてください')}const ta=w.querySelector('textarea');ta.classList.remove('hide');ta.select()}}
 
 // ---------- pools ----------
@@ -10166,11 +10168,11 @@ function camUpdate(dt){
     menuA+=dt;const FY={B:.55,G:.7,A:Math.PI+.55,w0:1.15,w1:-1.15,w2:1.0,w1x:0,w3:-1.0};
     if(LGED){}else if(menuFocus&&now-mUserT>1.2){const t=FY[menuFocus]!=null?FY[menuFocus]:.55,d=((t-menuYaw+Math.PI)%TAU+TAU)%TAU-Math.PI;menuYaw+=d*Math.min(1,dt*4)}
     else if(!menuFocus&&now-mUserT>4&&mDragX==null)menuYaw+=dt*.18;
-    let tx=innerWidth/2,ty=innerHeight/2,zk=1;if(!$('menu').classList.contains('hh')&&!LGED){const c=$('colS').getBoundingClientRect(),t=$('colL').getBoundingClientRect(),shE=$('sheet'),sb=shE.classList.contains('hide')?null:shE.getBoundingClientRect();
+    let tx=innerWidth/2,ty=innerHeight/2,zk=1;if(LGED&&$('lgEd')){/* the whole mech in the space left of the editor */const r=$('lgEd').getBoundingClientRect();if(r.width>0)tx=r.left/2}else if(!$('menu').classList.contains('hh')&&!LGED){const c=$('colS').getBoundingClientRect(),t=$('colL').getBoundingClientRect(),shE=$('sheet'),sb=shE.classList.contains('hide')?null:shE.getBoundingClientRect();
       /* a list is open: paint's list is on the right (the mech between the numbers and it), the parts' strip is at the bottom (the mech above it) */
       if(sb&&shE.classList.contains('pt')){tx=($('stats').getBoundingClientRect().right+sb.left)/2}else if(sb&&c.width>0){tx=(c.left+c.right)/2;ty=(c.top+sb.top)/2;zk=Math.min(2.4,Math.max(1,innerHeight/Math.max(1,sb.top-c.top)))}else if(c.width>0){tx=(c.left+c.right)/2;if(t.height>0){const top=t.bottom+4;ty=(top+c.bottom)/2;zk=Math.min(1.9,Math.max(1,innerHeight/Math.max(1,c.bottom-top)))}}}
     menuOff+=((innerWidth/2-tx)-menuOff)*Math.min(1,dt*6);menuOffY+=((innerHeight/2-ty)-menuOffY)*Math.min(1,dt*6);menuZ+=(zk-menuZ)*Math.min(1,dt*6);if(Math.abs(menuOff)>.5||Math.abs(menuOffY)>.5)cam.setViewOffset(innerWidth,innerHeight,menuOff,menuOffY,innerWidth,innerHeight);else cam.clearViewOffset();
-    const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:LGED?7:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);/* lookAt reads the world matrix, so bring it up to date first (else the aim lags a frame and the name tag jumps while turning) */cam.updateMatrixWorld();cam.lookAt(0,(hh?4.3:2.9)+(bg-1)*4,0);
+    const hh=$('menu').classList.contains('hh'),ca=menuYaw,bg=cfg.B==='kngt'?1.22:1,cd=(hh?11.5:LGED?10.5:menuFocus?8.6:9.2)*bg;cam.position.set(Math.sin(ca)*cd,(hh?3.2:4.4)+(bg-1)*4,Math.cos(ca)*cd);/* lookAt reads the world matrix, so bring it up to date first (else the aim lags a frame and the name tag jumps while turning) */cam.updateMatrixWorld();cam.lookAt(0,(hh?4.3:LGED?3.6:2.9)+(bg-1)*4,0);
     if(upper){hgTick(dt);upper.rotation.y=0;legsRoot.rotation.y=0;mech.position.set(0,HG.pf&&hh?HG.y:0,0);mech.rotation.set(0,0,0);cam.fov=62;/* zoom out with the lens (not by backing the camera into the hangar's pillars) so the mech fits the space the cards leave */cam.zoom=hh||LGED?1:1/menuZ;cam.updateProjectionMatrix();arms.forEach(a=>{if(a.bar){a.bar.rotation.z+=dt*4;if(a.bar2)a.bar2.rotation.z=-a.bar.rotation.z}});if(LCH)lchTick(dt)}return;
   }
   if(state==='intro'&&intro){introCam(dt);return}
