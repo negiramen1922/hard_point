@@ -401,6 +401,21 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .dxc.bs{border-bottom-color:var(--acc)}.dxc img{width:100%;aspect-ratio:4/3;object-fit:cover;background:radial-gradient(#3a2e24,#140f0b);border:1px solid var(--line)}.dxc small{font:700 10px "Zen Kaku Gothic New";color:var(--dim)}
 .dxc.lk{cursor:default}.dxc.lk img{filter:brightness(0) drop-shadow(0 0 1.5px rgba(220,200,170,.8))}.dxc.lk span{color:var(--dim)}.dxc:not(.lk):hover{border-color:var(--acc)}
 .dxc .dxn{position:absolute;top:3px;right:3px;width:10px;height:10px;border-radius:50%;background:#ff4a3a;box-shadow:0 0 6px #ff4a3a}
+#dexList.d2{display:block}.dxF{margin:0 0 14px}.dxF h4{display:flex;align-items:baseline;gap:8px;margin:0 0 6px;padding:0 0 4px;border-bottom:1px solid var(--line);font:700 14px "Zen Kaku Gothic New";color:var(--ink)}.dxF h4 small{font:italic 600 11px "Chakra Petch";color:var(--dim)}.dxF h4 em{margin-left:auto;font:700 12px "Chakra Petch";font-style:normal;color:#9fd8ff}
+.dxG{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}.dxc .dxNo{position:absolute;top:8px;left:9px;z-index:1;font:700 10px "Chakra Petch";font-style:normal;color:#9fd8ff;text-shadow:0 1px 2px #000}
+#dexD .dx2{display:grid;grid-template-columns:minmax(220px,46%) 1fr;gap:14px;align-items:start;font-size:13px;color:var(--dim);line-height:1.65}
+#dexD .dvW{position:sticky;top:0;aspect-ratio:4/3;background:radial-gradient(circle at 50% 60%,#3a2e24,#140f0b 75%);border:1px solid var(--line);overflow:hidden}
+#dexD .dvW::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(159,216,255,.05) 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px rgba(159,216,255,.15)}
+#dexD .dvC{display:block;position:absolute;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;z-index:0;touch-action:none;cursor:grab}#dexD .dvC:active{cursor:grabbing}
+#dexD .dvLd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 14px "Chakra Petch";color:#9fd8ff;letter-spacing:.2em;animation:dvB .8s ease-in-out infinite alternate}@keyframes dvB{from{opacity:.35}to{opacity:1}}
+#dexD .dvT{position:absolute;left:8px;bottom:6px;z-index:1;font-size:10px;color:var(--dim);pointer-events:none}
+#dexD .dxNm b{display:block;font:700 22px "Chakra Petch";color:var(--ink);letter-spacing:.04em}#dexD .dxNm em{display:block;font:italic 600 13px "Chakra Petch";color:#c8b89a}#dexD .dxNm i{font-style:normal;color:var(--acc);font-weight:700;font-size:12px}
+#dexD .dxSt{grid-template-columns:auto 1fr auto 1fr;margin:8px 0 4px;font-size:12px}
+#dexD .dxS{margin:10px 0 0;padding:8px 10px;background:rgba(255,255,255,.03);border-left:3px solid #9fd8ff}#dexD .dxS h4{margin:0 0 3px;font:700 12px "Zen Kaku Gothic New";color:#9fd8ff;letter-spacing:.1em}#dexD .dxS p{margin:0;color:var(--ink)}
+#dexD .dxS.mm{border-left-color:#ff9ec8;background:rgba(255,158,200,.05)}#dexD .dxS.mm h4{color:#ff9ec8}
+#dexD .dxS.lk p{color:var(--dim)}#dexD .dxS.lk b{font:700 14px "Chakra Petch";color:var(--ink);display:inline}#dexD .dxP{height:4px;margin-top:5px;background:rgba(255,255,255,.08)}#dexD .dxP i{display:block;height:100%;background:#9fd8ff}
+#dexD .dxTodo{color:var(--dim)}
+@media (max-height:500px){#dexD .dx2{grid-template-columns:44% 1fr;font-size:12px}#dexD .dxNm b{font-size:18px}}
 #dexD.hide,#dexList.hide{display:none}#dexD h3{margin-top:0}
 #dexD .dxb{display:grid;grid-template-columns:minmax(200px,44%) 1fr;gap:14px;align-items:start;font-size:13px;color:var(--dim);line-height:1.6}
 #dexD .dxb img{width:100%;aspect-ratio:4/3;object-fit:cover;background:radial-gradient(#3a2e24,#140f0b);border:1px solid var(--line)}
@@ -972,7 +987,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 /* FROST HARBOR opens by the clock: from 2026-12-11 17:00 JST production shows the map and downloads its models (decided when the page loads; a page left open past the time asks for a reload) */
 const HB_AT=Date.parse('2026-12-11T17:00:00+09:00'),HB_OPEN=Date.now()>=HB_AT;
-const WIP={gullv2Model:true,props2Model:true,oomono:true,gyro2Model:true,lockon:true,replay:true,ion2Model:true,gauss2Model:true,zeus2Model:true,cres2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={dex2:true,gullv2Model:true,props2Model:true,oomono:true,gyro2Model:true,lockon:true,replay:true,ion2Model:true,gauss2Model:true,zeus2Model:true,cres2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(WIP.wp2Models){WP.beam.n='Seraph';WP.beam.s='Seraph'}/* Solar Lance is renamed with its new model */
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(WIP.tar2Model)LEGS.spider.ty='6脚';
@@ -8042,21 +8057,76 @@ const DEXE=[{k:'drone',n:'Surtling',j:'爆発虫',d:'群れで押し寄せ、取
   {k:'boss_garma',map:'canyon',n:'ORE JORMUNGANDR',j:'鉱脈転獣',d:'採掘場跡で鉱石を背に宿した JORMUNGANDR。背中から青とオレンジの鉱石を飛ばし、落ちた所に大きな鉱石が立つ。オレンジの鉱石は撃つと爆発し、転がってぶつかると目を回す。後ろ足で立ち上がって地面を叩きつけ、赤い円の列に沿って地面を次々に噴き上げる。',a:'弾幕・鉱石とばし・叩きつけ・ローリング'},
   {k:'boss_grotti',map:'canyon',n:'GRÓTTI',j:'寄生採掘機',d:'エイリアンに寄生された巨大な採掘ロボット。ドリルで突進して地面に溝を残し、壁や大きな岩にぶつかるとドリルが刺さって動けなくなり、背中からコアがせり上がる（大きな落石も起こす）。ドリルを使い続けるとオーバーヒートする。地面に潜ってまっすぐ掘り進み、足元から飛び出して岩をばらまく。背中からダイナマイトを連射し、撃つとすぐ爆発する。形態が変わるたびに装甲が外れ、最後はコアがむき出しになる。',a:'ドリル突進・潜行ドリル・ダイナマイト・砂利の散弾・岩投げ・落石'},
   {k:'boss_colossus',map:'canyon',n:'SWARM COLOSSUS',j:'群体巨人',d:'採掘場の縦穴から湧き出た Mótsognir が合体した巨人。目からの削岩レーザーで地面をなぎ払い、両腕の叩きつけで弾をばらまく。頭のまわりにドローンを集めて回転させ、集中砲火を浴びせてくる。ダメージを受けると3体に分裂し、ビームの柵で取り囲んだり、ドローンを列にして突っ込ませたりする。3体とも倒せばコアがむき出しになるが、放っておくと穴に戻って再合体し回復する。',a:'削岩レーザー・叩きつけ・集中砲火・分裂・ビームの柵・ドローンの突撃'}];
+/* 図鑑2（テスト版だけ WIP.dex2）：なかまごとの番号つき一覧、動かせる3Dモデル、研究記録とミミのメモ（倒した数 DXT で段ごとに読める） */
+const DEXF=[['bug','爆発虫のなかま','Pyrocimicidae',['drone','drifa','brokkr']],['gun','砲撃虫のなかま','Balistoformes',['shooter','mortar','sniper','logi','kolga','fjalar']],
+ ['beast','走獣のなかま','Cursoridae',['hound','skoll','dvalin','mjoll','galar']],['float','浮遊体のなかま','Aerovelidae',['flyer','manta']],['odd','重殻・不定形のなかま','Scutamorpha',['guard','olva']],
+ ['mach','機械寄生体','Mechaparasita',['gatd','motso']],['boss','巨大個体','Titanoformes',null]];
+const DXT=[1,10,30];
+const DEXA={
+ drone:{sc:'Pyrocimex vulgaris',sz:'0.9 m',wt:'38 kg',hab:'全域',
+  r:'もっとも多く確認されている個体。腹の袋に燃えやすい体液をため、外殻がこすれて出る火花で火がついて爆発する。合図は匂いでやりとりするとみられ、1体が獲物を見つけると群れ全体が同じ向きへ動き出す。寿命は短く、群れの大半は生まれて数日の若い個体と推定される。',
+  m:'ちっちゃいくせに、いちばん修理代がかかる子たちです。カサカサ聞こえたら、まずは下がりながら撃ってください。1列に並んで来てくれると、まとめて吹き飛ぶのでちょっと気持ちいいです。…あ、これ報告書に書いちゃだめなやつでした。',
+  x:'袋が破れた瞬間に爆発するので、離れた所で撃ち抜けば近くの個体も巻き込める。群れの先頭を範囲の広い武器で狙うと効率がよい。袋の色が濃いほど爆発が大きいという報告もあるが、まだ確かめられていない。'},
+ hound:{sc:'Monoculus cursor',sz:'2.4 m',wt:'410 kg',hab:'全域',
+  r:'大きな単眼をもつ四足の捕食者。眼は暗い所でもよく見え、動くものを遠くから見つける。後ろ脚の筋肉が発達していて、短い距離なら機体の最高速より速い。飛びかかる直前に体を低く沈める癖があり、これが攻撃の合図になる。',
+  m:'目が合うと、ぜったい追いかけてきます。こっちが逃げると喜んでる気がするんですよね…。体を低くしたら飛んでくる合図なので、横にステップしてください。着地したところは背中ががら空きです。',
+  x:'飛びかかりは一直線で、途中で向きを変えられない。横へよけると着地のあと少しのあいだ動きが止まる。単眼を撃たれると怯むことがあり、群れの足止めに使える。'},
+ boss_quad:{sc:'Cornutitan fenrir',sz:'14 m',wt:'約 90 t',hab:'DEAD CITY',
+  r:'都市の廃墟に住みついた巨大な四足獣。額の角は骨ではなく、幾重にも重なった角質でできていて、建物の壁をたやすく突き破る。両肩の砲は体の一部で、体内でつくった硬い塊を撃ち出している。突進を何度か続けると息が上がり、その場で動きが鈍る。',
+  m:'初めて見たとき、ビルが歩いてるのかと思いました。突進はまっすぐしか来ないので、ぎりぎりまで引きつけて横へ。息切れしてるときがチャンスです！ …それにしても、あの角、何でできてるんでしょう。持って帰ったら怒られますかね。',
+  x:'突進の途中で建物やガスタンクにぶつかると大きくよろける。肩の砲は連射のあと少し冷ます時間があり、そのすきに距離を詰められる。息が上がったときに受けるダメージは大きい。'}};
+function dexModel(k){if(!thR)thInit();const keep=stage,boss=k.startsWith('boss_'),kind=boss?k.slice(5):k;
+  if(boss)BK_OVR=kind;const mt=new THREE.MeshLambertMaterial({color:boss?({garma:0x3a3440,grotti:0x8a4a2a,colossus:0x8a7a40,spider:0x2e1a3a,arma:0x4a3424,turtle:0x5c3a28,hrungnir:0x6e4628,nidhogg:0x7a5634,crab:0x8e3426,whale:0xf2f4f6,naglfar:0x5a3a6e}[kind]||0x4a1a34):({shooter:0x3a2a52,hound:0x4a2c6e,flyer:0x5a2a7a,mortar:0x34422a,sniper:0x24383a,guard:0x4a3a2c,skoll:0x6a4a2a,logi:0x5e2a1a,dvalin:0x5a4636,manta:0x2e4a60,tentacle:0x6a3a7e,gmsl:0x8a9098,kolga:0x9fd8ee,drifa:0xf4f6f8,mjoll:0x24282e,galar:0x6a4a36,olva:0x7a3a1a,fjalar:0x3a4a5a,motso:0x8a7a40,andvari:0x4a3a2a}[kind]||0x5a2448)});
+  const q=makeQuad(boss?'boss':kind,mt);stage=keep;BK_OVR=null;q.root.position.set(0,q.cy,0);q.root.updateMatrixWorld(true);if(kind==='nidhogg'&&q.ex&&q.ex.nm)nidDexPose(q);return q}
+/* the model viewer: its own small WebGL canvas, only built while a page is open (the wait shows 解析中); turns by itself, drag turns it, wheel / two fingers zoom */
+let DXV=null;
+function dvStop(){if(!DXV)return;cancelAnimationFrame(DXV.raf);DXV.raf=0;if(DXV.q){DXV.s.remove(DXV.q.root);DXV.q=null}}
+function dvInit(){const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));const s=new THREE.Scene();s.add(new THREE.HemisphereLight(0xfff0e0,0x4a3a2c,1.05));
+  const d=new THREE.DirectionalLight(0xffe0c0,.9);d.position.set(5,9,7);s.add(d);const d2=new THREE.DirectionalLight(0x9fc8ff,.45);d2.position.set(-6,3,-5);s.add(d2);
+  DXV={r,s,c:new THREE.PerspectiveCamera(28,4/3,.1,600),yaw:.7,pit:.22,zm:1,raf:0,q:null,pt:new Map(),idle:0};const el=r.domElement;el.className='dvC';
+  el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}DXV.pt.set(e.pointerId,{x:e.clientX,y:e.clientY});DXV.pd=0});
+  el.addEventListener('pointermove',e=>{const o=DXV.pt.get(e.pointerId);if(!o)return;const n={x:e.clientX,y:e.clientY};
+    if(DXV.pt.size===1){DXV.yaw-=(n.x-o.x)*.012;DXV.pit=cl(DXV.pit+(n.y-o.y)*.008,-.15,1.1)}else{const a=[...DXV.pt.values()],d0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);DXV.pt.set(e.pointerId,n);const b=[...DXV.pt.values()],d1=Math.hypot(b[0].x-b[1].x,b[0].y-b[1].y);if(d0>0)DXV.zm=cl(DXV.zm*d0/d1,.5,1.8)}
+    DXV.pt.set(e.pointerId,n);DXV.idle=2.5});
+  const up=e=>DXV.pt.delete(e.pointerId);el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up);
+  el.addEventListener('wheel',e=>{e.preventDefault();DXV.zm=cl(DXV.zm*(1+e.deltaY*.001),.5,1.8);DXV.idle=2.5},{passive:false})}
+function dvOpen(k,host){if(!DXV)dvInit();dvStop();host.appendChild(DXV.r.domElement);const ld=host.querySelector('.dvLd');DXV.yaw=.7;DXV.pit=.22;DXV.zm=1;
+  setTimeout(()=>{if($('dexD').classList.contains('hide'))return;const q=dexModel(k);DXV.q=q;DXV.s.add(q.root);const bb=visBox(q.root);DXV.ctr=bb.getCenter(new V());DXV.rad=bb.getSize(new V()).length()*.5;DXV.y0=q.root.position.y;
+    try{DXV.r.compile(DXV.s,DXV.c)}catch(_){}if(ld)ld.remove();let t0=performance.now(),t=0;
+    const loop=()=>{if(!DXV.q)return;if($('dexD').classList.contains('hide')||$('dexW').classList.contains('hide')){dvStop();return}DXV.raf=requestAnimationFrame(loop);const n=performance.now(),dt=Math.min(.05,(n-t0)/1000);t0=n;t+=dt;
+      const el=DXV.r.domElement,w=el.clientWidth|0,h=el.clientHeight|0;if(w&&h&&(w!==DXV.w||h!==DXV.h)){DXV.w=w;DXV.h=h;DXV.r.setSize(w,h,false);DXV.c.aspect=w/h;DXV.c.updateProjectionMatrix()}
+      if(DXV.idle>0)DXV.idle-=dt;else if(!DXV.pt.size)DXV.yaw+=dt*.35;
+      /* idle motion: a slow breath (the in-game walk animations need the fight's own update) */q.root.position.y=DXV.y0+Math.sin(t*1.8)*DXV.rad*.012;q.root.scale.set(1+Math.sin(t*1.8+1)*.008,1-Math.sin(t*1.8+1)*.008,1);
+      const dist=DXV.rad/Math.tan(14*Math.PI/180)*DXV.zm,cp=Math.cos(DXV.pit);DXV.c.position.set(DXV.ctr.x+Math.sin(DXV.yaw)*cp*dist,DXV.ctr.y+Math.sin(DXV.pit)*dist,DXV.ctr.z+Math.cos(DXV.yaw)*cp*dist);DXV.c.lookAt(DXV.ctr);DXV.r.render(DXV.s,DXV.c)};loop()},60)}
+const dexFam=k=>DEXF.find(f=>f[3]?f[3].includes(k):k.startsWith('boss_'));
+function dexList2(DL){let seen=0;const no=k=>String(DL.findIndex(x=>x.k===k)+1).padStart(2,'0'),used=new Set();
+  const card=x=>{const c=DEX[x.k]||0;if(c)seen++;used.add(x.k);const bs=x.k.startsWith('boss_'),rw=c&&!DEXC.includes(x.k);return `<div class="dxc${bs?' bs':''}${c?'':' lk'}" data-k="${x.k}">${rw?'<i class="dxn"></i>':''}<em class="dxNo">No.${no(x.k)}</em><img src="${dexThumb(x.k)}" alt=""><span>${c?x.n:'???'}</span></div>`};
+  let h=DEXF.map(f=>{const it=DL.filter(x=>f[3]?f[3].includes(x.k):x.k.startsWith('boss_'));if(!it.length)return '';const sn=it.filter(x=>DEX[x.k]).length;
+    return `<div class="dxF"><h4>${f[1]}<small>${f[2]}</small><em>${sn} / ${it.length}</em></h4><div class="dxG">${it.map(card).join('')}</div></div>`}).join('');
+  const rest=DL.filter(x=>!used.has(x.k));if(rest.length)h+=`<div class="dxF"><h4>未分類</h4><div class="dxG">${rest.map(card).join('')}</div></div>`;return {h,seen}}
+function dexPage2(k){const DL=DEXE.filter(x=>!x.map||mapRel(x.map)),x=DEXE.find(e=>e.k===k),c=DEX[k]||0;if(!x||!c)return;const bs=k.startsWith('boss_'),rw=!DEXC.includes(k),D=$('dexD'),A=DEXA[k]||{},f=dexFam(k),no=String(DL.findIndex(e=>e.k===k)+1).padStart(2,'0');
+  const mp=x.map?(MAPS.find(m=>m.id===x.map)||{}).n:(A.hab||'DEAD CITY'),fam=f?f[1].replace('のなかま',''):'未分類';
+  const sec=(i,ttl,txt,cls)=>{const need=DXT[i];if(c>=need)return `<section class="dxS${cls?' '+cls:''}"><h4>${ttl}</h4><p>${txt||'<span class="dxTodo">（この敵の記事はまだ試作していません）</span>'}</p></section>`;
+    return `<section class="dxS lk${cls?' '+cls:''}"><h4>${ttl}</h4><p>あと <b>${need-c}</b> 体倒すと解読できます</p><div class="dxP"><i style="width:${Math.round(c/need*100)}%"></i></div></section>`};
+  D.innerHTML=`<h3><button class="bk" id="dexDBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>一覧</button><span>No.${no} ・ ${f?f[1]:'未分類'}</span></h3>
+    <div class="dx2"><div class="dvW"><div class="dvLd">解析中…</div><div class="dvT">ドラッグで回転 ・ ${TOUCH?'2本指':'ホイール'}で拡大</div></div>
+    <div class="dx2R"><div class="dxNm"><b>${x.n}</b><em>${A.sc||'学名 未登録'}</em><i>${bs?'BOSS ／ ':''}${fam}科 ／ ${x.j}</i></div>
+    <dl class="dxSt"><dt>体長</dt><dd>${A.sz||'—'}</dd><dt>推定重量</dt><dd>${A.wt||'—'}</dd><dt>出現</dt><dd>${mp}</dd><dt>攻撃</dt><dd>${x.a}</dd><dt>撃破数</dt><dd>${c}</dd></dl>
+    ${sec(0,'研究記録',A.r||x.d)}${sec(1,'ミミのメモ',A.m,'mm')}${sec(2,'追記 ― 戦い方',A.x)}
+    ${rw?`<button class="dxr" data-k="${k}">${XNI}${dexRw(k)} 受け取る</button>`:''}</div></div>`;
+  const W=$('dexW').querySelector('.win');if(D.classList.contains('hide'))DEXSC=W.scrollTop;D.classList.remove('hide');$('dexList').classList.add('hide');W.querySelector('h3').classList.add('hide');W.scrollTop=0;play('uiOpen',{v:.5});dvOpen(k,D.querySelector('.dvW'))}
 let DEX={};try{DEX=JSON.parse(localStorage.getItem('rg_dex')||'{}')}catch(e){}
 function dexAdd(e){if(!demo&&!TUT&&!TEST)RK.k++;const k=e.type==='boss'?'boss_'+(e.vk||e.kind||'quad'):e.type;DEX[k]=(DEX[k]||0)+1;try{localStorage.setItem('rg_dex',JSON.stringify(DEX))}catch(_){}}
 const DXI={};
-function dexThumb(k){if(DXI[k])return DXI[k];if(!thR)thInit();const keep=stage,boss=k.startsWith('boss_'),kind=boss?k.slice(5):k;
-  if(boss)BK_OVR=kind;const mt=new THREE.MeshLambertMaterial({color:boss?({garma:0x3a3440,grotti:0x8a4a2a,colossus:0x8a7a40,spider:0x2e1a3a,arma:0x4a3424,turtle:0x5c3a28,hrungnir:0x6e4628,nidhogg:0x7a5634,crab:0x8e3426,whale:0xf2f4f6,naglfar:0x5a3a6e}[kind]||0x4a1a34):({shooter:0x3a2a52,hound:0x4a2c6e,flyer:0x5a2a7a,mortar:0x34422a,sniper:0x24383a,guard:0x4a3a2c,skoll:0x6a4a2a,logi:0x5e2a1a,dvalin:0x5a4636,manta:0x2e4a60,tentacle:0x6a3a7e,gmsl:0x8a9098,kolga:0x9fd8ee,drifa:0xf4f6f8,mjoll:0x24282e,galar:0x6a4a36,olva:0x7a3a1a,fjalar:0x3a4a5a,motso:0x8a7a40,andvari:0x4a3a2a}[kind]||0x5a2448)});
-  const q=makeQuad(boss?'boss':kind,mt);stage=keep;BK_OVR=null;q.root.position.set(0,q.cy,0);thS.add(q.root);q.root.updateMatrixWorld(true);
-    if(kind==='nidhogg'&&q.ex&&q.ex.nm)nidDexPose(q);
+function dexThumb(k){if(DXI[k])return DXI[k];const q=dexModel(k),boss=k.startsWith('boss_');thS.add(q.root);
     /* model textures load asynchronously the first time: if any is still loading, don't keep this picture (the next call draws it again) */let ready=true;q.root.traverse(o=>{const m=o.material;if(m&&m.map&&!m.map.image)ready=false});
   const url=thShot(q.root,new V(.9,.55,1.1),boss?.95:1.05);thS.remove(q.root);if(ready)DXI[k]=url;return url}
 /* 図鑑: the list is only pictures and names; tapping one opens its page (description, attacks, kills, the reward) */
-function openDex(){let seen=0;const DL=DEXE.filter(x=>!x.map||mapRel(x.map));$('dexList').innerHTML=DL.map(x=>{const c=DEX[x.k]||0;if(c)seen++;const bs=x.k.startsWith('boss_');
+function openDex(){let seen=0;const DL=DEXE.filter(x=>!x.map||mapRel(x.map));$('dexList').classList.toggle('d2',!!WIP.dex2);if(WIP.dex2){const r=dexList2(DL);$('dexList').innerHTML=r.h;seen=r.seen}else $('dexList').innerHTML=DL.map(x=>{const c=DEX[x.k]||0;if(c)seen++;const bs=x.k.startsWith('boss_');
     const rw=c&&!DEXC.includes(x.k);return `<div class="dxc${bs?' bs':''}${c?'':' lk'}" data-k="${x.k}">${rw?'<i class="dxn"></i>':''}<img src="${dexThumb(x.k)}" alt=""><span>${c?x.n:'???'}</span>${bs?'<small>BOSS</small>':''}</div>`}).join('');
   $('dexCnt').textContent=`確認 ${seen} / ${DL.length}`;$('dexD').classList.add('hide');$('dexList').classList.remove('hide');$('dexW').querySelector('.win>h3').classList.remove('hide');$('dexW').classList.remove('hide');
-  setTimeout(()=>{if($('dexW').classList.contains('hide'))return;for(const k in DXI)delete DXI[k];const imgs=$('dexList').querySelectorAll('img');DL.forEach((x,i)=>{if(imgs[i])imgs[i].src=dexThumb(x.k)})},700)}
-function dexPage(k){const x=DEXE.find(e=>e.k===k),c=DEX[k]||0;if(!x||!c)return;const bs=k.startsWith('boss_'),rw=!DEXC.includes(k),D=$('dexD');
+  setTimeout(()=>{if($('dexW').classList.contains('hide'))return;for(const k in DXI)delete DXI[k];const imgs=$('dexList').querySelectorAll('img');imgs.forEach(im=>{const k=im.parentElement.dataset.k;if(k)im.src=dexThumb(k)})},700)}
+function dexPage(k){if(WIP.dex2)return dexPage2(k);const x=DEXE.find(e=>e.k===k),c=DEX[k]||0;if(!x||!c)return;const bs=k.startsWith('boss_'),rw=!DEXC.includes(k),D=$('dexD');
   D.innerHTML=`<h3><button class="bk" id="dexDBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>一覧</button><span>${bs?'BOSS':'敵性生命体'}</span></h3>
     <div class="dxb"><img src="${dexThumb(k)}" alt=""><div><b>${x.n}</b><i>${bs?'BOSS ／ ':''}${x.j}</i><p style="margin:8px 0 0">${x.d}</p><dl><dt>攻撃</dt><dd>${x.a}</dd><dt>撃破数</dt><dd>${c}</dd></dl>
     ${rw?`<button class="dxr" data-k="${k}">${XNI}${dexRw(k)} 受け取る</button>`:''}</div></div>`;const W=$('dexW').querySelector('.win');if(D.classList.contains('hide'))DEXSC=W.scrollTop;D.classList.remove('hide');$('dexList').classList.add('hide');W.querySelector('h3').classList.add('hide');W.scrollTop=0;play('uiOpen',{v:.5})}
