@@ -4550,7 +4550,7 @@ function spawn(type,pos){
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
   const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,brokkr:250,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:520,kolga:620,drifa:70,mjoll:230,galar:260,olva:600,fjcry:420,oosac:SAC_HP,centi:800,rockb:600,oomole:700,shellb:600,fjalar:200,motso:55,motmid:900,andvari:140,gullv:420,gatd:2800,btball:300,boss:(13000+stage*5000)*({beetle:1.5,grotti:1.6,colossus:1.5,spider:1.25,arma:q.vk==='garma'?1.65:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1.6,whale:1.6,naglfar:2}[q.kind]||.85)}[type]*(type==='boss'?(difNow().hpB||1):sc)*mapK();/* bosses: the difficulty's boss HP multiplier only (no wave growth) */
-  enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,brokkr:1.55,shooter:2.5,hound:2.7,flyer:1.5,mortar:2.9,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,galar:2.7,olva:3.8,fjcry:2.6,oosac:1,centi:2,rockb:3.6,oomole:6,shellb:4.4,fjalar:2.6,motso:1.4,motmid:3.6,andvari:2.8,gullv:4,gatd:3.8,btball:5,boss:q.kind==='beetle'?6.6:q.kind==='grotti'?7.2:q.kind==='colossus'?6.5:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),brokkr:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,galar:7,olva:6,fjcry:0,oosac:0,centi:12,rockb:4.5,oomole:13,shellb:4,fjalar:7,motso:13,motmid:11,andvari:17,gullv:11,gatd:8,btball:0,boss:3.2}[type],kind:q.kind,vk:q.vk,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
+  enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,brokkr:1.55,shooter:2.5,hound:2.7,flyer:1.5,mortar:2.9,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,galar:2.7,olva:3.8,fjcry:2.6,oosac:1,centi:2,rockb:3.6,oomole:6,shellb:4.4,fjalar:2.6,motso:1.4,motmid:3.6,andvari:2.8,gullv:4,gatd:3.8,btball:5,boss:q.kind==='beetle'?9:q.kind==='grotti'?7.2:q.kind==='colossus'?6.5:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),brokkr:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,galar:7,olva:6,fjcry:0,oosac:0,centi:12,rockb:4.5,oomole:13,shellb:4,fjalar:7,motso:13,motmid:11,andvari:17,gullv:11,gatd:8,btball:0,boss:3.2}[type],kind:q.kind,vk:q.vk,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(q.rk)enemies[enemies.length-1].r*=q.rk;
   if(type==='olva'){const e=enemies[enemies.length-1];if(OLV_SM){e.sm=1;e.hp=e.max=Math.round(e.max*.3);e.spd=7;e.r=1.9}}
   if(BIGZ){const e=enemies[enemies.length-1],k={galar:[6,3.7],olva:[4,5.1],fjalar:[6,3.8]}[type];if(k){e.hp=e.max=Math.round(e.max*k[0]);e.r=k[1]}/* one kind of big enemy (オオモノ) on every map: same name, HP tag, arrow and cores */e.oo=1;BIGZ=false}/* big-enemy map: Galar 1560, Ölvaldi 2400, Fjalar 1200 at 1-1 and bigger bodies (they come in groups, with an escort) *//* Ölvaldi: twice the size and speed; splits into two small ones (x0.3 HP) when killed */
@@ -6003,18 +6003,18 @@ function turtleFissure(e,p,d,ph){e.fsc=(e.fsc==null?4:e.fsc);if(e.fsc>0||e.es||d
 const BT_ON=()=>!!(DC2&&!(WIP.beetleModel&&!window.HP_TEST)&&MD.btboss);
 /* the rubble ball (2026-12-20, the user: it was too small to read; now a boulder like the big rock beetle's). Shots push it back: its HP is the push it takes to stop it;
    at 0 it turns round and rolls back at BRYNJA (it cannot be shot apart). Rolled back into BRYNJA it shatters and staggers it (CHANCE) */
-const BTB_R=5;
-function makeBeetle(){const q=makeSculpt('btboss',16,'bug',0);if(!q)return null;q.kind='beetle';q.s=5;const s=q.sc;
+const BTB_R=5,BTB_LK=1;/* the first second (still being shoved by the horn) shots do not push it */
+function makeBeetle(){const q=makeSculpt('btboss',22,'bug',0)/* was 16 (the user, 2026-12-20: bigger) */;if(!q)return null;q.kind='beetle';q.s=5;const s=q.sc;
   const horn=new THREE.Object3D();horn.position.set(0,.5*s,.92*s);q.mdl.add(horn);q.muz=horn;q.ex={horn};q.body=q.mdl;return q}
 function makeBtBall(){const root=new THREE.Group(),g=new THREE.Group();root.add(g);const m=rkRock();m.scale.setScalar(BTB_R/RK_R);g.add(m);const dk=new THREE.MeshLambertMaterial({color:0x4a3e34,flatShading:true});
-  for(let k=0;k<7;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.6+rnd()*1.6,1+rnd(),1.4+rnd()*1.4),dk),a=rnd()*TAU,c=rnd()*2-1,r=BTB_R*.92;b.position.set(Math.cos(a)*Math.sqrt(1-c*c)*r,c*r,Math.sin(a)*Math.sqrt(1-c*c)*r);b.rotation.set(rnd()*3,rnd()*3,rnd()*3);g.add(b)}
+  const hot=new THREE.MeshBasicMaterial({color:0xff7a2a});for(let k=0;k<9;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.6+rnd()*1.6,1+rnd(),1.4+rnd()*1.4),k%3?dk:hot),a=rnd()*TAU,c=rnd()*2-1,r=BTB_R*.92;b.position.set(Math.cos(a)*Math.sqrt(1-c*c)*r,c*r,Math.sin(a)*Math.sqrt(1-c*c)*r);b.rotation.set(rnd()*3,rnd()*3,rnd()*3);g.add(b)}
   return{root,legs:[],cy:BTB_R,s:1,mt:rkMat,ball:g}}
 function btFront(e,k){const p=e.m.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,l=Math.hypot(dx,dz)||1,y=e.yaw||0;return(Math.sin(y)*dx+Math.cos(y)*dz)/l>(k??.5)}
 /* the front plate stops shots (0 damage; not while it lies on its back) */
 function btShd(e){if(e.kind!=='beetle'||e.as==='flip'||!btFront(e))return false;if(now-(e.tkT||0)>.12){e.tkT=now;e.ex.horn.getWorldPosition(t3);spark(t3.set(t3.x+(rnd()-.5)*4,t3.y-2-rnd()*3,t3.z+(rnd()-.5)*4),2,7);if(now-(e.tkS||0)>.35){e.tkS=now;SFX.clank(false)}}return true}
-function btBallThrow(e,p,ang){const y=e.yaw+ang,fx=Math.sin(y),fz=Math.cos(y);spawn('btball',new V(p.x+fx*(e.r+3.5),0,p.z+fz*(e.r+3.5)));const b=enemies[enemies.length-1];if(!b||b.type!=='btball')return;
-  b.mat=0;b.own=e;b.dir=new V(fx,0,fz);b.t=0;b.m.position.y=3;SFX.boom(1,b.m.position);for(let k=0;k<8;k++)puff(tv.set(b.m.position.x+(rnd()-.5)*5,.5,b.m.position.z+(rnd()-.5)*5),1.8,0x6a5a48,1)}
-function btBallTick(b,dt){const p=b.m.position,o=b.own;b.t+=dt;if(b.hp<=0&&!b.rv){/* pushed to a stop: it turns round */b.rv=1;b.rt=0;b.hp=b.max;b.dir.multiplyScalar(-1);SFX.clank(true);shake=Math.max(shake,.3);for(let k=0;k<10;k++)spark(tv.set(p.x+(rnd()-.5)*6,1+rnd()*6,p.z+(rnd()-.5)*6),2,8);
+function btBallThrow(e,p,ang){const y=e.yaw+ang,fx=Math.sin(y),fz=Math.cos(y);spawn('btball',new V(p.x+fx*(e.r+BTB_R+1),0,p.z+fz*(e.r+BTB_R+1)));const b=enemies[enemies.length-1];if(!b||b.type!=='btball')return;b.wr=makeWarn(b.m.position,BTB_R+1.5);
+  b.mat=0;b.own=e;b.dir=new V(fx,0,fz);b.t=0;b.m.position.y=BTB_R;SFX.boom(1,b.m.position);for(let k=0;k<8;k++)puff(tv.set(b.m.position.x+(rnd()-.5)*5,.5,b.m.position.z+(rnd()-.5)*5),1.8,0x6a5a48,1)}
+function btBallTick(b,dt){const p=b.m.position,o=b.own;b.t+=dt;if(!b.rv&&b.t<BTB_LK&&b.hp<b.max)b.hp=b.max;if(b.wr){b.wr.position.set(p.x,.07,p.z);b.wr.userData.fill.material.opacity=b.rv?.08:.18+.14*Math.abs(Math.sin(now*9))}if(b.hp<=0&&!b.rv){/* pushed to a stop: it turns round */b.rv=1;b.rt=0;b.hp=b.max;b.dir.multiplyScalar(-1);SFX.clank(true);shake=Math.max(shake,.3);for(let k=0;k<10;k++)spark(tv.set(p.x+(rnd()-.5)*6,1+rnd()*6,p.z+(rnd()-.5)*6),2,8);
     if(!BTB_N){BTB_N=1;mimi('押し返した！ 瓦礫玉が '+eName(o||b)+' に向かって転がっていく')}}
   if(b.rv)b.hp=b.max;const ph=o?(o.phs||0):0;let spd;
   if(!b.rv){/* rolling at the player: slows down as it is shot */spd=(ph>=2?19:15)*Math.min(1,.35+b.t*1.3)*(.2+.8*Math.max(0,b.hp/b.max));tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize()}
@@ -6030,20 +6030,21 @@ function btBallTick(b,dt){const p=b.m.position,o=b.own;b.t+=dt;if(b.hp<=0&&!b.rv
 let BTB_N=0;
 /* a ball rolled back into BRYNJA: it shatters (no BOMBERs), 1200 damage and a stagger (CHANCE, 2.6 s; FINAL 2.2 s) whatever it was doing (not while it is on its back) */
 function btHit(e,b){b.home=1;b.brk=1;b.hp=0;kill(b);const q=1200;e.hp-=q;e.flash=.2;popNum(t3.copy(e.m.position).setY(e.m.position.y+e.r*.6),q,'',e.r);shake=Math.max(shake,1);SFX.bossLand(e.m.position);
-  if(e.as==='flip')return;dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;e.as='stg';e.at=0;e.bs=null;e.trn=.001;e.fast=0;e.pinch=0;e.sh=0;e.tlt=null;mimi(eName(e)+' がよろけた！ チャンス！');bossVoice(e,e.m.position,1.3,.3,1.4)}
+  if(e.as==='flip')return;btSlOff(e);dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;e.as='stg';e.at=0;e.bs=null;e.trn=.001;e.fast=0;e.sup=0;e.pinch=0;e.sh=0;e.tlt=null;mimi(eName(e)+' がよろけた！ チャンス！');bossVoice(e,e.m.position,1.3,.3,1.4)}
 /* the ball bursts: rubble, and three BOMBERs crawl out (not once the boss is down) */
-function btBallPop(b){const i=enemies.indexOf(b);if(i>=0)enemies.splice(i,1);if(lockT===b)lockT=null;if(LKM===b)LKM=null;scene.remove(b.m);const c=b.m.position.clone();
+function btBallPop(b){dropWarn(b.wr);b.wr=null;const i=enemies.indexOf(b);if(i>=0)enemies.splice(i,1);if(lockT===b)lockT=null;if(LKM===b)LKM=null;scene.remove(b.m);const c=b.m.position.clone();
   explode(c.clone().setY(2),2.2,true);for(let k=0;k<12;k++)puff(tv.set(c.x+(rnd()-.5)*6,1+rnd()*2,c.z+(rnd()-.5)*6),2,0x6a5a48,1.5);SFX.boom(1.4,c);
   if(!b.home&&state==='play'&&phase==='boss'&&enemies.some(o=>o.type==='boss'&&o.hp>0))for(let k=0;k<3;k++){const a=k/3*TAU+rnd();spawn('drone',new V(c.x+Math.sin(a)*2.5,0,c.z+Math.cos(a)*2.5))}}
 function bossBeetle(e,p,d,dt){if(e.kind!=='beetle')return false;const ph=e.phs||0,X=e.ex;
   if(e.rcd==null){e.rcd=4;e.bcd=8;e.scd=0;e.spd=6;e.bn=0}
   const fx=Math.sin(e.yaw||0),fz=Math.cos(e.yaw||0);
   if(!e.as){e.rcd-=dt;e.bcd-=dt;e.scd-=dt;e.mdl.rotation.x*=Math.max(0,1-dt*4);
-    if(d>18)p.addScaledVector(t2.set(fx,0,fz),e.spd*Math.max(0,(fx*(P.pos.x-p.x)+fz*(P.pos.z-p.z))/(d||1))*dt);
-    if(d<16&&e.scd<=0&&btFront(e,.6)){e.as='scoop';e.at=0;e.scd=5;e.warn=makeWarn(new V(p.x+fx*(e.r+4),0,p.z+fz*(e.r+4)),9);mimi(eName(e)+' の角すくい！ 赤い円から離れて');bossVoice(e,p,.9,.3,1.1);return true}
+    if(d>22)p.addScaledVector(t2.set(fx,0,fz),e.spd*Math.max(0,(fx*(P.pos.x-p.x)+fz*(P.pos.z-p.z))/(d||1))*dt);
+    if(d<20&&e.scd<=0&&btFront(e,.6)){e.as='scoop';e.at=0;e.scd=5;e.warn=makeWarn(new V(p.x+fx*(e.r+4),0,p.z+fz*(e.r+4)),9);mimi(eName(e)+' の角すくい！ 赤い円から離れて');bossVoice(e,p,.9,.3,1.1);return true}
     if(ph>=2&&e.rcd<=0&&e.bcd<=0&&(e.dg=(e.dg||0)+1)%2===1){e.as='ball';e.at=0;e.bn=3;e.pinch=1;e.bdir=new V(fx,0,fz);bossDanger(e);mimi(eName(e)+' の瓦礫玉3連！ そのあと突進が来ます');bossVoice(e,p,1.2,.4,.9);SFX.bossCrouch(p);return true}
+    if((e.kcd??=3)>0)e.kcd-=dt;else if((ph>=1?d<85:d<34)&&btFront(e,.4)){btSlash(e,ph>=2?5:ph>=1?3:1);return true}
     if(e.bcd<=0){e.as='ball';e.at=0;e.bn=ph>=1?2:1;e.bdir=new V(fx,0,fz);mimi(eName(e)+' が瓦礫玉を転がす！ 撃ち続けると押し返せる');bossVoice(e,p,1,.3,1);SFX.bossCrouch(p);return true}
-    if(e.rcd<=0&&d>12){btAim(e,p);return true}
+    if(e.rcd<=0&&d>15){e.c2=0;e.sup=0;btAim(e,p);return true}
     return true}
   e.at+=dt;
   if(e.as==='scoop'){const T=ph>=2?.65:.85;if(e.warn){const on=Math.sin(e.at*TAU*3)>-.2;e.warn.userData.fill.material.opacity=on?.4:.1}
@@ -6056,20 +6057,30 @@ function bossBeetle(e,p,d,dt){if(e.kind!=='beetle')return false;const ph=e.phs||
     if(e.at<T){if(rnd()<.6)puff(tv.set(p.x+fx*(e.r+2)+(rnd()-.5)*5,.5,p.z+fz*(e.r+2)+(rnd()-.5)*5),1.6,0x6a5a48,.8)}
     else{btBallThrow(e,p,e.pinch?(e.bn===3?0:e.bn===2?-.35:.35):0);e.bn--;e.at=e.pinch?T-.55:T-.9;if(e.bn<=0){if(e.pinch){e.pinch=0;btAim(e,p,1)}else{e.as=null;e.bcd=(ph>=1?9:11)+rnd()*2;e.rcd=Math.max(e.rcd,2)}}}
     return true}
-  if(e.as==='aim'){const T=e.fast?.9:ph>=1?1.15:1.35;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();if(e.at<T-.3)e.bdir.lerp(tv,Math.min(1,dt*2.2)).normalize();e.bs='aim';e.trn=3;
+  if(e.as==='slash'){/* the horn rears up while red lanes show where the blades go (locked .22 s before), then it slashes the horn down and the blades fly */
+    if(!e.sL){e.sA=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);e.sL=e.sO.map(()=>makeLine(4.2))}e.sF-=dt;if(e.sF>.22)e.sA=la(e.sA,Math.atan2(P.pos.x-p.x,P.pos.z-p.z),dt*2.5);
+    e.mdl.rotation.x=e.sF>0?-.22*Math.min(1,e.at/.4):e.mdl.rotation.x;
+    e.sL.forEach((L,i)=>{const a=e.sA+e.sO[i];L.position.set(p.x+Math.sin(a)*e.r,.1,p.z+Math.cos(a)*e.r);L.rotation.y=a;L.scale.z=.8;L.userData.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*14));lineHot(L,Math.max(0,1-e.sF/.25))});
+    if(e.sF<=0&&!e.sh){e.sh=1;e.mdl.rotation.x=.3;X.horn.getWorldPosition(t3);t3.y=0;t3.set(p.x+Math.sin(e.sA)*e.r*.8,0,p.z+Math.cos(e.sA)*e.r*.8);for(const o of e.sO)fireSlash(t3,new V(Math.sin(e.sA+o),0,Math.cos(e.sA+o)),eName(e)+'の角の斬撃');
+      for(const L of e.sL)dropFx(L);e.sL=[];play('bshot',sp(t3,.6,.5));SFX.clank(true);shake=Math.max(shake,.45);bossVoice(e,p,1.1,.3,1.3)}
+    if(e.sh&&e.sF<-.6){btSlOff(e);e.as=null;e.sh=0;e.kcd=ph>=2?5.5+rnd()*1.5:ph>=1?7+rnd()*2:6+rnd()*2;e.rcd=Math.max(e.rcd,1.5);e.scd=Math.max(e.scd,1.5)}
+    return true}
+  if(e.as==='aim'){const T=e.sup?2.2:e.fast?.9:ph>=1?1.15:1.35;if(e.sup){shake=Math.max(shake,.12+.25*Math.min(1,e.at/T));if(rnd()<.9)puff(tv.set(p.x-e.bdir.x*e.r+(rnd()-.5)*8,.4,p.z-e.bdir.z*e.r+(rnd()-.5)*8),2.2,0x6a5a48,1.4)}tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();if(e.at<T-.3)e.bdir.lerp(tv,Math.min(1,dt*2.2)).normalize();e.bs='aim';e.trn=3;
     const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z);W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14));lineHot(e.wl,Math.min(1,e.at/T));
     if(e.ru)e.ru.uC.value=Math.min(1,e.at/T)*.6;if(rnd()<.5)puff(tv.set(p.x-e.bdir.x*e.r+(rnd()-.5)*5,.4,p.z-e.bdir.z*e.r+(rnd()-.5)*5),1.5,0x6a5a48,.5);
     if(e.at>=T){e.as='chg';e.at=0;dropFx(e.wl);e.wl=null;e.bs='chg';e.trn=.25;e.hitP=0;SFX.thrust(true);bossVoice(e,p,1.1,.3,1.2);shake=Math.max(shake,.5)}
     return true}
-  if(e.as==='chg'){const spd=e.fast?40:ph>=1?36:32;if(e.ru)e.ru.uC.value*=.9;
+  if(e.as==='chg'){const spd=e.sup?(ph>=2?78:70):e.fast?40:ph>=1?36:32;if(e.ru)e.ru.uC.value*=.9;
     t3.set(p.x+e.bdir.x*(e.r+spd*dt),1.5,p.z+e.bdir.z*(e.r+spd*dt));const pk=propAt(t3.x,t3.z,1.5,q=>SOLID[q.kind]),rr=Math.hypot(t3.x,t3.z);
-    if(pk||inBld(t3,1)||rr>ARENA-3){if(pk)hitProp(pk,pk.max*1.1);explode(t3.clone().setY(3),3,true);shake=Math.max(shake,1.4);SFX.bossLand(t3);play('boomBig',{v:.9,rate:.75});for(let k=0;k<16;k++)puff(tv.set(t3.x+(rnd()-.5)*10,1+rnd()*4,t3.z+(rnd()-.5)*10),2.4,0x6a5a48,2);
-      e.as='flip';e.at=0;e.bs=null;e.trn=.001;e.fast=0;mimi('ひっくり返った！ お腹を撃て！');bossVoice(e,p,1.3,.3,1.3);return true}
+    const gt=props.find(q=>q.alive&&q.kind==='gas'&&Math.hypot(Math.max(0,Math.abs(t3.x-q.x)-q.hw),Math.max(0,Math.abs(t3.z-q.z)-q.hd))<2);
+    if(pk&&!gt){/* small rubble and cars: it ploughs through them (2026-12-20, the user: tipping over on any bit of rubble was too weak) */hitProp(pk,pk.max*1.1);shake=Math.max(shake,.35);for(let k=0;k<6;k++)puff(tv.set(t3.x+(rnd()-.5)*6,1+rnd()*2,t3.z+(rnd()-.5)*6),2,0x6a5a48,1.4)}
+    else if(gt||inBld(t3,1)||rr>ARENA-3){if(gt)hitProp(gt,1e9);e.fD=gt?(ph>=2?6:7):(ph>=2?3.6:4.4);explode(t3.clone().setY(3),3,true);shake=Math.max(shake,1.4);SFX.bossLand(t3);play('boomBig',{v:.9,rate:.75});for(let k=0;k<16;k++)puff(tv.set(t3.x+(rnd()-.5)*10,1+rnd()*4,t3.z+(rnd()-.5)*10),2.4,0x6a5a48,2);
+      e.as='flip';e.at=0;e.bs=null;e.trn=.001;e.fast=0;e.sup=0;mimi(gt?'ガスタンクで大きくひっくり返った！ お腹を撃て！':'ひっくり返った！ お腹を撃て！');bossVoice(e,p,1.3,.3,1.3);return true}
     p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt;propsAoeX(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(tv.set(p.x-e.bdir.x*e.r+(rnd()-.5)*6,.4,p.z-e.bdir.z*e.r+(rnd()-.5)*6),2+rnd(),0x6a5a48,.6);
-    if(!e.hitP&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<e.r+2.2&&P.y<6){e.hitP=1;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(e.fast?460:ph>=1?420:380,t2,P.pos.clone().setY(2),eName(e)+'の突進');P.vel.addScaledVector(t2,-30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2);SFX.bossLand(P.pos)}
-    if(e.at>(e.fast?3:2.4)){e.as=null;e.bs=null;e.trn=0;e.fast=0;e.rcd=(ph>=1?5:6.5)+rnd()*1.5}
+    if(!e.hitP&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<e.r+2.2&&P.y<6){e.hitP=1;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(e.sup?540:e.fast?460:ph>=1?420:380,t2,P.pos.clone().setY(2),eName(e)+'の突進');P.vel.addScaledVector(t2,-30);P.vy=Math.max(P.vy,10);shake=Math.max(shake,1.2);SFX.bossLand(P.pos)}
+    if(e.at>(e.sup?1.6:e.fast?3:2.4)){e.bs=null;e.trn=0;e.fast=0;/* from PHASE 2 a charge that misses goes straight into a second one: a long charge-up, then a dash at a frightening speed */if(ph>=1&&!e.c2){e.c2=1;e.sup=1;btAim(e,p);return true}e.sup=0;e.as=null;e.rcd=(ph>=1?5:6.5)+rnd()*1.5}
     return true}
-  if(e.as==='flip'){const D=ph>=2?3.6:4.4,up=Math.min(1,e.at/.45),dn=Math.max(0,Math.min(1,(e.at-D)/.6)),k=up*(1-dn),sm=k*k*(3-2*k);e.tlt={x:0,y:0,z:Math.PI*sm};
+  if(e.as==='flip'){const D=e.fD||(ph>=2?3.6:4.4),up=Math.min(1,e.at/.45),dn=Math.max(0,Math.min(1,(e.at-D)/.6)),k=up*(1-dn),sm=k*k*(3-2*k);e.tlt={x:0,y:0,z:Math.PI*sm};
     if(e.at>.45&&e.at<D){stunStars(e,t2.set(fx,0,fz));if(!e.fl){e.fl=1;shake=Math.max(shake,1);SFX.bossLand(p);for(let k=0;k<14;k++)puff(tv.set(p.x+(rnd()-.5)*12,.6,p.z+(rnd()-.5)*12),2.2,0x6a5a48,1.4)}}
     if(e.at>=D+.6){e.as=null;e.tlt=null;e.fl=0;e.trn=0;stunStarsOff(e);e.rcd=(ph>=1?5:7)+rnd()*2;e.scd=Math.max(e.scd,2);bossVoice(e,p,1,0,1);bossCallTry(e)}
     return true}
@@ -6077,7 +6088,10 @@ function bossBeetle(e,p,d,dt){if(e.kind!=='beetle')return false;const ph=e.phs||
     if(e.at>.25&&e.at<D)stunStars(e,t2.set(fx,0,fz));if(e.at>=D+.4){e.as=null;e.tlt=null;e.trn=0;stunStarsOff(e);e.rcd=Math.max(e.rcd,2.5);e.bcd=Math.max(e.bcd,4);e.scd=Math.max(e.scd,1.5);bossVoice(e,p,1,0,1)}
     return true}
   e.as=null;return true}
-function btAim(e,p,fast){e.as='aim';e.at=0;e.fast=fast?1:0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z);if(e.bdir.lengthSq()<.01)e.bdir.set(Math.sin(e.yaw||0),0,Math.cos(e.yaw||0));e.bdir.normalize();dropFx(e.wl);e.wl=makeLine(e.r*1.6);if(!fast)mimi(eName(e)+' の角突進！ 建物の前でかわせ');SFX.bossCrouch(p);if(fast)bossDanger(e)}
+function btSlash(e,n){e.as='slash';e.at=0;e.sh=0;e.sF=(e.phs||0)>=2?.75:.95;e.sO=n>=5?[-.5,-.25,0,.25,.5]:n>=3?[-.3,0,.3]:[0];e.sL=null;e.bs=null;
+  if(!e.slN||n>e.slN){e.slN=n;mimi(eName(e)+' の角の斬撃'+(n>1?n+'本':'')+'！ 赤い線の上から離れて')}SFX.bossCrouch(e.m.position)}
+function btSlOff(e){if(e.sL){for(const L of e.sL)dropFx(L);e.sL=null}}
+function btAim(e,p,fast){e.as='aim';e.at=0;e.fast=fast?1:0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z);if(e.bdir.lengthSq()<.01)e.bdir.set(Math.sin(e.yaw||0),0,Math.cos(e.yaw||0));e.bdir.normalize();dropFx(e.wl);e.wl=makeLine(e.r*1.6);if(!fast&&!e.c2)mimi(eName(e)+' の角突進！ 建物かガスタンクの前でかわせ');else if(e.c2){mimi(eName(e)+' が力をためている…！ 超高速の突進が来ます');bossDanger(e)}SFX.bossCrouch(p);if(fast)bossDanger(e)}
 function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||0,X=e.ex;
   if(e.mega&&!e.ts){surtrMega(e,p,dt,X);return true}
   if(e.dz>0){/* dizzy after the shell spin: sways on the spot, stars round its head */e.dz-=dt;e.tlt={x:.06*Math.sin(now*7),y:0,z:.09*Math.sin(now*5)};stunStars(e,t2.set(Math.sin(e.tyaw||0),0,Math.cos(e.tyaw||0)));if(rnd()<.3)puff(tv.set(p.x+(rnd()-.5)*6,e.y+3+rnd()*2,p.z+(rnd()-.5)*6),1.6,0x4a3a30,.8);if(e.dz<=0){e.dz=0;e.tlt=null;stunStarsOff(e);bossVoice(e,p,1,0,1);bossCallTry(e)}return true}
@@ -8860,7 +8874,7 @@ const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
 /* a hit that does nothing (an オオモノ's armour, BRYNJA's front plate) shows a grey 0 where it struck (the user 2026-12-20: it was not clear whether it went in) */function noDmg(e){if(now-(e.z0T||0)<.12)return;e.z0T=now;const p=e.m.position,r=e.r||2;popNum(_z0p.set(p.x+(rnd()-.5)*r,p.y+r*.4+rnd()*r*.4,p.z+(rnd()-.5)*r),0,'z',r)}const _z0p=new THREE.Vector3();
-function hitMul(e,am){let m=1;if(e.oo&&!ooArm(e,am)){noDmg(e);return 0}if(btShd(e)){noDmg(e);return 0}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}return m}
+function hitMul(e,am){let m=1;if(e.type==='btball'&&!e.rv&&e.t<BTB_LK){noDmg(e);return 0}if(e.oo&&!ooArm(e,am)){noDmg(e);return 0}if(btShd(e)){noDmg(e);return 0}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r))*(e.oo&&e.type!=='guard'?ooArm(e):1);gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
