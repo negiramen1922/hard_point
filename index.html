@@ -356,7 +356,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #over.win .nr{display:inline-block;margin:2px 0 4px;padding:2px 12px;background:#ff3a20;color:#fff;font:700 16px "Chakra Petch";letter-spacing:.12em;transform:rotate(-4deg);box-shadow:0 0 16px rgba(255,60,30,.8);animation:wstamp .45s 1.6s cubic-bezier(.2,1.8,.4,1) both,wblink .8s 2.1s infinite alternate}
 @keyframes wstamp{0%{transform:scale(3) rotate(-4deg);opacity:0}100%{transform:rotate(-4deg);opacity:1}}@keyframes wblink{to{box-shadow:0 0 28px rgba(255,200,60,1)}}
 #over.win .bt{display:block;font:700 13px "Chakra Petch";color:var(--dim)}#over.win .spl{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:2px 0 4px}#over.win .spl i{font:700 11px "Chakra Petch";font-style:normal;color:var(--dim)}
-.dn{position:absolute;left:0;top:0;font:700 12px/1 "Chakra Petch";color:rgba(255,255,255,.9);text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none;white-space:nowrap;display:none}.dn.big{font-size:13px}.dn.crit{color:#ffd24a;font-size:15px}.dn.s{font-size:10px;font-weight:600;color:rgba(255,255,255,.92)}.dn.s.crit{font-size:12px;color:#ffd24a}
+.dn{position:absolute;left:0;top:0;font:700 12px/1 "Chakra Petch";color:rgba(255,255,255,.9);text-shadow:0 0 3px #000,0 1px 3px #000;pointer-events:none;white-space:nowrap;display:none}.dn.big{font-size:13px}.dn.crit{color:#ffd24a;font-size:15px}.dn.z{color:#a8b0b8;font-size:13px}.dn.s{font-size:10px;font-weight:600;color:rgba(255,255,255,.92)}.dn.s.crit{font-size:12px;color:#ffd24a}
 .pc{display:grid!important;grid-template-columns:62px minmax(0,1fr);column-gap:10px;align-items:start}
 .crate{position:relative;width:60px;height:60px;display:flex;align-items:center;justify-content:center;color:var(--ink);background:linear-gradient(#3a2c20,#251b13);border:2px solid #5a4430;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25)}
 .crate::before{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:repeating-linear-gradient(135deg,var(--acc) 0 5px,#1a1410 5px 10px);opacity:.85}
@@ -5991,7 +5991,7 @@ function turtleFissure(e,p,d,ph){e.fsc=(e.fsc==null?4:e.fsc);if(e.fsc>0||e.es||d
   for(const da of lines)for(let k=0;k<n;k++){const r=8+k*5;eruptAt(p.x+Math.sin(a0+da)*r,p.z+Math.cos(a0+da)*r,3.2,.8+k*.12,{lava:1,dmg:190,pool:3.5,dps:60,by:'SURTRの地割れ'})}
   SFX.bossLand(p);shake=Math.max(shake,.9);explode(p.clone().setY(1),2.4);for(let k=0;k<12;k++)puff(tv.set(p.x+(rnd()-.5)*12,.5,p.z+(rnd()-.5)*12),2,0x6a5038,.9);mimi('地割れ！ 溶岩の列から離れて')}
 /* ===== BRYNJA (DEAD CITY 2's boss, test build: WIP.beetleModel, 2026-12-20): a big shield beetle (Tripo model 'btboss', walks with the bug rig).
-   Its horned front plate is a shield: shots from the front do 20% (go round it; it turns slowly). Moves:
+   Its horned front plate is a shield: shots from the front do nothing (go round it; it turns slowly). Moves:
    - horn charge: a red line, then it rams straight down it; if it runs into a building, a solid wall or the arena edge it FLIPS onto its back (its CHANCE: legs up, belly open, no shield)
    - horn scoop: when the player stands close in front, a red circle, then it flings the horn up (launches the player)
    - rubble ball: it shovels a ball of rubble together and rolls it at the player (a target of its own: shot down, or broken on anything, it bursts and BOMBERs crawl out)
@@ -6004,7 +6004,7 @@ function makeBtBall(){const root=new THREE.Group(),mt=new THREE.MeshLambertMater
   for(let k=0;k<9;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.2+rnd()*1.4,.8+rnd(),1+rnd()*1.2),k%3?dk:mt),a=rnd()*TAU,c=rnd()*2-1,r=2.7;b.position.set(Math.cos(a)*Math.sqrt(1-c*c)*r,c*r,Math.sin(a)*Math.sqrt(1-c*c)*r);b.rotation.set(rnd()*3,rnd()*3,rnd()*3);g.add(b)}
   return{root,legs:[],cy:3,s:1,mt,ball:g}}
 function btFront(e,k){const p=e.m.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,l=Math.hypot(dx,dz)||1,y=e.yaw||0;return(Math.sin(y)*dx+Math.cos(y)*dz)/l>(k??.5)}
-/* the front plate turns shots aside (not while it lies on its back) */
+/* the front plate stops shots (0 damage; not while it lies on its back) */
 function btShd(e){if(e.kind!=='beetle'||e.as==='flip'||!btFront(e))return false;if(now-(e.tkT||0)>.12){e.tkT=now;e.ex.horn.getWorldPosition(t3);spark(t3.set(t3.x+(rnd()-.5)*4,t3.y-2-rnd()*3,t3.z+(rnd()-.5)*4),2,7);if(now-(e.tkS||0)>.35){e.tkS=now;SFX.clank(false)}}return true}
 function btBallThrow(e,p,ang){const y=e.yaw+ang,fx=Math.sin(y),fz=Math.cos(y);spawn('btball',new V(p.x+fx*(e.r+3.5),0,p.z+fz*(e.r+3.5)));const b=enemies[enemies.length-1];if(!b||b.type!=='btball')return;
   b.mat=0;b.own=e;b.dir=new V(fx,0,fz);b.t=0;b.m.position.y=3;SFX.boom(1,b.m.position);for(let k=0;k<8;k++)puff(tv.set(b.m.position.x+(rnd()-.5)*5,.5,b.m.position.z+(rnd()-.5)*5),1.8,0x6a5a48,1)}
@@ -8840,7 +8840,8 @@ function amBoss(am,e){return e&&e.type==='boss'&&bossDazed(e)?1.3:1}/* ammo clas
 const bossDazed=e=>e.fs==='stun'||e.as==='stun'||e.stn>0||e.ws==='nstun'||e.sst>0
 // range falloff is a weapon stat (WP.fo = [full-damage range m, range where it bottoms out m, lowest multiplier]); only AP weapons have one
 function amMul(b,e){const f=b.fo;if(!f)return 1;const d=b.m.position.distanceTo(b.o);return d<f[0]?1:Math.max(f[2],1-(d-f[0])/(f[1]-f[0])*(1-f[2]))}
-function hitMul(e,am){let m=1;if(e.oo&&!ooArm(e,am))return 0;if(btShd(e))m*=.2;if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}return m}
+/* a hit that does nothing (an オオモノ's armour, BRYNJA's front plate) shows a grey 0 where it struck (the user 2026-12-20: it was not clear whether it went in) */function noDmg(e){if(now-(e.z0T||0)<.12)return;e.z0T=now;const p=e.m.position,r=e.r||2;popNum(_z0p.set(p.x+(rnd()-.5)*r,p.y+r*.4+rnd()*r*.4,p.z+(rnd()-.5)*r),0,'z',r)}const _z0p=new THREE.Vector3();
+function hitMul(e,am){let m=1;if(e.oo&&!ooArm(e,am)){noDmg(e);return 0}if(btShd(e)){noDmg(e);return 0}if(IMPT.crit&&rnd()<IMPT.crit){m*=2;e.crt=now}if(e.empT>now)m*=1.3;if(IMPT.boss&&e.type==='boss')m*=1+IMPT.boss;if(U.crit&&rnd()<U.crit){m*=3;e.crt=now}return m}
 function aoe(pos,r,dmg,src){r*=1+(IMPT.blast||0);propsAoe(pos,r,dmg*.8);for(const e of enemies.slice()){if(e===src||e.mat>0||e.hid||e.type==='fjcry')continue;/* the shield crystal takes blasts through its prop */const d=e.m.position.distanceTo(pos);if(d<r+e.r){const q=dmg*(1-.5*d/(r+e.r))*(e.oo&&e.type!=='guard'?ooArm(e):1);gTag(e,'HE',q);if(e.type==='galar')e.heD=(e.heD||0)+q;e.hp-=q;e.flash=.1;if(e.hp<=0)kill(e)}}}
 let pickCb=null;
 let pkRR=5,pkSK=2,pkBon=false,pkN=1,pkRare=false,pkCh=[];/* per sortie (reset at launch): 5 redraws and 2 skips; a skip lets the next supply take 2 of its cards (that one can't be skipped) */
