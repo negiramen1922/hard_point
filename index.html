@@ -248,7 +248,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pc i{display:inline-block;font-style:normal;font:700 11px "Zen Kaku Gothic New";padding:1px 7px;border:1px solid currentColor;color:#7fb8e0;margin-bottom:4px}
 .pc i.c{color:var(--dim)}.pc i.r{color:#ffcf5a}
 .pc b{display:block;font-size:clamp(14px,3.6vh,17px);color:var(--ink);margin-bottom:3px}
-.pc em{font-style:normal;font:700 11px "Chakra Petch";color:var(--acc)}
+.pc em{font-style:normal;font:700 11px "Chakra Petch";color:var(--acc)}.pcLv{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;font:700 12px "Chakra Petch";color:var(--dim)}.pcLv b{color:var(--acc);font-size:15px}.pcLv s{text-decoration:none;color:var(--dim)}.pcLv i{font-style:normal;font-size:10px;padding:0 4px;border:1px solid var(--acc);color:var(--acc)}.pcLv .pp{display:flex;gap:3px;margin-left:auto}.pcLv .pp u{width:10px;height:6px;border:1px solid var(--dim);transform:skewX(-20deg)}.pcLv .pp u.h{background:var(--dim)}.pcLv .pp u.n{background:var(--acc);border-color:var(--acc);box-shadow:0 0 6px var(--acc)}
 .pc.rare{border-color:#8a6a20;border-top-color:#ffcf5a;box-shadow:0 0 18px rgba(255,207,90,.25)}
 .upl{margin:0 0 14px;font-size:12px;color:var(--dim);line-height:1.6;max-height:30vh;overflow:auto}
 #over{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(10,7,5,.6)}
@@ -887,14 +887,14 @@ const WP={
   twin:{n:'Gemini',s:'Gemini',ty:'連装砲',c:'重',wt:20,am:'HE',tr:90,kind:'gun',twin:true,rate:3.2,rmax:5.5,heatT:4,dmg:68,spin:0,spread:.016,mag:40,rl:2.6,regen:.2,vel:95,rng:150,aoe:2.4,d:'交互に榴弾を発射する連装砲。撃ち続けると連射が上がり、着弾で小爆発する。撃つのをやめると弾が少しずつ自動で装填される'},
   burst:{n:'Hammerhead',s:'Hammer',ty:'バーストショットガン',c:'重',wt:21,am:'AP',fo:[40,100,.6],tr:85,kind:'gun',shot:true,burst:3,bi:.1,pel:9,rate:.95,dmg:16.5,spin:0,spread:.075,mag:18,rl:2.9,vel:110,rng:80,d:'1回で3連射するバースト式の重ショットガン。3つの銃口から散弾を叩き込む。近づくほど強い'},
   pod:{n:'Trident',s:'Trident',ty:'ロケットポッド',c:'重',wt:23,am:'HE',tr:80,kind:'gun',rkt:true,rate:5,dmg:80,spin:0,spread:.035,mag:42,rl:6.5,vel:0,rng:100,aoe:3,d:'ロケットポッド3基を束ねた重武装。直進するジェットロケット弾を撃ち出す。弾数は多いが、リロードは長い'},
-  dbl:{n:'Talon',s:'Talon',ty:'ダブルバレルショットガン',c:'軽',wt:8,am:'AP',fo:[30,80,.5],tr:240,kind:'gun',shot:true,burst:2,bi:.14,pel:9,rate:2,dmg:18,spin:0,spread:.095,mag:2,rl:1.4,vel:110,rng:60,d:'Raptor のための水平2連ショットガン。1回押すとバン、バンと2発続けて撃ち、撃つたびに折って2発を込め直す。近くでは強いが、射程は短い'},
+  dbl:{n:'Talon',s:'Talon',ty:'ダブルバレルショットガン',c:'軽',wt:8,am:'AP',fo:[30,80,.5],tr:240,kind:'gun',shot:true,burst:2,bi:.14,pel:9,rate:2,dmg:18,spin:0,spread:.095,mag:2,rl:1.4,vel:110,rng:60,d:'水平2連ショットガン。1回押すとバン、バンと2発続けて撃ち、撃つたびに折って2発を込め直す。近くでは強いが、射程は短い'},
   shot:{n:'Breacher',s:'Breacher',ty:'ショットガン',c:'軽',wt:9,am:'AP',fo:[40,100,.6],tr:220,kind:'gun',shot:true,pel:8,rate:1.7,dmg:23,spin:0,spread:.085,mag:6,rl:1.9,vel:110,rng:70,d:'散弾をばらまく軽ショットガン。近距離では絶大な威力だが、遠いと散って弱い。リロードは素早い'},
   rkt:{n:'Volley',s:'Volley',ty:'ロケット',c:'軽',wt:9,am:'HE',tr:170,kind:'gun',rkt:true,rate:4,dmg:130,spin:0,spread:.02,mag:8,rl:5,vel:0,aoe:4.2,d:'直進するジェットロケット弾を素早く連射する。着弾で爆発し、群れをまとめて吹き飛ばす。撃ち切るとリロードは長め'},
   mini:{n:'Squall',s:'Squall',ty:'ガトリング',c:'軽',wt:8,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',rate:14,rmax:36,heatT:3,dmg:6.6,spin:.35,spread:.065,mag:300,rl:3.5,vel:120,d:'軽ガトリング。撃ち始めは遅いが、撃ち続けるほど連射が上がる。速くなるほど弾がばらけるので、遠くの敵には当たりにくい'},
   msl:{n:'Swarm',s:'Swarm',ty:'ミサイル',c:'軽',wt:9,am:'HE',tr:180,kind:'gun',msl:true,rate:4,dmg:64,spin:0,spread:0,mag:12,rl:6,vel:0,d:'照準の近くの敵を複数同時にロックオンし、1回押すとロックした敵へ一斉に撃ち尽くす誘導ミサイル。ロックしていないと撃てない'},
   gauss:{n:'Gauss',s:'Gauss',ty:'レールガン',c:'軽',wt:11,am:'EN',tr:150,kind:'gun',gauss:true,rate:1,dmg:120,spin:0,spread:.003,mag:6,rl:2.4,vel:320,rng:150,aoe:2,d:'電磁加速で弾を撃ち出すレールガン。撃たずにいるあいだ砲身にチャージがたまり（5段階・約4.5秒で最大）、チャージが多いほど弾の威力と着弾地点の青い爆発が大きくなる。最大チャージで威力6倍'},
   ion:{n:'Ion',s:'Ion',ty:'プラズマキャノン',c:'軽',wt:10,am:'EN',tr:170,kind:'gun',plasma:true,burst:3,bi:.09,rate:.9,dmg:75,spin:0,spread:.012,mag:18,rl:2.6,vel:75,rng:120,aoe:1.2,d:'青い電撃の弾を3点バーストで撃つプラズマキャノン。撃つたびに反動で砲身が下がる。弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった青い液体のボトルがマガジンで、撃つほど液が減っていく'},
-  cres:{n:'Crescendo',s:'Cresc',ty:'バーストSMG',c:'軽',wt:9,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',burst:5,bi:.05,ramp:[1,1,1,1,1],rate:3.8,dmg:17.6,spin:0,spread:.025,mag:100,rl:2.6,vel:130,rng:100,d:'東方重工が Dragoon のために作ったブルパップのサブマシンガン。1回で5発続けて撃つ。上に載った透明なマガジンで残りの弾が見え、撃つたびに横のコッキングレバーが動く。押しっぱなしで約9秒で撃ち切る'},
+  cres:{n:'Crescendo',s:'Cresc',ty:'バーストSMG',c:'軽',wt:9,am:'AP',fo:[40,100,.6],tr:200,kind:'gun',burst:5,bi:.05,ramp:[1,1,1,1,1],rate:3.8,dmg:17.6,spin:0,spread:.025,mag:100,rl:2.6,vel:130,rng:100,d:'東方重工のブルパップ式サブマシンガン。1回で5発続けて撃つ。上に載った透明なマガジンで残りの弾が見え、撃つたびに横のコッキングレバーが動く。押しっぱなしで約9秒で撃ち切る'},
   zeus:{n:'Zeus',s:'Zeus',ty:'雷撃砲',c:'重',wt:21,am:'EN',tr:70,kind:'gun',zeus:true,rate:2,dmg:800,spin:0,spread:0,mag:1,rl:5,vel:0,rng:80,chain:7,jump:8,d:'ロックした敵に強力な雷を1発落とす。雷は近くの敵へ最大7体まで連鎖する（連鎖した敵には半分のダメージ）。1発ごとに5秒の充電が必要。ロックしていないと撃てない'},
   nova:{n:'Nova',s:'Nova',ty:'プラズマガトリング',c:'重',wt:23,am:'EN',tr:90,kind:'gun',plasma:true,rate:4,rmax:8,heatT:4,spin:.7,dmg:45,spread:.03,mag:80,rl:4.6,vel:80,rng:120,aoe:.8,d:'3本の砲身が回転するプラズマガトリング。撃ち始めは遅いが、回るほど連射が上がる。電撃の弾は着弾でスパークし、周りの敵も感電させる。後ろに斜めに刺さった大きなタンクがマガジンで、撃つほど液が減っていく'},
   disc:{n:'Ricochet',s:'Ricochet',ty:'ディスクランチャー',c:'軽',wt:10,am:'AP',tr:170,kind:'gun',disc:true,rate:.9,dmg:200,spin:0,spread:0,mag:6,rl:2.6,vel:55,rng:80,bn:3,d:'回転するオレンジの刃のディスクを1枚ずつ撃つ。照準の近くの敵をロックオンしてから撃ち、ロックした敵へ曲がって飛ぶ（ロックしていないと撃てない）。当たるとカキンと跳ね、近くの別の敵へ3回まで跳ね返る（跳ねるたびに威力-25%）'},
@@ -932,7 +932,7 @@ const LEGS={
   tank:{n:'EBD-5 Juggernaut',ty:'キャタピラ',spd:7,cap:175,hp:1300,wt:48,ab:{n:'Tackle',sn:'Tackle',cd:14,dur:10,ic:'boost'},d:'Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある。鈍重だが硬い。キャタピラだが、どの方向へもそのまま進める（車体は進む向きへすばやく向き直る）。アビリティ：Tackleで最大10秒間突進し、ぶつかった敵に大ダメージ（もう一度押すと止まり、使わなかった分だけリキャストが短くなる）'},
   spider:{n:'Tarantula',ty:'6脚',spd:8,cap:180,hp:1050,wt:42,ab:{n:'Anchor',sn:'Anchor',cd:2.5,ic:'anchor',toggle:1},d:'ATLAS の重量級ドライブ。重いものを支えられるので、Cerberus と組むことが多い。安定した多脚。アビリティ：Anchorで変形すると脚を開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
   horse:{n:'Centaur',ty:'4脚（馬型）',spd:15.5,cap:120,hp:560,wt:38,ab:{n:'Gallop',sn:'Gallop',cd:9,dur:3.5,ic:'gallop'},d:'Knight Rounds の馬型ドライブ。馬の体を模したドライブパーツ。4つの脚により高い安定感と移動能力を有する。アビリティ：Gallopで3.5秒間疾走し、ぶつかった敵を蹴散らす'},
-  rex:{n:'Rex',ty:'恐竜脚',spd:18.5,cap:85,hp:420,wt:24,ab:{n:'Prowl',sn:'Prowl',cd:10,dur:5,ic:'dash'},d:'ATLAS の俊足ドライブ。恐竜の脚と鉤爪を持つ俊足の二脚。Raptor と組むためのドライブパーツ。アビリティ：Prowlで5秒間姿勢を低くして駆け、速度が1.6倍・武器の攻撃力が35%アップ'},
+  rex:{n:'Rex',ty:'恐竜脚',spd:18.5,cap:85,hp:420,wt:24,ab:{n:'Prowl',sn:'Prowl',cd:10,dur:5,ic:'dash'},d:'ATLAS の俊足ドライブ。恐竜の脚と鉤爪を持つ俊足の二脚。アビリティ：Prowlで5秒間姿勢を低くして駆け、速度が1.6倍・武器の攻撃力が35%アップ'},
   roll:{n:'Rumble',ty:'ロードローラー',spd:9,cap:170,hp:1150,wt:52,ab:{n:'Full Throttle',sn:'Throttle',cd:12,dur:4,ic:'boost'},d:'使わなくなった重機（ロードローラー）を、Valkyrja が前線用に転用したもの。前後に巨大なローラーを持つ重量級。曲がるのが苦手で止まるのにも時間がかかるが、まっすぐは速い。転がりながら小さな敵を轢きつぶす。アビリティ：Full Throttleで4秒間、前にしか進めない代わりに一気に加速し、轢いた敵をまとめてひき潰す'},
   skate:{n:'Slider',ty:'ホイール二脚',spd:12.5,cap:120,hp:560,wt:32,ab:{n:'Kneel Drive',sn:'Kneel',cd:1.5,ic:'boost',toggle:1},d:'変形好きの東方重工が、どんな地形でも走れるように作った変形ドライブ。膝と足先にホイールを持つ二脚。ふだんは脚で歩く。アビリティ：Kneel Driveで膝立ちになり、膝と足先のホイールで高速走行に切り替わる（速度1.8倍。ロードローラーのように曲がるのが苦手で、止まるのにも時間がかかる）。もう一度押すと歩行に戻る'},
   uni:{n:'Gyro',ty:'一輪',spd:19,cap:95,hp:420,wt:22,ab:{n:'Tackle',sn:'Tackle',cd:6,dur:.45,ic:'boost'},d:'東方重工の実験ドライブ。ジャイロで立つ大きな装甲球1つに乗り、前に傾いて転がる。とても速いが、速いほど曲がりにくく、止まっているとバランスを取ってふらふら揺れる。アビリティ：Tackleで前へ突っ込み、最初にぶつかった敵を吹き飛ばしてそこで止まる。ぶつかってから3秒間は受けるダメージ50%カット'},
@@ -6544,7 +6544,10 @@ function nextWave(){
 // gold cores are the experience: at set totals (counted over the whole sortie) a supply pod drops in, blows the small ones near it away,
 // and walking up to it opens the card pick. When the time is up the field is cleared and the stage boss comes as usual =====
 let MODE_B=false,BETA=null;const BETA_LIM=300,BETA_GS=[1,4,8,13,18,24,30,36,43,51,59,68,77];
-const betaG=i=>i<BETA_GS.length?BETA_GS[i]:BETA_GS[BETA_GS.length-1]+(i-BETA_GS.length+1)*10;
+/* DEAD CITY 2 (テスト版・NORMAL だけ, 2026-12-20): one run = three 3-minute β stages back to back (a priority card between them) and the
+   boss only after the third, about 10–13 minutes in all. It plays on the DEAD CITY map (MAP stays 'deadcity'); DC2 marks the run */
+let DC2=0;const BETA_GS2=[1,3,5,8,11,14,18,22,26,31,36,41,47],betaLim=()=>DC2?180:BETA_LIM,RMAP=()=>DC2?'deadcity2':MAP;
+const betaG=i=>{const G=DC2?BETA_GS2:BETA_GS;return i<G.length?G[i]:G[G.length-1]+(i-G.length+1)*(DC2?6:10)};
 const betaMap=()=>MAP==='deadcity'||MAP==='desert',BETA_OO=[['guard','mortar','rockb'],['guard','mortar','rockb','flyer','centi','oomole'],['guard','mortar','rockb','flyer','centi','oomole','sniper','shellb']];/* the オオモノ kinds grow by stage: 1 Svalinn, Muspel, Iwahaki; 2 + Huginn, centipede, mole cricket; 3 + Ullr, shell bug */
 /* each wave (1-1, 1-2, 1-3 of the table) comes from one side of the four, each squad out of one of that side's three gates (middle or one of its corners, fixed per squad); the side turns a quarter each wave */const BETA_SIDE=[['N','NW','NE'],['E','NE','SE'],['S','SE','SW'],['W','SW','NW']];
 /* DEAD CITY β: no Draugr (shooter); each one becomes two Garm, and there is half as many Garm again on top. No Huginn (small flyer) either: each becomes a Surtling (DEAD CITY's roles: Surtling = numbers, Garm = speed, Brokkr = tough; small Svalinn / Ullr / Muspel stay as exceptions) */function betaMelee(t){if(MAP!=='deadcity')return t;let h=0,sh=0;t=t.map(x=>{if(x.startsWith('shooter')){sh++;return'hound'+(x.endsWith('!')?'!':'')}if(x.startsWith('flyer'))return'drone'+(x.endsWith('!')?'!':'');if(x.startsWith('hound'))h++;return x});const add=sh+Math.ceil(h*.5),out=[];let j=0;for(let i=0;i<t.length;i++){out.push(t[i]);if(j<add&&i%2===1){out.push('hound');j++}}while(j++<add)out.push('hound');return out}
@@ -6625,7 +6628,7 @@ const _xa=new V();function xferArrow(){let a=$('xfArr');if(!a){a=document.create
   if(back){x=-x;y=-y}if(Math.abs(x)<1e-3&&Math.abs(y)<1e-3)y=-1;const W=innerWidth,H=innerHeight,ang=Math.atan2(-y*H,x*W),R=Math.min(W,H)*.34;/* on a ring round the crosshair, not the screen edge (the edge holds the buttons) */const px=W/2+Math.cos(ang)*R*1.25,py=H/2+Math.sin(ang)*R;
   if(!a._on){a.style.display='block';a._on=1}a.style.transform=`translate(${px.toFixed(0)}px,${py.toFixed(0)}px) rotate(${ang.toFixed(3)}rad)`}
 function carryHide(){const h=$('gcyH');if(h)h.style.display='none';const a=$('xfArr');if(a&&a._on){a.style.display='none';a._on=0}if(!BETA)$('tmr').style.display=''}
-function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins'){supBarHide();return false}const r=Math.max(0,Math.ceil(BETA_LIM-B.t)),g=P.runGold||0,
+function betaHud(){/* the timer and the gold cores sit where "残り N" is shown in the other mode */const B=BETA;if(!B||arenaBoss||phase!=='ruins'){supBarHide();return false}const r=Math.max(0,Math.ceil(betaLim()-B.t)),g=P.runGold||0,
   t=B.end?'生き延びた！':`残り ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}${B.L?` <small style="color:#ffb39a">${B.L+1}周目</small>`:''}`,c=GCY||0,p0=B.gi>0?betaG(B.gi-1):0,need=betaG(B.gi)-p0,have=Math.max(0,Math.min(need,g-p0)),
   s=`${t}`;if(s!==pipS){$('pips').innerHTML=s;pipS=s}supBar(have/need,p0);return true}
 /* the delivered gold cores toward the next supply pod, as one continuous bar like an experience bar (the user, 2026-12-18): it slides up with each core,
@@ -6681,10 +6684,10 @@ function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase
   if(!B.end){B.t+=dt;
     if(!DCQ||!DCQ.length){B.L++;DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types);mimi(`敵の増援が強まっています（${B.L+1}周目）`)}
 
-    if(B.t>=BETA_LIM&&P.hp>0/* destroyed on the very last frame: it is a loss, so no SURVIVED */){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
+    if(B.t>=betaLim()&&P.hp>0/* destroyed on the very last frame: it is a loss, so no SURVIVED */){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
       /* gold cores not delivered (carried, or still on the ground) are taken away (the user, 2026-12-19); scrap still flies in */let lost=GCY;GCY=0;carryWt();for(const o of scraps)if(o.on){if(o.gold){o.on=false;o.g.visible=false;lost++}else o.mag=true}
-      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi('生き延びた！ このあとボスが来ます');if(lost)toast(`金コア ×${lost} は移送が間に合わなかった`)}}
-  else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!(xfer&&xfer.sig)&&!enemies.length&&!dying.length){B.end=2;sub=3;nextWave();return}
+      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi(DC2&&stage<MAXST?`生き延びた！ カードを選んで STAGE ${stage+1} へ`:'生き延びた！ このあとボスが来ます');if(lost)toast(`金コア ×${lost} は移送が間に合わなかった`)}}
+  else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!(xfer&&xfer.sig)&&!enemies.length&&!dying.length){B.end=2;if(DC2&&stage<MAXST){/* DEAD CITY 2: no boss yet; a priority card, then the next stage */phase='next';RUN.sp.push(RUN.t);rkStage(stage);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`STAGE ${stage+1}`)),1);return}sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
   /* gold cores → supply pods (one at a time; the rest wait their turn) */const g=P.runGold||0;while(g>=betaG(B.gi)){B.gi++;B.pend=(B.pend||0)+1}
   if(B.pend>0&&!supply&&xfer&&!xfer.sig){/* the transfer station signals the ship first; the pod (and the repair drones) come when the signal ends (betaXfer) */B.pend--;xfer.sig={t:0,n:0};play('warp',{v:.55,rate:1.5,t:'g'})}
@@ -7053,7 +7056,7 @@ function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T);BTC.k=null}catch(e){}
   const ov=$('over');ov.classList.add('win');ov.querySelector('h2').innerHTML='<span class="mc">MISSION</span><span class="mc2">COMPLETE!!</span>';
-  $('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';
+  $('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+' Lv'+v).join('、'):'';
   const sp=RUN.sp.map((t,i)=>`<i>BOSS ${RUN.s0+i}　${fmtT(t,1)}</i>`).join(''),sr=starAward();
   $('res').innerHTML=`<span class="dc">${mapName(MAP)} 制圧完了</span>${rec?'<span class="nr">NEW RECORD!</span>':''}<span class="bx"><span class="tl">CLEAR TIME</span><b class="ct" id="ctT">00:00.00</b></span><span class="bx"><span class="tl">SCORE</span><b id="ctS">0</b></span>${starHTML(sr)}
 <span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span>${rec?'':full&&bt?`<span class="bt">BEST ${fmtT(bt,1)}</span>`:full?'':'<span class="bt">途中ステージからの出撃は記録対象外</span>'}<span class="spl">${sp}</span></span>`;
@@ -7495,7 +7498,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='p
 const STG=[{n:'外縁区画',d:'崩れたビル群の外周。小型の群れが中心'},{n:'旧市街',d:'猟犬型と迫撃型が出現'},{n:'工業区',d:'狙撃型と装甲型が加わる'},{n:'中央塔',d:'全種が入り乱れる激戦区'},{n:'深部',d:'異形の巣。終わりなき防衛線'},{n:'最深部',d:'ここから先は無限に続く'}];
 let best=1;try{best=Math.max(1,+localStorage.getItem('rg_best')||1)}catch(e){}
 let ssFrom='home';
-const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'deadcity'},{id:'harbor',n:'FROST HARBOR',need:'desert',rel:HB_OPEN},{id:'canyon',n:'RUST CANYON',need:'harbor',rel:false},{id:'canyonb',n:'RUST CANYON（オオモノ）',need:'harbor',rel:false}];/* canyonb: the big-enemy test map (name not final) */// rel:false = not released yet: production shows a COMING SOON card, the test site plays it
+const MAPS=[{id:'deadcity',n:'DEAD CITY'},{id:'desert',n:'SCORCHED DUNES',need:'deadcity'},{id:'harbor',n:'FROST HARBOR',need:'desert',rel:HB_OPEN},{id:'canyon',n:'RUST CANYON',need:'harbor',rel:false},{id:'canyonb',n:'RUST CANYON（オオモノ）',need:'harbor',rel:false},{id:'deadcity2',n:'DEAD CITY 2',as:'deadcity',rel:false}];/* deadcity2: the 10-minute run (3 min x 3 + boss) on the DEAD CITY map, test only *//* canyonb: the big-enemy test map (name not final) */// rel:false = not released yet: production shows a COMING SOON card, the test site plays it
 // ===== difficulty (per map): NORMAL -> HARD (after clearing NORMAL on that map) -> NIGHTMARE (after HARD).
 // hp/dm multiply enemy HP and the damage they deal; sh = how many stages earlier the stronger squads arrive (fixed wave tables);
 // cnt multiplies squad sizes; scr multiplies scrap; early = boss phase changes come sooner
@@ -7511,13 +7514,13 @@ let DIF=0;try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}cat
 const difNow=()=>(TUT||TEST||demo)?DIFS[0]:DIFS[DIF];
 const difKey=id=>'rg_difc_'+id;// highest difficulty cleared on a map (0 none, 1 NORMAL, 2 HARD, 3 NIGHTMARE)
 function difClr(id){let v=0;try{v=+localStorage.getItem(difKey(id))||0}catch(e){}if(!v&&clrList().includes(id))v=1;return v}
-const difOpen=(id,d)=>d===0||difClr(id)>=d||ADMIN;
+const difOpen=(id,d)=>d===0||id!=='deadcity2'&&(difClr(id)>=d||ADMIN);/* DEAD CITY 2: NORMAL only for now */
 const mapRel=id=>{const M=MAPS.find(m=>m.id===id);return !!M&&(M.rel!==false||!!window.HP_TEST)};const MAPIMG={};
 const mapName=id=>(MAPS.find(m=>m.id===id)||MAPS[0]).n;
 const bestKey=id=>id==='deadcity'?'rg_best':'rg_best_'+id,bestOf=id=>{try{return Math.max(1,+localStorage.getItem(bestKey(id))||1)}catch(e){return 1}};
-function mapShot(){if(MAPS.every(M=>MAPIMG[M.id]||!mapRel(M.id)))return;const keepM=MAP,keepS=stage,p=cam.position.clone(),q=cam.quaternion.clone();
-  try{for(const M of MAPS){if(MAPIMG[M.id]||!mapRel(M.id))continue;MAP=M.id;stage=1;buildLevel('ruins');cam.position.set(62,40,78);cam.lookAt(0,6,0);R.render(scene,cam);MAPIMG[M.id]=R.domElement.toDataURL('image/jpeg',.82)}}catch(e){}
-  MAP=keepM;stage=keepS;buildLevel(LVK==='hangar'?'hangar':'ruins');cam.position.copy(p);cam.quaternion.copy(q)}
+function mapShot(){if(MAPS.every(M=>MAPIMG[M.id]||!mapRel(M.id)||M.as&&MAPIMG[M.as]&&(MAPIMG[M.id]=MAPIMG[M.as])))return;const keepM=MAP,keepS=stage,p=cam.position.clone(),q=cam.quaternion.clone();
+  try{for(const M of MAPS){if(MAPIMG[M.id]||!mapRel(M.id)||M.as)continue;MAP=M.id;stage=1;buildLevel('ruins');cam.position.set(62,40,78);cam.lookAt(0,6,0);R.render(scene,cam);MAPIMG[M.id]=R.domElement.toDataURL('image/jpeg',.82)}}catch(e){}
+  for(const M of MAPS)if(M.as&&!MAPIMG[M.id])MAPIMG[M.id]=MAPIMG[M.as];/* the same ground: the same picture */MAP=keepM;stage=keepS;buildLevel(LVK==='hangar'?'hangar':'ruins');cam.position.copy(p);cam.quaternion.copy(q)}
 const LKI='<svg class="lki" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="1.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 const SS={m:null};
 function mapTag(id){const dc=difClr(id);return dc?DIFS[dc-1].n+' CLEAR':'未制圧'}
@@ -7532,18 +7535,18 @@ function ssMine(id,d){const h=histList().filter(r=>r.mid===id&&r.d===d&&recOk(r)
     sc=r=>r.win?[3,r.time]:[r.sp.length,r.sp[r.sp.length-1]];h.sort((a,b)=>{const x=sc(a),y=sc(b);return y[0]-x[0]||x[1]-y[1]});
   const o=RKB[id+'_'+d];let rows=h.slice(0,3).map(r=>{const [p,t]=sc(r),dt=new Date(r.t);return {p,ms:Math.round(t*1000),dt:`${dt.getMonth()+1}/${dt.getDate()}`,v:r.v,cfg:r.cfg}});
   if(!rows.length&&o)rows=[{p:o.p,ms:o.ms,dt:''}];return rows}
-function openMap(id){SS.m=id;const M=MAPS.find(m=>m.id===id);$('ssT').textContent=M.n;$('ssList').classList.add('hide');$('ssDet').classList.remove('hide');
+function openMap(id){SS.m=id;const M=MAPS.find(m=>m.id===id);if(id==='deadcity2')DIF=0;else try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}/* DEAD CITY 2 is NORMAL only; the others keep the saved choice */$('ssT').textContent=M.n;$('ssList').classList.add('hide');$('ssDet').classList.remove('hide');
   $('sdImg').src=MAPIMG[id]||'';$('sdName').textContent=M.n;if(!difOpen(id,DIF))DIF=0;ssDet();play('uiOpen',{v:.5})}
 function ssDet(){const id=SS.m,ml=mechLv(),dc=difClr(id);
   $('sdDif').innerHTML=DIFS.map((D,k)=>{const lk=!difOpen(id,k),rl=(RECLV[id]||[1,1,1])[k],lo=ml<rl-.01;
-    return `<button class="sdD d${k}${k===DIF?' on':''}${lk?' lk':''}" data-d="${k}"${lk?' disabled':''}><b>${lk?LKI:''}${D.n}${dc>k?'<i class="cl">CLEAR</i>':''}${lk?'':starRow(starsOf(id,k))}</b><small>${lk?DIFS[k-1].n+' を制圧で解放':k===0?'標準':k===1?'敵 HP×1.6・攻撃×1.3・報酬×1.5':'敵 HP×2.5・攻撃×1.6・報酬×2.5'}</small><span class="rl${lo&&!lk?' lo':''}">推奨 Lv${rl}</span></button>`}).join('');
+    return `<button class="sdD d${k}${k===DIF?' on':''}${lk?' lk':''}" data-d="${k}"${lk?' disabled':''}><b>${lk?LKI:''}${D.n}${dc>k?'<i class="cl">CLEAR</i>':''}${lk?'':starRow(starsOf(id,k))}</b><small>${lk?(id==='deadcity2'?'試作中はノーマルだけ':DIFS[k-1].n+' を制圧で解放'):k===0?'標準':k===1?'敵 HP×1.6・攻撃×1.3・報酬×1.5':'敵 HP×2.5・攻撃×1.6・報酬×2.5'}</small><span class="rl${lo&&!lk?' lo':''}">推奨 Lv${rl}</span></button>`}).join('');
   const rows=ssMine(id,DIF);
   $('sdList').innerHTML=rows.length?rows.map((r,i)=>`<div class="sdRow"><span class="n">${i+1}</span><span class="w">${r.p>=3?'CLEAR':'STAGE '+r.p+' 突破'}</span><span class="t">${fmtMs(r.ms)}</span><span class="dt">${r.dt}<small> ${verOf(r.v)}</small></span></div>`).join(''):'<div class="sdNone">まだ記録がありません。ボスを倒すと記録が残ります</div>';
   $('sdRank').textContent='';const key=id+DIF;
   rkGet(`/rank?env=${RK.env}&map=${id}&dif=${DIF}&pid=${encodeURIComponent(NID)}`).then(j=>{if(key!==SS.m+DIF||!j.mine)return;$('sdRank').innerHTML=`全体 <b>${j.mine.rank}</b> 位 / ${j.total} 人`},()=>{})}
 $('ssList').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||b.disabled)return;openMap(b.dataset.map)});
 $('sdDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;DIF=+b.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(_){}play('ui',{v:.5});ssDet()});
-$('sdGo').addEventListener('click',()=>{if(!SS.m)return;MODE_B=false;if(!window.HP_TEST||!(SS.m==='deadcity'||SS.m==='desert')){launch(1,SS.m);return}
+$('sdGo').addEventListener('click',()=>{if(!SS.m)return;MODE_B=false;DC2=0;if(SS.m==='deadcity2'){DC2=1;MODE_B=true;DIF=0;launch(1,'deadcity');return}if(!window.HP_TEST||!(SS.m==='deadcity'||SS.m==='desert')){launch(1,SS.m);return}
   /* テスト版だけ: 殲滅モード（今のルール）か βモード（試作中のルール）を選ぶ */let w=$('modeW');if(!w){w=document.createElement('div');w.id='modeW';w.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(6,8,10,.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Zen Kaku Gothic New",sans-serif';
     const bs='display:block;width:100%;margin:0 0 12px;padding:14px 16px;text-align:left;background:#1c232b;color:#fff;border:1px solid #5fc8ff;font:700 17px "Zen Kaku Gothic New",sans-serif;cursor:pointer';
     w.innerHTML=`<div style="width:min(460px,100%)"><div style="color:#9fb3c4;font-weight:700;margin-bottom:10px">モードを選ぶ（テスト版）</div><button data-m="0" style="${bs}">殲滅モード<br><small style="font-weight:400;color:#9fb3c4">今のルール：1-1〜1-3 の敵を倒しきる → ボス</small></button><button data-m="1" style="${bs};border-color:#ffd24a">βモード<br><small style="font-weight:400;color:#9fb3c4">試作中：各ステージ5分生き延びる → ボス。オオモノの金コアを集めると補給ポッドが来て、近づくとカードを選べる</small></button><button data-x="1" style="${bs};border-color:#555;text-align:center;font-size:14px">やめる</button></div>`;
@@ -7572,7 +7575,7 @@ if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:
   for(const m of [...MAPS.map(x=>x.id).filter(k=>BOSSES[k]),...Object.keys(BOSSES).filter(k=>!MAPS.some(x=>x.id===k))]){/* same order as the real map list */h+=`<div style="margin:10px 0 6px;color:#aaa;font-weight:700">${(MAPS.find(x=>x.id===m)||{}).n||MN[m]||m}</div><div style="display:flex;flex-wrap:wrap;gap:8px">`;for(let st=1;st<BOSSES[m].length;st++)h+=`<button data-m="${m}" data-s="${st}" style="background:#3a2418;color:#fff;border:1px solid #ff7a3a;padding:12px 16px;min-width:150px;font:700 15px sans-serif">${BNAME[BOSSES[m][st]]||BOSSES[m][st]}<br><small style="color:#ffb070;font-weight:400">ステージ${st}</small></button>`;h+='</div>'}
   ov.innerHTML=h;document.body.append(b,ov);const bdD=()=>{for(const x of ov.querySelectorAll('#bdDif button')){const on=+x.dataset.d===DIF;x.style.background=on?'#ff7a3a':'#3a2418';x.style.color=on?'#1a0e08':'#fff'}};b.onclick=()=>{bdD();ov.style.display='block'};
   ov.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.lab){ov.style.display='none';closeSheet();TEST={log:[],rt:0,lab:1};sortie(1);return}if(t.dataset.d!=null){DIF=+t.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(e){}bdD();play('ui',{v:.5});return}ov.style.display='none';if(t.dataset.x)return;const m=t.dataset.m,st=+t.dataset.s;
-    BTQ=1;MODE_B=false;launch(st,m);const iv=setInterval(()=>{if(state==='play'&&phase==='ruins'){clearInterval(iv);RUN.nork=1;sub=3;toSpawn=[];nextWave()}else if(state==='menu'||state==='over')clearInterval(iv)},200)};
+    BTQ=1;MODE_B=false;DC2=0;launch(st,m);const iv=setInterval(()=>{if(state==='play'&&phase==='ruins'){clearInterval(iv);RUN.nork=1;sub=3;toSpawn=[];nextWave()}else if(state==='menu'||state==='over')clearInterval(iv)},200)};
   setInterval(()=>{const hh=$('menu').classList.contains('hh')&&!$('menu').classList.contains('hide');b.style.display=(state==='menu'||state==='demo')&&$('sheet').classList.contains('hide')&&![...document.querySelectorAll('.ovl')].some(o=>!o.classList.contains('hide'))?'block':'none';if(hh){b.style.left='auto';b.style.transform='none';b.style.bottom='auto';b.style.right='calc(max(16px,env(safe-area-inset-right)) + 62px)';b.style.top=innerHeight<=500?'76px':'104px'}else{/* bottom middle, clear of the numbers column */b.style.left='50%';b.style.transform='translateX(-50%)';b.style.bottom='4px';b.style.right='auto';b.style.top='auto'}},400)}
 // ===== home / attract demo =====
 let demo=null;
@@ -7713,7 +7716,7 @@ function rkFlush(){if(!RKQ.length)return;const q=RKQ.slice();RKQ=[];try{localSto
 let RKB={};try{RKB=JSON.parse(localStorage.getItem('rg_rkb')||'{}')||{};}catch(e){}
 function rkStage(st){if(TUT||TEST||demo||RUN.nork||RUN.s0!==1)return;const prog=RUN.sp.length,ms=Math.round(RUN.t*1000);if(prog<1||prog>3||ms<40000*prog)return;
   const k=MAP+'_'+DIF,o=RKB[k];if(!o||prog>o.p||(prog===o.p&&ms<o.ms)){RKB[k]={p:prog,ms,v:verStr()};try{localStorage.setItem('rg_rkb',JSON.stringify(RKB))}catch(e){}}
-  RKQ.push({env:RK.env,pid:NID,map:MAP,dif:DIF,prog,ms,cfg:rkCfg()});try{localStorage.setItem('rg_rkq',JSON.stringify(RKQ.slice(-20)))}catch(e){}rkFlush();rkKills()}
+  RKQ.push({env:RK.env,pid:NID,map:RMAP(),dif:DIF,prog,ms,cfg:rkCfg()});try{localStorage.setItem('rg_rkq',JSON.stringify(RKQ.slice(-20)))}catch(e){}rkFlush();rkKills()}
 function rkKills(){const n=RK.k;if(!n)return;RK.k=0;rkPost('/kills',{env:RK.env,pid:NID,n}).catch(()=>{RK.k+=n})}
 setTimeout(rkFlush,4000);
 const rkT=ms=>{const t=ms/1000,m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0')};
@@ -7874,7 +7877,7 @@ const HIST_K='rg_hist',HIST_MAX=60;
 function histList(){try{const h=JSON.parse(localStorage.getItem(HIST_K)||'[]');return Array.isArray(h)?h.filter(r=>r&&r.cfg&&BODY[r.cfg.B]&&LEGS[r.cfg.G]):[]}catch(e){return[]}}
 let LASTRUN=null;
 function histAdd(win,rec){LASTRUN=null;if(TUT||TEST||demo)return null;rkKills();hpEv('hp_run_end',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_result:win?'clear':'down',hp_stage:stage,hp_time:Math.round(RUN.t),hp_score:score,hp_body:cfg.B});
-  const r={t:Date.now(),v:verStr(),fx:1,win:!!win,map:mapName(MAP),mid:MAP,d:DIF,st:win?'CLEAR':stageLabel(),score,time:+RUN.t.toFixed(2),s0:RUN.s0,scrap:P.runScrap||0,by:win?'':(P.hb||'敵の攻撃'),rec:!!rec,
+  const r={t:Date.now(),v:verStr(),fx:1,win:!!win,map:mapName(RMAP()),mid:RMAP(),d:DIF,st:win?'CLEAR':stageLabel(),score,time:+RUN.t.toFixed(2),s0:RUN.s0,scrap:P.runScrap||0,by:win?'':(P.hb||'敵の攻撃'),rec:!!rec,
     sp:RUN.sp.map(t=>+t.toFixed(2)),up:Object.entries(PK),cfg:{B:cfg.B,G:cfg.G,A:cfg.A,P:cfg.P,W:BODY[cfg.B].slots.map((c,i)=>cfg.W[i])}};
   const h=histList();h.unshift(r);if(h.length>HIST_MAX)h.length=HIST_MAX;try{localStorage.setItem(HIST_K,JSON.stringify(h))}catch(e){}return LASTRUN=r}
 // build a detached copy of the mech for a given loadout, then rebuild the live one untouched
@@ -8659,8 +8662,12 @@ function pickDraw(rare,ex){const ok=u=>(!u.ok||u.ok())&&(PK[u.id]||0)<(u.max||2)
   const all=pool.concat(extra),ch=[];
   while(ch.length<3&&all.length){let tot=0;const w=all.map(u=>{const v=(u.tag!=='共通'&&!u.rare?1.6:1);tot+=v;return v});let x=rnd()*tot,i=0;while(i<w.length-1&&x>w[i]){x-=w[i];i++}ch.push(all.splice(i,1)[0])}
   return ch}
+/* the card's level (the user, 2026-12-20): taking a card again raises it a step, so it shows as Lv now → Lv next with one pip per level (the
+   next one lit), "NEW" the first time and "MAX" when this pick fills it */
+function pcLv(u){const c=PK[u.id]||0,m=u.max||2,n=c+1;let pips='';for(let i=1;i<=m;i++)pips+=`<u class="${i<=c?'h':i===n?'n':''}"></u>`;
+  return `<span class="pcLv">${c?`Lv${c} <s>→</s> <b>Lv${n}</b>`:`<b>NEW</b> Lv1`}${n>=m?'<i>MAX</i>':''}<span class="pp">${pips}</span></span>`}
 function pickShow(ch){pkCh=ch;
-  $('pkC').innerHTML=ch.map(u=>`<button class="pc${u.rare?' rare':''}" data-id="${u.id}"><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb"><i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}${PK[u.id]?`<br><em>取得済み ${PK[u.id]} / ${u.max||2}</em>`:`<br><em style="color:var(--dim)">最大 ${u.max||2} 回</em>`}</span></button>`).join('');
+  $('pkC').innerHTML=ch.map(u=>`<button class="pc${u.rare?' rare':''}" data-id="${u.id}"><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb"><i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}${pcLv(u)}</span></button>`).join('');
   const r=$('pkR');if(r){r.textContent='引き直し（残り'+pkRR+'）';r.disabled=pkRR<=0}pkTitle();
   const k=$('pkS');if(k){k.textContent='スキップ（残り'+pkSK+'）';k.classList.toggle('hide',pkN>1||pkBon||pkRare);k.disabled=pkSK<=0}}
 function pkTitle(m){$('pkT').innerHTML=(pkRare?'<small>PRIORITY SUPPLY</small>母艦より特別補給便':'<small>SUPPLY DROP</small>母艦より補給物資')+' ― '+(m?'あと1つ選んで装着':pkN>1?pkN+'つ選んで装着':'1つ選んで装着')}
@@ -10413,7 +10420,7 @@ function loop(t){
   else if(state==='drop'){updateDrop(dt);hudUpdate()}
   else if(state==='rec'){updateRec(dt)}
   else if(state==='intro'){introTick(dt);hudUpdate()}
-  else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+(v>1?'×'+v:'')).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
+  else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;$('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+' Lv'+v).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);flingTick(sdt);brkTick(sdt);gooTick(sdt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
   fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();msiFlush();bulFlush();imCull();if(RIP)ripRender(dt);else R.render(scene,cam);pinProgs();
 }
