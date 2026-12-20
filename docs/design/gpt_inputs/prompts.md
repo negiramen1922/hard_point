@@ -1698,3 +1698,27 @@ Keep a clear white margin around the machine in each cell; nothing may touch the
 
 The only lights are cyan (the windows, the seams and the intake well). Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## 金コア泥棒 v1（β の雑魚・`gullv`。地面の金コアを口でかぶって飲み込み、背中の透けた袋にためて、その場で消化する。ユーザーの選んだ変更：A 透けた袋に金コアが光って見える、B 頭の先が大きく開いてかぶせる口。金の帯は今くらい。図形 `oo_gullv_blockout.png`（歩く姿・口を閉じた）、参考 `oo_gullv_open_blockout.png`（口を開いてかぶせた）。Tripo 用は口を閉じた歩く姿）— 2026-12-20
+添付：`oo_gullv_blockout.png`
+
+```
+Concept art turnaround sheet of an alien gold-thief slug creature (a small but eye-catching enemy that steals glowing gold cores from the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: soft body, slime-free smooth skin and a clear membrane, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough shape blockout made of simple spheres. Use it only for the proportions and the layout of the parts. Do NOT trace it: turn it into a finished, detailed creature with soft organic shapes, gentle folds and clean details.
+
+Key layout (must match the blockout):
+- Foot: one long, flat, soft slug foot that glides on the ground, with a thin frilled skirt around its edge and soft wave-like segments along its length, lighter brown than the body. No legs.
+- Body: a low, rounded, dark body sitting on the front two thirds of the foot, with two thin glowing gold bands wrapped around it (one around the middle, one smaller near the top).
+- Head: at the front, a round soft head with two long eye stalks pointing up and slightly outward (each ending in a small glowing gold eye ball) and two short feelers pointing forward and down near the mouth.
+- Mouth (important): on the front of the head, a wide, thick, fleshy lip ring, closed in this pose as a horizontal slit. It is a stretchy hood that can open very wide to cover a gold core on the ground and swallow it whole.
+- Sack (important, the most eye-catching part): on the back half of the body, a big round sack, as tall as the body, attached to the back by a short soft neck ring. The sack is a half-transparent amber membrane, like a clear balloon of skin, and three round glowing gold cores (the stolen loot) are clearly visible inside it. It must read instantly as "a bag full of stolen gold".
+
+The creature is a mollusk (slug / snail). No bones, no fur, no shell, no legs, no teeth.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts), gore, dripping slime, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, spikes, many eyes.
+
+Finish: very dark brown-black smooth body and head; warm brown foot and skirt; reddish-brown lip ring; half-clear amber sack. Glow color is warm gold only (the cores inside the sack, the body bands and the eye balls). NO cyan or blue, NO green. Strong, simple silhouette: a low dark slug carrying a big glowing bag of gold on its back.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
