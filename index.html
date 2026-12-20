@@ -6609,7 +6609,7 @@ $('lbOk').addEventListener('click',()=>{const day=dqDay();if(LBS.d!==day){const 
 function toast(t){$('toast').classList.remove('mi');$('toast').textContent=t;$('toast').style.opacity=1;toastT=1.2}
 // MIMIR, the support AI, calls out boss attacks and openings in battle: her icon and name in a small comms box
 let mimiT=0,mimiH={};function mimi(t){const now=performance.now()/1000,ch=/チャンス|撃破|破壊|コア/.test(t);if(!ch&&(now-mimiT<3.2||now-(mimiH[t]||-99)<14))return;mimiT=now;mimiH[t]=now;const el=$('toast');el.classList.add('mi');el.innerHTML=`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`;el.style.opacity=1;toastT=2.4;play('uiComm',{v:.35})}
-function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return TEST.lab?'TEST ROOM':'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';return D+(!arenaBoss?(BETA?`STAGE ${stage}`:`STAGE ${stage}-${sub}`):`STAGE ${stage}-BOSS`)}
+function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return TEST.lab?'TEST ROOM':'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';/* DEAD CITY 2 calls its three parts WAVE (the user 2026-12-20) */if(DC2)return D+(arenaBoss?'BOSS':`WAVE ${stage}`);return D+(!arenaBoss?(BETA?`STAGE ${stage}`:`STAGE ${stage}-${sub}`):`STAGE ${stage}-BOSS`)}
 function placePlayer(x,z){P.unG=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null;LKM=null;lkHud()}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
@@ -6638,7 +6638,7 @@ const PWP={n:0,t:0,map:0,snd:0};async function prewarmRun(){const ids=prewarmIds
   if(bankLeft()){PWP.snd=1;ldProg();await buildBank(false);PWP.snd=0}}
 function startStage(n){arenaBoss=false;stage=n;if(n>bestOf(MAP))try{localStorage.setItem(bestKey(MAP),n)}catch(e){}if(MAP==='deadcity'&&n>best)best=n;sub=0;phase='ruins';clearField();buildLevel('ruins');placePlayer(0,0);if(n>1)refit();MUS.lvl=1;nextWave();if(xfer&&xfer.fly.length)P.runGold=(P.runGold||0)+xfer.fly.length;if(xfer&&xfer.rack&&xfer.rack.parent)xfer.rack.parent.remove(xfer.rack);xfer=null;if(BETA){betaStage();betaPod()}startDrop();prewarm()}
 function nextWave(){
-  if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},`STAGE ${stage}-BOSS`);return}
+  if(phase==='ruins'&&sub>=3){fadeTo(()=>{phase='boss';arenaBoss=true;RUN.bT=RUN.t;RUN.bHit=0;clearField();buildLevel('boss');placePlayer(0,-50);refit();wave=(stage-1)*4+4;sqDir=null;DCQ=null;sqLast=0;sqN=0;bmN=0;toSpawn=['boss'];RUN.bInit=bossInitList();RUN.callT=null;/* the entrance roar opens a gate with these */spawnT=1.5;MUS.lvl=2;banner('WARNING');startDrop();prewarm()},DC2?'BOSS':`STAGE ${stage}-BOSS`);return}
   sub++;wave=(stage-1)*4+sub;toSpawn=[];BIG.t=6;sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
   if((MAP==='deadcity'||MAP==='desert')&&!demo){DCQ=dcWave(stage,sub);if(DCQ){for(const q of DCQ)toSpawn.push(...q.types);banner(stageLabel());return}}
   const mix=(t,n)=>{for(let i=0;i<n;i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,t)};
@@ -6815,8 +6815,8 @@ function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase
 
     if(B.t>=betaLim()&&P.hp>0/* destroyed on the very last frame: it is a loss, so no SURVIVED */){B.end=1;B.et=0;toSpawn=[];DCQ=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const o of enemies.slice())if(!o.wipe){o.wipe=1;setTimeout(()=>{if(enemies.includes(o))kill(o)},150+rnd()*600)}
       /* gold cores not delivered (carried, or still on the ground) are taken away (the user, 2026-12-19); scrap still flies in */let lost=GCY;GCY=0;carryWt();for(const o of scraps)if(o.on){if(o.gold){o.on=false;o.g.visible=false;lost++}else o.mag=true}
-      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi(DC2&&stage<MAXST?`生き延びた！ カードを選んで STAGE ${stage+1} へ`:'生き延びた！ このあとボスが来ます');if(lost)toast(`金コア ×${lost} は移送が間に合わなかった`)}}
-  else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!(xfer&&xfer.sig)&&!enemies.length&&!dying.length){B.end=2;if(DC2&&stage<MAXST){/* DEAD CITY 2: no boss yet; a priority card, then the next stage */phase='next';RUN.sp.push(RUN.t);rkStage(stage);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`STAGE ${stage+1}`)),1);return}sub=3;nextWave();return}
+      repairDrone(.2);banner('SURVIVED');SFX.stinger();mimi(DC2&&stage<MAXST?`生き延びた！ カードを選んで WAVE ${stage+1} へ`:'生き延びた！ このあとボスが来ます');if(lost)toast(`金コア ×${lost} は移送が間に合わなかった`)}}
+  else{B.et+=dt;if(B.et>3&&B.end===1&&!B.pend&&!supply&&!(xfer&&xfer.sig)&&!enemies.length&&!dying.length){B.end=2;if(DC2&&stage<MAXST){/* DEAD CITY 2: no boss yet; a priority card, then the next stage */phase='next';RUN.sp.push(RUN.t);rkStage(stage);supplyDrop(true,()=>openPick(true,()=>fadeTo(()=>{startStage(stage+1)},`WAVE ${stage+1}`)),1);return}sub=3;nextWave();return}
     if(B.et>3&&supply&&!B.say){B.say=1;mimi('補給ポッドに近づいてカードを選んでください')}}
   /* gold cores → supply pods (one at a time; the rest wait their turn) */const g=P.runGold||0;while(g>=betaG(B.gi)){B.gi++;B.pend=(B.pend||0)+1}
   if(B.pend>0&&!supply&&xfer&&!xfer.sig){/* the transfer station signals the ship first; the pod (and the repair drones) come when the signal ends (betaXfer) */B.pend--;xfer.sig={t:0,n:0};play('podCall',{v:1,pv:0,t:'g'})}
@@ -7186,7 +7186,7 @@ function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T);BTC.k=null}catch(e){}
   const ov=$('over');ov.classList.add('win');ov.querySelector('h2').innerHTML='<span class="mc">MISSION</span><span class="mc2">COMPLETE!!</span>';
   $('upl').textContent=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>UP.find(u=>u.id===k).n+' Lv'+v).join('、'):'';
-  const sp=RUN.sp.map((t,i)=>`<i>BOSS ${RUN.s0+i}　${fmtT(t,1)}</i>`).join(''),sr=starAward();
+  const sp=RUN.sp.map((t,i)=>`<i>${DC2?(i<RUN.sp.length-1?'WAVE '+(i+1):'BOSS'):'BOSS '+(RUN.s0+i)}　${fmtT(t,1)}</i>`).join(''),sr=starAward();
   $('res').innerHTML=`<span class="dc">${mapName(MAP)} 制圧完了</span>${rec?'<span class="nr">NEW RECORD!</span>':''}<span class="bx"><span class="tl">CLEAR TIME</span><b class="ct" id="ctT">00:00.00</b></span><span class="bx"><span class="tl">SCORE</span><b id="ctS">0</b></span>${starHTML(sr)}
 <span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span>${rec?'':full&&bt?`<span class="bt">BEST ${fmtT(bt,1)}</span>`:full?'':'<span class="bt">途中ステージからの出撃は記録対象外</span>'}<span class="spl">${sp}</span></span>`;
   ov.classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
@@ -7670,7 +7670,7 @@ function ssDet(){const id=SS.m,ml=mechLv(),dc=difClr(id);
   $('sdDif').innerHTML=DIFS.map((D,k)=>{const lk=!difOpen(id,k),rl=(RECLV[id]||[1,1,1])[k],lo=ml<rl-.01;
     return `<button class="sdD d${k}${k===DIF?' on':''}${lk?' lk':''}" data-d="${k}"${lk?' disabled':''}><b>${lk?LKI:''}${D.n}${dc>k?'<i class="cl">CLEAR</i>':''}${lk?'':starRow(starsOf(id,k))}</b><small>${lk?(id==='deadcity2'?'試作中はノーマルだけ':DIFS[k-1].n+' を制圧で解放'):k===0?'標準':k===1?'敵 HP×1.6・攻撃×1.3・報酬×1.5':'敵 HP×2.5・攻撃×1.6・報酬×2.5'}</small><span class="rl${lo&&!lk?' lo':''}">推奨 Lv${rl}</span></button>`}).join('');
   const rows=ssMine(id,DIF);
-  $('sdList').innerHTML=rows.length?rows.map((r,i)=>`<div class="sdRow"><span class="n">${i+1}</span><span class="w">${r.p>=3?'CLEAR':'STAGE '+r.p+' 突破'}</span><span class="t">${fmtMs(r.ms)}</span><span class="dt">${r.dt}<small> ${verOf(r.v)}</small></span></div>`).join(''):'<div class="sdNone">まだ記録がありません。ボスを倒すと記録が残ります</div>';
+  $('sdList').innerHTML=rows.length?rows.map((r,i)=>`<div class="sdRow"><span class="n">${i+1}</span><span class="w">${r.p>=3?'CLEAR':(id==='deadcity2'?'WAVE ':'STAGE ')+r.p+' 突破'}</span><span class="t">${fmtMs(r.ms)}</span><span class="dt">${r.dt}<small> ${verOf(r.v)}</small></span></div>`).join(''):'<div class="sdNone">まだ記録がありません。ボスを倒すと記録が残ります</div>';
   $('sdRank').textContent='';const key=id+DIF;
   rkGet(`/rank?env=${RK.env}&map=${id}&dif=${DIF}&pid=${encodeURIComponent(NID)}`).then(j=>{if(key!==SS.m+DIF||!j.mine)return;$('sdRank').innerHTML=`全体 <b>${j.mine.rank}</b> 位 / ${j.total} 人`},()=>{})}
 $('ssList').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||b.disabled)return;openMap(b.dataset.map)});
@@ -7861,7 +7861,7 @@ function rkList(){const j=RK.data;if(!j||!j.list)return;const L=j.list.map((r,i)
   if(j.mine&&!L.some(r=>r.me)){const me={rank:j.mine.rank,prog:j.mine.prog,ms:j.mine.ms,cfg:j.mine.cfg,name:PNAME||'名もなき傭兵',icon:PICON,me:true,i:-1};h+='<div class="rkSep">…</div>'+rkRow(me);RK.mine=me}
   $('rkL').innerHTML=(h||`<div class="rkMsg">まだ記録がありません<br>STAGE 1 から出撃してボスを倒すと、記録が載ります</div>`)+(h?`<div class="rkSep">${j.total.toLocaleString()} 人が挑戦　·　タップで機体を見る</div>`:'')}
 function rkView(r,re){if(!rkOk(r.cfg))return;RK.cur=r;if(re){$('rkVH').querySelector('.pic').innerHTML=picHTML(r.icon);return}$('rkL').classList.add('hide');$('rkV').classList.remove('hide');
-  $('rkVH').innerHTML=`<span class="pic">${picHTML(r.icon)}</span><div><b>${r.rank}位　${esc(r.name)}</b><em>${r.prog<3?`<small style="font-size:13px">STAGE ${r.prog} 突破　</small>`:''}${rkT(r.ms)}</em></div>`;
+  $('rkVH').innerHTML=`<span class="pic">${picHTML(r.icon)}</span><div><b>${r.rank}位　${esc(r.name)}</b><em>${r.prog<3?`<small style="font-size:13px">${RK.m==='deadcity2'?'WAVE':'STAGE'} ${r.prog} 突破　</small>`:''}${rkT(r.ms)}</em></div>`;
   const c=Object.assign({A:BODY[r.cfg.B].ab,P:'bone'},r.cfg),L=r.cfg.L||[],B=BODY[c.B],sn=B.sn||SLOTN,lv=i=>L[i]?`<small>Lv${L[i]}</small>`:'';
   const rows=[['ボディ',B.n+lv(0)],['ドライブ',LEGS[c.G].n+lv(1)],...B.slots.map((s,i)=>[sn[i],esc((wpOf(c.W[i])||{n:'-'}).n)+lv(2+i)]),['アビリティ',esc((ABIL[c.A]||ABIL[B.ab]).n)],['バージョン',esc(verOf(r.cfg.V))]];
   $('rkLo').innerHTML=rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v}</dd>`).join('');play('uiOpen',{v:.5});
@@ -8110,7 +8110,7 @@ function openHist(){$('histD').classList.add('hide');$('histList').classList.rem
 const canUse=c=>isUnl('B',c.B)&&isUnl('G',c.G)&&!c.W.some(w=>WP[w]&&!isUnl('W',w));
 function histDetail(i){const r=histList()[i];if(!r)return;const ov=$('over');$('histW').classList.add('hide');ov.classList.toggle('win',r.win);
   ov.querySelector('h2').innerHTML=r.win?'<span class="mc">MISSION</span><span class="mc2">COMPLETE!!</span>':`機体大破<small>${esc(r.by||'敵の攻撃')}で大破</small>`;
-  const sp=(r.sp||[]).map((t,k)=>`<i>BOSS ${(r.s0||1)+k}　${fmtT(t,1)}</i>`).join(''),scr=`<span class="scrapIn">${SCRI}+${(r.scrap||0).toLocaleString()}</span>`;
+  const w2=/DEAD CITY 2/.test(r.map||''),sp=(r.sp||[]).map((t,k)=>`<i>${w2?(k<r.sp.length-1?'WAVE '+(k+1):'BOSS'):'BOSS '+((r.s0||1)+k)}　${fmtT(t,1)}</i>`).join(''),scr=`<span class="scrapIn">${SCRI}+${(r.scrap||0).toLocaleString()}</span>`;
   $('res').innerHTML=r.win?`<span class="dc">${esc(r.map)} 制圧完了</span>${r.rec?'<span class="nr">NEW RECORD!</span>':''}<span class="bx"><span class="tl">CLEAR TIME</span><b class="ct">${fmtT(r.time,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${r.score.toLocaleString()}</b></span><span class="meta">${scr}${r.s0>1?`<span class="bt">STAGE ${r.s0} から出撃</span>`:''}<span class="spl">${sp}</span></span>`
     :`<span class="dc">${esc(r.map)} ― ${esc(r.st)} まで到達</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(r.time,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${r.score.toLocaleString()}</b></span><span class="meta">${scr}${r.s0>1?`<span>STAGE ${r.s0} から出撃</span>`:''}</span>`;
   const ups=upNames(r);$('upl').textContent=ups.length?'取得した強化：'+ups.join('、'):'';
