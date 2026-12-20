@@ -4765,14 +4765,16 @@ function bossIntroEnd(){const I=intro;if(!I)return;const e=I.e;if(I.cm&&!I.clipO
 // 14 s and only while its minions are few — so it never roars several times in a row.
 const BCALL_T=2.6;
 function bossMinions(){return enemies.filter(o=>o.type!=='boss'&&o.type!=='tentacle'&&o.type!=='gmsl').length+toSpawn.length+portals.reduce((a,q)=>a+q.types.length,0)}
-function bossCallList(){const br=mkRng(seedOf('bm',stage,++bmN)),L=MAP==='desert'?['drone','skoll','skoll','logi','shooter']:MAP==='harbor'?['drone','drifa','drifa','mjoll','shooter']:MAPT()==='canyon'?['galar','motso','galar',stage<2?'galar':'fjalar','motso']/* no Fjalar before stage 2 */:['drone','drone','drone','hound','shooter'],o=[];
+function bossCallList(){if(DC2&&bossKind()==='beetle')return dc2Call();const br=mkRng(seedOf('bm',stage,++bmN)),L=MAP==='desert'?['drone','skoll','skoll','logi','shooter']:MAP==='harbor'?['drone','drifa','drifa','mjoll','shooter']:MAPT()==='canyon'?['galar','motso','galar',stage<2?'galar':'fjalar','motso']/* no Fjalar before stage 2 */:['drone','drone','drone','hound','shooter'],o=[];
   for(let k=0;k<4+stage;k++)o.push(L[Math.floor(br()*(stage>=2?5:3))]);return o}
-function bossInitList(){const o=[];if(MAPT()==='canyon'){for(let i=0;i<3+stage;i++)o.push('galar');if(stage>=2)for(let i=0;i<stage;i++)o.push('fjalar');if(stage>=2)o.push('motso','motso','motso','motso');return o}for(let i=0;i<4+stage;i++)o.push('drone');if(stage>=2)for(let i=0;i<stage;i++)o.push(MAP==='desert'?'skoll':MAP==='harbor'?'mjoll':'hound');for(let i=0;i<1+stage;i++)o.push('shooter');return o}
+function bossInitList(){if(DC2&&bossKind()==='beetle')return dc2Call(1);const o=[];if(MAPT()==='canyon'){for(let i=0;i<3+stage;i++)o.push('galar');if(stage>=2)for(let i=0;i<stage;i++)o.push('fjalar');if(stage>=2)o.push('motso','motso','motso','motso');return o}for(let i=0;i<4+stage;i++)o.push('drone');if(stage>=2)for(let i=0;i<stage;i++)o.push(MAP==='desert'?'skoll':MAP==='harbor'?'mjoll':'hound');for(let i=0;i<1+stage;i++)o.push('shooter');return o}
 // open the gate(s) beside the boss (to its side as seen from the player) and send the minions through
 function bossGates(e,types){const p=e.m.position,r=mkRng(seedOf('bg',stage,++bmN));let ux=P.pos.x-p.x,uz=P.pos.z-p.z;const L=Math.hypot(ux,uz)||1;ux/=L;uz/=L;
   const n=types.length>=2?2:1;/* always two gates, one each side */for(let i=0;i<n;i++){const sd=n===1?(r()<.5?-1:1):(i?1:-1),off=e.r+10+r()*4;let x=p.x-uz*sd*off+ux*6,z=p.z+ux*sd*off+uz*6;const R0=Math.hypot(x,z),lim=ARENA-10;if(R0>lim){x*=lim/R0;z*=lim/R0}
     openPortal(freeSpot(x,z,6,r),types.filter((_,j)=>j%n===i))}}
 function introGates(e){if(!RUN.bInit)return;if(e.kind==='naglfar'){RUN.bInit=null;RUN.callT=RUN.t;toSpawn.push('drifa','flyer');sqT=24;return}bossGates(e,RUN.bInit);RUN.bInit=null;RUN.callT=RUN.t}
+/* BRYNJA's calls (the user, 2026-12-20): no Draugr (shooters); BOMBERs with MEGATONs and a JUGGERNAUT instead */
+function dc2Call(init){const o=[];for(let i=0;i<(init?5:4);i++)o.push('drone');o.push('brokkr','brokkr','brokkr^');if(!init)o.push('hound');return o}
 function bossCallTry(e){if(e.call||!arenaBoss||phase!=='boss'||MAP==='harbor')return false;if(RUN.t-(RUN.callT??-99)<14||bossMinions()>=6+stage*2)return false;e.call={t:0};RUN.callT=RUN.t;return true}
 /* CHANCE and DANGER, for every boss. A chance is the opening to pile damage on (the boss is stunned or open; x1.5 damage while it lasts,
    unless the boss already has its own multiplier there: 2 = announce only). A danger is the attack to fear most, flagged as it winds up */
@@ -6013,7 +6015,7 @@ function btFront(e,k){const p=e.m.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,l=Math.
 /* the front plate stops shots (0 damage; not while it lies on its back) */
 function btShd(e){if(e.kind!=='beetle'||e.as==='flip'||!btFront(e))return false;if(now-(e.tkT||0)>.12){e.tkT=now;e.ex.horn.getWorldPosition(t3);spark(t3.set(t3.x+(rnd()-.5)*4,t3.y-2-rnd()*3,t3.z+(rnd()-.5)*4),2,7);if(now-(e.tkS||0)>.35){e.tkS=now;SFX.clank(false)}}return true}
 function btBallThrow(e,p,ang){const y=e.yaw+ang,fx=Math.sin(y),fz=Math.cos(y);spawn('btball',new V(p.x+fx*(e.r+BTB_R+1),0,p.z+fz*(e.r+BTB_R+1)));const b=enemies[enemies.length-1];if(!b||b.type!=='btball')return;b.wr=makeWarn(b.m.position,BTB_R+1.5);
-  b.mat=0;b.own=e;b.dir=new V(fx,0,fz);b.t=0;b.m.position.y=BTB_R;SFX.boom(1,b.m.position);for(let k=0;k<8;k++)puff(tv.set(b.m.position.x+(rnd()-.5)*5,.5,b.m.position.z+(rnd()-.5)*5),1.8,0x6a5a48,1)}
+  /* full size at once (spawn starts it at 0.05 and grows it while mat>0; mat=0 left it a speck, 2026-12-20) */b.mat=0;b.m.scale.setScalar(1);b.own=e;b.dir=new V(fx,0,fz);b.t=0;b.m.position.y=BTB_R;SFX.boom(1,b.m.position);for(let k=0;k<8;k++)puff(tv.set(b.m.position.x+(rnd()-.5)*5,.5,b.m.position.z+(rnd()-.5)*5),1.8,0x6a5a48,1)}
 function btBallTick(b,dt){const p=b.m.position,o=b.own;b.t+=dt;if(!b.rv&&b.t<BTB_LK&&b.hp<b.max)b.hp=b.max;if(b.wr){b.wr.position.set(p.x,.07,p.z);b.wr.userData.fill.material.opacity=b.rv?.08:.18+.14*Math.abs(Math.sin(now*9))}if(b.hp<=0&&!b.rv){/* pushed to a stop: it turns round */b.rv=1;b.rt=0;b.hp=b.max;b.dir.multiplyScalar(-1);SFX.clank(true);shake=Math.max(shake,.3);for(let k=0;k<10;k++)spark(tv.set(p.x+(rnd()-.5)*6,1+rnd()*6,p.z+(rnd()-.5)*6),2,8);
     if(!BTB_N){BTB_N=1;mimi('押し返した！ 瓦礫玉が '+eName(o||b)+' に向かって転がっていく')}}
   if(b.rv)b.hp=b.max;const ph=o?(o.phs||0):0;let spd;
