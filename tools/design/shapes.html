@@ -1957,20 +1957,18 @@ function mkSupC(open=0){const K=GPAL(),R=new T.Group(),CY=GL(0x7fe0ff,0x30c8ff),
  return R}
 function mkGullv(open=0){/* 2026-12-20 gold-core thief (gullv): traces makeGullv in index.html (slug foot, snail body with gold bands, eye stalks)
    + user picks A: the sack is a half-clear membrane with the stolen gold cores glowing inside; B: a wide hood mouth on the head that opens and covers the core (open=1) */
- const R=new T.Group(),BD=M(0x2a2420,.55,.1),FT=M(0x5a4438,.75,.05),SK=M(0x7a5a46,.8,.05),LIP=M(0x6a3e34,.6,.05),IN=M(0x120c0a,.9,0),GD=GL(0xffd24a,0xc08a10),
-   MEMB=new T.MeshStandardMaterial({color:LC(0xc89a5a),transparent:true,opacity:.42,roughness:.25,metalness:0,side:T.DoubleSide,depthWrite:false}),
-   HOOD=new T.MeshStandardMaterial({color:LC(0x3a2c26),roughness:.6,metalness:.05,side:T.DoubleSide});
+ const R=new T.Group(),BD=M(0x2a2420,.55,.1),FT=M(0x5a4438,.75,.05),SK=M(0x7a5a46,.8,.05),IN=M(0x120c0a,.9,0),GD=GL(0xffd24a,0xc08a10),
+   MEMB=new T.MeshStandardMaterial({color:LC(0xc89a5a),transparent:true,opacity:.42,roughness:.25,metalness:0,side:T.DoubleSide,depthWrite:false});
+
  const lim=(G,a,b,r1,r2,m)=>{const A=new T.Vector3(...a),C=new T.Vector3(...b),d=C.clone().sub(A),c=cyl(G,r2,r1,d.length(),m,(a[0]+C.x)/2,(a[1]+C.y)/2,(a[2]+C.z)/2);c.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return c};
  sph(R,1,SK,0,.1,0,.98,.1,1.75);for(let k=0;k<6;k++)sph(R,1,FT,0,.3,1.3-k*.52,.84-Math.abs(k-2.2)*.05,.26,.6);
  const B=grp(R,0,1,0);sph(B,1,BD,0,0,0,.92,.62,1.15);sph(B,1,GD,0,.16,0,.94,.1,1.17);sph(B,1,GD,0,.44,0,.78,.08,.98);
  const H=grp(B,0,-.05,1.05);sph(H,1,BD,0,0,.12,.5,.4,.5);
  for(const x of[-1,1]){const a=[x*.2,.25,.25],b=[x*.47,1.0,.61];lim(H,a,b,.07,.035,BD);sph(H,.11,GD,...b)}
- /* B: hood mouth. closed = a thick fleshy lip ring with a slit across the front of the head; open = the hood flares into a wide bell pointing down-forward to cover a core on the ground */
- if(!open){const mo=grp(H,0,-.12,.55);add(mo,new T.TorusGeometry(.26,.09,10,24),LIP,0,0,0,0,0,0,1.15,.55,1);sph(mo,1,IN,0,0,-.02,.24,.05,.06);
-   for(const x of[-1,1])lim(H,[x*.25,-.2,.48],[x*.4,-.34,.85],.05,.02,BD)}
- else{/* the head stretches forward and down; the hood hangs from its front as a bell whose rim sits on the ground over the core */
-   H.position.set(0,.0,1.5);H.rotation.x=.55;const mo=grp(B,0,-.22,2.05);add(mo,new T.CylinderGeometry(.32,.62,.68,24,1,true),HOOD,0,-.36,0);add(mo,new T.TorusGeometry(.62,.08,10,28),LIP,0,-.7,0,Math.PI/2,0,0);
-   sph(mo,.3,GD,0,-.62,0)/* the core it is covering */;lim(B,[0,.05,1.6],[0,-.2,2.05],.34,.32,BD)/* neck into the hood */}
+ /* B (2026-12-20 user: the lips are too much): a slug's mouth = just a small dark hole under the front end of the foot, below the head. open=1: the front of the foot swells into a dome and rides over the core to swallow it */
+ for(const x of[-1,1])lim(H,[x*.25,-.2,.48],[x*.4,-.34,.85],.05,.02,BD);
+ if(!open)sph(R,1,IN,0,.26,1.72,.16,.05,.09);
+ else{sph(R,1,FT,0,.42,1.95,.62,.5,.7)/* the swollen front of the foot */;sph(R,.3,GD,0,.28,2.35)/* the core, half under it */;H.position.set(0,-.2,1.25);H.rotation.x=.35}
  /* A: the sack: a half-clear amber membrane; the stolen cores glow inside */
  sph(B,1,MEMB,0,.9,-.5,.85,.8,.85);for(const [x,y,z] of[[-.28,.75,-.55],[.3,.8,-.4],[0,1.15,-.6]])sph(B,.26,GD,x,y,z);
  add(B,new T.TorusGeometry(.5,.07,8,24),FT,0,.32,-.45,Math.PI/2,0,0)/* the sack's neck where it joins the back */;
