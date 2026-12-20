@@ -1747,3 +1747,32 @@ Finish: very dark brown-black body and head; warm brown sole and frilled edge; h
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## DEAD CITY 2 ボス1体目：盾虫型ボス v1（ユーザーの写真：ニジイロホウセキダイコクコガネ（コガネムシ科・アルゼンチン）。胸の大きな板＝正面の盾、前に反った角＝突進とすくい上げ、フンコロガシの仲間＝瓦礫の玉を転がす、ひっくり返るとお腹が弱点。写真はまねせず、角の形・盾の板・虹色の金属光沢だけ借りる。Tripo 用に斜め前からの1枚）— 2026-12-20
+添付：なし
+
+```
+Concept art of a giant alien beetle boss for a sci-fi mech game where human soldiers in walking mechs fight an alien invasion in a ruined city. The boss is about as tall as a three-story building. Stylized, clean game-creature design (like a polished console action game), powerful and heroic-looking, NOT horror. It is a living creature, nothing mechanical.
+
+ONE single image: the whole creature seen from the 3/4 front view, slightly from above, standing on all six legs in a strong, ready-to-charge pose, centered on a plain white background with a clear white margin all around (nothing touches the edge of the image).
+
+Proportions: a heavy, compact, rounded body about 1.4 times as long as it is wide, low and wide like a tank; the tip of the horn is the highest point.
+
+What it is:
+- The shield (the most important part): the front of the body is one huge, thick, smooth armored plate (the pronotum) that covers the head and the whole front like a riot shield. Its front edge is flat and wide with two short blunt corners at the top left and right. It must read instantly as "a wall you cannot shoot through from the front".
+- The horn: one long, thick horn rises from the head just in front of the shield and curves up and backward over the shield like a scythe, ending in a blunt tip. Strong and simple.
+- Behind the shield: two rounded, domed wing covers (elytra) with deep, regular grooves running from front to back.
+- Legs: six thick, short, powerful digging legs. The front pair is broad and flattened like shovels with a few blunt teeth along the outer edge (for pushing rubble). The back legs are long and strong (for rolling a huge ball).
+- Head: small and low, mostly hidden under the shield; two small glowing eyes under the shield's front edge, and short fan-like antennae.
+- Underside: a softer, segmented belly in dark purple, slightly visible from this angle (it is the weak spot when the beetle is flipped over).
+
+Alien details (so it does not look like a real insect): thin lines of glowing cyan light run along the grooves of the wing covers and along the seam between the shield and the wing covers, and the eyes glow cyan. A few small cyan glowing spots on the belly.
+
+Surface: hard, glossy, metallic shell with a strong iridescent finish that shifts from copper-orange on the shield to gold-green on the edges and deep bronze-purple on the wing covers; the horn and legs are dark, almost black, with a bronze sheen. Slightly scratched and dusty from pushing through concrete, but not damaged.
+
+Avoid: copying a real beetle exactly, gore, slime, wounds, veins, many eyes, wings spread open, fur, mechanical parts (metal plates with bolts, pipes, cables, rivets), clusters of small holes, spikes all over the body.
+
+Strong, simple silhouette: a low, wide armored tank of a beetle with a giant front shield and one tall curved horn.
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
