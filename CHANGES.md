@@ -35,7 +35,8 @@
 - 敵の体のすき間・切れ目から中が透けて空が見えていたのを、中を暗い肉の色で描くように（全部の敵）
 
 ### テスト版だけのもの（作りかけ。WIP やマップの rel:false を外すまで本番には出ない）
-- DEAD CITY 2 に出る敵の名前を英語のコードネームに（WIP.nick）：Surtling→BOMBER、Garm→STALKER、Brokkr→MEGATON、Svalinn→BULWARK、Ullr→LANCER、Muspel→HOWITZER、Huginn→DRIFTER、ムカデ→COIL、イワハキ→BOULDER、ケラ→SAPPER、殻虫→CARAPACE、金コア泥棒→LOOTER。オオモノ→HEAVY（告知は「WARNING HEAVY CLASS」）、大型〇〇→HEAVY 〇〇。図鑑では正式名（北欧の名前）も小さく出す
+- DEAD CITY 2 に新しい敵 JUGGERNAUT：MEGATON の上の大きくて硬い爆弾虫（MEGATON の1.6倍の大きさ・HP 4倍・速さ半分。爆発は MEGATON と同じで、届く範囲だけ体の大きさの分広い）。ウェーブごとに群れの先頭に1体（ステージ2から2体）。名札と HP バーが出る
+- DEAD CITY 2 に出る敵の名前を英語のコードネームに（WIP.nick）：Surtling→BOMBER、Garm→STALKER、Brokkr→MEGATON、Svalinn→BULWARK、Ullr→LANCER、Muspel→HOWITZER、Huginn→DRIFTER、ムカデ→CONVOY、イワハキ→BOULDER、ケラ→BURROWER、殻虫→CARAPACE、金コア泥棒→LOOTER。オオモノ→HEAVY（告知は「WARNING HEAVY CLASS」）、大型〇〇→HEAVY 〇〇。図鑑では正式名（北欧の名前）も小さく出す
 - 金コアを納品して補給ポッドを呼ぶときの音を新しく（電子音の「ピッピッ」→無線をつなぐ音、移送ポッドから信号弾を打ち上げる「ガシュッ…シューッ」、遠くで輸送船のエンジンが応える音、無線を切る音）
 - 金コア泥棒を少し厄介に：プレイヤーから25m以上離れた金コアだけを狙う／撃たれると2秒ほど急いで這う／HP 320→420／細い路地にも体を押し込んで通る
 - DEAD CITY 2：最初の周の敵の数を50%増し→元の数に戻す
