@@ -3646,8 +3646,11 @@ const DEF=[
  /* barrier hit: the old 'ピィン' plus crackle and a buzzing 'ヴォン' (sci-fi deflector) */['bhit',2,1,(c,o)=>{const b=chain(c,o,1.6,1,.3,7000),t=.004;eO(c,b,t,{f:1500,f1:1100,v:.3,d:.25});eO(c,b,t,{f:2250,f1:1650,v:.14,d:.2});eN(c,b,t,{type:'highpass',f:5000,v:.5,d:.02});
    for(let k=0;k<12;k++)eN(c,b,t+rnd()*.12,{f:2500+rnd()*4500,q:4,v:.15+rnd()*.2,d:.002+rnd()*.006});sHum(c,b,t,{f:120,f1:95,fd:.25,v:.3,a:.01,h:.06,d:.1,lp:2200})}],
  /* a core picked up: a bright two-note chime with a little shimmer (the pitch climbs when several are picked up in a row) */
- ['coreGet',2,1,(c,o)=>{const b=chain(c,o,1.1,.9,.18,7000),t=.004;eO(c,b,t,{type:'triangle',f:1320,v:.5,d:.12,h:.02});eO(c,b,t,{f:2640,v:.18,d:.08});
-   eO(c,b,t+.07,{type:'triangle',f:1980,v:.55,d:.22,h:.04});eO(c,b,t+.07,{f:3960,v:.16,d:.14});eO(c,b,t+.07,{f:1985,det:8,v:.2,d:.25});eN(c,b,t+.07,{f:6500,q:2,v:.1,d:.06})}],
+ ['coreGet',2,.6,(c,o)=>{/* small core: a soft low 'ポン' (was 1.3k→2k Hz triangles with 4k overtones: shrill and tiring when dozens come in, 2026-12-20) */const b=chain(c,o,1,.6,.12,3500),t=.004;eO(c,b,t,{f:660,v:.4,d:.07,h:.01});eO(c,b,t+.05,{f:990,v:.32,d:.14,h:.02});eO(c,b,t+.05,{type:'triangle',f:495,v:.12,d:.12})}],
+ ['goldGet',2,1.2,(c,o)=>{/* gold core picked up: a heavy 'ゴトッ' and a bright major chord ring 'キラーン' */const b=chain(c,o,1.1,1.2,.22,6000,sES),t=.004;eO(c,b,t,{f:170,f1:85,v:.55,d:.09});eN(c,b,t,{buf:bB,type:'lowpass',f:700,v:.45,d:.04});modal(c,b,t,520*vr(.03),.12,.18,[1,1.48,2.31]);
+   [784,988,1175,1568].forEach((f,k)=>{eO(c,b,t+.04+k*.035,{type:'triangle',f,v:.22,d:.45,h:.03});eO(c,b,t+.04+k*.035,{f:f*2,v:.05,d:.25})});eN(c,b,t+.04,{f:7000,q:3,v:.08,a:.01,d:.3})}],
+ ['goldIn',2,.9,(c,o)=>{/* gold core landing in the transfer funnel: a mechanical 'ガコン' with a suck of air, then a warm two-note chime (each one plays a little higher) */const b=chain(c,o,1.2,.9,.16,5000),t=.004;sClunk(c,b,t,.9);eN(c,b,t,{f:900,f1:2400,fd:.12,q:1.2,v:.25,a:.03,d:.1});
+   eO(c,b,t+.06,{type:'triangle',f:587,v:.3,d:.12,h:.02});eO(c,b,t+.14,{type:'triangle',f:880,v:.34,d:.35,h:.05});eO(c,b,t+.14,{f:1760,v:.06,d:.2})}],
  /* an alien killed (one sound for the whole death, in place of the blast): the shell cracks, the body bursts wet with a low thump, a few splatters land */
  ['gusha',3,1.4,(c,o)=>{const b=chain(c,o,1.5,.7,.12,5200),t=.004;
    eN(c,b,t,{f:2600,f1:700,fd:.08,q:1.4,v:.6,d:.09});for(const k of[.012,.03,.05])eN(c,b,t+k,{f:1700+k*14000,q:6,v:.2,d:.025});
@@ -5321,21 +5324,21 @@ function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>(e.oo
   for(let i=0;i<ooEls.length;i++)ooEls[i].style.display=i<n?'':'none'}
 function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
   if(e.type==='guard'){e.sz=1.6;e.r*=1.6;const k=800/280;e.hp*=k;e.max*=k;e.shp=(e.shp||260)/260*4000;e.spd=5;e.trn=99;e.os='walk';e.ot=0;e.cd=3;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型Svalinn が現れました！ 盾は硬い。背中か、壁にぶつけてよろけた所を狙って')}
+    mimi('大型Svalinn！ 背中か、よろけた所を狙って')}
   else if(e.type==='sniper'){e.sz=4.2;e.r=4.4;CN_ON++;const k=600/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
-    mimi('大型Ullr が現れました！ ビルより高い所から撃ってきます。殻は硬く、弱点はお腹の下にぶら下がった光る袋。袋に当てればダメージが通ります（真下までは狙えません）')}
+    mimi('大型Ullr！ お腹の光る袋が弱点')}
   else if(e.type==='flyer'){e.sz=3;e.r*=3;const k=800/70;e.hp*=k;e.max*=k;e.spd=3.5;e.jl='idle';e.jt=0;e.cd=3;e.y0=JL_Y;jlShield(e,1);
-    mimi('大型Huginn が現れました！ バリアで弾が効きません（エネルギー武器は効きます）。赤い線の上をビームを撃ちながら通り過ぎたあと、バリアが消えて落ちてきます。そこがチャンスです')}
+    mimi('大型Huginn！ 落ちてきたらチャンス')}
   else if(e.type==='rockb'){e.sz=1.6;e.r*=1.6;e.trn=99;e.rs='walk';e.rt=0;e.cd=2.5;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型イワハキ が現れました！ 殻は硬い。岩を吐いたあと背中を開くので、そのとき横か後ろから光る背中を撃って')}
+    mimi('大型イワハキ！ 開いた背中を撃って')}
   else if(e.type==='oomole'){e.trn=99;e.ks='dive';e.kt=.9;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型ケラ が現れました！ 地面にもぐって近づき、飛びかかってきます。そのまま走り抜けていくので、やわらかいお尻を撃って')}
+    mimi('大型ケラ！ 走り抜けたらお尻を撃って')}
   else if(e.type==='shellb'){e.sz=1.4;e.trn=99;e.ss='walk';e.st2=0;e.cd=2.5;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型殻虫 が現れました！ 殻は硬い。ひっくり返ってお腹を見せたときが弱点です')}
+    mimi('大型殻虫！ ひっくり返ったらお腹を')}
   else if(e.type==='centi'){e.sz=1;
-    mimi('大型ムカデ が現れました！ 体は硬く、弱点はお尻の光る玉だけ。周りを回って巻きついてきます')}
+    mimi('大型ムカデ！ お尻の光る玉が弱点')}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=800/240;e.hp*=k;e.max*=k;e.spd*=.8;e.bt=3+rnd()*2;e.cd=2.5;
-    mimi('大型Muspel が現れました！ 体は硬い殻でおおわれています。弱点は背中でふくらませる酸の爆弾。撃ち割ればその場で爆発します')}
+    mimi('大型Muspel！ 背中の爆弾を撃って')}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
 /* big Muspel (acid bomb): walks and lobs its shells like a Muspel. Every 6-8 s (within 60 m) it stops, opens up and blows up a
    glowing acid bomb on its back for 3.2 s (it grows to about 6 m across, with a rising bubbling sound), then lobs it at where the player
@@ -6607,9 +6610,9 @@ function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.
   /* in the ring: the carried cores leave the machine one at a time (every XFER_GAP s) and arc into the funnel; each counts when it lands */
   const inR=P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R;xfer.gap-=dt;
   if(GCY>0&&inR&&xfer.gap<=0){xfer.gap=XFER_GAP;GCY--;carryWt();const k=xfer.sn++;const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(2.4);g.add(m,sp);
-    const rk=carryRack(),a=rk?gaugeSeg(rk,GCY):new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,xfer.ty||3.1,xfer.z),t:0,k});play('blip',{v:.55,rate:1.1+k*.12,t:'g'});spark(a.clone(),4,4)}
+    const rk=carryRack(),a=rk?gaugeSeg(rk,GCY):new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,xfer.ty||3.1,xfer.z),t:0,k});play('blip',{v:.35,rate:.9,t:'g'});spark(a.clone(),4,4)}
   for(let i=xfer.fly.length-1;i>=0;i--){const f=xfer.fly[i];f.t+=dt/XFER_FT;const u=Math.min(1,f.t);f.g.position.lerpVectors(f.a,f.b,u);f.g.position.y+=Math.sin(u*Math.PI)*4;f.g.rotation.y+=dt*8;
-    if(u>=1){levelG.remove(f.g);f.g.children[1].material.dispose();xfer.fly.splice(i,1);P.runGold=(P.runGold||0)+1;xfer.got++;play('chak',{v:.8,rate:1+f.k*.08,t:'g'});play('coreGet',{v:.5,rate:1.2+f.k*.1,t:'g'});spark(f.b.clone(),8,6);xfer.fun.scale.setScalar(1.25)}}
+    if(u>=1){levelG.remove(f.g);f.g.children[1].material.dispose();xfer.fly.splice(i,1);P.runGold=(P.runGold||0)+1;xfer.got++;play('goldIn',{v:.9,rate:Math.min(1.5,1+f.k*.05),pv:0,t:'g'});spark(f.b.clone(),8,6);xfer.fun.scale.setScalar(1.25)}}
   xfer.fun.scale.setScalar(Math.max(1,xfer.fun.scale.x-dt*1.5));/* the funnel bumps as each one drops in */
   /* the signal (2026-12-18, the user): when the delivered cores earn a supply pod, the station calls the ship first: the arcs spin up round its top, the light
      grows bright and wide and rings run up it (1.6 s, with a rising tone); then the pod is dropped */
@@ -6705,7 +6708,7 @@ function gvSpawn(){let g=null,bd=1e9;for(const o of scraps){if(!o.on||!o.gold||o
   const gp=g.g.position;let dx=gp.x-P.pos.x,dz=gp.z-P.pos.z,dl=Math.hypot(dx,dz)||1;dx/=dl;dz/=dl;let pos=null;
   for(let k=0;k<12&&!pos;k++){const a=Math.atan2(dx,dz)+(k?(k%2?1:-1)*Math.ceil(k/2)*.35:0),x=gp.x+Math.sin(a)*26,z=gp.z+Math.cos(a)*26;if(Math.hypot(x,z)<ARENA-8&&!inBld(tv.set(x,1,z),3)&&Math.hypot(x-P.pos.x,z-P.pos.z)>18)pos=new V(x,0,z)}
   if(!pos)return false;spawn('gullv',pos);for(let k=0;k<8;k++)puff(t3.set(pos.x+(rnd()-.5)*3,.6,pos.z+(rnd()-.5)*3),1.4,0x6a5a48,1.4);
-  if(!BETA.gvSay){BETA.gvSay=1;mimi('金コア泥棒が来た！ 金コアを拾って消化します。消化される前に倒せば取り返せます')}return true}
+  if(!BETA.gvSay){BETA.gvSay=1;mimi('金コア泥棒！ 消化される前に倒して')}return true}
 function gvBeta(dt){const B=BETA;if(B.end)return;B.gvT=(B.gvT||0)+dt;if(B.gvT<GV_CD)return;let nG=0;for(const e of enemies)if(e.type==='gullv')nG++;if(nG>=gvCap())return;if(scraps.some(o=>o.on&&o.gold&&!o.mag)&&gvSpawn())B.gvT=0}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);gvBeta(dt);
   if(!B.end){B.t+=dt;
@@ -6851,7 +6854,7 @@ function updateScraps(dt){xsFlyTick(dt);/* pickups are saved at most once a seco
   p.addScaledVector(o.v,dt);if(p.y<.4&&!o.mag&&d>=pull){p.y=.4;o.v.y=Math.abs(o.v.y)*.3;if(o.gold){o.v.x*=.6;o.v.z*=.6}}o.g.rotation.y+=dt*(o.gold?1.6:3);if(o.gold)o.mg.position.y=.35+Math.sin(now*3+o.val)*.15;
   if(!cfull&&d<(o.gold?3.5:2.4)&&Math.abs(dy)<4){o.on=false;o.g.visible=false;{const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}if(o.gold){if(BETA){GCY++;carryWt()}else P.runGold=(P.runGold||0)+1}}SCR_DIRTY=1;
     /* pickups close together climb in pitch: po-po-po-po */if(now-PICK.t>.35)PICK.n=0;PICK.t=now;PICK.n++;
-    if(o.gold){play('chak',{v:.9,rate:1.2,t:'g'});play('blip',{v:.6,rate:1.1,t:'g'});play('blip',{v:.45,rate:1.65,t:'g'});spark(p,10,7)}else if(o.core){play('coreGet',{v:.45,rate:Math.min(1.9,.95+PICK.n*.06),lim:25});spark(p,5,5)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
+    if(o.gold){play('goldGet',{v:1,t:'g'});spark(p,10,7)}else if(o.core){play('coreGet',{v:.32,rate:Math.min(1.3,.92+PICK.n*.03),lim:25});spark(p,5,5)}else{play('blip',{v:.3,rate:Math.min(3.2,1.5+PICK.n*.09),lim:25});spark(p,3,4)}}}}
 function clearScraps(){if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}for(const o of scraps){o.on=false;o.g.visible=false}xsFlyClear()}
 function clearSupply(){if(supply){scene.remove(supply.pod);scene.remove(supply.shd);if(supply.swr)dropWarn(supply.swr);supply=null}}
 /* everything an enemy (or its parts table) put straight into the scene — stun stars, beams, rings, lasers... — so none of it outlives the fight when the player leaves mid-way */
