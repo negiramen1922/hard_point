@@ -409,7 +409,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #dexD .dvC{display:block;position:absolute;left:0;top:0;right:auto;bottom:auto;width:100%;height:100%;z-index:0;touch-action:none;cursor:grab}#dexD .dvC:active{cursor:grabbing}
 #dexD .dvLd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 14px "Chakra Petch";color:#9fd8ff;letter-spacing:.2em;animation:dvB .8s ease-in-out infinite alternate}@keyframes dvB{from{opacity:.35}to{opacity:1}}
 #dexD .dvT{position:absolute;left:8px;bottom:6px;z-index:1;font-size:10px;color:var(--dim);pointer-events:none}
-#dexD .dxNm b{display:block;font:700 22px "Chakra Petch";color:var(--ink);letter-spacing:.04em}#dexD .dxNm em{display:block;font:italic 600 13px "Chakra Petch";color:#c8b89a}#dexD .dxNm i{font-style:normal;color:var(--acc);font-weight:700;font-size:12px}
+#dexD .dxNm b{display:block;font:700 22px "Chakra Petch";color:var(--ink);letter-spacing:.04em}#dexD .dxNm em{display:block;font:italic 600 13px "Chakra Petch";color:#c8b89a}#dexD .dxNm .dxFm{display:block;font:600 11px "Chakra Petch";color:var(--dim)}#dexD .dxNm i{font-style:normal;color:var(--acc);font-weight:700;font-size:12px}
 #dexD .dxSt{grid-template-columns:auto 1fr auto 1fr;margin:8px 0 4px;font-size:12px}
 #dexD .dxS{margin:10px 0 0;padding:8px 10px;background:rgba(255,255,255,.03);border-left:3px solid #9fd8ff}#dexD .dxS h4{margin:0 0 3px;font:700 12px "Zen Kaku Gothic New";color:#9fd8ff;letter-spacing:.1em}#dexD .dxS p{margin:0;color:var(--ink)}
 #dexD .dxS.mm{border-left-color:#ff9ec8;background:rgba(255,158,200,.05)}#dexD .dxS.mm h4{color:#ff9ec8}
@@ -987,7 +987,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 /* FROST HARBOR opens by the clock: from 2026-12-11 17:00 JST production shows the map and downloads its models (decided when the page loads; a page left open past the time asks for a reload) */
 const HB_AT=Date.parse('2026-12-11T17:00:00+09:00'),HB_OPEN=Date.now()>=HB_AT;
-const WIP={dex2:true,gullv2Model:true,props2Model:true,oomono:true,gyro2Model:true,lockon:true,replay:true,ion2Model:true,gauss2Model:true,zeus2Model:true,cres2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={nick:true,dex2:true,gullv2Model:true,props2Model:true,oomono:true,gyro2Model:true,lockon:true,replay:true,ion2Model:true,gauss2Model:true,zeus2Model:true,cres2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(WIP.wp2Models){WP.beam.n='Seraph';WP.beam.s='Seraph'}/* Solar Lance is renamed with its new model */
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(WIP.tar2Model)LEGS.spider.ty='6脚';
@@ -4276,7 +4276,7 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
   if(e.cs==='app'){/* arcs in: aims a little to one side of the player, turning at a limited rate */e.cd-=dt;const sd=e.side||(e.side=rnd()<.5?1:-1),ax=P.pos.x-hx,az=P.pos.z-hz,l=Math.hypot(ax,az)||1,off=e.wantB?0:Math.min(14,l*.4);/* heading for a head-butt it comes straight at the player */
     const tx=P.pos.x+az/l*off*sd,tz=P.pos.z-ax/l*off*sd;let da=Math.atan2(tx-hx,tz-hz)-e.hd;da=Math.atan2(Math.sin(da),Math.cos(da));e.hd+=Math.max(-1.6*dt,Math.min(1.6*dt,da));
     if(dP<24&&e.cd<=0&&!e.wantB&&P.y<7){e.cs='coil';e.ct=0;e.cx=P.pos.x;e.cz=P.pos.z;e.cR=Math.max(16,dP);e.ca=Math.atan2(hx-e.cx,hz-e.cz);e.cw=sd;e.cA=0;play('bup',{...sp(p,.9),rate:.45});
-      if(!e.cnN){e.cnN=1;mimi('大型ムカデ が巻きついてきます！ 輪が閉じる前に外へ走るか、ジャンプで体を飛び越えて')}}}
+      if(!e.cnN){e.cnN=1;mimi(`${OON('centi')} が巻きついてきます！ 輪が閉じる前に外へ走るか、ジャンプで体を飛び越えて`)}}}
   if(e.cs==='coil'||e.cs==='sq'){/* circles the player; the centre slowly follows them and the ring tightens */const f=Math.min(1,dt*.5);e.cx+=(P.pos.x-e.cx)*f;e.cz+=(P.pos.z-e.cz)*f;
     const sq=e.cs==='sq';e.cR=Math.max(sq?CN_MIN-1.5:CN_MIN,e.cR-dt*(sq&&e.ct>1?1.2:1.8));const w=(sq?7:CN_V*1.15)/e.cR;e.ca+=e.cw*w*dt;e.cA+=w*dt;sp0=0;
     const nx=e.cx+Math.sin(e.ca)*e.cR,nz=e.cz+Math.cos(e.ca)*e.cR;e.hd=Math.atan2(nx-hx,nz-hz);e.hx=nx;e.hz=nz;
@@ -4288,7 +4288,7 @@ function centiTick(e,p,dt){if(!e.pts)cnInit(e,p);if(e.mat>0){cnPlace(e);return}e
   else if(e.cs==='rest'){sp0=0;if(e.ct>5){e.cs='app';e.cd=3;e.ct=0;e.side=-(e.side||1)}}
   /* the head-butt (between the coils): it rears its head up for a moment, then lunges at the player and slams down. Side-step it */
   e.bcd=(e.bcd==null?3:e.bcd)-dt;
-  if(e.cs==='app'&&(e.wantB||e.cd>0)&&e.bcd<=0&&dP>6&&dP<18&&P.y<7){let da=Math.atan2(P.pos.x-hx,P.pos.z-hz)-e.hd;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<(e.wantB?2.2:.7)){/* the wind-up turns the head to the player (3 rad/s) */e.cs='bite';e.ct=0;e.bHit=0;play('bup',{...sp(p,1),rate:.6});if(!e.cnB){e.cnB=1;mimi('大型ムカデ が頭を持ち上げたら頭突き！ 横へよけて')}}}
+  if(e.cs==='app'&&(e.wantB||e.cd>0)&&e.bcd<=0&&dP>6&&dP<18&&P.y<7){let da=Math.atan2(P.pos.x-hx,P.pos.z-hz)-e.hd;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)<(e.wantB?2.2:.7)){/* the wind-up turns the head to the player (3 rad/s) */e.cs='bite';e.ct=0;e.bHit=0;play('bup',{...sp(p,1),rate:.6});if(!e.cnB){e.cnB=1;mimi(`${OON('centi')} が頭を持ち上げたら頭突き！ 横へよけて`)}}}
   if(e.cs==='bite'){if(e.ct<CN_BW){/* rearing up, turning to the player */sp0=CN_V*.25;e.rear=e.ct/CN_BW;let da=Math.atan2(P.pos.x-hx,P.pos.z-hz)-e.hd;da=Math.atan2(Math.sin(da),Math.cos(da));e.hd+=Math.max(-4*dt,Math.min(4*dt,da))}
     else if(e.ct<CN_BW+CN_BL){/* the lunge: fast and straight, the head coming down */sp0=CN_V*3.2;e.rear=1-(e.ct-CN_BW)/CN_BL;
       if(!e.bHit&&dP<CN_TW*.5+3&&P.y<6){e.bHit=1;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(95,t2,P.pos.clone().setY(2),'大型ムカデの頭突き');P.vel.addScaledVector(t2,-16);shake=Math.max(shake,.6);SFX.boom(.6,t3.set(hx,0,hz))}}
@@ -4330,13 +4330,13 @@ function rkRock(){if(!rkGeo){rkGeo=new THREE.IcosahedronGeometry(RK_R,2);const a
 function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.rt+=dt;const fx=Math.sin(e.oyaw),fz=Math.cos(e.oyaw);let lean=0;
   if(e.rs==='walk'){/* walks into range (30-55 m) facing the player, then keeps sidestepping round them (so it is always walking) */e.oyaw+=Math.max(-1.1*dt,Math.min(1.1*dt,df));const fw=Math.max(0,Math.cos(df));
     if(d>55){p.x+=fx*e.spd*fw*dt;p.z+=fz*e.spd*fw*dt}else if(d<26){p.x-=fx*e.spd*.6*dt;p.z-=fz*e.spd*.6*dt}else{const sd=e.rsd||(e.rsd=rnd()<.5?1:-1);p.x+=fz*sd*e.spd*.55*dt;p.z-=fx*sd*e.spd*.55*dt}
-    e.cd-=dt;if(e.cd<=0&&d<90&&Math.abs(df)<.2){e.rs='in';e.rt=0;e.wl=makeLine(RK_R*2.2);e.wl.scale.z=RK_L/140;play('inhale',sp(p,1));if(!e.rkN){e.rkN=1;mimi('大型イワハキ が息を吸っている！ 赤い線の上から離れて（岩がまっすぐ転がってきます）')}}}
+    e.cd-=dt;if(e.cd<=0&&d<90&&Math.abs(df)<.2){e.rs='in';e.rt=0;e.wl=makeLine(RK_R*2.2);e.wl.scale.z=RK_L/140;play('inhale',sp(p,1));if(!e.rkN){e.rkN=1;mimi(`${OON('rockb')} が息を吸っている！ 赤い線の上から離れて（岩がまっすぐ転がってきます）`)}}}
   else if(e.rs==='in'){/* breathes in: rears its head up and swells, turns slowly to keep aim, dust is drawn into the mouth */e.oyaw+=Math.max(-.25*dt,Math.min(.25*dt,df));const k=Math.min(1,e.rt/RK_IN);lean=-.16*Math.sin(Math.min(1,k*1.3)*Math.PI/2);
     if(e.wl){e.wl.position.set(p.x+fx*e.r,.08,p.z+fz*e.r);e.wl.rotation.y=e.oyaw;lineHot(e.wl,k)}e.mdl.scale.set(1+.1*k,1+.06*k,1+.04*k);
     if(rnd()<.8){const a=e.oyaw+(rnd()-.5)*1.4,r=e.r+3+16*(1-((e.rt*3)%1));puff(t3.set(p.x+Math.sin(a)*r,1+rnd()*3,p.z+Math.cos(a)*r),1.2,0x8a7a64,.2)}
     if(e.rt>=RK_IN){e.rs='open';e.rt=0;dropFx(e.wl);e.wl=null;e.mdl.scale.set(1,1,1);e.spT=0;/* spit */const m=rkRock();m.position.set(p.x+fx*(e.r+RK_R),RK_R,p.z+fz*(e.r+RK_R));scene.add(m);bossFx.push(m);
       RKS.push({m,dx:fx,dz:fz,t:0,own:e,hitP:0});SFX.boom(1.4,p);shake=Math.max(shake,.6);for(let q=0;q<8;q++)puff(t3.set(m.position.x+(rnd()-.5)*4,1+rnd()*3,m.position.z+(rnd()-.5)*4),2,0x8a7a64,1);
-      rkOpen(e,1);play('bup',{...sp(p,.8),rate:.5});if(!e.rkO){e.rkO=1;mimi('大型イワハキ が背中を開いて逃げていく！ 光る背中を撃って')}}}
+      rkOpen(e,1);play('bup',{...sp(p,.8),rate:.5});if(!e.rkO){e.rkO=1;mimi(`${OON('rockb')} が背中を開いて逃げていく！ 光る背中を撃って`)}}}
     else if(e.rs==='open'){/* spat: turns its back (the open, glowing back) on the player and runs away for a while */const away=((want+Math.PI-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.oyaw+=Math.max(-1.8*dt,Math.min(1.8*dt,away));
     if(e.rt>.5){const v=e.spd*1.3*Math.max(0,Math.cos(away));p.x+=Math.sin(e.oyaw)*v*dt;p.z+=Math.cos(e.oyaw)*v*dt;const r=Math.hypot(p.x,p.z);if(r>ARENA-8){p.x*=(ARENA-8)/r;p.z*=(ARENA-8)/r}}
     if(e.rt>=RK_OPEN){e.rs='walk';e.rt=0;e.cd=RK_CD;rkOpen(e,0);play('clankL',sp(p,.8))}}
@@ -4381,7 +4381,7 @@ function krTick(e,p,d,dt){const X=e.ex,want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),
     X.g.visible=true;X.g.position.y=e.r+6+e.y-X.h*.7+Math.sin(now*7)*.15;X.mound.visible=true;X.mound.scale.y=.7+Math.sin(now*14)*.3;
     if(rnd()<.7)puff(t3.set(p.x+(rnd()-.5)*5,.4,p.z+(rnd()-.5)*5),1+rnd(),0x8a6038,2.5);
     /* about 16 m short of the player it stops: the orange ring marks where the player stands now (where it will land) */
-    if(((d<KR_JD&&e.kt>1)||(e.kt>9&&d<40))&&!nearSolid(p,e.r*.8)){e.ks='warn';e.kt=0;e.jt=new V(P.pos.x,0,P.pos.z);e.oyaw=want;e.warn=makeWarn(e.jt,KR_R,WARN_DIG);play('inhale',{...sp(p,1),rate:.7});if(!e.krW){e.krW=1;mimi('大型ケラ が飛びかかってくる！ オレンジの円から離れて')}}}
+    if(((d<KR_JD&&e.kt>1)||(e.kt>9&&d<40))&&!nearSolid(p,e.r*.8)){e.ks='warn';e.kt=0;e.jt=new V(P.pos.x,0,P.pos.z);e.oyaw=want;e.warn=makeWarn(e.jt,KR_R,WARN_DIG);play('inhale',{...sp(p,1),rate:.7});if(!e.krW){e.krW=1;mimi(`${OON('oomole')} が飛びかかってくる！ オレンジの円から離れて`)}}}
   else if(e.ks==='warn'){e.hid=true;X.g.position.y=e.r+6+e.y-X.h*.7+Math.sin(now*40)*.25;X.mound.scale.y=.7+Math.sin(now*30)*.4;if(e.warn){const on=Math.sin(e.kt*TAU*3)>-.2;e.warn.userData.fill.material.opacity=on?.45:.1;e.warn.userData.inner.material.opacity=on?1:.25}
     if(rnd()<.8)puff(t3.set(p.x+(rnd()-.5)*7,.3,p.z+(rnd()-.5)*7),1.4,0x9a7048,1.2);
     if(e.kt>=KR_WARN){e.ks='burst';e.kt=0;e.hid=false;X.mound.visible=false;X.g.position.y=0;e.j0=new V(p.x,0,p.z);e.oyaw=Math.atan2(e.jt.x-p.x,e.jt.z-p.z);
@@ -4389,7 +4389,7 @@ function krTick(e,p,d,dt){const X=e.ex,want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),
   else if(e.ks==='burst'){/* the pounce: out of the sand in an arc onto the ring */const k=Math.min(1,e.kt/KR_JT);p.x=e.j0.x+(e.jt.x-e.j0.x)*k;p.z=e.j0.z+(e.jt.z-e.j0.z)*k;X.g.position.y=9*Math.sin(k*Math.PI);e.mdl.rotation.x=-.45*Math.cos(k*Math.PI);
     if(k>=1){e.ks='run';e.kt=0;X.g.position.y=0;e.mdl.rotation.x=0;dropWarn(e.warn);e.warn=null;explode(p.clone().setY(1),2.6,true);SFX.bossLand(p);shake=Math.max(shake,.8);for(let q=0;q<14;q++)puff(t3.set(p.x+(rnd()-.5)*9,.5,p.z+(rnd()-.5)*9),2,0x9a7048,2);
       const dd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(dd<KR_R+.5&&P.y<7){t2.set(Math.sin(e.oyaw),0,Math.cos(e.oyaw));damage(120,t2.clone().negate(),P.pos.clone().setY(2),'大型ケラの飛びかかり');P.vel.addScaledVector(t2,22);P.vy=Math.max(P.vy,11)}
-      if(!e.krR){e.krR=1;mimi('大型ケラ が走り抜けていく！ やわらかいお尻を撃って')}}}
+      if(!e.krR){e.krR=1;mimi(`${OON('oomole')} が走り抜けていく！ やわらかいお尻を撃って`)}}}
   else if(e.ks==='run'){/* runs straight on the way it leapt (past the player, soft rear toward them), turning only at walls */const v=e.spd*.8;p.x+=Math.sin(e.oyaw)*v*dt;p.z+=Math.cos(e.oyaw)*v*dt;
     const r=Math.hypot(p.x,p.z);if(r>ARENA-8){p.x*=(ARENA-8)/r;p.z*=(ARENA-8)/r;e.oyaw+=1.5*dt}if(e.kt>=KR_RUN&&!nearSolid(p,e.r*.8)){e.ks='dive';e.kt=0;SFX.clank(false)}}
   else if(e.ks==='dive'){/* digs back in: sinks into a mound */const k=Math.min(1,e.kt/.9);X.mound.visible=true;X.mound.scale.y=k;X.g.position.y=-X.h*.7*k;if(rnd()<.8)puff(t3.set(p.x+(rnd()-.5)*6,.4,p.z+(rnd()-.5)*6),1.4,0x9a7048,1.5);
@@ -4411,7 +4411,7 @@ function makeShellb(){const id=MD.ooshell?'ooshell':'oorock',q=makeSculpt(id,8,'
 function sbTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((want-e.oyaw)%TAU+TAU*1.5)%TAU-Math.PI;e.st2+=dt;const H=e.ex?e.ex.h:0;let fl=e.sfl||0;
   if(e.ss==='walk'){e.oyaw+=Math.max(-1.2*dt,Math.min(1.2*dt,df));const fx=Math.sin(e.oyaw),fz=Math.cos(e.oyaw),fw=Math.max(0,Math.cos(df));
     if(d>50){p.x+=fx*e.spd*fw*dt;p.z+=fz*e.spd*fw*dt}else if(d<24){p.x-=fx*e.spd*.6*dt;p.z-=fz*e.spd*.6*dt}
-    e.cd-=dt;if(e.cd<=0&&d<60){e.ss='flip';e.st2=0;play('clankL',sp(p,.9));if(!e.sbN){e.sbN=1;mimi('大型殻虫 がひっくり返った！ お腹から酸を撃ってきます。上を向いたお腹が弱点')}}}
+    e.cd-=dt;if(e.cd<=0&&d<60){e.ss='flip';e.st2=0;play('clankL',sp(p,.9));if(!e.sbN){e.sbN=1;mimi(`${OON('shellb')} がひっくり返った！ お腹から酸を撃ってきます。上を向いたお腹が弱点`)}}}
   else if(e.ss==='flip'){fl=Math.min(1,e.st2/SB_FLIP);if(fl>=1){e.ss='vol';e.st2=0;e.sn=0;SFX.bossLand(p);shake=Math.max(shake,.4)}}
   else if(e.ss==='vol'){fl=1;/* the beak spits a lobbed acid ball every .6 s at where the player is (a little scattered) */if(e.st2>=.4+e.sn*.6&&e.sn<7){e.sn++;const fm=e.ex.mo?e.ex.mo.M.getWorldPosition(new V()).setY(e.ex.mo.M.getWorldPosition(new V()).y+1.5):new V(p.x,(e.ex.top||5)+1,p.z),to=new V(P.pos.x+(rnd()-.5)*8,0,P.pos.z+(rnd()-.5)*8);
       lobShell(fm,to,'大型殻虫の酸',{T:1.3,R:4,dmg:70,h:12,sz:3,pool:[4,8,25,'大型殻虫の酸の池',0],own:e});play('bup',{...sp(p,.7),rate:1.4});e.mdl.position.y=H+.5}
@@ -4651,7 +4651,7 @@ function bigTick(dt){if(!toSpawn.some(t=>BIGT[t]))return;if(bigAlive()>0){BIG.t=
   const sx=Math.cos(a),sz=-Math.sin(a);ts.forEach((t,k)=>{const off=(k-(ts.length-1)/2)*9;openPortal(freeSpot(ox+sx*off,oz+sz*off,6,rnd),[t],1)});
   const es=[];for(let i=0;i<toSpawn.length&&es.length<4+ts.length*2;)if(!BIGT[toSpawn[i]])es.push(toSpawn.splice(i,1)[0]);else i++;if(es.length)openPortal(freeSpot(ox+Math.sin(a)*7,oz+Math.cos(a)*7,6,rnd),es);
   BIG.t=4;bigWarn(ts)}
-function bigWarn(ts){let c=$('bigW');if(!c){c=document.createElement('div');c.id='bigW';$('hud').appendChild(c)}ts=ts.map(t=>t.replace(/[*!]$/,''));c.innerHTML=`<b>WARNING</b>オオモノ出現　${esc([...new Set(ts)].map(t=>'大型'+(ENAME[t]||t)).join('・'))}${ts.length>1?` ×${ts.length}`:''}`;c.style.animation='none';void c.offsetWidth;c.style.animation='bigWa 3s ease-out forwards';play('warp',{v:.9,rate:.5});play('blip',{v:.5,rate:.6})}
+function bigWarn(ts){let c=$('bigW');if(!c){c=document.createElement('div');c.id='bigW';$('hud').appendChild(c)}ts=ts.map(t=>t.replace(/[*!]$/,''));c.innerHTML=`<b>WARNING</b>${OOW()}出現　${esc([...new Set(ts)].map(t=>OON(t)).join('・'))}${ts.length>1?` ×${ts.length}`:''}`;c.style.animation='none';void c.offsetWidth;c.style.animation='bigWa 3s ease-out forwards';play('warp',{v:.9,rate:.5});play('blip',{v:.5,rate:.6})}
 function spawnSquad(){
   if(MAP==='canyonb'&&!demo&&toSpawn.some(t=>BIGT[t])){const bg=toSpawn.filter(t=>BIGT[t]);toSpawn=toSpawn.filter(t=>!BIGT[t]);if(toSpawn.length)spawnSquad();toSpawn.push(...bg);return}
   if(DCQ&&DCQ.length){const q=DCQ.shift(),GT=MAP==='desert'?DS_GATE:DC_GATE;let gi=DC_GO.indexOf(q.gate),G=GT[q.gate];if(q.alt){/* β: stay on the wave's side; another of its gates if the player is right by this one */const gs=[q.gate,...q.alt.filter(x=>x!==q.gate)],ok=gs.find(x=>Math.hypot(GT[x][0]-P.pos.x,GT[x][1]-P.pos.z)>=30);if(ok)G=GT[ok];if(BETA&&BETA.side!==q.side){if(BETA.side!=null)mimi('敵の来る方向が変わりました。光の柱の方に注意');BETA.side=q.side}}else for(let t=0;t<8&&Math.hypot(G[0]-P.pos.x,G[1]-P.pos.z)<30;t++){gi=(gi+1)%8;G=GT[DC_GO[gi]]}
@@ -4975,7 +4975,10 @@ function bossJump(e,p,d,dt){if(e.kind==='quad'||!e.kind)return false;
 
 // ===== STAGE 3 boss: armoured armadillo — side turrets, rolling charge, explosive leap =====
 const ENAME={gullv:'金コア泥棒',centi:'ムカデ',rockb:'イワハキ',oomole:'ケラ',shellb:'殻虫',gatd:'ガトリングドローン',fjcry:'Fjalarの結晶',oosac:'酸の爆弾',brokkr:'Brokkr',olva:'Ölvaldi',motmid:'Mótsognirの集合体',galar:'Galar',fjalar:'Fjalar',motso:'Mótsognir',andvari:'Andvari',kolga:'Kólga',drifa:'Drífa',mjoll:'Mjöll',tentacle:'NAGLFARの触手',manta:'Rán',skoll:'Skoll',logi:'Logi',dvalin:'Dvalin',drone:'Surtling',shooter:'Draugr',hound:'Garm',flyer:'Huginn',mortar:'Muspel',sniper:'Ullr',guard:'Svalinn'},BNAME={garma:'ORE JORMUNGANDR',grotti:'GRÓTTI',colossus:'SWARM COLOSSUS',quad:'FENRIR',spider:'NORN QUEEN',arma:'JORMUNGANDR',turtle:'SURTR',hrungnir:'HRUNGNIR',nidhogg:'NIDHOGG',crab:'AEGIR',whale:'BALDR',naglfar:'NAGLFAR'};
-const eName=e=>e.type==='boss'?BNAME[e.vk||e.kind||'quad']||'BOSS':(e.oo?'大型':'')+(ENAME[e.type]||'')+(e.slot?e.slot.n:'');
+/* field nicknames for the DEAD CITY 2 line-up (test build only while WIP.nick, 2026-12-20): the big ones are デカブツ, their big versions デカ〜; the old Norse names stay as the formal names in the 図鑑 */
+const NK={drone:'ボマー',hound:'ヒトツメ',brokkr:'デカボマー',guard:'マンホール',sniper:'ノッポ',mortar:'ポンポン',flyer:'クラゲ',centi:'ナガモノ',rockb:'ゲップ岩',oomole:'モグリ',shellb:'ヒックリ',gullv:'ガメツ'},NK_BIG={centi:1,rockb:1,oomole:1,shellb:1},ENAME0={...ENAME};if(WIP.nick)Object.assign(ENAME,NK);
+const OON=t=>WIP.nick?(NK_BIG[t]?NK[t]:'デカ'+NK[t]):'大型'+ENAME0[t],OOW=()=>WIP.nick?'デカブツ':'オオモノ';
+const eName=e=>e.type==='boss'?BNAME[e.vk||e.kind||'quad']||'BOSS':(e.oo?OON(e.type)+(e.slot?e.slot.n:''):(ENAME[e.type]||'')+(e.slot?e.slot.n:''));
 const BOSSES={canyon:[0,'garma','grotti','colossus'],harbor:[0,'crab','whale','naglfar'],deadcity:[0,'quad','spider','arma'],desert:[0,'hrungnir','nidhogg','turtle']};let BK_OVR=null;const bossKind=()=>BK_OVR||(BOSSES[MAPT()]||BOSSES.deadcity)[cl(stage,1,3)];
 function makeArma(mt){const A=2.15,cy=3.3,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy*A;g.scale.setScalar(A);root.add(g);
   const body=new THREE.Group();body.position.y=cy;g.add(body);const plate=new THREE.MeshLambertMaterial({color:0x8a7458}),dkp=legMat;
@@ -5332,21 +5335,21 @@ function ooHud(){const H=$('ooHud');if(!H)return;const L=enemies.filter(e=>(e.oo
   for(let i=0;i<ooEls.length;i++)ooEls[i].style.display=i<n?'':'none'}
 function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
   if(e.type==='guard'){e.sz=1.6;e.r*=1.6;const k=800/280;e.hp*=k;e.max*=k;e.shp=(e.shp||260)/260*4000;e.spd=5;e.trn=99;e.os='walk';e.ot=0;e.cd=3;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型Svalinn！ 背中か、よろけた所を狙って')}
+    mimi(`${OON('guard')}！ 背中か、よろけた所を狙って`)}
   else if(e.type==='sniper'){e.sz=4.2;e.r=4.4;CN_ON++;const k=600/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
-    mimi('大型Ullr！ お腹の光る袋が弱点')}
+    mimi(`${OON('sniper')}！ お腹の光る袋が弱点`)}
   else if(e.type==='flyer'){e.sz=3;e.r*=3;const k=800/70;e.hp*=k;e.max*=k;e.spd=3.5;e.jl='idle';e.jt=0;e.cd=3;e.y0=JL_Y;jlShield(e,1);
-    mimi('大型Huginn！ 落ちてきたらチャンス')}
+    mimi(`${OON('flyer')}！ 落ちてきたらチャンス`)}
   else if(e.type==='rockb'){e.sz=1.6;e.r*=1.6;e.trn=99;e.rs='walk';e.rt=0;e.cd=2.5;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型イワハキ！ 開いた背中を撃って')}
+    mimi(`${OON('rockb')}！ 開いた背中を撃って`)}
   else if(e.type==='oomole'){e.trn=99;e.ks='dive';e.kt=.9;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型ケラ！ 走り抜けたらお尻を撃って')}
+    mimi(`${OON('oomole')}！ 走り抜けたらお尻を撃って`)}
   else if(e.type==='shellb'){e.sz=1.4;e.trn=99;e.ss='walk';e.st2=0;e.cd=2.5;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-    mimi('大型殻虫！ ひっくり返ったらお腹を')}
+    mimi(`${OON('shellb')}！ ひっくり返ったらお腹を`)}
   else if(e.type==='centi'){e.sz=1;
-    mimi('大型ムカデ！ お尻の光る玉が弱点')}
+    mimi(`${OON('centi')}！ お尻の光る玉が弱点`)}
   else if(e.type==='mortar'){e.sz=1.7;e.r*=1.7;const k=800/240;e.hp*=k;e.max*=k;e.spd*=.8;e.bt=3+rnd()*2;e.cd=2.5;
-    mimi('大型Muspel！ 背中の爆弾を撃って')}
+    mimi(`${OON('mortar')}！ 背中の爆弾を撃って`)}
   e.y*=e.sz||1;p.y=e.y;bossVoice(e,p,.8,.3,1.2)}
 /* big Muspel (acid bomb): walks and lobs its shells like a Muspel. Every 6-8 s (within 60 m) it stops, opens up and blows up a
    glowing acid bomb on its back for 3.2 s (it grows to about 6 m across, with a rising bubbling sound), then lobs it at where the player
@@ -5371,7 +5374,7 @@ function ooBomb(e,p,d,dt){if(e.ru)e.ru.uR.value=Math.max(0,e.ru.uR.value-dt*4);
     return true}
   if(e.ru)e.ru.uC.value=Math.max(0,e.ru.uC.value-dt*3);
   e.bt-=dt;if(e.bt<=0&&d<60){spawn('oosac',p.clone());const s=enemies[enemies.length-1];s.mat=0;s.own=e;s.sr=.5;s.m.scale.setScalar(1);SAC.push(s);e.bmb={t:0,bt:0,e:s};sacTick(s,0);
-    if(!e.bmbN){e.bmbN=1;mimi('大型Muspel が背中で爆弾をふくらませています！ 爆弾を撃って！')}return true}
+    if(!e.bmbN){e.bmbN=1;mimi(`${OON('mortar')} が背中で爆弾をふくらませています！ 爆弾を撃って！`)}return true}
   return false}
 function sacTick(s,dt){const o=s.own,p=s.m.position;if(!o||!enemies.includes(o)||!o.bmb||o.bmb.e!==s){sacGone(s);return}if(s.hp<=0){kill(s);return}
   const u=Math.min(1,o.bmb.t/SAC_T),r=s.sr=.8+u*(OO_BR-.8);sacHead(o,r,p);s.y=p.y;s.r=r+.4;
@@ -5383,7 +5386,7 @@ function sacPop(s,dead){const o=s.own,c=s.m.position.clone(),r=s.sr||1;sacGone(s
   explode(c,2.5+r*1.3,false,true);explode(c.clone().setY(Math.max(1,c.y-2)),2+r,true,true);shake=Math.max(shake,.45);play('eMortar',sp(c,1.2,.5));
   for(let k=0;k<16;k++)spark(t3.set(c.x+(rnd()-.5)*r*2,c.y+(rnd()-.5)*r*2,c.z+(rnd()-.5)*r*2),3,12);
   {const b0=BLV;BLV=2;/* the bomb is a big blast: level 2 */aoe(c,9,300,o);BLV=b0}/* small aliens that close are sure to go */for(const q of enemies.slice()){if(q===o||q.oo||q.type==='boss'||q.mat>0||q.hid||q.type==='fjcry'||q.type==='oosac')continue;if(q.m.position.distanceTo(c)<9+q.r){q.shp=0;q.hp=0;q.flash=.2;kill(q)}}propsAoe(c,6,300);
-  if(o&&!dead&&enemies.includes(o)){o.bmb=null;o.hp=0;o.flash=.2;kill(o);mimi('爆弾を撃ち抜いた！ 大型Muspel ごと吹き飛びました')}
+  if(o&&!dead&&enemies.includes(o)){o.bmb=null;o.hp=0;o.flash=.2;kill(o);mimi(`爆弾を撃ち抜いた！ ${OON('mortar')} ごと吹き飛びました`)}
   else if(dead)mimi('爆弾が誘爆！ まわりの敵を巻き込みました')}
 /* big Huginn (jellyfish), reworked 2026-12-17 (user): floats high (JL_Y) behind a shield that only energy weapons get through (ooArm).
    About every JL_CD s it picks a straight lane through the player: a red line on the ground (warn, 1.6 s; its petals open halfway
@@ -5398,7 +5401,7 @@ function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;if(e.jsm)e.jsm.visible=!!e.jsh;if(e.js
     e.cd-=dt;if(e.jl==='idle'&&e.cd<=0&&d<55){/* the lane: from where it is, through the player and on past them */const dx=P.pos.x-p.x,dz=P.pos.z-p.z,l=Math.hypot(dx,dz);
       if(l>1){e.ld=new V(dx/l,0,dz/l)}else{const a=rnd()*TAU;e.ld=new V(Math.sin(a),0,Math.cos(a))}e.ll=Math.min(70,Math.max(34,l+26));e.lt=0;
       e.jl='warn';e.jt=0;e.wl=makeLine(JL_BR*2);e.wl.position.set(p.x,.08,p.z);e.wl.rotation.y=Math.atan2(e.ld.x,e.ld.z);e.wl.scale.z=e.ll/140;
-      play('bup',{...sp(p,.9),rate:.5});if(!e.jlN){e.jlN=1;mimi('大型Huginn のビーム！ 赤い線の上から離れて')}}}
+      play('bup',{...sp(p,.9),rate:.5});if(!e.jlN){e.jlN=1;mimi(`${OON('flyer')} のビーム！ 赤い線の上から離れて`)}}}
   else if(e.jl==='warn'){if(e.wl)lineHot(e.wl,Math.min(1,e.jt/1.6));if(e.ru)e.ru.uK.value=Math.min(1,e.jt/1.6);
     if(e.jt>=.8&&!e.jop){e.jop=1;jlOpen(e,1);play('bup',{...sp(p,.7),rate:1.2})}
     if(e.jt>=1.6){e.jl='pass';e.jt=0;e.bhT=0;if(!e.jb){const g=new THREE.Group(),a=new THREE.Mesh(jlBeamG,new THREE.MeshBasicMaterial({color:0xffd830,transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false})),c=new THREE.Mesh(jlBeamG,zCore);a.scale.set(JL_BR,1,JL_BR);c.scale.set(JL_BR*.4,1,JL_BR*.4);g.add(a,c);e.jb=g}
@@ -5411,7 +5414,7 @@ function ooJelly(e,p,d,md,tv,dt){e.jt+=dt;if(e.jsm)e.jsm.visible=!!e.jsh;if(e.js
   else if(e.jl==='fall'){/* drops where the lane ended: 120 and knocked outward if right under it */ty=JL_G;e.fv+=dt*70;e.y=Math.max(JL_G,e.y-e.fv*dt);
     if(e.y<=JL_G+.01){e.jl='open';e.jt=0;e.os='stun';explode(t3.set(p.x,.8,p.z).clone(),4,false,'b');shake=Math.max(shake,.9);SFX.boom(2,p);
       const hd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(hd<e.r+.5&&P.y<6){t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(120,t2,P.pos.clone().setY(2),'大型Huginnの落下',1);P.vel.addScaledVector(t2,-14)}
-      if(!e.jlO){e.jlO=1;mimi('大型Huginn が落ちてきた！ 動けない今がチャンス')}}}
+      if(!e.jlO){e.jlO=1;mimi(`${OON('flyer')} が落ちてきた！ 動けない今がチャンス`)}}}
   else if(e.jl==='open'){ty=JL_G;if(e.ru)e.ru.uK.value=.5+.5*Math.sin(now*12);if(e.jt>=JL_OPEN){e.jl='rise';e.jt=0;e.os=null;jlShield(e,1);e.jop=0;jlOpen(e,0);play('bup',{...sp(p,.6),rate:1.4})}}
   else if(e.jl==='rise'){if(e.ru)e.ru.uK.value=0;if(e.y>e.y0-1){e.jl='cool';e.jt=0;e.cd=JL_CD}}
   if(e.jl!=='fall')e.y+=(ty-e.y)*Math.min(1,dt*(e.jl==='open'?3:1.2))}
@@ -5446,7 +5449,7 @@ function ooGuard(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((w
     let hit=false;t3.set(p.x+fx*e.r*.85,1,p.z+fz*e.r*.85);if(inBld(t3)||Math.hypot(t3.x,t3.z)>ARENA-3)hit=true;
     for(const o of enemies.slice()){if(o===e||o.hid||o.mat>0||o.type==='fjcry')continue;const op=o.m.position;if(Math.hypot(op.x-p.x,op.z-p.z)>e.r+o.r)continue;
       if(ooMass(o)>=ooMass(e)){hit=true;break}/* a small Svalinn is not crushed: it is shoved out of the lane and the charge goes on */if(o.type==='guard'){const sx=Math.sign((op.x-p.x)*fz-(op.z-p.z)*fx)||1;op.x+=fz*sx*6*dt*10;op.z-=fx*sx*6*dt*10;o.flash=.2;continue}/* anything lighter is run over (killed after the enemy loop): only a building, a boss or another big one stops it */if(o.hp>0&&!OO_NOCRUSH[o.type]){o.hp=0;o.shp=0;o.flash=.2;spark(op,4,8);OO_KILL.push(o)}}
-    if(hit){/* a breakable building in the way is smashed down, but the impact still stops it and it reels */const br=bossSmash(t3,1.5);if(br)mimi('大型Svalinn がビルを突き破った！ でも止まってよろけています');e.os='stun';e.ot=0;explode(t3.clone().setY(2),2,true);shake=Math.max(shake,1);SFX.bossLand(t3);play('clankL',sp(p,1));for(let q=0;q<10;q++)puff(tv.set(t3.x+(rnd()-.5)*8,.5+rnd()*3,t3.z+(rnd()-.5)*8),2.2,0x5a4a3a,1.4);mimi('大型Svalinn がよろけた！ チャンスです')}
+    if(hit){/* a breakable building in the way is smashed down, but the impact still stops it and it reels */const br=bossSmash(t3,1.5);if(br)mimi(`${OON('guard')} がビルを突き破った！ でも止まってよろけています`);e.os='stun';e.ot=0;explode(t3.clone().setY(2),2,true);shake=Math.max(shake,1);SFX.bossLand(t3);play('clankL',sp(p,1));for(let q=0;q<10;q++)puff(tv.set(t3.x+(rnd()-.5)*8,.5+rnd()*3,t3.z+(rnd()-.5)*8),2.2,0x5a4a3a,1.4);mimi(`${OON('guard')} がよろけた！ チャンスです`)}
     else if(e.ot>OO_CHT){e.os='walk';e.ot=0;e.cd=3+rnd();e.tire=OO_TIRE}}
   else{/* a building ahead: turn away from it (toward the freer side) and walk on round it for a moment before heading for the player again (it used to stand pushing into walls) */
     const ah=t3.set(p.x+Math.sin(e.oyaw)*(e.r+2.5),1,p.z+Math.cos(e.oyaw)*(e.r+2.5));
@@ -5454,9 +5457,9 @@ function ooGuard(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((w
     else if(e.sdT>0){e.sdT-=dt;p.x+=Math.sin(e.oyaw)*e.spd*dt;p.z+=Math.cos(e.oyaw)*e.spd*dt}
     else{e.sd=0;e.tire=Math.max(0,(e.tire||0)-dt);const tr=e.tire>0?OO_TRN_T:OO_TRN;e.oyaw+=Math.max(-tr*dt,Math.min(tr*dt,df));const fw=Math.max(0,Math.cos(df));if(d>e.r+2){p.x+=Math.sin(e.oyaw)*e.spd*fw*dt;p.z+=Math.cos(e.oyaw)*e.spd*fw*dt}}
     e.bc=(e.bc||0)-dt;if(d<e.r+3.5&&P.y<4&&e.bc<=0&&Math.abs(df)<1){e.bc=1.4;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(120,t2,P.pos.clone().setY(2),'大型Svalinnの盾突進');P.vel.addScaledVector(t2,-18);SFX.clank(true);shake=Math.max(shake,.6);play('clankL',sp(p,.9))}
-    e.cd-=dt;if(e.cd<=0&&d>12&&d<60&&Math.abs(df)<.22&&!(e.sdT>0)&&ooLane(e,p,d)){e.os='aim';e.ot=0;e.wl=makeLine(e.r*1.5);e.wl.scale.z=OO_CHV*OO_CHT/140;e.wl.position.set(p.x,.08,p.z);e.wl.rotation.y=e.oyaw;mimi('大型Svalinn の突進！ 赤い線から離れて');play('bup',{v:.7,rate:.6})}}
+    e.cd-=dt;if(e.cd<=0&&d>12&&d<60&&Math.abs(df)<.22&&!(e.sdT>0)&&ooLane(e,p,d)){e.os='aim';e.ot=0;e.wl=makeLine(e.r*1.5);e.wl.scale.z=OO_CHV*OO_CHT/140;e.wl.position.set(p.x,.08,p.z);e.wl.rotation.y=e.oyaw;mimi(`${OON('guard')} の突進！ 赤い線から離れて`);play('bup',{v:.7,rate:.6})}}
   e.bs='oo';e.bdir=(e.bdir||new V()).set(Math.sin(e.oyaw),0,Math.cos(e.oyaw))}
-function breakShield(e){if(e.ex&&e.ex.big){if(e.shb)return;e.shb=1;e.shp=0;e.ex.shd.getWorldPosition(_gp);explode(_gp.clone(),2.4,true);spark(_gp,30,14);for(let k=0;k<12;k++)puff(t3.set(_gp.x+(rnd()-.5)*8,_gp.y+(rnd()-.5)*5,_gp.z+(rnd()-.5)*8),2,0x7a5232,1.2);play('clankL',sp(e.m.position,1));shake=Math.max(shake,.6);e.flash=.2;mimi('大型Svalinn の盾殻が割れた！ 前からも効きます');return}if(!e.ex||!e.ex.shd||!e.ex.shd.visible)return;e.shp=0;shatter(e.ex.shd,e.ex.shc||0x2a2230,10,false);if(e.ex.nb){e.ex.nb.visible=true;e.ex.body.visible=false;e.ex.shd.visible=false}e.flash=.2}
+function breakShield(e){if(e.ex&&e.ex.big){if(e.shb)return;e.shb=1;e.shp=0;e.ex.shd.getWorldPosition(_gp);explode(_gp.clone(),2.4,true);spark(_gp,30,14);for(let k=0;k<12;k++)puff(t3.set(_gp.x+(rnd()-.5)*8,_gp.y+(rnd()-.5)*5,_gp.z+(rnd()-.5)*8),2,0x7a5232,1.2);play('clankL',sp(e.m.position,1));shake=Math.max(shake,.6);e.flash=.2;mimi(`${OON('guard')} の盾殻が割れた！ 前からも効きます`);return}if(!e.ex||!e.ex.shd||!e.ex.shd.visible)return;e.shp=0;shatter(e.ex.shd,e.ex.shc||0x2a2230,10,false);if(e.ex.nb){e.ex.nb.visible=true;e.ex.body.visible=false;e.ex.shd.visible=false}e.flash=.2}
 // lingering venom pools (HRUNGNIR); ticked with the shells
 const HZ=[];
 /* pools (HRUNGNIR venom, SURTR lava): an irregular puddle texture with holes like bubbles, a brighter glowing sheen that slowly turns on top, and bubbles that rise and pop */
@@ -5866,7 +5869,7 @@ function bossNaglfar(e,p,d,dt){if(e.kind!=='naglfar')return false;const ph=e.phs
   e.wcd=(e.wcd==null?6:e.wcd)-dt;if(e.wcd<=0&&!busy()&&!e.eyeW){const s=nglSlot(e);if(s){e.wcd=ph>=2?7:ph>=1?8.5:10;nglTen(e,s,1)}else e.wcd=1}
   /* PHASE 2+: TENTACLE ONSLAUGHT — every tentacle still standing rises together and slams one after another */
   /* HARD+: the all-out tentacle attack from the first form */if(ph>=1||DIF>=1){e.ocd=(e.ocd==null?9:e.ocd)-dt;if(e.ocd<=0&&!busy()&&!e.eyeW&&!enemies.some(o=>o.type==='tentacle')){const fr=e.ts3.filter(s=>!s.on&&!(s.rg>0));if(fr.length>=2){e.ocd=(ph>=2?15:18)-(NM()?4:0);mimi('触手の総攻撃！');bossDanger(e);fr.forEach((s,k)=>setTimeout(()=>{if(enemies.includes(e)&&state==='play'&&!(e.nst>0)&&!s.on&&!(s.rg>0))nglTen(e,s,0,1)},k*450))}else e.ocd=3}}
-  /* NIGHTMARE: the big missiles from the first form, one more each time */if(ph>=1||NM()){e.gcd=(e.gcd==null?5:e.gcd)-dt;if(e.gcd<=0&&!busy()&&!e.eyeW){e.gcd=ph>=2?10:13;const n=(ph>=2?2:1)+(NM()?1:0);mimi('大型ミサイル！ 撃ち落として');bossDanger(e);
+  /* NIGHTMARE: the big missiles from the first form, one more each time */if(ph>=1||NM()){e.gcd=(e.gcd==null?5:e.gcd)-dt;if(e.gcd<=0&&!busy()&&!e.eyeW){e.gcd=ph>=2?10:13;const n=(ph>=2?2:1)+(NM()?1:0);mimi(`大型ミサイル！ 撃ち落として`);bossDanger(e);
       for(let k=0;k<n;k++){spawn('gmsl',new V(-8+k*14,0,NG_Z+1));const en=enemies[enemies.length-1];en.mat=.01;en.dl=k*.9;if(k){const a=rnd()*TAU;en.ox=Math.cos(a)*16;en.oz=Math.sin(a)*16}}}}
   if(nglMain(e,p,dt,ph,X))return true;
   nglCore(e,p,dt,ph,X);/* FINAL PHASE: the parasite's eye sweeps a searing laser across the whole pier */nglEyeBeam(e,p,dt,ph,X,busy);return true}
@@ -6349,7 +6352,7 @@ function kill0(e){const i=enemies.indexOf(e);if(i<0)return;if(e.type==='gullv')g
   if(state==='play'&&!TUT&&!TEST&&!e.wipe){dexAdd(e);dropScrap(e);xsDrop(e);dqEv('kill',e.type)}else if(state==='play'&&!TUT&&!TEST){dexAdd(e);dropScrap(e)}
   {const dd=(e.dacc||0)+((e.php!=null?e.php:e.max)-e.hp);e._kd=dd;if(dd>.5&&state==='play'){if(SET.dmgM==='all')popHit(e,dd,now-(e.crt||-9)<.5);else if(e===lockT||e.type==='boss')popE(e,dd,now-(e.crt||-9)<.5?'crit':'big')}e.dacc=0}
   if(e.type==='boss'){if(e.kind==='nidhogg'&&SINK.D){SINK.D=0;groundSink()}dropWarn(e.warn);e.warn=null;dropFx(e.wl);e.wl=null;/* AEGIR's telegraphs */if(e.sL){e.sL.forEach(dropFx);e.sL=null}if(e.sln&&e.sln.forEach){e.sln.forEach(dropFx);e.sln=null}dropFx(e.rl);e.rl=null;if(e.lw&&e.lw.userData&&e.lw.userData.inner)dropWarn(e.lw);e.lw=null;dropFx(e.bm);dropFx(e.bc);dropFx(e.gsh);/* every beam and warning line it still had out (NAGLFAR's eye laser used to stay on after the win) */dropFx(e.el);e.el=null;dropFx(e.ewl);e.ewl=null;if(e.laser){dropFx(e.laser);e.laser=null}while(bossFx.length)dropFx(bossFx[0]);if(e.glow)e.glow.visible=false;e.bs=null;megaLoop(false);e.js=null;e.m.scale.set(1,1,1);enemies.splice(i,1);if(lockT===e)lockT=null;score+=5000;dying.push({e,t:0,next:0});toSpawn=[];for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const b of eb){b.on=false;b.m.visible=false}const rest=enemies.slice();rest.forEach(o=>o.wipe=1);rest.forEach((o,k)=>setTimeout(()=>{if(enemies.includes(o))kill(o)},300+k*90));return}
-  if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)mimi('大型ミサイルを撃墜しました！')}
+  if(e.type==='gmsl'){shake=Math.max(shake,.8);SFX.boom(2.5,e.m.position);for(let k=0;k<10;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*6,e.m.position.y+(rnd()-.5)*4,e.m.position.z+(rnd()-.5)*6),2.4,0x3a3430,1);if(!e.wipe)mimi(`大型ミサイルを撃墜しました！`)}
   if(e.type!=='boss'&&e.type!=='gmsl'&&e.type!=='tentacle')play('gusha',{...sp(e.m.position,e.oo?2.2:1.6,.25),rate:(.9+rnd()*.2)*(e.oo?.62:e.r>2.6?.8:1),lim:45});
   explode(e.m.position,{gatd:2.2,olva:1.5,brokkr:2.4,galar:1.6,fjalar:1.5,motso:.9,motmid:2.2,andvari:1.1,gullv:1.4,gmsl:3.6,kolga:1.6,drifa:1,mjoll:1.2,tentacle:2.4,manta:2.8,skoll:1.4,logi:1.5,dvalin:1.7,shooter:1.7,hound:1.3,flyer:1.5,mortar:2.1,sniper:1.5,guard:2}[e.type]||1.15,e.type!=='boss'&&e.type!=='gmsl'&&e.type!=='tentacle',e.type==='gmsl'?false:FLUID(e));if(U.vamp)P.hp=Math.min(P.max,P.hp+P.max*.015*U.vamp);if(U.chain){const cp=e.m.position.clone();setTimeout(()=>{if(state==='play')aoe(cp,6+U.chain,110*U.chain)},90)}score+=({galar:300,fjalar:350,motso:150,motmid:800,andvari:250,gullv:300,gmsl:800,kolga:350,drifa:120,mjoll:200,tentacle:600,manta:800,skoll:250,logi:350,dvalin:400,drone:100,shooter:300,hound:200,flyer:250,mortar:400,sniper:350,guard:450,boss:5000}[e.type]||200)*(e.elite?3:1);if(e.elite&&!e.wipe)mimi('強化個体を撃破しました！');if(e.laser){dropFx(e.laser);e.laser=null}for(let k=0;k<5;k++)puff(_pv.set(e.m.position.x+(rnd()-.5)*2,e.m.position.y,e.m.position.z+(rnd()-.5)*2),.8+rnd()*.6,GOOC[FLUID(e)][3],.6);if(now-(P.scr||0)>.18){P.scr=now;cry(e)}if(!brkBody(e)&&!flingBody(e)){scene.remove(e.m);e.mt.dispose()}if(!e.wipe&&state==='play')multiKill();enemies.splice(i,1);if(lockT===e)lockT=null;
 }
@@ -6693,14 +6696,14 @@ function gvGulp(e,dt){const X=e.ex,G=e.gp;G.t+=dt;const t=G.t;
     X.hd.rotation.x*=.85;X.hd.position.z=1.05+(X.hd.position.z-1.05)*.85;X.hd.scale.lerp(_pv.set(1,1,1),.2);
     const u=Math.min(1,(t-GV_COVER)/(GV_GULP-GV_COVER)),f=u*(_gvB.length-1),i=Math.min(_gvB.length-2,f|0);const B=X.v2?_gvB2:_gvB;X.lump.visible=u<1;X.lump.position.lerpVectors(B[i],B[i+1],f-i);if(X.v2)X.mdl.rotation.x=.06*Math.sin(Math.PI*u);X.lump.scale.setScalar(.3*(1+.3*Math.sin(Math.PI*u)))}
   if(t>=GV_GULP){X.lump.visible=false;if(X.v2)X.mdl.rotation.x=0;X.hd.rotation.x=0;X.hd.position.z=1.05;X.hd.scale.set(1,1,1);e.gv.push(G.v);e.gp=null;e.pop=.35;for(let k=0;k<6;k++)spark(gvSackPos(e,t3),2,5);play('blip',{...sp(e.m.position,.6),rate:.55});
-    if(e.gv.length===1)toast('金コア泥棒に金コアを飲み込まれた！ 消化される前に倒して');e.gw=GV_GRAB}}
+    if(e.gv.length===1)toast(`${ENAME.gullv}に金コアを飲み込まれた！ 消化される前に倒して`);e.gw=GV_GRAB}}
 const _gvT=new V();/* gvTick's own scratch vector (tv is the walkers' heading, used after the type ticks) */
 function gvTick(e,p,dt){const X=e.ex;if(e.gs==null){e.gs='hunt';e.gv=[];e.gt=0;e.wy=0;e.hTop=X.v2?4.4:5.6/* the tag sits over the sack, not the (hidden) light pillar */;e.fp=0}
   const n=e.gv.length;if(e.pop>0)e.pop-=dt;const pk=1+(e.pop>0?Math.sin(e.pop/.35*Math.PI)*.25:0),mk=e.gs==='eat'?1+Math.sin(now*9)*.06:1;if(X.v2){/* flat when empty, full and round at 3 */const f=Math.min(1,n/3);X.sack.scale.set((.95+.05*f)*pk*mk,(.25+.75*f)*pk*mk,pk);/* the base always covers the back; it swells upward */for(let k=0;k<X.cores.length;k++)X.cores[k].visible=k<n}else{X.sack.scale.setScalar((n?.85*(1+.18*Math.min(4,n))*mk:.6)*pk);X.sack.material=n?goldM:GV_DIM}X.pil.visible=n>0;
   const ox=p.x,oz=p.z;
   if(e.gs==='eat'){e.gt+=dt;X.body.position.y=e.cy0==null?(e.cy0=X.body.position.y):e.cy0-.2+Math.sin(now*9)*.05;/* hunched over, munching */
     if(e.gt-(e.gm||0)>.5){e.gm=e.gt;play('chak',{...sp(p,.45,.1),rate:.55+rnd()*.1});if(rnd()<.6)spark(gvSackPos(e,t3),2,3)}
-    if(e.gt>=e.gT){mimi(`金コア ×${n} を金コア泥棒に消化された`);e.gv.length=0;e.gs='hunt';e.gt=0;X.body.position.y=e.cy0;for(let k=0;k<8;k++)spark(gvSackPos(e,t3),2,6);play('bup',{...sp(p,.6),rate:.5})}}
+    if(e.gt>=e.gT){mimi(`金コア ×${n} を${ENAME.gullv}に消化された`);e.gv.length=0;e.gs='hunt';e.gt=0;X.body.position.y=e.cy0;for(let k=0;k<8;k++)spark(gvSackPos(e,t3),2,6);play('bup',{...sp(p,.6),rate:.5})}}
   else if(e.gp)gvGulp(e,dt);
   else{
     if(e.gv.length>=gvMax()&&e.gw>0)e.gw=.01;/* full: straight to digesting */
@@ -6729,7 +6732,7 @@ function gvSpawn(){let g=null,bd=1e9;for(const o of scraps){if(!o.on||!o.gold||o
   let pos=null,path=null;if(best>=0){pos=new V(cx(best%N),0,cx((best/N)|0));path=[];for(let c=par[best];c!==s0;c=par[c])path.push([cx(c%N),cx((c/N)|0)]);/* thin it: one waypoint every 3 cells */path=path.filter((_,k)=>k%3===2)}
   if(!pos)/* no way in from the edge: the old way, 26 m from the core away from the player */for(let k=0;k<12&&!pos;k++){const a=a0+(k?(k%2?1:-1)*Math.ceil(k/2)*.35:0),x=gp.x+Math.sin(a)*26,z=gp.z+Math.cos(a)*26;if(Math.hypot(x,z)<ARENA-8&&!nearSolid(_gvT.set(x,1,z),3)&&Math.hypot(x-P.pos.x,z-P.pos.z)>18)pos=new V(x,0,z)}
   if(!pos)return false;spawn('gullv',pos);{const e=enemies[enemies.length-1];if(e&&e.type==='gullv'){e.gpath=path;e.gtg=g}}
-  if(!BETA.gvSay){BETA.gvSay=1;mimi('金コア泥棒！ 金コアを狙って這ってきます')}return true}
+  if(!BETA.gvSay){BETA.gvSay=1;mimi(`${ENAME.gullv}！ 金コアを狙って這ってきます`)}return true}
 function gvBeta(dt){const B=BETA;if(B.end)return;B.gvT=(B.gvT||0)+dt;if(B.gvT<GV_CD)return;let nG=0;for(const e of enemies)if(e.type==='gullv')nG++;if(nG>=gvCap())return;if(scraps.some(o=>o.on&&o.gold&&!o.mag)&&gvSpawn())B.gvT=0}
 function betaTick(dt){const B=BETA;if(!B){carryHide();return}if(arenaBoss||phase!=='ruins'){carryHide();return}betaXfer(dt);carryShow(dt);gvBeta(dt);
   if(!B.end){B.t+=dt;
@@ -7422,8 +7425,8 @@ function testTick(dt){if(TEST.lab&&LAB.dmg){/* the test room with damage on: a w
   if(TEST.lab){$('dpsH').classList.add('hide');return}
   if(phase==='train'){TEST.dead=TEST.dead||{};const alive=new Set(enemies.filter(e=>e.dummy).map(e=>e.slot));TEST_D.forEach((_,i)=>{if(alive.has(i)){delete TEST.dead[i];return}TEST.dead[i]=(TEST.dead[i]||0)+dt;if(TEST.dead[i]>2){delete TEST.dead[i];testDummies(i)}})}}
 /* test site only: call one オオモノ through a red gate 45 m in front of the camera, to check how it moves (the player takes no damage here) */
-function testOo(t){if(t==='clr'){for(const e of enemies.slice())if(e.oo)kill(e);toast('オオモノを消しました');return}
-  const fx=Math.sin(camYaw),fz=Math.cos(camYaw);openPortal(new V(P.pos.x+fx*45,1,P.pos.z+fz*45),[t+'*'],1);toast(TEST&&TEST.lab&&LAB.dmg?'オオモノを呼びました':'オオモノを呼びました（こちらはダメージを受けません）')}
+function testOo(t){if(t==='clr'){for(const e of enemies.slice())if(e.oo)kill(e);toast(OOW()+'を消しました');return}
+  const fx=Math.sin(camYaw),fz=Math.cos(camYaw);openPortal(new V(P.pos.x+fx*45,1,P.pos.z+fz*45),[t+'*'],1);toast(OOW()+(TEST&&TEST.lab&&LAB.dmg?'を呼びました':'を呼びました（こちらはダメージを受けません）'))}
 /* test site only: the test room's call menu. Any small enemy (1 or 5 at a time), any オオモノ, any boss, 40 m in front of the camera. One boss at a time (the boss code reads its kind from one place) */
 const LAB={n:1,map:'',dmg:false},LAB_S=['drone','shooter','hound','flyer','mortar','sniper','guard','brokkr','skoll','logi','dvalin','manta','kolga','drifa','mjoll','galar','olva','fjalar','motso','andvari','gatd'],LAB_O=['guard','mortar','rockb','flyer','centi','oomole','sniper','shellb'];
 let labOv=null;function labMenu(){if(!labOv){labOv=document.createElement('div');labOv.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(10,8,6,.92);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));color:#fff;font:14px "Zen Kaku Gothic New",sans-serif;display:none';document.body.appendChild(labOv);
@@ -8122,9 +8125,10 @@ function dvOpen(k,host){if(!DXV)dvInit();dvStop();host.appendChild(DXV.r.domElem
       if(DXV.idle>0)DXV.idle-=dt;else if(!DXV.pt.size)DXV.yaw+=dt*.35;
       /* idle motion: a slow breath (the in-game walk animations need the fight's own update) */q.root.position.y=DXV.y0+Math.sin(t*1.8)*DXV.rad*.012;q.root.scale.set(1+Math.sin(t*1.8+1)*.008,1-Math.sin(t*1.8+1)*.008,1);
       const dist=DXV.rad/Math.tan(14*Math.PI/180)*DXV.zm,cp=Math.cos(DXV.pit);DXV.c.position.set(DXV.ctr.x+Math.sin(DXV.yaw)*cp*dist,DXV.ctr.y+Math.sin(DXV.pit)*dist,DXV.ctr.z+Math.cos(DXV.yaw)*cp*dist);DXV.c.lookAt(DXV.ctr);DXV.r.render(DXV.s,DXV.c)};loop()},60)}
+const dxN=x=>WIP.nick&&NK[x.k]?NK[x.k]:x.n;
 const dexFam=k=>DEXF.find(f=>f[3]?f[3].includes(k):k.startsWith('boss_'));
 function dexList2(DL){let seen=0;const no=k=>String(DL.findIndex(x=>x.k===k)+1).padStart(2,'0'),used=new Set();
-  const card=x=>{const c=DEX[x.k]||0;if(c)seen++;used.add(x.k);const bs=x.k.startsWith('boss_'),rw=c&&!DEXC.includes(x.k);return `<div class="dxc${bs?' bs':''}${c?'':' lk'}" data-k="${x.k}">${rw?'<i class="dxn"></i>':''}<em class="dxNo">No.${no(x.k)}</em><img src="${dexThumb(x.k)}" alt=""><span>${c?x.n:'???'}</span></div>`};
+  const card=x=>{const c=DEX[x.k]||0;if(c)seen++;used.add(x.k);const bs=x.k.startsWith('boss_'),rw=c&&!DEXC.includes(x.k);return `<div class="dxc${bs?' bs':''}${c?'':' lk'}" data-k="${x.k}">${rw?'<i class="dxn"></i>':''}<em class="dxNo">No.${no(x.k)}</em><img src="${dexThumb(x.k)}" alt=""><span>${c?dxN(x):'???'}</span></div>`};
   let h=DEXF.map(f=>{const it=DL.filter(x=>f[3]?f[3].includes(x.k):x.k.startsWith('boss_'));if(!it.length)return '';const sn=it.filter(x=>DEX[x.k]).length;
     return `<div class="dxF"><h4>${f[1]}<small>${f[2]}</small><em>${sn} / ${it.length}</em></h4><div class="dxG">${it.map(card).join('')}</div></div>`}).join('');
   const rest=DL.filter(x=>!used.has(x.k));if(rest.length)h+=`<div class="dxF"><h4>未分類</h4><div class="dxG">${rest.map(card).join('')}</div></div>`;return {h,seen}}
@@ -8134,7 +8138,7 @@ function dexPage2(k){const DL=DEXE.filter(x=>!x.map||mapRel(x.map)),x=DEXE.find(
     return `<section class="dxS lk${cls?' '+cls:''}"><h4>${ttl}</h4><p>あと <b>${need-c}</b> 体倒すと解読できます</p><div class="dxP"><i style="width:${Math.round(c/need*100)}%"></i></div></section>`};
   D.innerHTML=`<h3><button class="bk" id="dexDBack"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>一覧</button><span>No.${no} ・ ${f?f[1]:'未分類'}</span></h3>
     <div class="dx2"><div class="dvW"><div class="dvLd">解析中…</div><div class="dvT">ドラッグで回転 ・ ${TOUCH?'2本指':'ホイール'}で拡大</div></div>
-    <div class="dx2R"><div class="dxNm"><b>${x.n}</b><em>${A.sc||'学名 未登録'}</em><i>${bs?'BOSS ／ ':''}${fam}科 ／ ${x.j}</i></div>
+    <div class="dx2R"><div class="dxNm"><b>${dxN(x)}</b>${dxN(x)!==x.n?`<small class="dxFm">正式名 ${x.n}</small>`:''}<em>${A.sc||'学名 未登録'}</em><i>${bs?'BOSS ／ ':''}${fam}科 ／ ${x.j}</i></div>
     <dl class="dxSt"><dt>体長</dt><dd>${A.sz||'—'}</dd><dt>推定重量</dt><dd>${A.wt||'—'}</dd><dt>出現</dt><dd>${mp}</dd><dt>攻撃</dt><dd>${x.a}</dd><dt>撃破数</dt><dd>${c}</dd></dl>
     ${sec(0,'研究記録',A.r||x.d)}${sec(1,'ミミのメモ',A.m,'mm')}${sec(2,'追記 ― 戦い方',A.x)}
     ${rw?`<button class="dxr" data-k="${k}">${XNI}${dexRw(k)} 受け取る</button>`:''}</div></div>`;
