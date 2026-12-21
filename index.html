@@ -1428,13 +1428,13 @@ function dcBlock(t,cx,cz,bi,bj,boss){const r=(bi*3+bj*5+9)%4,at=(dx,dz)=>{const 
 // barricades across a road: two jersey barriers side by side (road runs along 'z' → barriers lie along x)
 function dcBarricade(x,z,along){const ry=along==='z'?0:Math.PI/2,ux=along==='z'?1:0,uz=1-ux;for(const [o,s,a] of[[-1.9,.4,.12],[2,-.4,-.1]])dcProp('bar',x+ux*o+uz*s,z+uz*o+ux*s,ry+a,2.1,260,'bar')}
 // lamps midway along the block sides (every other one), traffic lights on some street corners
-function dcStreetFurniture(R0){const a0=ARENA>150?-5:-3,a1=ARENA>150?3:1;for(let i=a0;i<=a1;i++)for(let m=a0;m<=a1+1;m++){if((i+m+9)%2)continue;const c=DCR(i),a=DCB(m),side=(i+m+20)%4<2?-1:1;
+function dcStreetFurniture(R0){const a0=ARENA>200?-7:ARENA>150?-5:-3,a1=ARENA>200?5:ARENA>150?3:1;for(let i=a0;i<=a1;i++)for(let m=a0;m<=a1+1;m++){if((i+m+9)%2)continue;const c=DCR(i),a=DCB(m),side=(i+m+20)%4<2?-1:1;
     for(const onX of[true,false]){const x=onX?c+side*4.3:a,z=onX?a:c+side*4.3,R=Math.hypot(x,z);if(R<R0||R>ARENA-6)continue;
       dcProp('lamp',x,z,onX?(side>0?-Math.PI/2:Math.PI/2):(side>0?Math.PI:0),3.6,90,'pole')}}
   for(let i=a0;i<=a1;i++)for(let j=a0;j<=a1;j++){if((i*2+j+12)%3)continue;const sx=(i+12)%2?1:-1,sz=(j+12)%2?1:-1,x=DCR(i)+sx*5,z=DCR(j)+sz*5,R=Math.hypot(x,z);if(R<R0||R>ARENA-8)continue;
     dcProp('tlt',x,z,(i+j)%2?Math.PI/2:0,3.6,120,'pole')}}
 // the city beyond the arena edge: box ruins on every lot of the outer blocks (cheap merged geometry, mostly in the haze)
-function dcOuter(){const k0=ARENA>150?-8:-6,k1=ARENA>150?7:5,far=ARENA>150?80:110;for(let i=k0;i<=k1;i++)for(let j=k0;j<=k1;j++){if(i>=-3&&i<=1&&j>=-3&&j<=1&&ARENA>100)continue;const cx=DCB(i),cz=DCB(j);
+function dcOuter(){const k0=ARENA>200?-9:ARENA>150?-8:-6,k1=ARENA>200?8:ARENA>150?7:5,far=ARENA>200?50:ARENA>150?80:110;for(let i=k0;i<=k1;i++)for(let j=k0;j<=k1;j++){if(i>=-3&&i<=1&&j>=-3&&j<=1&&ARENA>100)continue;const cx=DCB(i),cz=DCB(j);
   for(const [dx,dz] of[[-8,-8],[8,-8],[-8,8],[8,8]]){const x=cx+dx,z=cz+dz,R=Math.hypot(x,z);if(R-9<ARENA+1||R>ARENA+far)continue;const v=dcH(x,z);
     const hw=5.5+v*1.5,hd=5.5+dcH(z,x)*1.5,h=10+v*(18+(R-ARENA)*.25);if(R<ARENA+48&&dcOuterM(x,z,hw,hd,h,v))continue;ruin(x,z,hw,hd,h,false)}}}
 /* the near ring of the backdrop uses the real building models (the far ring stays simple blocks under the haze) */
@@ -1466,6 +1466,13 @@ function buildDC3(){dcPlaza();for(let i=-5;i<=3;i++)for(let j=-5;j<=3;j++){const
   for(const [x,z,ry] of[[23.5,-40,Math.PI/2+.08],[22.6,-33,Math.PI/2-.25],[-16.5,48,Math.PI/2+.3],[-56.5,-8,Math.PI/2-.1],[8,63.5,.15],[-72,23.5,-.2],[58,23.5,.35],[-17.4,-70,Math.PI/2+.5],[70,-56.5,.05],[-40,-16.5,.2]])dcProp('car',x,z,ry,2.45,220,'car');
   /* more cars on the outer streets (fixed by the spot, not random) */for(let k=-5;k<=4;k++)for(let m=-5;m<=3;m++){if(k>=-3&&k<=2&&m>=-3&&m<=1)continue;const v=dcH(k*5.3+1,m*2.9+2);if(v>.42)continue;const onX=v<.21,a=DCB(m)+(v*40%1-.5)*18,c=DCR(k)+(v*97%1<.5?-1.8:1.8);dcProp('car',onX?c:a,onX?a:c,(onX?Math.PI/2:0)+(v*31%1-.5)*.6,2.45,220,'car')}
   for(const [x,z,a] of[[-56.5,40,'z'],[60,-16.5,'x'],[63.5,58,'z'],[-44,23.5,'x'],[-16.5,-78,'z'],[103.5,-40,'z'],[-96.5,60,'z'],[20,103.5,'x']])dcBarricade(x,z,a);
+  dcStreetFurniture(26)}
+/* 殲滅's wide DEAD CITY (radius 240): the hand-made 5x5 blocks in the middle as before, then blocks -7..5 each way by the fixed per-block roles (dc3Cell) */
+function buildDCW(){for(let i=-7;i<=5;i++)for(let j=-7;j<=5;j++){const cx=DCB(i),cz=DCB(j);if(Math.hypot(cx,cz)>ARENA+5)continue;const t=i>=-3&&i<=1&&j>=-3&&j<=1?DC_GRID[j+3][i+3]:dc3Cell(i,j);if(t!=='P')dcBlock(t,cx,cz,i+3,j+3,false)}
+  for(const [x,z,ry] of[[63.5,-22,Math.PI/2+.12],[-30,-56.5,.1],[44,63.5,1.15],[-96.5,-60,Math.PI/2-.1],[110,103.5,.2],[183.5,-30,Math.PI/2],[-136.5,140,.1],[30,-176.5,.2]])dcProp('bus',x,z,ry,5.2,700,'car');
+  for(const [x,z,ry] of[[23.5,-40,Math.PI/2+.08],[22.6,-33,Math.PI/2-.25],[-16.5,48,Math.PI/2+.3],[-56.5,-8,Math.PI/2-.1],[8,63.5,.15],[-72,23.5,-.2],[58,23.5,.35],[-17.4,-70,Math.PI/2+.5],[70,-56.5,.05],[-40,-16.5,.2]])dcProp('car',x,z,ry,2.45,220,'car');
+  /* more cars on the outer streets (fixed by the spot) */for(let k=-7;k<=6;k++)for(let m=-7;m<=5;m++){if(k>=-3&&k<=2&&m>=-3&&m<=1)continue;const v=dcH(k*5.3+1,m*2.9+2);if(v>.38)continue;const onX=v<.19,a=DCB(m)+(v*40%1-.5)*18,c=DCR(k)+(v*97%1<.5?-1.8:1.8);dcProp('car',onX?c:a,onX?a:c,(onX?Math.PI/2:0)+(v*31%1-.5)*.6,2.45,220,'car')}
+  for(const [x,z,a] of[[-56.5,40,'z'],[60,-16.5,'x'],[63.5,58,'z'],[-44,23.5,'x'],[-16.5,-78,'z'],[103.5,-40,'z'],[-96.5,60,'z'],[20,103.5,'x'],[143.5,80,'z'],[-136.5,-100,'z'],[-60,-136.5,'x'],[100,143.5,'x'],[183.5,20,'z'],[-176.5,-20,'z']])dcBarricade(x,z,a);
   dcStreetFurniture(26)}
 /* the floor an enemy stands on at (x,z) coming from height y: a deck roof it is already up on (or steps onto from a ramp top), a ramp, else the ground */
 function dc3Floor(x,z,y){let f=0;for(const D of DECKS)if(y>=D.h-1&&D.h>f&&Math.abs(x-D.x)<D.hw+.3&&Math.abs(z-D.z)<D.hd+.3)f=D.h;for(const q of RAMPS){const h=rampH(q,x,z);if(h>f&&y>=h-1.5)f=h}return f}
@@ -1506,6 +1513,7 @@ function dc3Ground(e,p,dt){const g=e.gy||0,r=Math.max(.8,e.r*.6);
 /* while one of the climbers thinks, the player's height is measured from the floor it stands on (its "P.y<3" reach checks then work on a roof too; 99 = the player is below it, out of reach) */
 let PYS=null;function PYR(){if(PYS!=null){P.y=PYS;PYS=null}}
 function buildDeadCity(boss){dcOuter();
+  if(!boss&&ARENA>200){buildDCW();return}
   if(!boss&&ARENA>150){buildDC3();return}
   if(!boss){DC_GRID.forEach((row,j)=>[...row].forEach((t,i)=>{if(t!=='P')dcBlock(t,DCB(i-3),DCB(j-3),i,j,false)}));
     for(const [x,z,ry] of[[63.5,-22,Math.PI/2+.12],[-30,-56.5,.1],[44,63.5,1.15]])dcProp('bus',x,z,ry,5.2,700,'car');
@@ -1526,7 +1534,7 @@ function buildDeadCity(boss){dcOuter();
 const LODD={bd1:40,bd2:40,bd3:40,bar:30,car:35,lamp:35,cnr:35,rub:35,gas:45,tlt:35,bus:45,wtw:50};function propLod(m,k){if(LODD[k]&&MD['w_'+k+'L'])m.userData.lod=[wpGeo(k,'body'),wpGeo(k+'L','body'),LODD[k],MD['w_'+k+'F']?wpGeo(k+'F','body'):null]}/* past 90 m the far model (w_<k>F) */
 /* far enemies switch to their light model (<id>L: ~2000 triangles, same rig weights, no texture of its own: it uses the full model's material) */
 const ELOD=45;function enemyLod(e){const L=[];e.m.traverse(o=>{const id=o.isMesh&&o.geometry.userData&&o.geometry.userData.id;if(id&&MD[id+'L']){const lo=meshData(id+'L');if(lo)L.push([o,o.geometry,lo])}});if(L.length)e.lod=L}
-let lodT=0;function lodTick(dt){if((lodT-=dt)>0)return;lodT=.25;const cx=cam.position.x,cz=cam.position.z;for(const e of enemies){if(!e.lod)continue;const far=Math.hypot(cx-e.m.position.x,cz-e.m.position.z)>ELOD;for(const L of e.lod){const g=far?L[2]:L[1];if(L[0].geometry!==g)L[0].geometry=g}}for(const pr of props){const m=pr.ms[0],L=m&&m.userData.lod;if(!L)continue;const dd=Math.hypot(cx-pr.x,cz-pr.z),g=L[3]&&dd>90?L[3]:dd>L[2]?L[1]:L[0];if(m.geometry!==g)m.geometry=g}}
+let lodT=0;function lodTick(dt){if((lodT-=dt)>0)return;lodT=.25;const cx=cam.position.x,cz=cam.position.z;for(const e of enemies){if(!e.lod)continue;const far=Math.hypot(cx-e.m.position.x,cz-e.m.position.z)>ELOD;for(const L of e.lod){const g=far?L[2]:L[1];if(L[0].geometry!==g)L[0].geometry=g}}const FH=ARENA>200;/* the wide city: props past 200 m (in the haze) are not drawn */for(const pr of props){const m=pr.ms[0],L=m&&m.userData.lod;if(FH&&pr.alive&&pr.g){const v=Math.hypot(cx-pr.x,cz-pr.z)<200;if(pr.g.visible!==v)pr.g.visible=v}if(!L)continue;const dd=Math.hypot(cx-pr.x,cz-pr.z),g=L[3]&&dd>90?L[3]:dd>L[2]?L[1]:L[0];if(m.geometry!==g)m.geometry=g}}
 // ===== HANGAR (home screen, test site while WIP.hangarRoom): a closed maintenance bay around the mech (camera orbit radius 11.5).
 // Layout from tools/design/shapes.html mkHangar (W 46 x D 40 x H 19, lift 9.2 m). Plain parts are merged into two meshes (lit + glowing);
 // the GPT/Tripo props are models: bay shutter w_hsh, weapon rack w_hrk, tool cart w_hct, crates w_hcr, drums w_hdr; the lift top is tex/hangar_lift.jpg.
@@ -1961,7 +1969,7 @@ function buildLevel0(kind){
   if(kind==='train'){applyTheme('deadcity',false);buildTrain();flushSB();return}
   if(kind==='lab'){applyTheme('lab',false);buildLab();flushSB();return}
   if(kind==='hangar'){applyTheme('deadcity',false);buildHangar();flushSB();return}
-  const boss=kind==='boss';ARENA=boss?85:DC3&&MAP==='deadcity'?170:120;applyTheme(MAPT(),boss&&!(MAP==='desert'&&stage<3));// desert: only SURTR's arena is volcanic
+  const boss=kind==='boss';ARENA=boss?85:DC3&&MAP==='deadcity'?170:EDFW()?EDF_A:120;applyTheme(MAPT(),boss&&!(MAP==='desert'&&stage<3));if(ARENA>200){scene.fog.near=55;scene.fog.far=195}// desert: only SURTR's arena is volcanic
   const edge=new THREE.Mesh(new THREE.RingGeometry(ARENA+1.2,ARENA+1.7,96),new THREE.MeshBasicMaterial({color:0xff5a1f,transparent:true,opacity:.5,side:THREE.DoubleSide}));edge.rotation.x=-Math.PI/2;edge.position.y=.03;levelG.add(edge);
   const free=(x,z,hw,hd,gap)=>!(MAP==='deadcity'&&!boss&&(dcRoad(x,hw)||dcRoad(z,hd)))&&Math.hypot(x,z)>(boss?0:28)+Math.max(hw,hd)&&Math.hypot(x,z)<ARENA-6-Math.max(hw,hd)&&blds.every(b=>Math.abs(x-b.x)>hw+b.hw+gap||Math.abs(z-b.z)>hd+b.hd+gap);
   if(MAP==='deadcity')dcLandmark(levelG);
@@ -4652,14 +4660,17 @@ let sqDir=null,sqT=0,sqLast=0,sqN=0,bmN=0,DCQ=null;
    asleep in groups at crossroads away from the player (they wake when the machine comes within EDF_R m or one of the group is hit; the whole
    group wakes); the rest come through gates on a timer (first at 20 s, then every 30 s, sooner when 3 or fewer are awake); オオモノ always
    come by gate. Cards come by time: a supply pod drops in every EDF_POD s and has to be walked to (the β pod). Not in β, the boss, demo, tutorial */
+/* 殲滅 on DEAD CITY: the city 4x the area (radius 120 -> 240 m; the user, 2026-12-21: too small for groups lying in wait) */const EDF_A=240,EDFW=()=>EDF0()&&MAP==='deadcity'&&!DC2&&!DC3;
 let EDF={pt:0,g:0,say:0};const EDF_R=38,EDF_POD=50,EDF0=()=>!(WIP.edf&&!window.HP_TEST)&&!MODE_B&&!BETA&&!demo&&!TUT&&!TEST&&!arenaBoss,WCD=()=>EDF0()&&phase==='ruins';
-function edfSpawn(t,pos){const el=t.endsWith('!'),hv=t.endsWith('^');spawn(el||hv?t.slice(0,-1):t,pos);const e=enemies[enemies.length-1];if(el)makeElite(e);if(hv)makeHeavyB(e);return e}
+function edfSpawn(t,pos){const el=t.endsWith('!'),hv=t.endsWith('^'),oo=t.endsWith('*');OO_MK=oo;spawn(el||hv||oo?t.slice(0,-1):t,pos);OO_MK=0;const e=enemies[enemies.length-1];if(el)makeElite(e);if(hv)makeHeavyB(e);if(oo)makeOomono(e);return e}
 function edfSetup(){const r=mkRng(seedOf('edf',stage,wave)),n=Math.ceil(DCQ.length/2),sl=DCQ.splice(0,n),oo=[],sm=[];for(const q of sl)for(const t of q.types)(t.endsWith('*')?oo:sm).push(t);
-  /* the gate squads take the sleeping squads' オオモノ (they keep their red gate and WARNING) */oo.forEach((t,i)=>DCQ[i%DCQ.length].types.push(t));
-  /* spots: DEAD CITY's crossroads (desert: random open ground), 45 m or more from the machine, in a shuffled order */let S=[];if(MAP==='deadcity'){for(let i=-2;i<=1;i++)for(let j=-2;j<=1;j++)S.push([DCR(i),DCR(j)])}else for(let k=0;k<24;k++){const a=r()*TAU,d=50+r()*55;S.push([Math.cos(a)*d,Math.sin(a)*d])}
+  const W=ARENA>200;/* the wide city: twice the sleepers, and the sleeping squads' オオモノ lie in wait with them (the user, 2026-12-21); the small city gives them to the gate squads (red gate and WARNING) */if(W)sm.push(...sm.slice());else{oo.forEach((t,i)=>DCQ[i%DCQ.length].types.push(t));oo.length=0}
+  /* spots: DEAD CITY's crossroads (desert: random open ground), 45 m or more from the machine, in a shuffled order */let S=[];if(MAP==='deadcity'){const k0=W?-6:-2,k1=W?5:1;for(let i=k0;i<=k1;i++)for(let j=k0;j<=k1;j++)if(Math.hypot(DCR(i),DCR(j))<ARENA-15)S.push([DCR(i),DCR(j)])}else for(let k=0;k<24;k++){const a=r()*TAU,d=50+r()*55;S.push([Math.cos(a)*d,Math.sin(a)*d])}
   S=S.filter(c=>Math.hypot(c[0]-P.pos.x,c[1]-P.pos.z)>=45);for(let i=S.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[S[i],S[k]]=[S[k],S[i]]}
-  /* groups of 5 to 8 */let i=0,si=0;while(i<sm.length){const k=Math.min(sm.length-i,5+Math.floor(r()*4)),c=S[si++%S.length],g=++EDF.g;for(let j=0;j<k;j++){const a=r()*TAU,d=1+r()*5,v=freeSpot(c[0]+Math.cos(a)*d,c[1]+Math.sin(a)*d,2,r),e=edfSpawn(sm[i+j],v);e.zz=g;e.zh=e.hp;e.m.rotation.y=r()*TAU}i+=k}
+  /* groups of 5 to 8 */let i=0,si=0;while(i<sm.length){const k=Math.min(sm.length-i,5+Math.floor(r()*4)),c=S[si++%S.length],g=++EDF.g;for(let j=0;j<k;j++){const a=r()*TAU,d=1+r()*5,v=freeSpot(c[0]+Math.cos(a)*d,c[1]+Math.sin(a)*d,2,r),e=edfSpawn(sm[i+j],v);e.zz=g;e.zh=e.hp;e.m.rotation.y=r()*TAU}if(oo.length){const v=freeSpot(c[0]+(r()-.5)*8,c[1]+(r()-.5)*8,6,r),e=edfSpawn(oo.shift(),v);e.zz=g;e.zh=e.hp;e.m.rotation.y=r()*TAU}i+=k}
+  for(const t of oo)DCQ[0]?DCQ[0].types.push(t):0;
   sqT=0;if(stage===1&&sub===1&&!EDF.say){EDF.say=1;setTimeout(()=>mimi('街に敵の群れが潜んでいます。近づくか撃つと動き出します'),4500)}}
+function edfGates(){const o={},sn=v=>DCR(Math.round((v-23.5)/40)),L=ARENA-20;for(const k of DC_GO){const g=DC_GATE[k],l=Math.hypot(g[0],g[1]);let x=P.pos.x+g[0]/l*72,z=P.pos.z+g[1]/l*72;const d=Math.hypot(x,z);if(d>L){x*=L/d;z*=L/d}o[k]=[sn(x),sn(z)]}return o}
 function edfWake(g){for(const e of enemies)if(e.zz===g)e.zz=0}
 function edfAwake(){let n=0;for(const e of enemies)if(!e.zz&&e.type!=='oosac')n++;return n+portals.reduce((a,q)=>a+q.types.length,0)}
 // ===== DEAD CITY waves, written by hand: every squad's size, make-up, order and entry point is fixed (same every run).
@@ -4747,7 +4758,7 @@ function bigTick(dt){if(!toSpawn.some(t=>BIGT[t]))return;if(bigAlive()>0){BIG.t=
 function bigWarn(ts){let c=$('bigW');if(!c){c=document.createElement('div');c.id='bigW';$('hud').appendChild(c)}ts=ts.map(t=>t.replace(/[*!]$/,''));c.innerHTML=`<b>WARNING</b>${WIP.nick?'HEAVY CLASS':OOW()+'出現'}　${esc([...new Set(ts)].map(t=>OON(t)).join('・'))}${ts.length>1?` ×${ts.length}`:''}`;c.style.animation='none';void c.offsetWidth;c.style.animation='bigWa 3s ease-out forwards';play('warp',{v:.9,rate:.5});play('blip',{v:.5,rate:.6})}
 function spawnSquad(){
   if(MAP==='canyonb'&&!demo&&toSpawn.some(t=>BIGT[t])){const bg=toSpawn.filter(t=>BIGT[t]);toSpawn=toSpawn.filter(t=>!BIGT[t]);if(toSpawn.length)spawnSquad();toSpawn.push(...bg);return}
-  if(DCQ&&DCQ.length){const q=DCQ.shift(),GT=MAP==='desert'?DS_GATE:DC3?DC3_GATE:DC_GATE;let gi=DC_GO.indexOf(q.gate),G=GT[q.gate];if(q.alt){/* β: stay on the wave's side; another of its gates if the player is right by this one */const gs=[q.gate,...q.alt.filter(x=>x!==q.gate)],ok=gs.find(x=>Math.hypot(GT[x][0]-P.pos.x,GT[x][1]-P.pos.z)>=30);if(ok)G=GT[ok];if(BETA&&BETA.side!==q.side){if(BETA.side!=null)mimi('敵の来る方向が変わりました。光の柱の方に注意');BETA.side=q.side}}else for(let t=0;t<8&&Math.hypot(G[0]-P.pos.x,G[1]-P.pos.z)<30;t++){gi=(gi+1)%8;G=GT[DC_GO[gi]]}
+  if(DCQ&&DCQ.length){const q=DCQ.shift(),GT=MAP==='desert'?DS_GATE:DC3?DC3_GATE:ARENA>200?edfGates():DC_GATE;let gi=DC_GO.indexOf(q.gate),G=GT[q.gate];if(q.alt){/* β: stay on the wave's side; another of its gates if the player is right by this one */const gs=[q.gate,...q.alt.filter(x=>x!==q.gate)],ok=gs.find(x=>Math.hypot(GT[x][0]-P.pos.x,GT[x][1]-P.pos.z)>=30);if(ok)G=GT[ok];if(BETA&&BETA.side!==q.side){if(BETA.side!=null)mimi('敵の来る方向が変わりました。光の柱の方に注意');BETA.side=q.side}}else for(let t=0;t<8&&Math.hypot(G[0]-P.pos.x,G[1]-P.pos.z)<30;t++){gi=(gi+1)%8;G=GT[DC_GO[gi]]}
     let types=toSpawn.splice(0,q.types.length);const a=Math.atan2(G[0],G[1]),oo=types.filter(t=>t.endsWith('*'));types=types.filter(t=>!t.endsWith('*'));/* オオモノ come out of their own red gate just behind the squad's, with the WARNING */oo.forEach((t,i)=>openPortal(freeSpot(G[0]*.92+(i-(oo.length-1)/2)*9*Math.cos(a),G[1]*.92-(i-(oo.length-1)/2)*9*Math.sin(a),6,mkRng(seedOf('dcoo',stage,wave*100+sqN+i))),[t],1));if(oo.length)bigWarn(oo);/* β: more portals, spread wider along the side (about 12 m apart, up to 5) */const k=q.alt?Math.max(1,Math.min(5,Math.ceil(types.length/4))):types.length>6?3:types.length>3?2:1,gap=q.alt?12:7,groups=Array.from({length:k},()=>[]);types.forEach((t,i)=>groups[i%k].push(t));
     const r=mkRng(seedOf('dcsq',stage,wave*100+(++sqN)));groups.forEach((g,i)=>{if(!g.length)return;const ang=a+Math.PI/2,off=(i-(k-1)/2)*gap,x=G[0]+Math.sin(ang)*off,z=G[1]+Math.cos(ang)*off;let v=freeSpot(x,z,6,r);/* β: a spot that wandered off (blocked by buildings) goes back by the gate instead */if(q.alt&&Math.hypot(v.x-x,v.z-z)>10)v=freeSpot(G[0]+(r()-.5)*6,G[1]+(r()-.5)*6,6,r);openPortal(v,g)});
     sqT=0;sqLast=types.length+oo.length;mimi('敵の増援が接近しています');return}
@@ -5425,6 +5436,7 @@ function gvLabel(e){const n=e.gv?e.gv.length:0;if(e.gs==='eat')return `<u>金コ
 function ooHud(){const H=$('ooHud');if(!H)return;/* name tags for the オオモノ only (the user, 2026-12-20): JUGGERNAUT has the plain bar and no name; the thief the plain bar and a line on what it is doing (no name, no second bar) */const L=enemies.filter(e=>(e.oo||e.type==='gullv')&&!(e.mat>0)&&e.hp>0);while(ooEls.length<L.length*3){const t=document.createElement('div');H.appendChild(t);ooEls.push(t)}
   let n=0;const W=innerWidth,Hh=innerHeight;for(const e of L){const p=e.m.position;if(e.hTop==null){const b=new THREE.Box3().setFromObject(e.m);e.hTop=b.isEmpty()?e.y:b.max.y-p.y}_oov.set(p.x,p.y,p.z).project(cam);const vis=_oov.z<1&&Math.abs(_oov.x)<1&&Math.abs(_oov.y)<1;_oov.set(p.x,p.y+Math.min(e.hTop,9)+1,p.z).project(cam);const bh=_oov.z>1;let x=(_oov.x+1)/2*W,y=(1-_oov.y)/2*Hh;/* the body is on screen: keep the tag on screen too (tall or high-flying ones used to put it above the top edge) */if(vis&&!bh)y=Math.max(y,40);
     if(!bh&&x>20&&x<W-20&&y>30&&y<Hh-20){const t=ooEls[n++];t.className=e.type==='gullv'?'ooT gv':'ooT';t.style.left=x+'px';t.style.top=y+'px';t.innerHTML=e.type==='gullv'?gvLabel(e):`${eName(e)}<i><b style="width:${Math.max(0,e.hp/e.max*100).toFixed(1)}%"></b></i>`;t.style.transform=e.type==='gullv'?'translate(-50%,-100%) translateY(-12px)':'';continue}
+    /* a big one lying in wait off screen gets no arrow (EDF: found by walking the city) */if(e.zz)continue;
     let dx=x-W/2,dy=y-Hh/2;if(bh){dx=-dx;dy=-dy}const a=Math.atan2(dy,dx),m=34,k=Math.min((W/2-m)/Math.abs(Math.cos(a)||1e-6),(Hh/2-m*2)/Math.abs(Math.sin(a)||1e-6)),ax=W/2+Math.cos(a)*k,ay=Hh/2+Math.sin(a)*k;
     const A=ooEls[n++];A.className=e.type==='gullv'?'ooA gv':'ooA';A.innerHTML='';A.style.left=ax+'px';A.style.top=ay+'px';A.style.transform=`rotate(${a}rad)`;
     const T=ooEls[n++];T.className=e.type==='gullv'?'ooL gv':'ooL';T.style.left=(ax-Math.cos(a)*30)+'px';T.style.top=(ay-Math.sin(a)*22)+'px';T.style.transform='translate(-50%,-50%)';T.textContent=e.type==='gullv'?'金コア':eName(e)}
