@@ -1399,7 +1399,7 @@ const DCR=k=>23.5+40*k,DCB=k=>43.5+40*k;
 const DC_GRID=['IBBCB','BKBBI','CBPKB','BCBBK','KIBCB'];// rows z = -76.5 .. 83.5, columns x = -76.5 .. 83.5 (block index -3 .. 1)
 const dcH=(a,b)=>{const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)};// fixed per-spot variation (no RNG)
 // one Meshy prop: uniform scale S, vertical squash sy, turned ry; its breakable box comes from the turned footprint
-function dcProp(k,x,z,ry,S,hp,kind,sy){if(Math.hypot(x,z)>ARENA-4)return null;sy=sy||1;
+function dcProp(k,x,z,ry,S,hp,kind,sy){if(Math.hypot(x,z)>ARENA-4)return null;if(DECKS.length&&dc3Clear(x,z,1.5))return null;sy=sy||1;
   if(!cityModelOK(k)){const fb={gas:[2.4,7,'tank'],wtw:[2.2,9,'tank'],cnr:[2.6,2.6,'wall'],bar:[0,1.4,'wall'],rub:[1.8,1.6,'ruin'],car:[0,0,'car']}[k];if(!fb)return null;
     propBegin();if(k==='car')car(x,z,ry);else if(k==='bar')sbox(4,1.4,1,4,x,.7,z,0,ry,0);else if(k==='gas'||k==='wtw')sgeo(new THREE.CylinderGeometry(fb[0],fb[0],fb[1],14),8,x,fb[1]/2,z);else sbox(fb[0]*2,fb[1],fb[0]*2,4,x,fb[1]/2,z,0,ry,0);
     const r=k==='bar'?2:Math.max(fb[0],1.9);propEnd(x,z,r,k==='bar'?r:r,fb[1]||1.6,hp,fb[2]);return props[props.length-1]}
@@ -1438,23 +1438,28 @@ function dcOuter(){const k0=ARENA>150?-8:-6,k1=ARENA>150?7:5,far=ARENA>150?80:11
 /* the near ring of the backdrop uses the real building models (the far ring stays simple blocks under the haze) */
 function dcOuterM(x,z,hw,hd,h,v){if(WIP.cityModel&&!window.HP_TEST)return false;const ok=CITYB.filter(k=>MD['w_'+k]);if(!ok.length)return false;const k=ok[Math.floor(v*ok.length)%ok.length],d=MD['w_'+k],sx=d.bmax[0]-d.bmin[0],sz=d.bmax[2]-d.bmin[2],q=dcH(z,x)<.5,fx=q?sz:sx,fz=q?sx:sz,S=Math.min(2*hw/fx,2*hd/fz)*1.05;
   /* outside the arena it is always far away: the far model (w_<k>F, ~1000 triangles), else the reduced one */const m=new THREE.Mesh(wpGeo(MD['w_'+k+'F']?k+'F':MD['w_'+k+'L']?k+'L':k,'body'),wpMat(k));m.scale.setScalar(S);m.rotation.y=(q?Math.PI/2:0)+(dcH(x+1,z)<.5?Math.PI:0);m.position.set(x,0,z);levelG.add(m);return true}
-/* ===== DEAD CITY 3 (test build): the DEAD CITY street grid widened to a 170 m circle (blocks -5..3 each way; the middle 5×5 is DEAD CITY's own),
-   with six raised decks (multi-storey car park roofs, 6-12 m) in place of six blocks. Each deck fills its block but for two 6.5 m strips on
-   opposite sides, where a ramp climbs the whole 32 m length (the two ramps rise in opposite directions, so a deck always has two ways up).
-   Enemies cannot climb walls: they walk up the ramps (dc3Nav) and drop off the edges; the ground stays the floor everywhere else. */
-const DC3_DECK=[[1,-3,10,0],[-3,1,10,1],[-4,-2,8,1],[2,-1,12,0],[-1,2,8,0],[-2,-4,6,1]];/* block i, block j, height, ramps along x (0) or z (1) */
+/* ===== DEAD CITY 3 (test build): the DEAD CITY street grid widened to a 170 m circle (blocks -5..3 each way). The middle 3×3 blocks are gone:
+   in their place one raised plaza (84 m square, 8 m up, centre 3.5,3.5) with the transfer pod on top, and a 14 m open ring round it.
+   Three ramps (north, east, west; 32 m long, 6.5 m wide) run along its walls in that ring; the south wall has none. Enemies cannot climb
+   walls: they walk up the ramps (dc3Nav) and drop off the edges. The drop lands the machine on the plaza. */
+const DC3P={x:3.5,z:3.5,hw:42,hd:42,h:8};
 const DECKS=[];
 function dc3Cell(i,j){if(i>=-3&&i<=1&&j>=-3&&j<=1)return DC_GRID[j+3][i+3];const v=dcH(i*3.1+.7,j*1.7+.3);return v<.4?'B':v<.62?'C':v<.82?'K':'I'}
-function dcDeck(cx,cz,H,o){const X=o===0,dw=X?16:10,dd=X?10:16;
-  sbox(dw*2,H-1,dd*2,1,cx,(H-1)/2,cz);sbox(dw*2+.6,1,dd*2+.6,8,cx,H-.5,cz);for(let y=3;y<H-1.5;y+=3)sbox(dw*2+.25,.4,dd*2+.25,3,cx,y,cz);
-  /* yellow kerb round the roof edge */sbox(dw*2+.6,.14,.45,27,cx,H+.07,cz-dd-.08);sbox(dw*2+.6,.14,.45,27,cx,H+.07,cz+dd+.08);sbox(.45,.14,dd*2+.6,27,cx-dw-.08,H+.07,cz);sbox(.45,.14,dd*2+.6,27,cx+dw+.08,H+.07,cz);
-  blds.push({x:cx,z:cz,hw:dw,hd:dd,h:H});const D={x:cx,z:cz,hw:dw,hd:dd,h:H,r:[]};
-  for(const s of[-1,1]){const q=X?{x:cx,z:cz+s*13.25,hw:16,hd:3.25,h:H,ax:'x',s:-s}:{x:cx+s*13.25,z:cz,hw:3.25,hd:16,h:H,ax:'z',s:-s};
-    const g=new THREE.BoxGeometry(q.hw*2,H,q.hd*2),A=g.attributes.position;for(let i=0;i<A.count;i++){const c=X?A.getX(i):A.getZ(i);if(A.getY(i)>0&&c*q.s<0)A.setY(i,-H/2)}g.computeVertexNormals();sgeo(g,8,q.x,H/2,q.z);
-    /* a yellow line across the foot so the way up reads from afar */const lx=X?q.x-q.s*(q.hw-.3):q.x,lz=X?q.z:q.z-q.s*(q.hd-.3);sbox(X?.5:q.hw*2,.08,X?q.hd*2:.5,27,lx,.05,lz);
-    RAMPS.push(q);D.r.push(q)}
-  DECKS.push(D)}
-function buildDC3(){for(let i=-5;i<=3;i++)for(let j=-5;j<=3;j++){const cx=DCB(i),cz=DCB(j);if(Math.hypot(cx,cz)>ARENA+5)continue;const D=DC3_DECK.find(q=>q[0]===i&&q[1]===j);if(D){dcDeck(cx,cz,D[2],D[3]);continue}const t=dc3Cell(i,j);if(t!=='P')dcBlock(t,cx,cz,i+3,j+3,false)}
+/* is (x,z) on the plaza, its ramps or the ring next to them (no cars, lamps or barricades there) */
+const dc3Clear=(x,z,m)=>DECKS.some(D=>Math.abs(x-D.x)<D.hw+(m||0)&&Math.abs(z-D.z)<D.hd+(m||0)||D.r.some(q=>Math.abs(x-q.x)<q.hw+6+(m||0)&&Math.abs(z-q.z)<q.hd+6+(m||0)));/* 6 m round a ramp: its foot (3 m out) stays open */
+function dcRamp(D,q){const X=q.ax==='x',H=q.h;
+  const g=new THREE.BoxGeometry(q.hw*2,H,q.hd*2),A=g.attributes.position;for(let i=0;i<A.count;i++){const c=X?A.getX(i):A.getZ(i);if(A.getY(i)>0&&c*q.s<0)A.setY(i,-H/2)}g.computeVertexNormals();sgeo(g,8,q.x,H/2,q.z);
+  /* a yellow line across the foot so the way up reads from afar */const lx=X?q.x-q.s*(q.hw-.3):q.x,lz=X?q.z:q.z-q.s*(q.hd-.3);sbox(X?.5:q.hw*2,.08,X?q.hd*2:.5,27,lx,.05,lz);
+  RAMPS.push(q);D.r.push(q)}
+function dcPlaza(){const {x:cx,z:cz,hw,hd,h:H}=DC3P;
+  sbox(hw*2,H-1,hd*2,1,cx,(H-1)/2,cz);sbox(hw*2+.6,1,hd*2+.6,8,cx,H-.5,cz);for(let y=2.6;y<H-1.5;y+=2.6)sbox(hw*2+.25,.4,hd*2+.25,3,cx,y,cz);
+  /* yellow kerb round the edge */sbox(hw*2+.6,.14,.45,27,cx,H+.07,cz-hd-.08);sbox(hw*2+.6,.14,.45,27,cx,H+.07,cz+hd+.08);sbox(.45,.14,hd*2+.6,27,cx-hw-.08,H+.07,cz);sbox(.45,.14,hd*2+.6,27,cx+hw+.08,H+.07,cz);
+  blds.push({x:cx,z:cz,hw,hd,h:H});const D={x:cx,z:cz,hw,hd,h:H,r:[]};DECKS.push(D);
+  /* north: along x, rising to +x; east and west: along z, rising to -z / +z (each starts near a corner, so the foot is easy to find from the ring) */
+  dcRamp(D,{x:cx,z:cz+hd+3.25,hw:16,hd:3.25,h:H,ax:'x',s:1});dcRamp(D,{x:cx+hw+3.25,z:cz+4,hw:3.25,hd:16,h:H,ax:'z',s:-1});dcRamp(D,{x:cx-hw-3.25,z:cz-4,hw:3.25,hd:16,h:H,ax:'z',s:1});
+  /* cover on top: low walls and two crates (solid from the plaza; boxes stand on its roof, so their h is from the ground) */
+  for(const [x,z,w,d,h] of[[-20,22,9,1.4,2.2],[26,-18,1.4,9,2.2],[-22,-20,5,5,3.2],[28,24,5,5,3.2],[2,-26,12,1.4,2.2]]){const X=cx+x,Z=cz+z;sbox(w,h,d,3,X,H+h/2,Z);sbox(w+.2,.25,d+.2,8,X,H+h+.12,Z);blds.push({x:X,z:Z,hw:w/2,hd:d/2,h:H+h})}}
+function buildDC3(){dcPlaza();for(let i=-5;i<=3;i++)for(let j=-5;j<=3;j++){const cx=DCB(i),cz=DCB(j);if(Math.hypot(cx,cz)>ARENA+5)continue;if(i>=-2&&i<=0&&j>=-2&&j<=0)continue;const t=dc3Cell(i,j);if(t!=='P')dcBlock(t,cx,cz,i+3,j+3,false)}
   for(const [x,z,ry] of[[63.5,-22,Math.PI/2+.12],[-30,-56.5,.1],[44,63.5,1.15],[-96.5,-60,Math.PI/2-.1],[110,103.5,.2]])dcProp('bus',x,z,ry,5.2,700,'car');
   for(const [x,z,ry] of[[23.5,-40,Math.PI/2+.08],[22.6,-33,Math.PI/2-.25],[-16.5,48,Math.PI/2+.3],[-56.5,-8,Math.PI/2-.1],[8,63.5,.15],[-72,23.5,-.2],[58,23.5,.35],[-17.4,-70,Math.PI/2+.5],[70,-56.5,.05],[-40,-16.5,.2]])dcProp('car',x,z,ry,2.45,220,'car');
   /* more cars on the outer streets (fixed by the spot, not random) */for(let k=-5;k<=4;k++)for(let m=-5;m<=3;m++){if(k>=-3&&k<=2&&m>=-3&&m<=1)continue;const v=dcH(k*5.3+1,m*2.9+2);if(v>.42)continue;const onX=v<.21,a=DCB(m)+(v*40%1-.5)*18,c=DCR(k)+(v*97%1<.5?-1.8:1.8);dcProp('car',onX?c:a,onX?a:c,(onX?Math.PI/2:0)+(v*31%1-.5)*.6,2.45,220,'car')}
@@ -4424,7 +4429,7 @@ function rkRollTick(dt){for(let i=RKS.length-1;i>=0;i--){const R=RKS[i],m=R.m,p=
     if(!R.hitP&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<RK_R+1.6&&P.y<RK_R*2){R.hitP=1;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(110,t2,P.pos.clone().setY(2),'大型イワハキの岩');P.vel.addScaledVector(t2,-20);P.vy=Math.max(P.vy,8);shake=Math.max(shake,.9);SFX.clank(true)}
     let brk=R.t>RK_L||Math.hypot(p.x,p.z)>ARENA-2;t3.set(p.x+R.dx*RK_R,1,p.z+R.dz*RK_R);if(!brk&&inBld(t3)){bossSmash(t3,1.5);shake=Math.max(shake,.4)}/* smashes buildings and keeps rolling */
     if(!brk)for(const o of enemies){if(o===R.own&&!R.rv||o.hid||o.mat>0||o.type==='fjcry')continue;const op=o.m.position;if(Math.hypot(op.x-p.x,op.z-p.z)>RK_R+o.r||op.y>RK_R*2.5)continue;
-      if(o.oo||o.type==='boss'||OO_NOCRUSH[o.type]){brk=true;if(R.rv&&o.hp>0&&o.type!=='btball'){o.hp-=RK_BACK;o.flash=.2;popNum(t3.copy(op).setY(op.y+o.r*.6),RK_BACK,'',o.r);SFX.bossLand(op)}break}{/* the rock no longer flattens the small aliens (it went through its own squad): it shoves them out of its path */const dx=op.x-p.x,dz=op.z-p.z,L=Math.hypot(dx,dz)||1,sd=Math.sign(dx*R.dz-dz*R.dx)||1;op.x=p.x+R.dz*sd*(RK_R+o.r)+dx/L*.3;op.z=p.z-R.dx*sd*(RK_R+o.r)+dz/L*.3}}
+      if(o.oo||o.type==='boss'||OO_NOCRUSH[o.type]){brk=true;if(R.rv&&o.hp>0&&o.type!=='btball'){o.hp-=RK_BACK;o.flash=.2;popNum(t3.copy(op).setY(op.y+o.r*.6),RK_BACK,'',o.r);SFX.bossLand(op)}break}/* flattening the small aliens with the rolled rock is Iwahaki's trait (only its body no longer crushes) */if(o.hp>0){o.hp=0;o.shp=0;o.flash=.2;spark(op,4,8);OO_KILL.push(o)}}
     if(brk){explode(p.clone(),1.8,true);for(let q=0;q<10;q++)puff(t3.set(p.x+(rnd()-.5)*5,1+rnd()*3,p.z+(rnd()-.5)*5),2.2,0x8a7a64,1.2);SFX.boom(1,p);dropFx(m);RKS.splice(i,1)}}}
 function makeOoGuard(){const q=makeSculpt('ooshld',8,'bug',0);if(!q)return null;q.s=1.6;const shd=new THREE.Object3D();shd.position.set(0,.3*q.sc,.75*q.sc);q.mdl.add(shd);q.ex={shd,shc:0x7a5232,big:1};return q}
 /* big Huginn (2026-12-17): its own models, closed (oojel) and open (oojelo, the petals spread and the yellow core out); jlOpen swaps them */
@@ -6713,7 +6718,7 @@ function toast(t){$('toast').classList.remove('mi');$('toast').textContent=t;$('
 // MIMIR, the support AI, calls out boss attacks and openings in battle: her icon and name in a small comms box
 let mimiT=0,mimiH={};function mimi(t){const now=performance.now()/1000,ch=/チャンス|撃破|破壊|コア/.test(t);if(!ch&&(now-mimiT<3.2||now-(mimiH[t]||-99)<14))return;mimiT=now;mimiH[t]=now;const el=$('toast');el.classList.add('mi');el.innerHTML=`<span class="miB">${STC.ai.svg}<span><b>ミミ</b>${esc(t)}</span></span>`;el.style.opacity=1;toastT=2.4;play('uiComm',{v:.35})}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return TEST.lab?'TEST ROOM':'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';/* DEAD CITY 2 calls its three parts WAVE (the user 2026-12-20) */if(DC2)return D+(arenaBoss?'BOSS':`WAVE ${stage}`);return D+(!arenaBoss?(BETA?`STAGE ${stage}`:`STAGE ${stage}-${sub}`):`STAGE ${stage}-BOSS`)}
-function placePlayer(x,z){P.unG=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=0;P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null;LKM=null;lkHud()}
+function placePlayer(x,z){P.unG=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=DECKS.length?dc3Floor(x,z,99):0;/* DEAD CITY 3: the start is on the plaza */P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null;LKM=null;lkHud()}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
@@ -6786,19 +6791,19 @@ function betaGate(alive){const B=BETA;if(B.end||!DCQ||!DCQ.length)return false;c
 const CARRY_MAX=5,CARRY_WT=8,XFER_R=5,XFER_GAP=.28,XFER_FT=.55;let xfer=null;
 function carryWt(){P.wm=wtMul();P.tm=trnMul()}
 function betaPod(){/* the transfer pod (temporary look): a squat dark base, a cream drum, a gold funnel on top, a cyan ring on the ground for its reach and a tall cyan light */
-  const to={x:12,z:4};/* near the middle but off the start spot and out of the start camera's line (the camera sits behind the machine, toward -z) */podSpot(to);const g=new THREE.Group();g.position.set(to.x,0,to.z);levelG.add(g);
+  const to={x:12,z:4};/* near the middle but off the start spot and out of the start camera's line (the camera sits behind the machine, toward -z) */const py=DECKS.length?dc3Floor(to.x,to.z,99):0;/* DEAD CITY 3: on top of the plaza */if(!py)podSpot(to);const g=new THREE.Group();g.position.set(to.x,py,to.z);levelG.add(g);
   cyl(2.2,.4,MK.dk,0,.2,0,g);cyl(1.25,2.2,podMat,0,1.5,0,g);cyl(1.3,.22,MK.dk,0,1.1,0,g);cyl(1.3,.22,MK.dk,0,2.3,0,g);
   const fun=new THREE.Mesh(new THREE.CylinderGeometry(1.1,.55,.7,16,1,true),new THREE.MeshLambertMaterial({color:0xffc83a,emissive:0x8a5a00,side:THREE.DoubleSide}));fun.position.y=2.95;g.add(fun);
   const ring=new THREE.Mesh(new THREE.RingGeometry(XFER_R-.35,XFER_R,48),rpGlow.clone());ring.material.color.setHex(0x5fe0ff);ring.material.opacity=.35;ring.rotation.x=-Math.PI/2;ring.position.y=.06;g.add(ring);
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(.35,.35,40,10,1,true),rpGlow.clone());bm.material.color.setHex(0x5fe0ff);bm.material.opacity=.25;bm.position.y=20;g.add(bm);
-  let ty=3.1;if(propOn('xfp')){/* the remade intake station: 3.4 m tall, about 4.5 m across */for(const c of g.children)if(c!==ring&&c!==bm)c.visible=false;g.add(propMesh('xfp',3.4));fun.position.y=3.4;ty=3.3}
+  let ty=3.1;if(propOn('xfp')){/* the remade intake station: 3.4 m tall, about 4.5 m across */for(const c of g.children)if(c!==ring&&c!==bm)c.visible=false;g.add(propMesh('xfp',3.4));fun.position.y=3.4;ty=3.3}ty+=py;
   /* the signal to the ship (made here, hidden): three arcs that spin round the top, and rings that run up the light */
-  const halo=new THREE.Group();halo.position.y=ty+.5;halo.visible=false;g.add(halo);for(let k=0;k<3;k++){const a=new THREE.Mesh(new THREE.RingGeometry(1.7,2.15,20,1,k*TAU/3,TAU/3*.62),rpGlow.clone());a.material.color.setHex(0x5fe0ff);a.rotation.x=-Math.PI/2;halo.add(a)}
+  const halo=new THREE.Group();halo.position.y=ty-py+.5;halo.visible=false;g.add(halo);for(let k=0;k<3;k++){const a=new THREE.Mesh(new THREE.RingGeometry(1.7,2.15,20,1,k*TAU/3,TAU/3*.62),rpGlow.clone());a.material.color.setHex(0x5fe0ff);a.rotation.x=-Math.PI/2;halo.add(a)}
   const pr=[];for(let k=0;k<4;k++){const r=new THREE.Mesh(new THREE.RingGeometry(.75,1,24),rpGlow.clone());r.material.color.setHex(0x9ff0ff);r.rotation.x=-Math.PI/2;r.visible=false;g.add(r);pr.push({m:r,t:9})}
-  xfer={g,x:to.x,z:to.z,ring,bm,fun,ty,t:0,gap:0,fly:[],got:0,sn:0,halo,pr,sig:null,sk:0};const r=carryRack();if(r){gaugeDraw(r);r.visible=false}/* made at the stage start (behind the drop), not mid-fight */}
+  xfer={g,x:to.x,z:to.z,y:py,ring,bm,fun,ty,t:0,gap:0,fly:[],got:0,sn:0,halo,pr,sig:null,sk:0};const r=carryRack();if(r){gaugeDraw(r);r.visible=false}/* made at the stage start (behind the drop), not mid-fight */}
 function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.bm.material.opacity=GCY||xfer.fly.length?.3+.15*Math.sin(xfer.t*6):.18;xfer.ring.material.opacity=GCY?.45+.2*Math.sin(xfer.t*6):.25;
   /* in the ring: the carried cores leave the machine one at a time (every XFER_GAP s) and arc into the funnel; each counts when it lands */
-  const inR=P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R;xfer.gap-=dt;
+  const inR=P.hp>0&&Math.hypot(P.pos.x-xfer.x,P.pos.z-xfer.z)<XFER_R&&(!xfer.y||P.y>xfer.y-2);xfer.gap-=dt;
   if(GCY>0&&inR&&xfer.gap<=0){xfer.gap=XFER_GAP;GCY--;carryWt();const k=xfer.sn++;const g=new THREE.Group(),m=new THREE.Mesh(coreGeo,goldM),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:goldG,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));sp.scale.setScalar(2.4);g.add(m,sp);
     const rk=carryRack(),a=rk?gaugeSeg(rk,GCY):new V(P.pos.x,P.y+3.2,P.pos.z);g.position.copy(a);levelG.add(g);xfer.fly.push({g,a,b:new V(xfer.x,xfer.ty||3.1,xfer.z),t:0,k});play('blip',{v:.35,rate:.9,t:'g'});spark(a.clone(),4,4)}
   for(let i=xfer.fly.length-1;i>=0;i--){const f=xfer.fly[i];f.t+=dt/XFER_FT;const u=Math.min(1,f.t);f.g.position.lerpVectors(f.a,f.b,u);f.g.position.y+=Math.sin(u*Math.PI)*4;f.g.rotation.y+=dt*8;
@@ -6810,7 +6815,7 @@ function betaXfer(dt){if(!xfer)return;xfer.t+=dt;const full=GCY>=CARRY_MAX;xfer.
     if(k>0){X.halo.rotation.y+=dt*(3+9*k);for(const a of X.halo.children)a.material.opacity=.75*k;X.bm.scale.x=X.bm.scale.z=1+1.8*k+(S?.25*Math.sin(X.t*22):0);X.bm.material.opacity=Math.max(X.bm.material.opacity,(.5+.15*Math.sin(X.t*18))*k)}else X.bm.scale.x=X.bm.scale.z=1;
     if(S){S.t+=dt;if(S.t>=S.n*.3&&S.t<1.3){S.n++;const r=X.pr.find(q=>q.t>=1);if(r){r.t=0;r.m.visible=true}}
       if(S.t>=1.6){X.sig=null;repairSwarm(.06);supplyDrop(false,()=>openPick(false,()=>clearSupply()),1)}}
-    for(const r of X.pr){if(r.t>=1){r.m.visible=false;continue}r.t+=dt/.9;r.m.position.y=X.ty+.5+r.t*26;r.m.scale.setScalar(1+r.t*1.5);r.m.material.opacity=.8*(1-r.t)}}
+    for(const r of X.pr){if(r.t>=1){r.m.visible=false;continue}r.t+=dt/.9;r.m.position.y=X.ty-(X.y||0)+.5+r.t*26;r.m.scale.setScalar(1+r.t*1.5);r.m.material.opacity=.8*(1-r.t)}}
   if(!GCY&&!xfer.fly.length&&xfer.got){mimi(`金コア ${xfer.got}個を移送しました`);xfer.got=0;xfer.sn=0}
   if(full&&!xfer.fs){xfer.fs=1;mimi('金コアがいっぱい！ 移送ポッド（水色の光）へ運んでください')}if(!full)xfer.fs=0}
 /* what is being carried, shown twice: a 5-part gauge floating above the machine's back (always faces the camera, drawn on a small canvas, only while carrying)
@@ -6844,7 +6849,7 @@ function carryShow(dt){const r=carryRack();if(r){r.visible=GCY>0;if(r.userData.n
 /* while carrying, a cyan arrow on the screen edge points at the transfer pod (not shown while the pod is on screen) */
 const _xa=new V();function xferArrow(){let a=$('xfArr');if(!a){a=document.createElement('div');a.id='xfArr';a.style.cssText='position:absolute;left:0;top:0;width:44px;height:32px;margin:-16px 0 0 -22px;background:#5fe0ff;clip-path:polygon(0 18%,58% 18%,58% 0,100% 50%,58% 100%,58% 82%,0 82%);filter:drop-shadow(0 0 4px #5fe0ff);pointer-events:none;display:none;z-index:3';$('hud').appendChild(a)}
   if(!xfer||!GCY||P.hp<=0){if(a._on){a.style.display='none';a._on=0}return}
-  _xa.set(xfer.x,2.5,xfer.z).project(cam);let x=_xa.x,y=_xa.y;const back=_xa.z>1;if(!back&&Math.abs(x)<.92&&Math.abs(y)<.86){if(a._on){a.style.display='none';a._on=0}return}
+  _xa.set(xfer.x,2.5+(xfer.y||0),xfer.z).project(cam);let x=_xa.x,y=_xa.y;const back=_xa.z>1;if(!back&&Math.abs(x)<.92&&Math.abs(y)<.86){if(a._on){a.style.display='none';a._on=0}return}
   if(back){x=-x;y=-y}if(Math.abs(x)<1e-3&&Math.abs(y)<1e-3)y=-1;const W=innerWidth,H=innerHeight,ang=Math.atan2(-y*H,x*W),R=Math.min(W,H)*.34;/* on a ring round the crosshair, not the screen edge (the edge holds the buttons) */const px=W/2+Math.cos(ang)*R*1.25,py=H/2+Math.sin(ang)*R;
   if(!a._on){a.style.display='block';a._on=1}a.style.transform=`translate(${px.toFixed(0)}px,${py.toFixed(0)}px) rotate(${ang.toFixed(3)}rad)`}
 function carryHide(){const h=$('gcyH');if(h)h.style.display='none';const a=$('xfArr');if(a&&a._on){a.style.display='none';a._on=0}if(!BETA)$('tmr').style.display=''}
@@ -10209,12 +10214,12 @@ function updateDrop(dt){const d=drop;if(!d){state='play';return}const mp=mech.po
   if(!d.wind&&d.t>=d.T0+.1){d.wind=1;play('dropWind',{v:.55})}
   if(dropSt){const on=!d.imp&&d.t>d.T0-.6;dropSt.visible=on;if(on)for(const l of dropSt.children){const u=l.userData;l.position.set(mp.x+u.x,mp.y+(((u.ph-d.t*60)%40)+40)%40-20,mp.z+u.z)}}
   if(d.t<d.T0){mp.set(P.pos.x,d.y0+Math.sin(d.t*2.2)*.04,ship.position.z+d.bz+dropPod.userData.mz);mech.rotation.x=Math.sin(d.t*3)*.01}
-  else if(!d.imp){const u=Math.min(1,(d.t-d.T0)/d.TF),y=d.y0*(1-Math.pow(u,1.8));mp.set(P.pos.x,Math.max(0,y),P.pos.z+dropPod.userData.mz*(1-Math.min(1,u*4)));mech.rotation.x=.12*Math.min(1,u*3);
+  else if(!d.imp){const u=Math.min(1,(d.t-d.T0)/d.TF),y=P.y+(d.y0-P.y)*(1-Math.pow(u,1.8));mp.set(P.pos.x,Math.max(P.y,y),P.pos.z+dropPod.userData.mz*(1-Math.min(1,u*4)));mech.rotation.x=.12*Math.min(1,u*3);
     const burn=u>.55;for(const f of flames){if(f.userData.bk){f.visible=!f.userData.nf;f.scale.set(1.2,burn?2.2+rnd()*.8:1.3+rnd()*.4,1.2);continue}const m=f.userData.sm||1;f.visible=(f.userData.dn||f.userData.dr)&&(burn||rnd()<.25);f.scale.set(1.7*m,(burn?2.6+rnd()*1.4:.8)*m,1.7*m)}
     if(burn&&!d.burn){d.burn=true;SFX.thrust(true)}
     if(burn&&rnd()<.6)puff(tv.set(mp.x+(rnd()-.5),mp.y+.2,mp.z+(rnd()-.5)),.7,0x9a8f80,1);
     if(u>=1)dropImpact()}
-  else{const e=d.t-d.ti,c=e<.1?e/.1:Math.max(0,1-(e-.1)/.9),cc=c*c*(3-2*c);mp.set(P.pos.x,-cc*.7,P.pos.z);mech.rotation.x=cc*.26;for(const f of flames)f.visible=false;
+  else{const e=d.t-d.ti,c=e<.1?e/.1:Math.max(0,1-(e-.1)/.9),cc=c*c*(3-2*c);mp.set(P.pos.x,P.y-cc*.7,P.pos.z);mech.rotation.x=cc*.26;for(const f of flames)f.visible=false;
     if(e>1.9)dropEnd()}
 }
 /* ===== recovery after MISSION COMPLETE: the mothership comes in low over the machine, opens the bay and lifts it aboard on a tractor beam, then leaves; fade to the result ===== */
@@ -10265,10 +10270,10 @@ function recEnd(){const R=REC;if(!R||R.end)return;R.end=1;fadeTo(()=>{if(R.beam)
 addEventListener('pointerdown',()=>{if(state==='rec'&&REC&&REC.t>.4)recEnd()},true);
 function dropImpact(){const d=drop,p=P.pos;d.imp=true;d.ti=d.t;shake=Math.max(shake,2.4);if(dropSt)dropSt.visible=false;cam.fov=d.fov0;cam.updateProjectionMatrix();
   {let f=$('flashW');if(!f){f=document.createElement('div');f.id='flashW';document.body.appendChild(f)}f.style.transition='none';f.style.opacity=.75;void f.offsetWidth;f.style.transition='';f.style.opacity=0}try{play('dropLand',{v:1});play('boomBig',{v:.45})}catch(e){}
-  const g=rings[rgi++%rings.length];g.m.position.set(p.x,.08,p.z);g.t=0;g.s=2.6;g.m.visible=true;
-  for(let k=0;k<30;k++){const an=k/30*TAU+rnd()*.2,r=1.5+rnd()*3.5;puff(tv.set(p.x+Math.cos(an)*r,.4+rnd()*.6,p.z+Math.sin(an)*r),1.3+rnd()*1.3,0x8f8474,.3+rnd()*.8)}
-  for(let k=0;k<18;k++){const q=debris[dbi++%debris.length];q.m.position.set(p.x+(rnd()-.5)*2,.4,p.z+(rnd()-.5)*2);const an=rnd()*TAU,sp=7+rnd()*9;q.v.set(Math.cos(an)*sp,6+rnd()*9,Math.sin(an)*sp);q.av.set(rnd()*12,rnd()*12,rnd()*12);q.life=2+rnd();q.m.scale.set(.15+rnd()*.35,.12+rnd()*.25,.15+rnd()*.35);q.m.visible=true}
-  spark(tv.set(p.x,.3,p.z),18,10);boomL.position.set(p.x,2,p.z);boomL.intensity=Math.max(boomL.intensity,5);
+  const g=rings[rgi++%rings.length];g.m.position.set(p.x,P.y+.08,p.z);g.t=0;g.s=2.6;g.m.visible=true;
+  for(let k=0;k<30;k++){const an=k/30*TAU+rnd()*.2,r=1.5+rnd()*3.5;puff(tv.set(p.x+Math.cos(an)*r,P.y+.4+rnd()*.6,p.z+Math.sin(an)*r),1.3+rnd()*1.3,0x8f8474,.3+rnd()*.8)}
+  for(let k=0;k<18;k++){const q=debris[dbi++%debris.length];q.m.position.set(p.x+(rnd()-.5)*2,P.y+.4,p.z+(rnd()-.5)*2);const an=rnd()*TAU,sp=7+rnd()*9;q.v.set(Math.cos(an)*sp,6+rnd()*9,Math.sin(an)*sp);q.av.set(rnd()*12,rnd()*12,rnd()*12);q.life=2+rnd();q.m.scale.set(.15+rnd()*.35,.12+rnd()*.25,.15+rnd()*.35);q.m.visible=true}
+  spark(tv.set(p.x,P.y+.3,p.z),18,10);boomL.position.set(p.x,P.y+2,p.z);boomL.intensity=Math.max(boomL.intensity,5);
   for(const e of enemies.slice()){if(e.m.position.distanceTo(p)<12){e.hp-=300;if(e.hp<=0)kill(e)}}}
 let camSide=0;/* -1..1: the camera slides to the side the machine is strafing to (straight = right behind it), so the arm weapons on that side show */const SHO_X=3.1,CAMD0=12,CAMD=()=>CAMD0*(SET.camd||100)/100;/* CAMD: how far behind the machine the camera sits (10.5 -> 12 when the new, bigger models came in) */// 追従カメラ：基本は真後ろ。横に動くと、動いた側へカメラが寄る（camSide）
 function camUpdate(dt){
