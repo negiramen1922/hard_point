@@ -8,6 +8,6 @@
 | パイロットスキル | 資料に見当たらない（2026-12-21、全ブランチの docs を検索）。中身をユーザーに聞く | 未着手 |
 | モードの組み立て直し（キャンペーン＋エンドコンテンツ） | `docs/game-requirements.md` 2章、流れの案は `docs/campaign-plan.md` | 検討中 |
 | ボスをギミック型に | `docs/game-requirements.md` 3章。BRYNJA から（別のチャット） | 途中 |
-| DEAD CITY 3 | `docs/deadcity3.md` | テスト版で確認待ち |
+| DEAD CITY 3 | `docs/deadcity3.md`。立体的なマップはあんまりだめかも（ユーザー） | 保留 |
 | 大型Muspel が体でザコをつぶす | イワハキの体と同じ直し方ができる。ユーザーは「そのまま」 | 保留 |
 | 実機で 30ms を超えたコマの数を測る | `docs/spec.md` 5章 | 未着手 |
