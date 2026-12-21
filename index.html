@@ -253,7 +253,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pc[style*="--cc"]{border-top-color:var(--cc)}.pc .crate{border-color:color-mix(in srgb,var(--cc,#5a4430) 55%,#2a2018)}.pc[style*="--cc"] .crate::before{background:repeating-linear-gradient(135deg,var(--cc) 0 5px,#1a1410 5px 10px)}
 .pc i.cl{color:#1a1410;background:var(--cc);border-color:var(--cc);margin-right:5px}
 .pkPl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;margin:0 0 6px;font:700 11px "Zen Kaku Gothic New";color:var(--dim)}.pkPl em{font-style:normal}.pkPl span{display:inline-flex;align-items:center;gap:2px}.pkPl b{color:var(--cc);margin-right:3px}.pkPl u{display:inline-block;width:8px;height:8px;background:var(--cc);transform:skewX(-12deg)}
-#cwL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cwL .pc{cursor:default}#cwL .pc:active{transform:none}#cwL p{grid-column:1/-1;text-align:center;color:var(--dim);margin:18px 0}@media (max-width:560px){#cwL{grid-template-columns:1fr}}#cardsW .pk{background:#1f1812;border-top:3px solid var(--acc);padding:10px 14px;display:flex;flex-direction:column;max-height:100%;overflow:hidden}#cwL{overflow:auto;min-height:0;flex:1 1 auto;touch-action:pan-y;grid-auto-rows:max-content;align-content:start}#cardsW .pkr{margin-top:8px;flex:none}#cwX{min-width:140px}
+.pkPl .cbL{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.cbL em{font-style:normal;color:var(--ink)}.cbL b{color:var(--cc)}#cwL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cwL .pc{cursor:default}#cwL .pc:active{transform:none}#cwL p{grid-column:1/-1;text-align:center;color:var(--dim);margin:18px 0}@media (max-width:560px){#cwL{grid-template-columns:1fr}}#cardsW .pk{background:#1f1812;border-top:3px solid var(--acc);padding:10px 14px;display:flex;flex-direction:column;max-height:100%;overflow:hidden}#cwL{overflow:auto;min-height:0;flex:1 1 auto;touch-action:pan-y;grid-auto-rows:max-content;align-content:start}#cardsW .pkr{margin-top:8px;flex:none}#cwX{min-width:140px}
 .upl{margin:0 0 14px;font-size:12px;color:var(--dim);line-height:1.6;max-height:30vh;overflow:auto}
 #over{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(10,7,5,.6)}
 .card{background:#1f1812;border-top:2px solid var(--acc);padding:22px;width:min(88vw,380px);text-align:center}
@@ -7296,7 +7296,7 @@ function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T);BTC.k=null}catch(e){}
   const ov=$('over');ov.classList.add('win');ov.querySelector('h2').innerHTML='<span class="mc">MISSION</span><span class="mc2">COMPLETE!!</span>';
-  ovCardsSet(Object.entries(PK));$('upl').innerHTML=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>{const C=UCN[UCOL[k]];return `<span${C?` style="color:${C[1]}"`:''}>${esc(UP.find(u=>u.id===k).n)}</span> Lv${v}`}).join('、'):'';
+  ovCardsSet(Object.entries(PK),1);$('upl').innerHTML=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>{const C=UCN[UCOL[k]];return `<span${C?` style="color:${C[1]}"`:''}>${esc(UP.find(u=>u.id===k).n)}</span> Lv${v}`}).join('、'):'';
   const sp=RUN.sp.map((t,i)=>`<i>${DC2?(i<RUN.sp.length-1?'WAVE '+(i+1):'BOSS'):'BOSS '+(RUN.s0+i)}　${fmtT(t,1)}</i>`).join(''),sr=starAward();
   $('res').innerHTML=`<span class="dc">${mapName(RMAP())} 制圧完了</span>${rec?'<span class="nr">NEW RECORD!</span>':''}<span class="bx"><span class="tl">CLEAR TIME</span><b class="ct" id="ctT">00:00.00</b></span><span class="bx"><span class="tl">SCORE</span><b id="ctS">0</b></span>${starHTML(sr)}
 <span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span>${rec?'':full&&bt?`<span class="bt">BEST ${fmtT(bt,1)}</span>`:full?'':'<span class="bt">途中ステージからの出撃は記録対象外</span>'}<span class="spl">${sp}</span></span>`;
@@ -7726,7 +7726,7 @@ function resumeGame(){if(state!=='pause')return;cardsClose();$('pauseW').classLi
 let clickBlock=0;document.addEventListener('click',e=>{if(performance.now()<clickBlock){e.stopPropagation();e.preventDefault()}},true);
 function tapB(el,fn){el.addEventListener('pointerdown',e=>{e.stopPropagation()});el.addEventListener('pointerup',e=>{e.preventDefault();e.stopPropagation();clickBlock=performance.now()+400;fn()});el.addEventListener('touchstart',e=>e.stopPropagation(),{passive:true})}
 $('pauseB').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pauseGame()});$('pauseB').addEventListener('touchstart',e=>{e.stopPropagation()},{passive:true});
-for(const id of['pauseB','sndH','helpH'])$('ctl').appendChild($(id));tapB($('pResume'),resumeGame);tapB($('pSet'),()=>{if(state==='pause')openSet()});tapB($('pHelp'),()=>{if(state==='pause')toggleHelp()});tapB($('pCards'),()=>{if(state==='pause')cardsOpen(Object.entries(PK))});tapB($('cwX'),cardsClose);$('cardsW').addEventListener('click',e=>{if(e.target.id==='cardsW')cardsClose()});
+for(const id of['pauseB','sndH','helpH'])$('ctl').appendChild($(id));tapB($('pResume'),resumeGame);tapB($('pSet'),()=>{if(state==='pause')openSet()});tapB($('pHelp'),()=>{if(state==='pause')toggleHelp()});tapB($('pCards'),()=>{if(state==='pause')cardsOpen(Object.entries(PK),1)});tapB($('cwX'),cardsClose);$('cardsW').addEventListener('click',e=>{if(e.target.id==='cardsW')cardsClose()});
 let pHomeT=0;tapB($('pHome'),()=>{if(state!=='pause')return;if(TEST){TEST=null;openGarage();return}if(Date.now()-pHomeT<3000){pHomeT=0;goHome();return}pHomeT=Date.now();$('pHome').classList.add('cf');$('pHomeL').textContent='本当に撤退する？（もう一度押す）';setTimeout(()=>{if(Date.now()-pHomeT>=2900){$('pHome').classList.remove('cf');pauseSync()}},3000)});
 tapB($('pMute'),()=>{toggleSnd({preventDefault(){},stopPropagation(){}});pauseSync()});tapB($('pTgt'),()=>{if(state==='pause'&&TEST){testFoes();resumeGame()}});for(const b of document.querySelectorAll('#pOo [data-oo]'))tapB(b,()=>{if(state==='pause'&&TEST&&window.HP_TEST){testOo(b.dataset.oo);resumeGame()}});tapB($('pLab'),()=>{if(state==='pause'&&TEST&&TEST.lab)labMenu()});
 function pauseSync(){for(const el of document.querySelectorAll('[data-pk]')){el.value=SET[el.dataset.pk];document.querySelector(`[data-pv="${el.dataset.pk}"]`).textContent=SET[el.dataset.pk]+'%'}
@@ -8230,7 +8230,7 @@ function histDetail(i){const r=histList()[i];if(!r)return;const ov=$('over');$('
   ov.classList.remove('hide');showRunMech(r,true);$('over').querySelector('.rsR').scrollTop=0;if(typeof rpHist==='function')rpHist(r.t)}
 function closeHistDetail(){$('over').classList.add('hide');ovMode(false);openHist()}
 $('ovHBack').addEventListener('click',closeHistDetail);
-let ovCardsL=[];function ovCardsSet(l){ovCardsL=(l||[]).slice();$('ovCards').classList.toggle('hide',!ovCardsL.length)}$('ovCards').addEventListener('click',()=>cardsOpen(ovCardsL));
+let ovCardsL=[],ovLive=0;function ovCardsSet(l,lv){ovCardsL=(l||[]).slice();ovLive=lv||0;$('ovCards').classList.toggle('hide',!ovCardsL.length)}$('ovCards').addEventListener('click',()=>cardsOpen(ovCardsL,ovLive));
 // load a past loadout into the hangar (only parts still unlocked)
 function useLoadout(c){if(!canUse(c))return;ovMode(false);
   const base=demo?JSON.parse(demo.keep):cfg;Object.assign(base,{B:c.B,G:c.G,A:BODY[c.B].ab,W:c.W.slice()});if(PAINT[c.P]&&isUnl('P',c.P))base.P=c.P;if(demo)demo.keep=JSON.stringify(base);
@@ -8620,7 +8620,7 @@ function laserTick(a,tgt,dt){const W=a.W;a.mz.getWorldPosition(tv);aimDir(tv,tgt
 function reloadAll(){for(const a of arms)startReload(a)}
 // ===== run upgrades (roguelite): pick 1 of 3 after each wave, rare picks after a boss =====
 let U={},PK={};
-function resetU(){U={hp:1,spd:1,cd:1,rl:1,mag:1,chain:0,vamp:0,taken:1,gR:1,gH:1,gK:1,gS:1,gBurn:0,aD:1,aBurst:0,aR:1,bL:1,bF:1,bW:1,mS:0,mT:1,mB:0,sRef:0,sCut:0,dash2:0,tackle:0,stomp:0,abMis:0,abBar:0,abTur:0,abOrb:0,cR:1,cA:1,cD:1,sD:1,sR:1,tC:0,tR:1,expl:0,twin:0,od:0,regen:0,phase:0,crit:0,wm:{},wr:{},rA:1,hsCd:1,sp:{},pl:{},rt:{},ae:{},abX:{},burnM:1,unfC:0};PK={}}
+function resetU(){U={hp:1,spd:1,cd:1,rl:1,mag:1,chain:0,vamp:0,taken:1,gR:1,gH:1,gK:1,gS:1,gBurn:0,aD:1,aBurst:0,aR:1,bL:1,bF:1,bW:1,mS:0,mT:1,mB:0,sRef:0,sCut:0,dash2:0,tackle:0,stomp:0,abMis:0,abBar:0,abTur:0,abOrb:0,cR:1,cA:1,cD:1,sD:1,sR:1,tC:0,tR:1,expl:0,twin:0,od:0,regen:0,phase:0,crit:0,wm:{},wr:{},rA:1,hsCd:1,sp:{},pl:{},rt:{},ae:{},abX:{},burnM:1,unfC:0,cs:'',csn:0,cb:{}};PK={}}
 /* 大型弾頭: the missile blast radius by the cards held (range only) */const MB_K=[1,1.4,1.8,2.2,2.5];
 const has=t=>arms.some(a=>a.t===t);
 // ===== implants (WIP): weapon groups + hexagon badge art =====
@@ -8973,12 +8973,25 @@ function pickDraw(rare,ex){const ok=u=>(!u.ok||u.ok())&&(PK[u.id]||0)<(u.max||2)
 const UCOL={gM:'Y',rA:'R',armor:'B',servo:'G',cool:'P',reload:'Y',mag:'Y',pw:'R',plate:'B',gH:'Y',gK:'Y',gBurn:'R',gmR:'Y',cR:'Y',cA:'R',cN:'R',hmS:'R',hmR:'Y',hmP:'R',vlR:'Y',vlM:'Y',abMis:'Y',mB:'R',mL:'Y',zC:'R',tC:'R',tR:'Y',dsB:'R',dsA:'R',unT:'G',unS:'G',hvb:'G',hvR:'G',tO:'R',lM:'R',lH:'Y',lC:'R',bL:'Y',bF:'Y',bW:'R',ifM:'Y',ifN:'R',ifS:'R',hpB:'R',hpW:'Y',dash2:'G',thr:'G',stomp:'G',slR:'G',tackle:'G',tkA:'B',anc:'B',ancF:'Y',gal:'G',galS:'G',emS:'P',emR:'P',rwH:'B',skD:'B',skS:'G',dfl:'G',dfF:'R',abBar:'P',bsF:'P',abTur:'P',abTK:'P',abOrb:'P',orbD:'P',abOv:'P',ovF:'P',abUc:'P',unfF:'P',abBw:'P',lnR:'P',twin:'R',od:'B',phase:'R',crit:'R',rep:'B',shk:'B'},UCN={R:['火力','#ec5a40'],Y:['弾薬','#f2c335'],B:['守り','#4b9cec'],G:['機動','#56c873'],P:['アビリティ','#ad79ee'],K:['回収','#d9ad52']};
 const ucol=u=>UCN[UCOL[u.id]]||null;
 /* the list of cards taken: from the pause menu and the result (live run: PK; a past run from the history: r.up) */
-function cardsOpen(list){const L=(list||[]).map(([k,v])=>[UP.find(u=>u.id===k),v]).filter(x=>x[0]),cnt={};
+function cardsOpen(list,live){const L=(list||[]).map(([k,v])=>[UP.find(u=>u.id===k),v]).filter(x=>x[0]),cnt={};
   for(const [u,v] of L){const c=UCOL[u.id];if(UCN[c])cnt[c]=(cnt[c]||0)+v}
-  $('cwSum').innerHTML=Object.keys(cnt).map(c=>`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}</b>${cnt[c]}枚</span>`).join('')+(L.length?`<span>合計 ${L.reduce((a,x)=>a+x[1],0)}枚</span>`:'');
+  $('cwSum').innerHTML=Object.keys(cnt).map(c=>`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}</b>${cnt[c]}枚</span>`).join('')+(L.length?`<span>合計 ${L.reduce((a,x)=>a+x[1],0)}枚</span>`:'')+(live?cbHTML().replace('pkPl cbL','cbL'):'');
   $('cwL').innerHTML=L.length?L.map(([u,v])=>{const C=ucol(u),m=u.max||1;return `<div class="pc${u.rare?' rare':''}"${C?` style="--cc:${C[1]}"`:''}><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb">${C?`<i class="cl">${C[0]}</i>`:''}<i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}<span class="pcLv"><b>Lv${v}</b>${v>=m?'<i>MAX</i>':` <s>/ ${m}</s>`}</span></span></div>`}).join(''):'<p>まだカードを取っていません</p>';
   $('cardsW').classList.remove('hide');$('cwL').scrollTop=0}
 function cardsClose(){$('cardsW').classList.add('hide')}
+/* same-colour bonus: 3 cards of one colour in a row raise that colour's bonus one step (max 3). Another colour starts the count again; steps already gained stay. Cards without a colour (gold) neither count nor break the run */
+const CB={R:[0,.05,.10,.15],Y:[0,.10,.20,.30],B:[0,.05,.10,.15],G:[0,.05,.10,.15],P:[0,.10,.15,.20]},
+  CBT={R:n=>`威力+${n}%`,Y:n=>`リロード-${n}%`,B:n=>`受けるダメージ-${n}%`,G:n=>`移動速度+${n}%`,P:n=>`アビリティのリキャスト-${n}%`};
+const cbTxt=(c,l)=>CBT[c](Math.round(CB[c][l]*100));
+function cbPick(u){const c=UCOL[u.id];if(!CB[c])return;if(U.cs===c)U.csn++;else{U.cs=c;U.csn=1}
+  const l0=U.cb[c]||0;if(U.csn<3||l0>=3)return;U.csn=0;const l=l0+1,a=CB[c][l0],b=CB[c][l];U.cb[c]=l;
+  if(c==='R')U.pw=(U.pw||1)*(1+b)/(1+a);else if(c==='G')U.spd*=(1+b)/(1+a);else if(c==='Y')U.rl*=(1-b)/(1-a);else if(c==='B')U.taken*=(1-b)/(1-a);else if(c==='P')U.cd*=(1-b)/(1-a);
+  banner(`${UCN[c][0]}ボーナス ${l}段`);toast(cbTxt(c,l))}
+/* the run of one colour and the steps gained, for the pick screen and the card list */
+function cbHTML(){const ks=Object.keys(CB).filter(c=>U.cb&&U.cb[c]);let h='';
+  if(U.cs&&U.csn>0&&CB[U.cs]&&(U.cb[U.cs]||0)<3)h+=`<span style="--cc:${UCN[U.cs][1]}"><em>連続</em><b>${UCN[U.cs][0]}</b>${U.csn}/3</span>`;
+  for(const c of ks)h+=`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}ボーナス${U.cb[c]}段</b>${cbTxt(c,U.cb[c])}</span>`;
+  return h?'<span class="pkPl cbL">'+h+'</span>':''}
 /* the cards taken so far, one small square per level, grouped by colour */function pkPal(){const o={};for(const k in PK){const c=UCOL[k];if(c)o[c]=(o[c]||0)+PK[k]}const ks=Object.keys(UCN).filter(c=>o[c]);if(!ks.length)return'';return '<span class="pkPl"><em>装着中</em>'+ks.map(c=>`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}</b>${'<u></u>'.repeat(o[c])}</span>`).join('')+'</span>'}
 function pcLv(u){const c=PK[u.id]||0,m=u.max||2,n=c+1;let pips='';for(let i=1;i<=m;i++)pips+=`<u class="${i<=c?'h':i===n?'n':''}"></u>`;
   return `<span class="pcLv">${c?`Lv${c} <s>→</s> <b>Lv${n}</b>`:`<b>NEW</b> Lv1`}${n>=m?'<i>MAX</i>':''}<span class="pp">${pips}</span></span>`}
@@ -8986,7 +8999,7 @@ function pickShow(ch){pkCh=ch;
   $('pkC').innerHTML=ch.map(u=>{const C=ucol(u);return `<button class="pc${u.rare?' rare':''}" data-id="${u.id}"${C?` style="--cc:${C[1]}"`:''}><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb">${C?`<i class="cl">${C[0]}</i>`:''}<i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}${pcLv(u)}</span></button>`}).join('');
   const r=$('pkR');if(r){r.textContent='引き直し（残り'+pkRR+'）';r.disabled=pkRR<=0}pkTitle();
   const k=$('pkS');if(k){k.textContent='スキップ（残り'+pkSK+'）';k.classList.toggle('hide',pkN>1||pkBon||pkRare);k.disabled=pkSK<=0}}
-function pkTitle(m){$('pkT').innerHTML=pkPal()+(pkRare?'<small>PRIORITY SUPPLY</small>母艦より特別補給便':'<small>SUPPLY DROP</small>母艦より補給物資')+' ― '+(m?'あと1つ選んで装着':pkN>1?pkN+'つ選んで装着':'1つ選んで装着')}
+function pkTitle(m){$('pkT').innerHTML=pkPal()+cbHTML()+(pkRare?'<small>PRIORITY SUPPLY</small>母艦より特別補給便':'<small>SUPPLY DROP</small>母艦より補給物資')+' ― '+(m?'あと1つ選んで装着':pkN>1?pkN+'つ選んで装着':'1つ選んで装着')}
 function openPick(rare,cb){
   const ch=pickDraw(rare);
   if(!ch.length){cb();return}
@@ -8996,7 +9009,7 @@ function openPick(rare,cb){
 }
 $('pkR').addEventListener('click',e=>{e.stopPropagation();if(state!=='pick'||pkRR<=0)return;const ex=pkCh.map(u=>u.id);let ch=pickDraw(pkRare,ex);if(ch.length<3){/* too few others left: keep some of the shown ones */const more=pickDraw(pkRare).filter(u=>!ch.includes(u));while(ch.length<3&&more.length)ch.push(more.shift())}if(!ch.length)return;pkRR--;play('uiOk',{v:.55});pickShow(ch)});
 $('pkS').addEventListener('click',e=>{e.stopPropagation();if(state!=='pick'||pkSK<=0||pkN>1||pkRare||pkBon)return;pkSK--;pkBon=true;pickClose()});
-$('pkC').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||state!=='pick')return;const u=UP.find(x=>x.id===b.dataset.id);PK[u.id]=(PK[u.id]||0)+1;u.f();
+$('pkC').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||state!=='pick')return;const u=UP.find(x=>x.id===b.dataset.id);PK[u.id]=(PK[u.id]||0)+1;u.f();cbPick(u);
   /* a bonus pick (after a skip): stay open for the second card if any other shown card can still be taken */if(pkN>1){pkN--;b.classList.add('got');const left=pkCh.filter(x=>x!==u&&!$('pkC').querySelector('.pc.got[data-id="'+x.id+'"]')&&(!x.ok||x.ok())&&(PK[x.id]||0)<(x.max||2));pkCh=pkCh.filter(x=>x!==u);if(left.length){play('uiOk',{v:.55});pkTitle(1);return}}pickClose()});
 function pickClose(){$('pick').classList.add('hide');play('uiOk',{v:.55});state='play';if(matchMedia('(pointer:fine)').matches){try{const pr=cv.requestPointerLock();if(pr&&pr.catch)pr.catch(()=>{})}catch(err){}}const cb=pickCb;pickCb=null;if(cb)cb()}
 const RLS={
@@ -10738,7 +10751,7 @@ function loop(t){
   else if(state==='drop'){updateDrop(dt);hudUpdate()}
   else if(state==='rec'){updateRec(dt)}
   else if(state==='intro'){introTick(dt);hudUpdate()}
-  else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;ovCardsSet(Object.entries(PK));$('upl').innerHTML=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>{const C=UCN[UCOL[k]];return `<span${C?` style="color:${C[1]}"`:''}>${esc(UP.find(u=>u.id===k).n)}</span> Lv${v}`}).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
+  else if(state==='dead'){overT-=dt;for(const b of eb)if(b.on)b.m.position.addScaledVector(b.v,dt);if(overT<=0){state='over';const cN=P.runCoreN||0;coreCash();$('over').querySelector('h2').innerHTML=`機体大破<small>${esc(P.hb||'敵の攻撃')}で大破</small>`;ovCardsSet(Object.entries(PK),1);$('upl').innerHTML=Object.keys(PK).length?'取得した強化：'+Object.entries(PK).map(([k,v])=>{const C=UCN[UCOL[k]];return `<span${C?` style="color:${C[1]}"`:''}>${esc(UP.find(u=>u.id===k).n)}</span> Lv${v}`}).join('、'):'';$('res').innerHTML=`<span class="dc">${TUT||TEST?stageLabel():mapName(MAP)+' ― '+stageLabel()+' まで到達'}</span><span class="bx"><span class="tl">TIME</span><b>${fmtT(RUN.t,1)}</b></span><span class="bx"><span class="tl">SCORE</span><b>${score.toLocaleString()}</b></span><span class="meta">${cN?`<span class="bt">コア ${cN}個 → スクラップに換えました</span>`:''}<span class="scrapIn">${SCRI}+${(P.runScrap||0).toLocaleString()}<small>（所持 ${SCRAP.toLocaleString()}）</small></span></span>`;$('res').insertAdjacentHTML('beforeend',`<span class="otip"><b>TIPS</b>${tipFor(P.hb)}</span>`);$('over').classList.remove('win');$('over').classList.remove('hide');$('hud').classList.add('hide');$('ctl').classList.add('hide');try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}showRunMech(histAdd(false))}}
   updateShip(dt);flingTick(sdt);brkTick(sdt);gooTick(sdt);updateZaps(sdt);updateCasings(sdt);updateProps(sdt);if(state==='play'||state==='drop')updateScraps(sdt);
   fx(sdt);camUpdate(dt);weatherTick(dt);hlTick();hhTagTick();mechStencil();vlTick();rpTick(dt);crwTick();msiFlush();bulFlush();imCull();if(RIP)ripRender(dt);else R.render(scene,cam);pinProgs();
 }
