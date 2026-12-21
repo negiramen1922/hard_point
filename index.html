@@ -4774,7 +4774,7 @@ function bossGates(e,types){const p=e.m.position,r=mkRng(seedOf('bg',stage,++bmN
     openPortal(freeSpot(x,z,6,r),types.filter((_,j)=>j%n===i))}}
 function introGates(e){if(!RUN.bInit)return;if(e.kind==='naglfar'){RUN.bInit=null;RUN.callT=RUN.t;toSpawn.push('drifa','flyer');sqT=24;return}bossGates(e,RUN.bInit);RUN.bInit=null;RUN.callT=RUN.t}
 /* BRYNJA's calls (the user, 2026-12-20): no Draugr (shooters); BOMBERs with MEGATONs and a JUGGERNAUT instead */
-function dc2Call(init){const o=[];for(let i=0;i<(init?5:4);i++)o.push('drone');o.push('brokkr','brokkr','brokkr^');if(!init)o.push('hound');return o}
+function dc2Call(init){const o=[];for(let i=0;i<(init?5:4);i++)o.push('drone');o.push('brokkr','brokkr','brokkr^');/* no STALKER any more (the user, 2026-12-21: one alone means nothing) */return o}
 function bossCallTry(e){if(e.call||!arenaBoss||phase!=='boss'||MAP==='harbor')return false;if(RUN.t-(RUN.callT??-99)<14||bossMinions()>=6+stage*2)return false;e.call={t:0};RUN.callT=RUN.t;return true}
 /* CHANCE and DANGER, for every boss. A chance is the opening to pile damage on (the boss is stunned or open; x1.5 damage while it lasts,
    unless the boss already has its own multiplier there: 2 = announce only). A danger is the attack to fear most, flagged as it winds up */
