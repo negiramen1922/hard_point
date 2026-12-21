@@ -437,6 +437,7 @@ python3 -m http.server 8000
 | 2026-12-20 | 瓦礫玉の大きさ：`spawn` は出現時に 0.05倍から大きくする（`mat>0` の間）。`mat=0` にする玉は `btBallThrow` で `scale=1` にする。BRYNJA の手下は `dc2Call`（BOMBER＋MEGATON×2＋JUGGERNAUT `brokkr^`、増援には STALKER 1体。Draugr なし） |
 | 2026-12-20 | BRYNJA の瓦礫玉の軽量化（`makeBtBall`）：玉1個ごとに作っていた箱9個の図形と素材2つを1回だけ作って使い回す（`BTB`。箱は面が平らなので `flatShading` を外しても見た目は同じ）。岩の素材は玉ごとに `rkMat.clone()`（大型イワハキの岩と光り方を分ける）にして `btBallPop` で片付ける。計測：玉3個を3回投げて消すと、図形が 142→242 と増え続けていたのが 142→170 で止まる。プログラム数は 53 のまま（PC・スマホ横） |
 | 2026-12-21 | BRYNJA の増援（`dc2Call`）から `hound`（STALKER）1体をなくす（2回目以降の呼び出し：drone×4・brokkr×2・brokkr^×1） |
+| 2026-12-21 | BRYNJA・DEAD CITY 2 の不具合修正：`aoe` も正面の盾（向きの内積 >0.5、ひっくり返り中は除く）で止める／ボス撃破の一掃（`wipe`）で `btball` も `kill` を通す／記録（`bestKey`・`starKey`・`rg_clr`・`difKey`・`btKey`・結果のマップ名）を `RMAP()` で／記録の区間は勝ったときの最後だけ BOSS／`sortie` で TUT・TEST なら `DC2=0`／`btAim` は追いの超高速（`e.sup`）でなければ `c2=0`、セリフも `e.sup` で分ける |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
