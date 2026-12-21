@@ -437,6 +437,7 @@ python3 -m http.server 8000
 | 2026-12-20 | 瓦礫玉の大きさ：`spawn` は出現時に 0.05倍から大きくする（`mat>0` の間）。`mat=0` にする玉は `btBallThrow` で `scale=1` にする。BRYNJA の手下は `dc2Call`（BOMBER＋MEGATON×2＋JUGGERNAUT `brokkr^`、増援には STALKER 1体。Draugr なし） |
 | 2026-12-20 | BRYNJA の瓦礫玉の軽量化（`makeBtBall`）：玉1個ごとに作っていた箱9個の図形と素材2つを1回だけ作って使い回す（`BTB`。箱は面が平らなので `flatShading` を外しても見た目は同じ）。岩の素材は玉ごとに `rkMat.clone()`（大型イワハキの岩と光り方を分ける）にして `btBallPop` で片付ける。計測：玉3個を3回投げて消すと、図形が 142→242 と増え続けていたのが 142→170 で止まる。プログラム数は 53 のまま（PC・スマホ横） |
 | 2026-12-21 | BRYNJA の増援（`dc2Call`）から `hound`（STALKER）1体をなくす（2回目以降の呼び出し：drone×4・brokkr×2・brokkr^×1） |
+| 2026-12-21 | DEAD CITY 3（テスト版だけ・`MAPS` の `deadcity3` `rel:false`）：`DC2=1`＋`DC3=1`。`ARENA=170`、`buildDC3`（9×9区画、真ん中5×5は `DC_GRID`、外は `dc3Cell`）。高い台6つ `DC3_DECK`（`dcDeck`：`blds` の箱＋`RAMPS` の坂2本、`DECKS`）。門 `DC3_GATE`。敵：`e.gy`（立っている床の高さ、`dc3Ground`：坂の横は壁・縁から落ちる）、`DC3_NAV` の近接ザコは `dc3Nav`（坂の下→上→屋上。道は 3m マス `NV` の距離場 `dc3Field`/`dc3Step`、8秒ごとに作り直し）。考えている間の `P.y` は敵の床からの高さ（`PYS`/`PYR`、下にいると 99＝届かない）。迫撃弾は屋上に落ちる（`to.y`）。コアは屋上に止まる。三角形は DEAD CITY 2 の約1.1倍（26万→36万／23万→34万、ヘッドレス）、プログラム数 53 のまま |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
