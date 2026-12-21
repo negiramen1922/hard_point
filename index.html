@@ -253,7 +253,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .pc[style*="--cc"]{border-top-color:var(--cc)}.pc .crate{border-color:color-mix(in srgb,var(--cc,#5a4430) 55%,#2a2018)}.pc[style*="--cc"] .crate::before{background:repeating-linear-gradient(135deg,var(--cc) 0 5px,#1a1410 5px 10px)}
 .pc i.cl{color:#1a1410;background:var(--cc);border-color:var(--cc);margin-right:5px}
 .pkPl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 12px;margin:0 0 6px;font:700 11px "Zen Kaku Gothic New";color:var(--dim)}.pkPl em{font-style:normal}.pkPl span{display:inline-flex;align-items:center;gap:2px}.pkPl b{color:var(--cc);margin-right:3px}.pkPl u{display:inline-block;width:8px;height:8px;background:var(--cc);transform:skewX(-12deg)}
-.pkPl .cbL{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.cbL em{font-style:normal;color:var(--ink)}.cbL b{color:var(--cc)}#cwL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cwL .pc{cursor:default}#cwL .pc:active{transform:none}#cwL p{grid-column:1/-1;text-align:center;color:var(--dim);margin:18px 0}@media (max-width:560px){#cwL{grid-template-columns:1fr}}#cardsW .pk{background:#1f1812;border-top:3px solid var(--acc);padding:10px 14px;display:flex;flex-direction:column;max-height:100%;overflow:hidden}#cwL{overflow:auto;min-height:0;flex:1 1 auto;touch-action:pan-y;grid-auto-rows:max-content;align-content:start}#cardsW .pkr{margin-top:8px;flex:none}#cwX{min-width:140px}
+.pkPl .cbL{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.cbL em{font-style:normal;color:var(--ink)}.pkPl i.cbn{font:700 10px 'Chakra Petch';font-style:normal;color:var(--dim);margin-left:3px;padding:0;border:0}.cbL b{color:var(--cc)}#cwL{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#cwL .pc{cursor:default}#cwL .pc:active{transform:none}#cwL p{grid-column:1/-1;text-align:center;color:var(--dim);margin:18px 0}@media (max-width:560px){#cwL{grid-template-columns:1fr}}#cardsW .pk{background:#1f1812;border-top:3px solid var(--acc);padding:10px 14px;display:flex;flex-direction:column;max-height:100%;overflow:hidden}#cwL{overflow:auto;min-height:0;flex:1 1 auto;touch-action:pan-y;grid-auto-rows:max-content;align-content:start}#cardsW .pkr{margin-top:8px;flex:none}#cwX{min-width:140px}
 .upl{margin:0 0 14px;font-size:12px;color:var(--dim);line-height:1.6;max-height:30vh;overflow:auto}
 #over{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:rgba(10,7,5,.6)}
 .card{background:#1f1812;border-top:2px solid var(--acc);padding:22px;width:min(88vw,380px);text-align:center}
@@ -8620,7 +8620,7 @@ function laserTick(a,tgt,dt){const W=a.W;a.mz.getWorldPosition(tv);aimDir(tv,tgt
 function reloadAll(){for(const a of arms)startReload(a)}
 // ===== run upgrades (roguelite): pick 1 of 3 after each wave, rare picks after a boss =====
 let U={},PK={};
-function resetU(){U={hp:1,spd:1,cd:1,rl:1,mag:1,chain:0,vamp:0,taken:1,gR:1,gH:1,gK:1,gS:1,gBurn:0,aD:1,aBurst:0,aR:1,bL:1,bF:1,bW:1,mS:0,mT:1,mB:0,sRef:0,sCut:0,dash2:0,tackle:0,stomp:0,abMis:0,abBar:0,abTur:0,abOrb:0,cR:1,cA:1,cD:1,sD:1,sR:1,tC:0,tR:1,expl:0,twin:0,od:0,regen:0,phase:0,crit:0,wm:{},wr:{},rA:1,hsCd:1,sp:{},pl:{},rt:{},ae:{},abX:{},burnM:1,unfC:0,cs:'',csn:0,cb:{}};PK={}}
+function resetU(){U={hp:1,spd:1,cd:1,rl:1,mag:1,chain:0,vamp:0,taken:1,gR:1,gH:1,gK:1,gS:1,gBurn:0,aD:1,aBurst:0,aR:1,bL:1,bF:1,bW:1,mS:0,mT:1,mB:0,sRef:0,sCut:0,dash2:0,tackle:0,stomp:0,abMis:0,abBar:0,abTur:0,abOrb:0,cR:1,cA:1,cD:1,sD:1,sR:1,tC:0,tR:1,expl:0,twin:0,od:0,regen:0,phase:0,crit:0,wm:{},wr:{},rA:1,hsCd:1,sp:{},pl:{},rt:{},ae:{},abX:{},burnM:1,unfC:0,cb:{}};PK={}}
 /* 大型弾頭: the missile blast radius by the cards held (range only) */const MB_K=[1,1.4,1.8,2.2,2.5];
 const has=t=>arms.some(a=>a.t===t);
 // ===== implants (WIP): weapon groups + hexagon badge art =====
@@ -8979,20 +8979,20 @@ function cardsOpen(list,live){const L=(list||[]).map(([k,v])=>[UP.find(u=>u.id==
   $('cwL').innerHTML=L.length?L.map(([u,v])=>{const C=ucol(u),m=u.max||1;return `<div class="pc${u.rare?' rare':''}"${C?` style="--cc:${C[1]}"`:''}><span class="crate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${UPIC[u.id]||''}</svg></span><span class="pcb">${C?`<i class="cl">${C[0]}</i>`:''}<i class="${u.rare?'r':u.tag==='共通'?'c':''}">${u.tag}</i><b>${u.n}</b>${u.d}<span class="pcLv"><b>Lv${v}</b>${v>=m?'<i>MAX</i>':` <s>/ ${m}</s>`}</span></span></div>`}).join(''):'<p>まだカードを取っていません</p>';
   $('cardsW').classList.remove('hide');$('cwL').scrollTop=0}
 function cardsClose(){$('cardsW').classList.add('hide')}
-/* same-colour bonus: 3 cards of one colour in a row raise that colour's bonus one step (max 3). Another colour starts the count again; steps already gained stay. Cards without a colour (gold) neither count nor break the run */
+/* same-colour bonus: 4, 8 and 12 cards (levels) of one colour turn on that colour's bonus steps 1-3. Cards without a colour (gold) do not count */
 const CB={R:[0,.05,.10,.15],Y:[0,.10,.20,.30],B:[0,.05,.10,.15],G:[0,.05,.10,.15],P:[0,.10,.15,.20]},
   CBT={R:n=>`威力+${n}%`,Y:n=>`リロード-${n}%`,B:n=>`受けるダメージ-${n}%`,G:n=>`移動速度+${n}%`,P:n=>`アビリティのリキャスト-${n}%`};
 const cbTxt=(c,l)=>CBT[c](Math.round(CB[c][l]*100));
-function cbPick(u){const c=UCOL[u.id];if(!CB[c])return;if(U.cs===c)U.csn++;else{U.cs=c;U.csn=1}
-  const l0=U.cb[c]||0;if(U.csn<3||l0>=3)return;U.csn=0;const l=l0+1,a=CB[c][l0],b=CB[c][l];U.cb[c]=l;
+const cbN=c=>{let n=0;for(const k in PK)if(UCOL[k]===c)n+=PK[k];return n};
+function cbPick(u){const c=UCOL[u.id];if(!CB[c])return;
+  const l0=U.cb[c]||0,l=Math.min(3,Math.floor(cbN(c)/4));if(l<=l0)return;const a=CB[c][l0],b=CB[c][l];U.cb[c]=l;
   if(c==='R')U.pw=(U.pw||1)*(1+b)/(1+a);else if(c==='G')U.spd*=(1+b)/(1+a);else if(c==='Y')U.rl*=(1-b)/(1-a);else if(c==='B')U.taken*=(1-b)/(1-a);else if(c==='P')U.cd*=(1-b)/(1-a);
   banner(`${UCN[c][0]}ボーナス ${l}段`);toast(cbTxt(c,l))}
-/* the run of one colour and the steps gained, for the pick screen and the card list */
+/* the bonuses on now, for the pick screen and the card list */
 function cbHTML(){const ks=Object.keys(CB).filter(c=>U.cb&&U.cb[c]);let h='';
-  if(U.cs&&U.csn>0&&CB[U.cs]&&(U.cb[U.cs]||0)<3)h+=`<span style="--cc:${UCN[U.cs][1]}"><em>連続</em><b>${UCN[U.cs][0]}</b>${U.csn}/3</span>`;
-  for(const c of ks)h+=`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}ボーナス${U.cb[c]}段</b>${cbTxt(c,U.cb[c])}</span>`;
-  return h?'<span class="pkPl cbL">'+h+'</span>':''}
-/* the cards taken so far, one small square per level, grouped by colour */function pkPal(){const o={};for(const k in PK){const c=UCOL[k];if(c)o[c]=(o[c]||0)+PK[k]}const ks=Object.keys(UCN).filter(c=>o[c]);if(!ks.length)return'';return '<span class="pkPl"><em>装着中</em>'+ks.map(c=>`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}</b>${'<u></u>'.repeat(o[c])}</span>`).join('')+'</span>'}
+  for(const c of ks)h+=`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}${U.cb[c]}段</b>${cbTxt(c,U.cb[c])}</span>`;
+  return h?'<span class="pkPl cbL"><em>発動中ボーナス</em>'+h+'</span>':''}
+/* the cards taken so far, one small square per level, grouped by colour */function pkPal(){const o={};for(const k in PK){const c=UCOL[k];if(c)o[c]=(o[c]||0)+PK[k]}const ks=Object.keys(UCN).filter(c=>o[c]);if(!ks.length)return'';return '<span class="pkPl"><em>装着中</em>'+ks.map(c=>`<span style="--cc:${UCN[c][1]}"><b>${UCN[c][0]}</b>${'<u></u>'.repeat(o[c])}${CB[c]&&o[c]<12?`<i class="cbn">${o[c]}/${(Math.floor(o[c]/4)+1)*4}</i>`:''}</span>`).join('')+'</span>'}
 function pcLv(u){const c=PK[u.id]||0,m=u.max||2,n=c+1;let pips='';for(let i=1;i<=m;i++)pips+=`<u class="${i<=c?'h':i===n?'n':''}"></u>`;
   return `<span class="pcLv">${c?`Lv${c} <s>→</s> <b>Lv${n}</b>`:`<b>NEW</b> Lv1`}${n>=m?'<i>MAX</i>':''}<span class="pp">${pips}</span></span>`}
 function pickShow(ch){pkCh=ch;
