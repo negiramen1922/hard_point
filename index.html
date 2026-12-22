@@ -9874,10 +9874,17 @@ let MMC={on:1,w:'mg',s:'big'};try{Object.assign(MMC,JSON.parse(localStorage.getI
 let MMD=null;const _mp=new V(),_md=new V(),_mq=new V(),_mz=new V();
 function mmMk(){if(MMD)return MMD;const g=new THREE.Group(),body=new THREE.Group();g.add(body);
   ell(body,MK.paint,.52,.46,.5,0,0,0);ell(body,MK.dk,.4,.27,.2,0,.02,.36);for(const s of[-1,1]){box(.09,.17,.05,cyMat,s*.14,.04,.55,body);const e=cbox(.12,.42,.26,MK.acc,s*.4,.42,-.05,body,.03);e.rotation.z=-s*.35;cbox(.16,.14,.5,MK.gm,s*.58,-.08,-.02,body,.04)}
-  cyl(.09,.34,MK.dk,0,-.42,.3,body,'z');const mz=new THREE.Object3D();mz.position.set(0,-.42,.52);body.add(mz);
+  /* her weapon under the chin: one look for each (mmGun shows the one fitted and moves the muzzle to its tip) */const gw={},G=k=>{const q=new THREE.Group();q.position.y=-.46;q.scale.setScalar(1.5);q.visible=false;body.add(q);gw[k]=q;return q};
+  {const q=G('mg');cbox(.17,.15,.22,MK.gm,0,0,.2,q,.03);for(let k=0;k<3;k++){const a=k*Math.PI*2/3;cyl(.026,.36,MK.dk,Math.cos(a)*.05,Math.sin(a)*.05,.44,q,'z')}cyl(.075,.03,MK.acc,0,0,.5,q,'z')}
+  {const q=G('sg');cbox(.3,.16,.2,MK.gm,0,0,.2,q,.03);for(const x of[-.075,.075])cyl(.068,.26,MK.dk,x,0,.38,q,'z');box(.32,.05,.06,MK.acc,0,.07,.44,q)}
+  {const q=G('lz');cbox(.14,.14,.26,MK.gm,0,0,.18,q,.03);cyl(.045,.46,MK.dk,0,0,.48,q,'z');for(const z of[.5,.64])cyl(.085,.035,cyMat,0,0,z,q,'z');for(const s of[-1,1])box(.02,.12,.18,MK.acc,s*.08,.02,.3,q)}
+  {const q=G('ms');cbox(.36,.2,.3,MK.gm,0,0,.22,q,.04);for(const x of[-.09,.09]){cyl(.065,.04,MK.dk,x,0,.38,q,'z');ell(q,MK.acc,.05,.05,.05,x,0,.37)}}
+  const mz=new THREE.Object3D();mz.position.set(0,-.42,.52);body.add(mz);
   const jet=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,6,20),cyMat);jet.rotation.x=Math.PI/2;jet.position.y=-.5;body.add(jet);
   const mk=(c,o)=>{const m=new THREE.Mesh(cylG,new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}));m.visible=false;m.frustumCulled=false;scene.add(m);return m},lb=[mk(0xff5a28,.55),mk(0xffe0b0,.9)];
-  g.visible=false;scene.add(g);MMD={g,body,mz,jet,lb,cd:1,sk:3,tg:null,tT:0,big:[],heal:0,healN:0,skN:0,sayT:-99};return MMD}
+  g.visible=false;scene.add(g);MMD={gw,gn:null,g,body,mz,jet,lb,cd:1,sk:3,tg:null,tT:0,big:[],heal:0,healN:0,skN:0,sayT:-99};return MMD}
+const MM_MZ={mg:.96,sg:.78,lz:1.02,ms:.63};/* the tips, at 1.5x */
+function mmGun(){const D=mmMk();if(D.gn===MMC.w)return;D.gn=MMC.w;for(const k in D.gw)D.gw[k].visible=k===MMC.w;D.mz.position.set(0,-.46,MM_MZ[MMC.w]||.78);mmThU=''}
 function mmReset(){const D=mmMk();D.cd=1;D.sk=Math.min(5,MM_S[MMC.s].cd);D.tg=null;D.tT=0;D.heal=D.healN=D.skN=0;D.b2=D.sy=D.t2=null;D.pop=0;D.fT=-9;D.sayT=-99;P.mmT=P.mmH=0;D.g.position.set(P.pos.x,P.y+hipY+4,P.pos.z)}
 /* small ones only: not the big ones, the sleeping, the ones underground or things thrown about */
 const mmSmall=e=>!(e.oo||e.hid||e.mat>0||e.zz||e.hp<=0||e.type==='boss'||e.type==='nest'||e.type==='tentacle'||e.type==='fjcry'||e.type==='oosac'||e.type==='btball');
@@ -9919,7 +9926,7 @@ function mmTick(dt){const D=MMD;if(P.mmT>0){P.mmT-=dt;if(P.mmT<=0){P.mmH=0;if(D)
       else{const f0=curFo,l0=curLife,b0=curBl;curFo=null;curBl=0;curLife=MMC.w==='sg'?.3:.7;for(let k=0;k<(W.pel||1);k++){_md.copy(_mq).sub(_mz).normalize();const b=fireBullet(_mz,_md,W.pel?.1:.02,W.pel?95:110,W.dmg*pw,W.pel?.5:.6);b.am='AP'}const e2=D.t2;if(e2&&e2!==tg&&e2.hp>0&&enemies.includes(e2)){_md.copy(e2.m.position).sub(_mz).normalize();const b=fireBullet(_mz,_md,.02,110,W.dmg*(U.mmP||1),.6);b.am='AP'}curFo=f0;curLife=l0;curBl=b0;SFX.gun(MMC.w==='sg'?'shot':'turret')}}}
   D.lb[0].visible=D.lb[1].visible=beam;mmSkill(dt)}
 /* shown only in a sortie (every frame, whatever the state): never in the hangar, the menus or before the machine has landed */
-function mmShow(){/* the hangar: it floats in front of the machine, on the right, clear of the cards, and always faces the camera */if(state==='menu'&&MM_SHOWN()&&!$('menu').classList.contains('hh')&&!LGED&&mech&&mech.visible){const D=mmMk();D.g.visible=!!MMC.on;{const c=Math.cos(menuYaw),q=Math.sin(menuYaw);D.g.position.set(c*2.7+q*1.6,1.9+Math.sin(now*1.6)*.14,-q*2.7+c*1.6);D.g.rotation.y=menuYaw-.3}D.body.rotation.set(0,0,0);D.jet.scale.setScalar(1+Math.sin(now*18)*.08);D.lb[0].visible=D.lb[1].visible=false;$('mmH').classList.add('hide');return}
+function mmShow(){if(MMD&&MMD.gn!==MMC.w)mmGun();/* the hangar: it floats in front of the machine, on the right, clear of the cards, and always faces the camera */if(state==='menu'&&MM_SHOWN()&&!$('menu').classList.contains('hh')&&!LGED&&mech&&mech.visible){const D=mmMk();D.g.visible=!!MMC.on;{const c=Math.cos(menuYaw),q=Math.sin(menuYaw);D.g.position.set(c*2.7+q*1.6,1.9+Math.sin(now*1.6)*.14,-q*2.7+c*1.6);D.g.rotation.y=menuYaw-.3}D.body.rotation.set(0,0,0);D.jet.scale.setScalar(1+Math.sin(now*18)*.08);D.lb[0].visible=D.lb[1].visible=false;$('mmH').classList.add('hide');return}
   const on=!!MMD&&MM_ON()&&(state==='play'||state==='pause'||state==='trans'||state==='intro')&&!!mech&&mech.visible,h=$('mmH');if(MMD){MMD.g.visible=on;if(!on||state!=='play')MMD.lb[0].visible=MMD.lb[1].visible=false}
   h.classList.toggle('hide',!on);if(!on)return;const S=MM_S[MMC.s],D=MMD;$('mmB').style.width=(100*(1-D.sk/mmCd())).toFixed(0)+'%';stx($('mmT'),P.mmT>0?`シールド ${fmt(P.mmH)}`:S.n+(D.sk>0?' '+Math.ceil(D.sk):' OK'));h.classList.toggle('rdy',!(D.sk>0))}
 /* the pause menu's trial panel */
@@ -9935,7 +9942,7 @@ const MM_SHOWN=()=>!(WIP.mimi&&!window.HP_TEST),MM_D={
   fix:['heal','HPが半分より下のとき、少しずつ直す。HP半分まで',S=>`最大HPの${+(S.pct*100).toFixed(1)}%　${S.cd}秒ごと`]};
 const mmIc=k=>`<svg viewBox="0 0 24 24" fill="currentColor">${k==='heal'?'<path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/>':WSIL[k]||''}</svg>`;
 let DRK=null,DRP=null,mmThU='';const drOn=()=>!$('drW').classList.contains('hide');
-function mmTh(){if(mmThU)return mmThU;try{if(!thR)thInit();const D=mmMk(),g=D.g,v=g.visible,q=g.position.clone(),y=g.rotation.y;g.visible=true;g.position.set(0,0,0);g.rotation.y=0;D.body.rotation.set(0,0,0);thS.add(g);mmThU=thShot(g,new V(.7,.25,1),1.05);scene.add(g);g.visible=v;g.position.copy(q);g.rotation.y=y}catch(e){}return mmThU}
+function mmTh(){if(mmThU)return mmThU;try{if(!thR)thInit();mmGun();const D=mmMk(),g=D.g,v=g.visible,q=g.position.clone(),y=g.rotation.y;g.visible=true;g.position.set(0,0,0);g.rotation.y=0;D.body.rotation.set(0,0,0);thS.add(g);mmThU=thShot(g,new V(.7,.25,1),1.05);scene.add(g);g.visible=v;g.position.copy(q);g.rotation.y=y}catch(e){}return mmThU}
 /* the card on the hangar's top row (body, drive, drone) */
 const mmCard=()=>MM_SHOWN()?card('D','ドローン','ミミ',`<img src="${mmTh()}" alt="">`,0,MMC.on?'':'<em class="cT">オフ</em>'):'';
 function drOpen(){DRK=DRP=null;$('drW').classList.remove('hide');$('menu').classList.add('shO');menuFocus='D';drDraw()}
@@ -9944,7 +9951,7 @@ function drDraw(){const T={w:MM_W,s:MM_S};$('drS').innerHTML=[['w','武装'],['s
   if(!DRK){$('drO').innerHTML=$('drB').innerHTML='';return}
   $('drO').innerHTML=Object.keys(T[DRK]).map(id=>{const e=MMC[DRK]===id;return `<button class="dro${e?' eq':''}${DRP===id?' on':''}" data-dv="${id}"><i>${e?'✓ 装備中':'所持'}</i>${mmIc(MM_D[id][0])}<b>${T[DRK][id].n}</b></button>`}).join('');
   const e=MMC[DRK]===DRP&&MMC.on;$('drB').innerHTML=`<p>${MM_D[DRP][1]}<b>${MM_D[DRP][2](T[DRK][DRP])}</b></p><button id="drE"${e?' disabled':''}>${e?'装備中':'装備'}</button>`}
-function mmSave(){try{localStorage.setItem('rg_mimi',JSON.stringify(MMC))}catch(_){}}
+function mmSave(){try{localStorage.setItem('rg_mimi',JSON.stringify(MMC))}catch(_){}if(MMD)mmGun()}
 $('drW').addEventListener('click',e=>{const a=e.target.closest('[data-dk]'),b=e.target.closest('[data-dv]');
   if(a){const k=a.dataset.dk;DRK=DRK===k?null:k;DRP=DRK?MMC[k]:null;play('ui',{v:.4})}else if(b){DRP=b.dataset.dv;play('ui',{v:.4})}
   else if(e.target.closest('#drE')){MMC[DRK]=DRP;MMC.on=1;mmSave();play('uiOpen',{v:.5});renderMenu()}else return;drDraw()});
