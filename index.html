@@ -4699,13 +4699,17 @@ function edfSetup(){const r=mkRng(seedOf('edf',stage,wave)),n=Math.ceil(DCQ.leng
 function edfGates(){const o={},sn=v=>DCR(Math.round((v-23.5)/40)),L=ARENA-20;for(const k of DC_GO){const g=DC_GATE[k],l=Math.hypot(g[0],g[1]);let x=P.pos.x+g[0]/l*72,z=P.pos.z+g[1]/l*72;const d=Math.hypot(x,z);if(d>L){x*=L/d;z*=L/d}o[k]=[sn(x),sn(z)]}return o}
 function edfWake(g){for(const e of enemies)if(e.zz===g)e.zz=0}
 function edfAwake(){let n=0;for(const e of enemies)if(!e.zz&&e.type!=='oosac')n++;return n+portals.reduce((a,q)=>a+q.types.length,0)}
-/* 殲滅: nests (test build, WIP.edf; the user 2026-12-22: groups lying in the city were too weak and the city too wide).
-   Each part (1-1..1-3) puts NEST_N nests at crossroads 55 m or more from the machine, spread apart; the nearest wakes first.
-   An awake nest sends a squad of the part's list (its third of it, round and round) every NEST_T s while fewer than NEST_CAP enemies are up
-   (オオモノ: at most 2 at a time, with the WARNING). The next nest wakes when one is destroyed or NEST_WAKE s after the last woke.
-   A sleeping nest takes no damage. All nests down = the small ones left fall; the part ends when the rest are beaten.
-   Look: rocks, a glowing core, a red ring and a light pillar (stand-in made of what the game already has; a model comes later) */
-/* how many: 3 at 1-1 and 1-2, one more at the third part and one more each stage (the user 2026-12-22: more in the later waves), up to 6 */const NEST_NF=()=>Math.min(6,2+stage+(sub>=3?1:0)),/* angry hives: each one destroyed makes the rest send squads faster (15 -> 10.8 -> 7.8 s ..., not under 5; the user 2026-12-22) */NEST_TF=()=>Math.max(5,NEST_T*Math.pow(.72,NEST.k||0)),NEST_K=1.8,NEST_HP=3000,NEST_T=15,NEST_CAP=34,NEST_WAKE=60;let NEST={on:0,L:[],wT:0,say:0},NEST_RM=null,nestCoreG=null,nestRingG=null;
+/* 殲滅: hives (test build, WIP.edf; the user 2026-12-22: groups lying in the city were too weak and the city too wide).
+   Each part (1-1..1-3) puts NEST_NF() hives at crossroads 55 m or more from the machine, spread apart; the nearest wakes first.
+   Sizes: the first to wake is small, the last large, the rest medium (HP x0.7 / x1 / x1.4, body x0.8 / x1 / x1.25).
+   Small ones: a loop of three beats like a shift of a wave game (light, middle, heavy; NEST_TF() s apart, 15 s, shorter as hives fall),
+   out of the awake hives in turn; each round of three is 25% bigger; at most NEST_CAP up at once; the part sends NEST_MAX x its table and no more.
+   オオモノ: each hive sends its own when it wakes and when its HP falls to half (small 1, medium 1, large 2; HARD +1 for medium / large,
+   NIGHTMARE +1 for all), kinds from the stage's table in turn; past betaCap() at once they wait (FIFO) and come out of an awake hive later.
+   The next hive wakes when one is destroyed or NEST_WAKE s after the last woke. A sleeping hive takes no damage.
+   All hives down = the small ones left fall; the part ends when the rest are beaten. Look: rocks, a glowing core, a red ring and a light pillar (stand-in) */
+/* how many: 3 at 1-1 and 1-2, one more at the third part and one more each stage (the user 2026-12-22: more in the later waves), up to 6 */const NEST_NF=()=>Math.min(6,2+stage+(sub>=3?1:0)),/* angry hives: each one destroyed shortens the beat (15 -> 10.8 -> 7.8 s ..., not under 5; the user 2026-12-22) */NEST_TF=()=>Math.max(5,NEST_T*Math.pow(.72,NEST.k||0)),NEST_K=1.8,NEST_HP=3000,NEST_T=15,NEST_CAP=34,NEST_WAKE=60,NEST_MAX=1.5,
+  NEST_SZ=[['小型',.7,.8,1],['中型',1,1,1],['大型',1.4,1.25,2]],NEST_STR={hound:1,flyer:1,mortar:1,guard:1,sniper:1,brokkr:1};let NEST={on:0,L:[],wT:0,say:0},NEST_RM=null,nestCoreG=null,nestRingG=null;
 function makeNest(mt){if(!NEST_RM)NEST_RM=new THREE.MeshLambertMaterial({color:0x4a3442});rkRock();const root=new THREE.Group();
   for(let k=0;k<5;k++){const a=k/5*TAU+.4,m=new THREE.Mesh(rkGeo,NEST_RM),s=.42+.12*Math.sin(k*2.3);m.scale.set(s,s*(.9+.3*Math.cos(k)),s);m.position.set(Math.cos(a)*2.6,-1.8,Math.sin(a)*2.6);m.rotation.set(k,k*2,0);root.add(m)}
   mt.color.setHex(0x5a1020);const c=new THREE.Mesh(nestCoreG||(nestCoreG=new THREE.SphereGeometry(1.8,20,14)),mt);c.position.y=.8;root.add(c);
@@ -4715,28 +4719,36 @@ function makeNest(mt){if(!NEST_RM)NEST_RM=new THREE.MeshLambertMaterial({color:0
   const L=new VLight(0xff4a2a,0,40);L.position.y=1.6;root.add(L);/* 1.8x: a landmark seen down the street */for(const o of root.children)if(o!==pl){o.scale.multiplyScalar(NEST_K);o.position.multiplyScalar(NEST_K)}return{root,legs:[],cy:2.4*NEST_K,s:1,mt,ex:{ring,pl,L}}}
 function nestAwake(){let n=0;for(const e of enemies)if(e.type!=='nest'&&e.type!=='oosac'&&e.type!=='btball'&&e.type!=='fjcry')n++;return n+portals.reduce((a,q)=>a+q.types.length,0)}
 function nestOO(){let n=0;for(const e of enemies)if(e.oo)n++;for(const q of portals)for(const t of q.types)if(t.endsWith('*'))n++;return n}
-function nestSetup(){const NEST_N=NEST_NF(),r=mkRng(seedOf('nest',stage,wave)),dk=Array.from({length:NEST_N},()=>[]);DCQ.forEach((q,i)=>dk[i%NEST_N].push(q.types.slice()));for(const d of dk)if(!d.length)d.push(DCQ[0].types.slice());DCQ=null;toSpawn=[];
+function nestSetup(){const NEST_N=NEST_NF(),r=mkRng(seedOf('nest',stage,wave)),sq=DCQ.map(q=>q.types.filter(t=>!t.endsWith('*'))).filter(q=>q.length),sc=q=>q.reduce((a,t)=>a+(NEST_STR[t.replace(/[!^]$/,'')]||0),0)*100+q.length;
+  /* the three beats: the part's squads from the lightest to the heaviest, cut in three */sq.sort((a,b)=>sc(a)-sc(b));const T3=[[],[],[]];sq.forEach((q,i)=>T3[Math.min(2,Math.floor(i*3/sq.length))].push(q));for(let i=0;i<3;i++)if(!T3[i].length)T3[i]=T3[i-1]&&T3[i-1].length?T3[i-1]:[sq[0]||['drone']];
+  /* オオモノ kinds: the whole stage's table (1-1 has none of its own) */const oo=[];for(let b=1;b<=3;b++)for(const q of dcWave(stage,b)||[])for(const t of q.types)if(t.endsWith('*')&&!oo.includes(t))oo.push(t);
+  Object.assign(NEST,{T3,bi:0,bt:3,hi:0,sent:0,max:Math.round(sq.reduce((a,q)=>a+q.length,0)*NEST_MAX),dry:0,ooP:oo,oi:0,hold:[]});DCQ=null;toSpawn=[];
   let S=[];if(MAP==='deadcity'){for(let i=-6;i<=5;i++)for(let j=-6;j<=5;j++){const x=DCR(i),z=DCR(j);if(Math.hypot(x,z)<ARENA-22)S.push([x,z])}}else for(let k=0;k<40;k++){const a=r()*TAU,d=40+r()*(ARENA-60);S.push([Math.cos(a)*d,Math.sin(a)*d])}
   S=S.filter(c=>Math.hypot(c[0]-P.pos.x,c[1]-P.pos.z)>=55);const pick=[];
   for(let n=0;n<NEST_N&&S.length;n++){let b=null,bs=-1;/* the first one to wake: 55-85 m off (no long walk to start) */const S1=n?S:S.filter(c=>Math.hypot(c[0]-P.pos.x,c[1]-P.pos.z)<85);for(const c of S1.length?S1:S){let md=999;for(const q of pick)md=Math.min(md,Math.hypot(c[0]-q[0],c[1]-q[1]));const sc=Math.min(md,90)+r()*25;if(sc>bs){bs=sc;b=c}}pick.push(b);S=S.filter(c=>c!==b)}
   pick.sort((a,b)=>Math.hypot(a[0]-P.pos.x,a[1]-P.pos.z)-Math.hypot(b[0]-P.pos.x,b[1]-P.pos.z));NEST.L=[];NEST.wT=0;NEST.on=1;NEST.k=0;
-  pick.forEach((c,i)=>{const v=freeSpot(c[0],c[1],6,r);spawn('nest',v);const e=enemies[enemies.length-1];e.mat=0;e.m.scale.setScalar(1);e.px=v.x;e.pz=v.z;e.act=0;e.deck=dk[i];e.di=0;e.nt=3;NEST.L.push(e)});
+  pick.forEach((c,i)=>{const v=freeSpot(c[0],c[1],6,r);spawn('nest',v);const e=enemies[enemies.length-1],Z=NEST_SZ[i===0?0:i===pick.length-1?2:1];e.mat=0;e.szI=NEST_SZ.indexOf(Z);e.nm=Z[0]+'ハイブ';e.sz=Z[2];e.m.scale.setScalar(Z[2]);e.y*=Z[2];e.m.position.y=e.y;e.r*=Z[2];e.hp=e.max=Math.round(e.max*Z[1]);e.px=v.x;e.pz=v.z;e.act=0;NEST.L.push(e)});
   nestWake();sqT=0;if(!NEST.say){NEST.say=1;setTimeout(()=>mimi('ハイブを全部壊すとクリアです。目覚めたハイブは敵を出し続けます'),4000)}return true}
-function nestWake(){const e=NEST.L.find(o=>!o.act&&enemies.includes(o));if(!e)return;e.act=1;e.nt=2.5;NEST.wT=0;e.ex.ring.visible=true;e.ex.pl.visible=true;SFX.warp(e.m.position);if(NEST.L.indexOf(e)>0)mimi('新しいハイブが目覚めました！')}
-function nestRun(dt){if(!WCD()){NEST.on=0;return}NEST.wT+=dt;let live=0,act=0;for(const o of NEST.L)if(enemies.includes(o)){live++;if(o.act)act++}if(!live){NEST.on=0;return}if(!act||NEST.wT>=NEST_WAKE)nestWake()}
+function nestWake(){const e=NEST.L.find(o=>!o.act&&enemies.includes(o));if(!e)return;e.act=1;NEST.wT=0;e.ex.ring.visible=true;e.ex.pl.visible=true;SFX.warp(e.m.position);if(NEST.L.indexOf(e)>0)mimi(`${e.nm}が目覚めました！`);nestOOev(e)}
+/* a hive's own オオモノ (on waking and at half HP) go into the queue; they come out while fewer than betaCap() are up */
+function nestOOev(e){if(!NEST.ooP.length)return;const n=NEST_SZ[e.szI][3]+(DIF>=2||DIF>=1&&e.szI>0?1:0);for(let k=0;k<n;k++)NEST.hold.push({t:NEST.ooP[NEST.oi++%NEST.ooP.length],h:e});nestOOrel()}
+function nestOOrel(){const out=[];while(NEST.hold.length&&nestOO()+out.length<betaCap()){const q=NEST.hold[0],h=enemies.includes(q.h)?q.h:NEST.L.find(o=>o.act&&enemies.includes(o));if(!h)break;NEST.hold.shift();const p=h.m.position,a=Math.atan2(P.pos.x-p.x,P.pos.z-p.z)+Math.PI+(rnd()-.5)*1.6,d=h.r+6;openPortal(freeSpot(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d,6,mkRng(seedOf('nestoo',stage,wave*100+NEST.oi+out.length))),[q.t],1);out.push(q.t)}if(out.length)bigWarn(out)}
+/* the beat: the next squad of the loop out of the next awake hive */
+function nestBeat(){const H=NEST.L.filter(o=>o.act&&enemies.includes(o));if(!H.length)return;const h=H[NEST.hi++%H.length],p=h.m.position,t=NEST.T3[NEST.bi%3],base=t[Math.floor(NEST.bi/3)%t.length],cy=Math.floor(NEST.bi/3);NEST.bi++;
+  let n=Math.round(base.length*Math.pow(1.25,cy));n=Math.min(n,NEST.max-NEST.sent);if(n<=0)return;const q=[];for(let k=0;k<n;k++)q.push(base[k%base.length]);NEST.sent+=n;
+  const r=mkRng(seedOf('nest',stage,wave*100+(++sqN))),a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);for(let k=0,g=0;k<q.length;k+=6,g++){const a=a0+(g-1)*.9+(r()-.5)*.4,d=h.r+1;openPortal(freeSpot(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d,6,r),q.slice(k,k+6))}
+  if(NEST.sent>=NEST.max&&!NEST.dry){NEST.dry=1;setTimeout(()=>{if(NEST.on)mimi('ハイブの増援が尽きました。ハイブを壊してください')},3000)}}
+function nestRun(dt){if(!WCD()){NEST.on=0;return}NEST.wT+=dt;let live=0,act=0;for(const o of NEST.L)if(enemies.includes(o)){live++;if(o.act)act++}if(!live){NEST.on=0;return}if(!act||NEST.wT>=NEST_WAKE)nestWake();if(NEST.hold.length)nestOOrel();if(NEST.sent<NEST.max&&(NEST.bt-=dt)<=0){if(nestAwake()>=NEST_CAP)NEST.bt=1.5;else{NEST.bt=NEST_TF();nestBeat()}}}
 function nestTick(e,dt){const p=e.m.position,X=e.ex;p.set(e.px,e.y,e.pz);if(!e.act&&e.hp<e.max){e.hp=e.max;noDmg(e)}
   e.flash-=dt;const pu=.5+.5*Math.sin(now*(e.act?5+2.5*(NEST.k||0):1.5)+e.ph)/* beats faster as it gets angry */,f=e.flash>0;e.mt.emissive.setRGB(f?1:e.act?.6+.4*pu:.12+.06*pu,f?1:e.act?.08*pu:.02,f?1:.05);
   if(e.act){X.ring.rotation.x=now*.9;X.ring.rotation.y=now*.6;X.pl.material.opacity=.14+.06*pu;X.L.intensity=1.2+.6*pu}
   /* the machine cannot walk into it */{const dx=P.pos.x-p.x,dz=P.pos.z-p.z,d=Math.hypot(dx,dz),mn=e.r+1.3;if(d<mn&&d>.01&&P.y<4){P.pos.x=p.x+dx/d*mn;P.pos.z=p.z+dz/d*mn}}
-  if(!e.act||state!=='play'||(e.nt-=dt)>0)return;if(nestAwake()>=NEST_CAP){e.nt=1.5;return}e.nt=NEST_TF();
-  const q=e.deck[e.di++%e.deck.length],r=mkRng(seedOf('nest',stage,wave*100+(++sqN))),sm=q.filter(t=>!t.endsWith('*')),oo=q.filter(t=>t.endsWith('*')),a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
-  for(let k=0,g=0;k<sm.length;k+=6,g++){const a=a0+(g-1)*.9+(r()-.5)*.4;openPortal(freeSpot(p.x+Math.sin(a)*9,p.z+Math.cos(a)*9,6,r),sm.slice(k,k+6))}
-  const ok=[];for(const t of oo)if(nestOO()+ok.length<2)ok.push(t);ok.forEach((t,i)=>{const a=a0+Math.PI+(i-.5)*1.2;openPortal(freeSpot(p.x+Math.sin(a)*11,p.z+Math.cos(a)*11,6,r),[t],1)});if(ok.length)bigWarn(ok)}
+  /* half HP: its second lot of オオモノ */if(e.act&&!e.half&&e.hp<=e.max/2&&state==='play'){e.half=1;mimi(`${e.nm}がオオモノを呼んでいます！`);nestOOev(e)}}
 function nestGone(e){if(!e.act&&state==='play'&&!e.wipe){e.hp=e.max;return}const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(lockT===e)lockT=null;if(LKM===e)LKM=null;scene.remove(e.m);if(state!=='play'||e.wipe)return;
   const p=e.m.position.clone();shake=Math.max(shake,.8);SFX.boom(2.5,p);score+=3000;for(let k=0;k<6;k++)setTimeout(()=>{if(state==='play')explode(new V(p.x+(rnd()-.5)*7,1+rnd()*3,p.z+(rnd()-.5)*7),2+rnd()*1.5,false,false)},k*110);
   let n=0;for(const o of NEST.L)if(enemies.includes(o))n++;
-  NEST.k++;if(n){const T=NEST_TF();for(const o of NEST.L)if(o.act&&enemies.includes(o))o.nt=Math.min(o.nt,T);mimi(`ハイブを破壊！ 残り ${n}。残りのハイブが怒っています`);nestWake();return}
-  NEST.on=0;mimi('ハイブを全部壊しました！ 残った敵が崩れていきます');for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;
+  NEST.k++;if(n){const T=NEST_TF();NEST.bt=Math.min(NEST.bt,T);mimi(`ハイブを破壊！ 残り ${n}。残りのハイブが怒っています`);nestWake();return}
+  NEST.on=0;NEST.hold=[];mimi('ハイブを全部壊しました！ 残った敵が崩れていきます');for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;
   enemies.filter(o=>!o.oo&&o.type!=='boss'&&o.type!=='oosac'&&o.type!=='btball'&&o.type!=='fjcry').forEach((o,k)=>setTimeout(()=>{if(state==='play'&&enemies.includes(o)){o.hp=0;kill(o)}},500+k*80))}
 // ===== DEAD CITY waves, written by hand: every squad's size, make-up, order and entry point is fixed (same every run).
 // Gates are road crossings around the drop plaza (+z = straight ahead at the drop). A squad comes in when the previous one is mostly
@@ -5150,7 +5162,7 @@ const ENAME={gullv:'金コア泥棒',centi:'ムカデ',rockb:'イワハキ',oomo
 const NK={drone:'BOMBER',hound:'STALKER',brokkr:'MEGATON',guard:'BULWARK',sniper:'LANCER',mortar:'HOWITZER',flyer:'DRIFTER',centi:'CONVOY',rockb:'BOULDER',oomole:'BURROWER',shellb:'CARAPACE',gullv:'LOOTER'},NK_BIG={centi:1,rockb:1,oomole:1,shellb:1},ENAME0={...ENAME};if(WIP.nick)Object.assign(ENAME,NK);
 const OON=t=>WIP.nick?(NK_BIG[t]?NK[t]:'HEAVY '+NK[t]):'大型'+ENAME0[t],OOW=()=>WIP.nick?'HEAVY':'オオモノ';
 const HVN=()=>WIP.nick?'JUGGERNAUT':'重Brokkr';
-const eName=e=>e.hv?HVN():e.type==='boss'?BNAME[e.vk||e.kind||'quad']||'BOSS':(e.oo?OON(e.type)+(e.slot?e.slot.n:''):(ENAME[e.type]||'')+(e.slot?e.slot.n:''));
+const eName=e=>e.type==='nest'?e.nm||'ハイブ':e.hv?HVN():e.type==='boss'?BNAME[e.vk||e.kind||'quad']||'BOSS':(e.oo?OON(e.type)+(e.slot?e.slot.n:''):(ENAME[e.type]||'')+(e.slot?e.slot.n:''));
 const BOSSES={canyon:[0,'garma','grotti','colossus'],harbor:[0,'crab','whale','naglfar'],deadcity:[0,'quad','spider','arma'],desert:[0,'hrungnir','nidhogg','turtle']};let BK_OVR=null;const bossKind=()=>BK_OVR||(BT_ON()?'beetle':0)||(BOSSES[MAPT()]||BOSSES.deadcity)[cl(stage,1,3)];
 function makeArma(mt){const A=2.15,cy=3.3,root=new THREE.Group(),g=new THREE.Group();g.position.y=-cy*A;g.scale.setScalar(A);root.add(g);
   const body=new THREE.Group();body.position.y=cy;g.add(body);const plate=new THREE.MeshLambertMaterial({color:0x8a7458}),dkp=legMat;
