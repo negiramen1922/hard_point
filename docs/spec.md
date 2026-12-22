@@ -466,6 +466,7 @@ python3 -m http.server 8000
 | 2026-12-22 | ハイブ：`nestSetup` で部隊の `shooter`→`hound`・`flyer`→`drone`、オオモノの種類から `flyer*` を外す。`nestNext()`（次に起きるハイブ）は `ooHud` で矢印「次：」と「（次に目覚める）」。`nestGone` で HP を `NEST_HEAL`=35% 回復し、ポッドがなければ `supplyDrop(...,1)`。時間の補給ポッド（`EDF_POD`）は `NEST.L` があれば出さない |
 | 2026-12-22 | 殲滅を1ステージ＝1区画に：`nextWave` は `EDF0()` なら sub 1 のあとボスへ。`NEST_NF()`＝min(6, 3＋ステージ)。`nestSetup`：区画の向き `da`＝(ステージ−1)×120°＋0.5、自機を中心から28m の所に `placePlayer` して `camYaw=da`、ハイブは中心から60m 以上・向きから±66°以内の交差点（砂漠は乱数の点）。ザコの3拍子は `dcWave(stage,1..3)` 全部の部隊、`NEST.max`＝ハイブ数×25×(1＋0.2×(ステージ−1))。`stageLabel` は「STAGE n」 |
 | 2026-12-22 | ハイブの顔ぶれを DEAD CITY 2 に：`nestDC2()`（`dcWave(stage,1..3)` に `betaMelee`、ステージ2の前2パートは偶数番の部隊に `guard`、Brokkr はステージ1は1部隊おき・2から全部隊）。オオモノは `BETA_OO[stage]`（大型Huginn も出す。`MD.oocenti`・`MD.oorock` がなければ除く）`r()` でまぜた順。`NEST.jug`（ステージ1は1、2から2）：重い拍子のたびに1つ `brokkr^` を部隊の先頭に（`nestSq` の水増しには JUGGERNAUT・Ullr・Muspel を使わない） |
+| 2026-12-22 | 組の大きさを危険度で：`dangerLv()`（危険度の番号。今は NORMAL 1・HARD 2・NIGHTMARE 3）、`teamN()`＝危険度2以上で3、それ以外1。`dcSquad` で Ullr・Muspel は表の数を3で割った組の数×`teamN()`、Svalinn は `teamN()`=3 のとき ceil(数/2)×3。Svalinn も Ullr・Muspel と並べてまとめる。β・DC2・ハイブで足す Svalinn も `teamN()` 体。β の増量は Svalinn も増やさない。大型Huginn をハイブのオオモノに戻した |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
