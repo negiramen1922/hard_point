@@ -638,6 +638,15 @@ body{word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
 /* while placing logos the hangar's cards are put away: they sat over the mech and took the taps (since the card layout of 2026-12-11) */#menu.lged #colS,#menu.lged #stats,#menu.lged #mdrag,#menu.lged #goT,#menu.lged #go,#menu.lged header,#menu.lged .hint{visibility:hidden!important;pointer-events:none!important}
 #lgEd textarea{width:100%;height:48px;font:10px monospace;background:#111;color:#cfc;border:1px solid #444;box-sizing:border-box}
 #perfH{position:fixed;left:max(8px,env(safe-area-inset-left));top:29%;z-index:40;pointer-events:none;font:600 10px/1.35 ui-monospace,Menlo,monospace;color:#e8f4ff;background:rgba(0,0,0,.55);padding:3px 6px;border-radius:4px;white-space:pre}#perfH.mn{left:auto;top:auto;right:max(8px,env(safe-area-inset-right));bottom:40px}@media (pointer:coarse){#perfH{font-size:9px}}
+
+/* ===== UI redesign B (2026-12-22): one look for panels and buttons. spec: docs/spec.md「UIの決まり」 ===== */
+.ovl .win,.win,.card{border:0;border-top:0;background:linear-gradient(rgba(255,90,31,.07),transparent 48px),rgba(31,24,18,.96);box-shadow:inset 0 2px 0 var(--acc),inset 0 0 0 1px var(--line);clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.pbtn{border:0;border-radius:0;background:linear-gradient(135deg,transparent calc(50% - 1px),#6a5440 calc(50% - 1px) 50%,transparent 50%) right bottom/11px 11px no-repeat,rgba(42,32,25,.94);box-shadow:inset 0 0 0 1px var(--line),inset 3px 0 0 #6a5440;clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%);letter-spacing:.04em}
+.pbtn.main{padding-left:28px;color:#1a1410;background:repeating-linear-gradient(-45deg,#1a1410 0 4px,transparent 4px 8px) left/12px 100% no-repeat,var(--acc);box-shadow:none}
+.pbtn.main:disabled{opacity:.45}
+.bk{border:0;border-radius:0;color:var(--acc);background:linear-gradient(135deg,transparent calc(50% - 1px),var(--acc) calc(50% - 1px) 50%,transparent 50%) right bottom/11px 11px no-repeat,rgba(26,20,16,.92);box-shadow:inset 0 0 0 1px var(--acc);clip-path:polygon(0 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%)}
+/* button order: cancel / back on the left, the main action on the right */
+.row .pbtn.main{order:9}#tgN,#buyN,#shrClose,#nmNo,#rushN,#imaN,#ntfN,#a2Later{order:-1}
 </style>
 <style>
 /* hangar home (test site) */
