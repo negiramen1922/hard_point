@@ -4457,7 +4457,7 @@ function rkTick(e,p,d,dt){const want=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),df=((wa
 function rkSeg(ax,ay,az,bx,by,bz){let tm=1;RK_HIT=null;const dx=bx-ax,dy=by-ay,dz=bz-az,aa=dx*dx+dy*dy+dz*dz;for(const R of RKS){const c=R.m.position,ox=ax-c.x,oy=ay-c.y,oz=az-c.z,r=RK_R*.95,cc=ox*ox+oy*oy+oz*oz-r*r;if(cc<=0){RK_HIT=R;return 0}if(aa<1e-9)continue;const bb=ox*dx+oy*dy+oz*dz,D=bb*bb-aa*cc;if(D<0||bb>0)continue;const t=(-bb-Math.sqrt(D))/aa;if(t<tm){tm=t;RK_HIT=R}}return tm}
 /* shots push the boulder back (the user, 2026-12-20): RK_PUSH damage stops it, then it rolls back down its lane; rolled back into a big one (its spitter too) it deals RK_BACK */
 const RK_PUSH=700,RK_BACK=900;let RK_HIT=null;
-function rkPush(dm){const R=RK_HIT;RK_HIT=null;if(!R||R.rv||!(dm>0))return;R.pu=(R.pu||0)+dm;if(R.pu>=RK_PUSH){R.rv=1;R.dx=-R.dx;R.dz=-R.dz;R.t=Math.max(0,RK_L-R.t)*.5;R.hitP=1;SFX.clank(true);shake=Math.max(shake,.3);for(let k=0;k<10;k++)spark(t3.set(R.m.position.x+(rnd()-.5)*7,1+rnd()*7,R.m.position.z+(rnd()-.5)*7),2,8);
+function rkPush(dm){const R=RK_HIT;RK_HIT=null;if(!R||R.rv||!(dm>0))return;R.pu=(R.pu||0)+dm;if(R.pu>=RK_PUSH*(difNow().oh||1)/* Iwahaki's rock: オオモノ HP */){R.rv=1;R.dx=-R.dx;R.dz=-R.dz;R.t=Math.max(0,RK_L-R.t)*.5;R.hitP=1;SFX.clank(true);shake=Math.max(shake,.3);for(let k=0;k<10;k++)spark(t3.set(R.m.position.x+(rnd()-.5)*7,1+rnd()*7,R.m.position.z+(rnd()-.5)*7),2,8);
     if(!rkPush.n){rkPush.n=1;mimi('岩を押し返した！ 大きい敵にぶつけるとダメージ')}}}
 function rkStop(p0,p1){const t=rkSeg(p0.x,p0.y,p0.z,p1.x,p1.y,p1.z);if(t>=1)return false;p1.lerpVectors(p0,p1,t);spark(p1,2,6);return true}
 function rkRollTick(dt){for(let i=RKS.length-1;i>=0;i--){const R=RKS[i],m=R.m,p=m.position,st=RK_V*dt*(R.rv?1.1:.25+.75*Math.max(0,1-(R.pu||0)/RK_PUSH));p.x+=R.dx*st;p.z+=R.dz*st;R.t+=st;m.rotateOnWorldAxis(_pv.set(R.dz,0,-R.dx),st/RK_R);
@@ -4654,7 +4654,7 @@ function spawn(type,pos){
   let x=0,z=0;for(let t=0;t<15;t++){const a=rnd()*TAU,rr=55+rnd()*30;x=P.pos.x+Math.cos(a)*rr;z=P.pos.z+Math.sin(a)*rr;const d=Math.hypot(x,z);if(d>ARENA-4){x*=(ARENA-4)/d;z*=(ARENA-4)/d}if(!inBld(tv.set(x,1,z),q.s*2.5))break}
   if(pos){x=pos.x;z=pos.z}
   m.position.set(x,q.cy,z);scene.add(m);
-  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:difNow().hp),hp={drone:50,brokkr:250,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:520,kolga:620,drifa:70,mjoll:230,galar:260,olva:600,fjcry:420,oosac:SAC_HP,centi:800,rockb:600,oomole:700,shellb:600,fjalar:200,motso:55,motmid:900,andvari:140,gullv:420,gatd:2800,btball:300,nest:NEST_HP,boss:(13000+stage*5000)*({beetle:20/7/* 80,000 on NORMAL (was 1.5 = 42,000; the user 2026-12-21: down in 4-5 flips) */,grotti:1.6,colossus:1.5,spider:1.25,arma:q.vk==='garma'?1.65:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1.6,whale:1.6,naglfar:2}[q.kind]||.85)}[type]*(type==='boss'?(difNow().hpB||1):sc)*mapK();/* bosses: the difficulty's boss HP multiplier only (no wave growth) */
+  const sc=(1+wave*.09)*(type==='boss'?difNow().hpB||1:type==='oosac'?difNow().oh/* big Muspel's bomb: オオモノ HP */:difNow().hp),hp={drone:50,brokkr:250,shooter:160,hound:85,flyer:70,mortar:240,sniper:110,guard:280,skoll:110,logi:150,dvalin:300,manta:900,tentacle:1500,gmsl:520,kolga:620,drifa:70,mjoll:230,galar:260,olva:600,fjcry:420,oosac:SAC_HP,centi:800,rockb:600,oomole:700,shellb:600,fjalar:200,motso:55,motmid:900,andvari:140,gullv:420,gatd:2800,btball:300,nest:NEST_HP,boss:(13000+stage*5000)*({beetle:20/7/* 80,000 on NORMAL (was 1.5 = 42,000; the user 2026-12-21: down in 4-5 flips) */,grotti:1.6,colossus:1.5,spider:1.25,arma:q.vk==='garma'?1.65:1.5,turtle:1.7,hrungnir:.95,nidhogg:1.25,crab:1.6,whale:1.6,naglfar:2}[q.kind]||.85)}[type]*(type==='boss'?(difNow().hpB||1):sc)*mapK();/* bosses: the difficulty's boss HP multiplier only (no wave growth) */
   enemies.push({type,m,mt:q.mt||mt,hp,mdl:q.mdl,mat3:q.mat3,max:hp,y:q.cy,legs:q.legs,wp:rnd()*6,r:{drone:1.55,brokkr:1.55,shooter:2.5,hound:2.7,flyer:1.5,mortar:2.9,sniper:1.3,guard:3.6,skoll:1.7,logi:2.4,dvalin:3,manta:3.4,tentacle:3.4,gmsl:4.4,kolga:1.8,drifa:1,mjoll:1.3,galar:2.7,olva:3.8,fjcry:2.6,oosac:1,centi:2,rockb:3.6,oomole:6,shellb:4.4,fjalar:2.6,motso:1.4,motmid:3.6,andvari:2.8,gullv:4,gatd:3.8,btball:5,nest:8.2,boss:q.kind==='beetle'?9:q.kind==='grotti'?7.2:q.kind==='colossus'?6.5:q.kind==='naglfar'?16:q.kind==='whale'?10:q.kind==='crab'?5.6:q.kind==='nidhogg'?7:q.kind==='hrungnir'?5.4:q.kind==='spider'?5:q.kind==='arma'?9.4:q.kind==='turtle'?6.6:3.8}[type],spd:{drone:10+Math.min(6,wave*.35),brokkr:10+Math.min(6,wave*.35),shooter:6,hound:15+Math.min(5,wave*.3),flyer:9,mortar:3.5,sniper:4.5,guard:13,skoll:13+Math.min(5,wave*.3),logi:6,dvalin:15,manta:9,tentacle:0,gmsl:0,kolga:3.5,drifa:9,mjoll:20,galar:7,olva:6,fjcry:0,oosac:0,centi:12,rockb:4.5,oomole:13,shellb:4,fjalar:7,motso:13,motmid:11,andvari:17,gullv:11,gatd:8,btball:0,nest:0,boss:3.2}[type],kind:q.kind,vk:q.vk,ru:q.ru,tur:q.tur,ball:q.ball,bodyG:q.body,muz:q.muz,glow:q.glow,laser:q.laser,rot:q.rot,tail:q.tail,ex:q.ex,cd:1.5+rnd()*2,flash:0,ph:rnd()*6,k:0,mat:.7});m.scale.setScalar(.05);
   if(q.rk)enemies[enemies.length-1].r*=q.rk;
   if(type==='olva'){const e=enemies[enemies.length-1];if(OLV_SM){e.sm=1;e.hp=e.max=Math.round(e.max*.3);e.spd=7;e.r=1.9}}
@@ -4736,7 +4736,7 @@ function nestSetup(){const NEST_N=NEST_NF(),r=mkRng(seedOf('nest',stage,wave)),Q
 function nestNext(){return NEST.on?NEST.L.find(o=>!o.act&&enemies.includes(o)):null}
 function nestWake(){const e=NEST.L.find(o=>!o.act&&enemies.includes(o));if(!e)return;e.act=1;NEST.wT=0;e.ex.ring.visible=true;e.ex.pl.visible=true;SFX.warp(e.m.position);if(NEST.L.indexOf(e)>0)mimi(`${e.nm}が目覚めました！`);nestOOev(e)}
 /* a hive's own オオモノ (on waking and at half HP) go into the queue; they come out while fewer than betaCap() are up */
-function nestOOev(e){if(!NEST.ooP.length)return;const n=NEST_SZ[e.szI][3]+(DIF>=2||DIF>=1&&e.szI>0?1:0);for(let k=0;k<n;k++)NEST.hold.push({t:NEST.ooP[NEST.oi++%NEST.ooP.length],h:e});nestOOrel()}
+function nestOOev(e){if(!NEST.ooP.length)return;const n=difNow().nh[e.szI];for(let k=0;k<n;k++)NEST.hold.push({t:NEST.ooP[NEST.oi++%NEST.ooP.length],h:e});nestOOrel()}
 function nestOOrel(){const out=[];while(NEST.hold.length&&nestOO()+out.length<betaCap()){const q=NEST.hold[0],h=enemies.includes(q.h)?q.h:NEST.L.find(o=>o.act&&enemies.includes(o));if(!h)break;NEST.hold.shift();const p=h.m.position,a=Math.atan2(P.pos.x-p.x,P.pos.z-p.z)+(rnd()-.5)*1.2/* on the machine's side: a wall in front of the hive */,d=h.r+8;openPortal(freeSpot(p.x+Math.sin(a)*d,p.z+Math.cos(a)*d,6,mkRng(seedOf('nestoo',stage,wave*100+NEST.oi+out.length))),[q.t],1);out.push(q.t)}if(out.length)bigWarn(out)}
 /* the beat: the next squad of the loop out of the next awake hive */
 function nestBeat(){const H=NEST.L.filter(o=>o.act&&enemies.includes(o));if(!H.length)return;const h=H[NEST.hi++%H.length],p=h.m.position,t=NEST.T3[NEST.bi%3],base=t[Math.floor(NEST.bi/3)%t.length],cy=Math.floor(NEST.bi/3);NEST.bi++;
@@ -4820,12 +4820,12 @@ const DC_WAVES_H=[
   ['N d18 h4 s4 f1 g3 b2','NE f6 s2 M1 F1','NW d18 h3 s4 m1 g3 b1','E d20 h3 s4 f1 n3 N1','W d16 h4 s5 m1 g3 G2','S d16 h3 s4 f2 n3 N1','SE d18 h3 s5 f1 g3 b2','SW d19 h3 s4 m1 n3 M1']]];
 let sqK=1;
 // one squad's types, mixed in a fixed interleave so the heavier enemies are spread through it
-const NM=()=>difNow().id==='night',ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'],ELITE_DS=['logi','dvalin','skoll'];/* the desert's red elites are only its own creatures */
+const NM=()=>DGL()>=2,ELITE_PR=['guard','mortar','logi','hound','skoll','flyer','shooter','sniper','drone'],ELITE_DS=['logi','dvalin','skoll'];/* the desert's red elites are only its own creatures */
 function dcSquad(str,si){const [g,...parts]=str.split(' '),c={},k=sqK;for(const p of parts){const n=+p.slice(1);if(p[0]==='b'&&!OO_ON())continue;/* Brokkr in DEAD CITY: test build only with the オオモノ */if(OO_T[p[0]]){/* big ones (オオモノ): G = big Svalinn, N = big Ullr, M = big Muspel (acid bomb), F = big Huginn; never scaled by the difficulty count; left out while WIP */if(OO_ON())c[OO_T[p[0]]+'*']=n;continue}c[DC_T[p[0]]]=(c[DC_T[p[0]]]||0)+(p[0]==='n'?n:Math.round(n*k))}/* Ullr, Muspel and small Svalinn: one by one at low danger, teams of three from HARD (teamN; the user 2026-12-22). The table's Ullr / Muspel counts are in teams (3 = one team), Svalinn in single ones */{const z=teamN();if(c.sniper>0)c.sniper=Math.ceil(c.sniper/3)*z;if(c.mortar>0)c.mortar=Math.ceil(c.mortar/3)*z;if(c.guard>0)c.guard=z>1?Math.ceil(c.guard/2)*z:c.guard/* teams: 1-2 Svalinn in the table -> one team, 3-4 -> two */}
   const out=[];let left=true;while(left){left=false;for(const t of Object.keys(c)){if(c[t]>0){out.push(t);c[t]--;left=true}}}
   /* an Ullr team, a Muspel team, a Svalinn team and a pack of Dvalin stay together */const ns=out.filter(t=>t==='sniper'),ms=out.filter(t=>t==='mortar'),gs=out.filter(t=>t==='guard'),vs=out.filter(t=>t==='dvalin'),rest=out.filter(t=>t!=='sniper'&&t!=='mortar'&&t!=='guard'&&t!=='dvalin'),types=[...ns,...ms,...gs,...vs,...rest];
   /* NIGHTMARE: every third squad brings one red elite, always the toughest type in it (fixed, so each run meets the same ones) */if(NM()&&si%3===2){let b=-1;const pr=MAP==='desert'?/* rotate which desert creature leads, so the elites vary */ELITE_DS.map((t,j,A)=>A[(j+Math.floor(si/3))%A.length]):ELITE_PR;for(const t of pr){b=types.indexOf(t);if(b>=0)break}if(b>=0)types[b]+='!'}return{gate:g,types}}
-function dcWave(st,sb){const H=MAP==='deadcity'&&DIF>0&&!demo,DH=MAP==='desert'&&DIF>0&&!demo,T=(MAP==='desert'?(DH?DS_WAVES_H:DS_WAVES):H?DC_WAVES_H:DC_WAVES)[Math.min(st+(DH?0:difNow().sh),3)-1];sqK=H||DH?1:difNow().cnt;if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
+function dcWave(st,sb){const H=MAP==='deadcity'&&DGL()>0&&!demo,DH=MAP==='desert'&&DGL()>0&&!demo,T=(MAP==='desert'?(DH?DS_WAVES_H:DS_WAVES):H?DC_WAVES_H:DC_WAVES)[Math.min(st+(DH?0:difNow().sh),3)-1];sqK=difNow().cnt;if(!T)return null;return(T[sb-1]||T[T.length-1]).map(dcSquad)}
 function freeSpot(x,z,m,r){r=r||rnd;const v=new V(x,1,z);for(let t=0;t<12;t++){const d=Math.hypot(v.x,v.z);if(d>ARENA-8)v.multiplyScalar((ARENA-8)/d);if(!inBld(v,m))return v;v.x+=(r()-.5)*10*(1+t*.4);v.z+=(r()-.5)*10*(1+t*.4)}return v}
 // each squad's size and entry point come from its own seeded generator (stage / wave / squad number), in world coordinates,
 // so every run sees the same reinforcements from the same places; only when that spot is right next to the player is it mirrored
@@ -4834,7 +4834,7 @@ const BIGT={galar:1,olva:1,fjalar:1,gatd:1},BIG={t:6},bigOn=()=>MAP==='canyonb'&
 function bigAlive(){let n=0;for(const q of portals)for(const t of q.types)if(BIGT[t])n++;for(const e of enemies)if(BIGT[e.type]&&!e.sm)n++;return n}
 function bigTick(dt){if(!toSpawn.some(t=>BIGT[t]))return;if(bigAlive()>0){BIG.t=Math.max(BIG.t,4);return}/* the next group comes 4 s after the last big one is down */BIG.t-=dt;if(BIG.t>0)return;
   /* a group of big ones (NORMAL 2, HARD 3, NIGHTMARE 4) comes in together from one side, with an escort of small ones out of a gate just behind them */
-  const n=[2,3,4][Math.min(2,DIF)],ts=[];for(let k=0;k<n;k++){const i=toSpawn.findIndex(t=>BIGT[t]);if(i<0)break;ts.push(toSpawn.splice(i,1)[0])}
+  const n=[2,3,4][DGL()],ts=[];for(let k=0;k<n;k++){const i=toSpawn.findIndex(t=>BIGT[t]);if(i<0)break;ts.push(toSpawn.splice(i,1)[0])}
   let a=sqDir==null?rnd()*TAU:sqDir+(rnd()-.5)*.8,dist=ARENA*(.45+rnd()*.2),ox=Math.sin(a)*dist,oz=Math.cos(a)*dist;if(Math.hypot(ox-P.pos.x,oz-P.pos.z)<34){ox=-ox;oz=-oz;a+=Math.PI}
   const sx=Math.cos(a),sz=-Math.sin(a);ts.forEach((t,k)=>{const off=(k-(ts.length-1)/2)*9;openPortal(freeSpot(ox+sx*off,oz+sz*off,6,rnd),[t],1)});
   const es=[];for(let i=0;i<toSpawn.length&&es.length<4+ts.length*2;)if(!BIGT[toSpawn[i]])es.push(toSpawn.splice(i,1)[0]);else i++;if(es.length)openPortal(freeSpot(ox+Math.sin(a)*7,oz+Math.cos(a)*7,6,rnd),es);
@@ -5091,10 +5091,10 @@ function dropWarn(g){if(!g)return;scene.remove(g);g.traverse(o=>{if(o.geometry&&
 // (paws the ground like a bull with a front leg while a red line shows the lane, then rams horns-first; chains 2-3 in PHASE 2+)
 // FENRIR (HARD+): both back cannons fire a beam at once; they start splayed wide and scissor in toward the player (NIGHTMARE: and back out again)
 function fenTwinStart(e,p){e.tw={a0:Math.atan2(P.pos.x-p.x,P.pos.z-p.z),L:[makeLine(2.6),makeLine(2.6)],B:[]};mimi('双砲ビーム！ 線の間か外へ');SFX.bossCrouch(p);play('warp',{v:.8,rate:.7})}
-function fenTwin(e,p,dt,yawTo){const X=e.tw,NM=DIF>=2,CH=1.2,FT=NM?3.2:1.9,op=.6;
+function fenTwin(e,p,dt,yawTo){const X=e.tw,NM=DGL()>=2,CH=1.2,FT=NM?3.2:1.9,op=.6;
   const ang=k=>{if(e.fs==='tcharge')return op;const u=Math.min(1,e.ft/FT);return NM?op*Math.abs(Math.cos(u*Math.PI)):op*(1-u)+.03};
   if(e.fs==='tcharge')X.a0=yawTo;e.m.rotation.set(0,X.a0,0);e.yaw=X.a0;
-  /* HARD+ final form: rings of shots all round while the beams fire */if(e.fs==='tfire'&&DIF>0&&(e.phs||0)>=2){X.rgT=(X.rgT??.2)-dt;if(X.rgT<=0){X.rgT=DIF>=2?.5:.7;bossBarrage(e,p,DIF>=2?22:18,12)}}
+  /* HARD+ final form: rings of shots all round while the beams fire */if(e.fs==='tfire'&&DGL()>0&&(e.phs||0)>=2){X.rgT=(X.rgT??.2)-dt;if(X.rgT<=0){X.rgT=DGL()>=2?.5:.7;bossBarrage(e,p,DGL()>=2?22:18,12)}}
   for(let k=0;k<2;k++){const sd=k?1:-1,a=X.a0+sd*ang(k),dx=Math.sin(a),dz=Math.cos(a);const mz=e.ex&&e.ex.mz?e.ex.mz[k%e.ex.mz.length]:null;if(mz)mz.getWorldPosition(t3);else t3.set(p.x,e.y+4,p.z);
     const L=X.L[k];if(L){L.position.set(t3.x,.09,t3.z);L.rotation.y=a;L.userData.fill.material.opacity=e.fs==='tcharge'?.12+.2*Math.abs(Math.sin(now*14)):0;L.userData.core.material.opacity=e.fs==='tcharge'?.5:0;if(e.fs==='tcharge')lineHot(L,Math.max(0,(e.ft-(CH-.35))/.35))}
     if(e.fs==='tfire'){let B=X.B[k];if(!B){B=[new THREE.Mesh(beamGeo,mkAdd(0xff6a2a,.75)),new THREE.Mesh(beamGeo,mkAdd(0xffe8c0,.95))];scene.add(B[0],B[1]);bossFx.push(B[0],B[1]);X.B[k]=B}
@@ -5103,9 +5103,9 @@ function fenTwin(e,p,dt,yawTo){const X=e.tw,NM=DIF>=2,CH=1.2,FT=NM?3.2:1.9,op=.6
       for(let q=0;q<2;q++){const v=_pv.copy(t3).addScaledVector(dir,len*rnd());if(v.y<4){spark(v,2,8);if(rnd()<.2)puff(v,1.3,0x4a3a30,1)}}
       bossCrushSeg(t3,end,w);const pc=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(segHit(t3,end,pc,w+1.2)){damage(300*dt,_pv2.copy(dir).negate(),pc.clone(),'FENRIRの双砲ビーム')}}}
   if(e.fs==='tcharge'&&e.ft>=CH){e.fs='tfire';e.ft=0;for(const L of X.L)L.visible=false;play('boomBig',{v:1.1,rate:.9});megaLoop(true);shake=Math.max(shake,1)}
-  else if(e.fs==='tfire'){shake=Math.max(shake,.35);if(e.ft>=FT){for(const L of X.L)dropFx(L);for(const B of X.B)if(B){dropFx(B[0]);dropFx(B[1])}e.tw=null;megaLoop(false);e.fs=null;e.fcd=(DIF>=2?3.5:4.5)+rnd()*2;e.cd=Math.max(e.cd,1)}}}
+  else if(e.fs==='tfire'){shake=Math.max(shake,.35);if(e.ft>=FT){for(const L of X.L)dropFx(L);for(const B of X.B)if(B){dropFx(B[0]);dropFx(B[1])}e.tw=null;megaLoop(false);e.fs=null;e.fcd=(DGL()>=2?3.5:4.5)+rnd()*2;e.cd=Math.max(e.cd,1)}}}
 function bossFenrir(e,p,d,dt){if(e.kind!=='quad'&&e.kind)return false;const ph=e.phs||0,u=e.ru;
-  if(!e.fs){if(e.fcd==null){e.fcd=4;e.fk=0}e.fcd-=dt;if(e.fcd>0||e.bs)return false;e.fk++;e.fs=e.twNow?'tcharge':(DIF>0||ph>=2)&&e.fk%3===0&&d<90?'tcharge':(e.fk%2&&d>10)||d>34?'paw':'aim';e.ft=0;e.fn=0;if(e.fs==='tcharge'){e.twNow=0;fenTwinStart(e,p)}
+  if(!e.fs){if(e.fcd==null){e.fcd=4;e.fk=0}e.fcd-=dt;if(e.fcd>0||e.bs)return false;e.fk++;e.fs=e.twNow?'tcharge':(DGL()>0||ph>=2)&&e.fk%3===0&&d<90?'tcharge':(e.fk%2&&d>10)||d>34?'paw':'aim';e.ft=0;e.fn=0;if(e.fs==='tcharge'){e.twNow=0;fenTwinStart(e,p)}
     if(e.fs==='paw'){e.fd=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(14);mimi('突進！ 赤い線から離れて');bossVoice(e,p,.9,.6);bossDanger(e)}else{mimi('肩砲！ 赤い円から離れて');SFX.bossCrouch(p)}}
   e.ft+=dt;const yawTo=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
   if(e.fs==='paw'){const T=ph>=2?1.1:1.5;e.fd.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.yaw=yawTo;e.m.rotation.set(0,yawTo,0);
@@ -5209,7 +5209,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
   e.at+=dt;
   if(e.as==='ore'){/* rears its back up, the ore glows, then the chunks fly. [count, orange] by phase: NORMAL 3/2, 3/1, 5/1; HARD 3/1, 5/1, 5/1; NIGHTMARE 5/1, 5/1, 7/1 */const ph=e.phs||0,k=Math.min(1,e.at/.9);e.tlt={x:-.18*Math.sin(Math.PI*Math.min(1,e.at/1.3)),y:0,z:0};
     if(rnd()<.6)spark(t3.set(p.x+(rnd()-.5)*6,e.y+3+rnd()*3,p.z+(rnd()-.5)*6),2,6+k*6);
-    if(!e.ot&&e.at>=.9){e.ot=1;const OC=(DIF>=2?[[5,1],[5,1],[7,1]]:DIF>=1?[[3,1],[5,1],[5,1]]:[[3,2],[3,1],[5,1]])[Math.min(2,ph)],n=OC[0],no=OC[1];SFX.boom(1,p);shake=Math.max(shake,.5);
+    if(!e.ot&&e.at>=.9){e.ot=1;const OC=(DGL()>=2?[[5,1],[5,1],[7,1]]:DGL()>=1?[[3,1],[5,1],[5,1]]:[[3,2],[3,1],[5,1]])[Math.min(2,ph)],n=OC[0],no=OC[1];SFX.boom(1,p);shake=Math.max(shake,.5);
       for(let q=0;q<n;q++){const a=rnd()*TAU,rr=q===0?5+rnd()*4:12+rnd()*18;let x=P.pos.x+Math.cos(a)*rr,z=P.pos.z+Math.sin(a)*rr;const l=Math.hypot(x,z);if(l>ARENA-8){x*=(ARENA-8)/l;z*=(ARENA-8)/l}
         lobShell(new V(p.x,e.y+4,p.z),new V(x,0,z),'ORE JORMUNGANDRの鉱石',{ore:q<no?'o':'b',R:6.5,dmg:120,T:1.5+q*.12,h:26,sz:3})}}
     if(e.at>=1.4){e.as=null;e.bs=null;e.ot=0;e.tlt=null;e.rcd=(e.phs||0)>=2?2.4:3.4+rnd();e.cd=Math.max(e.cd,1)}
@@ -5230,11 +5230,11 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
   else if(e.as==='roll'){const spd=(e.phs||0)>=1?37:31;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.42*dt,Math.min(.42*dt,Math.asin(Math.max(-1,Math.min(1,-cr)))));
     const c=Math.cos(tr),sn=Math.sin(tr),bx=e.bdir.x*c+e.bdir.z*sn,bz=-e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
-    const hb=(DIF>0||(e.vk==='garma'&&(e.phs||0)>=2))&&(e.bn||0)<1,armaBounce=(nx,nz)=>{const dp=e.bdir.x*nx+e.bdir.z*nz;e.bdir.x-=2*dp*nx;e.bdir.z-=2*dp*nz;e.bdir.normalize();e.bn=(e.bn||0)+1;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);bossBarrage(e,p,DIF>=2?24:16,DIF>=2?14:12)};
+    const hb=(DGL()>0||(e.vk==='garma'&&(e.phs||0)>=2))&&(e.bn||0)<1,armaBounce=(nx,nz)=>{const dp=e.bdir.x*nx+e.bdir.z*nz;e.bdir.x-=2*dp*nx;e.bdir.z-=2*dp*nz;e.bdir.normalize();e.bn=(e.bn||0)+1;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3);bossBarrage(e,p,DGL()>=2?24:16,DGL()>=2?14:12)};
     const bp=hb?props.find(pr=>pr.alive&&pr.kind==='bld'&&Math.abs(p.x+e.bdir.x*(e.r+2)-pr.x)<pr.hw+.5&&Math.abs(p.z+e.bdir.z*(e.r+2)-pr.z)<pr.hd+.5):null;
     if(hb&&(bp||inBld(t3)||rr>ARENA-3)){/* HARD+: bounce once instead of smashing through or stopping */let nx,nz;if(rr>ARENA-3){nx=-p.x/rr;nz=-p.z/rr}else{const bx=bp?bp.x:t3.x,bz=bp?bp.z:t3.z,hx=bp?bp.hw:1,hz=bp?bp.hd:1,ox=(p.x-bx)/hx,oz=(p.z-bz)/hz;if(Math.abs(ox)>Math.abs(oz)){nx=Math.sign(ox)||1;nz=0}else{nx=0;nz=Math.sign(oz)||1}}armaBounce(nx,nz)}
     else if(bossSmash(_pv.set(p.x+e.bdir.x*(e.r+2),0,p.z+e.bdir.z*(e.r+2)),.5)){/* rolls into a building: smashes it and stops rolling (only a gas tank stuns it, its CHANCE) */e.as='uncurl';e.at=0;p.y=e.y;shake=Math.max(shake,1.2)}
-    else if((inBld(t3)||rr>ARENA-3)&&DIF>0){/* HARD+: its one bounce is spent: it stops against the wall */e.as='uncurl';e.at=0;p.y=e.y;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3)}
+    else if((inBld(t3)||rr>ARENA-3)&&DGL()>0){/* HARD+: its one bounce is spent: it stops against the wall */e.as='uncurl';e.at=0;p.y=e.y;explode(t3.clone().setY(2),1.8);shake=Math.max(shake,1);SFX.bossLand(t3)}
     else if(inBld(t3)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.8;e.bdir.normalize();explode(t3.clone().setY(2),1.8);shake=Math.max(shake,.9);SFX.bossLand(t3);if((e.phs||0)>=2)bossBarrage(e,p,14,12)}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
     if(e.as==='roll')bossClear(p,e.r*.85);p.y=e.y*.95;e.ball.rotation.x+=spd*dt/3.1;
@@ -5249,7 +5249,7 @@ function bossArma(e,p,d,dt){if(e.kind!=='arma')return false;
     propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);
     if(rnd()<.8)puff(tv.set(p.x-e.bdir.x*3+(rnd()-.5)*3,.4,p.z-e.bdir.z*3+(rnd()-.5)*3),1.6+rnd(),0x5a4a3a,.5);if(rnd()<.5)spark(tv.set(p.x,.3,p.z),2,8);
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+1.8&&P.y<5&&now-(e.rh||0)>.9){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(380,t2,P.pos.clone().setY(2),'JORMUNGANDRのローリング突進');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,8);shake=Math.max(shake,1.1);SFX.bossLand(P.pos);
-      if(DIF>0&&(e.bn||0)<1){const dp=e.bdir.x*t2.x+e.bdir.z*t2.z;e.bdir.x-=2*dp*t2.x;e.bdir.z-=2*dp*t2.z;e.bdir.normalize();e.bn=1;bossBarrage(e,p,DIF>=2?24:16,12)}}
+      if(DGL()>0&&(e.bn||0)<1){const dp=e.bdir.x*t2.x+e.bdir.z*t2.z;e.bdir.x-=2*dp*t2.x;e.bdir.z-=2*dp*t2.z;e.bdir.normalize();e.bn=1;bossBarrage(e,p,DGL()>=2?24:16,12)}}
     if(e.at>((e.phs||0)>=1?4.4:3.4)){e.as='uncurl';e.at=0}}
   else if(e.as==='spin'){/* wind-up: curls into the ball and spins faster and faster on the spot; the red line tracks the player, then locks */const k=Math.min(1,e.at/.6),T=1.8,w=Math.min(1,e.at/T);e.bodyG.scale.setScalar(1-.55*k);e.bodyG.visible=k<.85;e.ball.visible=k>.3;e.ball.scale.setScalar(.5+.5*k);for(const L of e.legs)L.hip.visible=k<.6;
     if(e.at<T-.45){tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(tv,Math.min(1,dt*4)).normalize()}
@@ -5338,9 +5338,9 @@ function bossHrungnir(e,p,d,dt){if(e.kind!=='hrungnir')return false;const ph=e.p
       else if(rk){hitProp(rk,1e6);stop=true;e.hk=0;explode(t3.clone().setY(3),3);shake=Math.max(shake,1.2);SFX.bossLand(t3);for(let k=0;k<10;k++)puff(t3.set(rk.x+(rnd()-.5)*5,1+rnd()*5,rk.z+(rnd()-.5)*5),2+rnd()*2,0x9a7048,.8)}
       else if(inBld(t3,1)||Math.hypot(t3.x,t3.z)>ARENA-3){stop=true;explode(t3.clone().setY(2),2);shake=Math.max(shake,.9);SFX.bossLand(t3)}else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
       propsAoeX(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*4,.4,p.z-e.bdir.z*4+(rnd()-.5)*4),1.8,0x9a7048,.6);
-      if(ph>=2||DIF>=1){/* HARD+: venom trail from the first form */e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
+      if(ph>=2||DGL()>=1){/* HARD+: venom trail from the first form */e.trl=(e.trl||0)-dt;if(e.trl<=0){e.trl=.22;addPool(p.x-e.bdir.x*5,p.z-e.bdir.z*5,3,3.2,45,'HRUNGNIRの毒だまり')}}
       const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<5&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?340:300,t2,P.pos.clone().setY(2),'HRUNGNIRの突撃');P.vel.addScaledVector(t2,-26);P.vy=Math.max(P.vy,7);shake=Math.max(shake,1);SFX.bossLand(P.pos)}
-      if(stop){if(DIF>=2&&!(e.stn>0)){/* NIGHTMARE: every charge ends in a venom ring all round */bossRing(e,p,ph>=2?26:20,15,'grn',2.4,70,2.2);bossVoice(e,p,.9,.3)}e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8);bossCallTry(e)}}}
+      if(stop){if(DGL()>=2&&!(e.stn>0)){/* NIGHTMARE: every charge ends in a venom ring all round */bossRing(e,p,ph>=2?26:20,15,'grn',2.4,70,2.2);bossVoice(e,p,.9,.3)}e.hk--;if(e.hk>0){e.hs='aim';e.ht=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(7)}else{e.hs=null;e.rcd=(ph>=2?2.4:ph>=1?3.2:4.2)+rnd()*1.5;e.cd=Math.max(e.cd,.8);bossCallTry(e)}}}
     return true}
   e.tyaw=la(e.tyaw,ty,dt*1.5);const ux=(P.pos.x-p.x)/(d||1),uz=(P.pos.z-p.z)/(d||1),want=d>30?1:d<18?-1:0,sd=Math.sin(now*.45+e.ph)>0?1:-1;
   p.x+=(ux*want-uz*sd*.8)*e.spd*1.5*dt;p.z+=(uz*want+ux*sd*.8)*e.spd*1.5*dt;
@@ -5410,9 +5410,9 @@ function wormArch(e,h,a,len){/* relative to the ground wherever the root sits (i
 // a leap along a parabola from A to B (world), head at parameter u, body trailing behind; root sits at A with no rotation
 function wormLeap(e,A,B,Hh,u,Lf){const P0=v=>tv.set(A.x+(B.x-A.x)*v,4*Hh*v*(1-v),A.z+(B.z-A.z)*v),cy=e.y;
   P0(u-Lf);_w0.set(tv.x-A.x,tv.y-cy,tv.z-A.z);P0(u);_w2.set(tv.x-A.x,tv.y-cy,tv.z-A.z);P0(u-Lf/2);_w1.set(2*(tv.x-A.x)-(_w0.x+_w2.x)/2,2*(tv.y-cy)-(_w0.y+_w2.y)/2,2*(tv.z-A.z)-(_w0.z+_w2.z)/2);wormApply(e,true)}
-/* HARD and NIGHTMARE: the quicksand is twice the size */const nidQS=()=>DIF>=1?2:1;
+/* HARD and NIGHTMARE: the quicksand is twice the size */const nidQS=()=>DGL()>=1?2:1;
 /* a spat rock; on NIGHTMARE about one in three is a lava bomb that leaves a burning pool where it lands */
-function nidShell(from,to,T,sz){if(DIF>=2&&rnd()<.35)lobShell(from,to,'NIDHOGGの溶岩弾',{lava:1,T,R:5,dmg:170,h:16,sz:sz*2.2,pool:[4.5,6,55,'NIDHOGGの溶岩だまり']});else lobShell(from,to,'NIDHOGGの岩石弾',{rock:1,T,R:5,dmg:170,h:16,sz})}
+function nidShell(from,to,T,sz){if(DGL()>=2&&rnd()<.35)lobShell(from,to,'NIDHOGGの溶岩弾',{lava:1,T,R:5,dmg:170,h:16,sz:sz*2.2,pool:[4.5,6,55,'NIDHOGGの溶岩だまり']});else lobShell(from,to,'NIDHOGGの岩石弾',{rock:1,T,R:5,dmg:170,h:16,sz})}
 function nidRing(e){if(!e.bm){e.bm=new THREE.Mesh(new THREE.RingGeometry(3,18,40,1),new THREE.MeshBasicMaterial({color:0x6a4a2a,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide}));e.bm.rotation.x=-Math.PI/2;onTop(e.bm);scene.add(e.bm);bossFx.push(e.bm)}return e.bm}
 /* NIDHOGG caught by a fuel drum: it is thrown up out of the sand and reels for 2 s */
 function nidStun(e){const X=e.ex,p=e.m.position;if(e.warn){dropWarn(e.warn);e.warn=null}if(e.bm)e.bm.visible=false;SINK.D=0;groundSink();X.mound.visible=false;explode(new V(p.x,2,p.z),4.5);for(let k=0;k<24;k++)puff(t3.set(p.x+(rnd()-.5)*18,.5+rnd()*4,p.z+(rnd()-.5)*18),2.6+rnd()*2,0x9a7048,2+rnd()*3);SFX.bossLand(p);shake=Math.max(shake,1.6);
@@ -5433,7 +5433,7 @@ function bossNidhogg(e,p,d,dt){if(e.kind!=='nidhogg')return false;const ph=e.phs
     X.mound.visible=true;X.mound.position.y=-p.y;X.mound.scale.y=.85+Math.sin(now*9)*.15;if(rnd()<dt*30)puff(t3.set(p.x+(rnd()-.5)*7,.4,p.z+(rnd()-.5)*7),1.6+rnd(),0x9a7048,1);shake=Math.max(shake,.12*Math.max(0,1-d/40));
     // surfaces where the mound is, once the mound has crept within ~10 m of the player (or after a long chase)
     /* its back breaks the surface as it swims (like the intro) */wormArch(e,1.7+.7*Math.abs(Math.sin(now*2.6+e.ph)),0,9);e.cpose=1;
-    if((ph>=1||DIF>=1)&&!e.lpd&&e.wt>1&&d>13&&d<46){/* HARD+: leaps from the first form */e.lpc=0;nidLeapStart(e,p)}
+    if((ph>=1||DGL()>=1)&&!e.lpd&&e.wt>1&&d>13&&d<46){/* HARD+: leaps from the first form */e.lpc=0;nidLeapStart(e,p)}
     else if(d<10||e.wt>9){e.ws='warn';e.wt=0;e.warn=makeWarn(p,9,WARN_DIG);e.lpd=false;nidRing(e).visible=true;
       mimi('流砂！ オレンジの円から離れて');bossVoice(e,p,.55,.6);SFX.bossCrouch(p);SFX.boom(1.2,p);bossDanger(e)}}
   else if(e.ws==='lprep'||e.ws==='leap'){nidLeap(e,p,d,dt,ph)}
@@ -5487,7 +5487,7 @@ function nidLeap(e,p,d,dt,ph){const X=e.ex,A=e.lA,B=e.lB,dist=A.distanceTo(B),ar
   if(!e.lHit&&u<1.05){const hx=A.x+(B.x-A.x)*Math.min(u,1),hz=A.z+(B.z-A.z)*Math.min(u,1),hy=4*e.lH*u*(1-u);if(Math.hypot(P.pos.x-hx,P.pos.z-hz,((P.y+2)-hy)*(P.y+2>hy?.5:1))<7){e.lHit=true;t2.set(hx-P.pos.x,0,hz-P.pos.z).normalize();damage(ph>=2?300:260,t2,P.pos.clone().setY(2),'NIDHOGGの跳び移り',1);P.vel.addScaledVector(t2,-18);P.vy=Math.max(P.vy,12)}}
   if(!e.lLand&&u>=1){e.lLand=true;dropWarn(e.warn);e.warn=null;const c=B.clone().setY(1);explode(c,3.6,true);for(let k=0;k<22;k++)puff(t3.set(c.x+(rnd()-.5)*16,.5+rnd()*3,c.z+(rnd()-.5)*16),2.5+rnd()*2,0x9a7048,2+rnd()*3);SFX.bossLand(c);shake=Math.max(shake,1.4);propsAoe(c,10,9999);bossCrush(c,10);
     const dd=Math.hypot(P.pos.x-c.x,P.pos.z-c.z);if(dd<9&&P.y<wormReach()){t2.set(c.x-P.pos.x,0,c.z-P.pos.z).normalize();damage(320*(1-dd/13),t2,P.pos.clone().setY(2),'NIDHOGGの潜り込み',1);P.vel.addScaledVector(t2,-14);P.vy=Math.max(P.vy,10)}
-    if(DIF>=2){/* NIGHTMARE: diving in throws up a great ring barrage (two rings, the second offset into the gaps of the first) */bossRing(e,c,32,13,'org',2.6,75,2.2);setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossRing(e,c,32,10,'org',2.6,75,2.2)},280);mimi('全方位弾幕！ すき間へ')}}
+    if(DGL()>=2){/* NIGHTMARE: diving in throws up a great ring barrage (two rings, the second offset into the gaps of the first) */bossRing(e,c,32,13,'org',2.6,75,2.2);setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossRing(e,c,32,10,'org',2.6,75,2.2)},280);mimi('全方位弾幕！ すき間へ')}}
   if(u>=1+Lf){p.set(B.x,e.y,B.z);e.lpc=(e.lpc||0)+1;if(ph>=2&&e.lpc<2&&d>8){nidLeapStart(e,p)}else{e.ws='under';e.wt=0;e.ext=0;e.lpd=true;e.hid=true}}}
 // ===== breakable shields / claws: shatter into flying shards with a crack =====
 const SHARDS=[],shardG=new THREE.BoxGeometry(1,1,1);
@@ -5527,7 +5527,8 @@ function ooHud(){const H=$('ooHud');if(!H)return;/* name tags for the オオモ�
   for(let i=0;i<ooEls.length;i++)ooEls[i].style.display=i<n?'':'none'}
 /* JUGGERNAUT (DEAD CITY 2, test): the big, slow, tough one above MEGATON (BOMBER = the small swarm, MEGATON = the middle, this = the wall at the front of the pack); 1.6x the size, 4x the HP (1000), half the speed; the same fuse and blast as MEGATON (the user, 2026-12-20) */
 function makeHeavyB(e){if(!e)return;e.hv=1;const k=1.6;for(const c of e.m.children){c.scale.multiplyScalar(k);c.position.multiplyScalar(k)}e.y*=k;e.m.position.y=e.y;e.r*=k;e.hp*=4;e.max*=4;e.spd*=.5;e.hTop=null}
-function makeOomono(e){if(!e)return;e.oo=1;const p=e.m.position;
+/* the danger's オオモノ HP (oh) instead of the small ones' (hp) */function makeOomono(e){makeOomono0(e);if(e){const D=difNow(),f=(D.oh||D.hp)/D.hp;if(f!==1){e.hp*=f;e.max*=f;if(e.shp)e.shp*=f}}}
+function makeOomono0(e){if(!e)return;e.oo=1;const p=e.m.position;
   if(e.type==='guard'){e.sz=1.6;e.r*=1.6;const k=800/280;e.hp*=k;e.max*=k;e.shp=(e.shp||260)/260*4000;e.spd=5;e.trn=99;e.os='walk';e.ot=0;e.cd=3;e.oyaw=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);
     mimi(`${OON('guard')}！ 背中か、よろけた所を狙って`)}
   else if(e.type==='sniper'){e.sz=4.2;e.r=4.4;CN_ON++;const k=600/110;e.hp*=k;e.max*=k;e.spd=2.2;e.cd=2.5;
@@ -5799,7 +5800,7 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
     if(e.ct>LT+FT+1.1){e.cs='guard';e.ct=0;e.lw=null}}
   else if(e.cs==='spikes'){/* claws stabbed into the ground: ice spikes burst up under red circles that chase the player, one after another */
     /* like SURTR's fissure: rows of red circles run out from the crab toward the player and the icicles burst up one after another (bang bang bang) */
-    if(e.ct>.35&&!e.kgo){e.kgo=1;const a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),lines=ph>=2?[-.5,-.25,0,.25,.5]:(ph>=1||DIF>=1)?[-.3,0,.3]:[0],n=Math.min(10,Math.ceil((d+14)/4.5));
+    if(e.ct>.35&&!e.kgo){e.kgo=1;const a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),lines=ph>=2?[-.5,-.25,0,.25,.5]:(ph>=1||DGL()>=1)?[-.3,0,.3]:[0],n=Math.min(10,Math.ceil((d+14)/4.5));
       for(const da of lines)for(let k=0;k<n;k++){const r=e.r+2+k*4.5;eruptAt(p.x+Math.sin(a0+da)*r,p.z+Math.cos(a0+da)*r,3,.75+k*.11,{ice:1,dmg:ph>=2?340:300,by:'AEGIRの氷柱'})}
       SFX.bossLand(p);shake=Math.max(shake,.7);explode(p.clone().setY(1),2);for(let k=0;k<10;k++)puff(tv.set(p.x+(rnd()-.5)*e.r*2.4,.5,p.z+(rnd()-.5)*e.r*2.4),1.8,0xe8f4fa,1)}
     if(e.ct>2.6){e.cs='guard';e.ct=0;e.kgo=0}}
@@ -5811,7 +5812,7 @@ function bossCrab(e,p,d,dt){if(e.kind!=='crab')return false;const ph=e.phs||0,C=
       if(!e.rhit&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<e.r+2.2&&P.y<5){e.rhit=true;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?260:220,t2,P.pos.clone().setY(2),'AEGIRの横ばい突進',1);P.vel.addScaledVector(t2,-24);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1)}}
     else if(e.ct>2.8){e.cs='guard';e.ct=0}}
   else if(e.cs==='attack'){/* each slash: the claw winds up while red lanes show where the blades will fly (locked a moment before release), then the slash(es) go */
-    e.sT-=dt;/* always an odd number of blades, so the centre lane is never a safe gap: 1, then 3 from PHASE 2, then 5 *//* HARD: 3, then 5 from PHASE 2; NIGHTMARE: 3, 5, then 7 */const B5=[-.5,-.25,0,.25,.5],B3=[-.3,0,.3],OF=NM()?(ph>=2?[-.6,-.4,-.2,0,.2,.4,.6]:ph>=1?B5:B3):DIF>=1?(ph>=1?B5:B3):ph>=2?B5:ph>=1?B3:[0];
+    e.sT-=dt;/* always an odd number of blades, so the centre lane is never a safe gap: 1, then 3 from PHASE 2, then 5 *//* HARD: 3, then 5 from PHASE 2; NIGHTMARE: 3, 5, then 7 */const B5=[-.5,-.25,0,.25,.5],B3=[-.3,0,.3],OF=NM()?(ph>=2?[-.6,-.4,-.2,0,.2,.4,.6]:ph>=1?B5:B3):DGL()>=1?(ph>=1?B5:B3):ph>=2?B5:ph>=1?B3:[0];
     if(e.sT<=0&&e.sn>0&&!e.sL){e.sn--;e.sF=ph>=2?.6:.75;e.sA=Math.atan2(P.pos.x-p.x,P.pos.z-p.z);e.sO=OF;e.sL=OF.map(()=>makeLine(4.2))}
     if(e.sL){e.sF-=dt;if(e.sF>.22)e.sA=la(e.sA,Math.atan2(P.pos.x-p.x,P.pos.z-p.z),dt*3);if(e.sF<.22&&e.sw<=0)e.sw=.45;
       e.sL.forEach((L,i)=>{const a=e.sA+e.sO[i];L.position.set(p.x+Math.sin(a)*e.r,.1,p.z+Math.cos(a)*e.r);L.rotation.y=a;L.scale.z=.8;L.userData.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*14));lineHot(L,Math.max(0,1-e.sF/.25))});
@@ -5869,7 +5870,7 @@ function whaleSpout(e,c,ph){if(!(e.ws==='stuck'||e.ws==='rise'))return;for(let k
   lobShell(c.clone().setY(8),new V(P.pos.x+P.vel.x*1.4,0,P.pos.z+P.vel.z*1.4),'BALDRの潮吹き',{ice:1,T:1.7,R:4.5,dmg:150,h:22,sz:2.6})}
 function whaleSp(e,p,d,dt,ph,X){
   if(!e.sp){e.spc=(e.spc==null?5:e.spc)-dt;if(e.spc>0||e.ccd<2)return false;
-    /* first form: only the broadside; from PHASE 2 the bombing run and the maw beam (its DANGER) join in *//* HARD: the bombing run from the first form; NIGHTMARE: the maw beam too *//* HARD+: the maw beam from the first form too */const opts=ph>=1?['maw','broad','bomb','broad']:DIF>=1?['bomb','broad','maw','broad']:['broad'];if(e.spP!==ph){e.spP=ph;e.spi=-1}const k=opts[(e.spi=e.spi+1)%opts.length];e.sp=k;e.wst=0;e.sf=0;
+    /* first form: only the broadside; from PHASE 2 the bombing run and the maw beam (its DANGER) join in *//* HARD: the bombing run from the first form; NIGHTMARE: the maw beam too *//* HARD+: the maw beam from the first form too */const opts=ph>=1?['maw','broad','bomb','broad']:DGL()>=1?['bomb','broad','maw','broad']:['broad'];if(e.spP!==ph){e.spP=ph;e.spi=-1}const k=opts[(e.spi=e.spi+1)%opts.length];e.sp=k;e.wst=0;e.sf=0;
     /* bombing run: climbs, lines up over the player and carpets a strip with ice bombs, like a giant Manta */if(k==='bomb'){e.ws='bomb';e.wt=0;e.bdir=new V(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.wl=makeLine(16);mimi('爆撃！ 赤い帯の外へ');bossVoice(e,p,.6,.6)}
     /* broadside: backs off to long range, turns side-on and shells the player with the side cannons */if(k==='broad'){e.ws='broad';e.wt=0;e.bn=0;e.bT=1.4;e.bsd=rnd()<.5?1:-1;mimi('側面砲撃が来ます');SFX.bossCrouch(p)}
     /* the maw: opens its mouth, charges, then a huge beam that hammers the ground (it creeps after the player, so keep moving) */if(k==='maw'){e.ws='maw';e.wt=0;e.sf=0;e.bp=new V(P.pos.x,0,P.pos.z);e.wl=makeLine(14);mimi('極大ビーム！ 射線から離れて');bossVoice(e,p,.4,1);bossDanger(e)}
@@ -5891,7 +5892,7 @@ function bossWhale(e,p,d,dt){if(e.kind!=='whale')return false;const ph=e.phs||0,
     if(e.alt<7){propsAoe(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(t3.set(p.x-e.bdir.x*4+(rnd()-.5)*5,.5,p.z-e.bdir.z*4+(rnd()-.5)*5),2+rnd(),0xe8f0f4,1.5);if(rnd()<.5)spark(t3.set(p.x,.4,p.z),2,10);shake=Math.max(shake,.4)}
     if(ph>=1){e.dbT=(e.dbT||0)-dt;if(e.dbT<=0){e.dbT=.32;X.blow.getWorldPosition(t3);for(const sd of[-1,1]){const a=Math.atan2(e.bdir.x,e.bdir.z)+sd*Math.PI/2,r=6+rnd()*6;lobShell(t3.clone(),new V(p.x+Math.sin(a)*r,0,p.z+Math.cos(a)*r),'BALDRの氷弾',{ice:1,T:1.1,R:4,dmg:120,h:8,sz:2.2})}}}
     const pd=Math.hypot(P.pos.x-p.x,P.pos.z-p.z);if(pd<e.r+2&&P.y<6&&now-(e.rh||0)>.8){e.rh=now;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage(ph>=2?400:340,t2,P.pos.clone().setY(2),'BALDRの突撃');P.vel.addScaledVector(t2,-28);P.vy=Math.max(P.vy,9);shake=Math.max(shake,1.2)}
-    t3.set(p.x+e.bdir.x*(e.r+1),1.5,p.z+e.bdir.z*(e.r+1));if(e.tr<=0||(e.alt<7&&inBld(t3,1))||Math.hypot(t3.x,t3.z)>ARENA-3){e.ws=e.chain<=1?'stuck':'rise';e.wt=0;if(e.ws==='stuck'){mimi('BALDR が地面に刺さった！ チャンスです！');bossVoice(e,p,1.2,0,.7)}explode(t3.clone().setY(1),3,true);SFX.bossLand(t3);shake=Math.max(shake,1.1);for(let k=0;k<12;k++)puff(t3.clone().set(t3.x+(rnd()-.5)*10,.6,t3.z+(rnd()-.5)*10),2.5,0xe8f0f4,2);if((ph>=1||DIF>=1)&&e.ws==='rise')bossBarrage(e,t3,ph>=2||NM()?24:16,17);/* NIGHTMARE: SPOUT — a jet of water from the blowhole, ice shells lob out and rain down round the impact (red circles first) */if(NM())whaleSpout(e,t3.clone(),ph)}}
+    t3.set(p.x+e.bdir.x*(e.r+1),1.5,p.z+e.bdir.z*(e.r+1));if(e.tr<=0||(e.alt<7&&inBld(t3,1))||Math.hypot(t3.x,t3.z)>ARENA-3){e.ws=e.chain<=1?'stuck':'rise';e.wt=0;if(e.ws==='stuck'){mimi('BALDR が地面に刺さった！ チャンスです！');bossVoice(e,p,1.2,0,.7)}explode(t3.clone().setY(1),3,true);SFX.bossLand(t3);shake=Math.max(shake,1.1);for(let k=0;k<12;k++)puff(t3.clone().set(t3.x+(rnd()-.5)*10,.6,t3.z+(rnd()-.5)*10),2.5,0xe8f0f4,2);if((ph>=1||DGL()>=1)&&e.ws==='rise')bossBarrage(e,t3,ph>=2||NM()?24:16,17);/* NIGHTMARE: SPOUT — a jet of water from the blowhole, ice shells lob out and rain down round the impact (red circles first) */if(NM())whaleSpout(e,t3.clone(),ph)}}
   else if(e.ws==='bomb'){if(e.wt<1.1){t2.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();e.bdir.lerp(t2,Math.min(1,dt*3)).normalize();e.tyaw=la(e.tyaw,Math.atan2(e.bdir.x,e.bdir.z),dt*4);e.alt+=(18-e.alt)*Math.min(1,dt*2);pitch=-.12;
       if(e.wl){const W=e.wl.userData;e.wl.position.set(p.x,.09,p.z);e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z);W.fill.material.opacity=.12+.2*Math.abs(Math.sin(now*14))}e.tr=Math.min(75,d+32)}
     else{if(e.wl){dropFx(e.wl);e.wl=null;SFX.thrust(true);e.dbT=0;e.bk=0}const v=ph>=2?32:28;p.x+=e.bdir.x*v*dt;p.z+=e.bdir.z*v*dt;e.tr-=v*dt;e.tyaw=Math.atan2(e.bdir.x,e.bdir.z);e.alt+=(15-e.alt)*Math.min(1,dt*2);pitch=.08;roll=Math.sin(e.wt*3)*.06;
@@ -6049,7 +6050,7 @@ function bossNaglfar(e,p,d,dt){if(e.kind!=='naglfar')return false;const ph=e.phs
   for(const t of X.tur){t.g.rotation.y=la(t.g.rotation.y,Math.atan2(-(P.pos.x-(p.x+t.g.position.x)),-(P.pos.z-p.z))+Math.PI,dt*2)}
   // shelling comes in waves: a quiet spell, then a creeping barrage — rows of shells walking across the pier (from the shore inland, or back), plus one aimed at the player each row
   /* one big attack at a time (barrage, main cannon, missiles, tentacle sweep) with a short breather after each, so the pier never turns into a mess */
-  const busy=()=>e.wv||e.mc||e.eb||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw))||(e.rest>0);if(e.rest>0)e.rest-=dt;const wasBusy=e.bz;e.bz=!!(e.wv||e.mc||e.eb||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw)));if(wasBusy&&!e.bz)e.rest=ph>=2?2.2:3;/* the eye laser waits its turn: once it is ready no other big attack starts, so the barrage and the sweep can't keep taking its slot */e.eyeW=((e.coreOn&&e.cT>=2.4)||(!e.coreOn&&DIF>=1&&ph>=1))&&!e.eb&&e.ebc!=null&&e.ebc<=0;
+  const busy=()=>e.wv||e.mc||e.eb||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw))||(e.rest>0);if(e.rest>0)e.rest-=dt;const wasBusy=e.bz;e.bz=!!(e.wv||e.mc||e.eb||enemies.some(o=>o.type==='gmsl'||(o.type==='tentacle'&&o.sw)));if(wasBusy&&!e.bz)e.rest=ph>=2?2.2:3;/* the eye laser waits its turn: once it is ready no other big attack starts, so the barrage and the sweep can't keep taking its slot */e.eyeW=((e.coreOn&&e.cT>=2.4)||(!e.coreOn&&DGL()>=1&&ph>=1))&&!e.eb&&e.ebc!=null&&e.ebc<=0;
   e.ccd=(e.ccd==null?3:e.ccd)-dt;if(e.ccd<=0&&!busy()&&!e.eyeW){e.wv=ph>=2?7:ph>=1?6:5;e.wT=0;e.wk=0;e.wd=e.wd?0:1;mimi('一斉砲撃！ 着弾の列に注意')}
   if(e.wv){e.wT-=dt;if(e.wT<=0){e.wT=ph>=2?.45:.6;const k=e.wk++,n=ph>=1?8:6,z=e.wd?SHORE-8-k*14:-ARENA+12+k*14;
       for(let i=0;i<n;i++){const t=X.tur[i%3];t.mz.getWorldPosition(t3);lobShell(t3.clone(),new V((i/(n-1)-.5)*ARENA*1.6+(rnd()-.5)*6,0,Math.min(SHORE-2,z+(rnd()-.5)*5)),'NAGLFARの艦砲',{T:1.9,R:5.5,dmg:200,h:28,sz:2.8})}
@@ -6062,7 +6063,7 @@ function bossNaglfar(e,p,d,dt){if(e.kind!=='naglfar')return false;const ph=e.phs
   // tentacle SWEEP: one tentacle rises and sweeps a wide fan across the pier, low to the ground (jump over it)
   e.wcd=(e.wcd==null?6:e.wcd)-dt;if(e.wcd<=0&&!busy()&&!e.eyeW){const s=nglSlot(e);if(s){e.wcd=ph>=2?7:ph>=1?8.5:10;nglTen(e,s,1)}else e.wcd=1}
   /* PHASE 2+: TENTACLE ONSLAUGHT — every tentacle still standing rises together and slams one after another */
-  /* HARD+: the all-out tentacle attack from the first form */if(ph>=1||DIF>=1){e.ocd=(e.ocd==null?9:e.ocd)-dt;if(e.ocd<=0&&!busy()&&!e.eyeW&&!enemies.some(o=>o.type==='tentacle')){const fr=e.ts3.filter(s=>!s.on&&!(s.rg>0));if(fr.length>=2){e.ocd=(ph>=2?15:18)-(NM()?4:0);mimi('触手の総攻撃！');bossDanger(e);fr.forEach((s,k)=>setTimeout(()=>{if(enemies.includes(e)&&state==='play'&&!(e.nst>0)&&!s.on&&!(s.rg>0))nglTen(e,s,0,1)},k*450))}else e.ocd=3}}
+  /* HARD+: the all-out tentacle attack from the first form */if(ph>=1||DGL()>=1){e.ocd=(e.ocd==null?9:e.ocd)-dt;if(e.ocd<=0&&!busy()&&!e.eyeW&&!enemies.some(o=>o.type==='tentacle')){const fr=e.ts3.filter(s=>!s.on&&!(s.rg>0));if(fr.length>=2){e.ocd=(ph>=2?15:18)-(NM()?4:0);mimi('触手の総攻撃！');bossDanger(e);fr.forEach((s,k)=>setTimeout(()=>{if(enemies.includes(e)&&state==='play'&&!(e.nst>0)&&!s.on&&!(s.rg>0))nglTen(e,s,0,1)},k*450))}else e.ocd=3}}
   /* NIGHTMARE: the big missiles from the first form, one more each time */if(ph>=1||NM()){e.gcd=(e.gcd==null?5:e.gcd)-dt;if(e.gcd<=0&&!busy()&&!e.eyeW){e.gcd=ph>=2?10:13;const n=(ph>=2?2:1)+(NM()?1:0);mimi(`大型ミサイル！ 撃ち落として`);bossDanger(e);
       for(let k=0;k<n;k++){spawn('gmsl',new V(-8+k*14,0,NG_Z+1));const en=enemies[enemies.length-1];en.mat=.01;en.dl=k*.9;if(k){const a=rnd()*TAU;en.ox=Math.cos(a)*16;en.oz=Math.sin(a)*16}}}}
   if(nglMain(e,p,dt,ph,X))return true;
@@ -6071,11 +6072,11 @@ function nglSlot(e){const fr=e.ts3.filter(s=>!s.on&&!(s.rg>0));if(!fr.length)ret
 function nglTen(e,s,sw,quiet){const x=cl(s.x+cl(P.pos.x-s.x,-14,14),-ARENA*.7,ARENA*.7);spawn('tentacle',new V(x,0,SHORE+5));const en=enemies[enemies.length-1];en.par=e;en.mat=.01;en.slot=s;s.on=en;if(sw)en.sw=1;
   if(s.hp==null){s.max=en.max;s.hp=en.hp}else{en.max=s.max;en.hp=s.hp}if(!sw&&!quiet)mimi('触手'+s.n+'の叩きつけ！')}
 /* a tentacle cut down: its slot is empty for a while and the ship reels */
-function nglTenDown(t){const s=t.slot,B=t.par;s.on=null;s.hp=0;s.rg=NM()?13:DIF>=1?17:22;if(!B||!enemies.includes(B))return;B.nst=((B.phs||0)>=2?3.5:4.5)-(NM()?1:0);mimi('触手'+s.n+'破壊！ チャンスです！');bossVoice(B,B.m.position,1.3,0,.7);shake=Math.max(shake,1)}
+function nglTenDown(t){const s=t.slot,B=t.par;s.on=null;s.hp=0;s.rg=NM()?13:DGL()>=1?17:22;if(!B||!enemies.includes(B))return;B.nst=((B.phs||0)>=2?3.5:4.5)-(NM()?1:0);mimi('触手'+s.n+'破壊！ チャンスです！');bossVoice(B,B.m.position,1.3,0,.7);shake=Math.max(shake,1)}
 /* HARD+ PHASE 2: the parasite is not out yet, so for the eye laser it peeks up out of the hull, fires, then sinks back */
 function nglPeek(e,dt,X){if(e.coreOn)return;const C=X.core,tg=e.eb?1:0;e.pk=(e.pk||0)+(tg-(e.pk||0))*Math.min(1,dt*(tg?2.6:1.6));if(X.eyeGl){X.eyeGl.material.opacity=.15+.85*e.pk;X.eyeGl.scale.setScalar(7+3*e.pk+Math.sin(now*20)*.4*e.pk);return}if(e.pk<.01&&!tg){e.pk=0;if(C.visible)C.visible=false;return}
   C.visible=true;C.position.y=-5+9*e.pk;C.rotation.z=Math.sin(now*1.3)*.06;C.scale.setScalar(1.45);X.eye.lookAt(P.pos.x,P.y+2,P.pos.z)}
-function nglEyeBeam(e,p,dt,ph,X,busy){if(!(e.coreOn&&e.cT>=2.4)&&!(!e.coreOn&&DIF>=1&&ph>=1))return false;
+function nglEyeBeam(e,p,dt,ph,X,busy){if(!(e.coreOn&&e.cT>=2.4)&&!(!e.coreOn&&DGL()>=1&&ph>=1))return false;
   if(!e.eb){e.ebc=(e.ebc==null?5:e.ebc)-dt;if(e.ebc>0||busy())return false;const sd=rnd()<.5?1:-1,z0=Math.min(SHORE-4,P.pos.z);e.eb={t:0,a:new V(-sd*ARENA*.75,0,z0+(rnd()-.5)*8),b:new V(sd*ARENA*.75,0,z0+(rnd()-.5)*8)};e.ewl=makeLine(Math.max(7,nglEW(e,ph)*2+3));mimi('なぎ払いレーザー！');bossDanger(e);play('warp',{v:1,rate:.5})
     if(!e.el){e.el=new THREE.Mesh(beamGeo,mkAdd(0xff3a6a,.85));scene.add(e.el);bossFx.push(e.el)}}
   const B=e.eb;B.t+=dt;const CH=1.4,SW=ph>=2?2.4:2.8,u=Math.max(0,(B.t-CH)/SW);X.pupil.getWorldPosition(t3);
@@ -6138,7 +6139,7 @@ function makeTurtle(mt){const cy=3.4,root=new THREE.Group(),g=new THREE.Group();
 function turtlePhase(e,tg){const X=e.ex;X.crater.getWorldPosition(t3);
   if(tg===1){explode(t3.clone(),3.5);for(let k=0;k<10;k++)spark(t3,4,18);X.vol.scale.setScalar(1.18);X.vol.position.y+=.25;e.rcd=2.5;mimi('SURTR の火口が吹き飛びました！')}
   if(tg===2){const pl=X.plates.filter((q,i)=>i%5!==0&&q.visible);let n=0;for(const q of pl){if(rnd()<.55){q.visible=false;q.getWorldPosition(t3);if(n++<12)setTimeout(()=>explode(t3.clone(),1.4,true),n*60);puff(t3,2,0x2a2220,3)}}
-    X.vol.scale.setScalar(1.3);e.rcd=1.5;mimi('SURTR の甲羅が砕けました！ 溶岩が噴き出します');if(DIF>=2)e.mega={t:0,v:0}}}
+    X.vol.scale.setScalar(1.3);e.rcd=1.5;mimi('SURTR の甲羅が砕けました！ 溶岩が噴き出します');if(DGL()>=2)e.mega={t:0,v:0}}}
 // NIGHTMARE, on entering the final form: GREAT ERUPTION. It braces and charges (the crater glows white-hot, the ground shakes), then
 // three volleys of lava shells rain over the whole arena; every shell marks its landing spot with a red circle, the safe ground is outside them
 function surtrMega(e,p,dt,X){const M=e.mega;M.t+=dt;X.crater.getWorldPosition(t3);const CH=3.2;
@@ -6162,8 +6163,8 @@ function turtleSpin(e,p,d,dt,ph,X){
   else if(e.ts==='spin'){const spd=fin?38:31;e.spin+=dt*16;tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,tr=Math.max(-.6*dt,Math.min(.6*dt,Math.asin(cl(-cr,-1,1)))),c=Math.cos(tr),sn=Math.sin(tr);e.bdir.set(e.bdir.x*c+e.bdir.z*sn,0,-e.bdir.x*sn+e.bdir.z*c).normalize();
     t3.set(p.x+e.bdir.x*(spd*dt+e.r*.8),1.5,p.z+e.bdir.z*(spd*dt+e.r*.8));const rr=Math.hypot(t3.x,t3.z);
     const pk=propAt(t3.x,t3.z,1.5,q=>SOLID[q.kind]);
-    if(pk){let nx=p.x-pk.x,nz=p.z-pk.z;const nn=Math.hypot(nx,nz)||1;nx/=nn;nz/=nn;const dt0=e.bdir.x*nx+e.bdir.z*nz;if(dt0<0){e.bdir.x-=2*dt0*nx;e.bdir.z-=2*dt0*nz;e.bdir.normalize()}hitProp(pk,pk.max*1.1);explode(t3.clone().setY(2),2.2);shake=Math.max(shake,1);SFX.bossLand(t3);if(DIF>=2&&now-(e.rbc||0)>.3){e.rbc=now;bossRing(e,p,22,14,'org',2.6,75,2)}}
-    else if(inBld(t3,1)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.9;e.bdir.normalize();explode(t3.clone().setY(2),2.2);shake=Math.max(shake,1);SFX.bossLand(t3);if(DIF>=2&&now-(e.rbc||0)>.3){/* NIGHTMARE: every ricochet sprays a lava ring */e.rbc=now;bossRing(e,p,22,14,'org',2.6,75,2)}}
+    if(pk){let nx=p.x-pk.x,nz=p.z-pk.z;const nn=Math.hypot(nx,nz)||1;nx/=nn;nz/=nn;const dt0=e.bdir.x*nx+e.bdir.z*nz;if(dt0<0){e.bdir.x-=2*dt0*nx;e.bdir.z-=2*dt0*nz;e.bdir.normalize()}hitProp(pk,pk.max*1.1);explode(t3.clone().setY(2),2.2);shake=Math.max(shake,1);SFX.bossLand(t3);if(DGL()>=2&&now-(e.rbc||0)>.3){e.rbc=now;bossRing(e,p,22,14,'org',2.6,75,2)}}
+    else if(inBld(t3,1)||rr>ARENA-3){e.bdir.negate();e.bdir.x+=(rnd()-.5)*.9;e.bdir.normalize();explode(t3.clone().setY(2),2.2);shake=Math.max(shake,1);SFX.bossLand(t3);if(DGL()>=2&&now-(e.rbc||0)>.3){/* NIGHTMARE: every ricochet sprays a lava ring */e.rbc=now;bossRing(e,p,22,14,'org',2.6,75,2)}}
     else{p.x+=e.bdir.x*spd*dt;p.z+=e.bdir.z*spd*dt}
     propsAoeX(p,e.r+1,9999);bossCrush(p,e.r+1);if(rnd()<.9)puff(tv.set(p.x-e.bdir.x*5+(rnd()-.5)*5,.4,p.z-e.bdir.z*5+(rnd()-.5)*5),2+rnd(),0x6a5038,.6);if(rnd()<.7)spark(tv.set(p.x+(rnd()-.5)*8,.5,p.z+(rnd()-.5)*8),2,10);
     X.crater.getWorldPosition(t3);if(rnd()<.4)spark(t3,2,16);
@@ -6293,7 +6294,7 @@ function bossTurtle(e,p,d,dt){if(e.kind!=='turtle')return false;const ph=e.phs||
     else{e.vT-=dt;const nV=ph>=2?8:ph>=1?6:5;
       if(e.vT<=0&&e.vn<nV){e.vn++;e.vT=ph>=2?.3:.42;SFX.boom(1.5,t3);shake=Math.max(shake,.45);explode(t3.clone().setY(t3.y+.8),1.4,true);for(let k=0;k<4;k++)spark(t3,3,14);
         const nb=ph>=2?3:2;for(let k=0;k<nb;k++){let tx,tz;if(k===0){tx=P.pos.x+P.vel.x*1.7;tz=P.pos.z+P.vel.z*1.7}else{const a=rnd()*TAU,rr=6+rnd()*(ph>=1?26:20);tx=P.pos.x+Math.cos(a)*rr;tz=P.pos.z+Math.sin(a)*rr}
-          const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}lobShell(t3.clone(),new V(tx,0,tz),'SURTRの溶岩弾',{lava:1,T:1.9+rnd()*.5,R:6,dmg:230,h:34,pool:DIF>=1&&rnd()<.35?[5,5,60,'SURTRの溶岩だまり']:null})}}
+          const R=Math.hypot(tx,tz);if(R>ARENA-4){tx*=(ARENA-4)/R;tz*=(ARENA-4)/R}lobShell(t3.clone(),new V(tx,0,tz),'SURTRの溶岩弾',{lava:1,T:1.9+rnd()*.5,R:6,dmg:230,h:34,pool:DGL()>=1&&rnd()<.35?[5,5,60,'SURTRの溶岩だまり']:null})}}
       if(e.vn>=nV&&e.vT<=-.6){e.es=null;e.ecd=(ph>=2?3.2:ph>=1?4.6:6)+rnd()*1.5;/* before the shell spin unlocks (phase 1) it calls after an eruption */if(ph<1)bossCallTry(e)}}}
   e.cd-=dt;if(e.cd<=0&&e.es!=='erupt'&&d<75){e.cd=3.4-ph*.4;e.muz.getWorldPosition(t3);tv.set(P.pos.x-t3.x,P.y+2.4-t3.y,P.pos.z-t3.z).normalize();const a0=Math.atan2(tv.x,tv.z);curVol=++eVol;
     for(let q=-2;q<=2;q++)eShoot(e,t2.set(Math.sin(a0+q*.11),tv.y,Math.cos(a0+q*.11)).normalize(),20,85,'org',2.6,t3.clone());curVol=0;SFX.bossShot(p)}
@@ -6326,7 +6327,7 @@ function oreBoom(pr){/* the blast reaches 3.5 past the rock's edge, as before it
   setTimeout(()=>propsAoe(c,R,400),150)}
 /* the stomp: rows of red circles run out from its front feet toward the player and the ground bursts up along them one after another (bang bang bang, like AEGIR's ice spikes).
    The circles show from the moment it rears up; they go off once its feet come down (T = rear-up time). Rows: 1 (HARD+ 3), phase 2: 3, final: 5 */
-function garmaRows(e,p,T){const ph=e.phs||0,d=Math.hypot(P.pos.x-p.x,P.pos.z-p.z),a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),lines=ph>=2?[-.5,-.25,0,.25,.5]:(ph>=1||DIF>=1)?[-.3,0,.3]:[0],n=Math.min(12,Math.ceil((d+14)/4.5)),g={};
+function garmaRows(e,p,T){const ph=e.phs||0,d=Math.hypot(P.pos.x-p.x,P.pos.z-p.z),a0=Math.atan2(P.pos.x-p.x,P.pos.z-p.z),lines=ph>=2?[-.5,-.25,0,.25,.5]:(ph>=1||DGL()>=1)?[-.3,0,.3]:[0],n=Math.min(12,Math.ceil((d+14)/4.5)),g={};
   for(const da of lines)for(let k=0;k<n;k++){const r=e.r*.6+2+k*4.5;eruptAt(p.x+Math.sin(a0+da)*r,p.z+Math.cos(a0+da)*r,3,T+.1+k*.11,{rock:1,keep:1,g,dmg:300,by:'ORE JORMUNGANDRの衝撃波'})}}
 /* the fan of shots from its back (its small attack between the big moves) */
 function garmaVolley(e,p){const ph=e.phs||0,n=7+ph*2;t3.set(p.x,e.y+3.5,p.z);tv.set(P.pos.x-p.x,P.y+2-t3.y,P.pos.z-p.z).normalize();const a0=Math.atan2(tv.x,tv.z);curVol=++eVol;
@@ -6493,7 +6494,7 @@ function bossColossus(e,p,d,dt){if(e.kind!=='colossus')return false;const ph=e.p
       for(let k=0;k<24;k++)swfSpawn(new V(p.x,8,p.z),pitPt(),.8+rnd()*.6);explode(new V(p.x,8,p.z),3);SFX.boom(1.4,p)}}
   else if(e.cs==='apart'){/* the core waits in the pit while the three fight */p.x+=(0-p.x)*Math.min(1,dt*2);p.z+=(0-p.z)*Math.min(1,dt*2);const al=e.mids.filter(m=>enemies.includes(m));
     /* NORMAL from phase 2 (HARD+ from the start): the units link up with beams and close in. NORMAL from the final phase (HARD+ from phase 2): drones charge in single file along red lines. Turns about */
-    const canL=ph>=1||DIF>=1,canT=ph>=2||(DIF>=1&&ph>=1);if(!e.mv){e.mT-=dt;if(e.mT<=0&&al.length){const o=[];if(canL&&al.length>=2)o.push('link');if(canT)o.push('train');if(o.length){e.mv=o[(e.mk++)%o.length];if(e.mv==='link')colLinkStart(e,al);else colTrainStart(e,al)}else e.mT=9}}
+    const canL=ph>=1||DGL()>=1,canT=ph>=2||(DGL()>=1&&ph>=1);if(!e.mv){e.mT-=dt;if(e.mT<=0&&al.length){const o=[];if(canL&&al.length>=2)o.push('link');if(canT)o.push('train');if(o.length){e.mv=o[(e.mk++)%o.length];if(e.mv==='link')colLinkStart(e,al);else colTrainStart(e,al)}else e.mT=9}}
     if(e.mv==='link'&&colLinkTick(e,al,dt)){e.mv=null;e.mT=ph>=2?3.5:4.5}
     if(e.mv==='train'&&colTrainTick(e,al,dt)){e.mv=null;e.mT=ph>=2?3.5:4.5}
     if(!al.length){colLinkEnd(e);colTrainEnd(e);e.mv=null;e.cs='bare';e.at=0;e.hid=false;e.m.visible=true;p.x=p.z=0;e.bodyG.scale.setScalar(.4);mimi('コアがむき出し！ チャンスです！');bossVoice(e,p,1.4,0,.8);if(SET.slow)slowT=Math.max(slowT,.35);for(let k=0;k<20;k++)swfSpawn(pitPt(),new V((rnd()-.5)*4,2+rnd()*6,(rnd()-.5)*4),.6+rnd()*.5)}
@@ -6593,7 +6594,7 @@ function bossBeam(e,p,d,dt){
     if(rnd()<dt*6)spark(tv.set(p.x+(rnd()-.5)*6,p.y+1+rnd()*3,p.z+(rnd()-.5)*6),2,6);
     if(e.sst<=0){e.sst=0;stunStarsOff(e);e.bcd=Math.max(e.bcd||0,2);bossVoice(e,p,1,0,1);shake=Math.max(shake,.5);bossCallTry(e)}return true}
   /* giant shells: leaps back, then lobs three huge shells at the player one after another (red circles). NORMAL from the second form, HARD+ from the first */
-  if(DIF>=1||(e.phs||0)>=1){
+  if(DGL()>=1||(e.phs||0)>=1){
     if(e.gb){const G=e.gb;G.t-=dt;e.m.rotation.set(0,Math.atan2(P.pos.x-p.x,P.pos.z-p.z),0);if(G.t<=0&&G.n<3){G.n++;G.t=.9;e.muz.getWorldPosition(t3);const to=new V(P.pos.x+P.vel.x*1.4,0,P.pos.z+P.vel.z*1.4),R2=Math.hypot(to.x,to.z);if(R2>ARENA-4)to.multiplyScalar((ARENA-4)/R2);
         lobShell(t3.clone(),to,'NORN QUEENの巨大弾',{T:1.6,R:7,dmg:(e.phs||0)>=2?360:320,h:30,sz:3.4});play('boomBig',{v:.8,rate:1.1});shake=Math.max(shake,.6);spark(t3,10,14);puff(t3,3,0x6a5a4a,1.5)}
       if(G.n>=3&&G.t<=.2){e.gb=null;e.gbc=((e.phs||0)>=2?11:14)+rnd()*2;e.bcd=Math.max(e.bcd||0,2)}return true}
@@ -6618,7 +6619,7 @@ function bossBeam(e,p,d,dt){
     for(let k=0;k<3;k++){const u=rnd();const q=_pv.copy(t3).addScaledVector(dir,len*u);if(q.y<4){spark(q,2,9);if(rnd()<.3)puff(q,1.5,0x4a3a30,1.2)}}
     bossSmashSeg(t3,_pv2.copy(t3).addScaledVector(dir,Math.min(len,30)),w+1.5);bossCrushSeg(t3,end,w);/* only buildings near the queen (first ~30 m of the beam) come down, so the city isn't flattened */
     const pc=_pv.set(P.pos.x,P.y+2.6,P.pos.z);if(segHit(t3,end,pc,w+1.4)){const dd=_pv2.copy(dir).negate();damage(480*dt,dd,pc.clone(),'NORN QUEENの極太ビーム')}
-    /* HARD+, from her second phase: while the beam fires, rings of shots burst out all round her (NIGHTMARE: a second ring, offset) */if((DIF>0&&(e.phs||0)>=1)||(e.phs||0)>=2){e.rgT=(e.rgT||0)-dt;if(e.rgT<=0){e.rgT=DIF>=2?.55:.8;bossBarrage(e,p,18,11);if(DIF>=2)setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossBarrage(e,p,18,15)},180)}}
+    /* HARD+, from her second phase: while the beam fires, rings of shots burst out all round her (NIGHTMARE: a second ring, offset) */if((DGL()>0&&(e.phs||0)>=1)||(e.phs||0)>=2){e.rgT=(e.rgT||0)-dt;if(e.rgT<=0){e.rgT=DGL()>=2?.55:.8;bossBarrage(e,p,18,11);if(DGL()>=2)setTimeout(()=>{if(enemies.includes(e)&&state==='play')bossBarrage(e,p,18,15)},180)}}
     shake=Math.max(shake,.45*Math.min(1,att(p)*2));
     if(e.phs){tv.set(P.pos.x-p.x,0,P.pos.z-p.z).normalize();const cr=e.bdir.x*tv.z-e.bdir.z*tv.x,dt0=e.bdir.x*tv.x+e.bdir.z*tv.z,an=Math.atan2(cr,dt0),mx=(e.phs>=2?.17:.12)*dt,r=Math.max(-mx,Math.min(mx,an)),c=Math.cos(r),sn=Math.sin(r),bx=e.bdir.x*c-e.bdir.z*sn,bz=e.bdir.x*sn+e.bdir.z*c;e.bdir.set(bx,0,bz).normalize();if(e.wl){e.wl.rotation.y=Math.atan2(e.bdir.x,e.bdir.z)}}
     if(e.bt>=e.bdur){e.bs=null;e.bm.visible=e.bc.visible=false;e.glow.visible=false;dropFx(e.wl);e.wl=null;e.bcd=(e.phs>=2?5:e.phs?7:9)+rnd()*(e.phs?2.5:4);megaLoop(false);/* the beam overheats her: the legs buckle and she reels for a moment (her CHANCE) */e.sst=(e.phs||0)>=2?2:2.6;mimi('反動でよろめいた！ チャンスです！')}}
@@ -6794,10 +6795,10 @@ function dqMake(day){const r=mkRng(hs('daily2:'+day)),pick=a=>a[Math.floor(r()*a
 function dqCheck(){const day=dqDay();if(!DQ||DQ.d!==day||DQ.v!==2){DQ=dqMake(day);dqSave()}return DQ}
 /* progress: 'kill' (type), 'wave', 'lv' (part kind), 'sortie' (map), 'stage' ({map,stage}), 'mclr' (map) */
 function dqEv(ev,a){if(TUT||TEST||demo)return;bmEv(ev==='lv'?(String(a)[0].toLowerCase()==='w'?'lv':''):ev==='mclr'?(a==='deadcity'?'mclr':''):ev==='kill'?(a!=='boss'&&a!=='tentacle'&&a!=='gmsl'?'kill':''):ev);dqCheck();dwCheck();let ch=false;for(const q of [...DQ.q,...WKQ.q]){if(q.c||q.p>=q.n)continue;let add=0;
-    if(ev==='kill'){if(q.k==='all'&&a!=='boss'&&a!=='tentacle'&&a!=='gmsl')add=1;if(q.k==='kill'&&q.t===a&&q.m===MAP)add=1;if(q.k==='boss'&&a==='boss')add=1;if(q.k==='nboss'&&a==='boss'&&DIF>=2)add=1}
+    if(ev==='kill'){if(q.k==='all'&&a!=='boss'&&a!=='tentacle'&&a!=='gmsl')add=1;if(q.k==='kill'&&q.t===a&&q.m===MAP)add=1;if(q.k==='boss'&&a==='boss')add=1;if(q.k==='nboss'&&a==='boss'&&DGL()>=2)add=1}
     else if(ev==='wave'&&q.k==='wave')add=1;else if(ev==='lv'&&q.k==='lv'&&q.t===a)add=1;else if(ev==='sortie'&&q.k==='sortie'&&q.m===a)add=1;
-    else if(ev==='sortie'&&q.k==='sorties')add=1;else if(ev==='lv'&&q.k==='lvany')add=1;else if(ev==='mclr'&&q.k==='nmclr'&&q.m===a&&DIF>=2)add=1;
-    else if(ev==='stage'&&q.k==='stage'&&q.m===a.map&&a.stage>=q.n)add=1;else if(ev==='mclr'&&q.k==='mclr'&&q.m===a&&DIF>=1)add=1;
+    else if(ev==='sortie'&&q.k==='sorties')add=1;else if(ev==='lv'&&q.k==='lvany')add=1;else if(ev==='mclr'&&q.k==='nmclr'&&q.m===a&&DGL()>=2)add=1;
+    else if(ev==='stage'&&q.k==='stage'&&q.m===a.map&&a.stage>=q.n)add=1;else if(ev==='mclr'&&q.k==='mclr'&&q.m===a&&DGL()>=1)add=1;
     if(add){q.p=Math.min(q.n,q.p+add);ch=true;if(q.p>=q.n)toast('ミッション達成：'+DQ_T[q.k](q))}}
   if(ch){dqSave();dwSave()}}
 function dqDot(){dqCheck();dwCheck();const on=[...DQ.q,...WKQ.q].some(q=>q.p>=q.n&&!q.c)||bmReady();if($('dlyDot'))$('dlyDot').classList.toggle('hide',!on);if($('hhDot'))$('hhDot').classList.toggle('hide',!on)}
@@ -6862,12 +6863,12 @@ function nextWave(){
   sub++;wave=(stage-1)*4+sub;toSpawn=[];BIG.t=6;sqDir=null;sqLast=0;sqN=0;spawnT=1.5;DCQ=null;const wr=mkRng(seedOf('wave',stage,wave));
   if((MAP==='deadcity'||MAP==='desert')&&!demo){DCQ=dcWave(stage,sub);if(DCQ){if(EDF0()&&nestSetup()){banner(stageLabel());return}if(EDF0()&&DCQ.length>1)edfSetup();for(const q of DCQ)toSpawn.push(...q.types);banner(stageLabel());return}}
   const mix=(t,n)=>{for(let i=0;i<n;i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,t)};
-  if(MAP==='harbor'&&!demo){/* FROZEN HARBOR: its own creatures carry the fight (Mjöll the most, then Kólga; Rán fewer), with only a few city bugs mixed in. HARD: x1.3 of the harbor creatures (Kólga and Manta capped higher); NIGHTMARE: waves as if a stage further on, and every 6th Mjöll / Kólga a red elite */const w=wave+(NM()?4:0),hk=DIF>=1?1.3:1,hn=x=>Math.round(x*hk);for(let i=0;i<hn(8+Math.floor(w*2.2));i++)toSpawn.push('mjoll');mix('drifa',hn(5+Math.floor(w*1.3)));mix('drone',4+Math.floor(w*1.2));mix('kolga',Math.min(DIF>=1?16:12,hn(3+Math.floor(w*.8))));if(DIF>=2||(DIF===1?stage>1||sub>=2:stage>=2))mix('manta',Math.min(DIF>=1?7:5,hn(1+Math.floor(w*.35))));/* Rán: NORMAL from 2-1, HARD from 1-2, NIGHTMARE from 1-1 */mix('shooter',2+Math.floor(w*.5));if(NM()){let c=0;for(let i=0;i<toSpawn.length;i++)if((toSpawn[i]==='mjoll'||toSpawn[i]==='kolga')&&++c%6===0)toSpawn[i]+='!'}banner(stageLabel());return}
+  if(MAP==='harbor'&&!demo){/* FROZEN HARBOR: its own creatures carry the fight (Mjöll the most, then Kólga; Rán fewer), with only a few city bugs mixed in. HARD: x1.3 of the harbor creatures (Kólga and Manta capped higher); NIGHTMARE: waves as if a stage further on, and every 6th Mjöll / Kólga a red elite */const w=wave+(NM()?4:0),hk=DGL()>=1?1.3:1,hn=x=>Math.round(x*hk);for(let i=0;i<hn(8+Math.floor(w*2.2));i++)toSpawn.push('mjoll');mix('drifa',hn(5+Math.floor(w*1.3)));mix('drone',4+Math.floor(w*1.2));mix('kolga',Math.min(DGL()>=1?16:12,hn(3+Math.floor(w*.8))));if(DGL()>=2||(DGL()===1?stage>1||sub>=2:stage>=2))mix('manta',Math.min(DGL()>=1?7:5,hn(1+Math.floor(w*.35))));/* Rán: NORMAL from 2-1, HARD from 1-2, NIGHTMARE from 1-1 */mix('shooter',2+Math.floor(w*.5));if(NM()){let c=0;for(let i=0;i<toSpawn.length;i++)if((toSpawn[i]==='mjoll'||toSpawn[i]==='kolga')&&++c%6===0)toSpawn[i]+='!'}banner(stageLabel());return}
   for(let i=0;i<28+wave*9;i++)toSpawn.push('drone');
   if(wave>=2)mix('flyer',2+Math.floor(wave*.8));if(stage>=2)mix('mortar',1+Math.floor(stage*.7));if(stage>=3){/* Ullr come as a team of three (they stay together in one squad) */for(let g=0;g<Math.max(1,Math.floor(stage*.6));g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'sniper','sniper','sniper');mix('guard',2+Math.floor(stage*.8))}
   if(MAP==='harbor'){mix('manta',1+Math.floor(wave*.35));mix('drifa',4+Math.floor(wave*1.2));mix('mjoll',3+Math.floor(wave*.8));mix('kolga',1+Math.floor(wave*.45))}
-  if(MAP==='canyon'){/* RUST CANYON: Galar roll in, Fjalar hold back behind their crystals, Mótsognir come in fours; on NORMAL the newcomers are staggered (Mótsognir from 1-2, Ölvaldi from stage 2, Fjalar from 2-2); HARD and up get them all from 1-1 except Fjalar (from 2-1). Andvari (the scrap thief) is no longer sent. No Ullr (sniper) here: each team of three becomes one more group of Mótsognir; Svalinn (guard) from stage 2 */{let ns=0;for(let i=toSpawn.length-1;i>=0;i--)if(toSpawn[i]==='sniper'){toSpawn.splice(i,1);ns++}for(let g=0;g<Math.ceil(ns/3);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');if(stage===2)mix('guard',2+Math.floor(stage*.8))}const nE=DIF===0,okM=!nE||stage>1||sub>=2,okO=!nE||stage>=2,okF=nE?stage>2||(stage===2&&sub>=2):stage>=2;mix('galar',3+Math.floor(wave*.7));if(okF)mix('fjalar',1+Math.floor(wave*.4));if(okO)mix('olva',Math.min(4,2+Math.floor(wave*.4)));/* Ölvaldi: few, so the poison does not cover the whole floor */{let q=0;for(let i=0;i<toSpawn.length;i++)if(toSpawn[i]==='drone'&&++q%5===0)toSpawn[i]='brokkr'}/* every 5th bomb bug is a Brokkr (20%): plain Surtling no longer last long against the recommended-level weapons here */if(okM)for(let g=0;g<1+Math.floor(wave*.25);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');}
-  if(MAP==='canyonb'){/* RUST CANYON (big-enemy test map, name not final): same ground and enemies as RUST CANYON, but the big ones come one by one (bigTick).: Galar roll in, Fjalar hold back behind their crystals, Mótsognir come in fours; on NORMAL the newcomers are staggered (Mótsognir from 1-2, Ölvaldi from stage 2, Fjalar from 2-2); HARD and up get them all from 1-1 except Fjalar (from 2-1). Andvari (the scrap thief) is no longer sent. No Ullr (sniper) here: each team of three becomes one more group of Mótsognir; Svalinn (guard) from stage 2 */{let ns=0;for(let i=toSpawn.length-1;i>=0;i--)if(toSpawn[i]==='sniper'){toSpawn.splice(i,1);ns++}for(let g=0;g<Math.ceil(ns/3);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');if(stage===2)mix('guard',2+Math.floor(stage*.8))}const nE=DIF===0,okM=!nE||stage>1||sub>=2,okO=!nE||stage>=2,okF=nE?stage>2||(stage===2&&sub>=2):stage>=2,okG=nE?stage>1||sub>=3:stage>1||sub>=2;/* big enemies: Galar always, Ölvaldi / Fjalar / the gatling drone once they are in; they come one by one (bigTick), so a wave holds 2 + 0.6 per wave of them (x1.25 on HARD+) */{const pool=['galar','galar'];if(okO)pool.push('olva');if(okF)pool.push('fjalar');if(okG)pool.push('gatd','gatd');for(let k=pool.length-1;k>0;k--){const j=Math.floor(wr()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}/* shuffled, then taken in turn: an even mix, not five of one kind */const nB=Math.round((2+wave*.6)*(DIF>=1?1.25:1));for(let k=0;k<nB;k++)toSpawn.push(pool[k%pool.length])}{let q=0;for(let i=0;i<toSpawn.length;i++)if(toSpawn[i]==='drone'&&++q%5===0)toSpawn[i]='brokkr'}/* every 5th bomb bug is a Brokkr (20%): plain Surtling no longer last long against the recommended-level weapons here */if(okM)for(let g=0;g<1+Math.floor(wave*.25);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');}
+  if(MAP==='canyon'){/* RUST CANYON: Galar roll in, Fjalar hold back behind their crystals, Mótsognir come in fours; on NORMAL the newcomers are staggered (Mótsognir from 1-2, Ölvaldi from stage 2, Fjalar from 2-2); HARD and up get them all from 1-1 except Fjalar (from 2-1). Andvari (the scrap thief) is no longer sent. No Ullr (sniper) here: each team of three becomes one more group of Mótsognir; Svalinn (guard) from stage 2 */{let ns=0;for(let i=toSpawn.length-1;i>=0;i--)if(toSpawn[i]==='sniper'){toSpawn.splice(i,1);ns++}for(let g=0;g<Math.ceil(ns/3);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');if(stage===2)mix('guard',2+Math.floor(stage*.8))}const nE=DGL()===0,okM=!nE||stage>1||sub>=2,okO=!nE||stage>=2,okF=nE?stage>2||(stage===2&&sub>=2):stage>=2;mix('galar',3+Math.floor(wave*.7));if(okF)mix('fjalar',1+Math.floor(wave*.4));if(okO)mix('olva',Math.min(4,2+Math.floor(wave*.4)));/* Ölvaldi: few, so the poison does not cover the whole floor */{let q=0;for(let i=0;i<toSpawn.length;i++)if(toSpawn[i]==='drone'&&++q%5===0)toSpawn[i]='brokkr'}/* every 5th bomb bug is a Brokkr (20%): plain Surtling no longer last long against the recommended-level weapons here */if(okM)for(let g=0;g<1+Math.floor(wave*.25);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');}
+  if(MAP==='canyonb'){/* RUST CANYON (big-enemy test map, name not final): same ground and enemies as RUST CANYON, but the big ones come one by one (bigTick).: Galar roll in, Fjalar hold back behind their crystals, Mótsognir come in fours; on NORMAL the newcomers are staggered (Mótsognir from 1-2, Ölvaldi from stage 2, Fjalar from 2-2); HARD and up get them all from 1-1 except Fjalar (from 2-1). Andvari (the scrap thief) is no longer sent. No Ullr (sniper) here: each team of three becomes one more group of Mótsognir; Svalinn (guard) from stage 2 */{let ns=0;for(let i=toSpawn.length-1;i>=0;i--)if(toSpawn[i]==='sniper'){toSpawn.splice(i,1);ns++}for(let g=0;g<Math.ceil(ns/3);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');if(stage===2)mix('guard',2+Math.floor(stage*.8))}const nE=DGL()===0,okM=!nE||stage>1||sub>=2,okO=!nE||stage>=2,okF=nE?stage>2||(stage===2&&sub>=2):stage>=2,okG=nE?stage>1||sub>=3:stage>1||sub>=2;/* big enemies: Galar always, Ölvaldi / Fjalar / the gatling drone once they are in; they come one by one (bigTick), so a wave holds 2 + 0.6 per wave of them (x1.25 on HARD+) */{const pool=['galar','galar'];if(okO)pool.push('olva');if(okF)pool.push('fjalar');if(okG)pool.push('gatd','gatd');for(let k=pool.length-1;k>0;k--){const j=Math.floor(wr()*(k+1));[pool[k],pool[j]]=[pool[j],pool[k]]}/* shuffled, then taken in turn: an even mix, not five of one kind */const nB=Math.round((2+wave*.6)*(DGL()>=1?1.25:1));for(let k=0;k<nB;k++)toSpawn.push(pool[k%pool.length])}{let q=0;for(let i=0;i<toSpawn.length;i++)if(toSpawn[i]==='drone'&&++q%5===0)toSpawn[i]='brokkr'}/* every 5th bomb bug is a Brokkr (20%): plain Surtling no longer last long against the recommended-level weapons here */if(okM)for(let g=0;g<1+Math.floor(wave*.25);g++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'motso','motso','motso','motso');}
   if(MAP==='desert'){mix('skoll',3+Math.floor(wave*.9));mix('logi',1+Math.floor(wave*.5));if(stage>=2)mix('dvalin',2+Math.floor(wave*.4))}
   for(let i=0;i<5+Math.floor(wave*2);i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'shooter');
   if(stage>=2&&MAP==='deadcity')for(let i=0;i<4+Math.floor(wave*1.3);i++)toSpawn.splice(Math.floor(wr()*toSpawn.length),0,'hound');
@@ -6888,10 +6889,10 @@ const betaMap=()=>MAP==='deadcity'||MAP==='desert',BETA_OO=[['guard','mortar','r
 /* DEAD CITY β: no Draugr (shooter); each one becomes two Garm, and there is half as many Garm again on top. No Huginn (small flyer) either: each becomes a Surtling (DEAD CITY's roles: Surtling = numbers, Garm = speed, Brokkr = tough; small Svalinn / Ullr / Muspel stay as exceptions) */function betaMelee(t){if(MAP!=='deadcity')return t;let h=0,sh=0;t=t.map(x=>{if(x.startsWith('shooter')){sh++;return'hound'+(x.endsWith('!')?'!':'')}if(x.startsWith('flyer'))return'drone'+(x.endsWith('!')?'!':'');if(x.startsWith('hound'))h++;return x});const add=sh+Math.ceil(h*.5),out=[];let j=0;for(let i=0;i<t.length;i++){out.push(t[i]);if(j<add&&i%2===1){out.push('hound');j++}}while(j++<add)out.push('hound');return out}
 function betaQ(){/* DEAD CITY β: every squad 50% bigger from the first lap */const out=[],k=(MAP==='deadcity'&&!DC2?.5:0)+.25*BETA.L;/* DEAD CITY 2 starts at the plain count (too many in stage 1, the user 2026-12-20) */for(let s=1;s<=3;s++){const w=dcWave(stage,s);if(!w)continue;const sd=(BETA.L*3+s-1)%4,S=BETA_SIDE[sd];w.forEach((q,j)=>{let t=betaMelee(q.types.filter(x=>!x.endsWith('*')));if(k>0){/* each lap brings 25% more of the small ones (Ullr teams stay as they are) */const add=[];let acc=0;for(const x of t){if(x.startsWith('sniper')||x.startsWith('mortar')||x.startsWith('guard')||x.startsWith('brokkr'))continue;/* Muspel teams stay as they are too *//* Brokkr (big blast) never multiplied */acc+=k;while(acc>=1){add.push(x.replace(/!$/,''));acc--}}t=t.concat(add)}/* each squad picks one of the side's three gates (front, front-left, front-right): the side holds for the whole wave, the gate varies *//* DEAD CITY 2: small Svalinn from the start of WAVE 2 (every 2nd squad of its first two thirds; the table had them only in its last third, the user 2026-12-21) */if(DC2&&stage===2&&s<3&&j%2===0&&!t.includes('guard'))t.splice(Math.floor(t.length/2),0,...Array(teamN()).fill('guard'));const r=mkRng(seedOf('bgate',stage,BETA.L*100+s*10+j)),g0=S[Math.floor(r()*3)];out.push({gate:g0,alt:S,side:sd,types:t})})}/* DEAD CITY: Brokkr (the tough one of the small ones) in every 2nd squad on stage 1, in every squad from stage 2 (added where the table has none) */if(MAP==='deadcity'&&OO_ON())out.forEach((q,i)=>{if((stage>=2||i%2===0)&&!q.types.some(t=>t.startsWith('brokkr')))q.types.splice(Math.floor(q.types.length/2),0,'brokkr')});
   /* オオモノ are part of the squad list (like the small ones), drawn from a shuffled deck of the stage's kinds (all come once before any comes twice; the order changes every time), one every 1 to 3 squads (2 on average) */const L=BETA_OO[Math.min(2,stage-1)].filter(t=>!(t==='centi'&&!MD.oocenti)&&!(t==='rockb'&&!MD.oorock)),r=mkRng(seedOf('boo',stage,BETA.L));if(BETA.gap==null)Object.assign(BETA,{deck:[],gap:2,last:''});out.forEach(q=>{if(--BETA.gap>0)return;const pick=()=>{if(!BETA.deck.length){const d=L.slice();for(let i=d.length-1;i>0;i--){const k=Math.floor(r()*(i+1));[d[i],d[k]]=[d[k],d[i]]}if(d.length>1&&d[d.length-1]===BETA.last)[d[0],d[d.length-1]]=[d[d.length-1],d[0]];/* the stage's first deck shows its new kinds first (big Ullr came only at the very end of stage 3 once, the user 2026-12-20) */if(!BETA.nw&&stage>1){BETA.nw=1;const P0=BETA_OO[Math.min(2,stage-2)],o=d.filter(t=>P0.includes(t)),nw=d.filter(t=>!P0.includes(t));d.length=0;d.push(...o,...nw)}BETA.deck=d}const t=BETA.deck.pop();BETA.last=t;q.types.push(t+'*')};pick();
-    /* sometimes two come together (any pair; HARD from stage 3, NIGHTMARE from stage 2) */if(r()<betaPair())pick();BETA.gap=1+Math.floor(r()*(DC2&&stage>=3?2:3))/* DEAD CITY 2 WAVE 3: one every 1 to 2 squads (1.5 on average, was 2) so more gold cores come late (the user, 2026-12-21) */});
+    /* sometimes two come together (any pair; HARD from stage 3, NIGHTMARE from stage 2) */if(r()<betaPair())pick();BETA.gap=DC2&&stage>=3?1+Math.floor(r()*2):Math.max(1,Math.round(difNow().og*2*r()))/* og on average *//* DEAD CITY 2 WAVE 3: one every 1 to 2 squads (1.5 on average, was 2) so more gold cores come late (the user, 2026-12-21) */});
   /* DEAD CITY 2: a JUGGERNAUT leads one squad of each wave (two from stage 2) */if(DC2&&OO_ON()&&out.length){const n=stage>=2?2:1;for(let k=0;k<n;k++)out[Math.min(out.length-1,Math.floor((k+.5)/n*out.length))].types.unshift('brokkr^')}return out}
-function betaPair(){const d=difNow().id;return d==='night'?(stage>=2?.35:0):d==='hard'?(stage>=3?.3:0):0}
-/* オオモノ out at once: NORMAL 2, HARD / NIGHTMARE 3 */function betaCap(){return difNow().id==='normal'?2:3}
+function betaPair(){const L=DGL();return L>=2?(stage>=2?.35:0):L===1?(stage>=3?.3:0):0}
+/* オオモノ out at once: by danger (oc) */function betaCap(){return difNow().oc}
 function betaStage(){const B=BETA;Object.assign(B,{side:null,t:0,L:0,end:0,et:0,f0:0,ooN:0,say:0,deck:[],gap:2,last:'',nw:0,hold:[]});DCQ=betaQ();toSpawn=[];for(const q of DCQ)toSpawn.push(...q.types)}
 function betaOO(){let n=0;for(const e of enemies)if(e.oo)n++;for(const q of portals)for(const t of q.types)if(String(t).endsWith('*'))n++;return n}
 /* the next gate: the first 30 or so come all at once, then every 30 s (was 20; the user, 2026-12-19) or when 5 or fewer small ones are left */
@@ -6979,7 +6980,7 @@ function supBar(f,p0){let b=$('supB');if(!b){b=document.createElement('div');b.i
   if(Math.abs(f-b._f)>1e-4){b._f=f;F.style.width=(f*100).toFixed(1)+'%';F.style.borderRightWidth=f>0?'2px':'0'}}
 function supBarHide(){const b=$('supB');if(b&&b.style.display!=='none')b.style.display='none'}
 /* ===== Gullveig, the gold-core thief (βモード) ===== */
-const GV_EAT=8,GV_EAT2=2,GV_GRAB=1.6,GV_CD=20,gvCap=()=>stage>=2?2:1,gvMax=()=>3+Math.max(0,Math.min(2,DIF|0))/* cores one thief can hold: NORMAL 3, HARD 4, NIGHTMARE 5 (the user, 2026-12-19) */;
+const GV_EAT=8,GV_EAT2=2,GV_GRAB=1.6,GV_CD=20,gvCap=()=>stage>=2?2:1,gvMax=()=>3+Math.max(0,DGL())/* cores one thief can hold: NORMAL 3, HARD 4, NIGHTMARE 5 (the user, 2026-12-19) */;
 function gvGold(x,z,val,k,n){const o=scrapObj();if(!o)return;o.core=true;o.gold=1;o.life=60;o.ms.visible=false;o.mc.visible=false;o.mg.visible=true;o.sp.material.map=goldG;o.sp.material.color.setHex(0xffffff);o.sp.scale.setScalar(3.2);o.on=true;o.val=val;o.mag=false;o.g.visible=true;o.g.position.set(x,1.5,z);
   const a=k/Math.max(1,n)*TAU+rnd(),h=3+rnd()*3;o.v.set(Math.cos(a)*h,8+rnd()*3,Math.sin(a)*h);o.g.scale.setScalar(2.2)}
 function gvSackPos(e,v){return e.ex.sack.getWorldPosition(v)}
@@ -7143,7 +7144,7 @@ function xsFlyTick(dt){for(let i=XSF.length-1;i>=0;i--){const q=XSF[i],p=q.g.pos
 function xsFlyClear(){for(const q of XSF)scene.remove(q.g);XSF.length=0}
 /* alien shards: every boss leaves some (more on HARD / NIGHTMARE), red elites one, any other alien a rare one */
 const XS_MAP={deadcity:1,desert:1.4,harbor:1.8,canyon:2.2,canyonb:2.2};/* later maps pay more shards */
-function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DIF<1)return;const k=XS_MAP[MAP]||1,n=e.elite?(rnd()<.35*k?1:0):rnd()<.002*k?1:0;if(!n)return;xsGain(n);for(let k=0;k<n;k++)xsFly(e.m.position)}
+function xsDrop(e){if(e.type==='gmsl'||e.type==='tentacle'||e.type==='boss'||DGL()<1)return;const k=XS_MAP[MAP]||1,n=e.elite?(rnd()<.35*k?1:0):rnd()<.002*k?1:0;if(!n)return;xsGain(n);for(let k=0;k<n;k++)xsFly(e.m.position)}
 function xsGain(n){XSH+=n;saveXS();P.runXs=(P.runXs||0)+n;toast(`${XN.n} +${n}`)}
 const coreGeo=new THREE.OctahedronGeometry(.32,0),coreM=new THREE.MeshBasicMaterial({color:0x6affd8});
 function coreCash(){/* cores picked up this sortie → scrap (result screen, game over, retreat) */if(SCR_DIRTY){SCR_DIRTY=0;saveScrap()}const v=P.runCore||0;if(!v)return 0;SCRAP+=v;P.runScrap=(P.runScrap||0)+v;P.runCore=0;saveScrap();return v}
@@ -7391,7 +7392,7 @@ const btKey=()=>(RMAP()==='deadcity'?'rg_bt_fx':'rg_bt_fx_'+RMAP())+(DIF?'_'+DIF
 // Best ever kept per map × difficulty (rg_mstars). The earlier per-stage table (rg_stars, test site only) is simply left unused.
 const STAR_T=20*60,STAR_D=['マップをクリア','HP50%以上でクリア','20分以内にクリア'];
 let STARS={};try{STARS=JSON.parse(localStorage.getItem('rg_mstars')||'{}')||{}}catch(e){}
-const starKey=(m,d)=>m+'_'+d,starsOf=(m,d)=>STARS[starKey(m,d)]|0;
+const starKey=(m,d)=>m+'_'+(DIFS[d]?DIFS[d].sk:d),starsOf=(m,d)=>STARS[starKey(m,d)]|0;
 const STAR_SVG='<path d="M12 2.2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17.1l-6.1 3.5 1.5-6.8L2.2 9.2l6.9-.7z"/>';
 function starRow(b){return '<span class="sr">'+[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${b>>i&1?'on':'off'}">${STAR_SVG}</svg>`).join('')+'</span>'}
 function starAward(){if(TUT||TEST||demo)return null;const hp=RUN.hpE!=null?RUN.hpE:P.max?P.hp/P.max:0,full=RUN.s0===1,t=RUN.t;
@@ -7401,7 +7402,7 @@ function starHTML(r){if(!r)return '';const{b,old,hp,t,full}=r;
   return `<span class="rstar"><span class="ss">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${b>>i&1?'on':'off'}">${STAR_SVG}</svg>`).join('')}</span><ul>${STAR_D.map((d,i)=>`<li class="${b>>i&1?'ok':'ng'}"><b>★${i+1}</b>${d}${i===1?`（HP ${Math.round(hp*100)}%）`:i===2?(full?`（${fmtT(t)}）`:'（ステージ1からの出撃のみ）'):''}${b>>i&1&&!(old>>i&1)?'<em>NEW</em>':''}</li>`).join('')}</ul></span>`}
 function starAnim(r){if(!r)return;document.querySelectorAll('#res .rstar .ss svg').forEach((v,i)=>setTimeout(()=>{v.classList.add('in');if(r.b>>i&1)play('blip',{v:.6,rate:1.3+i*.15})},900+i*320))}
 function mapClear(){for(const o of scraps)if(o.on){o.on=false;o.g.visible=false;if(o.gold)continue;/* gold cores must be picked up by hand */const v=Math.round(o.val*(1+(IMPT.scr||0)));if(o.core){P.runCore=(P.runCore||0)+v;P.runCoreN=(P.runCoreN||0)+1}else{SCRAP+=v;P.runScrap=(P.runScrap||0)+v}}const cN=P.runCoreN||0;coreCash();saveScrap();
-  dqEv('mclr',MAP);pst('clear');if(DIF>=1&&!TUT&&!TEST)xsGain(Math.round((DIF>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
+  dqEv('mclr',MAP);pst('clear');if(DGL()>=1&&!TUT&&!TEST)xsGain(Math.round((DGL()>=2?8:3)*(XS_MAP[MAP]||1)));/* clearing a whole map on HARD / NIGHTMARE pays shards */
   const RM=RMAP(),c=clrList();if(!c.includes(RM))c.push(RM);try{localStorage.setItem('rg_clr',JSON.stringify(c));if(difClr(RM)<DIF+1)localStorage.setItem(difKey(RM),DIF+1)}catch(e){}achGet('clr_'+MAP);if(DIF)achGet('clr_'+MAP+'_'+DIFS[DIF].id);
   state='over';stopMotors();megaLoop(false);inp.all=false;inp.w.fill(false);mb=mb2=false;
   const T=RUN.t,bt=bestTime(),full=RUN.s0===1,rec=full&&(!bt||T<bt);if(rec)try{localStorage.setItem(btKey(),T);BTC.k=null}catch(e){}
@@ -7859,13 +7860,24 @@ const RECLV={deadcity:[1,2,4],desert:[2,3,5],harbor:[3,4,6],canyon:[4,5,7],canyo
 /* machine level = average level of the equipped body, drive and weapons */
 function mechLv(){const L=[lvOf('B',cfg.B),lvOf('G',cfg.G),...BODY[cfg.B].slots.map((c,i)=>cfg.W[i]).filter(w=>w!=='none').map(w=>lvOf('W',w))];return L.reduce((a,b)=>a+b,0)/L.length}
 /* minions and bosses scale apart: minions come in greater numbers (and NIGHTMARE elites have 2x HP on top), so each one gains less HP but hits harder; bosses gain more HP (a longer fight with the extra moves) but their big telegraphed hits grow less, so they don't one-shot */
-const DIFS=[{id:'normal',n:'NORMAL',hp:1,dm:1,dmB:1,sh:0,cnt:1,scr:1},{id:'hard',n:'HARD',hp:1.3,hpB:1.6,dm:1.4,dmB:1.2,sh:0,cnt:1.25,scr:1.5},{id:'night',n:'NIGHTMARE',hp:1.8,hpB:2.5,dm:1.7,dmB:1.4,sh:1,cnt:1,scr:2.5,early:1}];
-let DIF=0;try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}
-/* danger (危険度, docs/game-requirements.md: BEGINNER 0, NORMAL 1, HARD 2, ADVANCED 3, MASTER 4, ULTIMATE 5, OVERLOAD 6); for now from the 3 difficulties: NORMAL 1, HARD 2, NIGHTMARE 3 */const dangerLv=()=>[1,2,3][DIFS.indexOf(difNow())]||1,teamN=()=>dangerLv()>=2?3:1;
+/* 危険度 (danger, the user 2026-12-22; docs/game-requirements.md): 7 steps by the recommended average level. BEGINNER = the old NORMAL (x1, the game was made at average Lv1),
+   HARD = the old HARD, MASTER = the old NIGHTMARE. lg: the old 3-step tier the per-enemy / per-boss rules still go by (0 BEGINNER-NORMAL, 1 HARD-ADVANCED, 2 MASTER+).
+   hp / dm: small ones' HP / attack, hpB / dmB: bosses', oh / od: オオモノ's (also on what they carry: Iwahaki's rock, big Muspel's bomb, big Svalinn's shield),
+   cnt: small ones' count on the table it uses (HARD+ use the HARD tables; MASTER+ also a stage ahead, sh), tm: Ullr / Muspel / Svalinn a team, og: a オオモノ every og squads on average (β),
+   oc: オオモノ out at once, nh: a hive's オオモノ (small, medium, large hive), rk: the ranking's number on the server (0-2 as before), sk: the stars / best key (0-2 as before) */
+const DIFS=[{id:'normal',n:'BEGINNER',lv:'1',lg:0,hp:1,dm:1,hpB:1,dmB:1,oh:1,od:1,cnt:1,tm:1,og:2,oc:2,nh:[1,1,2],sh:0,scr:1,rk:0,sk:0},
+  {id:'norm',n:'NORMAL',lv:'3',lg:0,hp:1.15,dm:1.2,hpB:1.3,dmB:1.1,oh:1.15,od:1.15,cnt:1.1,tm:1,og:1.9,oc:2,nh:[1,1,2],sh:0,scr:1.2,rk:3,sk:'g1'},
+  {id:'hard',n:'HARD',lv:'5',lg:1,hp:1.3,dm:1.4,hpB:1.6,dmB:1.2,oh:1.3,od:1.3,cnt:1,tm:2,og:1.8,oc:3,nh:[1,2,3],sh:0,scr:1.5,rk:1,sk:1},
+  {id:'adv',n:'ADVANCED',lv:'7',lg:1,hp:1.55,dm:1.55,hpB:2,dmB:1.3,oh:1.55,od:1.45,cnt:1.08,tm:2,og:1.6,oc:3,nh:[1,2,3],sh:0,scr:2,rk:4,sk:'g3'},
+  {id:'night',n:'MASTER',lv:'10',lg:2,hp:1.8,dm:1.7,hpB:2.5,dmB:1.4,oh:1.8,od:1.6,cnt:1,tm:3,og:1.4,oc:4,nh:[2,2,3],sh:1,scr:2.5,early:1,rk:2,sk:2},
+  {id:'ult',n:'ULTIMATE',lv:'10+',lg:2,hp:2.2,dm:1.9,hpB:3,dmB:1.5,oh:2.2,od:1.8,cnt:1.1,tm:3,og:1.3,oc:4,nh:[2,2,3],sh:1,scr:3,early:1,rk:5,sk:'g5'},
+  {id:'over',n:'OVERLOAD',lv:'10++',lg:2,hp:2.6,dm:2.1,hpB:3.5,dmB:1.6,oh:2.6,od:2,cnt:1.2,tm:3,og:1.2,oc:5,nh:[2,2,3],sh:1,scr:3.5,early:1,rk:6,sk:'g6'}];const DGL=()=>difNow().lg;
+let DIF=0;function dgLoad(){let v=0;try{const g=localStorage.getItem('rg_dg');v=g!=null?+g:[0,2,4][+localStorage.getItem('rg_dif')||0]}catch(e){}return Math.max(0,Math.min(6,v|0))}DIF=dgLoad();
+/* Ullr / Muspel / Svalinn a team: by danger (tm) */const teamN=()=>difNow().tm;
 const difNow=()=>(TUT||TEST||demo)?DIFS[0]:DIFS[DIF];
-const difKey=id=>'rg_difc_'+id;// highest difficulty cleared on a map (0 none, 1 NORMAL, 2 HARD, 3 NIGHTMARE)
-function difClr(id){let v=0;try{v=+localStorage.getItem(difKey(id))||0}catch(e){}if(!v&&clrList().includes(id))v=1;return v}
-const difOpen=(id,d)=>d===0||!/^deadcity[23]$/.test(id)&&(difClr(id)>=d||ADMIN);/* DEAD CITY 2: NORMAL only for now */
+const difKey=id=>'rg_dgc_'+id;// highest danger cleared on a map (0 none, 1 BEGINNER .. 7 OVERLOAD); the old rg_difc_ (1 NORMAL, 2 HARD, 3 NIGHTMARE) is read as 1 / 3 / 5
+function difClr(id){let v=0;try{v=+localStorage.getItem(difKey(id))||0;if(!v)v=[0,1,3,5][+localStorage.getItem('rg_difc_'+id)||0]||0}catch(e){}if(!v&&clrList().includes(id))v=1;return v}
+const difOpen=(id,d)=>d===0||!/^deadcity[23]$/.test(id)&&(d<=4||difClr(id)>=d||ADMIN);/* BEGINNER to MASTER: free to pick; ULTIMATE / OVERLOAD: the one before cleared. DEAD CITY 2: BEGINNER only for now */
 const mapRel=id=>{const M=MAPS.find(m=>m.id===id);return !!M&&(M.rel!==false||!!window.HP_TEST)};const MAPIMG={};
 const mapName=id=>(MAPS.find(m=>m.id===id)||MAPS[0]).n;
 const bestKey=id=>id==='deadcity'?'rg_best':'rg_best_'+id,bestOf=id=>{try{return Math.max(1,+localStorage.getItem(bestKey(id))||1)}catch(e){return 1}};
@@ -7882,21 +7894,21 @@ function openStages(from){ssFrom=from;mapShot();SS.m=null;const cl=clrList();let
   $('ssList').innerHTML=L.join('');$('stsel').classList.remove('hide')}
 function fmtMs(ms){return rkT(ms)}
 /* records carry the version they were made on; older ones (before ver x.x.412, when boss HP did not follow the difficulty yet) show as "…411以前" */const verOf=v=>v?'ver '+v:'ver '+(window.HP_TEST?'1.3.':'1.2.')+'411以前',recOk=r=>true;
-function ssMine(id,d){const h=histList().filter(r=>r.mid===id&&r.d===d&&recOk(r)&&(r.win||(r.sp&&r.sp.length))),
+function ssMine(id,d){const h=histList().filter(r=>r.mid===id&&dOf(r)===d&&recOk(r)&&(r.win||(r.sp&&r.sp.length))),
     sc=r=>r.win?[3,r.time]:[r.sp.length,r.sp[r.sp.length-1]];h.sort((a,b)=>{const x=sc(a),y=sc(b);return y[0]-x[0]||x[1]-y[1]});
   const o=RKB[id+'_'+d];let rows=h.slice(0,3).map(r=>{const [p,t]=sc(r),dt=new Date(r.t);return {p,ms:Math.round(t*1000),dt:`${dt.getMonth()+1}/${dt.getDate()}`,v:r.v,cfg:r.cfg}});
   if(!rows.length&&o)rows=[{p:o.p,ms:o.ms,dt:''}];return rows}
-function openMap(id){SS.m=id;const M=MAPS.find(m=>m.id===id);if(/^deadcity[23]$/.test(id))DIF=0;else try{DIF=Math.max(0,Math.min(2,+localStorage.getItem('rg_dif')||0))}catch(e){}/* DEAD CITY 2 is NORMAL only; the others keep the saved choice */$('ssT').textContent=M.n;$('ssList').classList.add('hide');$('ssDet').classList.remove('hide');
+function openMap(id){SS.m=id;const M=MAPS.find(m=>m.id===id);if(/^deadcity[23]$/.test(id))DIF=0;else DIF=dgLoad();/* DEAD CITY 2 is BEGINNER only; the others keep the saved choice */$('ssT').textContent=M.n;$('ssList').classList.add('hide');$('ssDet').classList.remove('hide');
   $('sdImg').src=MAPIMG[id]||'';$('sdName').textContent=M.n;if(!difOpen(id,DIF))DIF=0;ssDet();play('uiOpen',{v:.5})}
 function ssDet(){const id=SS.m,ml=mechLv(),dc=difClr(id);
-  $('sdDif').innerHTML=DIFS.map((D,k)=>{const lk=!difOpen(id,k),rl=(RECLV[id]||[1,1,1])[k],lo=ml<rl-.01;
-    return `<button class="sdD d${k}${k===DIF?' on':''}${lk?' lk':''}" data-d="${k}"${lk?' disabled':''}><b>${lk?LKI:''}${D.n}${dc>k?'<i class="cl">CLEAR</i>':''}${lk?'':starRow(starsOf(id,k))}</b><small>${lk?(/^deadcity[23]$/.test(id)?'試作中はノーマルだけ':DIFS[k-1].n+' を制圧で解放'):k===0?'標準':k===1?'敵 HP×1.6・攻撃×1.3・報酬×1.5':'敵 HP×2.5・攻撃×1.6・報酬×2.5'}</small><span class="rl${lo&&!lk?' lo':''}">推奨 Lv${rl}</span></button>`}).join('');
+  $('sdDif').innerHTML=DIFS.map((D,k)=>{const lk=!difOpen(id,k),rl=D.lv,lo=ml<parseFloat(rl)-.01||/\+/.test(rl)&&ml<10;
+    return `<button class="sdD d${k}${k===DIF?' on':''}${lk?' lk':''}" data-d="${k}"${lk?' disabled':''}><b>${lk?LKI:''}${D.n}${dc>k?'<i class="cl">CLEAR</i>':''}${lk?'':starRow(starsOf(id,k))}</b><small>${lk?(/^deadcity[23]$/.test(id)?'試作中は BEGINNER だけ':DIFS[k-1].n+' を制圧で解放'):k===0?'標準':`雑魚 HP×${D.hp}・攻撃×${D.dm}・報酬×${D.scr}`}</small><span class="rl${lo&&!lk?' lo':''}">推奨 Lv${rl}</span></button>`}).join('');
   const rows=ssMine(id,DIF);
   $('sdList').innerHTML=rows.length?rows.map((r,i)=>`<div class="sdRow"><span class="n">${i+1}</span><span class="w">${r.p>=3?'CLEAR':(/^deadcity[23]$/.test(id)?'WAVE ':'STAGE ')+r.p+' 突破'}</span><span class="t">${fmtMs(r.ms)}</span><span class="dt">${r.dt}<small> ${verOf(r.v)}</small></span></div>`).join(''):'<div class="sdNone">まだ記録がありません。ボスを倒すと記録が残ります</div>';
   $('sdRank').textContent='';const key=id+DIF;
-  rkGet(`/rank?env=${RK.env}&map=${id}&dif=${DIF}&pid=${encodeURIComponent(NID)}`).then(j=>{if(key!==SS.m+DIF||!j.mine)return;$('sdRank').innerHTML=`全体 <b>${j.mine.rank}</b> 位 / ${j.total} 人`},()=>{})}
+  rkGet(`/rank?env=${RK.env}&map=${id}&dif=${DIFS[DIF].rk}&pid=${encodeURIComponent(NID)}`).then(j=>{if(key!==SS.m+DIF||!j.mine)return;$('sdRank').innerHTML=`全体 <b>${j.mine.rank}</b> 位 / ${j.total} 人`},()=>{})}
 $('ssList').addEventListener('click',e=>{const b=e.target.closest('.sc');if(!b||b.disabled)return;openMap(b.dataset.map)});
-$('sdDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;DIF=+b.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(_){}play('ui',{v:.5});ssDet()});
+$('sdDif').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;DIF=+b.dataset.d;try{localStorage.setItem('rg_dg',DIF)}catch(_){}play('ui',{v:.5});ssDet()});
 $('sdGo').addEventListener('click',()=>{if(!SS.m)return;MODE_B=false;DC2=0;DC3=0;if(SS.m==='deadcity2'||SS.m==='deadcity3'){DC2=1;DC3=SS.m==='deadcity3'?1:0;MODE_B=true;DIF=0;launch(1,'deadcity');return}if(!window.HP_TEST||!(SS.m==='deadcity'||SS.m==='desert')){launch(1,SS.m);return}
   /* テスト版だけ: 殲滅モード（今のルール）か βモード（試作中のルール）を選ぶ */let w=$('modeW');if(!w){w=document.createElement('div');w.id='modeW';w.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(6,8,10,.86);display:flex;align-items:center;justify-content:center;padding:16px;font-family:"Zen Kaku Gothic New",sans-serif';
     const bs='display:block;width:100%;margin:0 0 12px;padding:14px 16px;text-align:left;background:#1c232b;color:#fff;border:1px solid #5fc8ff;font:700 17px "Zen Kaku Gothic New",sans-serif;cursor:pointer';
@@ -7926,7 +7938,7 @@ if(window.HP_TEST){const MN={deadcity:'DEAD CITY',desert:'BURNING DUNES',harbor:
   for(const m of [...MAPS.map(x=>x.id).filter(k=>BOSSES[k]),...Object.keys(BOSSES).filter(k=>!MAPS.some(x=>x.id===k))]){/* same order as the real map list */h+=`<div style="margin:10px 0 6px;color:#aaa;font-weight:700">${(MAPS.find(x=>x.id===m)||{}).n||MN[m]||m}</div><div style="display:flex;flex-wrap:wrap;gap:8px">`;for(let st=1;st<BOSSES[m].length;st++)h+=`<button data-m="${m}" data-s="${st}" style="background:#3a2418;color:#fff;border:1px solid #ff7a3a;padding:12px 16px;min-width:150px;font:700 15px sans-serif">${BNAME[BOSSES[m][st]]||BOSSES[m][st]}<br><small style="color:#ffb070;font-weight:400">ステージ${st}</small></button>`;h+='</div>'}
   /* DEAD CITY 2's boss (test build): fought on the DEAD CITY boss arena as at the end of a DEAD CITY 2 run */if(!(WIP.beetleModel&&!window.HP_TEST))h+=`<div style="margin:10px 0 6px;color:#aaa;font-weight:700">DEAD CITY 2</div><div style="display:flex;flex-wrap:wrap;gap:8px"><button data-m="deadcity" data-s="3" data-dc2="1" style="background:#3a2418;color:#fff;border:1px solid #ff7a3a;padding:12px 16px;min-width:150px;font:700 15px sans-serif">${BNAME.beetle}<br><small style="color:#ffb070;font-weight:400">WAVE 3 のあと</small></button></div>`;
   ov.innerHTML=h;document.body.append(b,ov);const bdD=()=>{for(const x of ov.querySelectorAll('#bdDif button')){const on=+x.dataset.d===DIF;x.style.background=on?'#ff7a3a':'#3a2418';x.style.color=on?'#1a0e08':'#fff'}};b.onclick=()=>{bdD();ov.style.display='block'};
-  ov.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.lab){ov.style.display='none';closeSheet();TEST={log:[],rt:0,lab:1};sortie(1);return}if(t.dataset.d!=null){DIF=+t.dataset.d;try{localStorage.setItem('rg_dif',DIF)}catch(e){}bdD();play('ui',{v:.5});return}ov.style.display='none';if(t.dataset.x)return;const m=t.dataset.m,st=+t.dataset.s;
+  ov.onclick=ev=>{const t=ev.target.closest('button');if(!t)return;if(t.dataset.lab){ov.style.display='none';closeSheet();TEST={log:[],rt:0,lab:1};sortie(1);return}if(t.dataset.d!=null){DIF=+t.dataset.d;try{localStorage.setItem('rg_dg',DIF)}catch(e){}bdD();play('ui',{v:.5});return}ov.style.display='none';if(t.dataset.x)return;const m=t.dataset.m,st=+t.dataset.s;
     BTQ=1;MODE_B=false;DC2=t.dataset.dc2?1:0;DC3=0;launch(st,m);let gone=0;const iv=setInterval(()=>{if(state==='play'&&phase==='ruins'&&!PW_BUSY){clearInterval(iv);RUN.nork=1;sub=3;toSpawn=[];nextWave()}else if(state!=='menu')gone=1;else if(gone||state==='over')clearInterval(iv)},200)};/* the loading screen keeps the state at 'menu' for a while: stop only once it came back to the menu (it used to give up at once) */
   setInterval(()=>{const hh=$('menu').classList.contains('hh')&&!$('menu').classList.contains('hide');b.style.display=(state==='menu'||state==='demo')&&$('sheet').classList.contains('hide')&&![...document.querySelectorAll('.ovl')].some(o=>!o.classList.contains('hide'))?'block':'none';if(hh){b.style.left='auto';b.style.transform='none';b.style.bottom='auto';b.style.right='calc(max(16px,env(safe-area-inset-right)) + 62px)';b.style.top=innerHeight<=500?'76px':'104px'}else{/* bottom middle, clear of the numbers column */b.style.left='50%';b.style.transform='translateX(-50%)';b.style.bottom='4px';b.style.right='auto';b.style.top='auto'}},400)}
 // ===== home / attract demo =====
@@ -8067,8 +8079,8 @@ function rkFlush(){if(!RKQ.length)return;const q=RKQ.slice();RKQ=[];try{localSto
 /* one run from STAGE 1: every boss beaten moves you up (3 = map cleared); ranked by bosses beaten, then by time */
 let RKB={};try{RKB=JSON.parse(localStorage.getItem('rg_rkb')||'{}')||{};}catch(e){}
 function rkStage(st){if(TUT||TEST||demo||RUN.nork||RUN.s0!==1)return;const prog=RUN.sp.length,ms=Math.round(RUN.t*1000);if(prog<1||prog>3||ms<40000*prog)return;
-  const k=MAP+'_'+DIF,o=RKB[k];if(!o||prog>o.p||(prog===o.p&&ms<o.ms)){RKB[k]={p:prog,ms,v:verStr()};try{localStorage.setItem('rg_rkb',JSON.stringify(RKB))}catch(e){}}
-  RKQ.push({env:RK.env,pid:NID,map:RMAP(),dif:DIF,prog,ms,cfg:rkCfg()});try{localStorage.setItem('rg_rkq',JSON.stringify(RKQ.slice(-20)))}catch(e){}rkFlush();rkKills()}
+  const k=MAP+'_'+DIFS[DIF].sk,o=RKB[k];if(!o||prog>o.p||(prog===o.p&&ms<o.ms)){RKB[k]={p:prog,ms,v:verStr()};try{localStorage.setItem('rg_rkb',JSON.stringify(RKB))}catch(e){}}
+  RKQ.push({env:RK.env,pid:NID,map:RMAP(),dif:DIFS[DIF].rk,prog,ms,cfg:rkCfg()});try{localStorage.setItem('rg_rkq',JSON.stringify(RKQ.slice(-20)))}catch(e){}rkFlush();rkKills()}
 function rkKills(){const n=RK.k;if(!n)return;RK.k=0;rkPost('/kills',{env:RK.env,pid:NID,n}).catch(()=>{RK.k+=n})}
 setTimeout(rkFlush,4000);
 const rkT=ms=>{const t=ms/1000,m=Math.floor(t/60);return m+':'+(t-m*60).toFixed(2).padStart(5,'0')};
@@ -8079,7 +8091,7 @@ const rkOk=c=>c&&BODY[c.B]&&LEGS[c.G]&&Array.isArray(c.W);
 function rkMech(c){return rkOk(c)?BODY[c.B].n+' ／ '+LEGS[c.G].n:''}
 function rkRow(r){return `<button class="rkR${r.rank<=3?' g'+r.rank:''}${r.me?' me':''}" data-i="${r.i}"><span class="r">${r.rank}</span><span class="pic">${picHTML(r.icon)}</span><span class="n">${esc(r.name)}${r.me?' <small style="color:var(--acc)">（あなた）</small>':''}</span><span class="m">${esc(rkMech(r.cfg))}</span><span class="t">${r.prog<3?`<small>STAGE ${r.prog} 突破</small>`:''}${rkT(r.ms)}</span></button>`}
 function rkLoad(){rkSegs();$('rkV').classList.add('hide');$('rkL').classList.remove('hide');$('rkL').innerHTML='<div class="rkMsg">読み込み中…</div>';const key=RK.m+RK.d;
-  rkGet(`/rank?env=${RK.env}&map=${RK.m}&dif=${RK.d}&pid=${encodeURIComponent(NID)}`).then(j=>{if(key!==RK.m+RK.d)return;RK.data=j;rkList()},()=>{$('rkL').innerHTML='<div class="rkMsg">ランキングを読み込めませんでした<br>通信できる状態で、もう一度開いてください</div>'})}
+  rkGet(`/rank?env=${RK.env}&map=${RK.m}&dif=${DIFS[RK.d].rk}&pid=${encodeURIComponent(NID)}`).then(j=>{if(key!==RK.m+RK.d)return;RK.data=j;rkList()},()=>{$('rkL').innerHTML='<div class="rkMsg">ランキングを読み込めませんでした<br>通信できる状態で、もう一度開いてください</div>'})}
 function rkList(){const j=RK.data;if(!j||!j.list)return;const L=j.list.map((r,i)=>Object.assign(r,{i}));let h=L.map(rkRow).join('');
   if(j.mine&&!L.some(r=>r.me)){const me={rank:j.mine.rank,prog:j.mine.prog,ms:j.mine.ms,cfg:j.mine.cfg,name:PNAME||'名もなき傭兵',icon:PICON,me:true,i:-1};h+='<div class="rkSep">…</div>'+rkRow(me);RK.mine=me}
   $('rkL').innerHTML=(h||`<div class="rkMsg">まだ記録がありません<br>STAGE 1 から出撃してボスを倒すと、記録が載ります</div>`)+(h?`<div class="rkSep">${j.total.toLocaleString()} 人が挑戦　·　タップで機体を見る</div>`:'')}
@@ -8228,8 +8240,9 @@ function shareURL(){try{if(/^https?:$/.test(location.protocol)&&!/^(localhost|12
 const HIST_K='rg_hist',HIST_MAX=60;
 function histList(){try{const h=JSON.parse(localStorage.getItem(HIST_K)||'[]');return Array.isArray(h)?h.filter(r=>r&&r.cfg&&BODY[r.cfg.B]&&LEGS[r.cfg.G]):[]}catch(e){return[]}}
 let LASTRUN=null;
+const DG_COL=['#5fae6a','#8ac85a','#ff8a2a','#ff5a2a','#e0284a','#c02090','#8a2ae0'],dOf=r=>r.d==null?null:r.g?r.d:[0,2,4][r.d];
 function histAdd(win,rec){LASTRUN=null;if(TUT||TEST||demo)return null;rkKills();hpEv('hp_run_end',{hp_map:MAP,hp_dif:DIFS[DIF].id,hp_result:win?'clear':'down',hp_stage:stage,hp_time:Math.round(RUN.t),hp_score:score,hp_body:cfg.B});
-  const r={t:Date.now(),v:verStr(),fx:1,win:!!win,map:mapName(RMAP()),mid:RMAP(),d:DIF,st:win?'CLEAR':stageLabel(),score,time:+RUN.t.toFixed(2),s0:RUN.s0,scrap:P.runScrap||0,by:win?'':(P.hb||'敵の攻撃'),rec:!!rec,
+  const r={t:Date.now(),v:verStr(),fx:1,win:!!win,map:mapName(RMAP()),mid:RMAP(),d:DIF,g:1,st:win?'CLEAR':stageLabel(),score,time:+RUN.t.toFixed(2),s0:RUN.s0,scrap:P.runScrap||0,by:win?'':(P.hb||'敵の攻撃'),rec:!!rec,
     sp:RUN.sp.map(t=>+t.toFixed(2)),up:Object.entries(PK),cfg:{B:cfg.B,G:cfg.G,A:cfg.A,P:cfg.P,W:BODY[cfg.B].slots.map((c,i)=>cfg.W[i])}};
   const h=histList();h.unshift(r);if(h.length>HIST_MAX)h.length=HIST_MAX;try{localStorage.setItem(HIST_K,JSON.stringify(h))}catch(e){}return LASTRUN=r}
 // build a detached copy of the mech for a given loadout, then rebuild the live one untouched
@@ -8283,14 +8296,14 @@ async function shareCard(r){try{if(document.fonts&&document.fonts.ready)await do
   try{x.drawImage(mechShot(r.cfg,620,600,.62),0,24)}catch(e){}
   // date / map tag on mech side
   const d=new Date(r.t),dd=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
-  x.font=`700 16px ${CP}`;x.fillStyle=dim;x.textBaseline='alphabetic';x.fillText(`${r.map}${r.d!=null&&DIFS[r.d]?'  ·  '+DIFS[r.d].n:''}  ·  ${dd}`,28,H-26);
+  x.font=`700 16px ${CP}`;x.fillStyle=dim;x.textBaseline='alphabetic';x.fillText(`${r.map}${r.d!=null&&DIFS[dOf(r)]?'  ·  '+DIFS[dOf(r)].n:''}  ·  ${dd}`,28,H-26);
   // right panel
   const X0=640,PW=W-X0-44;x.fillStyle='rgba(12,9,7,.62)';x.fillRect(X0-16,32,PW+40,H-64);x.fillStyle=r.win?gold:acc;x.fillRect(X0-16,32,5,H-64);
   let y=82;x.font=`700 40px ${CP}`;x.fillStyle=ink;x.fillText('HARD ',X0+8,y);const hw=x.measureText('HARD ').width;x.fillStyle=acc;x.fillText('POINT',X0+8+hw,y);
   x.font=`700 13px ${CP}`;x.fillStyle=dim;x.fillText('B I O M E C H   I N V A S I O N',X0+10,y+20);
   y+=78;if(r.win){x.font=`700 20px ${CP}`;x.fillStyle=gold;x.fillText('M I S S I O N',X0+8,y-26);x.font=`700 50px ${CP}`;g=x.createLinearGradient(X0,0,X0+420,0);g.addColorStop(0,'#ffb020');g.addColorStop(.45,'#fff6d0');g.addColorStop(.7,'#ff8a2a');g.addColorStop(1,gold);x.fillStyle=g;x.fillText('COMPLETE!!',X0+6,y+22)}
   else{x.font=`700 44px ${ZK}`;x.fillStyle='#ff7a55';x.fillText('機体大破',X0+8,y+14);x.font=`700 18px ${ZK}`;x.fillStyle=dim;x.fillText(fitTxt(x,`${r.by}で大破`,PW-200),X0+200,y+12)}
-  y+=58;x.font=`700 19px ${ZK}`;x.fillStyle='#7fe0ff';{const t=r.win?`${r.map} 制圧完了`:`${r.map} ― ${r.st} まで到達`;x.fillText(t,X0+8,y);/* the difficulty, as a coloured tag after it (older records have none) */const D=r.d!=null&&DIFS[r.d];if(D){const tx=X0+8+x.measureText(t).width+14;x.font=`700 16px ${CP}`;const tw=x.measureText(D.n).width;x.fillStyle=['#5fae6a','#ff8a2a','#e0284a'][r.d]||dim;x.fillRect(tx,y-19,tw+16,25);x.fillStyle='#fff';x.fillText(D.n,tx+8,y)}}
+  y+=58;x.font=`700 19px ${ZK}`;x.fillStyle='#7fe0ff';{const t=r.win?`${r.map} 制圧完了`:`${r.map} ― ${r.st} まで到達`;x.fillText(t,X0+8,y);/* the difficulty, as a coloured tag after it (older records have none) */const D=r.d!=null&&DIFS[dOf(r)];if(D){const tx=X0+8+x.measureText(t).width+14;x.font=`700 16px ${CP}`;const tw=x.measureText(D.n).width;x.fillStyle=DG_COL[dOf(r)]||dim;x.fillRect(tx,y-19,tw+16,25);x.fillStyle='#fff';x.fillText(D.n,tx+8,y)}}
   if(r.rec){x.save();x.translate(X0+PW-70,y-70);x.rotate(-.08);x.fillStyle='#ff3a20';x.fillRect(-78,-20,156,36);x.font=`700 20px ${CP}`;x.fillStyle='#fff';x.textAlign='center';x.fillText('NEW RECORD!',0,6);x.restore()}
   y+=20;const box=(bx,lab,val,col)=>{x.fillStyle='rgba(255,255,255,.05)';x.fillRect(bx,y,(PW-12)/2,78);x.font=`700 13px ${CP}`;x.fillStyle=dim;x.fillText(lab,bx+12,y+22);x.font=`700 38px ${CP}`;x.fillStyle=col;x.fillText(fitTxt(x,val,(PW-12)/2-20),bx+12,y+64)};
   box(X0+8,r.win?'CLEAR TIME':'TIME',fmtT(r.time,1),r.win?gold:ink);box(X0+8+(PW-12)/2+12,'SCORE',r.score.toLocaleString(),ink);
@@ -9301,9 +9314,10 @@ function barrierRipple(dir){let r=RIPS.find(x=>x.t>=1);if(!r){if(RIPS.length>8)r
 function rippleTick(dt){for(const r of RIPS){if(r.t>=1)continue;r.t=Math.min(1,r.t+dt/.45);const R=3.7*(bubble&&bubble.scale.x||1);
   r.m.position.set(P.pos.x+r.d.x*R,P.y+3,P.pos.z+r.d.z*R);r.m.lookAt(P.pos.x+r.d.x*(R+5),P.y+3,P.pos.z+r.d.z*(R+5));r.m.scale.setScalar(1+r.t*2.2);r.m.material.opacity=(1-r.t)*.9;if(r.t>=1)r.m.visible=false}}
 function shieldWrap(dir){if(!lancSh)return;lancSh.getWorldPosition(tv);const sx=-dir.z,sz=dir.x;for(const s of[-1,1])for(let k=0;k<3;k++){t3.set(tv.x+sx*s*(1.4+rnd()*.5)+dir.x*.4,tv.y-1+rnd()*2.5,tv.z+sz*s*(1.4+rnd()*.5)+dir.z*.4);puff(t3,.8+rnd()*.5,k?0x5a4a40:0xff8a30,.6);if(!k)spark(t3,3,8)}}
+/* an attack of an オオモノ: its name (as OON gives it, or 大型+name) at the start */let OONL=null;const byOO=by=>{if(!by)return false;OONL=OONL||[...new Set(Object.values(OO_T).flatMap(t=>[OON(t),'大型'+(ENAME0[t]||'')]))].filter(x=>x.length>2);return OONL.some(n=>by.startsWith(n))};
 let BNL=null;const byBoss=by=>{if(!by)return false;BNL=BNL||Object.values(BNAME);return BNL.some(n=>by.startsWith(n))};
 function damage(d,dir,at,by,ex){const T0=SND_T;SND_T='';try{damage0(d,dir,at,by,ex)}finally{SND_T=T0}}
-function damage0(d,dir,at,by,ex){if(TUT||(TEST&&!(TEST.lab&&LAB.dmg)))return;if(P.rwI)return;if(P.raI>now)return;if(P.unG>now)d*=.5;/* Gyro: 3 s after a tackle lands *//* Rewind playback: untouchable */if(byBoss(by)&&bossDown())return;{const D=difNow();d*=(byBoss(by)?D.dmB||D.dm:D.dm)*mapK()}
+function damage0(d,dir,at,by,ex){if(TUT||(TEST&&!(TEST.lab&&LAB.dmg)))return;if(P.rwI)return;if(P.raI>now)return;if(P.unG>now)d*=.5;/* Gyro: 3 s after a tackle lands *//* Rewind playback: untouchable */if(byBoss(by)&&bossDown())return;{const D=difNow();d*=(byBoss(by)?D.dmB||D.dm:byOO(by)?D.od:D.dm)*mapK()}
   if(by)P.hb=by;const atk=atkOf(by);
   if(cfg.G==='rev'){if(P.slam||now<(P.slI||0))return;if(P.jmp)d*=.6}
   d=tkShBlock(d,dir,at,atk,ex);if(d<=0)return;
@@ -9534,7 +9548,7 @@ let SNOW=null;const WX={t:25,on:0,k:0};
 let DUST=null,DSHELL=null;const DSW={t:45,on:0,k:0,b:null};
 function dswReset(){if(DSW.b&&!arenaBoss&&MAP==='desert'){scene.fog.near=DSW.b[0];scene.fog.far=DSW.b[1];scene.fog.color.setHex(DSW.b[2])}DSW.b=null;DSW.on=0;DSW.k=0;DSW.t=45;if(DUST)DUST.visible=false;if(DSHELL)DSHELL.visible=false}
 const _dsc=new THREE.Color(),_dsc0=new THREE.Color(),_dsS=new THREE.Color(0xc89a62);
-function dustTick(dt){if(state==='pause')return;const act=fieldMap()==='desert'&&DIF>=2&&!TUT&&!demo&&!arenaBoss&&(state==='play'||state==='drop'||state==='trans');
+function dustTick(dt){if(state==='pause')return;const act=fieldMap()==='desert'&&DGL()>=2&&!TUT&&!demo&&!arenaBoss&&(state==='play'||state==='drop'||state==='trans');
   if(!act){if(DSW.b||DSW.k||DSW.on)dswReset();else DSW.t=45;return}
   if(state==='play'){DSW.t-=dt;if(!DSW.on&&DSW.t<=0){DSW.on=1;DSW.t=17;banner('SANDSTORM');mimi('砂嵐が来ます')}else if(DSW.on&&DSW.t<=0){DSW.on=0;DSW.t=60+rnd()*25}}
   DSW.k+=((DSW.on?1:0)-DSW.k)*Math.min(1,dt*.6);if(DSW.k<.002&&!DSW.on){if(DSW.b)dswReset();return}
@@ -10615,8 +10629,8 @@ let last=performance.now();
 const RP_HZ=20,RP_VER=1;
 const RPS={rec:null,last:null,v:null,quiet:0};
 /* replay switched off for now (test version too): recording a long fight cost hundreds of MB on phones. The code stays; set RP_OFF=false to bring it back */const RP_OFF=true;const rpOk=()=>!RP_OFF&&!(WIP.replay&&!window.HP_TEST);
-function rpCtx(){return{MAP,stage,DIF,BK:BK_OVR,ph:phase,ab:arenaBoss,sub,wave}}
-function rpSetCtx(c){MAP=c.MAP;stage=c.stage;DIF=c.DIF;BK_OVR=c.BK;phase=c.ph;arenaBoss=c.ab;sub=c.sub;wave=c.wave}
+function rpCtx(){return{MAP,stage,DIF,DG:1,BK:BK_OVR,ph:phase,ab:arenaBoss,sub,wave}}
+function rpSetCtx(c){MAP=c.MAP;stage=c.stage;DIF=c.DG?c.DIF:[0,2,4][c.DIF|0];BK_OVR=c.BK;phase=c.ph;arenaBoss=c.ab;sub=c.sub;wave=c.wave}
 const RP_SLOTS=['map','emissiveMap','alphaMap','normalMap','bumpMap','lightMap','aoMap','specularMap','envMap'];
 const RP_TYPES={F32:Float32Array,U8:Uint8Array,U16:Uint16Array,U32:Uint32Array,I8:Int8Array,I16:Int16Array,I32:Int32Array,U8C:Uint8ClampedArray};
 function rpTyName(a){for(const k in RP_TYPES)if(a instanceof RP_TYPES[k])return k;return 'F32'}

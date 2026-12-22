@@ -124,7 +124,7 @@ export default {
     if (url.pathname === '/run' && req.method === 'POST') {
       const b = await body(req); if (!b || !okPid(b.pid)) return json(req, { error: 'bad request' }, 400);
       const map = String(b.map), prog = b.prog | 0, dif = b.dif | 0, ms = Math.round(+b.ms);
-      if (!MAPS.includes(map) || prog < 1 || prog > 3 || dif < 0 || dif > 2) return json(req, { error: 'bad request' }, 400);
+      if (!MAPS.includes(map) || prog < 1 || prog > 3 || dif < 0 || dif > 6) return json(req, { error: 'bad request' }, 400);
       if (!(ms >= 40000 * prog && ms <= 7200000)) return json(req, { error: 'rejected' }, 400); // no stage can be cleared in under 40 s
       const E = envOf(b.env), old = await env.DB.prepare('SELECT prog, ms FROM runs WHERE env=?1 AND map=?2 AND dif=?3 AND pid=?4').bind(E, map, dif, b.pid).first();
       if (old && (old.prog > prog || (old.prog === prog && old.ms <= ms))) return json(req, { ok: true, updated: false });

@@ -85,7 +85,7 @@ python3 -m http.server 8000
 | FROST HARBOR | 2026-12-11 17:00（日本時間）から本番にも出る（`HB_AT`。それより前に開いたページは、時間になるとホームに「読み込み直す」の案内） |
 | RUST CANYON | テスト版だけ |
 
-難易度：NORMAL・HARD（雑魚 HP×1.3・攻撃×1.4、ボス HP×1.6・攻撃×1.2）・NIGHTMARE（雑魚 HP×1.8・攻撃×1.7、ボス HP×2.5・攻撃×1.4。赤いエリートはさらに HP×2）。ボスの攻撃かどうかは被弾の名前（`BNAME` で始まるか）で見分ける（`DIFS` の `dm`/`dmB`、`hp`/`hpB`）。1マップ3ステージ＋ボス。
+危険度（2026-12-22〜。前は難易度 NORMAL・HARD・NIGHTMARE）：`DIFS` の7段階 BEGINNER・NORMAL・HARD・ADVANCED・MASTER・ULTIMATE・OVERLOAD（推奨の平均Lv 1・3・5・7・10・10+・10++）。数値は `DIFS`（雑魚 `hp`/`dm`、ボス `hpB`/`dmB`、オオモノ `oh`/`od`、雑魚の数 `cnt`、組 `tm`、オオモノの間隔 `og`・同時上限 `oc`・ハイブのオオモノ `nh`）。敵ごとの「HARD 以上で〜」の決まりは `DGL()`（0＝BEGINNER・NORMAL、1＝HARD・ADVANCED、2＝MASTER 以上）で分ける。MASTER 以上は赤いエリート（HP×2）・1ステージ先の敵。ボスの攻撃かどうかは被弾の名前（`BNAME` で始まるか）で見分ける（`DIFS` の `dm`/`dmB`、`hp`/`hpB`）。1マップ3ステージ＋ボス。
 
 ### 3-3. そのほかの仕組み
 - インプラント（`docs/implant.md`）、パーツのレベル、ログインボーナス、デイリーミッション、実績、図鑑、ランキング
@@ -467,6 +467,7 @@ python3 -m http.server 8000
 | 2026-12-22 | 殲滅を1ステージ＝1区画に：`nextWave` は `EDF0()` なら sub 1 のあとボスへ。`NEST_NF()`＝min(6, 3＋ステージ)。`nestSetup`：区画の向き `da`＝(ステージ−1)×120°＋0.5、自機を中心から28m の所に `placePlayer` して `camYaw=da`、ハイブは中心から60m 以上・向きから±66°以内の交差点（砂漠は乱数の点）。ザコの3拍子は `dcWave(stage,1..3)` 全部の部隊、`NEST.max`＝ハイブ数×25×(1＋0.2×(ステージ−1))。`stageLabel` は「STAGE n」 |
 | 2026-12-22 | ハイブの顔ぶれを DEAD CITY 2 に：`nestDC2()`（`dcWave(stage,1..3)` に `betaMelee`、ステージ2の前2パートは偶数番の部隊に `guard`、Brokkr はステージ1は1部隊おき・2から全部隊）。オオモノは `BETA_OO[stage]`（大型Huginn も出す。`MD.oocenti`・`MD.oorock` がなければ除く）`r()` でまぜた順。`NEST.jug`（ステージ1は1、2から2）：重い拍子のたびに1つ `brokkr^` を部隊の先頭に（`nestSq` の水増しには JUGGERNAUT・Ullr・Muspel を使わない） |
 | 2026-12-22 | 組の大きさを危険度で：`dangerLv()`（危険度の番号。今は NORMAL 1・HARD 2・NIGHTMARE 3）、`teamN()`＝危険度2以上で3、それ以外1。`dcSquad` で Ullr・Muspel は表の数を3で割った組の数×`teamN()`、Svalinn は `teamN()`=3 のとき ceil(数/2)×3。Svalinn も Ullr・Muspel と並べてまとめる。β・DC2・ハイブで足す Svalinn も `teamN()` 体。β の増量は Svalinn も増やさない。大型Huginn をハイブのオオモノに戻した |
+| 2026-12-22 | 危険度7段階（ユーザー案の表）：`DIF` は危険度の番号 0〜6。保存は `rg_dg`（なければ前の `rg_dif` 0・1・2 を 0・2・4 に）、制圧は `rg_dgc_<map>`（1〜7。なければ `rg_difc_` 1・2・3 を 1・3・5 に）。星・自己ベストのキーは `DIFS[d].sk`（BEGINNER・HARD・MASTER は前の 0・1・2 のまま、ほかは g1・g3・g5・g6）。戦績は `g:1` つき（ないものは d 0・1・2→0・2・4、`dOf`）。ランキングの番号は `rk`（0・1・2 は前のまま、NORMAL 3・ADVANCED 4・ULTIMATE 5・OVERLOAD 6。サーバーは 0〜6 を受けるよう直した＝`wrangler deploy` が要る。それまで新しい危険度の記録は送れない）。リプレイは `DG:1`。`difOpen`：0〜4 は自由、5・6 は1つ前の制圧。`NM()`・`betaPair`・HARD 表（`dcWave`）などは `DGL()`。オオモノ：`makeOomono` のあと HP・盾を `oh/hp` 倍、`oosac` の HP は `oh`、イワハキの岩を返すダメージ `RK_PUSH`×`oh`、被ダメは `byOO`（オオモノの名前で始まる攻撃）なら `od` |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
