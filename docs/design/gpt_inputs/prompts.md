@@ -1778,26 +1778,50 @@ Clean, even studio lighting, no strong shadows, no text, no logos.
 ```
 
 
-## MEGATON v1（大きなバクダンムシ・`brokkr`。小さいバクダンムシの仲間。体より大きな爆弾の袋を1つ背負った4本脚。図形 `megaton_blockout.png`。画像なし・文だけ）— 2026-12-23
+## MEGATON v2（大きなバクダンムシ・`brokkr`。小さいバクダンムシと同じ体で、袋だけが巨大に育った姿。背中の細い殻の列だけ。図形 `megaton_v2_blockout.png`。文だけ。v1（縦長の袋を4本の骨で押さえる）は JUGGERNAUT v2 に合わせてやめた）— 2026-12-23
 添付：なし
 
 ```
 Concept art turnaround sheet of an alien suicide-bomber bug (a walking bomb enemy) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
 
-Proportions: tall and top-heavy, about 1.3 times as high as it is wide across the legs. The glowing sac alone is about two thirds of the total height.
+Proportions: about as high as it is wide across the legs. The round glowing sac is about 70% of the total height and much wider than the body.
 
-What it is:
-- The bomb sac (the most important part): ONE huge, taut, egg-shaped sac standing upright on the back, far bigger than the rest of the body, full of glowing orange liquid fire with a few brighter yellow hot spots inside. It must read instantly as "a giant bomb about to burst".
-- Four thick, curved, plated ribs of dark violet shell grip the sac from below like fingers and meet at the top in a dark cap with one short spike. Between the ribs the glowing sac is fully exposed.
+What it is: a four-legged bug that carries an explosive sac on its back, grown so big that the sac dwarfs the rest of the body.
+- The bomb sac (the most important part): ONE huge, taut, ROUND sac on the back, stretched to its limit, full of glowing orange liquid fire with a few brighter yellow hot spots. It is almost completely bare. It must read instantly as "a giant bomb about to burst".
+- The back ridge: ONE narrow row of five overlapping violet armor plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, like a plated spine. It is only about a quarter as wide as the sac and lies tight against it. There are NO other plates on the sac.
 - A small, low, dark body crushed under the weight of the sac.
 - A small wedge-shaped head at the front, low to the ground, with a violet armored brow, two small glowing teal eyes and two short curved mandibles.
-- FOUR legs only (two on each side), spread wide to carry the weight: each has an angular violet armor plate on the upper and lower segment, a glowing teal joint at the knee, and ends in a single blunt claw.
+- FOUR legs only (two on each side), rather thin, spread wide: each has angular violet armor plates on the upper and lower segment, a glowing teal joint at the knee, and ends in a single pointed claw.
 
-Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched, with a thin dark violet web of skin where it joins the body.
 
-Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, veins all over, wings, many eyes, more than four legs, more than one sac, small spikes all over the body.
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
 
-Finish: rich violet plates, darker violet cap and ribs, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge upright glowing egg carried by a small four-legged bug.
+Finish: rich violet plates, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge glowing ball with a plated ridge, carried by a small four-legged bug.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## JUGGERNAUT v2（とても大きなバクダンムシ・`brokkr^`。同じ体に厚い鎧の板。図形 `juggernaut_bug_v2_blockout.png`。文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of a heavy, armored alien bomber bug (the biggest and toughest of a family of walking bombs) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: wide, heavy and massive, a little wider across the legs than it is high. The round armored back is about 65% of the total height.
+
+What it is: a four-legged bug that carries an explosive sac on its back. It is an old giant of its kind: the same simple body plan as a small bomber bug, but every armor plate has grown huge and thick.
+- The bomb sac: ONE big ROUND sac on the back, full of glowing orange liquid fire. Most of it is covered by armor; the bright orange glows out through the wide gaps between the plates and at the bare lower back.
+- The back armor (the most important part): one row of five very thick, broad, overlapping violet plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, about half as wide as the sac. On each side of the sac there are three more thick plates in a fan. The gaps between the plates are wide enough to see the glowing sac everywhere. It must read instantly as "a bomb wearing heavy armor".
+- A low, strong, dark body under the sac.
+- A broad wedge-shaped head at the front, low to the ground, with a heavy double violet brow plate like a helmet, two small glowing teal eyes and two big curved mandibles.
+- FOUR legs only (two on each side), thick and strong, spread wide: each has heavy angular violet armor on the upper and lower segment, one large extra knee plate, a glowing teal joint behind it, and ends in a single blunt claw.
+
+Surface: hard, faceted, very thick violet shell plates with beveled, chipped edges and a few old scratches, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
+
+Finish: rich violet plates, every second plate a darker violet, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a big round armored dome with glowing gaps on four thick legs.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
