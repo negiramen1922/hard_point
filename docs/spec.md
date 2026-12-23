@@ -497,6 +497,7 @@ python3 -m http.server 8000
 | 2026-12-23 | 殲滅のザコ：`nestBeat` の数を `base.length×1.25^周` → `base.length×(1+0.15×NEST.k)`（壊したハイブの数）。`NEST_TF` は `15×0.85^k`・最短8秒（前 0.72・5秒）。ステージ1の最後のハイブで約9秒ごとに約20体（前：約5秒ごとに60体） |
 | 2026-12-23 | UI の手直し：短い画面（高さ460px以下）用の大きさを、UIリデザインのCSSのあとにもう一度書く（リデザインの文字・ボタンが上書きしてはみ出していた）。危険度のホイールは `SDW`（位置は小数、指に追従・フリックで惰性・一番近い段に吸着）。カード一覧の閉じるは左上。装備リストは画面の下まで。テスト版の TEST 表示は左下、ロゴ位置ボタンは右下でウィンドウを開いている間は隠す |
 | 2026-12-23 | テスト版の道具を 設定 > テスト用（`tstHTML`）にまとめた：ボス戦・テスト部屋、ロゴの位置、全パーツ Lv10／Lv1、パーツ詳細のLv調整（`t_lvdbg`、初めは出さない）。画面に浮いていたボタンはなくした。研究枠は `.imRc.rr0〜2` でレア度の色 |
+| 2026-12-23 | HP・ダメージの内部の値を画面の表示と同じ桁にした（全部 ×100：`WP` の `dmg`/`dps`/`burn`、`BODY`/`LEGS` の `hp`、`spawn` の hp、ボス・オオモノ、敵の攻撃、建物・小物の耐久、アビリティ・カード・ミミの固定値、`ABL`、`TK_CAP`・`shMax`・`mmAtk`）。`fmt`・`dN` の ×100 をやめた。倍率・割合・距離・時間はそのまま。前後で同じ場面を動かし、HP の推移が100倍で一致するのを確認 |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
@@ -511,28 +512,28 @@ python3 -m http.server 8000
 <!-- gen:parts -->
 ## 6. パーツ・敵の性能（`node tools/spec-gen.js` で自動生成）
 
-この章は `index.html` のデータから作っている（手で直さない。直すときはゲームの数値を変えてから再生成）。画像は `docs/spec/img/`。最終生成：2026-12-16
+この章は `index.html` のデータから作っている（手で直さない。直すときはゲームの数値を変えてから再生成）。画像は `docs/spec/img/`。最終生成：2026-12-23
 
-- 数値はゲーム内部の値。HP とダメージは画面では ×100 で表示（例：HP 620 → 62,000）
+- 数値はゲーム内部の値。HP とダメージは画面の表示と同じ（2026-12-23 から。それまでは内部の値×100 で表示）
 - 武器の DPS・DPM（1分あたりのダメージ）の計算は `docs/weapon-balance.md`
 
 ### 6-1. ボディ
 
 | 画像 | ボディ | 種類 | HP | 重さ | 旋回 | スロット | アビリティ | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/b_std.jpg" width="240"> | **Vanguard**（`std`） | ミディアム | 620 | 80 | 220 | 重・軽 | Hailstorm | 本番 | 最初から |
-| <img src="spec/img/b_lite.jpg" width="240"> | **Phantom**（`lite`） | ライト | 420 | 48 | 300 | 軽・軽 | Judgement | 本番 | 200 スクラップ |
-| <img src="spec/img/b_quad.jpg" width="240"> | **Legion**（`quad`） | ライト火力 | 540 | 72 | 190 | 軽・軽・軽・軽 | Sentry | 本番 | 200 スクラップ |
-| <img src="spec/img/b_fort.jpg" width="240"> | **EBB-13 Bastion**（`fort`） | タンク | 960 | 132 | 130 | 重・重 | Aegis | 本番 | 200 スクラップ |
-| <img src="spec/img/b_cerb.jpg" width="240"> | **Cerberus**（`cerb`） | ヘビー火力 | 700 | 116 | 150 | 左首：重・中首：重・右首：重 | Overload | 本番 | 200 スクラップ |
-| <img src="spec/img/b_chim.jpg" width="240"> | **Dragoon**（`chim`） | 可変 | 660 | 80 | 200 | 左腕：軽・右腕：軽・右肩：重 | Unfold | 本番 | 200 スクラップ |
-| <img src="spec/img/b_lanc.jpg" width="240"> | **Lancelot**（`lanc`） | ナイト | 680 | 92 | 210 | 右肩：重・右腕：軽 | Bulwark | 本番 | 200 スクラップ |
-| <img src="spec/img/b_rapt.jpg" width="240"> | **Raptor**（`rapt`） | 強襲 | 420 | 56 | 280 | 左前脚：軽・右前脚：軽・背部：軽 | Glare | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_turr.jpg" width="240"> | **Ironside**（`turr`） | 戦車砲塔 | 880 | 108 | 150 | 左上部：軽・右上部：軽 | Main Gun | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_surge.jpg" width="240"> | **Surge**（`surge`） | 電磁パルス | 640 | 84 | 215 | 重・軽 | EMP Burst | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_chron.jpg" width="240"> | **Chronos**（`chron`） | 時間遡行 | 600 | 82 | 215 | 重・軽 | Rewind | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_shep.jpg" width="240"> | **Shepherd**（`shep`） | 支援 | 640 | 90 | 210 | 重・軽 | Flock | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_kngt.jpg" width="240"> | **Gawain**（`kngt`） | 大型ナイト | 1050 | 148 | 120 | 左肩：軽・右腕：重・左腕：固 | Reaper Charge（固定武器：Chainsaw） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_std.jpg" width="240"> | **Vanguard**（`std`） | ミディアム | 62000 | 80 | 220 | 重・軽 | Hailstorm | 本番 | 最初から |
+| <img src="spec/img/b_lite.jpg" width="240"> | **Phantom**（`lite`） | ライト | 42000 | 48 | 300 | 軽・軽 | Judgement | 本番 | 200 スクラップ |
+| <img src="spec/img/b_quad.jpg" width="240"> | **Legion**（`quad`） | ライト火力 | 54000 | 72 | 190 | 軽・軽・軽・軽 | Sentry | 本番 | 200 スクラップ |
+| <img src="spec/img/b_fort.jpg" width="240"> | **EBB-13 Bastion**（`fort`） | タンク | 96000 | 132 | 130 | 重・重 | Aegis | 本番 | 200 スクラップ |
+| <img src="spec/img/b_cerb.jpg" width="240"> | **Cerberus**（`cerb`） | ヘビー火力 | 70000 | 116 | 150 | 左首：重・中首：重・右首：重 | Overload | 本番 | 200 スクラップ |
+| <img src="spec/img/b_chim.jpg" width="240"> | **Dragoon**（`chim`） | 可変 | 66000 | 80 | 200 | 左腕：軽・右腕：軽・右肩：重 | Unfold | 本番 | 200 スクラップ |
+| <img src="spec/img/b_lanc.jpg" width="240"> | **Lancelot**（`lanc`） | ナイト | 68000 | 92 | 210 | 右肩：重・右腕：軽 | Bulwark | 本番 | 200 スクラップ |
+| <img src="spec/img/b_rapt.jpg" width="240"> | **Raptor**（`rapt`） | 強襲 | 42000 | 56 | 280 | 左前脚：軽・右前脚：軽・背部：軽 | Glare | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_turr.jpg" width="240"> | **Ironside**（`turr`） | 戦車砲塔 | 88000 | 108 | 150 | 左上部：軽・右上部：軽 | Main Gun | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_surge.jpg" width="240"> | **Surge**（`surge`） | 電磁パルス | 64000 | 84 | 215 | 重・軽 | EMP Burst | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_chron.jpg" width="240"> | **Chronos**（`chron`） | 時間遡行 | 60000 | 82 | 215 | 重・軽 | Rewind | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_shep.jpg" width="240"> | **Shepherd**（`shep`） | 支援 | 64000 | 90 | 210 | 重・軽 | Flock | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_kngt.jpg" width="240"> | **Gawain**（`kngt`） | 大型ナイト | 105000 | 148 | 120 | 左肩：軽・右腕：重・左腕：固 | Reaper Charge（固定武器：Chainsaw） | テスト版だけ | 200 スクラップ |
 
 - **Vanguard**：ATLAS Corp が世界で最も多く作っている標準フレーム。どの戦場でも見かける。何でもこなせる標準フレーム。背中のポッドからミサイルを一斉発射する　スロット：重1・軽1
 - **Phantom**：ATLAS の宇宙軍需部門が作った軽量ボディ。上空のマザーシップから裁きの光を呼び寄せる　スロット：軽2
@@ -570,17 +571,17 @@ python3 -m http.server 8000
 
 | 画像 | ドライブ | 種類 | 速度 | 積載 | HP | 重さ | アビリティ（再使用秒・時間秒） | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/g_bip.jpg" width="240"> | **Strider**（`bip`） | ミディアム二脚 | 13.2 | 110 | 520 | 30 | Thruster（4） | 本番 | 最初から |
-| <img src="spec/img/g_rev.jpg" width="240"> | **Quake**（`rev`） | 逆関節ライト | 17.5 | 110 | 340 | 20 | Jump（9） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_tank.jpg" width="240"> | **EBD-5 Juggernaut**（`tank`） | キャタピラ | 7 | 175 | 1300 | 48 | Tackle（14・10） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_spider.jpg" width="240"> | **Tarantula**（`spider`） | 6脚 | 8 | 180 | 1050 | 42 | Anchor（2.5・切り替え） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_horse.jpg" width="240"> | **Chariot**（`horse`） | 4脚（馬型） | 15.5 | 120 | 560 | 38 | Gallop（9・3.5） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_rex.jpg" width="240"> | **Rex**（`rex`） | 恐竜脚 | 18.5 | 85 | 420 | 24 | Prowl（10・5） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_roll.jpg" width="240"> | **Rumble**（`roll`） | ロードローラー | 9 | 170 | 1150 | 52 | Full Throttle（12・4） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_skate.jpg" width="240"> | **Slider**（`skate`） | ホイール二脚 | 12.5 | 120 | 560 | 32 | Kneel Drive（1.5・切り替え） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_uni.jpg" width="240"> | **Gyro**（`uni`） | 一輪 | 19 | 95 | 420 | 22 | Tackle（6・0.45） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_hvt.jpg" width="240"> | **Drifter**（`hvt`） | ホバー戦車 | 14.5 | 150 | 820 | 40 | Hover Dash（7・1.1） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_drone.jpg" width="240"> | **Dragonfly**（`drone`） | ドローン | 18 | 65 | 300 | 18 | Flight（12・5） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_bip.jpg" width="240"> | **Strider**（`bip`） | ミディアム二脚 | 13.2 | 110 | 52000 | 30 | Thruster（4） | 本番 | 最初から |
+| <img src="spec/img/g_rev.jpg" width="240"> | **Quake**（`rev`） | 逆関節ライト | 17.5 | 110 | 34000 | 20 | Jump（9） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_tank.jpg" width="240"> | **EBD-5 Juggernaut**（`tank`） | キャタピラ | 7 | 175 | 130000 | 48 | Tackle（14・10） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_spider.jpg" width="240"> | **Tarantula**（`spider`） | 6脚 | 8 | 180 | 105000 | 42 | Anchor（2.5・切り替え） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_horse.jpg" width="240"> | **Chariot**（`horse`） | 4脚（馬型） | 15.5 | 120 | 56000 | 38 | Gallop（9・3.5） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_rex.jpg" width="240"> | **Rex**（`rex`） | 恐竜脚 | 18.5 | 85 | 42000 | 24 | Prowl（10・5） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_roll.jpg" width="240"> | **Rumble**（`roll`） | ロードローラー | 9 | 170 | 115000 | 52 | Full Throttle（12・4） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_skate.jpg" width="240"> | **Slider**（`skate`） | ホイール二脚 | 12.5 | 120 | 56000 | 32 | Kneel Drive（1.5・切り替え） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_uni.jpg" width="240"> | **Gyro**（`uni`） | 一輪 | 19 | 95 | 42000 | 22 | Tackle（6・0.45） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_hvt.jpg" width="240"> | **Drifter**（`hvt`） | ホバー戦車 | 14.5 | 150 | 82000 | 40 | Hover Dash（7・1.1） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_drone.jpg" width="240"> | **Dragonfly**（`drone`） | ドローン | 18 | 65 | 30000 | 18 | Flight（12・5） | 本番 | 200 スクラップ |
 
 - **Strider**：ATLAS の量産型ドライブ。バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する
 - **Quake**：ATLAS が量産した Strider を、Valkyrja が前線で改造したもの。逆関節に組み替えて跳躍に特化した、殲滅・斥候用の軽量ドライブ。軽快だが打たれ弱い。アビリティ：Jumpで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる
@@ -600,28 +601,28 @@ python3 -m http.server 8000
 
 | 画像 | 武器 | 分類 | 重/軽 | 重さ | 弾種 | 数値 | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/w_gat.jpg" width="240"> | **Tempest**（`gat`） | アサルト | 重 | 24 | AP | 威力 9.9、連射 14/秒、最大連射 40/秒、装弾 480、リロード 4.5秒、弾速 120、ばらつき 0.055、過熱まで 4.5秒、距離減衰 40/100/0.6 | 本番 | 最初から |
-| <img src="spec/img/w_cannon.jpg" width="240"> | **Behemoth**（`cannon`） | ミサイル | 重 | 22 | HE | 威力 270、連射 0.85/秒、装弾 6、リロード 2.8秒、爆発半径 6m、弾速 85、ばらつき 0.004 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_beam.jpg" width="240"> | **Seraph**（`beam`） | ビーム | 重 | 20 | EN | 威力/秒 420、チャージ 1.5秒、照射 2.6秒、待ち 2.4秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_melt.jpg" width="240"> | **Smelter**（`melt`） | ビーム | 重 | 17 | EN | 威力/秒 120、射程 200m、過熱まで 12秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_twin.jpg" width="240"> | **Gemini**（`twin`） | アサルト | 重 | 20 | HE | 威力 68、連射 3.2/秒、最大連射 5.5/秒、装弾 40、リロード 2.6秒、爆発半径 2.4m、射程 150m、弾速 95、ばらつき 0.016、過熱まで 4秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_burst.jpg" width="240"> | **Hammerhead**（`burst`） | 近距離 | 重 | 21 | AP | 威力 16.5、散弾 9粒、3連バースト、連射 0.95/秒、装弾 18、リロード 2.9秒、射程 80m、弾速 110、ばらつき 0.075、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_pod.jpg" width="240"> | **Trident**（`pod`） | ミサイル | 重 | 23 | HE | 威力 80、連射 5/秒、装弾 42、リロード 6.5秒、爆発半径 3m、射程 100m、ばらつき 0.035 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_dbl.jpg" width="240"> | **Talon**（`dbl`） | 近距離 | 軽 | 8 | AP | 威力 18、散弾 9粒、2連バースト、連射 2/秒、装弾 2、リロード 1.4秒、射程 60m、弾速 110、ばらつき 0.095、距離減衰 30/80/0.5 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_shot.jpg" width="240"> | **Breacher**（`shot`） | 近距離 | 軽 | 9 | AP | 威力 23、散弾 8粒、連射 1.7/秒、装弾 6、リロード 1.9秒、射程 70m、弾速 110、ばらつき 0.085、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_rkt.jpg" width="240"> | **Volley**（`rkt`） | ミサイル | 軽 | 9 | HE | 威力 130、連射 4/秒、装弾 8、リロード 5秒、爆発半径 4.2m、ばらつき 0.02 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_mini.jpg" width="240"> | **Squall**（`mini`） | アサルト | 軽 | 8 | AP | 威力 6.6、連射 14/秒、最大連射 36/秒、装弾 300、リロード 3.5秒、弾速 120、ばらつき 0.065、過熱まで 3秒、距離減衰 40/100/0.6 | 本番 | 最初から |
-| <img src="spec/img/w_msl.jpg" width="240"> | **Swarm**（`msl`） | 誘導 | 軽 | 9 | HE | 威力 64、連射 4/秒、装弾 12、リロード 3.8秒 | 本番 | 最初から |
-| <img src="spec/img/w_gauss.jpg" width="240"> | **Gauss**（`gauss`） | ビーム | 軽 | 11 | EN | 威力 120、連射 1/秒、装弾 6、リロード 2.4秒、爆発半径 2m、射程 150m、弾速 320、ばらつき 0.003 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_ion.jpg" width="240"> | **Ion**（`ion`） | アサルト | 軽 | 10 | EN | 威力 75、3連バースト、連射 0.9/秒、装弾 18、リロード 2.6秒、爆発半径 1.2m、射程 120m、弾速 75、ばらつき 0.012 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_cres.jpg" width="240"> | **Crescendo**（`cres`） | アサルト | 軽 | 9 | AP | 威力 17.6、5連バースト、連射 3.8/秒、装弾 100、リロード 2.6秒、射程 100m、弾速 130、ばらつき 0.025、距離減衰 40/100/0.6 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_zeus.jpg" width="240"> | **Zeus**（`zeus`） | ビーム | 重 | 21 | EN | 威力 800、連射 2/秒、装弾 1、リロード 5秒、射程 80m、連鎖 7 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_nova.jpg" width="240"> | **Nova**（`nova`） | アサルト | 重 | 23 | EN | 威力 45、連射 4/秒、最大連射 8/秒、装弾 80、リロード 4.6秒、爆発半径 0.8m、射程 120m、弾速 80、ばらつき 0.03、過熱まで 4秒 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_disc.jpg" width="240"> | **Ricochet**（`disc`） | 誘導 | 軽 | 10 | AP | 威力 200、連射 0.9/秒、装弾 6、リロード 2.6秒、射程 80m、弾速 55 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_harpoon.jpg" width="240"> | **Longinus**（`harpoon`） | 近距離 | 重 | 21 | AP | 威力 220、射程 20m、弾速 85、待ち 0.4秒 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_csaw.jpg" width="240"> | **Chainsaw**（`csaw`） | 近距離 | 固 | 0 | AP | 威力/秒 560、射程 9m | テスト版だけ | 最初から |
-| <img src="spec/img/w_flame.jpg" width="240"> | **Inferno**（`flame`） | 近距離 | 軽 | 10 | EN | 威力/秒 190、連射 16/秒、リロード 2.4秒、射程 80m、弾速 30、燃料 8秒、燃焼 45 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_tesla.jpg" width="240"> | **Arc Chain**（`tesla`） | 近距離 | 軽 | 9 | EN | 威力 20、装弾 80、リロード 2.6秒、射程 30m、待ち 0.1秒、連鎖 3 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_gat.jpg" width="240"> | **Tempest**（`gat`） | アサルト | 重 | 24 | AP | 威力 990、連射 14/秒、最大連射 40/秒、装弾 480、リロード 4.5秒、弾速 120、ばらつき 0.055、過熱まで 4.5秒、距離減衰 40/100/0.6 | 本番 | 最初から |
+| <img src="spec/img/w_cannon.jpg" width="240"> | **Behemoth**（`cannon`） | ミサイル | 重 | 22 | HE | 威力 27000、連射 0.85/秒、装弾 6、リロード 2.8秒、爆発半径 6m、弾速 85、ばらつき 0.004 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_beam.jpg" width="240"> | **Seraph**（`beam`） | ビーム | 重 | 20 | EN | 威力/秒 42000、チャージ 1.5秒、照射 2.6秒、待ち 2.4秒 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_melt.jpg" width="240"> | **Smelter**（`melt`） | ビーム | 重 | 17 | EN | 威力/秒 12000、射程 200m、過熱まで 12秒 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_twin.jpg" width="240"> | **Gemini**（`twin`） | アサルト | 重 | 20 | HE | 威力 6800、連射 3.2/秒、最大連射 5.5/秒、装弾 40、リロード 2.6秒、爆発半径 2.4m、射程 150m、弾速 95、ばらつき 0.016、過熱まで 4秒 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_burst.jpg" width="240"> | **Hammerhead**（`burst`） | 近距離 | 重 | 21 | AP | 威力 1650、散弾 9粒、3連バースト、連射 0.95/秒、装弾 18、リロード 2.9秒、射程 80m、弾速 110、ばらつき 0.075、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_pod.jpg" width="240"> | **Trident**（`pod`） | ミサイル | 重 | 23 | HE | 威力 8000、連射 5/秒、装弾 42、リロード 6.5秒、爆発半径 3m、射程 100m、ばらつき 0.035 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_dbl.jpg" width="240"> | **Talon**（`dbl`） | 近距離 | 軽 | 8 | AP | 威力 1800、散弾 9粒、2連バースト、連射 2/秒、装弾 2、リロード 1.4秒、射程 60m、弾速 110、ばらつき 0.095、距離減衰 30/80/0.5 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_shot.jpg" width="240"> | **Breacher**（`shot`） | 近距離 | 軽 | 9 | AP | 威力 2300、散弾 8粒、連射 1.7/秒、装弾 6、リロード 1.9秒、射程 70m、弾速 110、ばらつき 0.085、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_rkt.jpg" width="240"> | **Volley**（`rkt`） | ミサイル | 軽 | 9 | HE | 威力 13000、連射 4/秒、装弾 8、リロード 5秒、爆発半径 4.2m、ばらつき 0.02 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_mini.jpg" width="240"> | **Squall**（`mini`） | アサルト | 軽 | 8 | AP | 威力 660、連射 14/秒、最大連射 36/秒、装弾 300、リロード 3.5秒、弾速 120、ばらつき 0.065、過熱まで 3秒、距離減衰 40/100/0.6 | 本番 | 最初から |
+| <img src="spec/img/w_msl.jpg" width="240"> | **Swarm**（`msl`） | 誘導 | 軽 | 9 | HE | 威力 6400、連射 4/秒、装弾 12、リロード 6秒 | 本番 | 最初から |
+| <img src="spec/img/w_gauss.jpg" width="240"> | **Gauss**（`gauss`） | ビーム | 軽 | 11 | EN | 威力 12000、連射 1/秒、装弾 6、リロード 2.4秒、爆発半径 2m、射程 150m、弾速 320、ばらつき 0.003 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_ion.jpg" width="240"> | **Ion**（`ion`） | アサルト | 軽 | 10 | EN | 威力 7500、3連バースト、連射 0.9/秒、装弾 18、リロード 2.6秒、爆発半径 1.2m、射程 120m、弾速 75、ばらつき 0.012 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_cres.jpg" width="240"> | **Crescendo**（`cres`） | アサルト | 軽 | 9 | AP | 威力 1760、5連バースト、連射 3.8/秒、装弾 100、リロード 2.6秒、射程 100m、弾速 130、ばらつき 0.025、距離減衰 40/100/0.6 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_zeus.jpg" width="240"> | **Zeus**（`zeus`） | ビーム | 重 | 21 | EN | 威力 80000、連射 2/秒、装弾 1、リロード 5秒、射程 80m、連鎖 7 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_nova.jpg" width="240"> | **Nova**（`nova`） | アサルト | 重 | 23 | EN | 威力 4500、連射 4/秒、最大連射 8/秒、装弾 80、リロード 4.6秒、爆発半径 0.8m、射程 120m、弾速 80、ばらつき 0.03、過熱まで 4秒 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_disc.jpg" width="240"> | **Ricochet**（`disc`） | 誘導 | 軽 | 10 | AP | 威力 20000、連射 0.9/秒、装弾 6、リロード 2.6秒、射程 80m、弾速 55 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_harpoon.jpg" width="240"> | **Longinus**（`harpoon`） | 近距離 | 重 | 21 | AP | 威力 22000、射程 20m、弾速 85、待ち 0.4秒 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_csaw.jpg" width="240"> | **Chainsaw**（`csaw`） | 近距離 | 固 | 0 | AP | 威力/秒 56000、射程 9m | テスト版だけ | 最初から |
+| <img src="spec/img/w_flame.jpg" width="240"> | **Inferno**（`flame`） | 近距離 | 軽 | 10 | EN | 威力/秒 19000、連射 16/秒、リロード 2.4秒、射程 80m、弾速 30、燃料 8秒、燃焼 4500 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_tesla.jpg" width="240"> | **Arc Chain**（`tesla`） | 近距離 | 軽 | 9 | EN | 威力 2000、装弾 80、リロード 2.6秒、射程 30m、待ち 0.1秒、連鎖 3 | 本番 | 200 スクラップ |
 
 - **Tempest**：上下2連の重ガトリング。撃ち始めは遅いが、撃ち続けるほど連射が上がる。速くなるほど弾がばらけるので、遠くの敵には当たりにくい
 - **Behemoth**：榴弾砲。着弾地点で大爆発し、群れをまとめて吹き飛ばす。連射は遅い
@@ -654,38 +655,38 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 
 | 画像 | 名前 | 種類 | 出るマップ | HP | 速さ | 当たり半径 | 攻撃 |
 |---|---|---|---|---|---|---|---|
-| <img src="spec/img/e_drone.jpg" width="240"> | **Surtling**（`drone`） | 爆発虫 | DEAD CITY | 50 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 70 |
-| <img src="spec/img/e_shooter.jpg" width="240"> | **Draugr**（`shooter`） | 射撃型 | DEAD CITY | 160 | 6 | 2.5 | 酸弾 40（弾速16） |
-| <img src="spec/img/e_hound.jpg" width="240"> | **Garm**（`hound`） | 猟犬型 | DEAD CITY | 85 | 15（波ごとに +.3、最大 +5） | 2.7 | 飛びかかり 80、噛みつき 25 |
-| <img src="spec/img/e_flyer.jpg" width="240"> | **Huginn**（`flyer`） | 浮遊型 | DEAD CITY | 70 | 9 | 1.5 | 光弾 35（弾速14） |
-| <img src="spec/img/e_mortar.jpg" width="240"> | **Muspel**（`mortar`） | 迫撃型 | DEAD CITY | 240 | 3.5 | 2.9 | 迫撃弾 150（範囲5m） |
-| <img src="spec/img/e_sniper.jpg" width="240"> | **Ullr**（`sniper`） | 狙撃型 | DEAD CITY | 110 | 4.5 | 1.3 | 狙撃ビーム |
-| <img src="spec/img/e_guard.jpg" width="240"> | **Svalinn**（`guard`） | 装甲型 | DEAD CITY | 280 | 13 | 3.6 | 盾突進 85 |
-| <img src="spec/img/e_skoll.jpg" width="240"> | **Skoll**（`skoll`） | 砂蠍 | SCORCHED DUNES | 110 | 13（波ごとに +.3、最大 +5） | 1.7 | 突進 55、毒針 35 |
-| <img src="spec/img/e_logi.jpg" width="240"> | **Logi**（`logi`） | 火蜥蜴 | SCORCHED DUNES | 150 | 6 | 2.4 | 溶岩弾 95（範囲3.6m） |
-| <img src="spec/img/e_dvalin.jpg" width="240"> | **Dvalin**（`dvalin`） | 潜地獣 | SCORCHED DUNES | 300 | 15 | 3 | 奇襲 90、爪 35 |
-| <img src="spec/img/e_manta.jpg" width="240"> | **Rán**（`manta`） | 氷海鱝 | FROST HARBOR | 900 | 9 | 3.4 | 氷爆弾 120（範囲4m）、氷弾 45（弾速15） |
-| <img src="spec/img/e_kolga.jpg" width="240"> | **Kólga**（`kolga`） | 氷海天使 | FROST HARBOR | 620 | 3.5 | 1.8 | 突進 160 |
-| <img src="spec/img/e_drifa.jpg" width="240"> | **Drífa**（`drifa`） | 雪虫 | FROST HARBOR | 70 | 9 | 1 | 自爆 最大 75（中心から 6m で 0） |
-| <img src="spec/img/e_mjoll.jpg" width="240"> | **Mjöll**（`mjoll`） | 滑走鳥 | FROST HARBOR | 230 | 20 | 1.3 | ブレード 38 |
-| <img src="spec/img/e_brokkr.jpg" width="240"> | **Brokkr**（`brokkr`） | 大爆発虫 | RUST CANYON | 250 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 220、爆風 110 |
-| <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 600 | 6 | 3.8 | 体当たり 30 |
-| <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 260 | 7 | 2.7 | 噛みつき 30、転がり 70 |
-| <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 200 | 7 | 2.6 | 結晶の針 20（弾速38） |
-| <img src="spec/img/e_gatd.jpg" width="240"> | **ガトリングドローン**（`gatd`） | 大型ドローン | RUST CANYON | 2800 | 8 | 3.8 | ガトリング掃射 |
-| <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 55 | 13 | 1.4 | 集合体のビーム 70、突撃 140、集合体のレーザー 16（集合体 30） |
-| <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 300／秒、角突進 280（第2形態から 340）、肩砲 150（範囲5m） |
-| <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1.25 | 3.2 | — | 極太ビーム 480／秒 |
-| <img src="spec/img/e_boss_arma.jpg" width="240"> | **JORMUNGANDR**（`boss_arma`） | 装甲転獣 | DEAD CITY | ×1.5 | 3.2 | — | ローリング突進 380、高速回転突進 (e.phs||0)>=2?500:450 |
-| <img src="spec/img/e_boss_hrungnir.jpg" width="240"> | **HRUNGNIR**（`boss_hrungnir`） | 巨蠍 | SCORCHED DUNES | ×.95 | 3.2 | — | 突撃 300（第2形態から 340）、尾の回転 220（第2形態から 250）、尾撃 最大 200（中心から 8m で 0） |
-| （画像なし） | **NIDHOGG**（`boss_nidhogg`） | 大砂蟲 | SCORCHED DUNES | ×1.25 | 3.2 | — | 奇襲 最大 400（中心から 13m で 0）、流砂 160／秒、跳び移り 260（第2形態から 300）、潜り込み 最大 320（中心から 13m で 0）、溶岩弾 170（範囲5m）、岩石弾 120（範囲3.5m） |
-| <img src="spec/img/e_boss_turtle.jpg" width="240"> | **SURTR**（`boss_turtle`） | 火山甲獣 | SCORCHED DUNES | ×1.7 | 3.2 | — | 甲羅回転突撃 400（最後の形態 460）、大噴火 260（範囲7m）、溶岩弾 230（範囲6m） |
-| <img src="spec/img/e_boss_crab.jpg" width="240"> | **AEGIR**（`boss_crab`） | 氷殻蟹 | FROST HARBOR | ×1.6 | 3.2 | — | 叩きつけ 300（第2形態から 340）、跳びかかり 240（第2形態から 280）、横ばい突進 220（第2形態から 260）、氷弾 150（範囲4.5m） |
-| <img src="spec/img/e_boss_whale.jpg" width="240"> | **BALDR**（`boss_whale`） | 白鯨 | FROST HARBOR | ×1.6 | 3.2 | — | 突撃 340（第2形態から 400）、極大ビーム 26（第2形態から 32）、潮吹き 150（範囲4.5m）、氷弾 120（範囲4m）、爆撃 130（範囲4.2m）、側面砲 160（範囲4.6m） |
-| <img src="spec/img/e_boss_naglfar.jpg" width="240"> | **NAGLFAR**（`boss_naglfar`） | 寄生砕氷船 | FROST HARBOR | ×2 | 3.2 | — | 大型ミサイル 最大 420（中心から 14m で 0）、触手 260、触手なぎ払い 240、寄生体レーザー 90（第2形態から 110）、主砲 480／秒、艦砲 180（範囲5m） |
-| <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 120（範囲6.5m） |
-| <img src="spec/img/e_boss_grotti.jpg" width="240"> | **GRÓTTI**（`boss_grotti`） | 寄生採掘機 | RUST CANYON | ×1.6 | 3.2 | — | ダイナマイト 60（範囲2.5m）、ドリル突進 320、潜行ドリル 300、岩投げ 170（範囲5m）、落石 150（範囲6.5m）、岩 150（範囲4m） |
-| <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1.5 | 3.2 | — | 削岩レーザー 90（第2形態から 110）、叩きつけ 380 |
+| <img src="spec/img/e_drone.jpg" width="240"> | **Surtling**（`drone`） | 爆発虫 | DEAD CITY | 5000 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 7000 |
+| <img src="spec/img/e_shooter.jpg" width="240"> | **Draugr**（`shooter`） | 射撃型 | DEAD CITY | 16000 | 6 | 2.5 | 酸弾 4000（弾速16） |
+| <img src="spec/img/e_hound.jpg" width="240"> | **Garm**（`hound`） | 猟犬型 | DEAD CITY | 8500 | 15（波ごとに +.3、最大 +5） | 2.7 | 飛びかかり 8000、噛みつき 2500 |
+| <img src="spec/img/e_flyer.jpg" width="240"> | **Huginn**（`flyer`） | 浮遊型 | DEAD CITY | 7000 | 9 | 1.5 | 電撃 3000、光弾 7000（弾速16） |
+| <img src="spec/img/e_mortar.jpg" width="240"> | **Muspel**（`mortar`） | 迫撃型 | DEAD CITY | 24000 | 3.5 | 2.9 | 迫撃弾 150（範囲5m） |
+| <img src="spec/img/e_sniper.jpg" width="240"> | **Ullr**（`sniper`） | 狙撃型 | DEAD CITY | 11000 | 4.5 | 1.3 | 狙撃ビーム |
+| <img src="spec/img/e_guard.jpg" width="240"> | **Svalinn**（`guard`） | 装甲型 | DEAD CITY | 28000 | 13 | 3.6 | 盾突進 8500 |
+| <img src="spec/img/e_skoll.jpg" width="240"> | **Skoll**（`skoll`） | 砂蠍 | SCORCHED DUNES | 11000 | 13（波ごとに +.3、最大 +5） | 1.7 | 突進 5500、毒針 3500 |
+| <img src="spec/img/e_logi.jpg" width="240"> | **Logi**（`logi`） | 火蜥蜴 | SCORCHED DUNES | 15000 | 6 | 2.4 | 溶岩弾 9500（範囲3.6m） |
+| <img src="spec/img/e_dvalin.jpg" width="240"> | **Dvalin**（`dvalin`） | 潜地獣 | SCORCHED DUNES | 30000 | 15 | 3 | 奇襲 9000、爪 3500 |
+| <img src="spec/img/e_manta.jpg" width="240"> | **Rán**（`manta`） | 氷海鱝 | FROST HARBOR | 90000 | 9 | 3.4 | 氷爆弾 12000（範囲4m）、氷弾 4500（弾速15） |
+| <img src="spec/img/e_kolga.jpg" width="240"> | **Kólga**（`kolga`） | 氷海天使 | FROST HARBOR | 62000 | 3.5 | 1.8 | 突進 16000 |
+| <img src="spec/img/e_drifa.jpg" width="240"> | **Drífa**（`drifa`） | 雪虫 | FROST HARBOR | 7000 | 9 | 1 | 自爆 最大 7500（中心から 6m で 0） |
+| <img src="spec/img/e_mjoll.jpg" width="240"> | **Mjöll**（`mjoll`） | 滑走鳥 | FROST HARBOR | 23000 | 20 | 1.3 | ブレード 3800 |
+| <img src="spec/img/e_brokkr.jpg" width="240"> | **Brokkr**（`brokkr`） | 大爆発虫 | RUST CANYON | 25000 | 10（波ごとに +.35、最大 +6） | 1.55 | 大自爆 |
+| <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 60000 | 6 | 3.8 | 体当たり 3000 |
+| <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 26000 | 7 | 2.7 | 噛みつき 3000、転がり 7000 |
+| <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 20000 | 7 | 2.6 | 結晶の針 2000（弾速38） |
+| <img src="spec/img/e_gatd.jpg" width="240"> | **ガトリングドローン**（`gatd`） | 大型ドローン | RUST CANYON | 280000 | 8 | 3.8 | ガトリング掃射 |
+| <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 5500 | 13 | 1.4 | 集合体のビーム 7000、突撃 14000、集合体のレーザー 1600（集合体 3000） |
+| <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 30000／秒、角突進 28000（第2形態から 34000）、肩砲 15000（範囲5m） |
+| <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1 | 3.2 | — | 極太ビーム 48000／秒 |
+| <img src="spec/img/e_boss_arma.jpg" width="240"> | **JORMUNGANDR**（`boss_arma`） | 装甲転獣 | DEAD CITY | ×1 | 3.2 | — | ローリング突進 38000、高速回転突進 (e.phs||0)>=2?50000:45000 |
+| <img src="spec/img/e_boss_hrungnir.jpg" width="240"> | **HRUNGNIR**（`boss_hrungnir`） | 巨蠍 | SCORCHED DUNES | ×1 | 3.2 | — | 突撃 30000（第2形態から 34000）、尾の回転 22000（第2形態から 25000）、尾撃 最大 20000（中心から 8m で 0） |
+| （画像なし） | **NIDHOGG**（`boss_nidhogg`） | 大砂蟲 | SCORCHED DUNES | ×1 | 3.2 | — | 奇襲 最大 40000（中心から 13m で 0）、流砂 16000／秒、跳び移り 26000（第2形態から 30000）、潜り込み 最大 32000（中心から 13m で 0）、溶岩弾 17000（範囲5m）、岩石弾 12000（範囲3.5m） |
+| <img src="spec/img/e_boss_turtle.jpg" width="240"> | **SURTR**（`boss_turtle`） | 火山甲獣 | SCORCHED DUNES | ×1 | 3.2 | — | 甲羅回転突撃 40000（最後の形態 46000）、大噴火 26000（範囲7m）、溶岩弾 23000（範囲6m） |
+| <img src="spec/img/e_boss_crab.jpg" width="240"> | **AEGIR**（`boss_crab`） | 氷殻蟹 | FROST HARBOR | ×1 | 3.2 | — | 叩きつけ 30000（第2形態から 34000）、跳びかかり 24000（第2形態から 28000）、横ばい突進 22000（第2形態から 26000）、氷弾 15000（範囲4.5m） |
+| <img src="spec/img/e_boss_whale.jpg" width="240"> | **BALDR**（`boss_whale`） | 白鯨 | FROST HARBOR | ×1 | 3.2 | — | 突撃 34000（第2形態から 40000）、極大ビーム 2600（第2形態から 3200）、潮吹き 15000（範囲4.5m）、氷弾 12000（範囲4m）、爆撃 13000（範囲4.2m）、側面砲 16000（範囲4.6m） |
+| <img src="spec/img/e_boss_naglfar.jpg" width="240"> | **NAGLFAR**（`boss_naglfar`） | 寄生砕氷船 | FROST HARBOR | ×1 | 3.2 | — | 大型ミサイル 最大 42000（中心から 14m で 0）、触手 26000、触手なぎ払い 24000、寄生体レーザー 9000（第2形態から 11000）、主砲 48000／秒、艦砲 18000（範囲5m） |
+| <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 12000（範囲6.5m） |
+| <img src="spec/img/e_boss_grotti.jpg" width="240"> | **GRÓTTI**（`boss_grotti`） | 寄生採掘機 | RUST CANYON | ×1 | 3.2 | — | ダイナマイト 6000（範囲2.5m）、ドリル突進 32000、潜行ドリル 30000、岩投げ 17000（範囲5m）、落石 15000（範囲6.5m）、岩 15000（範囲4m） |
+| <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1 | 3.2 | — | 削岩レーザー 9000（第2形態から 11000）、叩きつけ 38000 |
 
 - **Surtling**（攻撃：自爆）：群れで押し寄せ、取り付いて自爆する小型個体。とにかく数が多い。
 - **Draugr**（攻撃：酸弾）：中距離を保って酸弾を撃つ虫型エイリアン。
