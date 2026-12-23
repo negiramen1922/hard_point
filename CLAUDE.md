@@ -64,6 +64,7 @@
 - ゲーム制作の原則：桜井スキル（`sakurai`、kociden/sakurai-skill。クラウド環境 hard_point の設定スクリプトで毎回入る）。企画・手応え・演出の相談やレビューで使う
 - ゲーム性：サーモンラン（`docs/salmon-run-analysis.md`。オオモノの HP の比べは `docs/oomono-hp-balance.md`）、地球防衛軍（`docs/edf-analysis.md`）
 - 演出：アーマード・コア、War Robots、Mech Arena（メカリーナ）、Battle of Titans、Armor Attack（`docs/presentation-refs-analysis.md`）
+- 武器と強化カードの設計の考え方（ユーザーの評価とコメント）：`docs/card-eval-weapons.md`。武器・カードを作る・直す前に読む
 - 仕組みを分解して借りる。名前・見た目・敵のデザインはまねしない（「〇〇みたいなゲーム」で終わらせない）
 
 ## 確認
