@@ -1778,7 +1778,7 @@ Clean, even studio lighting, no strong shadows, no text, no logos.
 ```
 
 
-## MEGATON v2（大きなバクダンムシ・`brokkr`。小さいバクダンムシと同じ体で、袋だけが巨大に育った姿。背中の細い殻の列だけ。図形 `megaton_v2_blockout.png`。文だけ。v1（縦長の袋を4本の骨で押さえる）は JUGGERNAUT v2 に合わせてやめた）— 2026-12-23
+## MEGATON v3（大きなバクダンムシ・`brokkr`。小さいバクダンムシと同じ体で、袋が巨大に育った姿。背中の殻の列＋袋の付け根と肩の板＋袋を締める黒紫の筋。図形 `megaton_v3_blockout.png`。文だけ。v1＝縦長の袋を4本の骨で押さえる、v2＝背中の細い列だけ（「すかすかすぎる」ユーザー）はやめた）— 2026-12-23
 添付：なし
 
 ```
@@ -1787,17 +1787,19 @@ Concept art turnaround sheet of an alien suicide-bomber bug (a walking bomb enem
 Proportions: about as high as it is wide across the legs. The round glowing sac is about 70% of the total height and much wider than the body.
 
 What it is: a four-legged bug that carries an explosive sac on its back, grown so big that the sac dwarfs the rest of the body.
-- The bomb sac (the most important part): ONE huge, taut, ROUND sac on the back, stretched to its limit, full of glowing orange liquid fire with a few brighter yellow hot spots. It is almost completely bare. It must read instantly as "a giant bomb about to burst".
-- The back ridge: ONE narrow row of five overlapping violet armor plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, like a plated spine. It is only about a quarter as wide as the sac and lies tight against it. There are NO other plates on the sac.
+- The bomb sac (the most important part): ONE huge, taut, ROUND sac on the back, stretched to its limit, full of glowing orange liquid fire with a few brighter yellow hot spots. It bulges out between the plates and straps that hold it. It must read instantly as "a giant bomb about to burst".
+- The back ridge: one row of five overlapping violet armor plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, like a plated spine, about a third as wide as the sac, tight against it.
+- The cradle: around the lower half of the sac, thick violet plates grow up from the body and hold it like cupped hands: on each side two overlapping plates at the front and two at the back.
+- The straps: thick, flat, dark violet bands of tough hide branch from the cradle plates up to the back ridge and wrap the sac like a net with a few LARGE openings (about four large openings on each side). The glowing sac bulges out through these openings, swollen and about to burst. Overall roughly half of the sac is covered and half is glowing.
 - A small, low, dark body crushed under the weight of the sac.
 - A small wedge-shaped head at the front, low to the ground, with a violet armored brow, two small glowing teal eyes and two short curved mandibles.
-- FOUR legs only (two on each side), rather thin, spread wide: each has angular violet armor plates on the upper and lower segment, a glowing teal joint at the knee, and ends in a single pointed claw.
+- FOUR legs only (two on each side), sturdy, spread wide: each has angular violet armor plates on the upper and lower segment, a glowing teal joint at the knee, and ends in a single pointed claw.
 
-Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched, with a thin dark violet web of skin where it joins the body.
+Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
 
 Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
 
-Finish: rich violet plates, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge glowing ball with a plated ridge, carried by a small four-legged bug.
+Finish: rich violet plates, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge glowing ball strapped down by plates and bands, carried by a small four-legged bug.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```

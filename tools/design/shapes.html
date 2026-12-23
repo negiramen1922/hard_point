@@ -1999,16 +1999,20 @@ function mkJugg(){const A=bpal(),R=new T.Group();
    the plate ridge running from the head over the sac; every plate thicker, side plates added over the sac with glowing gaps between them, a heavy brow, stout legs */
 /* mg=1: MEGATON v2 (the user 2026-12-23: match it to the same body): the same bug with its sac swollen huge, only the narrow plate ridge over it, thin legs, small head */
 function mkJugg2(mg=0){const A=bpal(),R=new T.Group(),P1=A.PL.clone(),P2=A.PL2.clone();P1.side=P2.side=T.DoubleSide;
- sph(R,.95,A.DK,0,1.25,.2,mg?.95:1.2,mg?.62:.72,mg?1.2:1.45);const S=grp(R,0,mg?3.0:2.55,mg?-.6:-.7,-.12,0,0);S.scale.set(1.12,mg?1.2:1,1.12);sph(S,1.75,A.OR,0,0,0);const Q=grp(S,0,0,0,Math.PI,0,0);for(const[x,y,z]of mg?[[-1.55,-.3,.75],[1.55,-.3,.75],[-1.62,.5,-.45],[1.62,.5,-.45]]:[[-1.62,-.1,.62],[1.62,-.1,.62]])sph(S,.3,A.YL,x*.98,y,z,.5,1,1);
+ sph(R,.95,A.DK,0,1.25,.2,mg?.95:1.2,mg?.62:.72,mg?1.2:1.45);const S=grp(R,0,mg?3.0:2.55,mg?-.6:-.7,-.12,0,0);S.scale.set(1.12,mg?1.2:1,1.12);sph(S,1.75,A.OR,0,0,0);const Q=grp(S,0,0,0,Math.PI,0,0);for(const[x,y,z]of mg?[[-1.4,.75,.7],[1.4,.75,.7],[-1.42,.45,-.85],[1.42,.45,-.85]]:[[-1.62,-.1,.62],[1.62,-.1,.62]])sph(S,.3,A.YL,x*.98,y,z,.5,1,1);
  /* patches of a sphere whose poles are at the sides (x): ph = angle round x, 0 = back, 90 = up, 180 = front */
  const pt=(r,p0,p1,t0,t1,m)=>{for(const q of[r,r-.13]){const g=new T.SphereGeometry(q,10,6,p0*Math.PI/180,(p1-p0)*Math.PI/180,t0*Math.PI/180,(t1-t0)*Math.PI/180);g.rotateZ(-Math.PI/2);g.rotateX(Math.PI/2);const o=add(Q,g,m);o.rotation.x=0}
   const c=(p,t,q)=>{const v=new T.Vector3(-q*Math.cos(p)*Math.sin(t),q*Math.cos(t),q*Math.sin(p)*Math.sin(t));v.applyAxisAngle(new T.Vector3(0,0,1),-Math.PI/2);v.applyAxisAngle(new T.Vector3(1,0,0),Math.PI/2);return v.toArray()},D=Math.PI/180,rim=[];
   for(const[a,b,n]of[[[p0,t0],[p1,t0],6],[[p1,t0],[p1,t1],4],[[p1,t1],[p0,t1],6],[[p0,t1],[p0,t0],4]])for(let i=0;i<n;i++)rim.push(c((a[0]+(b[0]-a[0])*i/n)*D,(a[1]+(b[1]-a[1])*i/n)*D,r-.065));
   add(Q,new T.TubeGeometry(new T.CatmullRomCurve3(rim.map(a=>new T.Vector3(...a)),true,'catmullrom',.1),40,.085,6,true),m)};
- for(let i=0;i<5;i++){const a=[[20,52],[55,87],[90,122],[125,157],[160,195]][i];pt(2.0+(i%2?.06:0),a[0],a[1],mg?78:66,mg?102:114,i%2?P2:P1)}
+ for(let i=0;i<5;i++){const a=[[20,52],[55,87],[90,122],[125,157],[160,195]][i];pt(2.0+(i%2?.06:0),a[0],a[1],mg?73:66,mg?107:114,i%2?P2:P1)}
+ if(mg){/* v3 (the user: v2 looked empty): a collar of plates round the foot of the sac, one shoulder plate a side, and dark straps climbing from the collar to the ridge, as on the small one */
+  for(const sd of[0,1])for(const[a,b,t0,t1,m]of[[-42,-8,24,62,P2],[-4,34,22,50,P1],[150,186,22,50,P1],[190,222,24,62,P2]])pt(1.9,a,b,sd?180-t1:t0,sd?180-t0:t1,m);
+  const at=(ph,t)=>{const D=Math.PI/180,q=1.77,x=q*Math.cos(t*D),k=q*Math.sin(t*D);return[x,k*Math.sin(ph*D),k*Math.cos(ph*D)]};
+  for(const sd of[1,-1])for(const L of[[[-10,40],[25,20],[62,42],[72,78]],[[-55,30],[-95,8],[118,30],[108,76]],[[215,40],[172,30],[150,48],[142,78]],[[25,20],[-80,3],[172,30]]]){const o=tube(S,L.map(([a,t])=>{const v=at(a,t);return[v[0]*sd,v[1],v[2]]}),.1,A.PL2)}}
  if(!mg)for(const sd of[0,1])for(const[a,b,m]of[[18,72,P1],[82,128,P2],[138,190,P1]])pt(1.93,a,b,sd?132:20,sd?160:48,m);
- const h=grp(R,0,mg?1.15:1.2,mg?1.45:1.6);if(mg)h.scale.setScalar(.78);sph(h,.56,A.PL,0,0,.1,1.15,.8,1.1);box(h,1.15,.3,.85,A.PL2,0,.36,.12,-.25,0,0,.1);box(h,.5,.26,.7,A.PL,0,.56,.0,-.25,0,0,.08);for(const s of[-1,1]){sph(h,.1,A.TL,s*.28,.1,.68);horn(h,[[s*.32,-.15,.55],[s*.5,-.32,.95],[s*.15,-.48,1.25]],.15,.03,A.PL2)}
- for(const s of[-1,1])for(const[z,k]of[[.85,.8],[-.65,-.85]]){const kn=[s*2.35,1.95,z+k*.6],f=[s*2.7,0,z+k*1.2];limb(R,[s*.8,1.25,z],kn,mg?.2:.3,mg?.24:.36,A.PL);sph(R,mg?.24:.33,A.TL,...kn);limb(R,kn,f,mg?.26:.4,mg?.08:.14,A.PL);
+ const h=grp(R,0,mg?1.15:1.2,mg?1.45:1.6);if(mg)h.scale.setScalar(.9);sph(h,.56,A.PL,0,0,.1,1.15,.8,1.1);box(h,1.15,.3,.85,A.PL2,0,.36,.12,-.25,0,0,.1);box(h,.5,.26,.7,A.PL,0,.56,.0,-.25,0,0,.08);for(const s of[-1,1]){sph(h,.1,A.TL,s*.28,.1,.68);horn(h,[[s*.32,-.15,.55],[s*.5,-.32,.95],[s*.15,-.48,1.25]],.15,.03,A.PL2)}
+ for(const s of[-1,1])for(const[z,k]of[[.85,.8],[-.65,-.85]]){const kn=[s*2.35,1.95,z+k*.6],f=[s*2.7,0,z+k*1.2];limb(R,[s*.8,1.25,z],kn,mg?.25:.3,mg?.3:.36,A.PL);sph(R,mg?.28:.33,A.TL,...kn);limb(R,kn,f,mg?.33:.4,mg?.1:.14,A.PL);
   if(!mg)box(R,.5,.85,.62,A.PL2,kn[0]+s*.12,kn[1]-.05,kn[2],0,-s*k*.5,s*.25,.1)}
  return R}
 /* HIVE. bud = the core in five claw petals on a root mound (two models: shut / open); spire = one leaning chimney (one model, placed by code).
