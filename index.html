@@ -7793,7 +7793,7 @@ let shK='B',SHT='own',SHP=null;
 function openSheet(k){
   const re=shK===k&&!$('sheet').classList.contains('hide');
   shK=k;let src,title;
-  if(k==='B'){src=BODY;title='ボディを選ぶ'}else if(k==='G'){src=LEGS;title='ドライブを選ぶ'}else if(k==='A'){src=ABIL;title='背部アビリティを換装'}else if(k==='P'){src=PAINT;title='塗装を選ぶ'}
+  if(k==='B'){src=BODY;title='ボディを選ぶ'}else if(k==='G'){src=LEGS;title='ドライブを選ぶ'}else if(k==='A'){src=ABIL;title='ボディアビリティを換装'}else if(k==='P'){src=PAINT;title='塗装を選ぶ'}
   else{const i=+k[1];src=WP;title=`${sln(i)}の${BODY[cfg.B].slots[i]}武器を選ぶ`}
   const cur=k[0]==='w'?cfg.W[+k[1]]:cfg[k],sc=k[0]==='w'?BODY[cfg.B].slots[+k[1]]:null;
   $('shT').textContent=title;
@@ -8727,7 +8727,7 @@ let DMS=null,DMT='w';const DM_ALLW=['pw','reload','mag','cmS','twin','od','phase
 function dmSet(o){DMS=o&&o.dr&&Object.values(o.dr).some(v=>v>0)?o:null;$('ovDr').classList.toggle('hide',!DMS)}
 const dmOk=u=>u&&u.ok?String(u.ok):'';
 function dmCards(kind,id,up){const r=[];for(const [k,v] of up||[]){const u=UP.find(x=>x.id===k);if(!u)continue;const o=dmOk(u);let on=false;
-    if(kind==='w')on=o.includes(`has('${id}')`);else if(kind==='all')on=DM_ALLW.includes(k);else if(kind==='ab')on=/cfg\.A|cfg\.B/.test(o)||u.tag==='背部';else if(kind==='dv')on=o.includes('cfg.G');else if(kind==='mm')on=!!u.mm||u.tag==='ミミ';
+    if(kind==='w')on=o.includes(`has('${id}')`);else if(kind==='all')on=DM_ALLW.includes(k);else if(kind==='ab')on=/cfg\.A|cfg\.B/.test(o)||u.tag==='ボディアビリティ';else if(kind==='dv')on=o.includes('cfg.G');else if(kind==='mm')on=!!u.mm||u.tag==='ミミ';
     if(on)r.push([u,v])}return r}
 function dmChips(L){return L.length?`<div class="dmCs">${L.map(([u,v])=>{const C=ucol(u);return `<span class="dmC"${C?` style="--cc:${C[1]}"`:''}>${upicSvg(u.id)}<b>${esc(u.n)}</b><i>Lv${v+(u.b0||0)}</i></span>`}).join('')}</div>`:''}
 function dmImg(src){return src&&src.startsWith('<svg')?src:src?`<img src="${src}" alt="">`:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>'}
@@ -8888,7 +8888,7 @@ $('again').addEventListener('click',openGarage);
 // ===== key bindings (two slots per action, saved in rg_keys; Esc always pauses) =====
 const KBA=[['up','前進',['KeyW','ArrowUp']],['down','後退',['KeyS','ArrowDown']],['left','左へ移動',['KeyA','']],['right','右へ移動',['KeyD','']],['turnL','視点を左に旋回',['KeyQ','ArrowLeft']],['turnR','視点を右に旋回',['KeyE','ArrowRight']],
   ['fire','全武装で射撃',['KeyF','']],['w1','スロット1の武装',['Digit1','']],['w2','スロット2の武装',['Digit2','']],['w3','スロット3の武装',['Digit3','']],['w4','スロット4の武装',['Digit4','']],
-  ['reload','リロード',['KeyR','']],['lock','ロックオン（もう一度で対象切替）',['KeyT','']],['leg','ドライブのアビリティ',['ShiftLeft','Space']],['body','背部アビリティ',['KeyG','']],['pause','一時停止',['KeyP','']],['help','操作方法',['KeyH','']]];
+  ['reload','リロード',['KeyR','']],['lock','ロックオン（もう一度で対象切替）',['KeyT','']],['leg','ドライブのアビリティ',['ShiftLeft','Space']],['body','ボディアビリティ',['KeyG','']],['pause','一時停止',['KeyP','']],['help','操作方法',['KeyH','']]];
 const KB={};function kbReset(){for(const [a,,d] of KBA)KB[a]=d.slice()}kbReset();try{const sv=JSON.parse(localStorage.getItem('rg_keys')||'null');if(sv)for(const a in sv)if(KB[a])KB[a]=sv[a]}catch(e){}
 function kbSave(){try{localStorage.setItem('rg_keys',JSON.stringify(KB))}catch(e){}}
 const kd=a=>KB[a][0]&&keys[KB[a][0]]||KB[a][1]&&keys[KB[a][1]];const kis=(a,c)=>!!c&&KB[a].includes(c);
@@ -9517,35 +9517,35 @@ const UP=[
  {id:'skS',n:'レーシングホイール',d:'Kneel Driveのホイール走行の速さ+15%',tag:'Slider',ok:()=>cfg.G==='skate',f:()=>{U.skS=(U.skS||0)+1},max:2},
  {id:'dfl',n:'大容量バッテリー',d:'Flightの滞空+3秒',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.dfl=(U.dfl||0)+1},max:2},
  {id:'dfF',n:'トップアタック',d:'Flightで飛んでいる間、威力+15%',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.dfF=1},max:1},
- {id:'abBar',n:'高出力ジェネレータ',d:'Aegisのバリア容量+20%・展開時間+3秒',tag:'背部',ok:()=>cfg.A==='barrier',f:()=>{U.abBar++},max:4},
- {id:'bsF',n:'反発フィールド',d:'Aegisが割れたときの衝撃波の威力2倍。バリアが半分削れたときにも1回出る',tag:'背部',ok:()=>cfg.A==='barrier',f:()=>{U.bsF=1},max:1},
- {id:'abTur',n:'砲塔オーバークロック',d:'Sentryの稼働+2秒・連射+20%',tag:'背部',ok:()=>cfg.A==='turret',f:()=>{U.abTur++},max:4},
- {id:'abTK',n:'継戦プログラム',d:'Sentryの稼働中に敵を倒すたび、稼働+0.5秒（1回につき最大+10秒）',tag:'背部',ok:()=>cfg.A==='turret',f:()=>{U.abTK=1},max:1},
- {id:'abOrb',n:'オーバーチャージ照射',d:'Judgementの照射+1秒・半径+30%',tag:'背部',ok:()=>cfg.A==='orbital',f:()=>{U.abOrb++},max:4},
- {id:'orbD',n:'出力増幅リンク',d:'Judgementの照射の威力+30%',tag:'背部',ok:()=>cfg.A==='orbital',f:()=>{U.orbD=1},max:1},
- {id:'abOv',n:'リミッター延長',d:'Overloadの持続+2秒',tag:'背部',ok:()=>cfg.A==='overload',f:()=>{U.abX.overload=(U.abX.overload||0)+2},max:2},
- {id:'ovF',n:'フルスロットル',d:'Overloadの威力強化1.4→1.6倍・連射強化1.5→1.7倍。かわりに終わったあと動けない時間1.5→2秒',tag:'背部',ok:()=>cfg.A==='overload',f:()=>{U.ovF=1},max:1},
- {id:'abUc',n:'展開装甲',d:'Unfoldの展開時間+2秒・展開中の被ダメージ-10%',tag:'背部',ok:()=>cfg.A==='deploy',f:()=>{U.abX.deploy=(U.abX.deploy||0)+2;U.unfC=(U.unfC||0)+1},max:4},
- {id:'unfF',n:'フルファイア',d:'Unfoldの展開中、連射+20%',tag:'背部',ok:()=>cfg.A==='deploy',f:()=>{U.unfF=1},max:1},
- {id:'abBw',n:'強化大盾',d:'Bulwarkの盾の耐久+30%（その分すぐ回復）',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.abBw=(U.abBw||0)+1;if(!P.shB)P.shp=Math.min(shMax(),(P.shp||0)+100000*abLB()*.3)},max:2},
- {id:'lnR',n:'報復の盾',d:'盾で攻撃を受けると、1.5秒間 威力+20%',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.lnR=1},max:1},
- {id:'vaN',n:'ナパームポッド',d:'Hailstormのミサイルの着弾した場所が2秒燃え、上にいる敵を燃やす',tag:'背部',ok:()=>cfg.A==='missile',f:()=>{U.vaN=1},max:1},
- {id:'vaF',n:'一点集中',d:'Hailstormでロックしている敵が1体だけのとき、全弾その敵へ飛び、威力+20%',tag:'背部',ok:()=>cfg.A==='missile',f:()=>{U.vaF=1},max:1},
- {id:'phT',n:'高速追尾',d:'Judgementの照射が敵を追いかける速さ+60%',tag:'背部',ok:()=>cfg.A==='orbital',f:()=>{U.phT=1},max:1},
- {id:'phN',n:'焦土照射',d:'Judgementの照射のあとの地面が3秒燃え、上にいる敵を燃やす',tag:'背部',ok:()=>cfg.A==='orbital',f:()=>{U.phN=1},max:1},
- {id:'phS',n:'拡散照射',d:'Judgementが弱めの照射を3か所に落とす（1本の威力45%・範囲75%）',tag:'背部',ok:()=>cfg.A==='orbital',f:()=>{U.phS=1},max:1},
- {id:'lgA',n:'徹甲弾',d:'Sentryの砲塔の威力+30%',tag:'背部',ok:()=>cfg.A==='turret',f:()=>{U.lgA=1},max:1},
- {id:'aeE',n:'エネルギー回収',d:'Aegisのバリアが割れずに時間切れになると、リキャスト-50%',tag:'背部',ok:()=>cfg.A==='barrier',f:()=>{U.aeE=1},max:1},
- {id:'aeS',n:'反発蓄積',d:'Aegisのバリアが受けたダメージの分だけ、反発フィールド（割れたときの衝撃波）が強くなる',tag:'背部',ok:()=>cfg.A==='barrier',f:()=>{U.aeS=1},max:1},
- {id:'aeM',n:'推進フィールド',d:'Aegisのバリアを張っている間、移動速度+20%',tag:'背部',ok:()=>cfg.A==='barrier',f:()=>{U.aeM=1},max:1},
- {id:'ovC',n:'クールダウン回路',d:'Overloadが終わったあと動けない時間が半分（フルスロットルと合わせると2→1秒）',tag:'背部',ok:()=>cfg.A==='overload',f:()=>{U.ovC=1},max:1},
- {id:'ovS',n:'暴走駆動',d:'Overload中、移動速度+20%',tag:'背部',ok:()=>cfg.A==='overload',f:()=>{U.ovS=1},max:1},
- {id:'ovX',n:'リミッター崩壊',d:'Overloadが終わる瞬間、まわり10mに衝撃波',tag:'背部',ok:()=>cfg.A==='overload',f:()=>{U.ovX=1},max:1},
- {id:'cmK',n:'継戦回路',d:'Unfoldの展開中に敵を倒すたび、展開時間+0.1秒',tag:'背部',ok:()=>cfg.A==='deploy',f:()=>{U.cmK=1},max:1},
- {id:'cmA',n:'重装展開',d:'Unfoldの展開中、受けるダメージ-25%、そのかわり移動速度-20%',tag:'背部',ok:()=>cfg.A==='deploy',f:()=>{U.cmA=1},max:1},
- {id:'cmW',n:'展開走行',d:'Unfoldの展開中、移動速度+50%',tag:'背部',ok:()=>cfg.A==='deploy',f:()=>{U.cmW=1},max:1},
- {id:'lnB',n:'シールドバッシュ',d:'盾を構えた瞬間、正面の敵を押し返してダメージ',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.lnB=1},max:1},
- {id:'lnM',n:'反射コーティング',d:'盾で受けた攻撃の半分のダメージを、撃ってきた方向の敵に返す',tag:'背部',ok:()=>cfg.A==='bulwark',f:()=>{U.lnM=1},max:1},
+ {id:'abBar',n:'高出力ジェネレータ',d:'Aegisのバリア容量+20%・展開時間+3秒',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.abBar++},max:4},
+ {id:'bsF',n:'反発フィールド',d:'Aegisが割れたときの衝撃波の威力2倍。バリアが半分削れたときにも1回出る',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.bsF=1},max:1},
+ {id:'abTur',n:'砲塔オーバークロック',d:'Sentryの稼働+2秒・連射+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='turret',f:()=>{U.abTur++},max:4},
+ {id:'abTK',n:'継戦プログラム',d:'Sentryの稼働中に敵を倒すたび、稼働+0.5秒（1回につき最大+10秒）',tag:'ボディアビリティ',ok:()=>cfg.A==='turret',f:()=>{U.abTK=1},max:1},
+ {id:'abOrb',n:'オーバーチャージ照射',d:'Judgementの照射+1秒・半径+30%',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.abOrb++},max:4},
+ {id:'orbD',n:'出力増幅リンク',d:'Judgementの照射の威力+30%',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.orbD=1},max:1},
+ {id:'abOv',n:'リミッター延長',d:'Overloadの持続+2秒',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.abX.overload=(U.abX.overload||0)+2},max:2},
+ {id:'ovF',n:'フルスロットル',d:'Overloadの威力強化1.4→1.6倍・連射強化1.5→1.7倍。かわりに終わったあと動けない時間1.5→2秒',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovF=1},max:1},
+ {id:'abUc',n:'展開装甲',d:'Unfoldの展開時間+2秒・展開中の被ダメージ-10%',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.abX.deploy=(U.abX.deploy||0)+2;U.unfC=(U.unfC||0)+1},max:4},
+ {id:'unfF',n:'フルファイア',d:'Unfoldの展開中、連射+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.unfF=1},max:1},
+ {id:'abBw',n:'強化大盾',d:'Bulwarkの盾の耐久+30%（その分すぐ回復）',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.abBw=(U.abBw||0)+1;if(!P.shB)P.shp=Math.min(shMax(),(P.shp||0)+100000*abLB()*.3)},max:2},
+ {id:'lnR',n:'報復の盾',d:'盾で攻撃を受けると、1.5秒間 威力+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.lnR=1},max:1},
+ {id:'vaN',n:'ナパームポッド',d:'Hailstormのミサイルの着弾した場所が2秒燃え、上にいる敵を燃やす',tag:'ボディアビリティ',ok:()=>cfg.A==='missile',f:()=>{U.vaN=1},max:1},
+ {id:'vaF',n:'一点集中',d:'Hailstormでロックしている敵が1体だけのとき、全弾その敵へ飛び、威力+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='missile',f:()=>{U.vaF=1},max:1},
+ {id:'phT',n:'高速追尾',d:'Judgementの照射が敵を追いかける速さ+60%',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.phT=1},max:1},
+ {id:'phN',n:'焦土照射',d:'Judgementの照射のあとの地面が3秒燃え、上にいる敵を燃やす',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.phN=1},max:1},
+ {id:'phS',n:'拡散照射',d:'Judgementが弱めの照射を3か所に落とす（1本の威力45%・範囲75%）',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.phS=1},max:1},
+ {id:'lgA',n:'徹甲弾',d:'Sentryの砲塔の威力+30%',tag:'ボディアビリティ',ok:()=>cfg.A==='turret',f:()=>{U.lgA=1},max:1},
+ {id:'aeE',n:'エネルギー回収',d:'Aegisのバリアが割れずに時間切れになると、リキャスト-50%',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeE=1},max:1},
+ {id:'aeS',n:'反発蓄積',d:'Aegisのバリアが受けたダメージの分だけ、反発フィールド（割れたときの衝撃波）が強くなる',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeS=1},max:1},
+ {id:'aeM',n:'推進フィールド',d:'Aegisのバリアを張っている間、移動速度+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeM=1},max:1},
+ {id:'ovC',n:'クールダウン回路',d:'Overloadが終わったあと動けない時間が半分（フルスロットルと合わせると2→1秒）',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovC=1},max:1},
+ {id:'ovS',n:'暴走駆動',d:'Overload中、移動速度+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovS=1},max:1},
+ {id:'ovX',n:'リミッター崩壊',d:'Overloadが終わる瞬間、まわり10mに衝撃波',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovX=1},max:1},
+ {id:'cmK',n:'継戦回路',d:'Unfoldの展開中に敵を倒すたび、展開時間+0.1秒',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.cmK=1},max:1},
+ {id:'cmA',n:'重装展開',d:'Unfoldの展開中、受けるダメージ-25%、そのかわり移動速度-20%',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.cmA=1},max:1},
+ {id:'cmW',n:'展開走行',d:'Unfoldの展開中、移動速度+50%',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.cmW=1},max:1},
+ {id:'lnB',n:'シールドバッシュ',d:'盾を構えた瞬間、正面の敵を押し返してダメージ',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.lnB=1},max:1},
+ {id:'lnM',n:'反射コーティング',d:'盾で受けた攻撃の半分のダメージを、撃ってきた方向の敵に返す',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.lnM=1},max:1},
  {id:'mgR',n:'回収マグネット',d:'金コア・スクラップを吸い寄せる範囲+50%',tag:'共通',f:()=>{U.mgR=(U.mgR||1)*UA('mgR',.5)},max:2},
  {id:'cmS',n:'静止射撃',d:'止まっている間、威力+20%',tag:'共通',f:()=>{U.cmS=1},max:1},
  {id:'cmM',n:'回避機動',d:'動いている間、受けるダメージ-10%',tag:'共通',f:()=>{U.cmM=1},max:1},
@@ -9633,7 +9633,7 @@ function cardsOpen(list,live){CPM=-1;$('cwT').textContent='取得したカード
 function cardsClose(){cdClose();$('cardsW').classList.add('hide');document.body.classList.remove('cwOn');CPM=-1}
 /* the card pool (the user, 2026-12-22): the hangar lists every card the current machine can draw, filtered by kind (weapon / drive / back / body /
    common / rare) and colour; in the training ground the same list sets each card's level freely (cardsRebuild applies them from scratch) */
-let CPF={k:'',c:''},CPFO=false,CPM=-1;const UKN={wp:'武器',dr:'ドライブ',bk:'背部',bd:'ボディ',cm:'共通',mm:'ミミ',ra:'レア'};
+let CPF={k:'',c:''},CPFO=false,CPM=-1;const UKN={wp:'武器',dr:'ドライブ',bk:'ボディアビリティ',bd:'ボディ',cm:'共通',mm:'ミミ',ra:'レア'};
 function ukind(u){if(u.rare)return'ra';if(u.mm)return'mm';const s=u.ok?String(u.ok):'';return/cfg\.G/.test(s)?'dr':/cfg\.A/.test(s)?'bk':/cfg\.B/.test(s)?'bd':u.tag!=='共通'&&/has\(|arms/.test(s)?'wp':'cm'}
 function cardsPool(ed,keep){CPM=ed?1:0;const L=UP.filter(u=>!u.ok||u.ok()),kc={},cc={};for(const u of L){const k=ukind(u);kc[k]=(kc[k]||0)+1;const c=UCOL[u.id];if(UCN[c])cc[c]=(cc[c]||0)+1}
   if(CPF.k&&!kc[CPF.k])CPF.k='';if(CPF.c&&!cc[CPF.c])CPF.c='';
@@ -10752,7 +10752,7 @@ let TKF=0;function update(dt){TKF++;
     else{const alive=enemies.length-SAC.length+portals.reduce((a,q)=>a+q.types.length,0);if(BETA&&!arenaBoss?betaGate(alive):WCD()?(sqLast===0?sqT>=20:sqT>=30||sqT>=8&&edfAwake()<=3):sqLast===0||alive<=Math.max(2,Math.floor(sqLast*.35))||sqT>=24){spawnSquad();spawnT=BETA&&!arenaBoss&&BETA.f0<30?.4:5}}}
   if((cfg.G==='tank'||cfg.G==='horse')&&AB.leg.act>0)for(const pr of props)if(pr.alive&&Math.abs(P.pos.x-pr.x)<pr.hw+2.4&&Math.abs(P.pos.z-pr.z)<pr.hd+2.4)hitProp(pr,999900);
   if((cfg.G==='tank'||cfg.G==='horse')&&AB.leg.act>0){P.tk=P.tk||new Map();for(const e of enemies.slice()){if(e.mat>0||e.hid)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,dd=Math.hypot(dx,dz);
-      if(dd<e.r+2.2&&now-(P.tk.get(e)||-9)>.6){P.tk.set(e,now);const dmg=(e.type==='boss'?42000:26000)*(U.tackle?2:1)*abLG();e.hp-=dR(e,dmg,'dv');e.flash=.15;tv.copy(e.m.position);explode(tv.clone().setY(1.5),.9);SFX.clank(true);shake=Math.max(shake,.6);
+      if(dd<e.r+2.2&&now-(P.tk.get(e)||-9)>.6){P.tk.set(e,now);const dmg=(e.type==='boss'?42000:26000)*(U.tackle?2:1)*(U.gal&&cfg.G==='horse'?2:1)/* 強化蹄鉄: the trample hit doubles (it was only lengthening the gallop) */*abLG();e.hp-=dR(e,dmg,'dv');e.flash=.15;tv.copy(e.m.position);explode(tv.clone().setY(1.5),.9);SFX.clank(true);shake=Math.max(shake,.6);
         if(e.type!=='boss'){e.m.position.x+=dx/dd*5;e.m.position.z+=dz/dd*5;/* Centaur card: kicked enemies are dazed for 2 s (bosses never) */if(U.galS&&cfg.G==='horse'){e.gst=2;e.gsp=e.m.position.clone();e.mA=0}}else{P.vel.multiplyScalar(-.4)}if(e.hp<=0)kill(e)}}}
   for(let i=dying.length-1;i>=0;i--){const d=dying[i],e=d.e,p=e.m.position;d.t+=dt;d.next-=dt;
     /* a boss bursts in its own fluid (green for creatures, orange-brown oil for machines), not orange fire */if(d.t<2.8){if(d.next<=0){d.next=.13+rnd()*.12;explode(tv.set(p.x+(rnd()-.5)*8,p.y+(rnd()-.3)*4,p.z+(rnd()-.5)*8).clone(),.9+rnd()*1.1,false,FLUID(e))}
