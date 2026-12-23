@@ -6,7 +6,7 @@ await p.goto('http://localhost:8769/?forceTest');try{await p.click('#dlOk',{time
 await p.evaluate(()=>TX("LBS.d=dqDay();document.querySelectorAll('.ovl:not(.hide)').forEach(e=>e.classList.add('hide'))"));
 await p.evaluate(()=>TX(`goHome();MAP='deadcity';sortie(1)`));await p.waitForFunction(()=>T.st==='play',null,{timeout:60000});
 await p.evaluate(()=>TX("P.max=P.hp=1e7"));await p.waitForTimeout(7000);
-await p.evaluate(()=>TX("P.hp=0;P.max=1000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000});
+await p.evaluate(()=>TX("P.hp=0;P.max=100000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000});
 await p.waitForFunction(()=>TX("RPS.last&&RPS.last._size>0"),null,{timeout:30000});await p.waitForTimeout(1500);
 const tag=mob?'m':'pc';await p.screenshot({path:`rph_${tag}_over.png`});
 await p.click('#rpOv');await p.waitForTimeout(2500);await p.evaluate(()=>TX("RPS.v.t=5;RPS.v.play=false"));await p.waitForTimeout(800);await p.screenshot({path:`rph_${tag}_view.png`});
