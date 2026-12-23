@@ -1776,3 +1776,95 @@ Strong, simple silhouette: a low, wide armored tank of a beetle with a giant fro
 
 Clean, even studio lighting, no strong shadows, no text, no logos.
 ```
+
+
+## MEGATON v1（大きなバクダンムシ・`brokkr`。小さいバクダンムシの仲間。体より大きな爆弾の袋を1つ背負った4本脚。図形 `megaton_blockout.png`。画像なし・文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of an alien suicide-bomber bug (a walking bomb enemy) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: tall and top-heavy, about 1.3 times as high as it is wide across the legs. The glowing sac alone is about two thirds of the total height.
+
+What it is:
+- The bomb sac (the most important part): ONE huge, taut, egg-shaped sac standing upright on the back, far bigger than the rest of the body, full of glowing orange liquid fire with a few brighter yellow hot spots inside. It must read instantly as "a giant bomb about to burst".
+- Four thick, curved, plated ribs of dark violet shell grip the sac from below like fingers and meet at the top in a dark cap with one short spike. Between the ribs the glowing sac is fully exposed.
+- A small, low, dark body crushed under the weight of the sac.
+- A small wedge-shaped head at the front, low to the ground, with a violet armored brow, two small glowing teal eyes and two short curved mandibles.
+- FOUR legs only (two on each side), spread wide to carry the weight: each has an angular violet armor plate on the upper and lower segment, a glowing teal joint at the knee, and ends in a single blunt claw.
+
+Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, veins all over, wings, many eyes, more than four legs, more than one sac, small spikes all over the body.
+
+Finish: rich violet plates, darker violet cap and ribs, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge upright glowing egg carried by a small four-legged bug.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの核（閉じた形・休眠中）v1（図形 `hive_closed_blockout.png` の真ん中の部分。画像なし・文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of the sleeping core of an alien nest (a "hive" that grows out of the ground in a ruined city and spawns monsters) for a sci-fi mech game. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is grown, living material, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about as high as it is wide. The claws are about two thirds of the height, the mound the lower third.
+
+What it is:
+- A low, round mound of hardened, rock-like alien growth. Seven thick roots spread out from it in all directions and press into the ground, tapering to blunt tips.
+- On top, FIVE huge, thick, curved claw-shaped petals stand in a ring and are CLOSED: they bend inward and their tips meet at the top, like a clenched fist or a closed flower bud. They have broad overlapping ridges across them, like horn.
+- Through the narrow gaps between the closed claws a large round core can just be seen, dark, dull red and NOT glowing.
+
+It must read instantly as "asleep, sealed shut, cannot be hurt now".
+
+Surface: dry, matte, weathered, like old horn and volcanic rock, dusty with pale gray ash in the grooves.
+
+Avoid: anything mechanical, gore, slime, wet flesh, open wounds, clusters of small holes, eyes, teeth, a face, tentacles, thin spikes, any ground plate or base disc under it.
+
+Finish: cold gray-violet claws, darker charcoal-violet mound and roots. NO glowing parts at all. Strong, simple silhouette: a closed five-clawed bud on a rooted mound.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの核（開いた形・活性化）v1（閉じた形の GPT の絵が決まってから、その絵をもとに描かせる）— 2026-12-23
+添付：閉じた形の GPT の絵の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien nest core. Keep EVERYTHING the same: the same object, the same 2x2 layout and views, the same scale, the same mound, the same seven roots, the same number, shape and size of the claws.
+
+Only change this: the nest has woken up.
+- The five claws are now OPEN: each one swings outward from its base and curves up and slightly outward, like a flower in bloom or an opened hand. The tips no longer touch and are wide apart. The claws stay exactly as long and thick as before.
+- The big round core in the middle is now fully exposed and glows bright red-orange, with a hotter yellow-orange spot on top. It must read instantly as "the weak point to shoot".
+- Glowing red-orange cracks run from the core down the mound between the roots, and along the inner side of each claw.
+- The claws are no longer gray: they are a rich dark wine-violet, and the mound is dark violet.
+
+Leave a clear white margin around the opened claws in every view; make the whole object a little smaller if needed so nothing touches the edge of the image or the neighboring view.
+
+Glow color is red-orange only. NO teal, NO green, NO blue. Not gory, no slime.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの煙突 v1（核のまわりに置く。中型3本・大型5本。画像なし・文だけ。光る所はゲーム側で休眠中は消す）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of a tall alien chimney (a vent tower that grows out of the ground around a monster nest) for a sci-fi mech game. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is grown, living material, like a termite tower, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about 3 times as high as it is wide at the base. ONE single chimney.
+
+What it is:
+- A thick, slightly curved tower that is wide at the foot, bends gently to one side in the middle and straightens again at the top. It tapers to about half of its width.
+- Broad overlapping horizontal ridges, like growth rings of horn, all the way up.
+- The foot flares out into a few short, thick roots.
+- The top ends in a thick, raised rim around ONE round opening that glows orange inside.
+- Two large oval vents on one side of the tower, one at the middle and one higher up, also glowing orange inside.
+
+Surface: dry, hard and matte like old horn and volcanic rock, slightly chipped.
+
+Avoid: anything mechanical (metal, bricks, pipes), gore, slime, clusters of small holes, eyes, teeth, tentacles, thin spikes, smoke or fire effects, any ground plate or base disc under it.
+
+Finish: dark gray-violet body, wine-violet rim. Glow color is orange only (the top opening and the two vents). NO teal, NO green, NO blue. Strong, simple silhouette: one leaning ringed chimney.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
