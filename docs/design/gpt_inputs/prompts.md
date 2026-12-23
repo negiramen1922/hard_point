@@ -821,3 +821,1076 @@ Top-down texture of packed snow on a frozen harbour quay: compacted white-blue s
 Front-on texture of the inner wall of a deep square mech lift pit in an industrial hangar: dark gunmetal steel plates with bolted seams, vertical reinforcing ribs, a tall vertical steel guide rail running down the middle, two horizontal service ledges with a row of small warm amber caution lamps along each, yellow-and-black hazard band along the top edge, hydraulic pipes and cable bundles running down the wall, oil streaks and grime. Flat orthographic view, the wall fills the whole image. The left edge must continue seamlessly into the right edge (four of these walls meet at the corners of the pit). Even lighting, no shadows from a light source, no perspective, no text, no logos. Square 1024x1024.
 ```
 
+
+---
+
+## 演出用のモデル（出撃の投下・帰還）— 2026-12-15
+
+### E-1. 母艦（`buildShip`／今は Meshy の `w_ms`）
+添付：①`mothership_blockout.png`（図形の4方向）②`mothership_belly_blockout.png`（図形の真下から）③`style_vanguard.webp`（仕上げの見本）
+```
+Concept art turnaround sheet of a huge military orbital carrier spaceship for a mech game: the mothership that carries and drops combat mechs. About 100 m long, about 70 m wide across its huge rear wings, 15 m tall. Heavy, blocky, mass-produced American military design: big flat chamfered faces, thick armor plates, bolts and weld seams, symmetrical left and right. It hovers in the sky and is mostly seen from BELOW.
+
+2x2 grid on plain white background: front view (top-left, looking at the nose), right side view (top-right, the nose pointing to the RIGHT of the image), back view (bottom-left, looking at the engines), 3/4 view from below and in front (bottom-right, showing the belly). Same object, same scale in all four views, the whole ship visible in each view, nothing else in the picture.
+
+The first two attached images are a rough block model (side views and the belly seen from directly below). Use them for the overall shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable spaceship part with armor panel lines, recessed vents, maintenance hatches, sensor domes, antennas and small structural detail.
+
+Key layout (must match the blockout):
+- Hull: one long, thick box-shaped hull with chamfered edges; the bow tapers into a blunt wedge nose with a narrow window band.
+- Top: a dark armored spine running along the back; a bridge tower on a short neck a little in front of the middle; two triple-barrel gun turrets, one in front of the bridge (barrels pointing forward) and one behind it (barrels pointing backward).
+- Sides (front half, in front of the skirt-wing): a long armored side pod on each flank with a row of small amber service lights.
+- Rear (very important, the biggest shape of the ship): a HUGE armored skirt-wing that covers the whole rear half of the ship. It starts behind the bridge, wraps all the way around the engine block and the FOUR big engines (2 x 2) like a thick shroud, and spreads out sideways into very wide, thick wings (each wing about as long as the hull is wide x 1.4). The skirt runs back over the engines to the very end of the ship, so only the four heavy nozzles with glowing amber cores stick out at the back. The leading edge sweeps back toward the tips, the tips are cut straight with a dark pod on each, and the wing gets thinner toward the tips. Panel lines, vents and orange stripes on the wing surface.
+- BELLY (most important, it must be very clear from below): a flat dark drop deck under the front half of the hull (between the nose and the skirt-wing) with EIGHT square drop-bay hatches in 2 rows of 4. Each hatch is a dark square double door (the seam runs across it) with a thick yellow-and-black hazard-striped frame, a small orange bay number and small amber lamps at the corners. Each bay is big enough for a 10 m wide, 14 m long drop container to come out of it. Under the nose: a round dark lens-like emitter pointing straight down (the orbital strike weapon).
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes along the flanks, small stenciled warning markings and hull numbers, battle-worn with scratches, chipped edges and grime (the attached Vanguard picture shows the level of finish and wear). All lights are warm amber, NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 2026-12-15 ユーザー指示：後ろの羽をとても大きく、後ろまで覆う形に（最初にコードで組んだ母艦の「エンジンを包んで外へ薄く伸びる羽」が元。`docs/design/mothership_old_code_ship.png`）。投下口は前の半分へ寄せた
+- 下から見る場面（帰還・補給）が多いので、腹の8つの扉がはっきり描かれているかを最初に見る。扉が小さすぎたら「the drop bays take up most of the belly」と足す
+- 真横の図の向き：機首が画像の右 → Tripo の Right の枠
+
+### E-2. 投下クレーン（降下ポッドの天井から機体の肩をつかむ腕。`buildPod` の `cls`）
+添付：①`dropcrane_blockout.png`（図形の4方向。①正面＝つかみ具が画像の左へ伸びる）②`style_vanguard.webp`
+```
+Concept art turnaround sheet of ONE heavy industrial crane arm that hangs from the ceiling rail inside a mech drop container and holds the mech by the shoulder. In the game two of these grab the mech's left and right shoulders; draw only one. About 6 m tall in total, compact and very sturdy.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The first attached image is a rough block model. Use it for the shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable machine part with bolts, hydraulic lines, cable chains and small mechanical detail.
+
+Key layout (must match the blockout):
+- Top: a short piece of dark steel ceiling rail; under it a yellow trolley carriage with four wheels gripping the rail, a dark motor box on one side and a yellow-and-black hazard band along its bottom edge.
+- Middle: a vertical TELESCOPIC arm hanging straight down from the carriage: a thick yellow outer sleeve, a slimmer dark steel middle stage sliding out of it, and a short polished chrome piston rod at the bottom (the arm must look like it can extend and retract). A thin hydraulic cylinder runs down the back of the arm, with hoses.
+- Bottom: a dark steel clamp head with a big horizontal hinge pin. Hinged on it, a heavy L-shaped clamp jaw: a yellow top plate with hazard stripes reaching sideways (toward the LEFT of the image in the front view), and a thick dark finger hooking straight down at its end, with black rubber grip pads on the inside. The jaw closes over the top of the mech's shoulder; on release it swings up and outward around the hinge pin, so the hinge must be clearly visible.
+- A small amber status lamp on the arm.
+
+Finish: industrial safety-yellow paint and dark gunmetal steel, black-and-yellow hazard stripes, chrome rods, small stenciled warning markings, battle-worn with chipped paint, grime and oil streaks. Lights are warm amber, NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- ゲームでは腕の長さを機体の高さに合わせて伸ばすので、取り込みのときは「台車／伸びる腕（外筒・中筒・ロッド）／つかみ具」を分ける
+
+## Raptor（ボディ・Glare＝赤いモノアイの熱線。Rex とセット）— 2026-12-15
+添付：①`raptor_blockout.png`（図形の4方向。武器なし）②`style_vanguard.webp`
+（参考：Rex に載せた形は `raptor_rex_blockout.png`、武器を持たせた姿）
+- 2026-12-15 ユーザー指示：胴体は新しい図形のまま、頭はゲーム内の今の頭（まっすぐな首＋箱の頭＋前の面に大きな赤い目、上にオレンジの板、あごなし）に戻す。そのあと頭を約1.3倍に大きく
+```
+Concept art turnaround sheet of a mech UPPER BODY shaped like a predatory dinosaur (a raptor) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the head pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable fast assault war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for the level of detail and finish only (NOT its light color): cream armor plates on a dark gunmetal frame, orange accent stripes, stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+Lights: the big mono-eye glows RED (this machine fires a heat ray from its eye). Every other light is a small warm amber indicator light. NO cyan or blue.
+
+Key layout (must match the blockout):
+- A wedge-shaped armored torso, pitched forward (nose-down), with cream side plates, orange stripes along the top edges and small vents on the flanks.
+- Three swept-back dorsal fins on top of the torso (the front one orange).
+- A low empty weapon cradle on the back between and behind the fins (a weapon mounts here; show it empty).
+- A short, straight, thick armored neck reaching straight forward from the front of the torso (dark, with a few ribbed collar rings).
+- A big boxy cream head on the end of the neck (large compared with the torso, clearly the focal point), with a flat orange plate on top. NO jaw, NO teeth, NO snout.
+- ONE big round red camera eye (a mono-eye) in a dark round housing filling most of the FRONT face of the head, clearly visible in the front view.
+- A long, thick tail of six armored segments sticking straight back and tapering, with an orange fin at the tip.
+- Two short forelimbs under the front of the torso: a round shoulder joint, an upper arm going down and back, a forearm going down and forward, ending in an empty weapon clamp with two small hooks (a weapon mounts on each; show them empty).
+- A dark underside block with a round mounting ring underneath, where the legs attach.
+- Upper body only: no legs, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 真横の図の向き：頭が画像の右 → Tripo の Right の枠
+- 目が赤く、正面から見えているかを最初に見る
+
+## Rex（ドライブ・恐竜脚。Raptor とセット。Prowl＝低くかがんで速く走る）— 2026-12-15
+添付：①`rex_blockout.png`（図形の4方向）②Raptor の GPT 画像（できてから）。かがんだ形を見せたいときは `rex_prowl_blockout.png` も足す
+```
+Concept art turnaround sheet of a mech LOWER BODY (pelvis and two dinosaur legs) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the toes pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable fast-running war machine and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, exposed joints, hydraulic pistons, cables, small hatches.
+
+Match the SECOND attached image for style: it is the dinosaur-shaped upper body that sits on these legs, built by the same maker. Same cream armor plates on a dark gunmetal frame, orange accent stripes, small warm amber indicator lights only (NO cyan or blue), stenciled warning markings and hazard stripes, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as the legs of a running predatory dinosaur:
+- A compact pelvis block with a round dark mounting ring on top, where the upper body sits.
+- Huge, powerful thighs like a dinosaur's drumsticks, with a big cream armor plate on the outside of each and an orange stripe, angled forward to the knee. A thick muscle-like hydraulic piston on the front of each thigh.
+- A forward knee joint, then a slimmer shin running back and down, with a tendon piston behind it.
+- A long metatarsus running forward and down to the foot (the ankle is high off the ground, like a bird's).
+- Feet with three long armored toes pointing forward, each ending in a dark metal claw, a short heel spur at the back, and on the INNER toe of each foot a big raised sickle claw held up off the ground (the raptor's killing claw).
+- No upper body, no arms, no weapons.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- Prowl（低くかがむ）はゲーム側で関節を曲げて作る。立った形で作る
+
+## Talon（軽・水平二連の中折れ式ショットガン。Raptor の専用武器）— 2026-12-15
+添付：①`talon_blockout.png`（閉じた形の4方向）②`talon_open_blockout.png`（中折れして弾を込める形。真横の図を見る）
+```
+Concept art turnaround sheet of a light side-by-side DOUBLE-BARREL break-action combat shotgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzles (top-left), side view (top-right, the muzzles pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views. Draw it CLOSED (ready to fire) in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. The SECOND attached image shows how the gun breaks open for reloading (only for understanding the hinge; do not draw it open). Do NOT trace them. Turn it into a finished, believable weapon and ADD plenty of surface detail: panel lines, bolts, vents, armor plate edges, small hatches.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accent stripes, only one or two small warm amber indicator lights (NO cyan or blue), small stenciled warning markings, battle-worn with scratches, chipped edges and grime.
+
+Key layout (must match the blockout). It must read clearly as a classic SIDE-BY-SIDE double-barrel shotgun:
+- TWO thick barrels side by side (left and right, NOT stacked), two big muzzle holes clearly visible in the front view, joined by a flat top rib and a barrel band near the muzzles.
+- A chunky cream fore-end under the rear half of the barrels, with grooves.
+- A short boxy receiver behind the barrels with cream side plates and an orange stripe on top, and a small amber sight lamp on the top front.
+- A big, clearly visible hinge pin across the bottom front of the receiver: the barrels swing down on it to expose the two chambers for reloading.
+- A small hydraulic ram on one side that breaks the gun open, and a flat mounting plate on that same side.
+- A heavy recoil buffer block at the back with an orange end cap.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- 取り込みのときは「本体／銃身のまとまり（蝶番で回す）」に分ける（リロードで中折れさせる）
+
+## Ion（軽・プラズマ砲。3点バースト。Helix 製：白い殻＋上に並ぶ青いセル3本（1発ごとに1本消え、次のバーストまでに光り直す）＋3段に縮む衝撃緩和の銃身（1発ごとに1段縮み、バーストのあとで伸びる）＋青い液体のボトル弾倉）— 2026-12-15
+添付：①`ion_blockout.png`（伸びた形の4方向）②`ion_recoil.png`（上が伸びた形、下が3発撃って縮みきった形。真横の図を見る）
+```
+Concept art turnaround sheet of a light 3-round-burst plasma cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. The SECOND attached image shows how the barrel collapses while firing (top: extended, bottom: fully collapsed after the 3-round burst; only for understanding the mechanism; draw it EXTENDED). Do NOT trace them. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, orange trim on the top edges, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- A compact, rounded receiver with a smooth off-white shell, orange trim along both top edges and a thin glowing blue line along each side.
+- THREE burst cells standing upright in a row (front to back) on a dark rail on top of the receiver: short clear glass capsules with a glowing blue core, a dark socket at the bottom and a dark cap on top. They hold the charge for one 3-round burst: each shot empties one cell, and all three refill between bursts. They must be clearly visible as three separate cells in the side view.
+- A RECOIL-ABSORBING TELESCOPING BARREL instead of a plain barrel: three smooth off-white sleeve stages going forward out of a dark collar on the receiver's front face, each one slightly thinner than the one behind it, with a dark rim and a thin glowing blue ring at the front edge of each stage. Each shot of the 3-round burst pushes one stage back into the one behind it, and the barrel springs back out between bursts.
+- Two hydraulic shock dampers (dark cylinders with polished piston rods) running along the lower left and lower right of the barrel, from the receiver's front to the middle stage; they absorb the kick.
+- A short rounded off-white muzzle collar at the tip with a small glowing blue bore.
+- The magazine: a clear glass bottle filled with glowing blue liquid plasma, plugged into the top rear of the receiver and leaning BACK at about 45 degrees, with a dark socket at its base and a dark cap on top. The liquid level is clearly visible through the glass.
+- A flat mounting plate on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Nova（重・プラズマガトリング。3本の銃身が回る。Helix 製：大きい白い殻＋大きな青いリング3つ＋青い液体の大きなタンク）— 2026-12-15
+添付：`nova_blockout.png`
+```
+Concept art turnaround sheet of a heavy plasma gatling cannon for a sci-fi mech game where human soldiers fight an alien invasion. It is made by an advanced energy-research lab whose machines look sleek and organic, like bone, shell and muscle. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout showing proportions and where the main masses go. Do NOT trace it. Turn it into a finished, believable high-tech weapon and ADD refined detail: smooth curved armor with few, clean seams, thin panel lines, small vents, glowing inner channels.
+
+Finish: smooth off-white chalky armor shell on a dark graphite inner frame, an orange accent plate on top, glowing BLUE plasma light (deep electric blue, not cyan), light wear and scratches (not heavily rusted).
+
+Key layout (must match the blockout):
+- A big, rounded, chunky receiver with a smooth off-white shell, an orange plate on top, a thin glowing blue line along each side, and a dark power drum hanging under its front half.
+- A dark rotor hub on the receiver's front face holding THREE dark barrels in a triangle around a thin center spindle (a gatling cluster that spins while firing).
+- THREE big glowing blue accelerator rings around the whole barrel cluster, spaced along it, each sitting in a thin dark mounting ring.
+- A tapered off-white muzzle shroud at the front that holds the three barrel tips together.
+- The magazine: a big clear water-cooler-jug tank filled with glowing blue liquid plasma, plugged into the top rear of the receiver and leaning BACK at about 45 degrees, with a dark socket at its base and a dark cap on top. The liquid level is clearly visible through the clear shell.
+- A flat mounting plate on one side.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Gauss（軽・レールガン。東方重工。今のゲームの形をなぞり、ユーザーが選んだ所だけ変更：レールの支え2か所・レールの先を斜めに切って内側をとがらせる（銃口の四角い部品はなし）・本体の箱を大きく・箱の側面の上寄りに光る線1本。色は今のグレーのまま。ランプは付けない）— 2026-12-15
+添付：①`gauss_blockout.png`（レールが開いた形の4方向）②`gauss_closed.png`（リロード中にレールが閉じた形の真横）
+```
+Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is a ROUGH grey-box blockout of this weapon, seen from the same four angles. The SECOND attached image shows the side view while reloading, when the two rails slide together and close the gap (only for understanding the mechanism; draw it OPEN like the first image). KEEP the silhouette, proportions and part layout of the blockout, do NOT trace it: redraw it as a finished, believable precision weapon and ADD surface detail only: panel lines, bolts, small vents, armor plate edges. Do NOT add any new parts.
+
+Finish: dark gunmetal grey armor and frame (keep it grey, as in the blockout), an orange plate on top, brass-colored round fittings, glowing CYAN light only in the thin strips shown in the blockout, light wear and scratches (not heavily rusted). No extra indicator lights.
+
+Key layout (must match the blockout):
+- A big boxy grey receiver with an orange plate on top and a small dark block on the orange plate. ONE thin glowing cyan strip runs along the UPPER part of each side of the receiver.
+- A smaller dark block sticking out of the back of the receiver.
+- A brass-colored box magazine under the receiver with three dark horizontal ribs.
+- The barrel is TWO long separate rails, one upper and one lower, running forward from the receiver's front face, with an open slit between them that you can see through in the side view. Each rail has a thin glowing cyan strip on its inner face (the face toward the slit).
+- The front end of each rail is cut on a slant so that the INNER edge (the slit side) reaches furthest forward: together the two rail tips form a pointed, open beak. NO muzzle block at the tips.
+- Two round brass knobs on each rail's side, at the same places as in the blockout.
+- Two dark rectangular support frames that wrap around BOTH rails, placed between the receiver and the tips. They hold the rails; the rails slide inside them when they close.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### Gauss v2-旧案（使わなかった。別のチャットの下の「Gauss v2」が本線）（v1 は図形とほとんど同じ、のっぺりした絵になった。原因：「表面の細部だけ」「部品を足さない」と縛りすぎ、作り込みの見本の画像も付けていなかった）— 2026-12-15
+添付：①`gauss_blockout.png` ②`gauss_closed.png` ③作り込みの見本 `docs/design/gemini/swarm_v4_gpt.webp`（同じ東方重工・グレー）
+```
+Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The FIRST attached image is only a ROUGH grey-box blockout: use it ONLY for the overall silhouette, proportions and where the main parts go. Do NOT trace it and do NOT keep its flat, plain boxes. The SECOND attached image shows the side view while reloading, when the two rails slide together and close the gap (only for understanding the mechanism; draw it OPEN). The THIRD attached image is the target level of detail and finish (another weapon from the same maker): match THAT richness, not the blockout's plainness.
+
+Turn every plain box into a richly engineered, believable machine part: layered and stepped armor plates, recessed panels, deep panel lines, bolts and rivets, small vents and grilles, hydraulic lines and cables running between parts, conductor coils and insulator segments along the rails, heat-sink fins, access hatches, small stenciled markings and hazard stripes. Every surface should have clear mechanical detail, like the third image. Do not add or remove any MAJOR part listed below.
+
+Finish: dark gunmetal grey armor and frame (keep it grey), an orange plate on top, brass-colored round fittings, glowing CYAN light only where listed below, battle-worn with scratches, chipped edges and grime, like the third image. No extra indicator lights.
+
+Key layout (must match the blockout):
+- A big grey receiver with an orange plate on top and a small dark block on the orange plate. ONE thin glowing cyan strip runs along the UPPER part of each side of the receiver.
+- A smaller dark block sticking out of the back of the receiver.
+- A brass-colored box magazine under the receiver with three dark horizontal ribs.
+- The barrel is TWO long separate rails, one upper and one lower, running forward from the receiver's front face, with an open slit between them that you can see through in the side view. Each rail has a thin glowing cyan strip on its inner face (the face toward the slit).
+- The front end of each rail is cut on a slant so that the INNER edge (the slit side) reaches furthest forward: together the two rail tips form a pointed, open beak. NO muzzle block at the tips.
+- Two round brass knobs on each rail's side, at the same places as in the blockout.
+- Two dark support frames that wrap around BOTH rails, placed between the receiver and the tips. They hold the rails; the rails slide inside them when they close.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+```
+
+## Gauss v2（図形からやり直し。v1 の GPT の絵からコンデンサ・ケーブル・支え3つを図形に取り込み、レールは長く細く、レールのコイルはなし）— 2026-12-16
+添付：`gauss_v2_blockout.png` の1枚だけ（2枚以上付けると、2枚目もデザインの元にされて崩れる。ユーザー 2026-12-16）
+```
+Concept art turnaround sheet of a light railgun for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The attached image is a grey-box blockout of this weapon from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, cable clamps, service hatches, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A big boxy receiver with an orange plate on top and a small dark block on the orange plate. ONE thin glowing cyan strip along the upper part of each side.
+- On EACH side of the receiver: TWO copper capacitor cylinders lying lengthwise, one above the other, with dark end caps and a dark strap around them.
+- A smaller dark block sticking out of the back of the receiver.
+- A brass-colored box magazine under the receiver with three dark horizontal ribs.
+- The barrel is TWO LONG, SLIM rails, one upper and one lower, much longer than the receiver, with an open slit between them that you can see through in the side view. A thin glowing cyan strip on each rail's inner face. The rails are plain dark metal: NO coils, rings or anything wrapped around them.
+- The rail tips are cut on a slant so the inner edges reach furthest forward and form a pointed, open beak. No muzzle block.
+- THREE dark rectangular support frames around both rails, evenly spaced between the receiver and the tips.
+- Two round brass knobs on each rail's side, at the same places as in the blockout.
+- On each side, TWO thick dark power cables run from the front of the capacitors forward to the first support frame, one to the upper rail and one to the lower rail.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Finish: dark gunmetal grey armor, orange accent plates, brass fittings, copper capacitors, glowing CYAN light only in the thin strips, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Zeus v5（重・雷撃砲。Helix。今の形はやめて「電気の単発大砲」として図形から作り直し：白い角丸の砲尾・光る線3本・左右斜めに短い棒＋放電球・カプセル形のバッテリー・光る芯を白いレール3本のかごで囲む砲身・細い加速リング3つ・3本の爪の電極と雷の玉）— 2026-12-16
+添付：`zeus_v5_blockout.png` の1枚だけ
+```
+Concept art turnaround sheet of a heavy lightning cannon for a sci-fi mech game where human soldiers fight an alien invasion. It fires one huge bolt of lightning at a time and then has to recharge. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The attached image is a grey-box blockout of this weapon from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, sleek high-tech sci-fi weapon. Add rich detail ON the existing parts (panel lines, seams, small vents, bolts, connectors, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A big white breech block with strongly rounded edges, an orange plate on top, and a dark block at the back. On each side, three horizontal glowing blue lines of different lengths (a charge gauge).
+- On each upper corner of the breech, a SHORT dark rod sticking out diagonally up and outward, with two white insulator rings on it, ending in a polished silver discharge sphere with a thin glowing blue band around its middle.
+- A slim dark capsule-shaped battery pod lying lengthwise under the breech.
+- A dark flared collar where the barrel meets the breech.
+- The barrel is an OPEN CAGE: three white rails, 120 degrees apart, around a glowing blue energy core rod that you can see through the gaps.
+- Three thin white accelerator rings around the rails along the barrel, each with a glowing blue inner edge.
+- At the muzzle the three rails end in three dark claw electrodes bending inward, each with a small glowing blue tip, around a glowing ball of lightning.
+- It is bolted onto a mech, never held by hand: NO pistol grip, NO trigger, NO shoulder stock.
+
+Finish: clean white armor shell, dark gunmetal frame, orange accent plate, polished silver spheres, glowing electric BLUE light only on the core, the ball, the ring edges, the claw tips, the sphere bands and the side lines, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Crescendo v2（v1 は GPT が図形そのままの絵になった。トリガーを外し、横のコッキングレバーを大きく）— 2026-12-16
+添付：`cres_v2_blockout.png` の1枚だけ
+(v1 の文から下の2行を変えた)
+
+## Crescendo v1（軽・5点バーストSMG。東方重工、Dragoon 用。ユーザーの指示で今の形のまま、細部だけ足す：ねじ・パネルの継ぎ目・銃口の溝・照準器のレンズ・上のレールのリブ・下の排莢口）— 2026-12-16
+添付：`cres_blockout.png` の1枚だけ
+```
+Concept art turnaround sheet of a light burst-fire submachine gun for a sci-fi mech game where human soldiers fight an alien invasion. It fires bursts of five rounds. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The attached image is a grey-box blockout of this weapon from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, service hatches, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A compact bullpup body: a long boxy upper body, and below it at the back a deep stock block with a thumbhole opening between the stock and the front block, and a small trigger inside that opening.
+- Light-colored inset side panels on the body, the stock and the front block, held by small screws. Three dark vent slots on the stock panel.
+- One orange stripe along each side of the upper body.
+- A CLEAR, see-through magazine lying flat along the top of the body, with about twenty brass rounds visible inside in two staggered rows. Dark end caps at both ends.
+- A boxy dark optic on the front of the top, with a small round amber lens on its front, and a row of FIVE small amber lamps on its back facing the user.
+- A small orange charging handle sticking out on each side near the front, in a short dark slot.
+- A short thin barrel out of the front, ending in a thicker dark muzzle with three small slots on each side.
+- Fine ribs on top of the body behind the magazine, and a small ejection port under the stock.
+
+Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, brass rounds, amber lamps and lens, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+v2 の文（全文。v1 から：トリガーなし・コッキングレバーは片側だけ・マガジンは見せない（上の透明マガジンもストックの下の箱形もなし）・上面に長いリブのレール・照準器の横に赤いレーザーの発射口。レーザーの線はゲームの中で出す・下半分の穴と浮いた部品をなくして1つの塊に）：
+```
+Concept art turnaround sheet of a light burst-fire submachine gun for a sci-fi mech game where human soldiers fight an alien invasion. It fires bursts of five rounds. 2x2 grid on plain white background: front view looking into the muzzle (top-left), side view (top-right, the muzzle pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.
+
+The attached image is a grey-box blockout of this weapon from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable weapon. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, end caps, ribbing, service hatches, armor plate edges), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- A compact, solid bullpup body: a long boxy upper body, and a deep lower half that is ONE SOLID block from the back to the front, made of three sections side by side (stock, middle, front). NO opening, NO thumbhole, NO trigger, NO grip: it is bolted onto a mech, never held by hand. Nothing hangs below the body.
+- A long ribbed rail along the whole top of the body.
+- NO visible magazine anywhere: none on top, none underneath.
+- Light-colored inset side panels on the upper body and on each of the three lower sections, held by small screws. Three dark vent slots on the stock panel.
+- One orange stripe along each side of the upper body.
+- On ONE side only (the left side of the gun), a long dark slot running lengthwise with a BIG orange T-shaped charging handle sticking far out of its front end. The other side has no handle.
+- A boxy dark optic on the front of the top rail, with a small round amber lens on its front, and a row of FIVE small amber lamps on its back facing the user.
+- A small laser sight housing on the left side of the optic, with a tiny RED lens at its front. Do NOT draw a laser beam.
+- A short thin barrel out of the front, ending in a thicker dark muzzle with three small slots on each side.
+
+Finish: dark gunmetal grey body, light bone-colored side panels, orange accents, amber lamps and lens, a red laser lens, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## Gyro（ドライブ・一輪。東方重工。大きな装甲球1つに乗る）— 2026-12-16
+ユーザーの指示：玉はほぼ今のまま、カバーを作り直す。3案（`mkGyro(0/1/2)`、キー Ϩ/Ϫ/Ϭ）から A（重ねた装甲板）を選んだ。
+添付：`gyro_blockout.png`（図形の4方向）だけ
+```
+Concept art turnaround sheet of a mech LOWER BODY that rides on ONE big armored ball (a single-wheel gyro-balanced drive) for a sci-fi game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the front pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views, the whole object visible in each view, nothing else in the picture.
+
+The attached image is a grey-box blockout of this drive from the same four angles.
+
+KEEP every part of the blockout, with the same proportions and positions, and do NOT trace it: redraw it as a finished, densely detailed, believable machine. Add rich mechanical detail ON the existing parts (panel lines, bolts, small vents, armor plate edges, hinges, service hatches, cables), but do NOT add any new large parts.
+
+Key layout (must match the blockout):
+- One big dark ball at the bottom: it is the wheel and it rolls freely in every direction. Keep it a clean, round sphere of dark gunmetal armor with thin warm yellow seams in a geodesic (triangle) pattern. Nothing is attached to the ball itself.
+- Over the upper half of the ball, a cover made of THREE overlapping curved armor bands running from side to side, stacked from the front to the back like the back of a pill-bug, each band slightly larger than the one in front of it. Light bone-colored armor with an orange edge line on each band. The cover floats just above the ball with a small visible gap: it does not touch the ball.
+- On each side, a short axle hub at the center of the ball holding it, and above it a small angled bone-colored armor pod.
+- On top of the cover, a boxy dark block with a small cyan light on its front, and a round mounting ring on top of it, where the upper body sits.
+- No upper body, no arms, no weapons.
+
+Finish: dark gunmetal ball and frame, light bone-colored armor bands and pods, orange accents, a small cyan light, light wear and scratches.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+- ゲームでは玉だけを転がすので、取り込むときに玉とカバーを分ける（カバーが玉から少し浮いている形にしてある）
+## 大型Muspel（オオモノ・背中で酸の爆弾をふくらませる甲虫。図形 v3。ふつうの Muspel とは別の見た目）— 2026-12-16
+添付：`oo_muspel_blockout.png` の1枚だけ（羽の殻を開いた形。爆弾はゲームの中で出すので描かせない）
+
+```
+Concept art turnaround sheet of a large alien beetle creature (an elite "big" enemy, about 6 meters long) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Use the attached blockout for the overall shape, proportions and pose. Do NOT trace it: it is only made of plain spheres. Turn it into a detailed creature with shell plate seams, ridges, small bumps, sinew and wet membranes.
+
+Key layout (must match the blockout):
+- A low, wide, smooth beetle body hugging the ground. The legs are almost fully hidden under the body: only three pairs of short, pointed leg tips stick out at the sides.
+- Two big wing covers (like a beetle's elytra), each one a smooth half-dome. They are hinged at the OUTER edge of the body and both are swung OPEN, standing up at an angle to the creature's left and right like two open doors (in the front and back views they appear on the left and right of the image). Leave a clear gap between each cover and the body. The inner side of each cover is ribbed and membranous.
+- On the back, between the open covers: a soft fleshy bed with ONE round, flat, glowing toxic-green socket in the middle, ringed with green glowing veins. Do NOT draw a bomb, sphere or egg on it: keep the socket empty and flat.
+- At the front: a short rounded shield plate over the front of the body, and in front of it a round head with two short curved mandibles and two small glowing magenta eyes.
+
+The creature is an invertebrate (insect / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Glossy very dark purple-black chitin shell, deep violet underside, magenta-pink flesh and membranes with a little slime. A few fragments of rusted salvaged metal and short cables embedded in the shell edges. Glow color is toxic green (socket and veins) and magenta (eyes). NO orange glow, NO cyan or blue. Clean, readable chunky shapes with a strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Muspel v2（大型の迫撃虫。今の迫撃虫をもとに、発射口を太く短く。そこから酸の爆弾がふくらむ。頭を追加）— 2026-12-16
+添付：`oo_mortar_blockout.png` の1枚だけ（爆弾なしの形。爆弾はゲームの中で出す）。上の甲虫の案（`oo_muspel_blockout.png`）は使わない
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Use the attached blockout for the overall shape, proportions and pose. Do NOT trace it: it is only made of plain spheres, cylinders and boxes. Turn it into a detailed creature with chitin plate seams, ridges, small bumps, sinew between the plates and wet membranes.
+
+Key layout (must match the blockout):
+- A round, heavy body standing on six thick, armored, splayed legs (three on each side), like a big tick or spider crab. Each leg has a thick upper segment going out to the side, a dark knobby knee joint, and a tapering lower segment ending in a dark pointed claw.
+- On top of the body: ONE very wide, SHORT organic launch tube, like a stubby crater-shaped mortar. It is about as wide as the body and only slightly taller than it is thick, with a thick rolled rim and a big dark open mouth at the top, tilted a little backward. A ring of small glowing nodes runs around the tube's base. The mouth is empty: do NOT draw anything coming out of it.
+- On the front of the body: a big, round, translucent glowing sac (pale yellow-green), framed by armor plates.
+- Below the sac, at the very front: a low, round head with a curved armor brow plate on top, two small glowing eyes, and two short dark curved mandibles pointing down and forward.
+- Overlapping armor plates cover the back and the sides of the body.
+
+The creature is an invertebrate (insect / arachnid / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Thick olive-green chitin armor plates with darker olive gaps, dark purple-black joints and claws, a little slime in the seams. A few fragments of rusted salvaged metal and short cables embedded in the plate edges. Glow color is toxic yellow-green (sac, eyes, nodes around the tube, a faint glow deep inside the mouth). NO orange glow, NO cyan or blue. Clean, readable chunky shapes with a strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Muspel v2b（v2 の GPT `gemini/oo_mortar_v1_gpt.webp` は図形そのままでアレンジがない（ユーザー）。図形は置き場所の目安だけにして、部品ごとの作り込みを文で指定）— 2026-12-16
+添付：`oo_mortar_blockout.png` の1枚だけ
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+The attached blockout is ONLY a rough placement guide made of plain spheres and cylinders. Do NOT copy its simple shapes. Redesign every part as a living alien creature with an interesting, organic, asymmetric-in-detail form. Keep only these from the blockout: the overall size and squat pose, six legs, the wide short launch tube on top, the glowing sac at the front, and the head at the front below the sac.
+
+Design ideas (use them):
+- Body: not a ball. A layered, segmented carapace like a giant tick crossed with a hermit crab: overlapping curved plates of different sizes, a bulging segmented abdomen at the back with soft ribbed membrane between the segments, small spines along the plate edges.
+- Launch tube: not a plain cylinder. It grows out of the back like a volcanic chimney or a barnacle: built from fused, stacked chitin rings, ribbed and slightly uneven, with a thick fleshy lip made of 5 to 6 petal-like flaps that are peeled open around a deep dark mouth. Wet strands of slime stretch across the inside of the mouth. Glowing yellow-green veins run up the outside of the tube from the body. The mouth is empty: do NOT draw anything coming out of it.
+- Sac: a big translucent bulging sac on the front with visible fluid and darker cell shapes inside, held in place by a cage of curved rib-like plates and sinew straps.
+- Head: low and wedge-shaped, tucked under the sac, with a hooded brow plate, a cluster of 4 to 6 small glowing eyes of different sizes, short feeler antennae, and two thick hooked mandibles with smaller mouthparts between them.
+- Legs: six crab-like jointed legs, each with 3 visible segments, different from each other in plate shape, with spiky ridges on the upper segment, knobby joints, and hooked claws at the tips. Not cones.
+- A few rusted salvaged metal pieces and cables fused into the carapace (a bent pipe, a torn plate with rivets), partly overgrown by chitin.
+
+The creature is an invertebrate (insect / arachnid / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Olive-green chitin with darker olive and brown in the gaps, dark purple-black joints, claws and mandibles, a little slime in the seams. Glow color is toxic yellow-green (sac, eyes, veins, a faint glow deep inside the mouth). NO orange glow, NO cyan or blue. A strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Muspel v2c（画像なし・文だけ。v2b の文から、図形の段落を全体の形の説明に置きかえた）— 2026-12-16
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a squat, heavy creature, about twice as wide as it is tall, standing low on six splayed legs (three on each side). On top of its back sits ONE very wide, short launch tube that opens upward (as wide as the body, much shorter than it is wide). On the front of the body is a big glowing sac, and below the sac, at the very front and low to the ground, is the head. The legs reach out to the sides about as far as the body is wide again, so from the front the whole creature is wider than it is tall.
+
+Design ideas (use them):
+- Body: not a ball. A layered, segmented carapace like a giant tick crossed with a hermit crab: overlapping curved plates of different sizes, a bulging segmented abdomen at the back with soft ribbed membrane between the segments, small spines along the plate edges.
+- Launch tube: not a plain cylinder. It grows out of the back like a volcanic chimney or a barnacle: built from fused, stacked chitin rings, ribbed and slightly uneven, with a thick fleshy lip made of 5 to 6 petal-like flaps that are peeled open around a deep dark mouth. Wet strands of slime stretch across the inside of the mouth. Glowing yellow-green veins run up the outside of the tube from the body. The mouth is empty: do NOT draw anything coming out of it.
+- Sac: a big translucent bulging sac on the front with visible fluid and darker cell shapes inside, held in place by a cage of curved rib-like plates and sinew straps.
+- Head: low and wedge-shaped, tucked under the sac, with a hooded brow plate, a cluster of 4 to 6 small glowing eyes of different sizes, short feeler antennae, and two thick hooked mandibles with smaller mouthparts between them.
+- Legs: six crab-like jointed legs, each with 3 visible segments, different from each other in plate shape, with spiky ridges on the upper segment, knobby joints, and hooked claws at the tips. Not cones.
+- A few rusted salvaged metal pieces and cables fused into the carapace (a bent pipe, a torn plate with rivets), partly overgrown by chitin.
+
+The creature is an invertebrate (insect / arachnid / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Finish: biomechanical. Olive-green chitin with darker olive and brown in the gaps, dark purple-black joints, claws and mandibles, a little slime in the seams. Glow color is toxic yellow-green (sac, eyes, veins, a faint glow deep inside the mouth). NO orange glow, NO cyan or blue. A strong silhouette that reads from far away; not gory, no dripping gore.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Muspel v2d（文だけ。v2c の GPT `gemini/oo_mortar_v2_gpt.webp` はけっこうグロい（ユーザー）→ 卵のような袋の中身・細かいとげ・ぼろぼろのひだ・ぬめり・目と口の多さをやめ、つるっとした大きな殻に）— 2026-12-16
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a squat, heavy creature, about twice as wide as it is tall, standing low on six splayed legs (three on each side). On top of its back sits ONE very wide, short launch tube that opens upward (as wide as the body, much shorter than it is wide). On the front of the body is a big glowing sac, and below the sac, at the very front and low to the ground, is the head. The legs reach out to the sides about as far as the body is wide again, so from the front the whole creature is wider than it is tall.
+
+Design (keep every part simple, smooth and readable):
+- Body: a smooth, glossy armored carapace made of a few LARGE overlapping curved plates (like a beetle or a hermit crab's shell), with clean edges. A rounded segmented abdomen at the back with 4 to 5 smooth bands. Only a few small spines on the outer edges.
+- Launch tube: grows out of the back like a short, wide volcanic chimney made of 3 stacked smooth chitin rings. The rim is made of 4 thick, hard, smooth plates that curl slightly outward around a dark round mouth, like a blooming bud. A soft yellow-green glow deep inside the mouth. Nothing comes out of the mouth.
+- Sac: a big, smooth, round, clear glowing sac of yellow-green liquid on the front, held by 3 or 4 smooth curved straps of shell. The inside is just clear glowing liquid with a soft brighter core: NO eggs, NO bubbles, NO cell clusters inside.
+- Head: small, low and rounded, tucked under the sac, with a smooth brow plate, TWO glowing eyes, and two short hooked mandibles. No other mouthparts, no tentacles.
+- Legs: six crab-like jointed legs with 3 smooth segments each, rounded joints and a single hooked claw at each tip.
+- One or two rusted salvaged metal pieces fused into the shell (a short bent pipe, a riveted plate).
+
+The creature is an invertebrate (insect / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, bubbles or eggs, many small spikes, ragged or leaf-like flaps, many eyes.
+
+Finish: olive-green glossy chitin with darker olive in the seams, dark purple-black joints, claws and mandibles. Glow color is toxic yellow-green (sac, eyes, inside of the mouth). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Muspel v2e（文だけ。v2d の GPT `gemini/oo_mortar_v3_gpt.webp` はちょうどいいが、少しメカっぽい（パイプ・リベットの板・きっちりした筒の段）→ 機械の部品をなくし、筒も生き物の育ち方の形に）— 2026-12-16
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien mortar bug creature (an elite "big" enemy, about 6 meters wide) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a squat, heavy creature, about twice as wide as it is tall, standing low on six splayed legs (three on each side). On top of its back sits ONE very wide, short launch tube that opens upward (as wide as the body, much shorter than it is wide). On the front of the body is a big glowing sac, and below the sac, at the very front and low to the ground, is the head. The legs reach out to the sides about as far as the body is wide again, so from the front the whole creature is wider than it is tall.
+
+Design (keep every part simple, smooth and readable):
+- Body: a smooth, glossy armored carapace made of a few LARGE overlapping curved plates (like a beetle or a hermit crab's shell), with clean edges. A rounded segmented abdomen at the back with 4 to 5 smooth bands. Only a few small spines on the outer edges.
+- Launch tube: a natural part of the body, grown out of the back like a short, wide barnacle or a volcanic cone of shell. Not perfectly round and not made of even rings: it has natural, slightly uneven growth lines, like a seashell. The rim is made of 4 thick, hard, smooth shell lobes that curl slightly outward around a dark mouth, like a blooming bud. A soft yellow-green glow deep inside the mouth. Nothing comes out of the mouth.
+- Sac: a big, smooth, round, clear glowing sac of yellow-green liquid on the front, held by 3 or 4 smooth curved straps of shell. The inside is just clear glowing liquid with a soft brighter core: NO eggs, NO bubbles, NO cell clusters inside.
+- Head: small, low and rounded, tucked under the sac, with a smooth brow plate, TWO glowing eyes, and two short hooked mandibles. No other mouthparts, no tentacles.
+- Legs: six crab-like jointed legs with 3 smooth segments each, rounded joints and a single hooked claw at each tip.
+
+The creature is an invertebrate (insect / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts, plates with screws, machined rings or perfectly cylindrical shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, bubbles or eggs, many small spikes, ragged or leaf-like flaps, many eyes.
+
+Finish: olive-green glossy chitin with darker olive in the seams, dark purple-black joints, claws and mandibles. Glow color is toxic yellow-green (sac, eyes, inside of the mouth). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 巻きつくムカデ v1（オオモノ・DEAD CITY 追加案。後ろが弱点：お尻の光る玉と、後ろに伸びて光る尾脚。図形 `oo_centipede_blockout.png`。大型Muspel の流れにならって文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien centipede creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a long, low centipede, about 6 times as long as it is wide, lying almost flat on the ground in a gentle S-curve, with the head and the first segment lifted slightly. 11 body segments in a row: the head at the front, 9 body segments, and the tail segment at the back. The body is widest in the middle and a little narrower toward both ends. Each body segment has ONE pair of thick legs that go out to the sides and then bend down to the ground, so the legs reach out about half the body width on each side.
+
+Design (keep every part simple, smooth and readable):
+- Body segments: each one is a broad, smooth, glossy back plate that overhangs the sides of the body like a wide shield, with clean rounded edges, over a softer rounded body. The plates overlap slightly from front to back. The underside is a paler, smoother belly.
+- Legs: thick and strong, 2 smooth segments each (an upper part going out sideways, a lower part going down), a rounded joint between them and a single hooked tip. All legs similar.
+- Head (front, armored, NOT the weak point): a hard, dark helmet plate that is wider than the body, two small glowing eyes on the front, two thin bent antennae pointing forward, and under the head two big curved poison fangs that close toward each other like pincers.
+- Tail (back, THE WEAK POINT): the last pair of legs is very long and reaches backward and upward like a second pair of antennae (a fake head). They are thick at the base and their outer half glows bright magenta-pink, with a few small dark knobs along them. At the very end of the body, between these two tail legs, sits ONE big round glowing orb of magenta-pink light, about as wide as half the body, held in a smooth cup of shell, clearly looking like something you can shoot and break. A few small glowing round pores on the top of the last segment around it.
+
+The creature is an invertebrate (centipede / arthropod). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, too many thin legs.
+
+Finish: glossy chitin in dusty purple-mauve, alternating slightly lighter and darker from segment to segment, darker purple in the seams; pale beige-pink belly; dark purple-brown legs; a dark, almost black-purple head; dark red fangs. Glow color is magenta-pink (tail orb, outer half of the tail legs, pores) and purple (eyes). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away; the glowing tail must stand out more than anything else.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 火を吐く甲虫 v1（オオモノ・DEAD CITY 追加案。岩を吐き、羽を広げて背中の弱点を見せながら逃げる。図形 `oo_firebeetle_blockout.png`（左＝閉じ、右＝開き）。Tripo 用は羽を閉じた姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien beetle creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views.
+
+Overall shape: a round, heavy rhinoceros-beetle-like body WITHOUT a horn, about 1.6 times as long as it is wide. The back is one big smooth glossy dome shaped like an egg cut in half: a rounded front shield (pronotum) followed by two wing covers (elytra) that meet in a straight line down the middle of the back and close tightly. The wing covers are CLOSED in this sheet. The head is small, low and tucked under the front of the dome. It stands low on six short, sturdy legs that come out from under the dome, so the dome nearly touches the ground.
+
+Design (keep every part simple, smooth and readable):
+- Dome: very smooth, glossy and rounded, like a polished chestnut, with only a few soft grooves along the wing covers. The front shield and the wing covers have clean, slightly raised rims.
+- Mouth (it spits rocks): the front of the head is a wide, round, fleshy mouth with thick soft lips, like a short open tube of flesh, dark inside with a soft violet glow deep in the throat.
+- Head: two small glowing violet eyes above the mouth, two short hooked mandibles below the mouth. No antennae, no horn.
+- Legs: six short, thick beetle legs with 2 or 3 smooth segments, rounded joints and small hooked tips.
+- Underside: dark, with a paler soft belly visible from the back below the wing covers.
+
+The creature is an invertebrate (beetle). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: a horn, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes.
+
+Finish: glossy warm chestnut-brown chitin with darker brown in the seams; dark brown-black legs and underside; pale beige soft belly; muted rose-pink lips. Glow color is violet (eyes and deep inside the mouth only). NO orange glow, NO cyan or blue. Strong, simple, round silhouette that reads from far away.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 火を吐く甲虫 v1 羽を開いた版（v1 の GPT `gemini/oo_firebeetle_v1_gpt.webp` が良い（ユーザー「殻かたいし 今の形いいかも」）→ 同じ甲虫で羽を開いた姿を描かせる。逃げるときに背中の弱点が出る）— 2026-12-17
+添付：`gemini/oo_firebeetle_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien beetle. Keep EVERYTHING the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same scale, the same head, mouth, eyes, mandibles, legs, front shield, colors and glossy finish.
+
+Only change this: the two big wing covers (elytra) on the back are now OPEN, like a beetle about to fly away.
+- Each wing cover is lifted up and swung outward from its front hinge, so the two covers stand up at about 45 degrees on the left and right sides of the back, showing their darker inner side. Their shape, size and color stay exactly the same as in the original.
+- From under the covers, two large thin translucent membrane wings unfold sideways and backward, pale lilac with darker veins, spread wide.
+- Now the top of the body under the covers is exposed: a soft, rounded, pale beige segmented back (the weak point) with a big bright glowing violet core in the middle and glowing violet stripes between the soft segments, clearly looking like the vulnerable spot to shoot.
+- The front shield (pronotum) stays closed and in place.
+
+Glow color is violet (the exposed back, the eyes and deep inside the mouth). NO orange glow, NO cyan or blue. Not gory, no slime.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 火を吐く甲虫 羽を開いた版 v2（v1 の GPT `gemini/oo_firebeetle_open_v1_gpt.webp` は絵は良いが、透けた羽が画像の端や隣の図にかかって4枚に切り分けられない → 同じ絵を小さく描き直させる）— 2026-12-17
+添付：`gemini/oo_firebeetle_open_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet. Keep EVERYTHING exactly the same: the same creature, the same open wing covers, the same membrane wings, the same glowing back, the same colors, the same 2x2 layout and the same four views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right).
+
+Only change the framing: zoom out. Draw the creature smaller in each of the four cells (about 75% of the current size), centered in its cell, so that every part, including the tips of the wide membrane wings and the open wing covers, has a clear white margin around it. Nothing may touch or cross the edge of the image, and nothing may touch or overlap the neighboring view. Leave a wide empty white gap between the four views. Same scale in all four views.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Svalinn v1（オオモノ・盾虫。前は固い盾殻、後ろがやわらかく光る腹＝弱点で、背中だけ効く。図形 `oo_guard_blockout.png`。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shield beetle creature (an elite "big" enemy that charges at the player) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: two clearly different halves, front and back, about 1.8 times as long as it is wide, standing on six thick legs.
+- FRONT HALF (armored, bullets do nothing): one huge, thick, hard shell shaped like a big rounded dome or a riot shield, wider than the whole body, covering the head, the front legs and the top of the front half. Seen from the front, you see almost only this shell; a small dark head with two small glowing yellow eyes peeks out from under its lower rim, close to the ground. The shell's back edge is a thick clean rim.
+- BACK HALF (THE WEAK POINT): behind the shell, a big soft, swollen, rounded abdomen, lower than the shell, pale beige-pink and smooth, with 3 or 4 glowing toxic-green bands around it and a large glowing toxic-green core bulging out at the top-back. It must clearly look soft and vulnerable compared with the hard front shell.
+- Legs: six thick, sturdy, crab-like legs with 2 or 3 smooth segments, rounded joints and blunt hooked tips; the front pair comes out from under the shell.
+
+Design (keep every part simple, smooth and readable):
+- The front shell is very thick and heavy, slightly battered, with a few large smooth plates and a low ridge down the middle, like layered horn or tortoise shell. No small spikes.
+- The abdomen is smooth and soft with gentle folds between the bands, not wrinkled, not gory.
+
+The creature is an invertebrate (beetle / crustacean). No spine, no bones, no fur, no skin, no teeth of vertebrate animals.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, many eyes.
+
+Finish: front shell in warm brown chitin with darker brown in the seams; dark brown legs; a dark purple-black head; pale beige-pink soft abdomen. Glow color is toxic green (abdomen bands and core) and yellow (eyes). NO orange glow, NO cyan or blue. Strong, simple silhouette: hard shield in front, soft glowing body behind.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Svalinn v2（v1 の GPT `gemini/oo_guard_v1_gpt.webp` から：盾殻をもっと縦に大きく、背中の緑の丸はいらない（ユーザー））— 2026-12-17
+添付：`gemini/oo_guard_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien shield beetle. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same head, eyes, legs, colors, the same soft pale abdomen with its glowing toxic-green bands, and the same stone-like brown shell texture.
+
+Only change these two things:
+1. The front shell is much TALLER: make it about 1.5 times as high as now, rising well above the abdomen like a tall riot shield or a tall bulldozer blade, so that from the front it hides the whole body and from the side it clearly towers over the soft abdomen behind it. Keep its width and its plate pattern.
+2. Remove the big glowing green dome on the top of the abdomen. The top of the abdomen is now the same soft pale flesh with the glowing green bands continuing over it.
+
+Draw the creature a little smaller in each cell so that every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Huginn v1（オオモノ・クラゲ。浮いて真下に放電→落ちてきて下側の花びらが開き、光る芯が弱点。図形 `oo_jelly_blockout.png`（上＝閉じ、下＝開き）。Tripo 用は閉じた姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien jellyfish creature (an elite "big" enemy that floats high in the air and shoots lightning straight down) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is soft tissue, jelly and membrane, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside is visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a heavy, wide, low bell, about twice as wide as it is tall, floating in the air, with long soft tentacles hanging below it.
+- Bell: a broad, low dome of thick translucent jelly, with a thick rolled rim all around its edge and six soft raised lobes arranged in a ring on top. Three small glowing yellow eyes sit side by side on the front of the bell, just above the rim.
+- Underside (this sheet shows it CLOSED): under the bell, a flat membrane. In its center hangs a closed bud made of six thick, smooth, dark petal plates that meet in a point below, like a closed flower bud pointing down; it completely hides what is inside. A short glowing yellow spike (the lightning emitter) sticks out of the tip of the bud.
+- Tentacles: eight long, soft, rounded tentacles hang from under the rim, evenly spaced, gently waving and tapering to thin tips. No stingers, no hooks.
+
+Design (keep every part simple, smooth and readable): the bell is smooth and glossy, slightly translucent so a soft inner glow is visible through it; the petals are firm and smooth like leathery shell.
+
+The creature is an invertebrate (jellyfish). No spine, no bones, no fur, no skin, no teeth.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, lights in a row, machined shapes), gore, slime, dripping, veins, wrinkled or bumpy skin, clusters of small holes, spikes on the bell, many eyes, a single big eye.
+
+Finish: translucent dusty pink-mauve jelly for the bell and tentacles, a darker mauve rolled rim and lobes, dark plum-purple petals. Glow color is electric yellow (eyes, the spike, a faint glow inside the bell). NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away: a wide heavy bell with a closed bud underneath.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Svalinn v3（v2 の GPT `gemini/oo_guard_v2_gpt.webp` は盾殻が高くなったが、細長くとがってしまった（ユーザー「ほそながくなっちゃった」）→ 高さはそのまま、横に広く・上を丸く）— 2026-12-17
+添付：`gemini/oo_guard_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien shield beetle. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same head, eyes, legs, colors, the same soft pale abdomen with its glowing toxic-green bands (no green dome on top), and the same stone-like brown shell texture and plate pattern.
+
+Only change the shape of the front shell: keep its current height, but make it much WIDER, about 1.6 times as wide as now, so it is clearly wider than the abdomen and reaches out over the legs on both sides. Its top is a broad rounded arch, NOT a pointed peak. From the front it looks like a huge, heavy, rounded wall that hides the whole body; seen from the back, its left and right edges stick out well beyond the sides of the abdomen.
+
+The body and abdomen stay as they are (not narrower, not taller).
+
+Draw the creature a little smaller in each cell so that every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Huginn 開いた版 v1（閉じた版 `gemini/oo_jelly_v1_gpt.webp` をもとに、花びらを開いて黄色い核を見せる）— 2026-12-17
+添付：`gemini/oo_jelly_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien jellyfish. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and the same four views and angles, the same bell, rim, lobes, three yellow eyes, the same eight tentacles, the same colors and translucent jelly look.
+
+Only change the bud under the bell: its six dark plum petal plates are now OPEN, spread outward and curled back like a fully opened flower, so the inside is completely exposed. In the middle of the open petals is a large round glowing electric-yellow core (a smooth glowing orb), clearly visible from every view. The short glowing yellow spike now sticks out from the bottom of the core.
+
+Draw the creature a little smaller in each cell so that every part, including the open petals and the tentacle tips, has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Ullr v1（オオモノ・長い脚の狙撃虫。ビルより高い所からビームを撃つ。弱点はお腹の下にぶら下がった光る袋＝真下に入ると撃てる。図形 `oo_ullr_blockout.png`・真下から `oo_ullr_blockout_below.png`。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a huge alien stilt-legged creature (an elite "big" enemy that stands taller than a building and fires a long beam from its head) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature like a giant arthropod: hard shell and soft tissue only, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside is visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part, including all four feet, has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a small compact body hanging high in the air between four extremely long, thin legs, like a giant harvestman. The body is small compared to the legs.
+- Legs: four very long, thin legs, one at each corner. Each leg rises steeply UP from the body to a high knee that is clearly higher than the body, then reaches far down and out to a pointed foot on the ground, so the four feet stand far apart. A few small round joints along the lower part of each leg.
+- Body: a round, compact body. Its top is covered by a hard, smooth armored dome shell with a low ridge of three plates along the middle.
+- Head: at the front of the body, a short thick neck rising up and forward, holding a long narrow head that points forward. Two small glowing yellow eyes on top of the head. At the tip of the snout is a round glowing cyan lens (the beam emitter).
+- Weak point: under the body hangs a big round soft sac, pale and smooth, with three thick glowing cyan bands around it and a large glowing cyan bulb at its very bottom. It is clearly visible from below and from the side, and hidden from above by the shell.
+
+Design (keep every part simple, smooth and readable): the shell and legs are hard and glossy like a beetle's shell; the sac is soft and slightly translucent.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, lights in a row, machined shapes, robot or walker-tank look), gore, slime, dripping, veins, wrinkled or bumpy skin, clusters of small holes, extra legs, many eyes.
+
+Finish: dark teal-green shell and legs, dark violet-black joints and underside, a pale grey-green sac. Glow color is cyan (the snout lens, the bands and bulb of the sac); the two eyes are yellow. NO orange glow. Strong, simple silhouette that reads from far away: a tiny body on four towering legs with a glowing sac hanging underneath.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型Ullr v2（v1 の GPT `gemini/oo_ullr_v1_gpt.webp` は首と頭が1本の管（ホース）になって顔に見えない（ユーザー「顔がちょっと？」）→ 首を短く太く、くさび形の硬い頭）— 2026-12-17
+添付：`gemini/oo_ullr_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien stilt-legged creature. Keep EVERYTHING else the same: the same creature, the same 2x2 layout and views (front view top-left, right side view with the head pointing to the right top-right, back view bottom-left, 3/4 front view bottom-right), the same four long legs, the same armored body shell, the same pale sac with glowing cyan bands and the glowing cyan bulb underneath, the same colors.
+
+Only change the neck and head. Now they look like one long thin tube, like a hose, and do not read as a head. Make the neck SHORT and THICK. On it sits a clear, hard, armored HEAD, wider than the neck, shaped like a wedge or an arrowhead pointing forward, like the head of a mantis or a beetle. Two glowing yellow eyes sit on the left and right sides of the head, clearly visible from the front. The front of the head narrows into a short pointed snout with the round glowing cyan lens (the beam emitter) at its tip. The head points forward. From the front, it should read clearly as a face looking at the viewer.
+
+Every part has a clear white margin: nothing may touch the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 殻にこもる虫 v1（オオモノ・DEAD CITY 追加案。地面を歩き、殻にこもると固い。ひっくり返るとお腹のクチバシから酸を連射＝口が弱点。図形 `oo_shellbug_blockout.png`（歩く姿）。Tripo 用は歩く姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view seen from slightly below so the underside and the mouth are visible (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: one big, round, high dome shell, like a giant tortoise shell or a huge pill bug seen from above, slightly longer than it is wide. Around the bottom of the dome runs a thick, rounded rim that sticks out a little all the way around. It walks: the body stands on six legs that come out from under the rim, so there is a clear gap between the rim and the ground.
+
+Design (keep every part simple, smooth and readable):
+- Shell: very smooth, glossy and rounded, made of a few big plates with only three or four soft grooves running across it from side to side. No spikes, no bumps.
+- Head: small and round, poking out from under the front of the rim, with two small glowing yellow eyes. No antennae.
+- Legs: six slender insect legs, three on each side, each bending out to a high knee and then down to a pointed tip, with smooth segments and rounded joints.
+- Underside: a flat, pale, soft belly plate fills the whole area inside the rim.
+- Mouth (the weak point, it spits acid): in the middle of the belly, a hard hooked beak like a squid's beak peeks out downward from under the shell: two dark, glossy, curved jaws, the front one bigger and hooking back over the smaller back one. Around the beak is a thick ring of soft fleshy lip, and a yellow-green acid glow shines between the two jaws.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: wings, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes, saucer or vehicle look), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, tentacles.
+
+Finish: glossy dark olive-green shell with a darker green-black rim and darker seams; dark olive-brown legs; pale beige soft belly; muted brown lip ring; very dark brown-black glossy beak. Glow color is yellow-green (between the jaws of the beak); the two eyes are pale yellow. NO orange glow, NO cyan or blue. Strong, simple, round silhouette that reads from far away: a big round shell on six legs.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 殻にこもる虫 v2（v1 の GPT `gemini/oo_shellbug_v1_gpt.webp` は形は良いが、クチバシが頭の先に付いた（ユーザー「くちがなっちゃうなぁ」）→ 頭には口がなく、クチバシはお腹の真ん中から下向きに出ると強く書く。右下は真下寄りから）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), and a view from BELOW the creature, looking up at its underside from low in front (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: one big, round, high dome shell, like a giant tortoise shell or a huge pill bug, slightly longer than it is wide. Around the bottom of the dome runs a thick, rounded rim that sticks out a little all the way around. It walks: the body stands on six legs that come out from under the rim, so there is a clear gap between the rim and the ground.
+
+Design (keep every part simple, smooth and readable):
+- Shell: very smooth, glossy and rounded, made of a few big plates with only three or four soft grooves running across it from side to side. No spikes, no bumps.
+- Head: small, round and smooth, poking out from under the front of the rim, with two small glowing yellow eyes. The head has NO mouth, NO jaws, NO beak and NO mandibles: just a smooth round head with two eyes.
+- Legs: six slender insect legs, three on each side, each bending out to a high knee and then down to a pointed tip, with smooth segments and rounded joints.
+- Underside: a flat, pale, soft belly plate fills the whole area inside the rim.
+- Mouth (the weak point, it spits acid): the ONLY mouth is in the exact CENTER of the belly, under the middle of the shell, far behind the head. From there a hard hooked beak like a squid's beak points straight DOWN toward the ground: two dark, glossy, curved jaws, the front one bigger and hooking back over the smaller back one. Around the beak is a thick ring of soft fleshy lip, and a yellow-green acid glow shines between the two jaws. In the front, side and back views only the tip of the beak peeks out below the middle of the belly, between the legs; in the view from below the whole beak and lip ring are clearly visible in the middle of the belly.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: a mouth, jaws or beak on the head, wings, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes, saucer or vehicle look), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, tentacles.
+
+Finish: glossy dark olive-green shell with a darker green-black rim and darker seams; dark olive-brown legs; pale beige soft belly; muted brown lip ring; very dark brown-black glossy beak. Glow color is yellow-green (between the jaws of the beak); the two eyes are pale yellow. NO orange glow, NO cyan or blue. Strong, simple, round silhouette that reads from far away: a big round shell on six legs.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型ケラ v1（オオモノ・砂漠の「地面から攻撃する」役。背中を少し出して地中を近づき、オレンジの警告のあと一気に飛び出して体当たり、そのまま逃げてまた潜る。図形 `oo_molecricket_blockout.png`（地上の姿）。お腹は光らせない（ユーザー）、手は大きく（ユーザー）。Tripo 用は地上の姿。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien burrowing creature based on a mole cricket (an elite "big" enemy that tunnels under the sand and bursts out of the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: a long, low, heavy body close to the ground, in two clear halves. The front half is a big, smooth, rounded barrel-shaped chest shield (like a mole cricket's pronotum), the biggest and hardest part of the body. In front of it sits a small round head, low and tucked in. The back half is a long, plump, rounded abdomen made of a few wide rings, a little narrower than the chest shield, ending in two short, thin, pointed tail spikes.
+
+Design (keep every part simple, smooth and readable):
+- Digging hands (the most important feature): the two front legs are short, very thick and powerful, and end in HUGE flat digging shovels held forward on both sides of the head, each shovel as wide as the head or wider, with four big blunt claws in a row along its front edge, like a mole cricket's digging hands but much bigger.
+- Head: small and round, with two small glowing pale-yellow eyes. No antennae, no horn, no mandibles sticking out.
+- Middle legs: two short legs on the sides of the chest.
+- Hind legs: two strong, thicker jumping legs at the front of the abdomen, bending up to a high knee and down to a pointed foot.
+- Surfaces: the chest shield and the head are hard, glossy and smooth; the abdomen is a slightly softer, satin chitin with clear grooves between its rings. Nothing on the body glows except the two small eyes.
+
+The creature is an invertebrate (insect). No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: wings, antennae, anything mechanical (metal parts, pipes, cables, rivets, bolts, drills, machined shapes), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, glowing stripes or glowing belly.
+
+Finish: glossy warm sand-brown chest shield and head; slightly darker brown abdomen with dark brown grooves; dark brown-black digging shovels and claws; brown legs. The only glow is the two small pale-yellow eyes. NO cyan or blue, NO green glow. Strong, simple silhouette that reads from far away: a low, heavy burrowing bug with two huge shovel hands.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 殻にこもる虫 v3（v2 の GPT `gemini/oo_shellbug_v2_gpt.webp` はクチバシがお腹に付いたが、頭が殻の外へ丸く飛び出した。ユーザー「殻の下に顔があって目が覗く感じが良い」（v1 `gemini/oo_shellbug_v1_gpt.webp` の顔）、「もっと薄っぺらいほうがいい？ くちばしのせいで脚が長すぎるかも」→ 顔は殻の縁の下に隠れて目だけ覗く、殻を低く平たく、脚を短く低い構え、クチバシは短くお腹に収まる）— 2026-12-17
+添付：なし
+
+```
+Concept art turnaround sheet of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: everything is shell, chitin and soft tissue, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the front pointing to the right (top-right), back view (bottom-left), and a view from BELOW the creature, looking up at its underside from low in front (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Overall shape: one big, LOW, FLAT, wide shell, like a flattened tortoise shell or a giant pill bug pressed down, about twice as wide as it is tall, slightly longer than it is wide. Around the bottom of the shell runs a thick, rounded rim that sticks out a little all the way around. It crouches low: the rim is only a short distance above the ground.
+
+Design (keep every part simple, smooth and readable):
+- Shell: very smooth, glossy and gently rounded, made of a few big plates with only three or four soft grooves running across it from side to side. No spikes, no bumps.
+- Face: the head is hidden UNDER the front of the rim, in its shadow. Only the face peeks out from under the rim: a dark, smooth face with two glowing yellow eyes looking out from the shadow under the shell, like a creature peering out from under a lid. The head does NOT stick out in front of the rim. The face has NO mouth, NO jaws, NO beak and NO mandibles.
+- Legs: six SHORT, sturdy insect legs, three on each side, coming out from under the rim and bending out to a low knee just beside the rim, then down to a short pointed tip. A low, crouching, wide stance.
+- Underside: a flat, pale, soft belly plate fills the whole area inside the rim.
+- Mouth (the weak point, it spits acid): the ONLY mouth is in the exact CENTER of the belly. A SHORT hard hooked beak like a squid's beak sits there, mostly sunk into a thick ring of soft fleshy lip, pointing down: two dark, glossy, curved jaws, the front one bigger and hooking back over the smaller back one, with a yellow-green acid glow between them. The beak is short and does not reach down to the ground; from the front, side and back it is hidden or only just visible under the belly; in the view from below the whole beak and lip ring are clearly visible in the middle of the belly.
+
+The creature is an invertebrate. No spine, no bones, no fur, no skin, no teeth, no wings.
+
+Avoid: a round head sticking out in front of the shell, a mouth, jaws or beak on the face, long legs, a tall dome, wings, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes, saucer or vehicle look), gore, slime, dripping, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, many small spikes, ragged flaps, many eyes, tentacles.
+
+Finish: glossy dark olive-green shell with a darker green-black rim and darker seams; dark olive-brown legs; a very dark face in the shadow under the rim; pale beige soft belly; muted brown lip ring; very dark brown-black glossy beak. Glow color is yellow-green (between the jaws of the beak); the two eyes are yellow. NO orange glow, NO cyan or blue. Strong, simple silhouette that reads from far away: a low, flat, wide shell with two glowing eyes peeking out from under its front edge.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 大型殻虫のお腹の口（別パーツ）v1（Tripo の殻虫 `ooshell` にはクチバシが出なかった（ユーザー「やっぱクチバシはなかったですね」）→ お腹の口だけを別パーツで作る。ユーザー「四方向からキバのびるかたちがいい」：唇の輪の前後左右から1本ずつ、計4本の鉤形のキバが内側へ曲がって、閉じると先が真ん中で合わさる。玉を吐くときは花びらのように外へ開き、間から酸の玉が出る。図形 `oo_shellmouth_blockout.png`（閉じ）・`oo_shellmouth_open_blockout.png`（開き）。Tripo 用は閉じた形（左上）。文だけ）— 2026-12-17
+添付：なし
+
+```
+Concept art sheet of ONE creature body part on its own: the mouth on the underside of a large alien shell creature (an elite "big" enemy) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living part: chitin and soft tissue only, nothing artificial. The part is shown on its own, standing upright on a flat base as if the belly were the ground, with the fangs pointing UP. 2x2 grid on plain white background, same part, same scale in all four views: top-left = CLOSED mouth, side view; top-right = CLOSED mouth, seen from above at a 3/4 angle; bottom-left = OPEN mouth spitting, side view; bottom-right = OPEN mouth spitting, seen from above at a 3/4 angle. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Design (keep every part simple, smooth and readable):
+- Base: a round, flat, slightly domed patch of pale beige soft belly, wider than the mouth. This is only the piece of belly the mouth sits in.
+- Lip: in the middle of the patch, a thick, smooth, rounded ring of soft fleshy lip (like a short, fat donut), with a dark hole in its middle.
+- Fangs: exactly FOUR fangs, one growing from each side of the lip ring (front, back, left and right), evenly spaced. Each fang is a hard, dark, glossy, curved hook, thick at its root on the lip ring and narrowing to a sharp tip, curving up and INWARD toward the middle, like four claws of a grabber or the four mandibles of a squid-like beak.
+- CLOSED: the four fangs curve in so that their four tips meet and touch at one point above the middle of the hole, forming a low, pointed, four-sided dome of fangs over the mouth, like a closed flower bud. A faint yellow-green acid glow shows in the gaps between the fangs at their roots.
+- OPEN (spitting): the same four fangs have folded OUTWARD from their roots, spread wide apart like the petals of an opening flower, so the mouth hole is uncovered. A glowing yellow-green acid ball is coming out of the hole and floats just above it, between the open fangs, with one or two small glowing drops.
+
+Avoid: more or fewer than four fangs, teeth inside the hole, a tongue, eyes, a face, anything mechanical (metal parts, pipes, cables, rivets, bolts, machined shapes), gore, slime, dripping goo, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, small spikes, ragged flaps, tentacles.
+
+Finish: pale beige soft belly patch; muted brown lip ring; very dark brown-black glossy fangs; glow color is yellow-green (the acid in the hole, the acid ball). NO orange glow, NO cyan or blue. Strong, simple silhouette.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-3. 修復ドローン（`repairDrone`・`swarmInit`。案1）— 2026-12-18
+添付：`repdrone_blockout.png` だけ
+```
+Concept art turnaround sheet of a small military repair drone for a mech game. About 1.8 m across, 0.7 m tall. It flies in over a damaged combat mech and repairs it with a green scanning light. Rugged mass-produced American military design: chamfered edges, bolts, panel lines, symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right, the front pointing to the RIGHT of the image), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every box into a detailed, believable drone part with panel lines, vents, small hatches, cables and sensor detail.
+
+Key layout (must match the blockout):
+- Body: a flat square cream box in the middle with a smaller dark gunmetal box under it.
+- Four short arms go out diagonally to FOUR ducted fans at the corners. Each fan is a short round duct (a thick cream ring) with a dark inside, three rotor blades and a small hub. The ducts sit level with the body.
+- Top of the body: a flat green glowing cross (the repair sign), inset into the armor.
+- Under the body: a round dark sensor mount with a green glowing lens pointing straight down (the repair scanner).
+- Under the front of the body: two small folded repair arms (left and right), each with two short segments and a small orange tool tip, pointing forward and down.
+
+Finish: cream armor plates on a dark gunmetal frame, small orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. The only lights are green (the cross and the scanner lens), NO cyan or blue.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-4. 補給ポッド（`supplyDrop`。案A 箱形）— 2026-12-18
+最初の脚付きの筒（`mkSupPod2`、キー Ӆ/Ӈ）は脱出ポッドに見える（ユーザー）→「上から装備を落とすポッド」の3案から A（`mkSupA`、キー Ӎ＝閉じ・Ӑ＝開き）に決定。B 突き刺さる爆弾形（Ӓ/Ӕ）・C 吊り枠付きの平たい箱（Ӗ/Ә）は不採用。
+添付：`suppod_blockout.png` だけ（閉じた形。Tripo にも閉じた形を出す。壁が開く動きはゲームで作る）
+```
+Concept art turnaround sheet of a military gear drop container for a mech game. About 2.4 m wide and 4.2 m tall. A mothership drops it from high in the sky; it slams down upright on its shock base, then its four side walls fold out flat like petals and the upgrade gear inside is handed to a combat mech. It must read clearly as a cargo crate for equipment, NOT an escape pod or a capsule. Rugged mass-produced American military design: square, heavy, chamfered, bolted, symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable container part with panel lines, bolts, latches, hinges, vents and stenciled cargo markings.
+
+Key layout (must match the blockout):
+- Body: a tall SQUARE box. Its four side walls are big cream armor panels, all CLOSED. Each wall has an orange stripe across its top, a short yellow-and-black hazard bar near its bottom, and dark gunmetal reinforcing ribs up both vertical edges. Show heavy hinges along the bottom edge of each wall (the walls fold outward from the bottom) and latches at their top corners.
+- Bottom: a thick dark shock-absorbing base plate, a little wider than the box, with four chunky crushable bumper blocks at the corners.
+- Top: a dark armored cap slightly wider than the box, a smaller gunmetal block on it, four short stabilizer fins arranged in a cross (diagonal) on top, four lifting eyes (steel rings) near the corners, and a round glowing cyan beacon light in the middle.
+
+Finish: cream wall panels, dark gunmetal base, cap, ribs and fins, orange accent stripes, yellow-and-black hazard bars, small stenciled warning markings and a large stenciled supply number on the walls, battle-worn with scorch marks from the drop, scratches, chipped edges and grime. The only light is the cyan beacon on top.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-5. 移送ポッド（`betaPod`。案1）— 2026-12-18
+添付：`xferpod_blockout.png` だけ（ふたを閉じた形。Tripo には閉じた形を出す）
+```
+Concept art turnaround sheet of a military intake station for a mech game: a squat machine standing on the ground that receives glowing gold energy cores. Combat mechs bring the cores to it, the lid on top opens like an iris and the cores fly in. About 4.6 m across and 3 m tall. Rugged mass-produced American military design: heavy, chamfered, bolted, round and symmetrical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view from above and in front (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every part into a detailed, believable machine part with panel lines, bolts, vents, pipes and small hatches.
+
+Key layout (must match the blockout):
+- Base: a wide, low, dark round foundation plate with eight dark gunmetal anchor blocks spaced evenly around it.
+- Body: a round grey-tan drum standing on the base, a little narrower at the top, with a thick dark band at the bottom and another at the top.
+- Around the drum: four tall narrow windows glowing cyan from inside (the core chamber), with four dark gunmetal armor ribs between them.
+- Top: a dark collar and a lid made of SIX cream wedge-shaped plates that meet in the middle like an iris, CLOSED. Each plate has a gold-colored strip along its outer edge. A faint cyan glow shows in the thin seams between the plates.
+
+Finish: grey-tan drum, cream lid plates, dark gunmetal base and bands, small orange accent stripes, small stenciled warning markings, battle-worn with scratches, chipped edges and grime. The only lights are cyan (the windows and the seams).
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-4b. 補給ポッド 開いた版（閉じた版 `gemini/suppod_v1_gpt.webp` をもとに、4面の壁を花びらのように外へ倒した姿。図形 `suppod_open_blockout.png`（`mkSupA(1)`、キー Ӑ）と同じ開き方）— 2026-12-18
+添付：`gemini/suppod_v1_gpt.webp` の1枚だけ
+```
+Edit the attached concept art turnaround sheet of a gear drop container. Keep EVERYTHING the same: the same container, the same 2x2 layout and the same four views (front view top-left, right side view top-right, back view bottom-left, 3/4 view from above and in front bottom-right), the same scale, the same base with its corner bumper blocks, the same top cap with the stabilizer fins, lifting eyes and cyan beacon, the same colors, markings and battle-worn finish.
+
+Only change this: the container is now OPEN, after landing.
+- All four cream side walls have folded outward and down on their bottom hinges, like the petals of a flower, and now lie almost flat (tilted slightly up) on all four sides of the base. Each wall keeps its exact look: the orange stripe (now at the outer end), the hazard bar, the edge ribs, the latches and the "03" stencil. Show their plain inner side facing up.
+- With the walls gone, the inside is revealed: a tall square dark gunmetal rack column standing in the middle of the base, holding up the top cap. On each of its four faces, three slots with glowing cyan upgrade cartridges (thin rectangular modules with a cyan light strip), clamped in place, ready to be taken.
+- The top cap stays on top of the rack column at the same height as before.
+
+Zoom out so the open walls fit: draw the object smaller in each of the four cells, centered, with a clear white margin around it. Nothing may touch the edge of the image or overlap the neighboring view. Same scale in all four views.
+
+The only lights are cyan (the beacon and the cartridges). Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### E-5b. 移送ポッド 開いた版（閉じた版 `gemini/xferpod_v1_gpt.webp` をもとに、上の6枚のふたが開いて中が光る姿。図形 `xferpod_open_blockout.png`（`mkXferPod2(1)`、キー Ӌ）と同じ開き方）— 2026-12-18
+添付：`gemini/xferpod_v1_gpt.webp` の1枚だけ
+```
+Edit the attached concept art turnaround sheet of an intake station. Keep EVERYTHING the same: the same machine, the same 2x2 layout and the same four views (front view top-left, right side view top-right, back view bottom-left, 3/4 view from above and in front bottom-right), the same scale, the same base with its anchor blocks, the same drum with the four cyan windows and the dark ribs, the same dark collar, the same colors, markings and battle-worn finish.
+
+Only change this: the iris lid on top is now OPEN.
+- The six cream wedge-shaped lid plates (with the gold strip on their outer edge) have each swung up on a hinge at the outer rim and now stand tilted outward at about 50 degrees, like a blooming flower or an open iris, all six evenly around the top. Show their plain inner side.
+- Inside the open top: a round intake well with a ring of dark machinery, glowing bright cyan from deep inside, and a soft column of cyan light rising a little above the opening.
+
+Keep a clear white margin around the machine in each cell; nothing may touch the edge of the image or overlap the neighboring view. Same scale in all four views.
+
+The only lights are cyan (the windows, the seams and the intake well). Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 金コア泥棒 v1（β の雑魚・`gullv`。地面の金コアを口でかぶって飲み込み、背中の透けた袋にためて、その場で消化する。ユーザーの選んだ変更：A 透けた袋に金コアが光って見える、B 口（唇の口は「口すぎる」→ナメクジのように足の前の下側の小さな穴だけ。足の先を金コアにかぶせて飲む）。金の帯は今くらい。図形 `oo_gullv_blockout.png`（歩く姿・口を閉じた）、参考 `oo_gullv_open_blockout.png`（口を開いてかぶせた）。Tripo 用は口を閉じた歩く姿）— 2026-12-20
+添付：`oo_gullv_blockout.png`
+
+```
+Concept art turnaround sheet of an alien gold-thief slug creature (a small but eye-catching enemy that steals glowing gold cores from the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature: soft body, slime-free smooth skin and a clear membrane, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough shape blockout made of simple spheres. Use it only for the proportions and the layout of the parts. Do NOT trace it: turn it into a finished, detailed creature with soft organic shapes, gentle folds and clean details.
+
+Key layout (must match the blockout):
+- Foot: one long, flat, soft slug foot that glides on the ground, with a thin frilled skirt around its edge and soft wave-like segments along its length, lighter brown than the body. No legs.
+- Body: a low, rounded, dark body sitting on the front two thirds of the foot, with two thin glowing gold bands wrapped around it (one around the middle, one smaller near the top).
+- Head: at the front, a round soft head with two long eye stalks pointing up and slightly outward (each ending in a small glowing gold eye ball) and two short feelers pointing forward and down.
+- Mouth: like a real slug, just a small simple dark hole on the underside of the front end of the foot, below the head, facing the ground. No lips, no jaws, no visible mouth on the face. (It swallows a gold core by sliding the front of its foot over it.)
+- Sack (important, the most eye-catching part): on the back half of the body, a big round sack, as tall as the body, attached to the back by a short soft neck ring. The sack is a half-transparent amber membrane, like a clear balloon of skin, and three round glowing gold cores (the stolen loot) are clearly visible inside it. It must read instantly as "a bag full of stolen gold".
+
+The creature is a mollusk (slug / snail). No bones, no fur, no shell, no legs, no teeth.
+
+Avoid: anything mechanical (metal parts, pipes, cables, rivets, bolts), gore, dripping slime, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, spikes, many eyes.
+
+Finish: very dark brown-black smooth body and head; warm brown foot and skirt; half-clear amber sack. Glow color is warm gold only (the cores inside the sack, the body bands and the eye balls). NO cyan or blue, NO green. Strong, simple silhouette: a low dark slug carrying a big glowing bag of gold on its back.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## 金コア泥棒 v2（v1 は図形モデルを付けたら球をそのままなぞった絵になった（ユーザー「そのまんま過ぎる」）→ 画像なし・文だけで描かせる）— 2026-12-20
+添付：なし
+
+```
+Concept art turnaround sheet of an alien gold-thief slug creature (a small but eye-catching enemy that steals glowing gold cores from the ground) for a sci-fi mech game where human soldiers fight an alien invasion. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: low and long, about 2.5 times as long as it is wide; the top of the sack is the highest point, about as high as the creature is wide.
+
+What it is:
+- A low, long slug. The foot and the body are ONE continuous soft form that tapers to a pointed tail at the back. The underside is a flat gliding sole with a softly frilled, wavy edge that sticks out a little all around.
+- The head flows smoothly out of the front of the body. Two long eye stalks rise from it, pointing up and slightly outward, each ending in a small glowing gold eye; two short feelers point forward and down. Like a real slug, the mouth is just a small hole on the underside at the front, not visible from the side. No lips, no jaws, no face.
+- The loot sack (the most eye-catching part): a big, heavy, half-transparent amber pouch growing out of the back half of the slug, like a swollen, stretched blister of skin, joined to the back by a soft thick neck. It is an irregular, organic teardrop / bulging bag shape (wider at the bottom, sagging a little under the weight), NOT a round ball. Three glowing gold cores are clearly visible inside it, pressing against the membrane. It must read instantly as "a bag full of stolen gold".
+- Two thin glowing gold markings run along the body, following its curves.
+
+Surface: smooth, soft skin with a subtle darker mottled pattern on the back and gentle soft folds where it bends. The sack membrane is glossy and slightly stretched.
+
+The creature is a mollusk (slug). No bones, no fur, no shell, no legs, no teeth.
+
+Avoid: perfect spheres or geometric shapes, anything mechanical, gore, dripping slime, open wounds, veins, wrinkled or bumpy skin, clusters of small holes, spikes, many eyes.
+
+Finish: very dark brown-black body and head; warm brown sole and frilled edge; half-clear amber sack. Glow color is warm gold only (the cores inside the sack, the body markings and the eyes). NO cyan or blue, NO green. Strong, simple silhouette: a low dark slug dragging a heavy glowing bag of gold on its back.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## DEAD CITY 2 ボス1体目：盾虫型ボス v1（ユーザーの写真：ニジイロホウセキダイコクコガネ（コガネムシ科・アルゼンチン）。胸の大きな板＝正面の盾、前に反った角＝突進とすくい上げ、フンコロガシの仲間＝瓦礫の玉を転がす、ひっくり返るとお腹が弱点。写真はまねせず、角の形・盾の板・虹色の金属光沢だけ借りる。Tripo 用に斜め前からの1枚）— 2026-12-20
+添付：なし
+
+```
+Concept art of a giant alien beetle boss for a sci-fi mech game where human soldiers in walking mechs fight an alien invasion in a ruined city. The boss is about as tall as a three-story building. Stylized, clean game-creature design (like a polished console action game), powerful and heroic-looking, NOT horror. It is a living creature, nothing mechanical.
+
+ONE single image: the whole creature seen from the 3/4 front view, slightly from above, standing on all six legs in a strong, ready-to-charge pose, centered on a plain white background with a clear white margin all around (nothing touches the edge of the image).
+
+Proportions: a heavy, compact, rounded body about 1.4 times as long as it is wide, low and wide like a tank; the tip of the horn is the highest point.
+
+What it is:
+- The shield (the most important part): the front of the body is one huge, thick, smooth armored plate (the pronotum) that covers the head and the whole front like a riot shield. Its front edge is flat and wide with two short blunt corners at the top left and right. It must read instantly as "a wall you cannot shoot through from the front".
+- The horn: one long, thick horn rises from the head just in front of the shield and curves up and backward over the shield like a scythe, ending in a blunt tip. Strong and simple.
+- Behind the shield: two rounded, domed wing covers (elytra) with deep, regular grooves running from front to back.
+- Legs: six thick, short, powerful digging legs. The front pair is broad and flattened like shovels with a few blunt teeth along the outer edge (for pushing rubble). The back legs are long and strong (for rolling a huge ball).
+- Head: small and low, mostly hidden under the shield; two small glowing eyes under the shield's front edge, and short fan-like antennae.
+- Underside: a softer, segmented belly in dark purple, slightly visible from this angle (it is the weak spot when the beetle is flipped over).
+
+Alien details (so it does not look like a real insect): thin lines of glowing cyan light run along the grooves of the wing covers and along the seam between the shield and the wing covers, and the eyes glow cyan. A few small cyan glowing spots on the belly.
+
+Surface: hard, glossy, metallic shell with a strong iridescent finish that shifts from copper-orange on the shield to gold-green on the edges and deep bronze-purple on the wing covers; the horn and legs are dark, almost black, with a bronze sheen. Slightly scratched and dusty from pushing through concrete, but not damaged.
+
+Avoid: copying a real beetle exactly, gore, slime, wounds, veins, many eyes, wings spread open, fur, mechanical parts (metal plates with bolts, pipes, cables, rivets), clusters of small holes, spikes all over the body.
+
+Strong, simple silhouette: a low, wide armored tank of a beetle with a giant front shield and one tall curved horn.
+
+Clean, even studio lighting, no strong shadows, no text, no logos.
+```
+
+
+## MEGATON v3（大きなバクダンムシ・`brokkr`。小さいバクダンムシと同じ体で、袋が巨大に育った姿。背中の殻の列＋袋の付け根と肩の板＋袋を締める黒紫の筋。図形 `megaton_v3_blockout.png`。文だけ。v1＝縦長の袋を4本の骨で押さえる、v2＝背中の細い列だけ（「すかすかすぎる」ユーザー）はやめた）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of an alien suicide-bomber bug (a walking bomb enemy) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about as high as it is wide across the legs. The round glowing sac is about 70% of the total height and much wider than the body.
+
+What it is: a four-legged bug that carries an explosive sac on its back, grown so big that the sac dwarfs the rest of the body.
+- The bomb sac (the most important part): ONE huge, taut, ROUND sac on the back, stretched to its limit, full of glowing orange liquid fire with a few brighter yellow hot spots. It bulges out between the plates and straps that hold it. It must read instantly as "a giant bomb about to burst".
+- The back ridge: one row of five overlapping violet armor plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, like a plated spine, about a third as wide as the sac, tight against it.
+- The cradle: around the lower half of the sac, thick violet plates grow up from the body and hold it like cupped hands: on each side two overlapping plates at the front and two at the back.
+- The straps: thick, flat, dark violet bands of tough hide branch from the cradle plates up to the back ridge and wrap the sac like a net with a few LARGE openings (about four large openings on each side). The glowing sac bulges out through these openings, swollen and about to burst. Overall roughly half of the sac is covered and half is glowing.
+- A small, low, dark body crushed under the weight of the sac.
+- A small wedge-shaped head at the front, low to the ground, with a violet armored brow, two small glowing teal eyes and two short curved mandibles.
+- FOUR legs only (two on each side), sturdy, spread wide: each has angular violet armor plates on the upper and lower segment, a glowing teal joint at the knee, and ends in a single pointed claw.
+
+Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
+
+Finish: rich violet plates, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge glowing ball strapped down by plates and bands, carried by a small four-legged bug.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## JUGGERNAUT v2（とても大きなバクダンムシ・`brokkr^`。同じ体に厚い鎧の板。図形 `juggernaut_bug_v2_blockout.png`。文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of a heavy, armored alien bomber bug (the biggest and toughest of a family of walking bombs) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: wide, heavy and massive, a little wider across the legs than it is high. The round armored back is about 65% of the total height.
+
+What it is: a four-legged bug that carries an explosive sac on its back. It is an old giant of its kind: the same simple body plan as a small bomber bug, but every armor plate has grown huge and thick.
+- The bomb sac: ONE big ROUND sac on the back, full of glowing orange liquid fire. Most of it is covered by armor; the bright orange glows out through the wide gaps between the plates and at the bare lower back.
+- The back armor (the most important part): one row of five very thick, broad, overlapping violet plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, about half as wide as the sac. On each side of the sac there are three more thick plates in a fan. The gaps between the plates are wide enough to see the glowing sac everywhere. It must read instantly as "a bomb wearing heavy armor".
+- A low, strong, dark body under the sac.
+- A broad wedge-shaped head at the front, low to the ground, with a heavy double violet brow plate like a helmet, two small glowing teal eyes and two big curved mandibles.
+- FOUR legs only (two on each side), thick and strong, spread wide: each has heavy angular violet armor on the upper and lower segment, one large extra knee plate, a glowing teal joint behind it, and ends in a single blunt claw.
+
+Surface: hard, faceted, very thick violet shell plates with beveled, chipped edges and a few old scratches, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
+
+Finish: rich violet plates, every second plate a darker violet, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a big round armored dome with glowing gaps on four thick legs.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの核（閉じた形・休眠中）v1（図形 `hive_closed_blockout.png` の真ん中の部分。画像なし・文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of the sleeping core of an alien nest (a "hive" that grows out of the ground in a ruined city and spawns monsters) for a sci-fi mech game. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is grown, living material, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about as high as it is wide. The claws are about two thirds of the height, the mound the lower third.
+
+What it is:
+- A low, round mound of hardened, rock-like alien growth. Seven thick roots spread out from it in all directions and press into the ground, tapering to blunt tips.
+- On top, FIVE huge, thick, curved claw-shaped petals stand in a ring and are CLOSED: they bend inward and their tips meet at the top, like a clenched fist or a closed flower bud. They have broad overlapping ridges across them, like horn.
+- Through the narrow gaps between the closed claws a large round core can just be seen, dark, dull red and NOT glowing.
+
+It must read instantly as "asleep, sealed shut, cannot be hurt now".
+
+Surface: dry, matte, weathered, like old horn and volcanic rock, dusty with pale gray ash in the grooves.
+
+Avoid: anything mechanical, gore, slime, wet flesh, open wounds, clusters of small holes, eyes, teeth, a face, tentacles, thin spikes, any ground plate or base disc under it.
+
+Finish: cold gray-violet claws, darker charcoal-violet mound and roots. NO glowing parts at all. Strong, simple silhouette: a closed five-clawed bud on a rooted mound.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの核（開いた形・活性化）v1（閉じた形の GPT の絵が決まってから、その絵をもとに描かせる）— 2026-12-23
+添付：閉じた形の GPT の絵の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien nest core. Keep EVERYTHING the same: the same object, the same 2x2 layout and views, the same scale, the same mound, the same seven roots, the same number, shape and size of the claws.
+
+Only change this: the nest has woken up.
+- The five claws are now OPEN: each one swings outward from its base and curves up and slightly outward, like a flower in bloom or an opened hand. The tips no longer touch and are wide apart. The claws stay exactly as long and thick as before.
+- The big round core in the middle is now fully exposed and glows bright red-orange, with a hotter yellow-orange spot on top. It must read instantly as "the weak point to shoot".
+- Glowing red-orange cracks run from the core down the mound between the roots, and along the inner side of each claw.
+- The claws are no longer gray: they are a rich dark wine-violet, and the mound is dark violet.
+
+Leave a clear white margin around the opened claws in every view; make the whole object a little smaller if needed so nothing touches the edge of the image or the neighboring view.
+
+Glow color is red-orange only. NO teal, NO green, NO blue. Not gory, no slime.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの煙突 v1（核のまわりに置く。中型3本・大型5本。画像なし・文だけ。光る所はゲーム側で休眠中は消す）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of a tall alien chimney (a vent tower that grows out of the ground around a monster nest) for a sci-fi mech game. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is grown, living material, like a termite tower, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about 3 times as high as it is wide at the base. ONE single chimney.
+
+What it is:
+- A thick, slightly curved tower that is wide at the foot, bends gently to one side in the middle and straightens again at the top. It tapers to about half of its width.
+- Broad overlapping horizontal ridges, like growth rings of horn, all the way up.
+- The foot flares out into a few short, thick roots.
+- The top ends in a thick, raised rim around ONE round opening that glows orange inside.
+- Two large oval vents on one side of the tower, one at the middle and one higher up, also glowing orange inside.
+
+Surface: dry, hard and matte like old horn and volcanic rock, slightly chipped.
+
+Avoid: anything mechanical (metal, bricks, pipes), gore, slime, clusters of small holes, eyes, teeth, tentacles, thin spikes, smoke or fire effects, any ground plate or base disc under it.
+
+Finish: dark gray-violet body, wine-violet rim. Glow color is orange only (the top opening and the two vents). NO teal, NO green, NO blue. Strong, simple silhouette: one leaning ringed chimney.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```

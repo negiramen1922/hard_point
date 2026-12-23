@@ -1,0 +1,23 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const map=process.argv[2]||'deadcity',W=+(process.argv[3]||1280),H=+(process.argv[4]||720),mob=W<1000;
+const ctx=await b.newContext(mob?{viewport:{width:W,height:H},isMobile:true,hasTouch:true,deviceScaleFactor:1}:{viewport:{width:W,height:H}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message+' '+(e.stack||'').split('\n')[1]));p.on('console',m=>{if(m.type()==='error'||(m.type()==='warning'&&/replay/.test(m.text())))errs.push(m.type()+': '+m.text().slice(0,200))});
+await p.addInitScript(()=>{localStorage.setItem('t_rg_tut','1');localStorage.setItem('t_rg_admin','1');localStorage.setItem('t_rg_clr',JSON.stringify(['deadcity','desert','harbor','canyon']));localStorage.setItem('rg_name','test');for(const k of['rg_impT','t_rg_impT'])localStorage.setItem(k,'1')});
+await p.goto('http://localhost:8769/?forceTest');try{await p.click('#dlOk',{timeout:8000})}catch(e){}await p.waitForFunction(()=>window.T&&T.mok,null,{timeout:180000});await p.waitForTimeout(1500);
+await p.evaluate(()=>TX("LBS.d=dqDay();document.querySelectorAll('.ovl:not(.hide)').forEach(e=>e.classList.add('hide'))"));
+await p.evaluate(m=>TX(`goHome();MAP='${m}';sortie(1)`),map);await p.waitForFunction(()=>T.st==='play',null,{timeout:60000});
+await p.evaluate(()=>TX("P.max=P.hp=1e7"));await p.waitForTimeout(2000);
+await p.evaluate(()=>TX("sub=3;toSpawn=[];for(const e of enemies)e.hp=0;nextWave()"));
+await p.waitForFunction(()=>T.st==='intro',null,{timeout:30000}).catch(()=>console.log('no intro'));await p.waitForTimeout(4000);await p.evaluate(()=>TX('bossIntroEnd()'));await p.waitForTimeout(1000);console.log('state',await p.evaluate(()=>T.st+' '+TX('phase+" "+arenaBoss+" "+enemies.map(e=>e.type).join(",")')));
+await p.waitForFunction(()=>T.st==='play',null,{timeout:60000}).catch(()=>console.log('no play'));
+for(let i=0;i<5;i++){await p.waitForTimeout(2500);await p.evaluate(()=>TX("P.hp=P.max=1e7"))}
+await p.screenshot({path:`rpb_${map}_game.png`});const fg=await p.evaluate(()=>TX('RPS.rec.f'));
+await p.evaluate(()=>TX("P.hp=0;P.max=100000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000}).catch(()=>console.log('no over'));
+await p.waitForFunction(()=>TX("RPS.last&&RPS.last._size>0"),null,{timeout:30000}).catch(()=>{});
+console.log(map,'nf',await p.evaluate(()=>TX("RPS.last.nf")),'packed',await p.evaluate(()=>TX("RPS.last._size")));
+await p.waitForTimeout(1000);await p.click('#rpOv');await p.waitForTimeout(2500);console.log('state',await p.evaluate(()=>T.st));
+await p.evaluate(f=>TX(`RPS.v.t=${f}/20;RPS.v.play=false;RPS.v.mode='pov'`),fg);await p.waitForTimeout(800);await p.screenshot({path:`rpb_${map}_pov.png`});
+await p.evaluate(()=>TX("RPS.v.mode='follow';RPS.v.follow=1"));await p.waitForTimeout(1200);await p.screenshot({path:`rpb_${map}_boss.png`});
+await p.evaluate(()=>TX("RPS.v.mode='top'"));await p.waitForTimeout(800);await p.screenshot({path:`rpb_${map}_top.png`});
+await p.evaluate(()=>TX("RPS.v.t=0;RPS.v.play=true;RPS.v.spd=4"));await p.waitForTimeout(3000);
+await p.click('#rpBack');await p.waitForTimeout(2000);console.log('after close',await p.evaluate(()=>T.st));
+console.log('errs',JSON.stringify(errs.slice(0,10),null,1));await b.close()})();
