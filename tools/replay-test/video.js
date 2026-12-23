@@ -5,7 +5,7 @@ await p.addInitScript(()=>{localStorage.setItem('t_rg_tut','1');localStorage.set
 await p.goto('http://localhost:8769/?forceTest');try{await p.click('#dlOk',{timeout:8000})}catch(e){}await p.waitForFunction(()=>window.T&&T.mok,null,{timeout:180000});await p.waitForTimeout(1500);
 await p.evaluate(()=>TX("LBS.d=dqDay();document.querySelectorAll('.ovl:not(.hide)').forEach(e=>e.classList.add('hide'))"));
 await p.evaluate(()=>TX(`goHome();MAP='deadcity';sortie(1)`));await p.waitForFunction(()=>T.st==='play',null,{timeout:60000});
-await p.evaluate(()=>TX("P.max=P.hp=1e7"));await p.waitForTimeout(7000);await p.evaluate(()=>TX("P.hp=0;P.max=1000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000});
+await p.evaluate(()=>TX("P.max=P.hp=1e7"));await p.waitForTimeout(7000);await p.evaluate(()=>TX("P.hp=0;P.max=100000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000});
 await p.waitForFunction(()=>TX("RPS.last&&RPS.last._size>0"),null,{timeout:30000});await p.waitForTimeout(1200);
 await p.click('#rpOv');await p.waitForTimeout(2500);const tag=mob?'m':'pc';
 await p.click('#rpVd');await p.waitForTimeout(400);await p.click('#rpVdR button[data-v="1"]');await p.screenshot({path:`rpv_${tag}_panel.png`});
