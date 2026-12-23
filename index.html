@@ -1208,7 +1208,7 @@ function applyPaint(){const P=PAINT[cfg.P]||PAINT.bone;MK.paint.color.setHex(P.c
 // not released yet: only on the test site (remove from this list to release)
 /* FROST HARBOR opens by the clock: from 2026-12-11 17:00 JST production shows the map and downloads its models (decided when the page loads; a page left open past the time asks for a reload) */
 const HB_AT=Date.parse('2026-12-11T17:00:00+09:00'),HB_OPEN=Date.now()>=HB_AT;
-const WIP={gemDry:true,nest2:true,mimi:true,brief:true,edf:true,beetleModel:true,nick:true,dex2:true,gullv2Model:true,props2Model:true,oomono:true,gyro2Model:true,lockon:true,replay:true,ion2Model:true,gauss2Model:true,zeus2Model:true,cres2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Gemini: running dry stops it for a long reload (test site only while WIP.gemDry) */if(WIP.gemDry&&!window.HP_TEST){delete WP.twin.dry;delete WP.twin.rgW;delete WP.twin.cool}else WP.twin.d+='。弾を撃ち切ると4秒撃てず、連射も最初に戻る';/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
+const WIP={cardCut:true,gemDry:true,nest2:true,mimi:true,brief:true,edf:true,beetleModel:true,nick:true,dex2:true,gullv2Model:true,props2Model:true,oomono:true,gyro2Model:true,lockon:true,replay:true,ion2Model:true,gauss2Model:true,zeus2Model:true,cres2Model:true,nova2Model:true,dbl2Model:true,rex2Model:true,rapt2Model:true,ship2Model:true,account:true,alien2:true,impl:true,wp2Models:true,tar2Model:true,lanc2Model:true,char2Model:true,vang2Model:true,str2Model:true,gun2Model:true,cerb2Model:true,leg2Model:true,qk2Model:true,drag2Model:true,sl2Model:true,phan2Model:true,dfly2Model:true,fort2Model:true,jug2Model:true,hangarHome:false,B:['rapt','turr','kngt','shep','chron','surge'],W:['disc','harpoon','gauss','ion','nova','csaw','dbl','cres','zeus'],G:['rex','roll','hvt','uni'],ranModel:!HB_OPEN,harborModel:!HB_OPEN};delete WP.shield;delete WP.saw;/* Gemini: running dry stops it for a long reload (test site only while WIP.gemDry) */if(WIP.gemDry&&!window.HP_TEST){delete WP.twin.dry;delete WP.twin.rgW;delete WP.twin.cool}else WP.twin.d+='。弾を撃ち切ると4秒撃てず、連射も最初に戻る';/* Buckler and Grinder removed; saved loadouts with them fall back to the default light weapon */if(!window.HP_TEST){for(const k of WIP.B)delete BODY[k];for(const k of WIP.W)delete WP[k];for(const k of WIP.G)delete LEGS[k]}
 if(WIP.wp2Models){WP.beam.n='Seraph';WP.beam.s='Seraph'}/* Solar Lance is renamed with its new model */
 if(!(WIP.qkModel&&!window.HP_TEST))LEGS.rev.n='Quake';
 if(!(WIP.tarModel&&!window.HP_TEST))LEGS.spider.ty='5脚';if(WIP.tar2Model)LEGS.spider.ty='6脚';
@@ -9405,12 +9405,14 @@ function shReflect(dir,d){let best=null,bs=.85;for(const e of enemies){if(e.mat>
   if(!best)return;const q=d*.5*hitMul(best,'KN');gTag(best,'KN',q);best.hp-=dR(best,q);best.flash=.1;if(lancSh){lancSh.getWorldPosition(tv);bolt(tv.clone(),best.m.position.clone())}spark(best.m.position,6,10);if(best.hp<=0)kill(best)}
 /* 誘爆因子 */
 function raBoom(e){if(!U.raX||e.type==='boss'||e.boss||rnd()>=.2)return;const p=e.m.position.clone(),k_=e.lds||'';setTimeout(()=>{if(state!=='play')return;const o=DS;DS=k_;BLV=2;aoe(p,4,15000,null);BLV=1;DS=o;explode(p,1.6)},80)}
+/* 2026-12-23 card cut (test site only while WIP.cardCut): weapon-only magazine cards go into 大容量弾倉, and the cards the user rated down are no longer drawn */
+const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR'];
 const UP=[
  {id:'armor',n:'強化装甲',d:'最大HP+15%（増えた分だけHPも回復）',tag:'共通',f:()=>{const o=P.max;P.max*=UA('armor',.15);P.hp=Math.min(P.max,P.hp+(P.max-o))},max:3},
  {id:'servo',n:'駆動モジュール',d:'移動速度+12%',tag:'共通',f:()=>{U.spd*=UA('servo',.12)},max:3},
  {id:'cool',n:'冷却モジュール',d:'全アビリティのリキャスト-15%',tag:'共通',f:()=>{U.cd*=UD('cool',.15)},max:3},
  {id:'reload',n:'リロードモジュール',d:'リロード・燃料補給の時間-20%',tag:'共通',ok:()=>arms.some(a=>a.W.kind==='gun'||a.W.kind==='tesla'||a.W.kind==='flame'),f:()=>{U.rl*=UD('reload',.2)},max:3},
- {id:'mag',n:'大容量弾倉',d:'全武器の装弾数・燃料+25%',tag:'共通',ok:()=>arms.some(a=>a.W.kind==='gun'||a.W.kind==='tesla'||a.W.kind==='flame'),f:()=>{U.mag*=UA('mag',.25);arms.forEach(a=>{if((a.W.kind==='gun'||a.W.kind==='tesla')&&a.W.mag)a.ammo=magOf(a)})},max:2},
+ {id:'mag',n:'大容量弾倉',d:CARD_CUT?'全武器の装弾数・燃料・照射時間+25%':'全武器の装弾数・燃料+25%',tag:'共通',ok:()=>arms.some(a=>a.W.kind==='gun'||a.W.kind==='tesla'||a.W.kind==='flame'||CARD_CUT&&(a.W.kind==='laser'||a.W.kind==='beam')),f:()=>{const k=UA('mag',.25);U.mag*=k;/* the weapon-only magazine cards were folded into this one (CARD_CUT): Smelter's beam time and Solar Lance's beam time grow too */if(CARD_CUT){U.lH=(U.lH||1)*k;U.bL*=k}arms.forEach(a=>{if((a.W.kind==='gun'||a.W.kind==='tesla')&&a.W.mag)a.ammo=magOf(a)})},max:2},
  {id:'pw',n:'パワーセル',d:'全武器の威力+10%',tag:'共通',f:()=>{U.pw=(U.pw||1)*UA('pw',.1)},max:3},
  {id:'plate',n:'複合装甲',d:'受けるダメージ-12%',tag:'共通',f:()=>{U.taken*=UD('plate',.12)},max:2},
  {id:'gH',n:'速熱バレル',d:'ヒートドライブがたまる速さ+60%',tag:'ガトリング',ok:()=>has('gat')||has('mini'),f:()=>{U.gH*=UD('gH',.375)},max:2},
@@ -9560,6 +9562,7 @@ const UP=[
  {id:'rep',n:'修復ドローン増強',d:'ウェーブクリア・ボス撃破時の修復ドローンの回復量+50%',tag:'レア',rare:1,f:()=>{U.rep=1},max:1},
  {id:'shk',n:'衝撃緩衝装置',d:'1回で最大HPの8%を超えるダメージは、超えた分が半分になる',tag:'レア',rare:1,f:()=>{U.shk=1},max:1},
 ];
+if(CARD_CUT)for(const u of UP)if(CARD_OUT.includes(u.id)){u.ok=()=>false;u.cut=1}
 const magOf=a=>a.W.zeus?1:Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
 const anchOn=()=>cfg.G==='spider'&&P.anc===2;const odOn=()=>(U.od&&P.hp<P.max*.3)||anchOn();
 const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>legFp()*(U.cmS&&(P.kmh||0)<2?1.2:1)*(odOn()?1.3:1)*(ovOn()?(U.ovF?1.6:1.4):1)*(P.amb>0?1.5:1)*(U.dfF&&cfg.G==='drone'&&AB.leg.act>0?1.15:1)*(U.lnR&&now<(P.rvg||0)?1.2:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?(U.ovF?1.7:1.5):1)*(U.unfF&&cfg.A==='deploy'&&AB.body.act>0?1.2:1)*(U.ancF&&anchOn()?1.2:1);
