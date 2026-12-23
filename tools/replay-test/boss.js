@@ -11,7 +11,7 @@ await p.waitForFunction(()=>T.st==='intro',null,{timeout:30000}).catch(()=>conso
 await p.waitForFunction(()=>T.st==='play',null,{timeout:60000}).catch(()=>console.log('no play'));
 for(let i=0;i<5;i++){await p.waitForTimeout(2500);await p.evaluate(()=>TX("P.hp=P.max=1e7"))}
 await p.screenshot({path:`rpb_${map}_game.png`});const fg=await p.evaluate(()=>TX('RPS.rec.f'));
-await p.evaluate(()=>TX("P.hp=0;P.max=1000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000}).catch(()=>console.log('no over'));
+await p.evaluate(()=>TX("P.hp=0;P.max=100000;"));await p.waitForFunction(()=>T.st==='over',null,{timeout:30000}).catch(()=>console.log('no over'));
 await p.waitForFunction(()=>TX("RPS.last&&RPS.last._size>0"),null,{timeout:30000}).catch(()=>{});
 console.log(map,'nf',await p.evaluate(()=>TX("RPS.last.nf")),'packed',await p.evaluate(()=>TX("RPS.last._size")));
 await p.waitForTimeout(1000);await p.click('#rpOv');await p.waitForTimeout(2500);console.log('state',await p.evaluate(()=>T.st));
