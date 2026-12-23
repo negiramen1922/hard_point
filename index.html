@@ -7419,7 +7419,7 @@ function bossStunCancel(e){if(e.kind==='colossus')return;const nm=eName(e);for(c
   for(let i=enemies.length-1;i>=0;i--){const o=enemies[i];if(o.type==='gmsl'){explode(o.m.position.clone(),2.5);dropWarn(o.warn);o.warn=null;scene.remove(o.m);enemies.splice(i,1);if(lockT===o)lockT=null}
     else if(o.type==='tentacle'&&o.par===e&&o.ts!=='back'&&!(o.hp<=0)){dropFx(o.wl);o.wl=null;o.ts='back';o.tt=0}}}
 function bossDown(){for(const e of enemies)if(e.type==='boss'&&e.chOn&&e.kind!=='colossus')return e;return null}
-function clearField(){for(const e of enemies)stunStarsOff(e);flingClear();swarmClear();brkClear();MKC.n=0;NAP.length=0;GCH.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);for(const D of CN_DIE)D.sm.dispose();CN_DIE.length=0;CN_ON=0;RKS.length=0;megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;LKM=null;lkHud();for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
+function clearField(){for(const e of enemies)stunStarsOff(e);flingClear();swarmClear();brkClear();MKC.n=0;NAP.length=0;GCH.length=0;KNOCK.length=0;for(const f of REPF)for(const m of[f.dm,f.wm,f.dk]){scene.remove(m);m.material.dispose()}REPF.length=0;DCQ=null;swfClear();if(SINK.D||SINK.on){SINK.D=0;groundSink()}if(RPD){scene.remove(RPD.g);scene.remove(RPD.ring);RPD=null}clearSupply();clearScraps();clearHaz();for(const o of orbs){for(const m of[o.g,o.bo,o.bc])scene.remove(m);dropWarn(o.w)}orbs.length=0;for(const q of shells)scene.remove(q.m);shells.length=0;while(bossFx.length)dropFx(bossFx[0]);for(const D of CN_DIE)D.sm.dispose();CN_DIE.length=0;CN_ON=0;RKS.length=0;megaLoop(false);while(warns.length)dropWarn(warns[0]);for(const q of portals){scene.remove(q.g);if(q.pl)scene.remove(q.pl)}portals.length=0;for(const e of enemies){dropOwned(e,0);stunStarsOff(e);scene.remove(e.m);e.mt.dispose()}enemies=[];for(const d of dying)scene.remove(d.e.m);dying=[];toSpawn=[];lockT=null;LKM=null;lkHud();for(const d of debris)d.m.visible=false;for(const d of drops)scene.remove(d.m);drops.length=0;for(const b of bullets){b.on=false;b.m.visible=false}for(const b of eb){b.on=false;b.m.visible=false}for(const m of missiles){m.on=false;m.lk=0;m.m.visible=false}locks.length=0}
 // ===== チュートリアル（訓練施設 → 格納庫） =====
 let TUT=null,GT=null,TEST=null,TRY=null;/* TRY: the real loadout (JSON) while a not-owned part is being tried in the test range */
 function tryEnd(){if(!TRY)return;const T=JSON.parse(TRY);TRY=null;/* only the parts still not owned go back to what was mounted before */
@@ -9765,13 +9765,30 @@ function slamRingTick(){const on=!!(cfg.G==='rev'&&P.jmp&&(state==='play'||state
   u.fm.color.setHex(hot?0xff3018:0xff7a2a);u.rm.color.setHex(hot?0xff4a2a:0xffa050);u.fm.opacity=(hot?.22:.1)+pl*.06;u.rm.opacity=(hot?.95:.6)+pl*.2;
   const h=Math.max(0,P.y-fl);u.r2.scale.setScalar(1+Math.min(6,h*.35))}
 /* Aegis: when the barrier breaks (and, with the card, once at half) it bursts: 300 x level within 9 (22 m), knocking enemies back, with a blue ring */
-function barShock(){const c=new V(P.pos.x,0,P.pos.z),R=9,D=30000*abLB()*(U.bsF?2:1)+(U.aeS?(P.bhA||0)*1.5:0);if(U.aeS)P.bhA=0;banner('反発フィールド');
+/* Aegis repulse field: the barrier bursts outward as a blue dome and a shockwave that sweeps the ground, shoving every enemy in reach away.
+   Enemies are pushed by a velocity over a short time (KNOCK), kept out of buildings as they slide, not moved in one jump (that looked like a warp) */
+const KNOCK=[],REPF=[];
+function barShock(){const c=new V(P.pos.x,0,P.pos.z),R=14,D=30000*abLB()*(U.bsF?2:1)+(U.aeS?(P.bhA||0)*1.5:0);if(U.aeS)P.bhA=0;
   for(const e of enemies.slice()){if(e.mat>0)continue;const dx=e.m.position.x-c.x,dz=e.m.position.z-c.z,d=Math.hypot(dx,dz);if(d>R+e.r)continue;
-    e.hp-=dR(e,D*(1-.4*d/(R+e.r))*hitMul(e));e.flash=.12;if(e.type!=='boss'){const k=(1-d/(R+e.r))*6/(d||1);e.m.position.x+=dx*k;e.m.position.z+=dz*k;e.cd=Math.max(e.cd||0,.6)}if(e.hp<=0)kill(e)}
-  propsAoe(c,R,D);shake=Math.max(shake,.7);
-  for(let q=0;q<3;q++){const g=rings[rgi++%rings.length];g.m.position.set(c.x,.1+q*.05,c.z);g.t=q*.08;g.s=.9-q*.15;g.mt.color.setHex(q?0x9fe6ff:0x4fb6ff);g.m.visible=true}
-  for(let k=0;k<24;k++){const a=k/24*TAU;spark(tv.set(c.x+Math.cos(a)*3,P.y+1.5,c.z+Math.sin(a)*3),1,12)}
+    e.hp-=dR(e,D*(1-.4*d/(R+e.r))*hitMul(e));e.flash=.12;if(e.type!=='boss'){/* the nearer, the harder: up to about 25 m; big ones move less */const L=(4+8*(1-d/(R+e.r)))*Math.min(1,3/Math.max(1,e.r)),ux=d>.01?dx/d:Math.cos(rnd()*TAU),uz=d>.01?dz/d:Math.sin(rnd()*TAU);
+      let q=KNOCK.find(o=>o.e===e);if(!q){q={e};KNOCK.push(q)}q.vx=ux*L*4;q.vz=uz*L*4;q.t=.45;q.px=null;e.cd=Math.max(e.cd||0,.9)}if(e.hp<=0)kill(e)}
+  propsAoe(c,R,D);shake=Math.max(shake,1.1);
+  /* the dome: a bright blue shell that swells out to the edge of the field and fades */
+  if(!REPF.g){const g=new THREE.SphereGeometry(1,32,12,0,TAU,0,Math.PI/2);REPF.g=g;REPF.dg=new THREE.CircleGeometry(1,48)}
+  const dm=new THREE.Mesh(REPF.g,new THREE.MeshBasicMaterial({color:0x5fc8ff,transparent:true,opacity:.6,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));
+  const wm=new THREE.Mesh(REPF.g,new THREE.MeshBasicMaterial({color:0xcff4ff,transparent:true,opacity:.5,wireframe:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  const dk=new THREE.Mesh(REPF.dg,new THREE.MeshBasicMaterial({color:0x2f9cff,transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));dk.rotation.x=-Math.PI/2;
+  for(const m of[dm,wm,dk]){m.position.set(c.x,m===dk?.12:0,c.z);m.scale.setScalar(.1);scene.add(m)}REPF.push({dm,wm,dk,t:0,R});
+  for(let q=0;q<3;q++){const g=rings[rgi++%rings.length];g.m.position.set(c.x,.1+q*.05,c.z);g.t=q*.1;g.s=R/10*(1.05-q*.15);g.mt.color.setHex(q?0x9fe6ff:0x4fb6ff);g.m.visible=true}
+  for(let k=0;k<36;k++){const a=k/36*TAU;spark(tv.set(c.x+Math.cos(a)*3,P.y+1.5,c.z+Math.sin(a)*3),1,22)}
+  for(let k=0;k<14;k++){const a=k/14*TAU+rnd()*.3,r=R*(.55+rnd()*.4);puff(tv.set(c.x+Math.cos(a)*r,.6,c.z+Math.sin(a)*r),2.2+rnd(),0x8a8070,1.2)}
   SFX.boom(3,c);play('bdown',{v:1,rate:.7})}
+function knockTick(dt){
+  for(let i=KNOCK.length-1;i>=0;i--){const q=KNOCK[i],e=q.e;q.t-=dt;if(q.t<=0||!enemies.includes(e)){KNOCK.splice(i,1);continue}const k=q.t/.45,p=e.m.position;/* while it is being thrown it cannot walk: undo the step its own AI took since last frame */if(q.px!=null){p.x=q.px;p.z=q.pz}
+    p.x+=q.vx*k*dt*2;p.z+=q.vz*k*dt*2;pushOut(p,Math.max(.6,e.r*.8),0);const rr=Math.hypot(p.x,p.z);if(rr>ARENA-3){p.x*=(ARENA-3)/rr;p.z*=(ARENA-3)/rr}q.px=p.x;q.pz=p.z;if(rnd()<dt*20)puff(tv.set(p.x,.4,p.z),1+e.r*.3,0x8a8070,.4)}
+  for(let i=REPF.length-1;i>=0;i--){const f=REPF[i];f.t+=dt;const k=Math.min(1,f.t/.35),o=1-Math.min(1,f.t/.8),s=f.R*(1-(1-k)*(1-k));
+    f.dm.scale.set(s,s*.55,s);f.wm.scale.set(s*1.01,s*.56,s*1.01);f.dk.scale.setScalar(s);f.dm.material.opacity=.6*o;f.wm.material.opacity=.5*o;f.dk.material.opacity=.45*o;
+    if(f.t>=.8){for(const m of[f.dm,f.wm,f.dk]){scene.remove(m);m.material.dispose()}REPF.splice(i,1)}}}
 function slamImpact(fl,k){k=k||1;P.slI=now+.6;const c=new V(P.pos.x,fl,P.pos.z),R=SLAM_R*(1+.35*(U.slR||0)),D=42000*k*(1+.4*(U.stomp||0))*abLG();
   for(const e of enemies.slice()){if(e.mat>0)continue;const dx=e.m.position.x-c.x,dz=e.m.position.z-c.z,d=Math.hypot(dx,dz);if(d>R+e.r||e.m.position.y>fl+R)continue;
     e.hp-=dR(e,D*(1-.55*d/(R+e.r))*hitMul(e));e.flash=.12;if(e.type!=='boss'){const k=(1-d/(R+e.r))*5.5/(d||1);e.m.position.x+=dx*k;e.m.position.z+=dz*k;e.cd=Math.max(e.cd||0,1);e.pj=0}if(e.hp<=0)kill(e)}
@@ -10364,7 +10381,7 @@ function updateArms(dt,tgt){
 let TKF=0;function update(dt){TKF++;
   const L=LEGS[cfg.G],B=BODY[cfg.B];
   for(const k of['leg','body']){if(AB[k].act<=0&&!(k==='leg'&&P.jmp))AB[k].cd=Math.max(0,AB[k].cd-dt);AB[k].act=Math.max(0,AB[k].act-dt/(1+(IMPT.abT||0)))}
-  bodyTick(dt);mmTick(dt);fpTick(dt);fbTick(dt);burnTick(dt);napTick(dt);gchTick(dt);slamRingTick();lockTick(dt);
+  bodyTick(dt);mmTick(dt);fpTick(dt);fbTick(dt);burnTick(dt);napTick(dt);gchTick(dt);knockTick(dt);slamRingTick();lockTick(dt);
   if(AB.leg.ch===0&&AB.leg.cd<=0&&AB.leg.act<=0)AB.leg.ch=legStock();
   if(kd('turnL'))camYaw+=dt*2.2;if(kd('turnR'))camYaw-=dt*2.2;
   fw.set(Math.sin(camYaw),0,Math.cos(camYaw));rt.set(-Math.cos(camYaw),0,Math.sin(camYaw));
