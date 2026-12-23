@@ -65,6 +65,7 @@
 - ゲーム性：サーモンラン（`docs/salmon-run-analysis.md`。オオモノの HP の比べは `docs/oomono-hp-balance.md`）、地球防衛軍（`docs/edf-analysis.md`）
 - 演出：アーマード・コア、War Robots、Mech Arena（メカリーナ）、Battle of Titans、Armor Attack（`docs/presentation-refs-analysis.md`）
 - 武器と強化カードの設計の考え方（ユーザーの評価とコメント）：`docs/card-eval-weapons.md`。武器・カードを作る・直す前に読む
+- 強化カードの一覧・いまの状態（消す予定・テスト版だけ）・評価表のURL：`docs/cards.md`。カードを足す・消す・直したらここも直す
 - 仕組みを分解して借りる。名前・見た目・敵のデザインはまねしない（「〇〇みたいなゲーム」で終わらせない）
 
 ## 確認
