@@ -61,3 +61,10 @@ def no_heat():
     for n,k in C:
         d=gem(0,0,dump=True,**k);b=best(**k)
         print(f"{n:34s} 撃ち切り {d[0]:6.0f} 隙{k['dry']:.0f}秒 | 止めて装填 {b[0][0]:6.0f} (弾{b[1]}まで装填・{b[2]}で止める) 最長の隙{b[0][2]:.1f}秒",flush=True)
+def no_heat_dry():
+    """ヒートドライブなし・撃ち切ったときのリロードを長くして、止めて装填するほうを得にする"""
+    for r,mag,acc,cap in ((4.5,60,10,20),(4.5,60,20,25),(4.5,50,20,25),(4.5,40,20,25)):
+        for dry in (5.5,6.5):
+            k=dict(mag=mag,dry=dry,ld0=5,acc=acc,cap=cap,rgW=.3,r0=r,r1=r)
+            d=gem(0,0,dump=True,**k);b=best(**k)
+            print(f"連射{r} 弾{mag} 装填5→最大{cap}（毎秒+{acc}） 空撃ち{dry}秒: 撃ち切り {d[0]:6.0f} | 止めて装填 {b[0][0]:6.0f}（弾{b[1]}まで装填・{b[2]}で止める）差 {b[0][0]/d[0]*100-100:+.0f}% 最長の隙{b[0][2]:.1f}秒",flush=True)

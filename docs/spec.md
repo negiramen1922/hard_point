@@ -509,6 +509,7 @@ python3 -m http.server 8000
 | 2026-12-23 | ミミの `#toast.mi` を右上へ（right 96px・top max(76px,15%)、幅 min(380px,40vw)）。`e.nok`（`OO_KILL` に入れる所・`bossCrushSeg`）の撃破はコア・スコア・`multiKill`・`cardKill`・`dexAdd` なし。テスト版だけ `ghostSweep`（`m.userData.wasE` の付いた体で `enemies`/`FLG`/`dying` にないものを3回続けて見つけたら外す・mat 4秒超／HP0 の残りを直す。デバッグ表示に 残骸・異常） |
 | 2026-12-24 | 武器の調整（`docs/weapon-sim.md` のシミュレーションから）：`WP.gat`・`WP.mini` に `rng:80`（最大射程200m）、`WP.cannon.aoe` 6→9。Trident・Volley を一斉発射に：`WP` に `salN`（1マガジンを何回に分けて撃つか）・`si`（一斉発射の中の間隔）・`sgap`（次の一斉発射まで）を足し、`updateArms` で押すと `a.sal` 発を続けて撃つ（速射ラックのカードは `si`・`sgap` を縮める）。Trident：14発×3回・`aoe` 3→4.5・`rl` 6.5→12。Volley：8発一斉・`spread` .02→.035（Trident と同じく全方向にばらける）・`aoe` 4.2→6・`rl` 5→6.5 |
 | 2026-12-24 | Strider の Thruster（`LEGS.bip.ab.cd`）4→6秒。強化カードの整理（テスト版の `WIP.cardCut`・`CARD_OUT`）と数値の見直しは `docs/card-eval-others.md` 5〜7章 |
+| 2026-12-24 | Trident の `rl` 12→6、Volley の `rl` 6.5→5（ユーザーの指示）。Hammerhead・Breacher の `rng` 80・70→60（最大射程 150m） |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
@@ -617,11 +618,11 @@ python3 -m http.server 8000
 | <img src="spec/img/w_beam.jpg" width="240"> | **Seraph**（`beam`） | ビーム | 重 | 20 | EN | 威力/秒 42000、チャージ 1.5秒、照射 2.6秒、待ち 2.4秒 | 本番 | 200 スクラップ |
 | <img src="spec/img/w_melt.jpg" width="240"> | **Smelter**（`melt`） | ビーム | 重 | 17 | EN | 威力/秒 12000、射程 200m、過熱まで 12秒 | 本番 | 200 スクラップ |
 | <img src="spec/img/w_twin.jpg" width="240"> | **Gemini**（`twin`） | アサルト | 重 | 20 | HE | 威力 6800、連射 3.2/秒、最大連射 5.5/秒、装弾 40、リロード 2.6秒、爆発半径 2.4m、射程 150m、弾速 95、ばらつき 0.016、過熱まで 4秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_burst.jpg" width="240"> | **Hammerhead**（`burst`） | 近距離 | 重 | 21 | AP | 威力 1650、散弾 9粒、3連バースト、連射 0.95/秒、装弾 18、リロード 2.9秒、射程 80m、弾速 110、ばらつき 0.075、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_pod.jpg" width="240"> | **Trident**（`pod`） | ミサイル | 重 | 23 | HE | 威力 8000、連射 5/秒、装弾 42、リロード 12秒、爆発半径 4.5m、射程 100m、ばらつき 0.035 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_burst.jpg" width="240"> | **Hammerhead**（`burst`） | 近距離 | 重 | 21 | AP | 威力 1650、散弾 9粒、3連バースト、連射 0.95/秒、装弾 18、リロード 2.9秒、射程 60m、弾速 110、ばらつき 0.075、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_pod.jpg" width="240"> | **Trident**（`pod`） | ミサイル | 重 | 23 | HE | 威力 8000、連射 5/秒、装弾 42、リロード 6秒、爆発半径 4.5m、射程 100m、ばらつき 0.035 | 本番 | 200 スクラップ |
 | <img src="spec/img/w_dbl.jpg" width="240"> | **Talon**（`dbl`） | 近距離 | 軽 | 8 | AP | 威力 1800、散弾 9粒、2連バースト、連射 2/秒、装弾 2、リロード 1.4秒、射程 60m、弾速 110、ばらつき 0.095、距離減衰 30/80/0.5 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_shot.jpg" width="240"> | **Breacher**（`shot`） | 近距離 | 軽 | 9 | AP | 威力 2300、散弾 8粒、連射 1.7/秒、装弾 6、リロード 1.9秒、射程 70m、弾速 110、ばらつき 0.085、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_rkt.jpg" width="240"> | **Volley**（`rkt`） | ミサイル | 軽 | 9 | HE | 威力 13000、連射 4/秒、装弾 8、リロード 6.5秒、爆発半径 6m、ばらつき 0.035 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_shot.jpg" width="240"> | **Breacher**（`shot`） | 近距離 | 軽 | 9 | AP | 威力 2300、散弾 8粒、連射 1.7/秒、装弾 6、リロード 1.9秒、射程 60m、弾速 110、ばらつき 0.085、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_rkt.jpg" width="240"> | **Volley**（`rkt`） | ミサイル | 軽 | 9 | HE | 威力 13000、連射 4/秒、装弾 8、リロード 5秒、爆発半径 6m、ばらつき 0.035 | 本番 | 200 スクラップ |
 | <img src="spec/img/w_mini.jpg" width="240"> | **Squall**（`mini`） | アサルト | 軽 | 8 | AP | 威力 660、連射 14/秒、最大連射 36/秒、装弾 300、リロード 3.5秒、射程 80m、弾速 120、ばらつき 0.065、過熱まで 3秒、距離減衰 40/100/0.6 | 本番 | 最初から |
 | <img src="spec/img/w_msl.jpg" width="240"> | **Swarm**（`msl`） | 誘導 | 軽 | 9 | HE | 威力 6400、連射 4/秒、装弾 12、リロード 6秒 | 本番 | 最初から |
 | <img src="spec/img/w_gauss.jpg" width="240"> | **Gauss**（`gauss`） | ビーム | 軽 | 11 | EN | 威力 12000、連射 1/秒、装弾 6、リロード 2.4秒、爆発半径 2m、射程 150m、弾速 320、ばらつき 0.003 | テスト版だけ | 200 スクラップ |
