@@ -2,19 +2,19 @@ import math,random,json
 M=2.5  # display m per internal unit
 # weapon defs (internal units). kind: gat, gun, beam, laser, flame, tesla, zeus, harpoon, msl, disc, gauss, gem
 W={
- 'Tempest':dict(c='重',k='gat',r0=14,r1=40,heatT=4.5,spin=.9,dmg=990,mag=480,rl=4.5,rng=120,fo=(40,100,.6),spread=.055,hw=.9),
+ 'Tempest':dict(c='重',k='gat',r0=14,r1=40,heatT=4.5,spin=.9,dmg=990,mag=480,rl=4.5,rng=80,fo=(40,100,.6),spread=.055,hw=.9),
  'Gemini':dict(c='重',k='gem',dmg=6800,mag=40,r0=3.2,r1=5.5,heatT=4,cool=5,dry=4,regen=.2,rgW=.4,rng=150,aoe=2.4,sp=.6,H=0,L=0,spread=.016),
- 'Behemoth':dict(c='重',k='gun',rate=.85,dmg=27000,mag=6,rl=2.8,rng=119,aoe=6,sp=.6,spread=.004),
+ 'Behemoth':dict(c='重',k='gun',rate=.85,dmg=27000,mag=6,rl=2.8,rng=119,aoe=9,sp=.6,spread=.004),
  'Solar Lance':dict(c='重',k='beam',charge=1.5,dps=42000,maxT=2.6,cd=2.4,rng=100),
  'Smelter':dict(c='重',k='laser',dps=12000,heatT=12,cool=2.6,rng=200),
  'Hammerhead':dict(c='重',k='gun',rate=.95,burst=3,bi=.1,pel=9,dmg=1650,mag=18,rl=2.9,rng=80,fo=(40,100,.6),spread=.075),
- 'Trident':dict(c='重',k='gun',rate=5,dmg=8000,mag=42,rl=6.5,rng=100,aoe=3,sp=.7,spread=.035,yfull=1),
+ 'Trident':dict(c='重',k='gun',rate=1/1.2,burst=14,bi=.035,dmg=8000,mag=42,rl=12,rng=100,aoe=4.5,sp=.7,spread=.035,yfull=1),
  'Gungnir':dict(c='重',k='harpoon',dmg=22000,back=.6,cyc=.96,rng=20,test=1),
  'Nova':dict(c='重',k='gat',r0=4,r1=8,heatT=4,spin=.7,dmg=4500,mag=80,rl=4.6,rng=120,aoe=.8,sp=.6,test=1,spread=.03,hw=.7),
  'Zeus':dict(c='重',k='zeus',dmg=80000,rl=5,rng=80,chain=7,jump=8,test=1),
- 'Squall':dict(c='軽',k='gat',r0=14,r1=36,heatT=3,spin=.35,dmg=660,mag=300,rl=3.5,rng=120,fo=(40,100,.6),spread=.065,hw=.9),
+ 'Squall':dict(c='軽',k='gat',r0=14,r1=36,heatT=3,spin=.35,dmg=660,mag=300,rl=3.5,rng=80,fo=(40,100,.6),spread=.065,hw=.9),
  'Breacher':dict(c='軽',k='gun',rate=1.7,pel=8,dmg=2300,mag=6,rl=1.9,rng=70,fo=(40,100,.6),spread=.085),
- 'Volley':dict(c='軽',k='gun',rate=4,dmg=13000,mag=8,rl=5,rng=220,aoe=4.2,sp=.7),
+ 'Volley':dict(c='軽',k='gun',rate=1,burst=8,bi=.06,dmg=13000,mag=8,rl=6.5,rng=220,aoe=6,sp=.7,spread=.035,yfull=1),
  'Swarm':dict(c='軽',k='msl',dmg=6400,mag=12,salvo=.9,rl=6,rng=48),
  'Arc Chain':dict(c='軽',k='tesla',dmg=2000,cd=.1,mag=80,rl=2.6,rng=30,chain=3,jump=4),
  'Inferno':dict(c='軽',k='flame',dps=19000,fuelT=8,rl=2.4,burn=4500,burnT=3,rng=80,rate=16),
@@ -24,10 +24,8 @@ W={
  'Gauss':dict(c='軽',k='gauss',dmg=72000,chg=4.5,mag=6,rl=2.4,rng=150,aoe=9.5,sp=.6,test=1,spread=.003),
  'Ricochet':dict(c='軽',k='disc',rate=.9,dmg=20000,mag=6,rl=2.6,rng=80,bn=2,jump=8,test=1),
 }
-P={ # proposals
- 'Gemini':dict(dry=5,regen=.08,rgW=.25,H=32,L=1),
- 'Behemoth':dict(dmg=34000),'Solar Lance':dict(dps=52500),'Zeus':dict(rl=4),'Smelter':dict(dps=15000),
- 'Volley':dict(rl=4.5),'Ricochet':dict(dmg=23000),'Swarm':dict(rl=4.8),'Tempest':dict(rng=80),'Squall':dict(rng=80),
+P={ # proposals not in the game yet (2026-12-24: Tempest/Squall 200m, Behemoth aoe 9, Trident/Volley salvo are in the game now)
+ 'Solar Lance':dict(dps=52500),'Zeus':dict(rl=4),'Ricochet':dict(dmg=23000),
 }
 class E:
   def __init__(s,x,z,hp,r=2.7):s.x=x;s.z=z;s.hp=hp;s.max=hp;s.r=r;s.burn=0;s.heat=0

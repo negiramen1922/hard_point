@@ -52,3 +52,12 @@ def keep_heat():
                 ('弾40 加速10→20 空撃ち5秒',dict(mag=40,dry=5,ld0=5,acc=10,cap=20,rgW=.3))]:
         d=gem(0,0,dump=True,**k);b=best(**k)
         print(f"{n:30s} 撃ち切り {d[0]:6.0f} | 止めて装填 {b[0][0]:6.0f} (弾{b[1]}まで装填・{b[2]}で止める) 撃っている時間{b[0][1]*100:3.0f}% 最長の隙{b[0][2]:.1f}秒",flush=True)
+def no_heat():
+    """ヒートドライブ（撃ち続けると連射が上がる）をなくし、連射を一定にする案"""
+    C=[]
+    for r in (4.5,5.0):
+        for mag,acc,cap,dry in ((60,10,20,4),(60,10,20,5),(60,5,15,4),(60,20,25,4),(50,10,20,4)):
+            C.append((f'連射{r}発/秒 弾{mag} 加速{acc}→上限{cap} 空撃ち{dry}秒',dict(mag=mag,dry=dry,ld0=5,acc=acc,cap=cap,rgW=.3,r0=r,r1=r)))
+    for n,k in C:
+        d=gem(0,0,dump=True,**k);b=best(**k)
+        print(f"{n:34s} 撃ち切り {d[0]:6.0f} 隙{k['dry']:.0f}秒 | 止めて装填 {b[0][0]:6.0f} (弾{b[1]}まで装填・{b[2]}で止める) 最長の隙{b[0][2]:.1f}秒",flush=True)
