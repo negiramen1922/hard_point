@@ -9492,7 +9492,7 @@ const UP=[
  {id:'tkA',n:'衝撃吸収装甲',d:'Tackle中、受けるダメージ-30%',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tkA=1},max:1},
  {id:'anc',n:'深層アンカー',d:'Anchor中の被ダメージをさらに-15%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.anc=(U.anc||0)+1},max:3},
  {id:'ancF',n:'砲台モード',d:'Anchor中、連射+20%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.ancF=1},max:1},
- {id:'gal',n:'強化蹄鉄',d:'Gallopの持続+1.5秒・蹴散らし威力2倍',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:2},
+ {id:'gal',n:'強化蹄鉄',d:'Gallopの持続+1.5秒・ぶつかった敵へのダメージ+50%',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:4},
  {id:'galS',n:'スタンホーフ',d:'Gallopでぶつかった敵が2秒ひるむ（攻撃が止まる。ボスは除く）',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.galS=1},max:1},
  {id:'bpW',n:'ブラストスラスター',d:'Thrusterを吹かした瞬間、まわり8mの敵に衝撃波のダメージ',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.bpW=(U.bpW||0)+1},max:2},
  {id:'bpC',n:'カウンターブースト',d:'Thrusterを使ってから2秒、威力+20%',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.bpC=1},max:1},
@@ -10752,7 +10752,7 @@ let TKF=0;function update(dt){TKF++;
     else{const alive=enemies.length-SAC.length+portals.reduce((a,q)=>a+q.types.length,0);if(BETA&&!arenaBoss?betaGate(alive):WCD()?(sqLast===0?sqT>=20:sqT>=30||sqT>=8&&edfAwake()<=3):sqLast===0||alive<=Math.max(2,Math.floor(sqLast*.35))||sqT>=24){spawnSquad();spawnT=BETA&&!arenaBoss&&BETA.f0<30?.4:5}}}
   if((cfg.G==='tank'||cfg.G==='horse')&&AB.leg.act>0)for(const pr of props)if(pr.alive&&Math.abs(P.pos.x-pr.x)<pr.hw+2.4&&Math.abs(P.pos.z-pr.z)<pr.hd+2.4)hitProp(pr,999900);
   if((cfg.G==='tank'||cfg.G==='horse')&&AB.leg.act>0){P.tk=P.tk||new Map();for(const e of enemies.slice()){if(e.mat>0||e.hid)continue;const dx=e.m.position.x-P.pos.x,dz=e.m.position.z-P.pos.z,dd=Math.hypot(dx,dz);
-      if(dd<e.r+2.2&&now-(P.tk.get(e)||-9)>.6){P.tk.set(e,now);const dmg=(e.type==='boss'?42000:26000)*(U.tackle?2:1)*(U.gal&&cfg.G==='horse'?2:1)/* 強化蹄鉄: the trample hit doubles (it was only lengthening the gallop) */*abLG();e.hp-=dR(e,dmg,'dv');e.flash=.15;tv.copy(e.m.position);explode(tv.clone().setY(1.5),.9);SFX.clank(true);shake=Math.max(shake,.6);
+      if(dd<e.r+2.2&&now-(P.tk.get(e)||-9)>.6){P.tk.set(e,now);const dmg=(e.type==='boss'?42000:26000)*(U.tackle?2:1)*(cfg.G==='horse'?1+.5*(U.gal||0):1)/* 強化蹄鉄: +50% trample damage per card */*abLG();e.hp-=dR(e,dmg,'dv');e.flash=.15;tv.copy(e.m.position);explode(tv.clone().setY(1.5),.9);SFX.clank(true);shake=Math.max(shake,.6);
         if(e.type!=='boss'){e.m.position.x+=dx/dd*5;e.m.position.z+=dz/dd*5;/* Centaur card: kicked enemies are dazed for 2 s (bosses never) */if(U.galS&&cfg.G==='horse'){e.gst=2;e.gsp=e.m.position.clone();e.mA=0}}else{P.vel.multiplyScalar(-.4)}if(e.hp<=0)kill(e)}}}
   for(let i=dying.length-1;i>=0;i--){const d=dying[i],e=d.e,p=e.m.position;d.t+=dt;d.next-=dt;
     /* a boss bursts in its own fluid (green for creatures, orange-brown oil for machines), not orange fire */if(d.t<2.8){if(d.next<=0){d.next=.13+rnd()*.12;explode(tv.set(p.x+(rnd()-.5)*8,p.y+(rnd()-.3)*4,p.z+(rnd()-.5)*8).clone(),.9+rnd()*1.1,false,FLUID(e))}
