@@ -8,7 +8,7 @@ W={
  'Solar Lance':dict(c='重',k='beam',charge=1.5,dps=42000,maxT=2.6,cd=2.4,rng=100),
  'Smelter':dict(c='重',k='laser',dps=12000,heatT=12,cool=2.6,rng=200),
  'Hammerhead':dict(c='重',k='gun',rate=.95,burst=3,bi=.1,pel=9,dmg=1650,mag=18,rl=2.9,rng=60,fo=(40,100,.6),spread=.075),
- 'Trident':dict(c='重',k='gun',rate=1/1.2,burst=14,bi=.035,dmg=8000,mag=42,rl=6,rng=100,aoe=4.5,sp=.7,spread=.035,yfull=1),
+ 'Trident':dict(c='重',k='gun',rate=1/1.2,burst=14,bi=.035,dmg=5000,mag=42,rl=6,rng=100,aoe=4.5,sp=.7,spread=.035,yfull=1),
  'Gungnir':dict(c='重',k='harpoon',dmg=22000,back=.6,cyc=.96,rng=20,test=1),
  'Nova':dict(c='重',k='gat',r0=4,r1=8,heatT=4,spin=.7,dmg=4500,mag=80,rl=4.6,rng=120,aoe=.8,sp=.6,test=1,spread=.03,hw=.7),
  'Zeus':dict(c='重',k='zeus',dmg=80000,rl=5,rng=80,chain=7,jump=8,test=1),
