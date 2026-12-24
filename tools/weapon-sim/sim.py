@@ -15,7 +15,7 @@ W={
  'Squall':dict(c='軽',k='gat',r0=14,r1=36,heatT=3,spin=.35,dmg=660,mag=300,rl=3.5,rng=80,fo=(40,100,.6),spread=.065,hw=.9),
  'Breacher':dict(c='軽',k='gun',rate=1.7,pel=8,dmg=2300,mag=6,rl=1.9,rng=60,fo=(40,100,.6),spread=.085),
  'Volley':dict(c='軽',k='gun',rate=1,burst=8,bi=.8/7,dmg=13000,mag=8,rl=5,rng=220,aoe=6,sp=.7,spread=.035,yfull=1),
- 'Swarm':dict(c='軽',k='msl',dmg=6400,mag=12,salvo=.9,rl=6,rng=48),
+ 'Swarm':dict(c='軽',k='msl',dmg=6400,mag=16,salvo=.9,rl=6,rng=48),
  'Arc Chain':dict(c='軽',k='tesla',dmg=2000,cd=.1,mag=80,rl=2.6,rng=30,chain=3,jump=4),
  'Inferno':dict(c='軽',k='flame',dps=19000,fuelT=8,rl=2.4,burn=4500,burnT=2.6,rng=80,rate=16),
  'Talon':dict(c='軽',k='gun',rate=99,burst=2,bi=.14,pel=9,dmg=1800,mag=2,rl=1.4,rng=60,fo=(30,80,.5),test=1,spread=.095),
