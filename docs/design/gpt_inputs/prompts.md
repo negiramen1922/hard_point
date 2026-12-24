@@ -1894,3 +1894,28 @@ Finish: dark gray-violet body, wine-violet rim. Glow color is orange only (the t
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+
+## ミミのドローン v1（最初の見た目・案A。武器は体に付けない）— 2026-12-24
+添付：`mimi_v1_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small flying support drone for a sci-fi mech game. It is the player's cute but tough AI partner: she floats beside the shoulder of a giant combat mech and helps in battle. About 1.3 m wide. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the face pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a detailed, believable machine part with layered armor plates, panel lines, bolts, small vents and hinges. Keep the shapes big and simple, she is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Body: one round armored ball made of a few thick curved cream plates, with dark gunmetal seams between them and one dark band around the middle.
+- Face: a dark, smooth visor plate with rounded corners set into the front of the ball, under a short cream brow. In it TWO rounded rectangular glowing cyan eyes, friendly and calm. No mouth, no nose.
+- Ears: TWO tall armored ear fins, one on each side, standing up and leaning slightly outward and back. Cream armor with an orange inlay on the outer face. Each ear sits on a round dark hinge with an orange cap, so it can turn. On the BACK edge of each ear there is one long narrow recessed dark slot (an unlit light strip).
+- Back: a compact dark engine block with TWO round thruster nozzles side by side, glowing cyan inside.
+- Bottom: a dark hover ring under the ball with a thin glowing cyan ring inside it.
+
+She carries NO weapons at all: no guns, no barrels, no missiles, no lenses, no arms, no legs. Her weapons are made of light in the game.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accents, a few small stenciled warning markings, lightly battle-worn with small scratches, chipped edges and a little grime. The only lights are cyan (eyes, thrusters, hover ring). It must look like a rugged machine from the same maker as the mechs, NOT a glossy toy, NOT an animal with fur.
+
+Strong, simple silhouette: a round ball with two tall ears, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
