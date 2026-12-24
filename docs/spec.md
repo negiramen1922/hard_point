@@ -510,6 +510,7 @@ python3 -m http.server 8000
 | 2026-12-24 | 武器の調整（`docs/weapon-sim.md` のシミュレーションから）：`WP.gat`・`WP.mini` に `rng:80`（最大射程200m）、`WP.cannon.aoe` 6→9。Trident・Volley を一斉発射に：`WP` に `salN`（1マガジンを何回に分けて撃つか）・`si`（一斉発射の中の間隔）・`sgap`（次の一斉発射まで）を足し、`updateArms` で押すと `a.sal` 発を続けて撃つ（速射ラックのカードは `si`・`sgap` を縮める）。Trident：14発×3回・`aoe` 3→4.5・`rl` 6.5→12。Volley：8発一斉・`spread` .02→.035（Trident と同じく全方向にばらける）・`aoe` 4.2→6・`rl` 5→6.5 |
 | 2026-12-24 | Strider の Thruster（`LEGS.bip.ab.cd`）4→6秒。強化カードの整理（テスト版の `WIP.cardCut`・`CARD_OUT`）と数値の見直しは `docs/card-eval-others.md` 5〜7章 |
 | 2026-12-24 | Trident の `rl` 12→6、Volley の `rl` 6.5→5（ユーザーの指示）。Hammerhead・Breacher の `rng` 80・70→60（最大射程 150m） |
+| 2026-12-24 | （テスト版・`WIP.gemDry`）Gemini：`rmax` を消してヒートドライブなし、`rate` 4.5・`mag` 50・`dry` 5.5・`rgW` .3、自動装填は `ld0` 5＋`ldA` 20×装填した秒数（最大 `ldMax` 25発/秒、`a.ldt`）。カード `vlR`（速射ラック）を `CARD_OUT` へ |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）

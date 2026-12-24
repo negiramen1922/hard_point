@@ -29,7 +29,8 @@ P={ # proposals not in the game yet (2026-12-24: Tempest/Squall 200m, Behemoth a
 }
 class E:
   def __init__(s,x,z,hp,r=2.7):s.x=x;s.z=z;s.hp=hp;s.max=hp;s.r=r;s.burn=0;s.heat=0
-def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0):
+def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0,spawn=None):
+  pend=sorted(spawn or [],key=lambda x:x[0])
   """mode 'single': one huge target at boss_d (internal). 'horde': list of E rushing. returns (times,cum) or (clear_time,contacts,kills_t)"""
   rnd=random.Random(seed)
   if mode=='single': en=[E(boss_d,0,1e12,5)];spd=0
@@ -56,6 +57,7 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0):
     q*= (1+e.heat) ; d=min(e.hp,q) if mode=='horde' else q
     if mode=='static':hits[0]+=q
     e.hp-=q;dmg_total+=d
+    if e.hp<=0 and not hasattr(e,'dt'):e.dt=t
   def splash(c,q,R,ex):
     for o in alive():
       if o is ex:continue
@@ -98,7 +100,8 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0):
           e.x-=e.x/d*spd*dt;e.z-=e.z/d*spd*dt
         elif e not in contacted: contacted.add(e)
         if e.burn>0:e.burn-=dt;hurt(e,w.get('burn',0)*dt)
-      if not alive():clear=t;break
+      while pend and pend[0][0]<=t:en.extend(pend.pop(0)[1])
+      if not alive() and not pend:clear=t;break
     else:
       if mode=='static' and not alive():clear=t;break
       for e in A:
@@ -135,9 +138,10 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0):
       else: st['heat']=max(0,st['heat']-dt/w['cool'])
       if st['ammo']<=0 and st['rl']<=0:st['rl']=w['dry'];st['heat']=0;st['rg']=0
       if st['rl']<=0 and st['ammo']<w['mag'] and t-st['last']>w['rgW'] and not (p and st['ammo']>0):
-        st['rg']+=dt/w['regen']
+        st['tl']=st.get('tl',0)+dt
+        st['rg']+=dt*(min(w['ldMax'],w['ld0']+w['ldA']*st['tl']) if w.get('ldA') else 1/w['regen'])  # Gemini (new): auto-load speeds up the longer it loads
         while st['rg']>=1 and st['ammo']<w['mag']:st['rg']-=1;st['ammo']+=1
-      else: st['rg']=0
+      else: st['rg']=0;st['tl']=0
     elif k=='gun':
       if st['rl']>0:
         st['rl']-=dt
@@ -236,6 +240,7 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0):
     t+=dt
   if mode=='single':return cum
   if mode=='static':return clear,hits[0]
+  if spawn is not None:return len(contacted),sum(1 for e in en if e.hp<=0),len(alive()),dmg_total
   return (clear if clear is not None else None), len(contacted), sum(1 for e in en if e.hp<=0)
 def horde(seed,N=20,hp=8500,D=100,R=18):
   r=random.Random(seed);L=[]
