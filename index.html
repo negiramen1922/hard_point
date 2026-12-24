@@ -9389,9 +9389,9 @@ const legFp=()=>(U.bpC&&now<(P.cbT||0)?1.2:1)*(U.rvA&&cfg.G==='rev'&&P.jmp?1.2:1
 const legTaken=()=>(U.rvL&&cfg.G==='rev'&&now-(P.lnd||-9)<2?.7:1)*(U.tkM&&cfg.G==='tank'&&Math.hypot(P.vel.x,P.vel.z)>2?.9:1)*(U.hsA&&cfg.G==='horse'&&AB.leg.act>0?.75:1)*(U.drA&&cfg.G==='drone'&&AB.leg.act>0?.85:1);
 const rlSpd=()=>U.skR&&cfg.G==='skate'&&P.skO?1.3:1;
 function legWave(R,D,col){BLV=2;aoe(tv.set(P.pos.x,P.y+.5,P.pos.z).clone(),R,D);BLV=1;const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,P.y+.08,P.pos.z);g.t=0;g.s=R/6.5;if(g.mt)g.mt.color.setHex(col||0xffb070);g.m.visible=true;shake=Math.max(shake,.35);for(let k=0;k<8;k++)puff(tv.set(P.pos.x+(rnd()-.5)*R*.8,P.y+.3,P.pos.z+(rnd()-.5)*R*.8),1,0x8a7a68,.5)}
-function bipCard(){if(U.bpC)P.cbT=now+2;if(U.bpW){legWave(8,16000*(1+.5*(U.bpW-1))*abLG(),0x9fdcff);play('boom',{v:.5,rate:1.4})}}
+function bipCard(){if(U.bpC)P.cbT=now+2;if(U.bpW){legWave(CARD_CUT?13:8,16000*(1+.5*(U.bpW-1))*abLG(),0x9fdcff);play('boom',{v:.5,rate:1.4})}}
 function ancCard(){if(U.spB)P.ancB=P.max*.2;if(U.spI){legWave(9,26000*(1+.5*(U.spI-1))*abLG());SFX.boom(.6,P.pos)}}
-function droneLand(fl){P.dfL=0;if(U.drD){legWave(9,30000*abLG());SFX.boom(.7,P.pos)}if(U.drB){BLV=2;aoe(tv.set(P.pos.x,fl+.5,P.pos.z).clone(),5,22000*abLG());BLV=1;explode(tv.set(P.pos.x,fl+.6,P.pos.z).clone(),1.4)}}
+function droneLand(fl){P.dfL=0;if(U.drD){legWave(9,30000*abLG());SFX.boom(.7,P.pos)}if(U.drB||CARD_CUT&&U.drD){/* 降下爆弾 is folded into ダイブインパクト (CARD_CUT) */BLV=2;aoe(tv.set(P.pos.x,fl+.5,P.pos.z).clone(),5,22000*abLG());BLV=1;explode(tv.set(P.pos.x,fl+.6,P.pos.z).clone(),1.4)}}
 /* ===== 2026-12-21 back / common / rare cards ===== */
 const bodySpd=()=>(U.aeM&&P.bar>0?1.2:1)*(U.ovS&&cfg.A==='overload'&&AB.body.act>0?1.2:1)*(cfg.A==='deploy'&&AB.body.act>0?(U.cmA?.8:1)*(U.cmW?1.5:1):1);
 const bodyTaken=()=>(U.cmA&&cfg.A==='deploy'&&AB.body.act>0?.75:1)*(U.cmM&&(P.kmh||0)>5?.9:1);
@@ -9411,7 +9411,7 @@ function shReflect(dir,d){let best=null,bs=.85;for(const e of enemies){if(e.mat>
 /* 誘爆因子 */
 function raBoom(e){if(!U.raX||e.type==='boss'||e.boss||rnd()>=.2)return;const p=e.m.position.clone(),k_=e.lds||'';setTimeout(()=>{if(state!=='play')return;const o=DS;DS=k_;BLV=2;aoe(p,4,15000,null);BLV=1;DS=o;explode(p,1.6)},80)}
 /* 2026-12-23 card cut (test site only while WIP.cardCut): weapon-only magazine cards go into 大容量弾倉, and the cards the user rated down are no longer drawn */
-const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR'];
+const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR',/* 2026-12-24 (others, from the user's comments) */'thr','tkM','spH','skD','skS','drB','drA','rvJ'];
 const UP=[
  {id:'armor',n:'強化装甲',d:'最大HP+15%（増えた分だけHPも回復）',tag:'共通',f:()=>{const o=P.max;P.max*=UA('armor',.15);P.hp=Math.min(P.max,P.hp+(P.max-o))},max:3},
  {id:'servo',n:'駆動モジュール',d:'移動速度+12%',tag:'共通',f:()=>{U.spd*=UA('servo',.12)},max:3},
@@ -9494,7 +9494,7 @@ const UP=[
  {id:'ancF',n:'砲台モード',d:'Anchor中、連射+20%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.ancF=1},max:1},
  {id:'gal',n:'強化蹄鉄',d:'Gallopの持続+1.5秒・ぶつかった敵へのダメージ+50%',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.gal=(U.gal||0)+1},max:4},
  {id:'galS',n:'スタンホーフ',d:'Gallopでぶつかった敵が2秒ひるむ（攻撃が止まる。ボスは除く）',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.galS=1},max:1},
- {id:'bpW',n:'ブラストスラスター',d:'Thrusterを吹かした瞬間、まわり8mの敵に衝撃波のダメージ',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.bpW=(U.bpW||0)+1},max:2},
+ {id:'bpW',n:'ブラストスラスター',d:CARD_CUT?'Thrusterを吹かした瞬間、まわり13mの敵に衝撃波のダメージ':'Thrusterを吹かした瞬間、まわり8mの敵に衝撃波のダメージ',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.bpW=(U.bpW||0)+1},max:2},
  {id:'bpC',n:'カウンターブースト',d:'Thrusterを使ってから2秒、威力+20%',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.bpC=1},max:1},
  {id:'rvA',n:'滞空照準',d:'ジャンプで空中にいる間、威力+20%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.rvA=1},max:1},
  {id:'rvJ',n:'補助ブースター',d:'空中でもう一度だけ跳べる（その次に押すと急降下）',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.rvJ=1},max:1},
@@ -9509,7 +9509,7 @@ const UP=[
  {id:'skF',n:'停車射撃',d:'ホイール走行をせずに止まっている間、威力+20%',tag:'Slider',ok:()=>cfg.G==='skate',f:()=>{U.skF=1},max:1},
  {id:'drB',n:'降下爆弾',d:'Flightが終わって着地した瞬間、真下で爆発する',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drB=1},max:1},
  {id:'drA',n:'飛行装甲',d:'Flightで飛んでいる間、受けるダメージ-15%',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drA=1},max:1},
- {id:'drD',n:'ダイブインパクト',d:'Flightが終わると真下へ急降下し、着地でまわりに衝撃波',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drD=1},max:1},
+ {id:'drD',n:'ダイブインパクト',d:CARD_CUT?'Flightが終わると真下へ急降下し、着地でまわりに衝撃波と爆発':'Flightが終わると真下へ急降下し、着地でまわりに衝撃波',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drD=1},max:1},
  {id:'emS',n:'過電流',d:'EMP Burst のしびれ+1.5秒、ボスの被ダメージ増の時間+3秒',tag:'Surge',ok:()=>cfg.B==='surge',f:()=>{U.emS=1},max:1},
  {id:'emR',n:'増幅コイル',d:'EMP Burst の範囲+30%',tag:'Surge',ok:()=>cfg.B==='surge',f:()=>{U.emR=1},max:1},
  {id:'rwH',n:'時間修復',d:'Rewind で戻ったとき、その5秒間に減ったHPの30%も戻る',tag:'Chronos',ok:()=>cfg.B==='chron',f:()=>{U.rwH=(U.rwH||0)+1},max:2},
