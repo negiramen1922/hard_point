@@ -7066,7 +7066,7 @@ function mimi(t,lv){const now=performance.now()/1000;lv=lv??MIMI_LV??mimiLevel(t
 /* a line already up turned red (a boss's pinch move: its line may come just before bossDanger) */
 function mimiUp(lv){const now=performance.now()/1000;if(now-mimiT>.4||mimiLv>=lv)return;const b=$('toast').querySelector('.miB');if(!b)return;b.classList.remove('lv1');b.classList.add('lv'+lv);mimiLv=lv;mimiLvT=now;toastT=Math.max(toastT,[2.4,3,3.5][lv]);play('blip',{v:.55,rate:1.7})}
 function stageLabel(){if(TUT)return 'TRAINING';if(TEST)return TEST.lab?'TEST ROOM':'TEST DRIVE';const D=DIF?DIFS[DIF].n+' ':'';/* DEAD CITY 2 calls its three parts WAVE (the user 2026-12-20) */if(DC2)return D+(arenaBoss?'BOSS':`WAVE ${stage}`);return D+(!arenaBoss?(BETA||EDF0()?`STAGE ${stage}`:`STAGE ${stage}-${sub}`):`STAGE ${stage}-BOSS`)}
-function placePlayer(x,z){P.unG=0;P.raU=0;P.raI=0;P.ancB=0;P.dfL=0;P.dfA=0;P.dj=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=DECKS.length?dc3Floor(x,z,99):0;/* DEAD CITY 3: the start is on the plaza */P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null;LKM=null;lkHud()}
+function placePlayer(x,z){P.unG=0;P.raU=0;P.raI=0;P.ancB=0;P.ancBT=0;P.dfL=0;P.dfA=0;P.dj=0;RW.h.length=0;RW.t=0;rwEnd();P.pos.set(x,0,z);P.vel.set(0,0,0);P.rh=null;P.rsp=0;P.tw=0;P.rxK=0;P.rxOn=false;P.skO=false;P.skK=0;P.skD=null;if(WPX!==1){WPX=1;applyLv()}P.y=DECKS.length?dc3Floor(x,z,99):0;/* DEAD CITY 3: the start is on the plaza */P.vy=0;P.hov=0;camYaw=0;camPos.set(x,8,z-9);lockT=null;LKM=null;lkHud()}
 function fadeTo(fn,label){state='trans';const f=$('fade');f.textContent=label||'';f.style.opacity=1;setTimeout(()=>{fn();setTimeout(()=>{f.style.opacity=0;if(state==='trans')state='play'},250)},700)}
 let arenaBoss=false;
 // between the wave fight and the boss fight (both ways): abilities ready, every weapon full
@@ -9385,12 +9385,12 @@ function cardKill(e){if(!e||e.wipe)return;const p=e.m.position;raBoom(e);if(U.cm
   if(U.lSp&&e.melt>=1){const R=6+3*(U.lSp-1);for(const o of enemies){if(o===e||o.mat>0||o.hid)continue;if(o.m.position.distanceTo(p)<R+o.r){o.melt=Math.min(5,(o.melt||0)+1);o.mlt=now}}}
   if(U.ifJ&&e.burn>0){for(const o of enemies){if(o===e||o.mat>0||o.hid)continue;if(o.m.position.distanceTo(p)<5+o.r){(o.bds=DS,o.burn=Math.max(o.burn||0,2.6*(U.burnT||1)));for(let k=0;k<3;k++)flameP(tv.set(o.m.position.x+(rnd()-.5)*o.r,o.m.position.y+rnd()*o.r*.6,o.m.position.z+(rnd()-.5)*o.r),null,0,true)}}}}
 /* ===== 2026-12-21 drive cards ===== */
-const legFp=()=>(U.bpC&&now<(P.cbT||0)?1.2:1)*(U.rvA&&cfg.G==='rev'&&P.jmp?1.2:1)*(U.skF&&cfg.G==='skate'&&!P.skO&&(P.kmh||0)<2?1.2:1);
+const legFp=()=>(U.bpC&&now<(P.cbT||0)?1.2:1)*(U.rvA&&cfg.G==='rev'&&P.jmp?1.2:1)*(U.skF&&cfg.G==='skate'&&!P.skO&&(P.kmh||0)<2?(CARD_CUT?1.35:1.2):1);
 const legTaken=()=>(U.rvL&&cfg.G==='rev'&&now-(P.lnd||-9)<2?.7:1)*(U.tkM&&cfg.G==='tank'&&Math.hypot(P.vel.x,P.vel.z)>2?.9:1)*(U.hsA&&cfg.G==='horse'&&AB.leg.act>0?.75:1)*(U.drA&&cfg.G==='drone'&&AB.leg.act>0?.85:1);
 const rlSpd=()=>U.skR&&cfg.G==='skate'&&P.skO?1.3:1;
 function legWave(R,D,col){BLV=2;aoe(tv.set(P.pos.x,P.y+.5,P.pos.z).clone(),R,D);BLV=1;const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,P.y+.08,P.pos.z);g.t=0;g.s=R/6.5;if(g.mt)g.mt.color.setHex(col||0xffb070);g.m.visible=true;shake=Math.max(shake,.35);for(let k=0;k<8;k++)puff(tv.set(P.pos.x+(rnd()-.5)*R*.8,P.y+.3,P.pos.z+(rnd()-.5)*R*.8),1,0x8a7a68,.5)}
 function bipCard(){if(U.bpC)P.cbT=now+2;if(U.bpW){legWave(CARD_CUT?14:8,16000*(1+.5*(U.bpW-1))*abLG(),0x9fdcff);play('boom',{v:.5,rate:1.4})}}
-function ancCard(){if(U.spB)P.ancB=P.max*.2;if(U.spI){legWave(14,26000*(1+.5*(U.spI-1))*abLG());SFX.boom(.6,P.pos)}}
+function ancCard(){if(U.spB&&(!CARD_CUT||now>=(P.ancBT||0))){P.ancB=P.max*.2;P.ancBT=now+12}if(U.spI){legWave(14,26000*(1+.5*(U.spI-1))*abLG());SFX.boom(.6,P.pos)}}
 function droneLand(fl){P.dfL=0;if(U.drD){legWave(14,30000*abLG());SFX.boom(.7,P.pos)}if(U.drB||CARD_CUT&&U.drD){/* 降下爆弾 is folded into ダイブインパクト (CARD_CUT) */BLV=2;aoe(tv.set(P.pos.x,fl+.5,P.pos.z).clone(),5,22000*abLG());BLV=1;explode(tv.set(P.pos.x,fl+.6,P.pos.z).clone(),1.4)}}
 /* ===== 2026-12-21 back / common / rare cards ===== */
 const bodySpd=()=>(U.aeM&&P.bar>0?1.2:1)*(U.ovS&&cfg.A==='overload'&&AB.body.act>0?1.2:1)*(cfg.A==='deploy'&&AB.body.act>0?(U.cmA?.8:1)*(U.cmW?1.5:1):1);
@@ -9484,7 +9484,7 @@ const UP=[
  {id:'ifB',n:'青い炎',d:'Infernoの威力+35%、そのかわり燃料の減り1.5倍。炎が青くなる',tag:'火炎放射',ok:()=>has('flame'),f:()=>{U.ifB=1},max:1},
  {id:'hpB',n:'返し刃',d:'Longinusが戻るときも、投げたときと同じ威力で当たる',tag:'ハープーン',ok:()=>has('harpoon'),f:()=>{U.hpB=1},max:1},
  {id:'hpW',n:'巻き上げウインチ',d:'Longinusの巻き戻しが50%速く、次弾まで-30%',tag:'ハープーン',ok:()=>has('harpoon'),f:()=>{U.hpW=(U.hpW||1)*UA('hpW',.5);U.hpWn=(U.hpWn||0)+1},max:2},
- {id:'dash2',n:'予備スラスター',d:'Thrusterを2回分ストック',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
+ {id:'dash2',n:'予備スラスター',d:CARD_CUT?'Thrusterを2回分ストック（そのかわりリキャスト4→5秒）':'Thrusterを2回分ストック',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
  {id:'thr',n:'推力増強ユニット',d:'Thrusterで進む距離+40%',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.thr=(U.thr||0)+1},max:2},
  {id:'stomp',n:'衝撃波ユニット',d:'着地の衝撃波の威力+40%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stomp=(U.stomp||0)+1},max:2},
  {id:'slR',n:'広域インパクト',d:'着地の衝撃波の範囲+35%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.slR=(U.slR||0)+1},max:2},
@@ -9502,11 +9502,11 @@ const UP=[
  {id:'tkM',n:'重装履帯',d:'走っている間、受けるダメージ-10%',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tkM=1},max:1},
  {id:'spI',n:'パイルインパクト',d:'Anchorが地面に刺さった瞬間、まわり14mの敵に衝撃波',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.spI=(U.spI||0)+1},max:2},
  {id:'spH',n:'油圧ブースター',d:'Anchorを下ろす・しまう速さ2倍',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.spH=1},max:1},
- {id:'spB',n:'固定バリア',d:'Anchorを下ろすたび、まわりに球体のバリアを張る（最大HPの20%分を防ぐ）',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.spB=1},max:1},
+ {id:'spB',n:'固定バリア',d:CARD_CUT?'Anchorを下ろしたとき、まわりに球体のバリアを張る（最大HPの20%分を防ぐ。12秒に1回）':'Anchorを下ろすたび、まわりに球体のバリアを張る（最大HPの20%分を防ぐ）',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.spB=1},max:1},
  {id:'hsA',n:'突撃装甲',d:'Gallop中、受けるダメージ-25%',tag:LEGS.horse?LEGS.horse.n:'Centaur',ok:()=>cfg.G==='horse',f:()=>{U.hsA=1},max:1},
  {id:'skG',n:'グリップタイヤ',d:'ホイール走行で曲がる速さ・加速+60%',tag:'Slider',ok:()=>cfg.G==='skate',f:()=>{U.skG=1},max:1},
  {id:'skR',n:'自動給弾ホイール',d:'ホイール走行中、リロード・燃料補給が30%速く進む',tag:'Slider',ok:()=>cfg.G==='skate',f:()=>{U.skR=1},max:1},
- {id:'skF',n:'停車射撃',d:'ホイール走行をせずに止まっている間、威力+20%',tag:'Slider',ok:()=>cfg.G==='skate',f:()=>{U.skF=1},max:1},
+ {id:'skF',n:'停車射撃',d:CARD_CUT?'ホイール走行をせずに止まっている間、威力+35%':'ホイール走行をせずに止まっている間、威力+20%',tag:'Slider',ok:()=>cfg.G==='skate',f:()=>{U.skF=1},max:1},
  {id:'drB',n:'降下爆弾',d:'Flightが終わって着地した瞬間、真下で爆発する',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drB=1},max:1},
  {id:'drA',n:'飛行装甲',d:'Flightで飛んでいる間、受けるダメージ-15%',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drA=1},max:1},
  {id:'drD',n:'ダイブインパクト',d:CARD_CUT?'Flightが終わると真下へ急降下し、着地でまわりに衝撃波と爆発':'Flightが終わると真下へ急降下し、着地でまわりに衝撃波',tag:'Dragonfly',ok:()=>cfg.G==='drone',f:()=>{U.drD=1},max:1},
@@ -9524,7 +9524,7 @@ const UP=[
  {id:'abOrb',n:'オーバーチャージ照射',d:'Judgementの照射+1秒・半径+30%',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.abOrb++},max:4},
  {id:'orbD',n:'出力増幅リンク',d:'Judgementの照射の威力+30%',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.orbD=1},max:1},
  {id:'abOv',n:'リミッター延長',d:'Overloadの持続+2秒',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.abX.overload=(U.abX.overload||0)+2},max:2},
- {id:'ovF',n:'フルスロットル',d:'Overloadの威力強化1.4→1.6倍・連射強化1.5→1.7倍。かわりに終わったあと動けない時間1.5→2秒',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovF=1},max:1},
+ {id:'ovF',n:'フルスロットル',d:CARD_CUT?'Overloadの威力強化1.4→1.8倍・連射強化1.5→1.9倍。かわりに終わったあと動けない時間1.5→3秒':'Overloadの威力強化1.4→1.6倍・連射強化1.5→1.7倍。かわりに終わったあと動けない時間1.5→2秒',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovF=1},max:1},
  {id:'abUc',n:'展開装甲',d:'Unfoldの展開時間+2秒・展開中の被ダメージ-10%',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.abX.deploy=(U.abX.deploy||0)+2;U.unfC=(U.unfC||0)+1},max:4},
  {id:'unfF',n:'フルファイア',d:'Unfoldの展開中、連射+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.unfF=1},max:1},
  {id:'abBw',n:'強化大盾',d:'Bulwarkの盾の耐久+30%（その分すぐ回復）',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.abBw=(U.abBw||0)+1;if(!P.shB)P.shp=Math.min(shMax(),(P.shp||0)+100000*abLB()*.3)},max:2},
@@ -9538,7 +9538,7 @@ const UP=[
  {id:'aeE',n:'エネルギー回収',d:'Aegisのバリアが割れずに時間切れになると、リキャスト-50%',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeE=1},max:1},
  {id:'aeS',n:'反発蓄積',d:'Aegisのバリアが受けたダメージの半分が、反発フィールド（割れたときの衝撃波）の威力に足される',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeS=1},max:1},
  {id:'aeM',n:'推進フィールド',d:'Aegisのバリアを張っている間、移動速度+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeM=1},max:1},
- {id:'ovC',n:'クールダウン回路',d:'Overloadが終わったあと動けない時間が半分（フルスロットルと合わせると2→1秒）',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovC=1},max:1},
+ {id:'ovC',n:'クールダウン回路',d:CARD_CUT?'Overloadが終わったあと動けない時間が半分（フルスロットルと合わせると3→1.5秒）':'Overloadが終わったあと動けない時間が半分（フルスロットルと合わせると2→1秒）',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovC=1},max:1},
  {id:'ovS',n:'暴走駆動',d:'Overload中、移動速度+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovS=1},max:1},
  {id:'ovX',n:'リミッター崩壊',d:'Overloadが終わる瞬間、まわり10mに衝撃波',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovX=1},max:1},
  {id:'cmK',n:'継戦回路',d:'Unfoldの展開中に敵を倒すたび、展開時間+0.1秒',tag:'ボディアビリティ',ok:()=>cfg.A==='deploy',f:()=>{U.cmK=1},max:1},
@@ -9547,11 +9547,11 @@ const UP=[
  {id:'lnB',n:'シールドバッシュ',d:'盾を構えた瞬間、正面の敵を押し返してダメージ',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.lnB=1},max:1},
  {id:'lnM',n:'反射コーティング',d:'盾で受けた攻撃の半分のダメージを、撃ってきた方向の敵に返す',tag:'ボディアビリティ',ok:()=>cfg.A==='bulwark',f:()=>{U.lnM=1},max:1},
  {id:'mgR',n:'回収マグネット',d:'金コア・スクラップを吸い寄せる範囲+50%',tag:'共通',f:()=>{U.mgR=(U.mgR||1)*UA('mgR',.5)},max:2},
- {id:'cmS',n:'静止射撃',d:'止まっている間、威力+20%',tag:'共通',f:()=>{U.cmS=1},max:1},
+ {id:'cmS',n:'静止射撃',d:CARD_CUT?'止まっている間、威力+35%':'止まっている間、威力+20%',tag:'共通',f:()=>{U.cmS=1},max:1},
  {id:'cmM',n:'回避機動',d:'動いている間、受けるダメージ-10%',tag:'共通',f:()=>{U.cmM=1},max:1},
  {id:'raX',n:'誘爆因子',d:'どの武器でも、倒した敵が20%の確率で爆発する',tag:'レア',rare:1,f:()=>{U.raX=1},max:1},
  {id:'raS',n:'追加補給',d:'補給ポッドのカードを4枚から選べる',tag:'レア',rare:1,f:()=>{U.raS=1},max:1},
- {id:'raL',n:'非常電源',d:'やられるダメージを受けても1回だけHP1で耐え、2秒間無敵（1ステージに1回）',tag:'レア',rare:1,f:()=>{U.raL=1},max:1},
+ {id:'raL',n:'非常電源',d:CARD_CUT?'HPが20%を切ったとき1回だけ、3秒間無敵（1ステージに1回。そのダメージではやられない）':'やられるダメージを受けても1回だけHP1で耐え、2秒間無敵（1ステージに1回）',tag:'レア',rare:1,f:()=>{U.raL=1},max:1},
  {id:'twin',n:'火器管制統合',d:'全ての武器を同時に撃っている間、威力+25%',tag:'レア',rare:1,f:()=>{U.twin=1},max:1},
  {id:'od',n:'緊急出力解放',d:'HP30%以下で攻撃速度+50%、被ダメージ-20%',tag:'レア',rare:1,f:()=>{U.od=1},max:1},
  {id:'phase',n:'対大型弾芯',d:'ボス・オオモノ・大型の敵への威力+25%（どの武器・爆風・アビリティでも）',tag:'レア',rare:1,f:()=>{U.phase=1},max:1},
@@ -9570,7 +9570,7 @@ const UP=[
 if(CARD_CUT)for(const u of UP)if(CARD_OUT.includes(u.id)){u.ok=()=>false;u.cut=1}
 const magOf=a=>a.W.zeus?1:Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
 const anchOn=()=>cfg.G==='spider'&&P.anc===2;const odOn=()=>(U.od&&P.hp<P.max*.3)||anchOn();
-const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>legFp()*(U.cmS&&(P.kmh||0)<2?1.2:1)*(odOn()?1.3:1)*(ovOn()?(U.ovF?1.6:1.4):1)*(P.amb>0?1.5:1)*(U.dfF&&cfg.G==='drone'&&AB.leg.act>0?1.15:1)*(U.lnR&&now<(P.rvg||0)?1.2:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?(U.ovF?1.7:1.5):1)*(U.unfF&&cfg.A==='deploy'&&AB.body.act>0?1.2:1)*(U.ancF&&anchOn()?1.2:1);
+const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>legFp()*(U.cmS&&(P.kmh||0)<2?(CARD_CUT?1.35:1.2):1)*(odOn()?1.3:1)*(ovOn()?(U.ovF?(CARD_CUT?1.8:1.6):1.4):1)*(P.amb>0?1.5:1)*(U.dfF&&cfg.G==='drone'&&AB.leg.act>0?1.15:1)*(U.lnR&&now<(P.rvg||0)?1.2:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?(U.ovF?(CARD_CUT?1.9:1.7):1.5):1)*(U.unfF&&cfg.A==='deploy'&&AB.body.act>0?1.2:1)*(U.ancF&&anchOn()?1.2:1);
 const STOW={rl:2,cool:2,spd:1.1,trn:1.15},stowed=()=>cfg.A==='deploy'&&(P.dep||0)<.05&&arms.some(a=>a.sp);
 const armOK=a=>!(P.stun>0)&&!(a.sp&&(P.dep||0)<.95);
 // ===== Gungnir harpoon: flies out to its range piercing everything on the way, then is reeled back in, hitting again on the way back =====
@@ -9750,7 +9750,7 @@ function damage0(d,dir,at,by,ex){if(TUT||(TEST&&!(TEST.lab&&LAB.dmg)))return;if(
   if(IMPT.arm||IMPT.arEx||IMPT.arEn||IMPT.arKn)d*=(1-(IMPT.arm||0))*(atk==='HE'?1-(IMPT.arEx||0):1)*(atk==='EN'?1-(IMPT.arEn||0):1)*(atk==='KN'?1-(IMPT.arKn||0):1);
   if(IMPT.emg&&P.hp<P.max*.3)d*=1-IMPT.emg;
   /* shock absorber: a single hit above 8% of max HP has the excess halved */if(U.shk){const cap=P.max*.08;if(d>cap)d=cap+(d-cap)*.5}
-  if(d>0){hurtT=.3;shake=Math.max(shake,.4);if(now-(P.hs||0)>.18){SFX.hurt();P.hs=now;if(SET.vib&&TOUCH&&navigator.vibrate)try{navigator.vibrate(Math.min(120,25+d*.0025))}catch(e){}}if(arenaBoss&&d>0)RUN.bHit=1;P.hp-=d;if(P.hp<=0&&U.raL&&!P.raU){P.hp=100;P.raU=1;P.raI=now+2;banner('非常電源');play('ready',{v:1});shake=Math.max(shake,.6)}}
+  if(d>0){hurtT=.3;shake=Math.max(shake,.4);if(now-(P.hs||0)>.18){SFX.hurt();P.hs=now;if(SET.vib&&TOUCH&&navigator.vibrate)try{navigator.vibrate(Math.min(120,25+d*.0025))}catch(e){}}if(arenaBoss&&d>0)RUN.bHit=1;P.hp-=d;if(CARD_CUT?U.raL&&!P.raU&&P.hp<P.max*.2:P.hp<=0&&U.raL&&!P.raU){/* CARD_CUT: once per stage on dropping under 20% HP (that hit cannot kill), 3 s untouchable */P.hp=CARD_CUT?Math.max(P.hp,100):100;P.raU=1;P.raI=now+(CARD_CUT?3:2);banner('非常電源');play('ready',{v:1});shake=Math.max(shake,.6)}}
 }
 
 // ---------- abilities ----------
@@ -9886,7 +9886,7 @@ function useLeg(){
   else if(cfg.G==='roll'){st.act=st.full=A.dur;SFX.thrust(false);play('roar',{v:.4,rate:.7});shake=Math.max(shake,.3)}
   else if(cfg.G==='drone'){st.act=st.full=A.dur+(U.dfl||0)*3;SFX.thrust(true)}
   else{if(P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05||P.jc>0)return;if(QK_ON()){/* Quake: crouch hard first, then spring */P.jc=JC_T;play('servo',{v:.8,rate:.7})}else revLaunch()}
-  st.ch--;st.lock=now+.35;if(st.ch<=0){st.ch=0;st.cd=A.cd/(cfg.G==='bip'?abLG():1)*U.cd*(cfg.G==='hvt'&&U.hvb?.65:1)}
+  st.ch--;st.lock=now+.35;if(st.ch<=0){st.ch=0;st.cd=A.cd/(cfg.G==='bip'?abLG():1)*(CARD_CUT&&cfg.G==='bip'&&U.stk?1.25:1)*U.cd*(cfg.G==='hvt'&&U.hvb?.65:1)}
 }
 const LEG_CXL={tank:1,drone:1,horse:1,rex:1,roll:1};
 const legStock=()=>1+((cfg.G==='bip'||cfg.G==='rev')?(U.stk||0):0);
@@ -10066,7 +10066,7 @@ function rwUse(){const h=RW.h;if(state!=='play'||P.rwP||!h.length||RW.t-h[0].t<4
 function bodyTick(dt){rwTick(dt);empTick(dt);discTick(dt);uniTick(dt);const act=cfg.A==='bulwark'?!!(P.shUp&&!P.shB):AB.body.act>0;hailTick();
   if(cfg.A==='overload'){const u=act?1-AB.body.act/(ABIL.overload.dur+(U.abX.overload||0)):0;
     if(act){P.ovW=true;P.ovH=Math.max(P.ovH||0,u)}
-    else if(P.ovW){P.ovW=false;P.stun=(U.ovF?2:1.5)*(U.ovC?.5:1);if(U.ovX){legWave(10,38000*abLB(),0xff7a30);SFX.boom(.8,P.pos)}P.ovH=1;play('vent',{v:1});SFX.clank(true);shake=Math.max(shake,.4);
+    else if(P.ovW){P.ovW=false;P.stun=(U.ovF?(CARD_CUT?3:2):1.5)*(U.ovC?.5:1);if(U.ovX){legWave(10,38000*abLB(),0xff7a30);SFX.boom(.8,P.pos)}P.ovH=1;play('vent',{v:1});SFX.clank(true);shake=Math.max(shake,.4);
       if(!cerbVent()&&ovStk)for(const sk of ovStk)for(let k=0;k<8;k++){t3.copy(sk);upper.localToWorld(t3);t3.x+=(rnd()-.5)*.6;t3.z+=(rnd()-.5)*.6;puff(t3,1.4+rnd(),0xd8d2c8,3+rnd()*3)}}
     else P.ovH=Math.max(0,(P.ovH||0)-dt*(P.stun>0?.4:.6));
     const h=P.ovH||0;cerbTick(dt,h);if(ovMat){const fl=act?.9+Math.sin(now*(10+u*20))*.1:1;ovMat.emissive.setRGB(Math.min(1,h*1.3)*fl,h*h*.75*fl,h*h*h*h*.6*fl);ovMat.color.setRGB(.23+h*.5,.1+h*h*.3,.06+h*h*h*.3)}
