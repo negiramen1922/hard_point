@@ -65,3 +65,11 @@
 
 ## 作り
 `index.html` の `MM_S`（スキル）・`mmAct`（`U.mmA` に取った順のスキル）・`mmAtk`・`mmN`/`mmEv`（重ねた枚数・進化）・`mmCd`・`mmSlots`・`mmTick`（毎コマ）・`mmSkill`・`mmBuild`/`mmBuildT`（ミサイルを光で組み立てる）・`mmBurn`（レーザー）・`mmMend`（修理の光）・`mmGuard`（`damage0` の中。`P.mmH`＝シールドの残り、`P.mmT`＝泡を見せる時間）・`mmKill`（`kill0` から）・`mmShow`・`mmPanel`。モデルはステージの準備（`prewarm`）で作る
+
+## スキンの案（2026-12-24・相談中）
+
+図形モデルは `tools/design/shapes.html` の `mkMimiS`、比べた絵は `docs/design/gpt_inputs/mimi_skins.png`。
+
+- スキン1「旧時代のドローン」（ユーザーの案、キー タ）：緑の樽形の胴、両側に輪とプロペラ、大きなカメラの目1つ、アンテナ、着陸そり。プロペラが回る。スキルのゲージは輪のうしろの灯り
+- スキン2「人工衛星」（キー チ、提案）：金色の胴、耳のかわりに太陽電池パネル、背中に皿のアンテナ。ゲージはパネルのうしろの線
+- どちらもスキルの演出（光でつくる）は共通。性能は変えない（見た目だけ）
