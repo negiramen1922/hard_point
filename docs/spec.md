@@ -511,6 +511,7 @@ python3 -m http.server 8000
 | 2026-12-24 | Strider の Thruster（`LEGS.bip.ab.cd`）4→6秒。強化カードの整理（テスト版の `WIP.cardCut`・`CARD_OUT`）と数値の見直しは `docs/card-eval-others.md` 5〜7章 |
 | 2026-12-24 | Trident の `rl` 12→6、Volley の `rl` 6.5→5（ユーザーの指示）。Hammerhead・Breacher の `rng` 80・70→60（最大射程 150m） |
 | 2026-12-24 | Trident の `dmg` 8000→5000（リロード6秒で強すぎたため） |
+| 2026-12-24 | 格納庫の武器の説明：`salN` のある武器（Trident・Volley）は「一斉 1回の一斉発射のダメージ（発数）」と「継続 リロード込みの1秒あたり」を出す |
 | 2026-12-24 | （テスト版・`WIP.gemDry`）Gemini：`rmax` を消してヒートドライブなし、`rate` 4.5・`mag` 50・`dry` 5.5・`rgW` .3、自動装填は `ld0` 5＋`ldA` 20×装填した秒数（最大 `ldMax` 25発/秒、`a.ldt`）。カード `vlR`（速射ラック）を `CARD_OUT` へ |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
