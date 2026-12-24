@@ -1919,3 +1919,30 @@ Strong, simple silhouette: a round ball with two tall ears, recognizable from be
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+
+## ミミのスキン1「旧時代のドローン」v1 — 2026-12-24
+添付：`mimi_sk1_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small OLD-TIME support drone for a sci-fi mech game: a skin for the player's flying AI partner. It looks like a military drone built many decades ago, brought back into service: simple, sturdy, riveted, a little clumsy and very likeable. About 2 m wide. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the camera eye pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a detailed, believable old machine with pressed sheet-metal panels, rivet rows, raised ribs, bolts, latches and hinges. Keep the shapes big and simple, it is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Body: one short fat barrel lying front to back, green sheet metal with thick raised hoops around it and a rounded back end.
+- Face: ONE big round camera eye on the front of the barrel, a deep black lens housing with a worn steel rim and a warm amber glowing lens. Next to it, low on one side, ONE much smaller round sensor, also amber. No mouth.
+- Sides: TWO big round propeller ducts, one on each side, each on one short thick dark arm with a yellow collar. Each duct is a thick, wide green ring lying almost flat (open at the top and bottom), tilted slightly upward at the outer side, with a yellow painted rim on top. Inside each ring: ONE simple two-blade dark propeller on a small hub with a yellow cap, held by three thin struts below it. Clear empty space between the blades and the ring.
+- On the BACK of each ring: one small horizontal rectangular lamp, amber.
+- Top: a small square equipment box with a yellow plate, and ONE short thick whip antenna with a yellow ball tip.
+- Back: a small dark engine box with TWO short steel exhaust pipes, one black and one red cable running from it to the body.
+- Bottom: TWO simple steel landing skids.
+
+It carries NO weapons at all: no guns, no barrels, no missiles, no arms. Exactly two propeller rings, not four.
+
+Finish: slightly bright olive green paint (clear enough to be seen against a dark ruined city), yellow accents, dark gunmetal and worn steel, a few small stenciled markings, faded paint, scratches, chipped edges, light rust and oil stains. The only lights are warm amber (the two eyes and the two small lamps). No cyan. It must look like a rugged machine, NOT a glossy toy, NOT a modern camera drone.
+
+Strong, simple silhouette: a round barrel between two wide rings, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
