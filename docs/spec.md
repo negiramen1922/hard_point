@@ -508,6 +508,7 @@ python3 -m http.server 8000
 | 2026-12-23 | `ooHud`：ハイブ（`nest`）は目覚めているものと `nestNext()` だけ札を出し、札の HP バーはなし（上の赤い `.eh` だけ）。札の HP バーの色 #ff8a2a→#ff3b2a。`barShock` は共有の `tv` を使わない（`_bsv`。`damage()` の中から呼ばれ、Svalinn の盾突進の吹き飛ばしの向き `tv` を世界座標で上書きしていた） |
 | 2026-12-23 | ミミの `#toast.mi` を右上へ（right 96px・top max(76px,15%)、幅 min(380px,40vw)）。`e.nok`（`OO_KILL` に入れる所・`bossCrushSeg`）の撃破はコア・スコア・`multiKill`・`cardKill`・`dexAdd` なし。テスト版だけ `ghostSweep`（`m.userData.wasE` の付いた体で `enemies`/`FLG`/`dying` にないものを3回続けて見つけたら外す・mat 4秒超／HP0 の残りを直す。デバッグ表示に 残骸・異常） |
 | 2026-12-24 | 武器の調整（`docs/weapon-sim.md` のシミュレーションから）：`WP.gat`・`WP.mini` に `rng:80`（最大射程200m）、`WP.cannon.aoe` 6→9。Trident・Volley を一斉発射に：`WP` に `salN`（1マガジンを何回に分けて撃つか）・`si`（一斉発射の中の間隔）・`sgap`（次の一斉発射まで）を足し、`updateArms` で押すと `a.sal` 発を続けて撃つ（速射ラックのカードは `si`・`sgap` を縮める）。Trident：14発×3回・`aoe` 3→4.5・`rl` 6.5→12。Volley：8発一斉・`spread` .02→.035（Trident と同じく全方向にばらける）・`aoe` 4.2→6・`rl` 5→6.5 |
+| 2026-12-24 | Strider の Thruster（`LEGS.bip.ab.cd`）4→6秒。強化カードの整理（テスト版の `WIP.cardCut`・`CARD_OUT`）と数値の見直しは `docs/card-eval-others.md` 5〜7章 |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
@@ -581,7 +582,7 @@ python3 -m http.server 8000
 
 | 画像 | ドライブ | 種類 | 速度 | 積載 | HP | 重さ | アビリティ（再使用秒・時間秒） | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/g_bip.jpg" width="240"> | **Strider**（`bip`） | ミディアム二脚 | 13.2 | 110 | 52000 | 30 | Thruster（4） | 本番 | 最初から |
+| <img src="spec/img/g_bip.jpg" width="240"> | **Strider**（`bip`） | ミディアム二脚 | 13.2 | 110 | 52000 | 30 | Thruster（6） | 本番 | 最初から |
 | <img src="spec/img/g_rev.jpg" width="240"> | **Quake**（`rev`） | 逆関節ライト | 17.5 | 110 | 34000 | 20 | Jump（9） | 本番 | 200 スクラップ |
 | <img src="spec/img/g_tank.jpg" width="240"> | **EBD-5 Juggernaut**（`tank`） | キャタピラ | 7 | 175 | 130000 | 48 | Tackle（14・10） | 本番 | 200 スクラップ |
 | <img src="spec/img/g_spider.jpg" width="240"> | **Tarantula**（`spider`） | 6脚 | 8 | 180 | 105000 | 42 | Anchor（2.5・切り替え） | 本番 | 200 スクラップ |

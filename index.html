@@ -1164,7 +1164,7 @@ const BODY={
     mt:[{k:'top',p:[1.12,3.05,-.3],s:1},{k:'arm',p:[-1.78,1.55,.05],s:-1,sc:1.25},{k:'arm',p:[1.78,1.55,.05],s:1,sc:1.25}]}
 };
 const LEGS={
-  bip:{n:'Strider',ty:'ミディアム二脚',spd:13.2,cap:110,hp:52000,wt:30,ab:{n:'Thruster',sn:'Thruster',cd:4,ic:'dash'},d:'ATLAS の量産型ドライブ。バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する'},
+  bip:{n:'Strider',ty:'ミディアム二脚',spd:13.2,cap:110,hp:52000,wt:30,ab:{n:'Thruster',sn:'Thruster',cd:6,ic:'dash'},d:'ATLAS の量産型ドライブ。バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する'},
   rev:{n:'Grasshopper',ty:'逆関節ライト',spd:17.5,cap:110,hp:34000,wt:20,ab:{n:'Jump',sn:'Jump',cd:9,ic:'jump'},d:'ATLAS が量産した Strider を、Valkyrja が前線で改造したもの。逆関節に組み替えて跳躍に特化した、殲滅・斥候用の軽量ドライブ。軽快だが打たれ弱い。アビリティ：Jumpで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる'},
   tank:{n:'EBD-5 Juggernaut',ty:'キャタピラ',spd:7,cap:175,hp:130000,wt:48,ab:{n:'Tackle',sn:'Tackle',cd:14,dur:10,ic:'boost'},d:'Helix のドライブ5号機。まずは簡単なキャタピラにエネルギー炉を積んでみた機体で、エネルギーを大量に作る副産物として加速する機能もある。鈍重だが硬い。キャタピラだが、どの方向へもそのまま進める（車体は進む向きへすばやく向き直る）。アビリティ：Tackleで最大10秒間突進し、ぶつかった敵に大ダメージ（もう一度押すと止まり、使わなかった分だけリキャストが短くなる）'},
   spider:{n:'Tarantula',ty:'6脚',spd:8,cap:180,hp:105000,wt:42,ab:{n:'Anchor',sn:'Anchor',cd:2.5,ic:'anchor',toggle:1},d:'ATLAS の重量級ドライブ。重いものを支えられるので、Cerberus と組むことが多い。安定した多脚。アビリティ：Anchorで変形すると脚を開いて杭を打ち込み、動けない代わりに被ダメージ半減・全武装強化。変形と解除の最中は無防備'},
@@ -9484,7 +9484,7 @@ const UP=[
  {id:'ifB',n:'青い炎',d:'Infernoの威力+35%、そのかわり燃料の減り1.5倍。炎が青くなる',tag:'火炎放射',ok:()=>has('flame'),f:()=>{U.ifB=1},max:1},
  {id:'hpB',n:'返し刃',d:'Longinusが戻るときも、投げたときと同じ威力で当たる',tag:'ハープーン',ok:()=>has('harpoon'),f:()=>{U.hpB=1},max:1},
  {id:'hpW',n:'巻き上げウインチ',d:'Longinusの巻き戻しが50%速く、次弾まで-30%',tag:'ハープーン',ok:()=>has('harpoon'),f:()=>{U.hpW=(U.hpW||1)*UA('hpW',.5);U.hpWn=(U.hpWn||0)+1},max:2},
- {id:'dash2',n:'予備スラスター',d:CARD_CUT?'Thrusterを2回分ストック（そのかわりリキャスト4→5秒）':'Thrusterを2回分ストック',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
+ {id:'dash2',n:'予備スラスター',d:'Thrusterを2回分ストック',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.stk=1;AB.leg.ch=(AB.leg.ch==null?1:AB.leg.ch)+1},max:1},
  {id:'thr',n:'推力増強ユニット',d:'Thrusterで進む距離+40%',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.thr=(U.thr||0)+1},max:2},
  {id:'stomp',n:'衝撃波ユニット',d:'着地の衝撃波の威力+40%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stomp=(U.stomp||0)+1},max:2},
  {id:'slR',n:'広域インパクト',d:'着地の衝撃波の範囲+35%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.slR=(U.slR||0)+1},max:2},
@@ -9886,7 +9886,7 @@ function useLeg(){
   else if(cfg.G==='roll'){st.act=st.full=A.dur;SFX.thrust(false);play('roar',{v:.4,rate:.7});shake=Math.max(shake,.3)}
   else if(cfg.G==='drone'){st.act=st.full=A.dur+(U.dfl||0)*3;SFX.thrust(true)}
   else{if(P.y>floorAt(P.pos.x,P.pos.z,P.y,1.4)+.05||P.jc>0)return;if(QK_ON()){/* Quake: crouch hard first, then spring */P.jc=JC_T;play('servo',{v:.8,rate:.7})}else revLaunch()}
-  st.ch--;st.lock=now+.35;if(st.ch<=0){st.ch=0;st.cd=A.cd/(cfg.G==='bip'?abLG():1)*(CARD_CUT&&cfg.G==='bip'&&U.stk?1.25:1)*U.cd*(cfg.G==='hvt'&&U.hvb?.65:1)}
+  st.ch--;st.lock=now+.35;if(st.ch<=0){st.ch=0;st.cd=A.cd/(cfg.G==='bip'?abLG():1)*U.cd*(cfg.G==='hvt'&&U.hvb?.65:1)}
 }
 const LEG_CXL={tank:1,drone:1,horse:1,rex:1,roll:1};
 const legStock=()=>1+((cfg.G==='bip'||cfg.G==='rev')?(U.stk||0):0);
