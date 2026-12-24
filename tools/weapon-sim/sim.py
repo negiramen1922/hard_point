@@ -183,12 +183,20 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0,spawn=None):
         while st['acc']>=1:
           # one flame blob (fireFlame): spread x,z +-.04, y +-.03; it goes through enemies and grows (radius .45->2.35 over its range)
           st['acc']-=1;L=dist(tg) or 1;ax,az=tg.x/L,tg.z/L
-          dx=ax+(rnd.random()-.5)*.08;dz=az+(rnd.random()-.5)*.08;dy=(rnd.random()-.5)*.06;n_=math.sqrt(dx*dx+dy*dy+dz*dz);dx/=n_;dy/=n_;dz/=n_
+          H=w.get('mz',0);ty=tg.r*.53 if H else 0;s0=(ty-H)/L  # mz: muzzle height (game: about 4.9). aims at the target's centre, so the flame goes down into the ground behind it
+          dx=ax+(rnd.random()-.5)*.08;dz=az+(rnd.random()-.5)*.08;dy=s0+(rnd.random()-.5)*.06;n_=math.sqrt(dx*dx+dz*dz);dx/=n_;dz/=n_
+          gy=2.5*min(1,17/w['rng'])  # the flame floats up a little (fbTick)
           hs=[]
           for o in alive():
             pa=o.x*dx+o.z*dz
             if pa<0 or pa>w['rng']:continue
-            px,py,pz=o.x-pa*dx,-pa*dy,o.z-pa*dz
+            tt=pa/30;yb=H+dy*pa+.5*gy*tt*tt
+            if H:
+              # it dies where it touches the ground
+              a2=.5*gy/900;b2=dy;c2=H  # y(p)=a2 p^2 + b2 p + c2
+              disc=b2*b2-4*a2*c2
+              if b2<0 and disc>=0 and (-b2-math.sqrt(disc))/(2*a2)<pa:continue
+            px,py,pz=o.x-pa*dx,yb-(o.r*.53 if H else 0),o.z-pa*dz
             if math.sqrt(px*px+py*py+pz*pz)<o.r+.45+1.9*pa/w['rng']:hs.append((pa,o))
           hs.sort(key=lambda x:x[0]);q=w['dps']/w['rate']
           for o in [x[1] for x in hs][:w.get('pmax',99)]:hurt(o,q);o.burn=w['burnT'];q*=w.get('pdec',1)  # pdec: weaker after each enemy it goes through
