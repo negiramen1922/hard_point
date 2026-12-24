@@ -66,6 +66,7 @@
 - 演出：アーマード・コア、War Robots、Mech Arena（メカリーナ）、Battle of Titans、Armor Attack（`docs/presentation-refs-analysis.md`）
 - 武器と強化カードの設計の考え方（ユーザーの評価とコメント）：`docs/card-eval-weapons.md`。武器・カードを作る・直す前に読む
 - 武器以外の強化カード（共通・ドライブ・ボディアビリティ・レア）の評価とコメント：`docs/card-eval-others.md`
+- 武器のダメージの出方・群れの殲滅力のシミュレーションと、調整案（どれをゲームに入れたか・入れていないかも）：`docs/weapon-sim.md`（グラフ `docs/weapon-sim.html`、道具 `tools/weapon-sim/`）。武器の数値を直す前に読む
 - 強化カードの一覧・いまの状態（消す予定・テスト版だけ）・評価表のURL：`docs/cards.md`。カードを足す・消す・直したらここも直す
 - 仕組みを分解して借りる。名前・見た目・敵のデザインはまねしない（「〇〇みたいなゲーム」で終わらせない）
 
