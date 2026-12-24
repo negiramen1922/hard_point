@@ -143,6 +143,6 @@ Tripo は **10k ポリゴン・2k テクスチャ**で作る（`glb2model.py <gl
 - ミミのドローン（2026-12-24）：[ ] 図形モデル3案を見せて、ユーザーが選ぶ段階（`gpt_inputs/mimi_options.png`、`shapes.html` の `mkMimi(1〜3)`、キー ア＝A 立ち耳／イ＝B 長い耳／ウ＝C たれ耳、エ＝今の仮モデル）。共通：水色の目、あごのマシンガン、背中に特大ミサイル1本、ヒートレーザーのレンズ
   - 2026-12-24 ユーザー：最初の見た目は A（ベーシック）。あごのマシンガンは削除。スキンの要素を足したい。悩み＝ミサイルなどスキルの見せ方 → 基本形（キー カ、`mkMimi4()`）と見せ方3案（キー キ〜ソ、`gpt_inputs/mimi_skill_options.png`：1 光でつくる／2 おとものビット／3 体に内蔵）を見せた段階
   - 2026-12-24：見せ方は「1 光でつくる」に決定（演出はテスト版に入れた）。[x] 図形モデル `gpt_inputs/mimi_v1_blockout.png`（キー カ） [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（2026-12-24、切り分け `gemini/mimi_v1`、`YM=488`） [x] Tripo・取り込み（`w_mimi`、BUILD 814）。ひさしの上の短い棒2本は、輪の骨組みを GPT が棒に描いたもの（横の図にはない）。できてしまったら消す。取り込むとき耳は別部品に（向きを動かす）
-  - ミミのスキン1「旧時代のドローン」：[x] 図形 `mimi_sk1_blockout.png` [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（切り分け `gemini/mimi_sk1`、`XT=547 XB=547`） [x] Tripo（ユーザー） [x] 取り込み（輪の中は Tripo の出来に関係なく切り取り、作ったプロペラを入れて回す）と着せかえの画面 済み（BUILD NNN）
-  - ミミのスキン「ブラウン管テレビ」：[x] 図形 `mimi_tv_blockout.png` [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（切り分け `gemini/mimi_tv`、`YM=507`） [x] Tripo（ユーザー） [x] 取り込み（画面の顔はゲームで描く） 済み（BUILD NNN）
-  - ミミのスキン「リング」：[x] 図形 `mimi_ring_blockout.png` [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（切り分け `gemini/mimi_ring`、`YM=502`、背景グレー） [x] Tripo（ユーザー。輪と玉の間が膜でふさがっていないか見る） [x] 取り込み 済み（BUILD NNN）
+  - ミミのスキン1「旧時代のドローン」：[x] 図形 `mimi_sk1_blockout.png` [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（切り分け `gemini/mimi_sk1`、`XT=547 XB=547`） [x] Tripo（ユーザー） [x] 取り込み（輪の中は Tripo の出来に関係なく切り取り、作ったプロペラを入れて回す）と着せかえの画面 済み（BUILD 815）
+  - ミミのスキン「ブラウン管テレビ」：[x] 図形 `mimi_tv_blockout.png` [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（切り分け `gemini/mimi_tv`、`YM=507`） [x] Tripo（ユーザー） [x] 取り込み（画面の顔はゲームで描く） 済み（BUILD 815）
+  - ミミのスキン「リング」：[x] 図形 `mimi_ring_blockout.png` [x] プロンプト（`prompts.md` の最後） [x] GPT の絵（切り分け `gemini/mimi_ring`、`YM=502`、背景グレー） [x] Tripo（ユーザー。輪と玉の間が膜でふさがっていないか見る） [x] 取り込み 済み（BUILD 815）

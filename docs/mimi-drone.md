@@ -83,7 +83,7 @@
 `models/w_mimi.json`（`python3 tools/mimi-model.py <出力先>`、元は `docs/design/tripo/mimi_v1_hd.glb`）。部品は `body`・`earL`・`earR`。耳は軸のまわりの円で切り分け、切り口にふたをした。約1.05万三角形・768px・光256px・339KB。
 `MM_BODY`（大きさ・高さ・耳の軸・ゲージの位置）を見て `mmDress` が着せる。耳の動きは `mmEars`：敵を見つけると立つ、スキル中は少し前、敵がいないとゆるむ、速く動くと後ろへ寝る、ときどきピクッと動く。
 
-## 着せかえ（2026-12-24、テスト版 BUILD NNN）
+## 着せかえ（2026-12-24、テスト版 BUILD 815）
 
 - `MM_SKIN`（`std`・`old`・`tv`・`ring`）と `MMC.sk`（`rg_mimi` に保存）。`mmDress` が着せる。格納庫のドローンの画面の「見た目 ‹ ›」で変える。いまは全部最初から使える（手に入れ方・値段は未定）
 - モデルは `w_mimi_old`・`w_mimi_tv`・`w_mimi_ring`（各 約300KB・約1万三角形・768px）。`tools/mimi-model.py` で部品に分ける
