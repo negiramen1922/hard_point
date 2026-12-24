@@ -22,7 +22,9 @@ C=[('Trident 前','1秒5発で撃ち続ける・爆風3・リロード6.5秒',{*
    ('Behemoth','爆風9',W['Behemoth']),
    ('Tempest 前','最大射程300m（弱体化前）',{**W['Tempest'],'rng':120}),
    ('Volley 前','1秒8発で撃ち続ける・爆風4.2・リロード5秒',{**W['Volley'],'rate':8,'burst':1,'aoe':4.2,'spread':.02}),
-   ('Volley 今','8発を一斉に・爆風6・リロード5秒',W['Volley'])]
+   ('Volley 今','8発を一斉に・爆風6・リロード5秒',W['Volley']),
+   ('Swarm 今','弾16・リロード6秒',{**W['Swarm'],'mag':16,'rl':6}),
+   ('Swarm 案','弾16・リロード4.5秒',{**W['Swarm'],'mag':16,'rl':4.5})]
 ONLY=os.environ.get('ONLY');C=[x for x in C if not ONLY or x[0] in ONLY.split(',')]
 S=range(3)
 def avg(f):return sum(f(s) for s in S)/len(S)
