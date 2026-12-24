@@ -17,7 +17,7 @@ W={
  'Volley':dict(c='軽',k='gun',rate=1,burst=8,bi=.06,dmg=13000,mag=8,rl=5,rng=220,aoe=6,sp=.7,spread=.035,yfull=1),
  'Swarm':dict(c='軽',k='msl',dmg=6400,mag=12,salvo=.9,rl=6,rng=48),
  'Arc Chain':dict(c='軽',k='tesla',dmg=2000,cd=.1,mag=80,rl=2.6,rng=30,chain=3,jump=4),
- 'Inferno':dict(c='軽',k='flame',dps=19000,fuelT=8,rl=2.4,burn=4500,burnT=3,rng=80,rate=16),
+ 'Inferno':dict(c='軽',k='flame',dps=19000,fuelT=8,rl=2.4,burn=4500,burnT=2.6,rng=80,rate=16),
  'Talon':dict(c='軽',k='gun',rate=99,burst=2,bi=.14,pel=9,dmg=1800,mag=2,rl=1.4,rng=60,fo=(30,80,.5),test=1,spread=.095),
  'Crescendo':dict(c='軽',k='gun',rate=3.8,burst=5,bi=.05,dmg=1760,mag=100,rl=2.6,rng=100,fo=(40,100,.6),test=1,spread=.025),
  'Ion':dict(c='軽',k='gun',rate=.9,burst=3,bi=.09,dmg=7500,mag=18,rl=2.6,rng=120,aoe=1.2,sp=.6,test=1,spread=.012),
@@ -184,11 +184,14 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0,spawn=None):
           # one flame blob (fireFlame): spread x,z +-.04, y +-.03; it goes through enemies and grows (radius .45->2.35 over its range)
           st['acc']-=1;L=dist(tg) or 1;ax,az=tg.x/L,tg.z/L
           dx=ax+(rnd.random()-.5)*.08;dz=az+(rnd.random()-.5)*.08;dy=(rnd.random()-.5)*.06;n_=math.sqrt(dx*dx+dy*dy+dz*dz);dx/=n_;dy/=n_;dz/=n_
+          hs=[]
           for o in alive():
             pa=o.x*dx+o.z*dz
             if pa<0 or pa>w['rng']:continue
             px,py,pz=o.x-pa*dx,-pa*dy,o.z-pa*dz
-            if math.sqrt(px*px+py*py+pz*pz)<o.r+.45+1.9*pa/w['rng']:hurt(o,w['dps']/w['rate']);o.burn=w['burnT']
+            if math.sqrt(px*px+py*py+pz*pz)<o.r+.45+1.9*pa/w['rng']:hs.append((pa,o))
+          hs.sort(key=lambda x:x[0]);q=w['dps']/w['rate']
+          for o in [x[1] for x in hs][:w.get('pmax',99)]:hurt(o,q);o.burn=w['burnT'];q*=w.get('pdec',1)  # pdec: weaker after each enemy it goes through
         if st['fuel']<=0:st['rl']=w['rl'];st['fuel']=1
     elif k=='tesla':
       if st['rl']>0:
@@ -214,10 +217,10 @@ def run(w,mode,T=30,dt=.01,horde=None,boss_d=None,seed=0,spawn=None):
       if st['rl']>0:
         st['rl']-=dt
       elif pr:
-        L=sorted(inr,key=dist);n=w['mag'];i=0
+        L=sorted(inr,key=dist)[:w.get('lock',99)];n=w['mag'];i=0
         # spread over targets, more on the tougher ones
         for j in range(n):
-          e=L[j%len(L)];hurt(e,w['dmg'])
+          e=L[j%len(L)];hurt(e,w['dmg']);splash(e,w['dmg']*.3,w.get('aoe',2.2),e)  # homing missile: small blast (radius 2.2, 30%)
         st['rl']=w['rl']+w['salvo']
     elif k=='disc':
       if st['rl']>0:
