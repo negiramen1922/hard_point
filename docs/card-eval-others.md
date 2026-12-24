@@ -179,3 +179,5 @@
 
 継続火力（リロードも入れた1分あたり）の伸び：Talon +24%・Volley +18%・Swarm +15%・Trident +14%・Breacher +10%・Behemoth/Gauss/Ricochet +8%・Tempest +4%・Squall/Gemini/Nova +5%・Hammerhead/Ion +3%・Crescendo +2%・Zeus +0%（弾1発のまま）。ユーザー：「統一したほうがいいとは思う」
 
+- 2026-12-24：一斉発射・連射の武器は、まとまりごとに増える（`magOf`）。Trident は一斉発射3回のまま1回の数が増える（Lv1〜3：54・66・81発＝18・22・27発×3回）、Volley は1回のまま（10・13・16発）、Hammerhead は3連ごと（24・27・36発）、Talon は2連ごと（Lv1から4発。Lv2・3 は4発のまま）
+
