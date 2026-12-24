@@ -3388,7 +3388,8 @@ function tkShBuild(hy){tkSh=null;if(WIP.tkShield&&!window.HP_TEST)return;
     wm=new THREE.MeshBasicMaterial({color:0xbff4ff,wireframe:true,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
   g.add(new THREE.Mesh(geo,fm));const w=new THREE.Mesh(new THREE.CylinderGeometry(2.72,2.72,3.0,10,3,true,-1.0,2.0),wm);g.add(w);g.visible=false;tkSh={g,fm,wm,k:0,hit:0}}
 /* Tackle's barrier has its own HP (TK_CAP, shown under the HP bar); once it is used up the barrier drops but the charge goes on */
-const TK_CAP=45000,tkCap=()=>TK_CAP*(U.tackle?1.5:1)*(1+(IMPT.shE||0));const tkOn=()=>!!(tkSh&&AB.leg.act>0&&cfg.G==='tank'&&P.thp>0);
+const TK_CAP=45000,tkCap=()=>TK_CAP*(U.tackle&&!CARD_CUT?1.5:1)*shEU()*(1+(IMPT.shE||0));
+/* common shield cards (CARD_CUT): +25% per card to every energy shield (Tackle, Aegis, 固定バリア) / to the physical shield (Bulwark) */const shEU=()=>1+.25*(U.shEc||0),shPU=()=>1+.25*(U.shPc||0);const tkOn=()=>!!(tkSh&&AB.leg.act>0&&cfg.G==='tank'&&P.thp>0);
 function tkShTick(dt){if(!tkSh)return;const on=tkOn();tkSh.k+=((on?1:0)-tkSh.k)*Math.min(1,dt*(on?10:5));tkSh.hit=Math.max(0,tkSh.hit-dt*3);
   tkSh.g.visible=tkSh.k>.02;if(!tkSh.g.visible)return;if(tkSh.all)tkSh.g.rotation.y+=dt*.8;const f=(.5+.5*Math.sin(now*14))*.05;tkSh.fm.opacity=(.14+f+tkSh.hit*.35)*tkSh.k;tkSh.wm.opacity=(.16+tkSh.hit*.5)*tkSh.k}
 function tkShBlock(d,dir,at,atk,ex){if(ex||!tkOn())return d;t3.set(Math.sin(P.legA||0),0,Math.cos(P.legA||0));if(!tkSh.all&&t3.dot(dir)<.35)return d;
@@ -9390,7 +9391,7 @@ const legTaken=()=>(U.rvL&&cfg.G==='rev'&&now-(P.lnd||-9)<2?.7:1)*(U.tkM&&cfg.G=
 const rlSpd=()=>U.skR&&cfg.G==='skate'&&P.skO?1.3:1;
 function legWave(R,D,col){BLV=2;aoe(tv.set(P.pos.x,P.y+.5,P.pos.z).clone(),R,D);BLV=1;const g=rings[rgi++%rings.length];g.m.position.set(P.pos.x,P.y+.08,P.pos.z);g.t=0;g.s=R/6.5;if(g.mt)g.mt.color.setHex(col||0xffb070);g.m.visible=true;shake=Math.max(shake,.35);for(let k=0;k<8;k++)puff(tv.set(P.pos.x+(rnd()-.5)*R*.8,P.y+.3,P.pos.z+(rnd()-.5)*R*.8),1,0x8a7a68,.5)}
 function bipCard(){if(U.bpC)P.cbT=now+2;if(U.bpW){legWave(CARD_CUT?14:8,16000*(1+.5*(U.bpW-1))*abLG(),0x9fdcff);play('boom',{v:.5,rate:1.4})}}
-function ancCard(){if(U.spB&&(!CARD_CUT||now>=(P.ancBT||0))){P.ancB=P.max*.2;P.ancBT=now+12}if(U.spI){legWave(14,26000*(1+.5*(U.spI-1))*abLG());SFX.boom(.6,P.pos)}}
+function ancCard(){if(U.spB&&(!CARD_CUT||now>=(P.ancBT||0))){P.ancB=P.max*.2*shEU();P.ancBT=now+12}if(U.spI){legWave(14,26000*(1+.5*(U.spI-1))*abLG());SFX.boom(.6,P.pos)}}
 function droneLand(fl){P.dfL=0;if(U.drD){legWave(14,30000*abLG());SFX.boom(.7,P.pos)}if(U.drB||CARD_CUT&&U.drD){/* 降下爆弾 is folded into ダイブインパクト (CARD_CUT) */BLV=2;aoe(tv.set(P.pos.x,fl+.5,P.pos.z).clone(),5,22000*abLG());BLV=1;explode(tv.set(P.pos.x,fl+.6,P.pos.z).clone(),1.4)}}
 /* ===== 2026-12-21 back / common / rare cards ===== */
 const bodySpd=()=>(U.aeM&&P.bar>0?1.2:1)*(U.ovS&&cfg.A==='overload'&&AB.body.act>0?1.2:1)*(cfg.A==='deploy'&&AB.body.act>0?(U.cmA?.8:1)*(U.cmW?1.5:1):1);
@@ -9488,7 +9489,7 @@ const UP=[
  {id:'thr',n:'推力増強ユニット',d:'Thrusterで進む距離+40%',tag:'Strider',ok:()=>cfg.G==='bip',f:()=>{U.thr=(U.thr||0)+1},max:2},
  {id:'stomp',n:'衝撃波ユニット',d:'着地の衝撃波の威力+40%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.stomp=(U.stomp||0)+1},max:2},
  {id:'slR',n:'広域インパクト',d:'着地の衝撃波の範囲+35%',tag:LEGS.rev?LEGS.rev.n:'Grasshopper',ok:()=>cfg.G==='rev',f:()=>{U.slR=(U.slR||0)+1},max:2},
- {id:'tackle',n:'突撃ラム',d:'Tackleの威力2倍・シールド量1.5倍',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tackle=1},max:1},
+ {id:'tackle',n:'突撃ラム',d:CARD_CUT?'Tackleの威力2倍':'Tackleの威力2倍・シールド量1.5倍',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tackle=1},max:1},
  {id:'tkA',n:'衝撃吸収装甲',d:'Tackle中、受けるダメージ-30%',tag:'Juggernaut',ok:()=>cfg.G==='tank',f:()=>{U.tkA=1},max:1},
  {id:'anc',n:'深層アンカー',d:'Anchor中の被ダメージをさらに-15%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.anc=(U.anc||0)+1},max:3},
  {id:'ancF',n:'砲台モード',d:'Anchor中、連射+20%',tag:'Tarantula',ok:()=>cfg.G==='spider',f:()=>{U.ancF=1},max:1},
@@ -9549,6 +9550,8 @@ const UP=[
  {id:'mgR',n:'回収マグネット',d:'金コア・スクラップを吸い寄せる範囲+50%',tag:'共通',f:()=>{U.mgR=(U.mgR||1)*UA('mgR',.5)},max:2},
  {id:'cmS',n:'静止射撃',d:CARD_CUT?'止まっている間、威力+35%':'止まっている間、威力+20%',tag:'共通',f:()=>{U.cmS=1},max:1},
  {id:'cmM',n:'回避機動',d:'動いている間、受けるダメージ-10%',tag:'共通',f:()=>{U.cmM=1},max:1},
+  {id:'shEc',n:'エネルギーシールド耐久増加',d:'エネルギーのシールド（Tackle・Aegis のバリア、固定バリア）の耐久+25%',tag:'共通',ok:()=>CARD_CUT&&(cfg.G==='tank'||cfg.A==='barrier'||cfg.G==='spider'&&!!U.spB),f:()=>{U.shEc=(U.shEc||0)+1},max:3},
+  {id:'shPc',n:'物理シールド耐久増加',d:'物理のシールド（Bulwark の盾）の耐久+25%（その分すぐ回復）',tag:'共通',ok:()=>CARD_CUT&&cfg.A==='bulwark',f:()=>{const o=shMax();U.shPc=(U.shPc||0)+1;if(!P.shB)P.shp=Math.min(shMax(),(P.shp||0)+shMax()-o)},max:3},
  {id:'raX',n:'誘爆因子',d:'どの武器でも、倒した敵が20%の確率で爆発する',tag:'レア',rare:1,f:()=>{U.raX=1},max:1},
  {id:'raS',n:'追加補給',d:'補給ポッドのカードを4枚から選べる',tag:'レア',rare:1,f:()=>{U.raS=1},max:1},
  {id:'raL',n:'非常電源',d:CARD_CUT?'HPが20%を切ったとき1回だけ、3秒間無敵（1ステージに1回。そのダメージではやられない）':'やられるダメージを受けても1回だけHP1で耐え、2秒間無敵（1ステージに1回）',tag:'レア',rare:1,f:()=>{U.raL=1},max:1},
@@ -9634,7 +9637,7 @@ function cardsClose(){cdClose();$('cardsW').classList.add('hide');document.body.
 /* the card pool (the user, 2026-12-22): the hangar lists every card the current machine can draw, filtered by kind (weapon / drive / back / body /
    common / rare) and colour; in the training ground the same list sets each card's level freely (cardsRebuild applies them from scratch) */
 let CPF={k:'',c:''},CPFO=false,CPM=-1;const UKN={wp:'武器',dr:'ドライブ',bk:'ボディアビリティ',bd:'ボディ',cm:'共通',mm:'ミミ',ra:'レア'};
-function ukind(u){if(u.rare)return'ra';if(u.mm)return'mm';const s=u.ok?String(u.ok):'';return/cfg\.G/.test(s)?'dr':/cfg\.A/.test(s)?'bk':/cfg\.B/.test(s)?'bd':u.tag!=='共通'&&/has\(|arms/.test(s)?'wp':'cm'}
+function ukind(u){if(u.rare)return'ra';if(u.mm)return'mm';if(u.tag==='共通')return'cm';const s=u.ok?String(u.ok):'';return/cfg\.G/.test(s)?'dr':/cfg\.A/.test(s)?'bk':/cfg\.B/.test(s)?'bd':u.tag!=='共通'&&/has\(|arms/.test(s)?'wp':'cm'}
 function cardsPool(ed,keep){CPM=ed?1:0;const L=UP.filter(u=>!u.ok||u.ok()),kc={},cc={};for(const u of L){const k=ukind(u);kc[k]=(kc[k]||0)+1;const c=UCOL[u.id];if(UCN[c])cc[c]=(cc[c]||0)+1}
   if(CPF.k&&!kc[CPF.k])CPF.k='';if(CPF.c&&!cc[CPF.c])CPF.c='';
   const chip=(g,v,t,n,col)=>`<button class="cpC${CPF[g]===v?' on':''}" data-g="${g}" data-v="${v}"${col?` style="--cc:${col}"`:''}>${t}${n!=null?`<small>${n}</small>`:''}</button>`;
@@ -10127,7 +10130,7 @@ function mgTick(dt){if(!tgGun)return;const g=tgGun,k=g.userData.k=Math.max(0,(g.
   const tg=mgTarget();let pt=0;if(tg){g.getWorldPosition(t3);const d=Math.hypot(tg.m.position.x-t3.x,tg.m.position.z-t3.z);pt=Math.max(-.12,Math.min(.35,Math.atan2(tg.m.position.y+(tg.r||1)*.5-t3.y,d)))}g.rotation.x+=(-pt-g.rotation.x)*Math.min(1,dt*6);
   if(state!=='play'||P.stun>0||AB.body.cd>0)return;if(inp.all||mb||mb2||kd('fire')||inp.w.some(Boolean)||WK.some(q=>keys[q]))useBody()}
 /* Lancelot's shield: durability that lasts the whole stage; repaired by the stage-clear repair drone */
-const shMax=()=>cfg.A==='bulwark'?100000*abLB()*(1+.3*(U.abBw||0))*(1+(IMPT.shP||0)):0;
+const shMax=()=>cfg.A==='bulwark'?100000*abLB()*(1+.3*(U.abBw||0))*shPU()*(1+(IMPT.shP||0)):0;
 function lancBreak(){P.shp=0;P.shB=1;P.shUp=false;AB.body.act=0;if(lancSh){lancSh.getWorldPosition(tv);for(let k=0;k<6;k++)puff(t3.set(tv.x+(rnd()-.5)*2,tv.y+(rnd()-.5)*2.5,tv.z+(rnd()-.5)*2),.9+rnd()*.6,k%2?0x5a4a40:0xd0c0a0,.8);spark(tv,16,12);lancSh.visible=false}SFX.boom(.5,tv);play('clankL',{v:.9,rate:.7});shake=Math.max(shake,.4);toast('盾が壊れた！ ステージクリアで修理される')}
 /* Shepherd's Flock: four small attack drones lift out of the back container, circle the mech and fire at the nearest enemy, then fly back in */
 let flockD=[],flockLid=null,flockMouth=null,flockK=0;const _fv=new V(),_fd=new V();
@@ -10268,7 +10271,7 @@ function useBody(){
   else if(cfg.A==='orbital'){if(!orbitalStrike())return}
   else if(cfg.A==='rewind'){if(!rwUse())return}
   else if(cfg.A==='emp')empBurst();
-  else if(cfg.A==='barrier'){P.bar=A.dur+U.abBar*3;P.bhA=0;P.bhp=P.bhp0=A.cap*abLB()*(1+U.abBar*.2)*(1+(IMPT.shE||0));P.bhh=0;SFX.barrierUp()}
+  else if(cfg.A==='barrier'){P.bar=A.dur+U.abBar*3;P.bhA=0;P.bhp=P.bhp0=A.cap*abLB()*(1+U.abBar*.2)*shEU()*(1+(IMPT.shE||0));P.bhh=0;SFX.barrierUp()}
   else if(cfg.A==='cloak'){cloakSet(true);for(const e of enemies)if(e.m.position.distanceTo(P.pos)<40)e.cd=Math.max(e.cd||0,1.5)}
   else if(cfg.A==='overload'){play('bup',{v:.8,rate:.6});SFX.clank(true);shake=Math.max(shake,.2)}
   else if(cfg.A==='maingun'){if(!mgFire())return}
