@@ -9053,10 +9053,10 @@ function shoot0(a,tgt){
     muzL.intensity=3.5;muzL.color.setHex(0xffa040);muzL.position.copy(tv);shake=Math.max(shake,.22);play('gemShot',{v:1.4,rate:.95+rnd()*.06,lim:170});ejectCase(a,true);puff(tv,.6,0x8a8580,.8);return}
   if(W.shot){const dmS=W.dmg*twM()*fpM();if(!a.inB)a.lf=now;
     if(a.bores){a.rk=.3;if(W.burst&&!a.inB){a.bq=W.burst-1;a.bt=W.bi}if(a.inB&&a.bq===0)a.ejT=.14;
-      for(let k=0;k<3;k++){a.bores[k];t3.copy(a.bores[k]);a.w.localToWorld(t3);aimDir(t3,tgt,t2,a);{const np=Math.round(W.pel*(1+(U.pl[a.t]||0)))/3;if(U.sgS)sgSlug(t3.clone(),t2.clone(),W,dmS*np*1.2,a);else for(let q=0;q<np;q++){{const bb=fireBullet(t3.clone(),t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9);bb.am='AP';bb.spl=1;bb.brn=U.sgF&&a.t==='shot'?1:0}}}a.fls[k].visible=true;a.fls[k].scale.setScalar(1.3+rnd()*.5)}
+      for(let k=0;k<3;k++){a.bores[k];t3.copy(a.bores[k]);a.w.localToWorld(t3);aimDir(t3,tgt,t2,a);{const np=Math.round(W.pel*(1+(U.pl[a.t]||0)))/3;if(U.sgS)sgSlug(t3.clone(),t2.clone(),W,dmS*np*1.2,a);else for(let q=0;q<np;q++){{const bb=fireBullet(t3.clone(),t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9);bb.am='AP';bb.spl=1;bb.brn=U.sgF&&(a.t==='shot'||CARD_CUT&&a.t==='burst')?1:0}}}a.fls[k].visible=true;a.fls[k].scale.setScalar(1.3+rnd()*.5)}
       a.mz.getWorldPosition(tv);muzL.intensity=4.5;muzL.color.setHex(0xffb050);muzL.position.copy(tv);shake=Math.max(shake,.3);a.w.position.z=-.35;play('shotH',{v:1.2,rate:.76+rnd()*.04,lim:170});puff(tv,1,0x8a8580,.8);return}
     if(W.burst&&!a.inB){a.bq=W.burst-1;a.bt=W.bi}
-    aimDir(tv,tgt,t2,a);{const np=Math.round(W.pel*(1+(U.pl[a.t]||0)));if(U.sgS)sgSlug(tv.clone(),t2.clone(),W,dmS*np*1.2,a);else for(let q=0;q<np;q++){{const bb=fireBullet(tv,t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9);bb.am='AP';bb.spl=1;bb.brn=U.sgF&&a.t==='shot'?1:0}}}
+    aimDir(tv,tgt,t2,a);{const np=Math.round(W.pel*(1+(U.pl[a.t]||0)));if(U.sgS)sgSlug(tv.clone(),t2.clone(),W,dmS*np*1.2,a);else for(let q=0;q<np;q++){{const bb=fireBullet(tv,t2.clone(),W.spread*(U.sp[a.t]||1),W.vel,dmS,.9);bb.am='AP';bb.spl=1;bb.brn=U.sgF&&(a.t==='shot'||CARD_CUT&&a.t==='burst')?1:0}}}
     a.fl.visible=true;a.fl.scale.setScalar(1.6+rnd()*.6);muzL.intensity=4;muzL.color.setHex(0xffb050);muzL.position.copy(tv);shake=Math.max(shake,.28);a.w.position.z=-.4;play('shotL',{v:1.2,rate:.8+rnd()*.04,lim:170});if(a.fore)a.pmp=.2;puff(tv,.8,0x8a8580,.8);return}
   if(W.rkt){const m=missiles.find(x=>!x.on);if(!m)return;m.ds=DS;hcFire(m);aimDir(tv,tgt,t2,a);if(a.t==='pod'||W.salN){t2.x+=(rnd()-.5)*W.spread*2;t2.y+=(rnd()-.5)*W.spread*2;t2.z+=(rnd()-.5)*W.spread*2;t2.normalize()}m.on=true;m.dumb=true;m.cl=(a.t==='rkt'||a.t==='pod')&&!!U.vlC;m.np=(a.t==='rkt'||a.t==='pod')&&!!U.vlN;m.hs=0;m.arm=null;m.fs=0;m.lk=0;m.tgt=null;m.delay=0;m.dmg=W.dmg*(U.ae[a.t]?1.2:1)*twM()*fpM();m.bl=blvOf(a);m.aoe=W.aoe*(U.ae[a.t]||1)*(a.t==='rkt'||a.t==='pod'?U.rA:U.cA);if(a.t!=='rkt'&&a.t!=='pod')m.dmg*=U.cD;m.t=0;m.life=W.rng?(W.rng<=43.6?(-36+Math.sqrt(1296+110*W.rng))/55:.764+(W.rng-43.6)/78):3;m.m.position.copy(tv);m.v.copy(t2).multiplyScalar(36);m.m.visible=true;
     SFX.missile();puff(tv,.7,0x8a8580,.6);a.fl.visible=true;a.fl.scale.setScalar(1.2);shake=Math.max(shake,.12);a.w.position.z=-.2;return}
@@ -9377,7 +9377,7 @@ const UA=(id,v)=>{const n=PK[id]||1;return(1+v*n)/(1+v*(n-1))},UD=(id,r)=>{const
 /* ===== 2026-12-21 cards: helpers ===== */
 let ZAPN=0,FG_T=0;
 /* スラグ弾: one big round for the whole spread, no fall-off */
-function sgSlug(from,dir,W,dm,a){const bb=fireBullet(from,dir,W.spread*(U.sp[a.t]||1)*.15,W.vel*1.25,dm,2.6);bb.am='AP';bb.fo=null;bb.life*=1.8;bb.brn=U.sgF&&a.t==='shot'?1:0;return bb}
+function sgSlug(from,dir,W,dm,a){const bb=fireBullet(from,dir,W.spread*(U.sp[a.t]||1)*.15,W.vel*1.25,dm,2.6);bb.am='AP';bb.fo=null;bb.life*=1.8;bb.brn=U.sgF&&(a.t==='shot'||CARD_CUT&&a.t==='burst')?1:0;return bb}
 /* フルヒット装填: when every missile of the magazine has hit, the running reload is cut in half */
 function mslFullHit(A){A.mH=(A.mH||0)+1;if(U.mFH&&A.rl>0&&!A.fhD&&A.mH>=(A.mF||0)){A.fhD=1;A.rl=Math.max(0,A.rl-A.rlT*.5);mimi('フルヒット！ リロード短縮')}}
 /* 電撃マーキング / スタンアーク */
@@ -9415,7 +9415,7 @@ function shReflect(dir,d){let best=null,bs=.85;for(const e of enemies){if(e.mat>
 /* 誘爆因子 */
 function raBoom(e){if(!U.raX||e.type==='boss'||e.boss||rnd()>=.2)return;const p=e.m.position.clone(),k_=e.lds||'';setTimeout(()=>{if(state!=='play')return;const o=DS;DS=k_;BLV=2;aoe(p,4,15000,null);BLV=1;DS=o;explode(p,1.6)},80)}
 /* 2026-12-23 card cut (test site only while WIP.cardCut): weapon-only magazine cards go into 拡張マガジン, and the cards the user rated down are no longer drawn */
-const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR','vlR',/* 2026-12-24 (others, from the user's comments) */'thr','tkM','spH','skD','skS','drB','drA','rvJ',/* overlaps, from the comments */'cmA','cH','lPr'];
+const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR','vlR',/* 2026-12-24 (others, from the user's comments) */'thr','tkM','spH','skD','skS','drB','drA','rvJ',/* overlaps, from the comments */'cmA','cH','lPr',/* 青い炎 becomes a skin later */'ifB'];
 const UP=[
  {id:'armor',n:'強化装甲',d:'最大HP+15%（増えた分だけHPも回復）',tag:'共通',f:()=>{const o=P.max;P.max*=UA('armor',.15);P.hp=Math.min(P.max,P.hp+(P.max-o))},max:3},
  {id:'servo',n:'駆動モジュール',d:'移動速度+12%',tag:'共通',f:()=>{U.spd*=UA('servo',.12)},max:3},
@@ -9469,7 +9469,7 @@ const UP=[
   {id:'cAP',n:'徹甲榴弾',d:CARD_CUT?'Behemothの弾が3体までつらぬいて直撃の威力を当て、4体目か地面で爆発する（爆発の威力は減らない）':'Behemothの弾が最初に当たった敵に直撃の威力を当ててつらぬき、2体目か地面で爆発する（爆発の威力は減らない）',tag:'大砲',ok:()=>has('cannon'),f:()=>{U.cAP=1},max:1},
  {id:'cH',n:'重榴弾',d:'Behemothの威力+40%・爆発範囲+20%、そのかわりリロード時間+30%',tag:'大砲',ok:()=>has('cannon'),f:()=>{U.cnD=(U.cnD||1)*1.4;U.cnA=(U.cnA||1)*1.2;U.cR*=1.3},max:1},
  {id:'sgS',n:'スラグ弾',d:'ショットガンの散弾が1発の大きな弾になる（威力は粒の合計×1.2。散らばらず、遠くでも威力が落ちない）',tag:'ショットガン',ok:()=>has('burst')||has('shot'),f:()=>{U.sgS=1},max:1},
- {id:'sgF',n:'発火ペレット',d:'Breacherの散弾が当たった敵が2秒燃える（燃えている敵にはヒート効果がたまる）',tag:'ショットガン',ok:()=>has('shot'),f:()=>{U.sgF=1},max:1},
+ {id:'sgF',n:'発火ペレット',d:CARD_CUT?'Hammerhead・Breacherの散弾が当たった敵が2秒燃える（燃えている敵にはヒート効果がたまる）':'Breacherの散弾が当たった敵が2秒燃える（燃えている敵にはヒート効果がたまる）',tag:'ショットガン',ok:()=>has('shot')||CARD_CUT&&has('burst'),f:()=>{U.sgF=1},max:1},
  {id:'vlC',n:'クラスター弾頭',d:'Volley・Tridentの弾が着弾すると、小さな子爆弾が3つ散らばる',tag:'ロケット',ok:()=>has('rkt')||has('pod'),f:()=>{U.vlC=1},max:1},
  {id:'vlN',n:'焼夷ロケット',d:'Volley・Tridentの着弾した場所が2秒燃え、上にいる敵を燃やす',tag:'ロケット',ok:()=>has('rkt')||has('pod'),f:()=>{U.vlN=1},max:1},
  {id:'mF',n:'高推力モーター',d:'Swarmのミサイルの速さ+40%（よけられにくい）',tag:'ミサイル',ok:()=>has('msl'),f:()=>{U.mF=1},max:1},
