@@ -33,6 +33,66 @@ def bars(key,title,note):
     if b:
       s+=f'<rect x="{L}" y="{y+bh+gap}" width="{w(b["clear"]):.1f}" height="{bh}" rx="3" class="b2"><title>{n} 案：{b["clear"]:.1f}秒・近寄られた {b["contact"]:.1f}体</title></rect><text x="{L+w(b["clear"])+4:.1f}" y="{y+2*bh+gap-1}" class="vl">{b["clear"]:.1f}秒{" ⚠"+format(b["contact"],".0f")+"体" if b["contact"]>=1 else ""}</text>'
   return f'<h3>{title}</h3><p class="nt">{note}</p><svg viewBox="0 0 {W} {H}" class="bars">{s}</svg>'
+
+PROP=[
+ ('Tempest','最大射程 300m → 200m','ユーザーが決めた。遠くから一方的に撃てる強さをおさえ、近づくリスクを持たせる','200m より遠くの敵には当たらなくなる（下の距離の表の 250m・300m が空く）。ただしもともと遠くの小さな敵にはほとんど当たっていない'),
+ ('Squall','最大射程 300m → 200m','テンペストと同じ','同上'),
+ ('Gemini','空撃ちリロード 4秒 → 5秒<br>自動装填 0.2秒に1発 → 0.08秒に1発<br>撃ち止めてから装填が始まるまで 0.4秒 → 0.25秒','今のテスト版は「撃ち切って4秒リロード」が「止めて自動装填を待つ」より強い（単体 22.5k 対 16.5k）。自動装填の仕組みが生きていない。止めて装填する遊び方が得になるように、空撃ちは重く、自動装填は速くする','撃ち切り 22.5k → 20.9k、小刻みに撃つ 16.5k → 約24.5k。うまく撃つほど強い。ただし散らばった群れは少し遅くなる'),
+ ('Behemoth','1発 27,000 → 34,000','重武器の中で継続火力が低め（約16k）。1発が遅い大砲なのに1発の重さが足りない','継続 16.4k → 20.6k'),
+ ('Solar Lance','照射 42,000/秒 → 52,500/秒（+25%）','溜めと照射後の待ちがあり、継続火力が低め（約17k）','継続 16.8k → 20.8k'),
+ ('Smelter','DPS 12,000/秒 → 15,000/秒','重武器でいちばん継続火力が低い（約10k）','継続 9.9k → 12.3k'),
+ ('Volley','リロード 5秒 → 4.5秒','撃っている時間が短く（約3割）、待ちが長い','継続 14.9k → 16.0k'),
+ ('Swarm','リロード 6秒 → 4.8秒','軽武器でいちばん継続火力が低い（約11k）。群れにも近寄られやすい','継続 11.1k → 13.5k'),
+ ('Zeus','リロード 5秒 → 4秒（テスト版だけ）','1発は大きいが待ちが長い','継続 16k → 20k'),
+ ('Ricochet','1発 20,000 → 23,000（テスト版だけ）','軽武器の中で火力が低め','継続 12.9k → 14.8k'),
+]
+DIST=[25,50,100,150,200,250,300]
+def dload():
+  R={}
+  for f in glob.glob(os.path.join(HERE,'res','d_*.json')):R[os.path.basename(f)[2:-5].replace('_',' ')]=json.load(open(f))
+  return R
+DD=dload()
+def fmtv(v,kind):
+  if v is None:return ''
+  if kind=='t':return f'{v:.1f}'
+  return f'{v/1e4:.1f}万' if v>=1e4 else f'{v:,.0f}'
+def heat(key,title,note,kind,win=None):
+  # kind 'd' = damage (bigger is better), 't' = seconds (smaller is better)
+  rows=[]
+  for grp,names in (('重',heavy),('軽',light)):
+    for n in names:
+      d=DD[n]
+      for t,lab in (('now',''),('new','案')):
+        if t in d:rows.append((n,lab,d[t],d.get('test'),grp))
+  vals=[r[2][str(m)][key] for r in rows for m in DIST if r[2][str(m)][key] not in (None,0)]
+  lo,hi=min(vals),max(vals)
+  def col(v):
+    if v in (None,0):return None
+    import math
+    if kind=='d':x=(math.log(v)-math.log(lo))/(math.log(hi)-math.log(lo) or 1)
+    else:x=1-(math.log(v)-math.log(lo))/(math.log(hi)-math.log(lo) or 1)
+    return x
+  ramp=['#eaf2fc','#cfe1f8','#a8c9f1','#7aaee8','#4f90dc','#2f74c8','#1d5aa6','#123f7a']
+  h=f'<h3>{title}</h3><p class="nt">{note}</p><div class="hm"><table class="hmt"><tr><th></th><th></th>'+''.join(f'<th>{m}m</th>' for m in DIST)+'</tr>'
+  last=None
+  for n,lab,o,tst,grp in rows:
+    sec=('重' if grp=='重' else '軽')+('t' if tst else '')
+    if sec!=last:
+      nm={'重':'重武器','軽':'軽武器','重t':'重武器（テスト版だけ）','軽t':'軽武器（テスト版だけ）'}[sec]
+      h+=f'<tr class="sec"><td colspan="{2+len(DIST)}">{nm}</td></tr>';last=sec
+    h+=f'<tr{" class=pr" if lab else ""}><td class="wn">{n if not lab else ""}</td><td class="lb2">{"案" if lab else "今"}</td>'
+    for m in DIST:
+      v=o[str(m)][key];x=col(v)
+      extra=''
+      if key=='gc' and v is not None and o[str(m)].get('gn',0)>=1:extra=f' <small>⚠{o[str(m)]["gn"]:.0f}</small>'
+      if x is None:
+        h+=f'<td class="na" title="{n} {m}m：{"射程外" if v in (None,0) and key!="ttk" and key!="gc" else "倒せない"}">{"射程外" if key in ("sd","gd","bd") else "―"}</td>'
+      else:
+        c=ramp[min(7,int(x*7.999))];fg='#fff' if x>.55 else '#191919'
+        h+=f'<td style="background:{c};color:{fg}" title="{n}{" 案" if lab else ""} {m}m：{fmtv(v,kind)}{"秒" if kind=="t" else ""}">{fmtv(v,kind)}{extra}</td>'
+    h+='</tr>'
+  return h+'</table></div>'
+ptab='<table class="pt2"><tr><th>武器</th><th>今 → 案</th><th>なぜ</th><th>どうなる</th></tr>'+''.join(f'<tr><td>{n}</td><td>{a}</td><td>{b}</td><td>{c}</td></tr>' for n,a,b,c in PROP)+'</table>'
 rows=''
 for n in heavy+light:
   d=D[n]
@@ -54,6 +114,11 @@ h1{font-size:20px;margin:0 0 4px}h2{font-size:17px;margin:28px 0 6px}h3{font-siz
 .bars{max-width:700px}#tip{position:fixed;pointer-events:none;background:var(--surface-1);color:var(--text-primary);border:1px solid var(--grid);border-radius:4px;padding:4px 7px;font-size:12px;display:none;box-shadow:0 2px 6px rgba(0,0,0,.2)}
 table{border-collapse:collapse;font-size:12px}td,th{border-bottom:1px solid var(--grid);padding:3px 8px;text-align:right}td:first-child,td:nth-child(2),th{text-align:left}
 details{margin-top:18px}
+.pt2{font-size:12.5px;max-width:1060px}.pt2 td,.pt2 th{text-align:left;vertical-align:top;padding:5px 8px}.pt2 td:first-child{font-weight:600;white-space:nowrap}
+.hm{overflow-x:auto}.hmt{font-size:11.5px;border-collapse:separate;border-spacing:2px}.hmt td,.hmt th{border:0;text-align:center;padding:3px 6px;min-width:52px;border-radius:3px}
+.hmt td.wn{text-align:right;font-weight:600;min-width:90px}.hmt td.lb2{color:var(--text-secondary);min-width:20px;padding:3px 2px}.hmt tr.pr td.lb2{color:var(--series-2);font-weight:700}
+.hmt td.na{color:var(--text-secondary);opacity:.55;font-size:10px}.hmt tr.sec td{text-align:left;font-weight:700;padding-top:10px;color:var(--text-secondary)}.hmt small{font-size:9px}
+
 '''
 js='''const tip=document.getElementById('tip');document.querySelectorAll('svg[data-s]').forEach(sv=>{const d=JSON.parse(sv.dataset.s),W=+sv.dataset.w,pl=+sv.dataset.pl,pr=+sv.dataset.pr,xh=sv.querySelector('.xh');
 sv.addEventListener('mousemove',ev=>{const r=sv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W;const i=Math.max(0,Math.min(d.a.length-1,Math.round((x-pl)/(W-pl-pr)*(d.a.length-1))));const X=pl+(W-pl-pr)*i/(d.a.length-1);xh.setAttribute('x1',X);xh.setAttribute('x2',X);
@@ -63,6 +128,14 @@ lg='<div class="lg"><span><i style="background:var(--series-1)"></i>今</span><s
 page=f'''<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HARD POINT 武器のダメージの出方と群れの殲滅力</title><style>{css}</style></head><body><div class="viz-root">
 <h1>武器のダメージの出方と群れの殲滅力（シミュレーション）</h1>
 <p class="nt">すべて Lv1・カードなし。ゲームの数値（WP）を元に、撃つ仕組み（連射の上がり方・リロード・自動装填・爆風・貫通・連鎖）をまねて計算した<b>シミュレーションの値</b>です。狙いは完璧（外さない）、敵は撃ち返してこない想定。実際のプレイの値ではありません。</p>
+<h2>0. 案の中身</h2><p class="nt">まだゲームには入れていない。「継続」は最適な撃ち方で撃ち続けたときの1秒あたりのダメージ（リロードの待ちも入れた平均）。</p>{ptab}
+<h2>距離ごとの比べ（小さな敵1体・群れ・大きな敵1体）</h2>
+<p class="nt">敵は動かない的（「向かってくる群れ」だけ動く）。弾はゲームと同じばらけ方で飛び、敵の大きさの中を通った弾だけが当たる。爆発する弾は外れても近くで爆発する。色が濃いほど強い（ダメージは多いほど、秒数は短いほど）。</p>
+{heat('sd','小さな敵（ドローン・半径約4m）に10秒で入るダメージ','倒れない的で測った量。ばらける武器は遠いほど外れる。','d')}
+{heat('ttk','小さな敵（HP 5,000）1体を倒すまでの秒数','撃ち始めの遅れ（回転待ち・溜め）も入る。','t')}
+{heat('gd','群れ（20体・半径30mのかたまり）に10秒で入るダメージの合計','かたまりの手前の端がその距離。爆風・貫通・連鎖で何体にも入るほど多い。射程に入っている敵だけに当たる。','d')}
+{heat('gc','向かってくる群れ（20体・HP 8,500）を全部倒すまでの秒数','群れが1秒に約11mで寄ってくる。⚠＝機体のすぐ近くまで来られた数（25m は最初から目の前にいるので多く出る）。','t')}
+{heat('bd','大きな敵（半径15m）に30秒で入るダメージ','リロードの待ちも入る。','d')}
 <h2>1. 1体の大きな敵に撃ち続けたときの、たまっていくダメージ（0〜30秒）</h2>
 <p class="nt">最適射程で撃ちっぱなし。線が急なところ＝火力が出ている時間、平らなところ＝リロードなどの隙。上限160万で切っています。マウスを乗せると値が出ます。</p>{lg}
 <h3>重武器</h3><div class="grid2">{''.join(panel(n) for n in heavy)}</div>
