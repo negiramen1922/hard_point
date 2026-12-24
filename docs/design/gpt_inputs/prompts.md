@@ -1946,3 +1946,29 @@ Strong, simple silhouette: a round barrel between two wide rings, recognizable f
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+
+## ミミのスキン「ブラウン管テレビ」v1 — 2026-12-24
+添付：`mimi_tv_blockout.png` だけ（画面は空。顔はゲーム側で描く）
+
+```
+Concept art turnaround sheet of a small flying drone that is an old CRT television: a skin for the player's AI partner in a sci-fi mech game. Cute, retro and sturdy, as if a mechanic had built a flying robot out of a 1960s portable TV. About 1.3 m wide. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the screen pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a detailed, believable machine with rounded sheet-metal housing, panel lines, screws, vents and trim. Keep the shapes big and simple, it is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Body: one chunky TV box with rounded edges, warm orange-red painted metal, a little wider than tall, narrowing toward the back.
+- Front: a thick cream frame around ONE large, slightly bulging screen with rounded corners. The screen is SWITCHED OFF: smooth, plain, evenly dark glass, completely EMPTY. No face, no eyes, no picture, no scan lines, no reflections drawn on it.
+- To the right of the screen (as seen from the front): TWO round cream dials one above the other, and four short dark speaker slots below them.
+- Top: ONE dark round base with TWO thick straight antenna rods spreading in a V shape like ears, each with a cream ball tip. The rods are thick and strong, not thin wires.
+- Back: a recessed darker back panel with a compact dark engine block in the middle holding TWO round thruster nozzles side by side, glowing cyan inside. On each side of the engine block ONE tall narrow recessed dark slot (an unlit light strip).
+- Bottom: FOUR short dark tapered legs, slightly spread.
+
+It carries NO weapons at all: no guns, no missiles, no arms.
+
+Finish: orange-red paint, cream trim, dark gunmetal and worn steel, a few small stenciled warning markings, lightly battle-worn with small scratches, chipped edges and a little grime. The only lights are the two cyan thrusters. It must look like a rugged machine from the same world as heavy mechs, NOT a glossy toy.
+
+Strong, simple silhouette: a box with a big V of two antennas, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
