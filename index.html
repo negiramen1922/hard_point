@@ -9571,7 +9571,10 @@ const UP=[
  {id:'shk',n:'衝撃緩衝装置',d:'1回で最大HPの8%を超えるダメージは、超えた分が半分になる',tag:'レア',rare:1,f:()=>{U.shk=1},max:1},
 ];
 if(CARD_CUT)for(const u of UP)if(CARD_OUT.includes(u.id)){u.ok=()=>false;u.cut=1}
-const magOf=a=>a.W.zeus?1:Math.round(a.W.mag*U.mag*(U.wm&&U.wm[a.t]||1));
+const magOf=a=>{const W=a.W;if(W.zeus)return 1;const k=U.mag*(U.wm&&U.wm[a.t]||1);
+  /* salvo / burst weapons grow by whole salvos or bursts, so no short leftover salvo and the salvo count stays (Trident 3 salvos, Volley 1) */
+  const g=W.salN?W.mag/W.salN:W.burst||1;if(g<=1)return Math.round(W.mag*k);if(W.salN)return Math.round(W.mag*k/W.salN)*W.salN;
+  let n=Math.round(W.mag*k/g)*g;if(k>1&&n<=W.mag)n=W.mag+g;return n};
 const anchOn=()=>cfg.G==='spider'&&P.anc===2;const odOn=()=>(U.od&&P.hp<P.max*.3)||anchOn();
 const ovOn=()=>cfg.A==='overload'&&AB.body.act>0;const fpM=()=>legFp()*(U.cmS&&(P.kmh||0)<2?(CARD_CUT?1.35:1.2):1)*(odOn()?1.3:1)*(ovOn()?(U.ovF?(CARD_CUT?1.8:1.6):1.4):1)*(P.amb>0?1.5:1)*(U.dfF&&cfg.G==='drone'&&AB.leg.act>0?1.15:1)*(U.lnR&&now<(P.rvg||0)?1.2:1);const rtM=()=>(odOn()?1.5:1)*(ovOn()?(U.ovF?(CARD_CUT?1.9:1.7):1.5):1)*(U.unfF&&cfg.A==='deploy'&&AB.body.act>0?1.2:1)*(U.ancF&&anchOn()?1.2:1);
 const STOW={rl:2,cool:2,spd:1.1,trn:1.15},stowed=()=>cfg.A==='deploy'&&(P.dep||0)<.05&&arms.some(a=>a.sp);
