@@ -8724,11 +8724,12 @@ $('ovHBack').addEventListener('click',closeHistDetail);
 let ovCardsL=[],ovLive=0;function ovCardsSet(l,lv){ovCardsL=(l||[]).slice();ovLive=lv||0;dmSet(lv?{dr:RUN.dr,cfg:{B:cfg.B,G:cfg.G,A:cfg.A,W:cfg.W.slice()},up:Object.entries(PK)}:null);{const r=$('over').querySelector('.rs .row');let e=$('rsLo');if(!e&&r){e=document.createElement('span');e.id='rsLo';r.prepend(e)}if(e)e.textContent=(BODY[cfg.B]||{}).n+'／'+(LEGS[cfg.G]||{}).n}$('ovCards').classList.toggle('hide',!ovCardsL.length)}$('ovCards').addEventListener('click',()=>cardsOpen(ovCardsL,ovLive));
 /* ダメージレポート (the user, 2026-12-23): what each weapon / slot / the ability / the drive / Mimi did this run, with the weapon's picture and the cards that work on it.
    Numbers are shown x100 like every other number in the game (fmt). 武器ごと: the same weapon in two slots is one row. 部位ごと: one row per place on the machine. */
-let DMS=null,DMT='w';const DM_ALLW=['pw','reload','mag','cmS','twin','od','phase','crit','rvA','bpC','skF','dfF','lnR','ancF','unfF','ovF','raX'];
+let DMS=null,DMT='w';const DM_ALLW=['pw','reload','cmS','twin','od','phase','crit','rvA','bpC','skF','dfF','lnR','ancF','unfF','ovF','raX'];
 function dmSet(o){DMS=o&&o.dr&&Object.values(o.dr).some(v=>v>0)?o:null;$('ovDr').classList.toggle('hide',!DMS)}
 const dmOk=u=>u&&u.ok?String(u.ok):'';
+/* 拡張マガジン is listed under each weapon it changes (not under 全武器に効くカード: Talon and Zeus get nothing) */const magOn=W=>!!W&&!MAG_FIX(W)&&(W.kind==='gun'||W.kind==='tesla'||W.kind==='flame'||CARD_CUT&&(W.kind==='laser'||W.kind==='beam'));
 function dmCards(kind,id,up){const r=[];for(const [k,v] of up||[]){const u=UP.find(x=>x.id===k);if(!u)continue;const o=dmOk(u);let on=false;
-    if(kind==='w')on=o.includes(`has('${id}')`);else if(kind==='all')on=DM_ALLW.includes(k);else if(kind==='ab')on=/cfg\.A|cfg\.B/.test(o)||u.tag==='ボディアビリティ';else if(kind==='dv')on=o.includes('cfg.G');else if(kind==='mm')on=!!u.mm||u.tag==='ミミ';
+    if(kind==='w')on=o.includes(`has('${id}')`)||k==='mag'&&magOn(WP[id]);else if(kind==='all')on=DM_ALLW.includes(k);else if(kind==='ab')on=/cfg\.A|cfg\.B/.test(o)||u.tag==='ボディアビリティ';else if(kind==='dv')on=o.includes('cfg.G');else if(kind==='mm')on=!!u.mm||u.tag==='ミミ';
     if(on)r.push([u,v])}return r}
 function dmChips(L){return L.length?`<div class="dmCs">${L.map(([u,v])=>{const C=ucol(u);return `<span class="dmC"${C?` style="--cc:${C[1]}"`:''}>${upicSvg(u.id)}<b>${esc(u.n)}</b><i>Lv${v+(u.b0||0)}</i></span>`}).join('')}</div>`:''}
 function dmImg(src){return src&&src.startsWith('<svg')?src:src?`<img src="${src}" alt="">`:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>'}
@@ -9411,14 +9412,14 @@ function shReflect(dir,d){let best=null,bs=.85;for(const e of enemies){if(e.mat>
   if(!best)return;const q=d*.5*hitMul(best,'KN');gTag(best,'KN',q);best.hp-=dR(best,q);best.flash=.1;if(lancSh){lancSh.getWorldPosition(tv);bolt(tv.clone(),best.m.position.clone())}spark(best.m.position,6,10);if(best.hp<=0)kill(best)}
 /* 誘爆因子 */
 function raBoom(e){if(!U.raX||e.type==='boss'||e.boss||rnd()>=.2)return;const p=e.m.position.clone(),k_=e.lds||'';setTimeout(()=>{if(state!=='play')return;const o=DS;DS=k_;BLV=2;aoe(p,4,15000,null);BLV=1;DS=o;explode(p,1.6)},80)}
-/* 2026-12-23 card cut (test site only while WIP.cardCut): weapon-only magazine cards go into 大容量弾倉, and the cards the user rated down are no longer drawn */
+/* 2026-12-23 card cut (test site only while WIP.cardCut): weapon-only magazine cards go into 拡張マガジン, and the cards the user rated down are no longer drawn */
 const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR','vlR',/* 2026-12-24 (others, from the user's comments) */'thr','tkM','spH','skD','skS','drB','drA','rvJ',/* overlaps, from the comments */'cmA','cH'];
 const UP=[
  {id:'armor',n:'強化装甲',d:'最大HP+15%（増えた分だけHPも回復）',tag:'共通',f:()=>{const o=P.max;P.max*=UA('armor',.15);P.hp=Math.min(P.max,P.hp+(P.max-o))},max:3},
  {id:'servo',n:'駆動モジュール',d:'移動速度+12%',tag:'共通',f:()=>{U.spd*=UA('servo',.12)},max:3},
  {id:'cool',n:'冷却モジュール',d:'全アビリティのリキャスト-15%',tag:'共通',f:()=>{U.cd*=UD('cool',.15)},max:3},
  {id:'reload',n:'リロードモジュール',d:'リロード・燃料補給の時間-20%',tag:'共通',ok:()=>arms.some(a=>a.W.kind==='gun'||a.W.kind==='tesla'||a.W.kind==='flame'),f:()=>{U.rl*=UD('reload',.2)},max:3},
- {id:'mag',n:'大容量弾倉',d:CARD_CUT?'全武器の装弾数・燃料・照射時間+25%（Talon・Zeus には効かない）':'全武器の装弾数・燃料+25%（Talon・Zeus には効かない）',tag:'共通',ok:()=>arms.some(a=>a.W.kind==='gun'||a.W.kind==='tesla'||a.W.kind==='flame'||CARD_CUT&&(a.W.kind==='laser'||a.W.kind==='beam')),f:()=>{const k=UA('mag',.25);U.mag*=k;/* the weapon-only magazine cards were folded into this one (CARD_CUT): Smelter's beam time and Solar Lance's beam time grow too */if(CARD_CUT){U.lH=(U.lH||1)*k;U.bL*=k}arms.forEach(a=>{if((a.W.kind==='gun'||a.W.kind==='tesla')&&a.W.mag)a.ammo=magOf(a)})},max:2},
+ {id:'mag',n:'拡張マガジン',d:CARD_CUT?'武器の装弾数・燃料・照射時間+25%（Talon・Zeus には効かない）':'武器の装弾数・燃料+25%（Talon・Zeus には効かない）',tag:'共通',ok:()=>arms.some(a=>a.W.kind==='gun'||a.W.kind==='tesla'||a.W.kind==='flame'||CARD_CUT&&(a.W.kind==='laser'||a.W.kind==='beam')),f:()=>{const k=UA('mag',.25);U.mag*=k;/* the weapon-only magazine cards were folded into this one (CARD_CUT): Smelter's beam time and Solar Lance's beam time grow too */if(CARD_CUT){U.lH=(U.lH||1)*k;U.bL*=k}arms.forEach(a=>{if((a.W.kind==='gun'||a.W.kind==='tesla')&&a.W.mag)a.ammo=magOf(a)})},max:2},
  {id:'pw',n:'パワーセル',d:'全武器の威力+10%',tag:'共通',f:()=>{U.pw=(U.pw||1)*UA('pw',.1)},max:3},
  {id:'plate',n:'複合装甲',d:'受けるダメージ-12%',tag:'共通',f:()=>{U.taken*=UD('plate',.12)},max:2},
  {id:'gH',n:'速熱バレル',d:'ヒートドライブがたまる速さ+60%',tag:'ガトリング',ok:()=>has('gat')||has('mini'),f:()=>{U.gH*=UD('gH',.375)},max:2},
@@ -9571,7 +9572,7 @@ const UP=[
  {id:'shk',n:'衝撃緩衝装置',d:'1回で最大HPの8%を超えるダメージは、超えた分が半分になる',tag:'レア',rare:1,f:()=>{U.shk=1},max:1},
 ];
 if(CARD_CUT)for(const u of UP)if(CARD_OUT.includes(u.id)){u.ok=()=>false;u.cut=1}
-/* Talon (2 shells, break-open) and Zeus (1 round) keep their magazine: 大容量弾倉 does nothing for them */const MAG_FIX=W=>!!W.zeus||W.burst===W.mag;
+/* Talon (2 shells, break-open) and Zeus (1 round) keep their magazine: 拡張マガジン does nothing for them */const MAG_FIX=W=>!!W.zeus||!!W.burst&&W.burst===W.mag;
 const magOf=a=>{const W=a.W;if(MAG_FIX(W))return W.mag;const k=U.mag*(U.wm&&U.wm[a.t]||1);
   /* salvo / burst weapons grow by whole salvos or bursts, so no short leftover salvo and the salvo count stays (Trident 3 salvos, Volley 1) */
   const g=W.salN?W.mag/W.salN:W.burst||1;if(g<=1)return Math.round(W.mag*k);if(W.salN)return Math.round(W.mag*k/W.salN)*W.salN;
