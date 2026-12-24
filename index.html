@@ -9536,7 +9536,7 @@ const UP=[
  {id:'phS',n:'拡散照射',d:'Judgementが弱めの照射を3か所に落とす（1本の威力45%・範囲75%）',tag:'ボディアビリティ',ok:()=>cfg.A==='orbital',f:()=>{U.phS=1},max:1},
  {id:'lgA',n:'徹甲弾',d:'Sentryの砲塔の威力+30%',tag:'ボディアビリティ',ok:()=>cfg.A==='turret',f:()=>{U.lgA=1},max:1},
  {id:'aeE',n:'エネルギー回収',d:'Aegisのバリアが割れずに時間切れになると、リキャスト-50%',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeE=1},max:1},
- {id:'aeS',n:'反発蓄積',d:'Aegisのバリアが受けたダメージの分だけ、反発フィールド（割れたときの衝撃波）が強くなる',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeS=1},max:1},
+ {id:'aeS',n:'反発蓄積',d:'Aegisのバリアが受けたダメージの半分が、反発フィールド（割れたときの衝撃波）の威力に足される',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeS=1},max:1},
  {id:'aeM',n:'推進フィールド',d:'Aegisのバリアを張っている間、移動速度+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='barrier',f:()=>{U.aeM=1},max:1},
  {id:'ovC',n:'クールダウン回路',d:'Overloadが終わったあと動けない時間が半分（フルスロットルと合わせると2→1秒）',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovC=1},max:1},
  {id:'ovS',n:'暴走駆動',d:'Overload中、移動速度+20%',tag:'ボディアビリティ',ok:()=>cfg.A==='overload',f:()=>{U.ovS=1},max:1},
@@ -9773,7 +9773,7 @@ function slamRingTick(){const on=!!(cfg.G==='rev'&&P.jmp&&(state==='play'||state
 /* Aegis repulse field: the barrier bursts outward as a blue dome and a shockwave that sweeps the ground, shoving every enemy in reach away.
    Enemies are pushed by a velocity over a short time (KNOCK), kept out of buildings as they slide, not moved in one jump (that looked like a warp) */
 const KNOCK=[],REPF=[],_bsv=new V();/* barShock runs inside damage() (when the barrier breaks): it must not touch the shared temp vectors (tv...) a caller may still be using after damage() */
-function barShock(){const c=new V(P.pos.x,0,P.pos.z),R=14,D=30000*abLB()*(U.bsF?2:1)+(U.aeS?(P.bhA||0)*1.5:0);if(U.aeS)P.bhA=0;
+function barShock(){const c=new V(P.pos.x,0,P.pos.z),R=14,D=30000*abLB()*(U.bsF?2:1)+(U.aeS?(P.bhA||0)*.5:0);if(U.aeS)P.bhA=0;
   for(const e of enemies.slice()){if(e.mat>0)continue;const dx=e.m.position.x-c.x,dz=e.m.position.z-c.z,d=Math.hypot(dx,dz);if(d>R+e.r)continue;
     e.hp-=dR(e,D*(1-.4*d/(R+e.r))*hitMul(e));e.flash=.12;if(e.type!=='boss'){/* the nearer, the harder: up to about 25 m; big ones move less */const L=(4+8*(1-d/(R+e.r)))*Math.min(1,3/Math.max(1,e.r)),ux=d>.01?dx/d:Math.cos(rnd()*TAU),uz=d>.01?dz/d:Math.sin(rnd()*TAU);
       let q=KNOCK.find(o=>o.e===e);if(!q){q={e};KNOCK.push(q)}q.vx=ux*L*4;q.vz=uz*L*4;q.t=.45;q.px=null;e.cd=Math.max(e.cd||0,.9)}if(e.hp<=0)kill(e)}
