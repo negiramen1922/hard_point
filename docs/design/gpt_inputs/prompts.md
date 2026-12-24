@@ -1972,3 +1972,30 @@ Strong, simple silhouette: a box with a big V of two antennas, recognizable from
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+
+## ミミのスキン「リング」v1 — 2026-12-24
+添付：`mimi_ring_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small, sleek FUTURISTIC support drone for a sci-fi mech game: a skin for the player's flying AI partner. Elegant, clean and advanced, like a machine from a hundred years later than the mechs. About 1.6 m wide. 2x2 grid on plain light gray background: front view (top-left), right side view (top-right, the face pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a refined, precisely made machine with thin panel lines, flush seams, small machined joints and smooth curved shells. Keep the shapes big and simple, it is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Core: ONE ball of smooth dark smoked glass in the middle. Pearl white curved shells wrap closely around its top and its bottom, open at the front, so the front is one clean dark glass face.
+- Face: TWO vertical rounded rectangular glowing cyan eyes in the dark glass, friendly and calm. No mouth.
+- Ring: ONE slim but solid pearl white ring standing upright around the core like a halo, tilted slightly forward. It is round, unbroken and thick enough to be strong. There is EMPTY OPEN SPACE between the ring and the core: you can see straight through it. No glass, no film, no spokes in that space except the two axles.
+- Axles: exactly TWO short, strong dark metal axles, one on the left and one on the right, joining the core to the ring. Each has a small white collar.
+- Ring lights: one thin glowing cyan line along the INNER edge of the ring. On the BACK face of the ring one narrow recessed dark groove runs all the way around (an unlit light strip).
+- Ears: TWO short, sharp blade-like white fins on the top left and top right of the ring, swept backward. They grow out of the ring.
+- Back of the core: ONE round thruster nozzle, dark metal, glowing cyan inside.
+
+It carries NO weapons at all: no guns, no missiles, no arms, no legs.
+
+Finish: satin pearl white shells, dark smoked glass, dark titanium metal, tiny orange accent marks. Almost new, with only a few fine scratches and a little dust. The only lights are cyan. Refined and precise, NOT a plastic toy, NOT a wheel, NOT a steering wheel.
+
+Strong, simple silhouette: a ball inside a ring with two sharp ears, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
