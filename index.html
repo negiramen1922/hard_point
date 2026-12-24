@@ -9411,7 +9411,7 @@ function shReflect(dir,d){let best=null,bs=.85;for(const e of enemies){if(e.mat>
 /* 誘爆因子 */
 function raBoom(e){if(!U.raX||e.type==='boss'||e.boss||rnd()>=.2)return;const p=e.m.position.clone(),k_=e.lds||'';setTimeout(()=>{if(state!=='play')return;const o=DS;DS=k_;BLV=2;aoe(p,4,15000,null);BLV=1;DS=o;explode(p,1.6)},80)}
 /* 2026-12-23 card cut (test site only while WIP.cardCut): weapon-only magazine cards go into 大容量弾倉, and the cards the user rated down are no longer drawn */
-const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR',/* 2026-12-24 (others, from the user's comments) */'thr','tkM','spH','skD','skS','drB','drA','rvJ'];
+const CARD_CUT=!WIP.cardCut||!!window.HP_TEST,CARD_OUT=['gM','lH','bL','ifM','tO','lC','sgS','tSt','lSp','twH','cR',/* 2026-12-24 (others, from the user's comments) */'thr','tkM','spH','skD','skS','drB','drA','rvJ',/* overlaps, from the comments */'cmA','cH'];
 const UP=[
  {id:'armor',n:'強化装甲',d:'最大HP+15%（増えた分だけHPも回復）',tag:'共通',f:()=>{const o=P.max;P.max*=UA('armor',.15);P.hp=Math.min(P.max,P.hp+(P.max-o))},max:3},
  {id:'servo',n:'駆動モジュール',d:'移動速度+12%',tag:'共通',f:()=>{U.spd*=UA('servo',.12)},max:3},
