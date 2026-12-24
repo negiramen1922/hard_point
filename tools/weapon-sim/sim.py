@@ -9,7 +9,7 @@ W={
  'Smelter':dict(c='重',k='laser',dps=12000,heatT=12,cool=2.6,rng=200),
  'Hammerhead':dict(c='重',k='gun',rate=.95,burst=3,bi=.1,pel=9,dmg=1650,mag=18,rl=2.9,rng=80,fo=(40,100,.6),eff=(43,43)),
  'Trident':dict(c='重',k='gun',rate=5,dmg=8000,mag=42,rl=6.5,rng=100,aoe=3,sp=.7),
- 'Gungnir':dict(c='重',k='harpoon',dmg=22000,back=.6,cyc=.96,rng=20),
+ 'Gungnir':dict(c='重',k='harpoon',dmg=22000,back=.6,cyc=.96,rng=20,test=1),
  'Nova':dict(c='重',k='gat',r0=4,r1=8,heatT=4,spin=.7,dmg=4500,mag=80,rl=4.6,rng=120,aoe=.8,sp=.6,test=1),
  'Zeus':dict(c='重',k='zeus',dmg=80000,rl=5,rng=80,chain=7,jump=8,test=1),
  'Squall':dict(c='軽',k='gat',r0=14,r1=36,heatT=3,spin=.35,dmg=660,mag=300,rl=3.5,rng=120,fo=(40,100,.6),eff=(49,26)),

@@ -2,8 +2,9 @@ import json,glob,html,os
 HERE=os.path.dirname(os.path.abspath(__file__))
 D={}
 for f in glob.glob(os.path.join(HERE,'res','r_*.json')):D[os.path.basename(f)[2:-5].replace('_',' ')]=json.load(open(f))
-heavy=['Gungnir','Hammerhead','Tempest','Gemini','Trident','Nova','Solar Lance','Behemoth','Zeus','Smelter']
-light=['Talon','Breacher','Squall','Crescendo','Arc Chain','Ion','Gauss','Inferno','Volley','Ricochet','Swarm']
+# 本番の武器を先に、テスト版だけの武器（WIP.W）をうしろに
+heavy=['Hammerhead','Tempest','Gemini','Trident','Solar Lance','Behemoth','Smelter','Gungnir','Nova','Zeus']
+light=['Breacher','Squall','Arc Chain','Inferno','Volley','Swarm','Talon','Crescendo','Ion','Gauss','Ricochet']
 CH={'Gemini':'撃ち切り4秒→5秒・自動装填 0.2→0.08秒/発・待ち0.4→0.25秒（案は小刻みに撃つ）','Behemoth':'直撃 27,000→34,000','Solar Lance':'照射 42,000→52,500/秒','Zeus':'リロード 5→4秒','Smelter':'DPS 12,000→15,000','Volley':'リロード 5→4.5秒','Ricochet':'1発 20,000→23,000','Swarm':'リロード 6→4.8秒','Tempest':'最大射程 300→200m','Squall':'最大射程 300→200m'}
 def panel(n):
   d=D[n];a=d['now']['cum'];b=d.get('new',{}).get('cum')
@@ -20,12 +21,13 @@ def panel(n):
   return f'<div class="pn"><div class="pt">{n}{t}</div><svg viewBox="0 0 {W} {H}" data-s=\'{data}\' data-w="{W}" data-pl="{pl}" data-pr="{pr}">{g}{s}<line class="xh" y1="{pt}" y2="{H-pb}" x1="-9" x2="-9"/></svg>{ch}</div>'
 def bars(key,title,note):
   rows=[(n,D[n]['now'+key],D[n].get('new'+key)) for n in heavy+light]
-  rows.sort(key=lambda r:r[1]['clear'] or 999)
+  rows.sort(key=lambda r:(D[r[0]].get('test',0),r[1]['clear'] or 999))
   mx=max(max(r[1]['clear'] or 0,(r[2] or {}).get('clear') or 0) for r in rows)
   W=640;L=120;R=70;bh=9;gap=2;rowh=bh*2+gap+10;H=len(rows)*rowh+30
   s=''
   for i,(n,a,b) in enumerate(rows):
     y=10+i*rowh;w=lambda v:(W-L-R)*v/mx
+    if D[n].get('test') and not D[rows[i-1][0]].get('test'):s+=f'<line x1="0" x2="{W}" y1="{y-6}" y2="{y-6}" class="grid"/><text x="0" y="{y+4}" class="vl">テスト版だけ</text>'
     s+=f'<text x="{L-8}" y="{y+bh+4}" class="lb" text-anchor="end">{n}</text>'
     s+=f'<rect x="{L}" y="{y}" width="{w(a["clear"]):.1f}" height="{bh}" rx="3" class="b1"><title>{n} 今：{a["clear"]:.1f}秒・近寄られた {a["contact"]:.1f}体</title></rect><text x="{L+w(a["clear"])+4:.1f}" y="{y+bh-1}" class="vl">{a["clear"]:.1f}秒{" ⚠"+format(a["contact"],".0f")+"体" if a["contact"]>=1 else ""}</text>'
     if b:
