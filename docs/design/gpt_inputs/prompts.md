@@ -1999,3 +1999,225 @@ Strong, simple silhouette: a ball inside a ring with two sharp ears, recognizabl
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## WIDOW v1（DEAD CITY 2 のボス2体目。B 黒い蓮＋殻の装甲＝B2。閉じた姿の全身。図形 `widow_blockout.png` は付けない。文だけ：図形を付けると金コア泥棒 v1 のように、そのままなぞった絵になる）— 2026-12-25
+添付：なし
+
+次の段階：この絵が決まったら、その絵をもとに ①体・脚・砲（お尻なし） ②花びら1枚 ③青いお尻 を描かせて、Tripo で別々に3D化する
+
+```
+Concept art turnaround sheet of a giant alien spider boss called WIDOW, for a sci-fi mech game where soldiers in walking mechs fight an alien invasion in a ruined city. She is about as tall as a three-story building. Stylized, clean game-creature design (like a polished console action game): elegant, regal and dangerous, NOT horror. She is a living creature; everything on her is grown shell, nothing is mechanical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same creature, same pose, same scale and same height in all four views. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Main idea: a black lotus in armor. A spider whose abdomen is a giant closed flower bud made of armored petals, like a queen in a ball gown of black steel-hard shell.
+
+Proportions: low and wide. The legs spread about 1.3 times as wide as she is tall. The bud is about half of her total length and roughly three times as tall as her body; the knees rise to about three quarters of the bud's height. The body and head are small compared to the bud.
+
+What she is:
+- The bud (the most important part): the huge egg-shaped abdomen behind the body, about half of her total length and the widest and highest part. It is completely wrapped in exactly SIX long pointed petals that start where the abdomen joins the body, run backward and close tightly, their tips meeting at the tail. The bud is fully CLOSED; no inner part is visible.
+- Each petal is thick, hard armor: a strong raised ridge down its middle and three large overlapping V-shaped shell scales, each scale with a thick raised rim. It must read instantly as "sealed, cannot be hurt now".
+- Body: a small, low, narrow-waisted body in front of the bud, covered by three broad overlapping back plates with raised rims.
+- Head: small and low, under a brow plate, with eight small round glowing eyes and two long curved fangs pointing down.
+- Beam cannon: one organic cannon grows out of her back and points straight FORWARD above the head, like the stalk and heart of a flower. Three overlapping shell collars with a thin glowing ring between them, and a round glowing muzzle surrounded by five short pointed sepals. The muzzle is open and round, facing the front.
+- Exactly SIX legs, three on each side, evenly spaced. Each leg rises high from the body to a tall arched knee, then drops to a long needle-sharp foot. The thigh and the upper shin are covered by smooth armor shells, with one short spike on each knee; the lower part of the leg is slim and bare.
+
+Design it like a finished boss character with a believable anatomy, not a collection of simple shapes: every shell plate has a flowing, sculpted outline of its own, thick at the root and sharp at the edge, and the plates overlap like the scales of an artichoke or a suit of ornate armor. Details: fine growth lines and layered edges on the shell, small overlapping plates at the leg joints, subtle flower-like curves on the rims, worn and chipped edges with light concrete dust on the feet. Keep large calm surfaces between the details.
+
+Colors: near-black violet shell, dark plum on the scales and leg armor, slightly lighter violet on the raised rims, with a soft satin sheen. The only glowing color is icy pale cyan: the eyes, the cannon rings and muzzle, and one small spot on top of each thigh. NO glow on the bud.
+
+Avoid: plain balls, tubes and cones, a real black widow spider copied exactly, more or fewer than six legs, more or fewer than six petals, an open bud, mechanical parts (bolts, pipes, cables, rivets, flat metal panels), gore, slime, fur, webs, clusters of small holes, spikes all over the body, red markings, any ground plate or base.
+
+Strong, simple silhouette: a small armored body on high arched legs carrying a giant closed armored lotus bud.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## WIDOW v2（ユーザー：砲身がお尻から伸びているようにしたい。溜めでお尻がふくらみ、そのまま前へ撃つ流れが見える）— 2026-12-25
+添付：`gemini/widow_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Keep EVERYTHING the same: the same 2x2 layout and views, the same scale, the same flower bud with the same petals and the same upward tilt, the same head, eyes and fangs, the same body plates, the same six legs in the same pose, the same colors and materials.
+
+Only change this: where the cannon comes from. Now it sits on the back of the body as a separate part. Instead, the cannon must grow directly OUT OF THE FLOWER BUD, as one connected organ with it.
+- The barrel comes out of the lower front of the bud, through a gap between the two front petals, and points straight FORWARD above the body and the head. The muzzle stays where it is now, with the same round glowing opening and the same pointed sepals around it.
+- The root of the barrel is thick, as wide as about a third of the bud, and tapers smoothly forward to the muzzle, like the neck of a bottle. The two front petals wrap tightly around the root like a collar.
+- The barrel is made of the same dark violet shell as the petals, in overlapping rings, with thin glowing icy-cyan rings between them.
+- The barrel does NOT touch or grow from the body: a clear narrow gap is visible between the underside of the barrel and the back plates. The back plates under it are complete and smooth.
+
+It must read instantly as: "the bud is the tank, the barrel is its nozzle; the bud swells and fires forward through it".
+
+In the back view the cannon stays hidden behind the bud. Exactly one cannon. Still exactly six legs. Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## WIDOW v2 の部品3つ（決まった全身の絵 `gemini/widow_v2_gpt.webp` をもとに。Tripo で別々に3D化し、ゲームで組み立てる）— 2026-12-25
+
+### ① 体と脚（つぼみ・砲なし）
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Keep the spider's body the same: the same 2x2 layout and views, the same scale, the same head, eyes and fangs, the same overlapping back plates, the same six legs in the same pose, the same colors and glowing spots.
+
+Only change this: REMOVE the giant flower bud AND the cannon that grows out of it completely, in all four views, and show what was behind them.
+- Where the bud was attached (the upper rear end of the body) there is now a short, thick, round stalk with a shallow, smooth bowl-shaped socket on top, tilted up and backward. Its rim is made of small overlapping dark shell plates, like the green base under a flower. The socket is empty, dark and NOT glowing.
+- Finish the back plates, the rear of the body and the back legs properly, with the same shell plates as the front, now that they are no longer hidden.
+- No petals, no barrel and no loose pieces anywhere.
+
+All six legs must be fully visible and complete in every view. Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### ①' 体と脚（描き直し。①は `gemini/widow_body_v1_gpt.webp`：つぼみが残って上に穴があき、脚も増えた → つぼみと砲を先に消した画像を付けて、足りない所だけ描かせる）
+添付：`widow_body_cut.png` の1枚だけ
+
+```
+The attached image is a turnaround sheet of a giant alien spider's body in four views: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Another part was cut out of it with scissors, so some edges on the top and the rear are rough, straight or unfinished.
+
+Finish the drawing cleanly. Keep everything that is there: the same 2x2 layout, the same views, the same scale and position, the same head, eyes and fangs, the same overlapping back plates, the same legs in the same pose, the same colors and glowing spots.
+
+Repair only the cut edges:
+- The back is a low, gently rounded shell of overlapping plates that runs from the head to a narrow, slightly tapered rear end. In the side view the body stays as low as it is now: nothing rises above the knees.
+- In the back view, draw the rear of this low body: small overlapping shell plates between the hips.
+- On top of the rear end, between the last pair of legs, there is a small, shallow, dark, round dent with a low rim of tiny plates, no higher than the back plates. Another part will be attached there later. Not glowing.
+- Complete the knees and thighs that are cut off, so that they match the other legs.
+
+There are exactly SIX legs: three on the left and three on the right. Do not add any legs.
+
+The white space above and behind the body is EMPTY AIR and must stay empty: no round abdomen, no bulb, no flower bud, no petals, no tube, no neck, no cannon, no tail.
+
+Leave a clear white margin; nothing touches the edge of the image or the neighboring view. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### ② 花びら1枚
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
+
+```
+Turnaround sheet of ONE single armored petal, taken from the giant flower bud of the alien spider in the attached image. Draw only this one petal, alone, detached from the creature. Same shell material, same colors and same finish as in the attached image.
+
+2x2 grid on plain white background: outer side (top-left), right side view (top-right), inner side (bottom-left), 3/4 view of the outer side (bottom-right). Same petal, same scale and same height in all four views, standing upright with the root at the bottom and the tip at the top. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Shape: a long pointed petal, about 1.8 times as high as it is wide, widest a little below the middle, narrowing to a sharp tip at the top and to a short, thick, blunt root at the bottom. It is curved like a deep spoon: it bulges outward and its tip leans back inward. In the side view it is a clear arc. It is left-right symmetric.
+
+- Outer side: near-black violet armor with a soft satin sheen, a strong raised ridge down the middle, a thick raised lighter-violet rim all around, a few fine growth lines, light scratches and chipped edges.
+- Inner side: smooth, concave and plain, dark plum, with a few faint pale-blue veins running from the root toward the tip. NOT glowing.
+- It is a thick solid shell with real thickness at the edge, not a thin sheet.
+
+Avoid: more than one petal, a whole flower, a stem, a leaf, spikes, mechanical parts, slime, any ground plate or base.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### ③ 青いお尻＋砲（花びらの中身・弱点。体と花びらなし）
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Show ONLY the inner organ that is hidden inside her closed flower bud, together with the cannon that grows out of it. Keep the same 2x2 layout and views, the same scale, and exactly the same cannon in the same position and direction, pointing straight FORWARD and level. In the 3/4 view too, the barrel points in the same forward direction as the front of the creature.
+
+REMOVE completely, in all four views: the spider's body, head, fangs and all six legs, and ALL the armored petals.
+
+What is now visible where the bud was:
+- One single big egg-shaped sac, slightly smaller than the bud was, with the same upward and backward tilt, with a softly rounded, slightly pointed top. It is full and tight, like a balloon about to burst. Six very shallow grooves run from its bottom to its top and divide it into six gentle segments, like a peeled orange.
+- It glows from inside: bright saturated blue, lighter icy blue in the center of each segment, deeper blue in the grooves, with a few smooth branching light-blue veins. It must read instantly as "the weak point to shoot".
+- The thick root of the cannon grows smoothly out of the lower front of the sac: the dark violet shell rings of the barrel fade into the blue sac, as one connected organ. The glowing cyan rings and the round muzzle stay exactly as they are.
+- A short, thick, dark violet shell stem at the very bottom of the sac, where it was attached to the body.
+
+Surface of the sac: smooth, semi-translucent, clean and dry, with large calm areas.
+
+Avoid: petals, legs, eyes, a face, spikes on the sac, clusters of small bumps or holes, eggs inside, gore, slime, dripping, mechanical parts, any ground plate or base.
+
+Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## HELIX（仮名）3案（DEAD CITY のボス3体目。廃ビルを背負う巨大カタツムリ。A 装甲・B やわらかい・C 根のようにからみつく）— 2026-12-25
+添付：なし（文だけ）。ここで選ぶのは「体」。背負うビルはゲームの廃ビル `w_bd1`〜`w_bd3` をそのまま使う予定なので、決まったら体だけ（ビルなし）を描かせて Tripo へ
+
+```
+Concept art sheet with THREE different design options for the same boss: a giant alien SNAIL that carries a ruined city building on its back as its shell. It is for a sci-fi mech game where soldiers in walking mechs fight an alien invasion in a ruined, bombed-out city. The snail is about 20 meters long. Stylized, clean game-creature design (like a polished console action game): massive, slow and menacing, NOT cute and NOT horror.
+
+Layout: three creatures side by side on a plain white background, labeled only with small letters A, B, C. Each one is shown once, full body, in the same 3/4 front view slightly from above, at the same scale, with clear white space around it.
+
+Main idea (the same in all three): the building was a normal concrete apartment block. The snail crawled under it, tore it out of the ground and now lives in it. The building is about three times as tall as the snail's body and leans slightly backward. It must read instantly as "a real building from the street, now worn as a shell".
+
+- The building: a grey, weathered, bombed-out concrete block of five floors, with rows of empty dark windows, broken corners, bent steel bars at the torn bottom edge and a cracked flat roof. It has three clear sections, one above the other, separated by deep cracks, so that it could break apart section by section.
+- The grip: thick dark violet alien flesh grows up from the snail's back and holds the lowest floor like roots or fingers, and pushes out through a few of the lower windows.
+- The body: one long, heavy, muscular snail foot, flat on the ground, with a wavy skirt edge and a short tapered tail. NO legs.
+- The head: low and forward, with two long eye stalks, each ending in one glowing eye, and a wide armored upper lip.
+- The body is a living creature, nothing on it is mechanical. The only mechanical or man-made thing is the building.
+
+The three options differ in the BODY only:
+A - ARMORED: the head, neck and sides are covered with broad overlapping plates of hard shell, like the front of a battering ram. Heavy and strong, the lower lip looks like a shovel.
+B - SOFT: smooth, thick, wet-looking flesh with deep folds, almost no armor. A row of glowing sacs shines through the skin along each side. It looks vulnerable without its building.
+C - WILD: long whip-like eye stalks, two extra pairs of short feelers around the mouth, and thick root-like flesh that climbs high around the building up to the second floor, as if the building and the animal have grown together.
+
+Colors: near-black violet and dark plum skin and plates, slightly lighter violet on the raised edges. The only glowing color is toxic yellow-green: the eyes, the sacs and a few cracks between building and flesh. The building is plain grey concrete with dust and soot.
+
+Avoid: a round spiral snail shell, a cartoon face, a smile, legs, claws, mechanical parts on the creature, gore, clusters of small holes, a castle or fantasy tower, a clean new building, windows with lights, any ground plate, street or base, text other than the letters A, B, C, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+## HELIX 体だけ v1（3案の絵 `gemini/helix_options_v1_gpt.webp` をもとに：B の体＋A の頭の装甲＋C の指。ビルなし。ユーザーの選択待ち）— 2026-12-25
+添付：`gemini/helix_options_v1_gpt.webp` の1枚だけ。ビルはゲームの廃ビルのモデルを指の間に置く
+
+```
+Use the attached concept art as the reference. It shows three giant alien snails, A, B and C, each carrying a ruined building. Draw ONE new final creature that combines them, WITHOUT the building.
+
+2x2 grid on plain white background: front view (top-left), left side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same creature, same pose, same scale in all four views. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+- Body: the body of B. Smooth, thick, heavy flesh with deep folds, a wavy skirt edge flat on the ground, a short tapered tail, and exactly FIVE large glowing yellow-green sacs in a row on each side.
+- Head: low and forward. The top of the head and the neck are covered with a few broad overlapping armor plates like A, forming a heavy brow and a shovel-like upper lip. The mouth is a wide dark slit under the plates, not a sad or human-looking mouth.
+- Eyes: two thick eye stalks like B, pointing up and forward, each ending in one glowing yellow-green eye half covered by a heavy armored lid, so that it looks angry and not surprised.
+- Back: where the building used to stand, the back is a broad, low, nearly FLAT saddle of flesh, about half as long as the body. Around its edge stand exactly EIGHT thick root-like fingers of flesh, as in C but shorter, three on each side, one in front and one at the back. They point straight up and curl slightly inward, as if they were gripping something square that is now gone. The space between them is completely empty.
+
+It must read instantly as: "the soft animal that was hiding under the building, now exposed".
+
+Colors and materials: exactly as in the attached image. Near-black violet and dark plum, slightly lighter violet on the raised edges, a satin sheen. The only glowing color is toxic yellow-green: the eyes and the side sacs.
+
+Avoid: any building, concrete, rubble or steel bars, a spiral shell, legs, claws, extra feelers, a cartoon face, a frown or a smile, mechanical parts, slime strings, gore, clusters of small holes, a ground plate or base, text, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+## HELIX 体 v2 とコア（ユーザー：背中にコアを出させて、そこを弱点に）— 2026-12-25
+どちらも添付：`gemini/helix_body_v1_gpt.webp` の1枚だけ。コアは別に作ってゲームで背中のくぼみに置く（ビルが壊れると大きくせり上がる・脈打つ）。横の袋は暗くして、弱点と見まちがえないように（光るのは砲撃の前だけ）
+
+① 体 v2
+
+```
+Edit the attached concept art turnaround sheet of a giant alien snail. Keep EVERYTHING the same: the same 2x2 layout and views, the same scale, the same body, head, armor plates, eyes, skirt, tail and the same fingers on the back, the same colors and materials.
+
+Only change these two things:
+1. The back: in the exact middle of the flat back, between the fingers, add ONE large round EMPTY socket. It is a shallow bowl of dark flesh, about half as wide as the back, surrounded by one thick raised ring of flesh, like an empty eye socket or an empty nest. Nothing is inside it and it does not glow. The fingers stay outside the ring.
+2. The five sacs on each side: keep their shape, size and position, but they are now almost switched off. Dark, cloudy olive-green, like old bottle glass, with no bright center and no glow.
+
+The eyes keep their bright yellow-green glow. They are now the only bright thing on the creature.
+
+Avoid: a ball or any object in the socket, a building, extra parts, text, logos, a ground plate.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+② コア
+
+```
+Use the attached concept art of a giant alien snail as the style and color reference. Draw ONLY one separate part of it: its CORE, the single vital organ that sits in the middle of its back. Do not draw the snail.
+
+2x2 grid on plain white background: front view (top-left), left side view (top-right), top view (bottom-left), 3/4 view from above (bottom-right). Same object, same scale in all four views, each with a clear white margin.
+
+- Shape: a tall egg-shaped organ standing upright, about 1.3 times as tall as it is wide, like a giant seed or a flame-shaped bud. The bottom is flat and slightly narrower, so it can sit in a round socket.
+- Surface: smooth, tight, translucent skin glowing bright yellow-green from the inside, brightest in the middle, with a few soft flowing veins of lighter light.
+- Holder: at the bottom, exactly FIVE short thick dark violet flesh petals hug the lower quarter of the organ. The upper three quarters are completely bare.
+
+It must read instantly as: "the heart of the monster, shoot here".
+
+Colors: bright toxic yellow-green for the organ, near-black violet and dark plum for the petals, exactly as in the attached image.
+
+Avoid: the snail, an eye or a pupil, a crystal or gemstone, metal, glass container, mechanical parts, slime, gore, spikes, clusters of small holes, a ground plate or base, text, logos.
+
+Clean, even studio lighting, no strong shadows.
+```

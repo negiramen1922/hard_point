@@ -30,6 +30,7 @@
 ### 1-2. プロンプト（GPT Image 2.5）
 - ユーザーには**毎回プロンプトの全文**を渡す（`prompts.md` にも残す）。英語で書く
 - **付ける画像は図形モデルの1枚だけ**（2026-12-16 ユーザー：2枚以上付けると、見本や別の形の絵もデザインの元にされて崩れる）。作り込みの量は文で書く
+- **エイリアン（敵・ボス）は画像を付けず、文だけで描かせる**（2026-12-25 決まりとして明記。金コア泥棒 v1 は図形を付けたら球をそのままなぞった絵になり、ユーザー「そのまんま過ぎる」。RHINO・MEGATON・ハイブ・オオモノは文だけでうまくいった）。図形モデルは形を決める話し合い用。プロンプトには大きさの比（高さ・幅・脚の長さ）を文で書く。機体・武器・ドローンはこれまでどおり図形を1枚付ける
 - 図形モデルが今の形をなぞっただけだと、GPT の絵も図形とほぼ同じになり、Tripo に払う意味がない（Gauss v1）。部品は図形モデルの段階で足して決める
 - 型（`prompts.md` の各機体を写して直す）：
   - `Concept art turnaround sheet of ... 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same object, same scale and same height in all four views.`
