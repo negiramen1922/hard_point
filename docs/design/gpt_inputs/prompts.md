@@ -2052,20 +2052,18 @@ In the back view the cannon stays hidden behind the bud. Exactly one cannon. Sti
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-（保留 2026-12-25：砲をお尻から生やす v2 が決まったら、①は体と脚だけ、③は青いお尻＋砲に書き直す。②はそのまま使える）
+## WIDOW v2 の部品3つ（決まった全身の絵 `gemini/widow_v2_gpt.webp` をもとに。Tripo で別々に3D化し、ゲームで組み立てる）— 2026-12-25
 
-## WIDOW v1 の部品3つ（全身の絵 `gemini/widow_v1_gpt.webp` をもとに。Tripo で別々に3D化し、ゲームで組み立てる）— 2026-12-25
-
-### ① 体・脚・砲（つぼみなし）
-添付：`gemini/widow_v1_gpt.webp` の1枚だけ
+### ① 体と脚（つぼみ・砲なし）
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
 
 ```
-Edit the attached concept art turnaround sheet of a giant alien spider. Keep EVERYTHING about the spider the same: the same 2x2 layout and views, the same scale, the same head, eyes and fangs, the same body plates, the same six legs in the same pose, the same cannon on her back, the same colors and glowing spots.
+Edit the attached concept art turnaround sheet of a giant alien spider. Keep the spider's body the same: the same 2x2 layout and views, the same scale, the same head, eyes and fangs, the same overlapping back plates, the same six legs in the same pose, the same colors and glowing spots.
 
-Only change this: REMOVE the giant flower bud completely, in all four views, and show what was behind it.
-- Where the bud was attached (the upper rear end of the body, behind the cannon) there is now a short, thick, round stalk with a shallow, smooth bowl-shaped socket on top, tilted up and backward. Its rim is made of small overlapping dark shell plates, like the green base under a flower. The socket is empty, dark and NOT glowing.
-- Finish the rear of the body and the back legs properly, with the same shell plates as the front, now that they are no longer hidden.
-- No petals and no loose pieces anywhere.
+Only change this: REMOVE the giant flower bud AND the cannon that grows out of it completely, in all four views, and show what was behind them.
+- Where the bud was attached (the upper rear end of the body) there is now a short, thick, round stalk with a shallow, smooth bowl-shaped socket on top, tilted up and backward. Its rim is made of small overlapping dark shell plates, like the green base under a flower. The socket is empty, dark and NOT glowing.
+- Finish the back plates, the rear of the body and the back legs properly, with the same shell plates as the front, now that they are no longer hidden.
+- No petals, no barrel and no loose pieces anywhere.
 
 All six legs must be fully visible and complete in every view. Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
 
@@ -2073,7 +2071,7 @@ Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
 ### ② 花びら1枚
-添付：`gemini/widow_v1_gpt.webp` の1枚だけ
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
 
 ```
 Turnaround sheet of ONE single armored petal, taken from the giant flower bud of the alien spider in the attached image. Draw only this one petal, alone, detached from the creature. Same shell material, same colors and same finish as in the attached image.
@@ -2091,21 +2089,25 @@ Avoid: more than one petal, a whole flower, a stem, a leaf, spikes, mechanical p
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-### ③ 青いお尻（花びらの中身・弱点）
-添付：なし
+### ③ 青いお尻＋砲（花びらの中身・弱点。体と花びらなし）
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
 
 ```
-Concept art turnaround sheet of the soft inner abdomen of a giant alien spider boss for a sci-fi mech game: the glowing weak point that is normally hidden inside a closed armored flower bud. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is living material, nothing mechanical.
+Edit the attached concept art turnaround sheet of a giant alien spider. Show ONLY the inner organ that is hidden inside her closed flower bud, together with the cannon that grows out of it. Keep the same 2x2 layout and views, the same scale, and exactly the same cannon in the same position and direction, pointing straight FORWARD and level. In the 3/4 view too, the barrel points in the same forward direction as the front of the creature.
 
-2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 view slightly from above (bottom-right). Same object, same scale and same height in all four views, standing upright. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+REMOVE completely, in all four views: the spider's body, head, fangs and all six legs, and ALL the armored petals.
 
-What it is: one single tall egg-shaped sac, about 1.35 times as high as it is wide, widest a little below the middle, with a softly rounded, slightly pointed top. It is full and tight, like a balloon about to burst. Six very shallow vertical grooves divide it into six gentle segments, like a peeled orange or a pumpkin. A short, thick, dark violet shell collar at the bottom holds it.
+What is now visible where the bud was:
+- One single big egg-shaped sac, slightly smaller than the bud was, with the same upward and backward tilt, with a softly rounded, slightly pointed top. It is full and tight, like a balloon about to burst. Six very shallow grooves run from its bottom to its top and divide it into six gentle segments, like a peeled orange.
+- It glows from inside: bright saturated blue, lighter icy blue in the center of each segment, deeper blue in the grooves, with a few smooth branching light-blue veins. It must read instantly as "the weak point to shoot".
+- The thick root of the cannon grows smoothly out of the lower front of the sac: the dark violet shell rings of the barrel fade into the blue sac, as one connected organ. The glowing cyan rings and the round muzzle stay exactly as they are.
+- A short, thick, dark violet shell stem at the very bottom of the sac, where it was attached to the body.
 
-It glows from inside: bright saturated blue, lighter icy blue in the center of each segment, deeper blue in the grooves. A few smooth branching light-blue veins rise from the collar toward the top. It must read instantly as "the weak point to shoot".
+Surface of the sac: smooth, semi-translucent, clean and dry, with large calm areas.
 
-Surface: smooth, semi-translucent, clean and dry, with large calm areas.
+Avoid: petals, legs, eyes, a face, spikes on the sac, clusters of small bumps or holes, eggs inside, gore, slime, dripping, mechanical parts, any ground plate or base.
 
-Avoid: petals, eyes, a face, legs, spikes, clusters of small bumps or holes, eggs inside, gore, slime, dripping, mechanical parts, any ground plate or base.
+Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
