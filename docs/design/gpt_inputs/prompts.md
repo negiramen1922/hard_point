@@ -1776,3 +1776,448 @@ Strong, simple silhouette: a low, wide armored tank of a beetle with a giant fro
 
 Clean, even studio lighting, no strong shadows, no text, no logos.
 ```
+
+
+## MEGATON v3（大きなバクダンムシ・`brokkr`。小さいバクダンムシと同じ体で、袋が巨大に育った姿。背中の殻の列＋袋の付け根と肩の板＋袋を締める黒紫の筋。図形 `megaton_v3_blockout.png`。文だけ。v1＝縦長の袋を4本の骨で押さえる、v2＝背中の細い列だけ（「すかすかすぎる」ユーザー）はやめた）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of an alien suicide-bomber bug (a walking bomb enemy) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about as high as it is wide across the legs. The round glowing sac is about 70% of the total height and much wider than the body.
+
+What it is: a four-legged bug that carries an explosive sac on its back, grown so big that the sac dwarfs the rest of the body.
+- The bomb sac (the most important part): ONE huge, taut, ROUND sac on the back, stretched to its limit, full of glowing orange liquid fire with a few brighter yellow hot spots. It bulges out between the plates and straps that hold it. It must read instantly as "a giant bomb about to burst".
+- The back ridge: one row of five overlapping violet armor plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, like a plated spine, about a third as wide as the sac, tight against it.
+- The cradle: around the lower half of the sac, thick violet plates grow up from the body and hold it like cupped hands: on each side two overlapping plates at the front and two at the back.
+- The straps: thick, flat, dark violet bands of tough hide branch from the cradle plates up to the back ridge and wrap the sac like a net with a few LARGE openings (about four large openings on each side). The glowing sac bulges out through these openings, swollen and about to burst. Overall roughly half of the sac is covered and half is glowing.
+- A small, low, dark body crushed under the weight of the sac.
+- A small wedge-shaped head at the front, low to the ground, with a violet armored brow, two small glowing teal eyes and two short curved mandibles.
+- FOUR legs only (two on each side), sturdy, spread wide: each has angular violet armor plates on the upper and lower segment, a glowing teal joint at the knee, and ends in a single pointed claw.
+
+Surface: hard, faceted, chunky violet shell plates with slightly chipped edges, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
+
+Finish: rich violet plates, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a huge glowing ball strapped down by plates and bands, carried by a small four-legged bug.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## JUGGERNAUT v2（とても大きなバクダンムシ・`brokkr^`。同じ体に厚い鎧の板。図形 `juggernaut_bug_v2_blockout.png`。文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of a heavy, armored alien bomber bug (the biggest and toughest of a family of walking bombs) for a sci-fi mech game where human soldiers fight an alien invasion in a ruined city. Stylized, clean game-creature design (like a polished console action game), NOT horror. It is a pure living creature, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view with the head pointing to the right (top-right), back view (bottom-left), 3/4 front view (bottom-right). Same creature, same pose, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: wide, heavy and massive, a little wider across the legs than it is high. The round armored back is about 65% of the total height.
+
+What it is: a four-legged bug that carries an explosive sac on its back. It is an old giant of its kind: the same simple body plan as a small bomber bug, but every armor plate has grown huge and thick.
+- The bomb sac: ONE big ROUND sac on the back, full of glowing orange liquid fire. Most of it is covered by armor; the bright orange glows out through the wide gaps between the plates and at the bare lower back.
+- The back armor (the most important part): one row of five very thick, broad, overlapping violet plates starts just behind the head and runs up the middle of the front of the sac, over its top and down the back, about half as wide as the sac. On each side of the sac there are three more thick plates in a fan. The gaps between the plates are wide enough to see the glowing sac everywhere. It must read instantly as "a bomb wearing heavy armor".
+- A low, strong, dark body under the sac.
+- A broad wedge-shaped head at the front, low to the ground, with a heavy double violet brow plate like a helmet, two small glowing teal eyes and two big curved mandibles.
+- FOUR legs only (two on each side), thick and strong, spread wide: each has heavy angular violet armor on the upper and lower segment, one large extra knee plate, a glowing teal joint behind it, and ends in a single blunt claw.
+
+Surface: hard, faceted, very thick violet shell plates with beveled, chipped edges and a few old scratches, like carved armor; dark blue-green flesh between them; the sac is smooth and stretched.
+
+Avoid: a mechanical look (metal, bolts, pipes, cables), gore, slime, open wounds, wings, many eyes, more than four legs, more than one sac, horns or spikes on the back, small spikes all over the body, clusters of small holes.
+
+Finish: rich violet plates, every second plate a darker violet, near-black flesh. Glow colors: orange and yellow (the sac), teal (eyes and knee joints) only. NO green, NO red. Strong, simple silhouette: a big round armored dome with glowing gaps on four thick legs.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの核（閉じた形・休眠中）v1（図形 `hive_closed_blockout.png` の真ん中の部分。画像なし・文だけ）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of the sleeping core of an alien nest (a "hive" that grows out of the ground in a ruined city and spawns monsters) for a sci-fi mech game. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is grown, living material, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about as high as it is wide. The claws are about two thirds of the height, the mound the lower third.
+
+What it is:
+- A low, round mound of hardened, rock-like alien growth. Seven thick roots spread out from it in all directions and press into the ground, tapering to blunt tips.
+- On top, FIVE huge, thick, curved claw-shaped petals stand in a ring and are CLOSED: they bend inward and their tips meet at the top, like a clenched fist or a closed flower bud. They have broad overlapping ridges across them, like horn.
+- Through the narrow gaps between the closed claws a large round core can just be seen, dark, dull red and NOT glowing.
+
+It must read instantly as "asleep, sealed shut, cannot be hurt now".
+
+Surface: dry, matte, weathered, like old horn and volcanic rock, dusty with pale gray ash in the grooves.
+
+Avoid: anything mechanical, gore, slime, wet flesh, open wounds, clusters of small holes, eyes, teeth, a face, tentacles, thin spikes, any ground plate or base disc under it.
+
+Finish: cold gray-violet claws, darker charcoal-violet mound and roots. NO glowing parts at all. Strong, simple silhouette: a closed five-clawed bud on a rooted mound.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの核（開いた形・活性化）v1（閉じた形の GPT の絵が決まってから、その絵をもとに描かせる）— 2026-12-23
+添付：閉じた形の GPT の絵の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of an alien nest core. Keep EVERYTHING the same: the same object, the same 2x2 layout and views, the same scale, the same mound, the same seven roots, the same number, shape and size of the claws.
+
+Only change this: the nest has woken up.
+- The five claws are now OPEN: each one swings outward from its base and curves up and slightly outward, like a flower in bloom or an opened hand. The tips no longer touch and are wide apart. The claws stay exactly as long and thick as before.
+- The big round core in the middle is now fully exposed and glows bright red-orange, with a hotter yellow-orange spot on top. It must read instantly as "the weak point to shoot".
+- Glowing red-orange cracks run from the core down the mound between the roots, and along the inner side of each claw.
+- The claws are no longer gray: they are a rich dark wine-violet, and the mound is dark violet.
+
+Leave a clear white margin around the opened claws in every view; make the whole object a little smaller if needed so nothing touches the edge of the image or the neighboring view.
+
+Glow color is red-orange only. NO teal, NO green, NO blue. Not gory, no slime.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## ハイブの煙突 v1（核のまわりに置く。中型3本・大型5本。画像なし・文だけ。光る所はゲーム側で休眠中は消す）— 2026-12-23
+添付：なし
+
+```
+Concept art turnaround sheet of a tall alien chimney (a vent tower that grows out of the ground around a monster nest) for a sci-fi mech game. Stylized, clean game-asset design (like a polished console action game), NOT horror. It is grown, living material, like a termite tower, nothing artificial. 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Proportions: about 3 times as high as it is wide at the base. ONE single chimney.
+
+What it is:
+- A thick, slightly curved tower that is wide at the foot, bends gently to one side in the middle and straightens again at the top. It tapers to about half of its width.
+- Broad overlapping horizontal ridges, like growth rings of horn, all the way up.
+- The foot flares out into a few short, thick roots.
+- The top ends in a thick, raised rim around ONE round opening that glows orange inside.
+- Two large oval vents on one side of the tower, one at the middle and one higher up, also glowing orange inside.
+
+Surface: dry, hard and matte like old horn and volcanic rock, slightly chipped.
+
+Avoid: anything mechanical (metal, bricks, pipes), gore, slime, clusters of small holes, eyes, teeth, tentacles, thin spikes, smoke or fire effects, any ground plate or base disc under it.
+
+Finish: dark gray-violet body, wine-violet rim. Glow color is orange only (the top opening and the two vents). NO teal, NO green, NO blue. Strong, simple silhouette: one leaning ringed chimney.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+
+## ミミのドローン v1（最初の見た目・案A。武器は体に付けない）— 2026-12-24
+添付：`mimi_v1_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small flying support drone for a sci-fi mech game. It is the player's cute but tough AI partner: she floats beside the shoulder of a giant combat mech and helps in battle. About 1.3 m wide. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the face pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a detailed, believable machine part with layered armor plates, panel lines, bolts, small vents and hinges. Keep the shapes big and simple, she is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Body: one round armored ball made of a few thick curved cream plates, with dark gunmetal seams between them and one dark band around the middle.
+- Face: a dark, smooth visor plate with rounded corners set into the front of the ball, under a short cream brow. In it TWO rounded rectangular glowing cyan eyes, friendly and calm. No mouth, no nose.
+- Ears: TWO tall armored ear fins, one on each side, standing up and leaning slightly outward and back. Cream armor with an orange inlay on the outer face. Each ear sits on a round dark hinge with an orange cap, so it can turn. On the BACK edge of each ear there is one long narrow recessed dark slot (an unlit light strip).
+- Back: a compact dark engine block with TWO round thruster nozzles side by side, glowing cyan inside.
+- Bottom: a dark hover ring under the ball with a thin glowing cyan ring inside it.
+
+She carries NO weapons at all: no guns, no barrels, no missiles, no lenses, no arms, no legs. Her weapons are made of light in the game.
+
+Finish: cream armor plates on a dark gunmetal frame, orange accents, a few small stenciled warning markings, lightly battle-worn with small scratches, chipped edges and a little grime. The only lights are cyan (eyes, thrusters, hover ring). It must look like a rugged machine from the same maker as the mechs, NOT a glossy toy, NOT an animal with fur.
+
+Strong, simple silhouette: a round ball with two tall ears, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+
+## ミミのスキン1「旧時代のドローン」v1 — 2026-12-24
+添付：`mimi_sk1_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small OLD-TIME support drone for a sci-fi mech game: a skin for the player's flying AI partner. It looks like a military drone built many decades ago, brought back into service: simple, sturdy, riveted, a little clumsy and very likeable. About 2 m wide. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the camera eye pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a detailed, believable old machine with pressed sheet-metal panels, rivet rows, raised ribs, bolts, latches and hinges. Keep the shapes big and simple, it is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Body: one short fat barrel lying front to back, green sheet metal with thick raised hoops around it and a rounded back end.
+- Face: ONE big round camera eye on the front of the barrel, a deep black lens housing with a worn steel rim and a warm amber glowing lens. Next to it, low on one side, ONE much smaller round sensor, also amber. No mouth.
+- Sides: TWO big round propeller ducts, one on each side, each on one short thick dark arm with a yellow collar. Each duct is a thick, wide green ring lying almost flat (open at the top and bottom), tilted slightly upward at the outer side, with a yellow painted rim on top. Inside each ring: ONE simple two-blade dark propeller on a small hub with a yellow cap, held by three thin struts below it. Clear empty space between the blades and the ring.
+- On the BACK of each ring: one small horizontal rectangular lamp, amber.
+- Top: a small square equipment box with a yellow plate, and ONE short thick whip antenna with a yellow ball tip.
+- Back: a small dark engine box with TWO short steel exhaust pipes, one black and one red cable running from it to the body.
+- Bottom: TWO simple steel landing skids.
+
+It carries NO weapons at all: no guns, no barrels, no missiles, no arms. Exactly two propeller rings, not four.
+
+Finish: slightly bright olive green paint (clear enough to be seen against a dark ruined city), yellow accents, dark gunmetal and worn steel, a few small stenciled markings, faded paint, scratches, chipped edges, light rust and oil stains. The only lights are warm amber (the two eyes and the two small lamps). No cyan. It must look like a rugged machine, NOT a glossy toy, NOT a modern camera drone.
+
+Strong, simple silhouette: a round barrel between two wide rings, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+
+## ミミのスキン「ブラウン管テレビ」v1 — 2026-12-24
+添付：`mimi_tv_blockout.png` だけ（画面は空。顔はゲーム側で描く）
+
+```
+Concept art turnaround sheet of a small flying drone that is an old CRT television: a skin for the player's AI partner in a sci-fi mech game. Cute, retro and sturdy, as if a mechanic had built a flying robot out of a 1960s portable TV. About 1.3 m wide. 2x2 grid on plain white background: front view (top-left), right side view (top-right, the screen pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a detailed, believable machine with rounded sheet-metal housing, panel lines, screws, vents and trim. Keep the shapes big and simple, it is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Body: one chunky TV box with rounded edges, warm orange-red painted metal, a little wider than tall, narrowing toward the back.
+- Front: a thick cream frame around ONE large, slightly bulging screen with rounded corners. The screen is SWITCHED OFF: smooth, plain, evenly dark glass, completely EMPTY. No face, no eyes, no picture, no scan lines, no reflections drawn on it.
+- To the right of the screen (as seen from the front): TWO round cream dials one above the other, and four short dark speaker slots below them.
+- Top: ONE dark round base with TWO thick straight antenna rods spreading in a V shape like ears, each with a cream ball tip. The rods are thick and strong, not thin wires.
+- Back: a recessed darker back panel with a compact dark engine block in the middle holding TWO round thruster nozzles side by side, glowing cyan inside. On each side of the engine block ONE tall narrow recessed dark slot (an unlit light strip).
+- Bottom: FOUR short dark tapered legs, slightly spread.
+
+It carries NO weapons at all: no guns, no missiles, no arms.
+
+Finish: orange-red paint, cream trim, dark gunmetal and worn steel, a few small stenciled warning markings, lightly battle-worn with small scratches, chipped edges and a little grime. The only lights are the two cyan thrusters. It must look like a rugged machine from the same world as heavy mechs, NOT a glossy toy.
+
+Strong, simple silhouette: a box with a big V of two antennas, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+
+## ミミのスキン「リング」v1 — 2026-12-24
+添付：`mimi_ring_blockout.png` だけ
+
+```
+Concept art turnaround sheet of a small, sleek FUTURISTIC support drone for a sci-fi mech game: a skin for the player's flying AI partner. Elegant, clean and advanced, like a machine from a hundred years later than the mechs. About 1.6 m wide. 2x2 grid on plain light gray background: front view (top-left), right side view (top-right, the face pointing to the RIGHT of the image), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same object, same scale and same height in all four views, nothing else in the picture. Every part has a clear margin and does not touch the edge of the image or the neighboring view.
+
+The attached image is a rough block model. Use it for the overall shape, proportions and where each part is. Do NOT trace it: turn every simple shape into a refined, precisely made machine with thin panel lines, flush seams, small machined joints and smooth curved shells. Keep the shapes big and simple, it is seen very small on a phone screen.
+
+Key layout (must match the blockout):
+- Core: ONE ball of smooth dark smoked glass in the middle. Pearl white curved shells wrap closely around its top and its bottom, open at the front, so the front is one clean dark glass face.
+- Face: TWO vertical rounded rectangular glowing cyan eyes in the dark glass, friendly and calm. No mouth.
+- Ring: ONE slim but solid pearl white ring standing upright around the core like a halo, tilted slightly forward. It is round, unbroken and thick enough to be strong. There is EMPTY OPEN SPACE between the ring and the core: you can see straight through it. No glass, no film, no spokes in that space except the two axles.
+- Axles: exactly TWO short, strong dark metal axles, one on the left and one on the right, joining the core to the ring. Each has a small white collar.
+- Ring lights: one thin glowing cyan line along the INNER edge of the ring. On the BACK face of the ring one narrow recessed dark groove runs all the way around (an unlit light strip).
+- Ears: TWO short, sharp blade-like white fins on the top left and top right of the ring, swept backward. They grow out of the ring.
+- Back of the core: ONE round thruster nozzle, dark metal, glowing cyan inside.
+
+It carries NO weapons at all: no guns, no missiles, no arms, no legs.
+
+Finish: satin pearl white shells, dark smoked glass, dark titanium metal, tiny orange accent marks. Almost new, with only a few fine scratches and a little dust. The only lights are cyan. Refined and precise, NOT a plastic toy, NOT a wheel, NOT a steering wheel.
+
+Strong, simple silhouette: a ball inside a ring with two sharp ears, recognizable from behind as a small shape.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## WIDOW v1（DEAD CITY 2 のボス2体目。B 黒い蓮＋殻の装甲＝B2。閉じた姿の全身。図形 `widow_blockout.png` は付けない。文だけ：図形を付けると金コア泥棒 v1 のように、そのままなぞった絵になる）— 2026-12-25
+添付：なし
+
+次の段階：この絵が決まったら、その絵をもとに ①体・脚・砲（お尻なし） ②花びら1枚 ③青いお尻 を描かせて、Tripo で別々に3D化する
+
+```
+Concept art turnaround sheet of a giant alien spider boss called WIDOW, for a sci-fi mech game where soldiers in walking mechs fight an alien invasion in a ruined city. She is about as tall as a three-story building. Stylized, clean game-creature design (like a polished console action game): elegant, regal and dangerous, NOT horror. She is a living creature; everything on her is grown shell, nothing is mechanical.
+
+2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same creature, same pose, same scale and same height in all four views. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Main idea: a black lotus in armor. A spider whose abdomen is a giant closed flower bud made of armored petals, like a queen in a ball gown of black steel-hard shell.
+
+Proportions: low and wide. The legs spread about 1.3 times as wide as she is tall. The bud is about half of her total length and roughly three times as tall as her body; the knees rise to about three quarters of the bud's height. The body and head are small compared to the bud.
+
+What she is:
+- The bud (the most important part): the huge egg-shaped abdomen behind the body, about half of her total length and the widest and highest part. It is completely wrapped in exactly SIX long pointed petals that start where the abdomen joins the body, run backward and close tightly, their tips meeting at the tail. The bud is fully CLOSED; no inner part is visible.
+- Each petal is thick, hard armor: a strong raised ridge down its middle and three large overlapping V-shaped shell scales, each scale with a thick raised rim. It must read instantly as "sealed, cannot be hurt now".
+- Body: a small, low, narrow-waisted body in front of the bud, covered by three broad overlapping back plates with raised rims.
+- Head: small and low, under a brow plate, with eight small round glowing eyes and two long curved fangs pointing down.
+- Beam cannon: one organic cannon grows out of her back and points straight FORWARD above the head, like the stalk and heart of a flower. Three overlapping shell collars with a thin glowing ring between them, and a round glowing muzzle surrounded by five short pointed sepals. The muzzle is open and round, facing the front.
+- Exactly SIX legs, three on each side, evenly spaced. Each leg rises high from the body to a tall arched knee, then drops to a long needle-sharp foot. The thigh and the upper shin are covered by smooth armor shells, with one short spike on each knee; the lower part of the leg is slim and bare.
+
+Design it like a finished boss character with a believable anatomy, not a collection of simple shapes: every shell plate has a flowing, sculpted outline of its own, thick at the root and sharp at the edge, and the plates overlap like the scales of an artichoke or a suit of ornate armor. Details: fine growth lines and layered edges on the shell, small overlapping plates at the leg joints, subtle flower-like curves on the rims, worn and chipped edges with light concrete dust on the feet. Keep large calm surfaces between the details.
+
+Colors: near-black violet shell, dark plum on the scales and leg armor, slightly lighter violet on the raised rims, with a soft satin sheen. The only glowing color is icy pale cyan: the eyes, the cannon rings and muzzle, and one small spot on top of each thigh. NO glow on the bud.
+
+Avoid: plain balls, tubes and cones, a real black widow spider copied exactly, more or fewer than six legs, more or fewer than six petals, an open bud, mechanical parts (bolts, pipes, cables, rivets, flat metal panels), gore, slime, fur, webs, clusters of small holes, spikes all over the body, red markings, any ground plate or base.
+
+Strong, simple silhouette: a small armored body on high arched legs carrying a giant closed armored lotus bud.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## WIDOW v2（ユーザー：砲身がお尻から伸びているようにしたい。溜めでお尻がふくらみ、そのまま前へ撃つ流れが見える）— 2026-12-25
+添付：`gemini/widow_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Keep EVERYTHING the same: the same 2x2 layout and views, the same scale, the same flower bud with the same petals and the same upward tilt, the same head, eyes and fangs, the same body plates, the same six legs in the same pose, the same colors and materials.
+
+Only change this: where the cannon comes from. Now it sits on the back of the body as a separate part. Instead, the cannon must grow directly OUT OF THE FLOWER BUD, as one connected organ with it.
+- The barrel comes out of the lower front of the bud, through a gap between the two front petals, and points straight FORWARD above the body and the head. The muzzle stays where it is now, with the same round glowing opening and the same pointed sepals around it.
+- The root of the barrel is thick, as wide as about a third of the bud, and tapers smoothly forward to the muzzle, like the neck of a bottle. The two front petals wrap tightly around the root like a collar.
+- The barrel is made of the same dark violet shell as the petals, in overlapping rings, with thin glowing icy-cyan rings between them.
+- The barrel does NOT touch or grow from the body: a clear narrow gap is visible between the underside of the barrel and the back plates. The back plates under it are complete and smooth.
+
+It must read instantly as: "the bud is the tank, the barrel is its nozzle; the bud swells and fires forward through it".
+
+In the back view the cannon stays hidden behind the bud. Exactly one cannon. Still exactly six legs. Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## WIDOW v2 の部品3つ（決まった全身の絵 `gemini/widow_v2_gpt.webp` をもとに。Tripo で別々に3D化し、ゲームで組み立てる）— 2026-12-25
+
+### ① 体と脚（つぼみ・砲なし）
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Keep the spider's body the same: the same 2x2 layout and views, the same scale, the same head, eyes and fangs, the same overlapping back plates, the same six legs in the same pose, the same colors and glowing spots.
+
+Only change this: REMOVE the giant flower bud AND the cannon that grows out of it completely, in all four views, and show what was behind them.
+- Where the bud was attached (the upper rear end of the body) there is now a short, thick, round stalk with a shallow, smooth bowl-shaped socket on top, tilted up and backward. Its rim is made of small overlapping dark shell plates, like the green base under a flower. The socket is empty, dark and NOT glowing.
+- Finish the back plates, the rear of the body and the back legs properly, with the same shell plates as the front, now that they are no longer hidden.
+- No petals, no barrel and no loose pieces anywhere.
+
+All six legs must be fully visible and complete in every view. Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### ①' 体と脚（描き直し。①は `gemini/widow_body_v1_gpt.webp`：つぼみが残って上に穴があき、脚も増えた → つぼみと砲を先に消した画像を付けて、足りない所だけ描かせる）
+添付：`widow_body_cut.png` の1枚だけ
+
+```
+The attached image is a turnaround sheet of a giant alien spider's body in four views: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Another part was cut out of it with scissors, so some edges on the top and the rear are rough, straight or unfinished.
+
+Finish the drawing cleanly. Keep everything that is there: the same 2x2 layout, the same views, the same scale and position, the same head, eyes and fangs, the same overlapping back plates, the same legs in the same pose, the same colors and glowing spots.
+
+Repair only the cut edges:
+- The back is a low, gently rounded shell of overlapping plates that runs from the head to a narrow, slightly tapered rear end. In the side view the body stays as low as it is now: nothing rises above the knees.
+- In the back view, draw the rear of this low body: small overlapping shell plates between the hips.
+- On top of the rear end, between the last pair of legs, there is a small, shallow, dark, round dent with a low rim of tiny plates, no higher than the back plates. Another part will be attached there later. Not glowing.
+- Complete the knees and thighs that are cut off, so that they match the other legs.
+
+There are exactly SIX legs: three on the left and three on the right. Do not add any legs.
+
+The white space above and behind the body is EMPTY AIR and must stay empty: no round abdomen, no bulb, no flower bud, no petals, no tube, no neck, no cannon, no tail.
+
+Leave a clear white margin; nothing touches the edge of the image or the neighboring view. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### ② 花びら1枚
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
+
+```
+Turnaround sheet of ONE single armored petal, taken from the giant flower bud of the alien spider in the attached image. Draw only this one petal, alone, detached from the creature. Same shell material, same colors and same finish as in the attached image.
+
+2x2 grid on plain white background: outer side (top-left), right side view (top-right), inner side (bottom-left), 3/4 view of the outer side (bottom-right). Same petal, same scale and same height in all four views, standing upright with the root at the bottom and the tip at the top. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+Shape: a long pointed petal, about 1.8 times as high as it is wide, widest a little below the middle, narrowing to a sharp tip at the top and to a short, thick, blunt root at the bottom. It is curved like a deep spoon: it bulges outward and its tip leans back inward. In the side view it is a clear arc. It is left-right symmetric.
+
+- Outer side: near-black violet armor with a soft satin sheen, a strong raised ridge down the middle, a thick raised lighter-violet rim all around, a few fine growth lines, light scratches and chipped edges.
+- Inner side: smooth, concave and plain, dark plum, with a few faint pale-blue veins running from the root toward the tip. NOT glowing.
+- It is a thick solid shell with real thickness at the edge, not a thin sheet.
+
+Avoid: more than one petal, a whole flower, a stem, a leaf, spikes, mechanical parts, slime, any ground plate or base.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+### ③ 青いお尻＋砲（花びらの中身・弱点。体と花びらなし）
+添付：`gemini/widow_v2_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Show ONLY the inner organ that is hidden inside her closed flower bud, together with the cannon that grows out of it. Keep the same 2x2 layout and views, the same scale, and exactly the same cannon in the same position and direction, pointing straight FORWARD and level. In the 3/4 view too, the barrel points in the same forward direction as the front of the creature.
+
+REMOVE completely, in all four views: the spider's body, head, fangs and all six legs, and ALL the armored petals.
+
+What is now visible where the bud was:
+- One single big egg-shaped sac, slightly smaller than the bud was, with the same upward and backward tilt, with a softly rounded, slightly pointed top. It is full and tight, like a balloon about to burst. Six very shallow grooves run from its bottom to its top and divide it into six gentle segments, like a peeled orange.
+- It glows from inside: bright saturated blue, lighter icy blue in the center of each segment, deeper blue in the grooves, with a few smooth branching light-blue veins. It must read instantly as "the weak point to shoot".
+- The thick root of the cannon grows smoothly out of the lower front of the sac: the dark violet shell rings of the barrel fade into the blue sac, as one connected organ. The glowing cyan rings and the round muzzle stay exactly as they are.
+- A short, thick, dark violet shell stem at the very bottom of the sac, where it was attached to the body.
+
+Surface of the sac: smooth, semi-translucent, clean and dry, with large calm areas.
+
+Avoid: petals, legs, eyes, a face, spikes on the sac, clusters of small bumps or holes, eggs inside, gore, slime, dripping, mechanical parts, any ground plate or base.
+
+Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+## HELIX（仮名）3案（DEAD CITY のボス3体目。廃ビルを背負う巨大カタツムリ。A 装甲・B やわらかい・C 根のようにからみつく）— 2026-12-25
+添付：なし（文だけ）。ここで選ぶのは「体」。背負うビルはゲームの廃ビル `w_bd1`〜`w_bd3` をそのまま使う予定なので、決まったら体だけ（ビルなし）を描かせて Tripo へ
+
+```
+Concept art sheet with THREE different design options for the same boss: a giant alien SNAIL that carries a ruined city building on its back as its shell. It is for a sci-fi mech game where soldiers in walking mechs fight an alien invasion in a ruined, bombed-out city. The snail is about 20 meters long. Stylized, clean game-creature design (like a polished console action game): massive, slow and menacing, NOT cute and NOT horror.
+
+Layout: three creatures side by side on a plain white background, labeled only with small letters A, B, C. Each one is shown once, full body, in the same 3/4 front view slightly from above, at the same scale, with clear white space around it.
+
+Main idea (the same in all three): the building was a normal concrete apartment block. The snail crawled under it, tore it out of the ground and now lives in it. The building is about three times as tall as the snail's body and leans slightly backward. It must read instantly as "a real building from the street, now worn as a shell".
+
+- The building: a grey, weathered, bombed-out concrete block of five floors, with rows of empty dark windows, broken corners, bent steel bars at the torn bottom edge and a cracked flat roof. It has three clear sections, one above the other, separated by deep cracks, so that it could break apart section by section.
+- The grip: thick dark violet alien flesh grows up from the snail's back and holds the lowest floor like roots or fingers, and pushes out through a few of the lower windows.
+- The body: one long, heavy, muscular snail foot, flat on the ground, with a wavy skirt edge and a short tapered tail. NO legs.
+- The head: low and forward, with two long eye stalks, each ending in one glowing eye, and a wide armored upper lip.
+- The body is a living creature, nothing on it is mechanical. The only mechanical or man-made thing is the building.
+
+The three options differ in the BODY only:
+A - ARMORED: the head, neck and sides are covered with broad overlapping plates of hard shell, like the front of a battering ram. Heavy and strong, the lower lip looks like a shovel.
+B - SOFT: smooth, thick, wet-looking flesh with deep folds, almost no armor. A row of glowing sacs shines through the skin along each side. It looks vulnerable without its building.
+C - WILD: long whip-like eye stalks, two extra pairs of short feelers around the mouth, and thick root-like flesh that climbs high around the building up to the second floor, as if the building and the animal have grown together.
+
+Colors: near-black violet and dark plum skin and plates, slightly lighter violet on the raised edges. The only glowing color is toxic yellow-green: the eyes, the sacs and a few cracks between building and flesh. The building is plain grey concrete with dust and soot.
+
+Avoid: a round spiral snail shell, a cartoon face, a smile, legs, claws, mechanical parts on the creature, gore, clusters of small holes, a castle or fantasy tower, a clean new building, windows with lights, any ground plate, street or base, text other than the letters A, B, C, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+## HELIX 体だけ v1（3案の絵 `gemini/helix_options_v1_gpt.webp` をもとに：B の体＋A の頭の装甲＋C の指。ビルなし。ユーザーの選択待ち）— 2026-12-25
+添付：`gemini/helix_options_v1_gpt.webp` の1枚だけ。ビルはゲームの廃ビルのモデルを指の間に置く
+
+```
+Use the attached concept art as the reference. It shows three giant alien snails, A, B and C, each carrying a ruined building. Draw ONE new final creature that combines them, WITHOUT the building.
+
+2x2 grid on plain white background: front view (top-left), left side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same creature, same pose, same scale in all four views. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+- Body: the body of B. Smooth, thick, heavy flesh with deep folds, a wavy skirt edge flat on the ground, a short tapered tail, and exactly FIVE large glowing yellow-green sacs in a row on each side.
+- Head: low and forward. The top of the head and the neck are covered with a few broad overlapping armor plates like A, forming a heavy brow and a shovel-like upper lip. The mouth is a wide dark slit under the plates, not a sad or human-looking mouth.
+- Eyes: two thick eye stalks like B, pointing up and forward, each ending in one glowing yellow-green eye half covered by a heavy armored lid, so that it looks angry and not surprised.
+- Back: where the building used to stand, the back is a broad, low, nearly FLAT saddle of flesh, about half as long as the body. Around its edge stand exactly EIGHT thick root-like fingers of flesh, as in C but shorter, three on each side, one in front and one at the back. They point straight up and curl slightly inward, as if they were gripping something square that is now gone. The space between them is completely empty.
+
+It must read instantly as: "the soft animal that was hiding under the building, now exposed".
+
+Colors and materials: exactly as in the attached image. Near-black violet and dark plum, slightly lighter violet on the raised edges, a satin sheen. The only glowing color is toxic yellow-green: the eyes and the side sacs.
+
+Avoid: any building, concrete, rubble or steel bars, a spiral shell, legs, claws, extra feelers, a cartoon face, a frown or a smile, mechanical parts, slime strings, gore, clusters of small holes, a ground plate or base, text, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+## HELIX 体 v2 とコア（ユーザー：背中にコアを出させて、そこを弱点に）— 2026-12-25
+どちらも添付：`gemini/helix_body_v1_gpt.webp` の1枚だけ。コアは別に作ってゲームで背中のくぼみに置く（ビルが壊れると大きくせり上がる・脈打つ）。横の袋は暗くして、弱点と見まちがえないように（光るのは砲撃の前だけ）
+
+① 体 v2
+
+```
+Edit the attached concept art turnaround sheet of a giant alien snail. Keep EVERYTHING the same: the same 2x2 layout and views, the same scale, the same body, head, armor plates, eyes, skirt, tail and the same fingers on the back, the same colors and materials.
+
+Only change these two things:
+1. The back: in the exact middle of the flat back, between the fingers, add ONE large round EMPTY socket. It is a shallow bowl of dark flesh, about half as wide as the back, surrounded by one thick raised ring of flesh, like an empty eye socket or an empty nest. Nothing is inside it and it does not glow. The fingers stay outside the ring.
+2. The five sacs on each side: keep their shape, size and position, but they are now almost switched off. Dark, cloudy olive-green, like old bottle glass, with no bright center and no glow.
+
+The eyes keep their bright yellow-green glow. They are now the only bright thing on the creature.
+
+Avoid: a ball or any object in the socket, a building, extra parts, text, logos, a ground plate.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+② コア
+
+```
+Use the attached concept art of a giant alien snail as the style and color reference. Draw ONLY one separate part of it: its CORE, the single vital organ that sits in the middle of its back. Do not draw the snail.
+
+2x2 grid on plain white background: front view (top-left), left side view (top-right), top view (bottom-left), 3/4 view from above (bottom-right). Same object, same scale in all four views, each with a clear white margin.
+
+- Shape: a tall egg-shaped organ standing upright, about 1.3 times as tall as it is wide, like a giant seed or a flame-shaped bud. The bottom is flat and slightly narrower, so it can sit in a round socket.
+- Surface: smooth, tight, translucent skin glowing bright yellow-green from the inside, brightest in the middle, with a few soft flowing veins of lighter light.
+- Holder: at the bottom, exactly FIVE short thick dark violet flesh petals hug the lower quarter of the organ. The upper three quarters are completely bare.
+
+It must read instantly as: "the heart of the monster, shoot here".
+
+Colors: bright toxic yellow-green for the organ, near-black violet and dark plum for the petals, exactly as in the attached image.
+
+Avoid: the snail, an eye or a pupil, a crystal or gemstone, metal, glass container, mechanical parts, slime, gore, spikes, clusters of small holes, a ground plate or base, text, logos.
+
+Clean, even studio lighting, no strong shadows.
+```

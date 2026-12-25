@@ -101,6 +101,10 @@ python3 -m http.server 8000
   - セーブ：`rg_` のキー全部（引き継ぎコードと同じ。`rg_rkq`・`rg_admin`・`rg_dlh`・`rg_ac*` は除く）を hardpoint-notify の D1（`saves`、アカウントとテスト版／本番ごとに1件）に置く。サーバーは Firebase の ID トークン（RS256）を Google の公開鍵で確かめる
   - 同期：ホーム画面で30秒ごと・ページが隠れたときに、変わっていれば上げる。起動ごととログインのときはアカウント側も見る。端末だけ進んでいれば上げ、アカウントだけ進んでいれば読み込んで再読み込み、両方進んでいれば並べて選ばせる（パイロット名・スクラップ・ゼノシャード・クリアしたマップ・買ったパーツ・出撃の記録）。最後に同期したサーバーの時刻 `rg_acT` とその時のハッシュ `rg_acH` で見分ける
 - UIの決まり（2026-12-22〜、デザイン案B。`index.html` の「UI redesign B」の CSS）
+  - 元のデザイン（画面ごとの案）：https://claude.ai/artifact/PyJ17iyD417TETGUQtLeJ5 （`B-Hangar`・`B-Equip`・`B-Missions`・`B-Login` など。画面を作る・直す前に見る）。色と部品の決まり：https://claude.ai/artifact/Nhr5LbMGy46PPqPdBq3hiE
+  - 2026-12-24 に全部の画面をデザインと並べて確認した（CSS は `index.html` の最後の `<style>` の「phase 3」）。デザインとわざと違う所：一時停止（音量は設定へ、ダメージを追加。12/23 の決定）、戦闘の攻撃ボタンのまわりの武器ごとの扇、出撃ロードの敵の紹介、結果画面の★、ランキングのモード（マップの中に入っている）
+  - つまみ（`input[type=range]`）は `rngF(親)` を呼ぶと `rg` の見た目になる（値の所までオレンジ、`--v`）
+  - CSS の変数：パネル `--bp`/`--bpS`/`--bpC`、決定ボタン `--b1`、戻る `--b2`、ふつう `--b3`/`--b3S`、カードの角 `--cdC`。新しい画面はこれを使う
   - パネル：上に 2px のオレンジの線、左上と右下の角を切る。オレンジと黒の縞の帯は使わない
   - ボタン：決定（オレンジ・左に縞）／ふつう（茶・右下の角に線）／戻る（オレンジの枠）。戻るは左上。並べるときは やめる・いいえ を左、決定 を右（`.row .pbtn.main{order:9}`）
   - 出撃：モード（`SMODE`・`SS.md`）→ マップ（βモードは `BMAPS` だけ）→ 危険度（ループする縦の帯 `sdStep`・`SS.v`。解放前も選べて条件を出し、出撃は押せない）
@@ -480,13 +484,81 @@ python3 -m http.server 8000
 | 2026-12-22 | ミミのドローンの試作（WIP `mimi`、要件は `docs/mimi-drone.md`）：`MM_W`・`MM_S` に数値、`mmTick`（`bodyTick` の次）で追従・射撃・スキル、`mmGuard`（`damage0` のバリアの前）でシールド、`mmShow` で表示。ロケットは `missiles` の空きを使う（`m.big` で特大の爆発）。仮の形は部品15個ほど、`prewarm` で用意（戦闘中のシェーダーの作り直し 0回）。敵70体で狙う相手を探すのに 0.02ms |
 | 2026-12-22 | 格納庫のドローンの枠（WIP `mimi`）：上段の3枚目 `mmCard`（`data-k="D"`）→ `#drW`（`drOpen`・`drDraw`、スロット2つと一覧、説明と数値は `MM_D`）。`MMC` を一時停止メニューと共有。`mmShow` が格納庫では機体の手前右に浮かべる。本番では `MM_SHOWN()` で出ない |
 | 2026-12-22 | ミミのカード（WIP `mimi`）：`UP` に `mm:1` の6枚（`mmP`・`mmC`・`mmY`・`mmT`・`mmD`・`mmB`）。`pickDraw` は1回に1枚まで・重みは共通と同じ。息ぴったり＝`mmSync`（`firingCount`>0 の間と0.8秒後まで `lockT` を狙う）、ダブル特大＝`MMD.b2`、シールドの爆発＝`mmPop`（被弾の処理の中では印だけ付け、`mmTick` で爆発）。カード一覧に種類「ミミ」 |
-| 2026-12-22 | カードのアイコン：Claude Design で描き直した75枚を `UPIC2`（64×64・1色・`currentColor`、`#1a1410` は抜き）に入れ、`upicSvg(id)` で表示（無いカードは前の線の絵 `UPIC`）。枠は案A（地 #1a1410・カード色の2px線・縞なし） |
+| 2026-12-22 | カードのアイコン：Claude Design で描き直した140枚（色ごとのSVGファイルで受け取り）を `UPIC2`（64×64・1色・`currentColor`、`#1a1410` は抜き）に入れ、`upicSvg(id)` で表示（無いカードは前の線の絵 `UPIC`）。枠は案A（地 #1a1410・カード色の2px線・縞なし） |
 | 2026-12-22 | 格納庫でドローンの枠（`menuFocus==='D'`）を開くと、カメラがミミ（`mmShow` が置く位置）に寄る。`mmZ` で0→1になめらかに切り替え、ミミの3.4m手前・0.7m上から見る。画面の中心は `#drW` の上の空き。ミミがオフのときは寄らない |
 | 2026-12-22 | ミミの武器を武装ごとの形に（`mmMk` の `gw.mg/sg/lz/ms`、1.5倍）。`mmGun()` が付けている武装だけ見せ、銃口（`mz`）をその先へ動かし、格納庫の枠の絵（`mmThU`）を作り直す。`mmShow`・`mmSave`・`mmTh` から呼ぶ。材質は前からあるものだけなのでシェーダーは増えない |
 | 2026-12-22 | 不具合修正4つ：`kill0`・`clearField` で `stunStarsOff`（スタン中に倒した敵の星が残った）。レアのカード `.pc.rare` を金の枠・光と「レア」の札（`rrT`）に。大型Svalinn は `canSmash`/`bossSmash` で歩き・突進・接触のどれでも壊せる建物を壊す（`ooLane` は壊せない建物だけ見る、突進の2個制限をなくした）。ハイブは `NEST.max` を超えても止まらず、群れの元の大きさで呼び続ける（`nestRun`・`nestBeat`） |
 | 2026-12-22 | 盾虫のボス（`beetle`）の名前を `BNAME` で BRYNJA→RHINO。殲滅（`EDF0`・DEAD CITY）のステージ3のボスも RHINO に（`BT_EDF`、`BT_ON` に追加。増援 `dc2Call` も同じ）。回収の飛行船の高さ `py=h+11`→`h+22`。取得したカードの一覧：高さ560px以下では `aspect-ratio:auto`（前は430px以下・4:5で2段目が切れた） |
 | 2026-12-22 | ハイブ：区画ごとの合計の上限（`NEST.max`）で群れを削るのをやめ、同時にいる数 `NEST_CAP`（34→60）までに収まるよう削るだけにした（`nestBeat`、最低3体）。重さ：GPUなしの試験用ブラウザで敵1体→61体で1コマ +約28%、シェーダーの作り直し 0。「増援が尽きました」の声もなくした |
 | 2026-12-22 | ミミのドローン作り直し（テスト版）：`MMC` は `on`・`lv` だけ。行動は出撃中のカードで `U.mmA` に足す（`mmAsg` など7枚、スロット `mmSlots`＝2＋`U.mmSl`、レア `mmSl` で最大4）。武器は `mmWeapon` でそれぞれ狙って撃つ、スキルは `D.ss` にそれぞれのタイマー。レベル：スクラップ `300×Lv`、威力 `mmLvP`（+10%/Lv）、間隔 `mmLvC`（-3%/Lv）。武装ごとの見た目をなくした。HUD `#mmH` はスキルごとに1行。シェーダーの数 54→54 |
+| 2026-12-22 | ミミの行動カードを3枚まで重ねる（`mmN`＝`PK["mmA"+k]`、間隔の倍率 `mmNc`、下限は元の40%＝`mmCd`）、カード `mmK`（撃破チャージ、`kill0`→`mmKill`、1回のためで間隔の3割まで）、スロットは `mmSl0`＝Lv5 から3 |
+| 2026-12-22 | ミミを作り直し（スキルだけ。`docs/mimi-drone.md`）：`MM_S`＝`big`・`lz`・`shk`・`shd`・`fix`、3枚目で進化（`mmEv`、カードに `ev:1`）。レーザーは `mmBurn`（3秒・`lb` 4本）、吹き飛ばしは `mmThrow`（`gsp` を動かす）、シールドは常設（`P.mmH`、足元の輪 `shR`）。`mmSl`・`mmP`・`mmC`・`mmT`・`mmD`・`mmB` と武器のカードは削除 |
+| 2026-12-22 | ミミの攻撃力 `mmAtk`（250×(1+0.1×(Lv-1))）。`MM_S` の `cd`・`pw`・`num` は1〜3枚の値の配列か攻撃力に対する割合。カード `mmR`（ミサイル連射、`MMD.b2`）、レーザーは最大3本（`lb` 6本）、`P.mmR` は廃止 |
+| 2026-12-23 | ミミ：`big` は最初から（カードの `b0:1`＝最初の段）、`shk` を削除、修理は `mmMend`（`hb`＝修復ドローンと同じ円すいと輪、0.6秒で真上へ→1.6秒）、カードの文は `mmTx`、音は `mmHush`（ミミの弾だけの間は装甲の `clankL` を鳴らさない）と発射音の音量 0.45→0.16（ボス・オオモノ 0.07） |
+| 2026-12-23 | ブリーフィング（`WIP.brief`）：`brfL`（マップ・モードごとのセリフ）・`brfSet`（`startDrop`）・`brfTick`（話している間 `drop.t` を止める。揺れとランプは `br.bt` で続く）・`brfEnd`。会話枠 `story`、話すのは `STC.cmd`（ヴァルター大佐）。毎回出す（ユーザー：飛ばせるなら毎回あってよい）。任務の表示は `#msnC`・`msnTick`・`brfGoal`。ミミの「第N区画：ハイブ…」の行は出さない |
+| 2026-12-23 | ブリーフィングの映像 `HOLO`：`hohlMake`（`brfSet` で、ロード画面の裏）・`hohlModel`（`NEST.L` の複製か `makeQuad`。加算のランバート＋`EdgesGeometry` の線）・`hohlDraw`（512px の canvas、毎秒20回）・`hohlTick`（位置・切り替え）・`hohlDrop`。`brfL` の各行は `{v:映像の種類,t:文}`（`hive`・`map`・`sup`・`foe`・`time`・`core`・`area`）、言い回しは `brfPick`。話している間カメラを左へ振る（`drop.hk`）。効果音 `radio` |
+| 2026-12-23 | MISSION 表示の間は敵を止める `MSNT`（`msnTick` で4.9秒。`update` の `mh`：`spawnT`・`betaTick`・`nestRun` と `RUN.t` を止める。最初の `nestWake` は `nestRun` から）。DEAD CITY のハイブの配置：`nestSetup` で降下地点を街の中心の反対側34mに、候補は90m以上・125m未満は `arcLOS` で隠れる所だけ（足りなければ条件をゆるめる）。DEAD CITY のセリフは5行（`brfL`）、ほかのマップは `brfL0`。砂漠のハイブの配置は後日 |
+| 2026-12-23 | DEAD CITY のブリーフィングの文と順番をユーザーの案に（`area`→`hive`→`hive`→`map`→`sup`）。活性化（脈打つ）・休眠中の表示は `map` の点が出そろったあと（`wk`） |
+| 2026-12-23 | `spawn` の hp：centi 800→600、shellb 600→900（画面はこの100倍）。`NEST_WAKE` 60→90 |
+| 2026-12-23 | 殲滅のザコ：`nestBeat` の数を `base.length×1.25^周` → `base.length×(1+0.15×NEST.k)`（壊したハイブの数）。`NEST_TF` は `15×0.85^k`・最短8秒（前 0.72・5秒）。ステージ1の最後のハイブで約9秒ごとに約20体（前：約5秒ごとに60体） |
+| 2026-12-23 | UI の手直し：短い画面（高さ460px以下）用の大きさを、UIリデザインのCSSのあとにもう一度書く（リデザインの文字・ボタンが上書きしてはみ出していた）。危険度のホイールは `SDW`（位置は小数、指に追従・フリックで惰性・一番近い段に吸着）。カード一覧の閉じるは左上。装備リストは画面の下まで。テスト版の TEST 表示は左下、ロゴ位置ボタンは右下でウィンドウを開いている間は隠す |
+| 2026-12-23 | テスト版の道具を 設定 > テスト用（`tstHTML`）にまとめた：ボス戦・テスト部屋、ロゴの位置、全パーツ Lv10／Lv1、パーツ詳細のLv調整（`t_lvdbg`、初めは出さない）。画面に浮いていたボタンはなくした。研究枠は `.imRc.rr0〜2` でレア度の色 |
+| 2026-12-23 | HP・ダメージの内部の値を画面の表示と同じ桁にした（全部 ×100：`WP` の `dmg`/`dps`/`burn`、`BODY`/`LEGS` の `hp`、`spawn` の hp、ボス・オオモノ、敵の攻撃、建物・小物の耐久、アビリティ・カード・ミミの固定値、`ABL`、`TK_CAP`・`shMax`・`mmAtk`）。`fmt`・`dN` の ×100 をやめた。倍率・割合・距離・時間はそのまま。前後で同じ場面を動かし、HP の推移が100倍で一致するのを確認 |
+| 2026-12-23 | MEGATON・JUGGERNAUT・ハイブの新モデル（`WIP.nest2`、`tools/bomber-hive.py` で GLB から作る）。三角形：`megat` 6,000・`juggb` 7,500・`hivec`（閉）7,000・`hiveo`（開）7,500・`hivech`（煙突）3,600、遠景用 `<id>L` は 900〜2,500。画像 512〜768px、合計約1.2MB。虫は `makeQuad` の `brokkr`（JUGGERNAUT は出す直前に `HV_MK`）で、歩きは `RIG_GLSL.drone`（脚の重みは形から計算）。ハイブは `makeHive`・`nestDress`（大きさ別の煙突・小さい核）・`hvTick`（休眠→開くまで0.9秒、灰色と発光は `uOn`）。当たりの大きさ・HP は変更なし。目覚める・自爆・撃破の間にシェーダーの作り直しなし |
+| 2026-12-23 | ハイブの爪が開く動き：`hivec`・`hiveo` に爪の重み（`rig`：x＝根元からの高さ、y＝向き、z＝根元の半径。`tools/bomber-hive.py`）を入れ、`hvMat` の `uBd` で曲げる。`hvPose(k)`：0〜0.3 は閉じた核が震える、0.3 で開いた核（爪は `HV_BD` だけ閉じた形）に入れ替え、`hvOpen` で行き過ぎて戻りながら開く。全体2.4秒。ブリーフィングの `hohlModel` は `hohlFit`（本物の材質。ハイブは `uHo` で走査線と明るさ、敵は `ru` で歩く）。モデルのない敵だけ今までの線の映像 |
+| 2026-12-23 | ダメージレポート：`DS`（いまダメージを出しているもの：`w0`〜`w3` 武器の枠・`ab` アビリティ・`dv` ドライブ・`mm` ミミ・`''` その他）を武器の処理・アビリティ・ドライブ・ミミの関数（`dsWrap`）で切り替え、弾・ミサイル・炎・円盤・ナパーム・燃焼は撃ったときの `ds` を持つ。敵の HP を減らす所はすべて `dR(e,q)` でそのコマの内訳に足し、`hudUpdate`／`kill0` で実際に減った HP（ガード・倒しすぎ・カードの上乗せのあと）を内訳の割合で `RUN.dr` に分ける。当たりのない減り（自爆など）は数えない。結果画面とポーズ画面（`#pDmg`、そこまでの分）の「ダメージ」（`#dmW`、武器ごと／部位ごと、カードは `ok` の `has('武器')` で結びつけ、全武器に効くものは `DM_ALLW`）。戦歴の記録に `dr` を残す。値は画面の表示と同じ桁（`fmt` でそのまま出す）。ゲーム処理の時間は変更前と同じ（DEAD CITY で平均 約3.5ms）|
+| 2026-12-23 | ポーズ画面の整理：音量（`data-pk`）とミュート（`pMute`）をなくし、ミュートは設定のサウンドに `setMute`（`toggleSnd`）。ボタンは `.pbs` を2列の grid（再開・撤退は横いっぱい）、ミミとテスト版の道具はボタンの下 |
+| 2026-12-23 | 反発フィールド（`barShock`）：半径 9→14、`banner` をやめてドーム・地面の円（`REPF`）を出す。吹き飛ばしは位置を一気に動かすのをやめ、`KNOCK`（`knockTick`・0.45秒で減速、毎フレーム `pushOut` で建物から押し出し、その間は敵自身の移動を打ち消す）に |
+| 2026-12-23 | `ooHud`：ハイブ（`nest`）は目覚めているものと `nestNext()` だけ札を出し、札の HP バーはなし（上の赤い `.eh` だけ）。札の HP バーの色 #ff8a2a→#ff3b2a。`barShock` は共有の `tv` を使わない（`_bsv`。`damage()` の中から呼ばれ、Svalinn の盾突進の吹き飛ばしの向き `tv` を世界座標で上書きしていた） |
+| 2026-12-23 | ミミの `#toast.mi` を右上へ（right 96px・top max(76px,15%)、幅 min(380px,40vw)）。`e.nok`（`OO_KILL` に入れる所・`bossCrushSeg`）の撃破はコア・スコア・`multiKill`・`cardKill`・`dexAdd` なし。テスト版だけ `ghostSweep`（`m.userData.wasE` の付いた体で `enemies`/`FLG`/`dying` にないものを3回続けて見つけたら外す・mat 4秒超／HP0 の残りを直す。デバッグ表示に 残骸・異常） |
+| 2026-12-24 | 武器の調整（`docs/weapon-sim.md` のシミュレーションから）：`WP.gat`・`WP.mini` に `rng:80`（最大射程200m）、`WP.cannon.aoe` 6→9。Trident・Volley を一斉発射に：`WP` に `salN`（1マガジンを何回に分けて撃つか）・`si`（一斉発射の中の間隔）・`sgap`（次の一斉発射まで）を足し、`updateArms` で押すと `a.sal` 発を続けて撃つ（速射ラックのカードは `si`・`sgap` を縮める）。Trident：14発×3回・`aoe` 3→4.5・`rl` 6.5→12。Volley：8発一斉・`spread` .02→.035（Trident と同じく全方向にばらける）・`aoe` 4.2→6・`rl` 5→6.5 |
+| 2026-12-24 | Strider の Thruster（`LEGS.bip.ab.cd`）4→6秒。強化カードの整理（テスト版の `WIP.cardCut`・`CARD_OUT`）と数値の見直しは `docs/card-eval-others.md` 5〜7章 |
+| 2026-12-24 | Trident の `rl` 12→6、Volley の `rl` 6.5→5（ユーザーの指示）。Hammerhead・Breacher の `rng` 80・70→60（最大射程 150m） |
+| 2026-12-24 | Trident の `dmg` 8000→5000（リロード6秒で強すぎたため） |
+| 2026-12-24 | Volley に `sdur` 1.5：1回の一斉発射を、弾の数によらず1.5秒かけて撃つ（間＝`sdur`÷(発数−1)、`a.salI`）。リロードは5秒のまま |
+| 2026-12-24 | `sdur` はやめて、1発ずつの間 `si` で決める（弾が増えると撃つ時間も延びる）：Volley `si` .8/7（8発を0.8秒）、Trident `si` 1/13（14発を1秒）。リロードはどちらもそのまま（`sdur` の仕組みはコードに残っている） |
+| 2026-12-24 | 大型Svalinn の装甲レベル 3→4（`gTag` と弾の盾判定の `e.oo?4:2`）：正面からはどの爆風も本体に通らない。`explode(p,size,quiet,grn,vis)`：`vis` で火の玉の大きさだけ変える（粒の数は `size` のまま、`vis>size` なら火の玉は2つでなく1つ）。武器のロケットは `vis`＝`m.aoe/3`（火の玉の半径が最大で `vis×3`＝爆風の半径）。重さ：テスト環境でシェーダーの作り直し0回・コマの時間は前と同じ |
+| 2026-12-24 | 一斉発射の `sgap` を「撃ち終わってからの間」に（`a.salE`）。Trident `sgap` 1.2→0.6。Swarm `mag` 12→16 |
+| 2026-12-24 | ミサイル・ロケットの軌跡（煙・火花）を1秒あたりで出す（`trPuff`、前は1コマごと）。全部で使える量：煙 `trP` 150/秒・火花 `trS` 200/秒（ため置きは煙30・火花40）。1発あたり：煙 13.5/秒（ロケットはさらに 18/秒）、火花 18/秒。重さ：Swarm×4 を撃ち続けて、煙 445→205/秒・火花 472→168/秒（発射と爆発の分を含む） |
+| 2026-12-24 | Swarm `rl` 6→4.5。ねらった敵が倒れて次が見つからないミサイルは 0.45秒で消すのをやめ、まっすぐ飛んで地面・壁・寿命の終わりで小さな爆風（`2.2×MB_K`・威力30%）。大型Muspel（`e.oo`）は小さな迫撃弾を撃たない。大型ケラ：警告の間に円の中心へ地中を移動→飛び出しでダメージ（12,000・円の中心から外へ飛ばす）→ `KR_FLY` 24m 先へ飛んで着地→走る→頭から潜る（`rotation.x`）。砂のマウンド（`X.mound`）は毎コマ地面の高さに置く（前は本体に付いていて、潜行中は地下 -6m、潜り始めは 9m 上に出ていた）。命中数（`RUN.hc`）を `fireBullet` の弾と Behemoth の至近距離にも |
+| 2026-12-24 | ハイブの貯蓄 `NEST_RSV=[3,5,7]`（回数。起きたときに `e.rsv`）。使い切った小型は `nestBeat` で選ばない、中型・大型は数を半分・次の間隔 ×1.5・ザコだけ（`sniper`/`mortar`/`guard` を除く）。爆発：火の玉の最初の0.06秒を白っぽい黄色（`b.t<.06`）、黒煙は `puffLater`（0.12〜0.22秒あと、プール160個・`plTick`）。`hitStop(t)`（`hstopT`、プレイ中だけ）：Gauss 溜め4段 0.04・5段 0.06、オオモノ撃破 0.08、ハイブ破壊 0.1。`scrFlash(o,dk)`（`#flash` を Web Animations で）。やられたとき `slowT` 0.6。画面の揺れ：`shake`<0.4 は縦だけ、それ以上はカメラの右方向にも。重さ：粒の数は同じ（オオモノ撃破で煙5・ハイブで6を足しただけ）、プレイ中のシェーダーの作り直し +0（PC・スマホ） |
+| 2026-12-24 | 大型Muspel の爆弾（`sacPop`）の「近くのザコを必ず倒す」からハイブなど大きな的を外す（`NO_SURE`：nest・btball・tentacle・gmsl・motmid・gatd・colossus）。前は 1-1 の最後のハイブが一撃で壊れていた。ミミの特大ミサイル `MM_S.big.R` 55→80（約137→200m） |
+| 2026-12-24 | 格納庫の武器の説明：`salN` のある武器（Trident・Volley）は「一斉 1回の一斉発射のダメージ（発数）」と「継続 リロード込みの1秒あたり」を出す |
+| 2026-12-24 | 命中の数え（テスト版で表示）：`RUN.hc[スロット]=[撃った, 当たった（直撃か爆風）, 直撃]`。武器のロケット・ミサイルを作るときに `hcFire(m)`、ミサイルを動かす間は `HCP=m` にして `dR` で当たりを数える。履歴にも `hc` を残し、ダメージレポートの武器の行に出す（`window.HP_TEST` のときだけ） |
+| 2026-12-24 | （テスト版・`WIP.gemDry`）Gemini：`rmax` を消してヒートドライブなし、`rate` 4.5・`mag` 50・`dry` 5.5・`rgW` .3、自動装填は `ld0` 5＋`ldA` 20×装填した秒数（最大 `ldMax` 25発/秒、`a.ldt`）。カード `vlR`（速射ラック）を `CARD_OUT` へ |
+| 2026-12-24 | ミミ：マシンガン（`MM_W`・`mmWeapon`・`mmHush`）を削除。スキルを光で組み立てる：`mmBuild`・`mmBuildT`（`msGeoM` を z 順に並べ直して `setDrawRange` で後ろから見せる＋光の影＋輪3つ、2.6倍、`MM_BT` 0.75秒）、`D.em`（レーザーの輪、位置は `MM_AN.em`）、`D.eg`（耳の光＝次のスキルまで）。「息ぴったり」は `big` と `lz`。戦闘中のシェーダーの作り直し 0回 |
+| 2026-12-24 | ミミの本番モデル `w_mimi`（body・earL・earR、約1.05万三角形・768px・光256px・339KB、`tools/mimi-model.py`）。`MM_BODY`・`mmDress`・`mmEars`。`WIP.mimi` の間、本番ではダウンロードしない。戦闘中のシェーダーの作り直し 0回 |
+| 2026-12-24 | ミミの着せかえ `MM_SKIN`（旧時代のドローン・ブラウン管テレビ・リング、`w_mimi_old`・`w_mimi_tv`・`w_mimi_ring`、各約1万三角形・768px・光256px・約300KB）。動く部品 `mmEars`、テレビの顔 `mmMood`。戦闘中のシェーダーの作り直し 0回。`WIP.mimi` の間、本番ではダウンロードしない |
+| 2026-12-24 | UI リデザイン案B の残り（`index.html` の「UI redesign B, phase 2」、CSS の最後）：格納庫（`#stats`・`#colS .slot`・`#go`・`#goT`・`#goC`・塗装を出撃の下へ）・装備の一覧（`#shBar` を横1列に、PC は `#opts` を折り返し）・塗装・強化 `#luW`・`#lvW`・購入 `#buyW`・ログインボーナス（4列2段、7日目は2つぶん）・ミッション（`#dlyList` だけが動く）。ドローンの画面 `#drW`＝`#drL`（育てる）＋`#drB`（見た目 `.drk`、絵は `tex/mimi_<id>.jpg` を先に作って置いた物）。持っているスキンは `mmSkOk`（本番は `MMC.got` だけ、`mmSkGet` で渡す） |
+| 2026-12-24 | UI の残りの画面をデザイン案Bにそろえた（BUILD 823）：ホーム・モード／マップ選択・設定・お知らせ・パイロット・実績・図鑑・戦歴・ランキング（`#rkM`/`#rkD` を `select` に）・インプラント・共有・最初の画面・戦闘のボタン（`.ab`・`#pauseB`・`#rlB`・`#fireC` の色）。スマホ横（高さ500px以下）では窓の高さを 94vh にそろえた |
+| 2026-12-24 | ボスの CHANCE（`bossChanceOn`）の被ダメ1.5倍（`e.chp` の差分を1.5倍）をやめた。RHINO（`beetle`）の HP 倍率 20/7→1.5（NORMAL 80,000→42,000） |
+| 2026-12-24 | 出撃のロード画面に行き先（`ldDest`：モード・マップ・危険度）を左上に出し、紹介をそのマップの敵（`LD_FOES`）とボスだけにした（`ldFoe`。続けて同じ敵は出さない。ハイブの作戦では最後のボスだけ）。起動・訓練場・リプレイのロードはこれまでどおり。マップの敵を変えたら `LD_FOES` も直す |
+| 2026-12-24 | NORN QUEEN（`spider`）の極太ビーム：`w` 3.3→4.6。照射中の追尾を第1形態から .09／第2 .105／最終 .12 rad/s（前は第1なし・.12/.17） |
+| 2026-12-25 | 新ボス WIDOW（`bossKind()==='widow'`、中身は `spider` に `vk:'widow'`。`WIP.widow` でテスト版だけ）。DEAD CITY 2 のボスを RHINO／WIDOW から出撃ごとにランダム（`wdPick`、`WD_PICK` は `sortie` で消す）。見た目は NORN QUEEN のモデルに `widowBack`（腹＝`rig.z` の頂点の箱に合わせた殻2枚＋開いたときの青い光、三角形 約1,400 増え、テクスチャなし）。ダメージは `wdHit`（排熱中 `e.wv>0` かガスタンクのよろめき中で、前方 ±55° の外）のときだけ：`hitMul` が0、`hitMul` を通らないダメージは毎コマ `e.wlh` に戻す。ビーム後のよろめきの代わりに排熱 4秒（最終はビーム2連発のあと 6秒）。HP 倍率 1.5（NORN QUEEN 1.25）。雑魚呼びは RHINO と同じ `dc2Call` |
+| 2026-12-25 | WIDOW のモデルを NORN QUEEN から切り離し、図形だけの仮モデル `makeWidow`（体・背中の砲・脚8本・青い腹・花びら6枚。腹と花びらは `abd` ごと `wdAnim` で拡大縮小：溜めで最大1.4倍、撃つと0.75倍から戻る。花びらは `wdSet`、閉じ0・開き −1.35rad×上向きほど大きく）。向きは毎秒2.2rad（ビーム中6）で回る（排熱中・一斉発射中は止める）。2つ目のピンチ「巨大弾の一斉発射」（`e.gb.w`：溜め2.6秒・最終2秒 → 巨大弾10発 半径6m・320/最終360・沼 半径5m 12秒 45/秒 `by:'毒の沼'`＝ボス扱いにしないので排熱中も効く → 2.4秒待って排熱。CHANCE の始まりで空中の弾が消える `bossStunCancel` のため待つ）。弾幕（通常・照射中・着地 NIGHTMARE）は WIDOW では出さない |
+| 2026-12-25 | WIDOW：脚 8→6本。腹 2.5×2.2×3.2→3.6×3.1×4.6。向きは毎秒1.5rad、回るあいだ脚を動かす（`e.lyw`）。排熱 最終6→4秒（全形態4秒）。一斉発射を 0.14秒おきの10連射に（1発目はプレイヤー、`G.f` で数える）。近づくジャンプをなくす（`bossJump` で `vk==='widow'` は離れるジャンプだけ） |
+| 2026-12-25 | WIDOW の跳んで離れる判定 10→50m（`e.nrT`、排熱 `e.wv`・連射 `e.gb` の間も数えない）。ボス戦テストの DEAD CITY 2 を RHINO／WIDOW の2つのボタンに（`data-wd` → `WD_FORCE`、`sortie` で `WD_PICK` に入れ、始まったら消す） |
+| 2026-12-25 | RHINO（`beetle`）の突進に当たったときのはじき：`P.vel` を突進の向きへ30 → 突進の横（プレイヤーのいる側）へ34＋前へ8。前へ飛ばすと、突進（32〜78m/秒）に追いつかれて 9m 前に押されたまま運ばれていた |
+| 2026-12-25 | 図鑑に RHINO（`boss_beetle`、`WIP.beetleModel` がある間はテスト版だけ。`DEXE`・`DEXA`・`LD_MODEL`）。ロード画面 `ldFoe` の DEAD CITY のボスも RHINO。図鑑の一覧の絵：テクスチャの読み込み待ちの分だけ0.5秒おきに描き直す（前は描き直しが効かず、2回目に開くまで空だった） |
+| 2026-12-25 | `fireSlash` に第5引数 `o`（`sc` 大きさ・`col` 色4つ・`gg` 地面を削る・`dmg`）。RHINO の斬撃は sc1.6・オレンジ・gg・24000（予告の線も 4.2→8.3 幅）。溝は `SCAR`（刃1本につき1枚の板を伸ばす。8枚を使い回す。0.9秒で橙→暗い色、6秒で消える。5本同時で描画 125→142 回、シェーダーの数 56→56）。WIDOW の単発弾は `bossBeam` の頭（`e.wsT`、速さ36・5500・cyan、ビーム・連射・排熱・ジャンプ中は撃たない） |
+| 2026-12-25 | WIDOW の排熱 `WD_VENT`：第1 6秒・第2 5秒・最終 4秒（前は全部4秒）。巨大弾の連射で大砲 `W.can` を上へ 0.95rad 向けてから撃つ（`W.cp`、1発ごとの反動 `W.rk`）。CLAUDE.md に「演出を足すときは重くしない」の決まりを追加 |
+| 2026-12-25 | WIDOW の単発弾を円柱のビーム弾に（`wdBolt`・`wdBoltTick`・プール `WDB` 8発。芯と外の光の円柱2つ、材質は全部で2つを共有。`makeWidow` の中で作る＝ロード画面。速さ40、当たり半径2.4m、3.5秒・建物・地面で消える。シェーダーの数 57→57） |
+| 2026-12-25 | WIDOW の本物のモデル（Tripo、`tools/widow-model.py`、`makeWidowSculpt`。モデルが無いときは図形の `makeWidow`）：`wdbody` 7,500三角形（歩きの重み `RIG_GLSL.widow`、6脚を3本ずつ）・`wdcore` 2,800（腹＋砲。`RIG_GLSL.wdcore`：`uK` ふくらみ・`uA` 砲の首を上へ曲げる・`uR` 反動）・`wdpetal` 700×12枚（`InstancedMesh` で描画1回、並べ方は `WDP`、開きは `wdPetals`：正面の花びらはあまり開かない）。合計 約18,700三角形・描画3回・テクスチャ 768/768/512px・544KB。大きさは8倍（幅16×高さ約16）、当たりの半径 5→6.5・中心の高さ 6→7。動きは今までと同じ `wd` の値で動く。図鑑 `boss_widow`（`DEXE`・`DEXA`・`LD_MODEL`）、ロード画面 `ldFoe` にも。戦闘中のシェーダーの数 72→72 |
+| 2026-12-25 | WIDOW の排熱中（`W.o`）は `e.m.position` を青い腹の中心へ移す（`wdAimAt`：後ろへ2.84・上へ3.4、`e.y`・`lx/lz` も。モデルは逆に動かすので見た目は動かない。`e.r` 6.5→8）。ロック・弾・ミサイル・刃は全部この位置を見る。攻撃が効く位置（`wdOpen`）にいるとき、自動ロックは最優先・角度 約±35°・がれき越しでも、手動ロックとマルチロックも優先 |
+| 2026-12-25 | WIDOW の光（`wdAnim` の `W.L`）：排熱・よろけの残り時間に比例（1.27→0.12、残り1.5秒から点滅）、腹の色も `W.dim` で暗く（1→0.28）。溜めは溜め具合の2乗、発射中は約1.5で、花びらを `W.gp`（溜め0.2・発射0.27rad）ゆるめる。花びらの材質 `wdPetalMat`（シェーダー `wpet`、`prewarm` で準備）：`uL` 内側の照り返し、`uE` ふちから漏れる光。増えたメッシュ 0、戦闘中のシェーダーの数 76→76（排熱）・75→75（ビームと連射） |
+| 2026-12-25 | WIDOW の巨大弾：`lobShell` の `blu`（弾 `EBC.blu`・爆発・煙が青、`BLUX`）、`sz` 3.4→5.6、`R` 6→8、沼 5→7（`addPool` の第8引数 `c2`＝光の色。泡の数は半径5.5で頭打ち）。`bossBeam` で `gbP===2` から `e.gb` を作ったコマに、時間の来ていたビームの溜めも始まっていた不具合を `return true` で直した |
+| 2026-12-25 | 新ボス TENANT（仮名、kind `snail`、`WIP.snail`）の動きの試作。`makeSnail`（仮の図形）・`bossSnail`（AI）・`hxTick`（毎コマ：段のHP・姿勢）・`hxCut`（`w_bd1`〜`3` を高さで3つに切る。ロード画面で1回だけ、テクスチャは街と共用）・`hxTake`（`dR` の中で、ビルがある間のダメージをビルが受ける）。段のHPは最大HPの9.5%ずつ、HP倍率1.3。描画の回数 299→最大368（逃げた跡の粘液を含む）、シェーダー 73→73。ボス戦テストのボタンは `data-wd="2"`、ふつうの出撃には出ない |
+| 2026-12-25 | 体液を敵ごとの色に（`GOOC` に blue・purple・red・yellow・pink・cyan、`FLUID_K`（ザコの type）・`FLUID_B`（ボスの kind、WIDOW は `vk`））。しずく・地面のしみを、色ごとのまとめ描き（しずく6＋しみ2＝8つ）から、1粒ずつ色を持つまとめ描き（インスタンスカラー）2つに。色を増やしても描画もシェーダーも増えない（シェーダーの数 58→58）。しみの画像は白1枚に色を付ける |
+| 2026-12-25 | 体液の色の対象を DEAD CITY の殲滅・β に出る敵だけに（`FLUID_K`：drone 黄・hound 青・flyer 紫・mortar 赤・sniper ピンク・brokkr 白・centi 橙・rockb 水色・oomole 紫・shellb 白・gullv 黄、`FLUID_B`：beetle 橙、WIDOW 青。`GOOC` に orange・white を追加。FENRIR・NORN QUEEN・JORMUNGANDR は緑に戻した） |
+| 2026-12-25 | 体液の色を4色にしぼった（橙 orange・水色 cyan・緑 bio・紫 purple。`FLUID_K`：drone・brokkr・centi 橙、hound・rockb・shellb 水色、flyer・sniper・oomole 紫、ほかは緑。RHINO 橙・WIDOW 水色） |
+| 2026-12-25 | 体液：sniper（LANCER）紫→水色、guard（BULWARK）緑→橙（爆発する仲間として BOMBER と同じ） |
+| 2026-12-25 | DEAD CITY 2 を DEAD CITY にまとめた：`MAPS` の deadcity2 の名前を「DEAD CITY」に。`openMaps` はβモードでは deadcity を出さず deadcity2 を先頭に、ほかのモードでは deadcity2 を出さない（id・記録・ランキングは deadcity2 のまま） |
+| 2026-12-25 | 回収 DEAD CITY のノルマ `DC_QUOTA=[4,6,8]`（`betaQuota`、`betaGot`＝そのウェーブに移送ポッドへ入れた数＋飛んでいる途中の数、`BETA.g0`）。時間切れで届かないと `B.end=3`・`P.qf`・`state='dead'`（爆発なし）→ 結果は MISSION FAILED。ノルマの数は試しの値 |
+| 2026-12-25 | 回収 DEAD CITY のノルマ `DC_QUOTA` 4・6・8 → 10・13・16（ユーザー：簡単すぎ） |
+| 2026-12-25 | 回収 DEAD CITY のノルマ `DC_QUOTA` 10・13・16 → 8・10・13（ユーザー） |
+| 2026-12-25 | テスト版の結果画面に「記録をコピー」（`runLog`・`copyRunLog`）。戦歴の記録に `hp`（終わりのHP割合）・`cn`（コア数）・`qt`（WAVE ごとの金コア [送った数,ノルマ]）・`bn`（最後のボス名）・`fq`（ノルマ未達）を追加。`docs/playtest-log.md` に貼る |
+| 2026-12-25 | 回収の WAVE クリア演出（`wvShow`・`bannerSt`、HUD の `#wvR`。音は `SFX.fanfare`・`tick`・`stamp` をその場の発振器で鳴らす＝`stinger` と同じ作り）。時間切れで `hitStop(.15)`・`scrFlash(.5)`、残った敵は自機からの距離×9ms（最大1.4秒）の順に倒す。`BETA.kN`・`oK`（WAVE の撃破数・オオモノ撃破数）。シェーダーの数 62→62（増えない。欄は HTML） |
+| 2026-12-25 | 回収を時間で管理（`betaTimed`・`DC_OON`=[10,12,15]・`DC_ZCAP`=40・`DC_QUOTA`=[10,15,20]）。部隊は `167/部隊数` 秒ごと（`B.nx`・`B.iv`、2秒より詰めない）、2周目なし。オオモノは表の部隊に均等に割り当て（`TC`）、同時2体をこえる分は `B.hold` で待ち、表を出し切ったあとも空きが出れば単独で出る。測定（BEGINNER・全部すぐ倒す）：WAVE 1 部隊16・オオモノ10、WAVE 2 22・12、WAVE 3 24・15。倒さないとオオモノ2体・WAVE 3 は部隊16/24、ザコ最大64 |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
@@ -501,28 +573,28 @@ python3 -m http.server 8000
 <!-- gen:parts -->
 ## 6. パーツ・敵の性能（`node tools/spec-gen.js` で自動生成）
 
-この章は `index.html` のデータから作っている（手で直さない。直すときはゲームの数値を変えてから再生成）。画像は `docs/spec/img/`。最終生成：2026-12-16
+この章は `index.html` のデータから作っている（手で直さない。直すときはゲームの数値を変えてから再生成）。画像は `docs/spec/img/`。最終生成：2026-12-24
 
-- 数値はゲーム内部の値。HP とダメージは画面では ×100 で表示（例：HP 620 → 62,000）
+- 数値はゲーム内部の値。HP とダメージは画面の表示と同じ（2026-12-23 から。それまでは内部の値×100 で表示）
 - 武器の DPS・DPM（1分あたりのダメージ）の計算は `docs/weapon-balance.md`
 
 ### 6-1. ボディ
 
 | 画像 | ボディ | 種類 | HP | 重さ | 旋回 | スロット | アビリティ | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/b_std.jpg" width="240"> | **Vanguard**（`std`） | ミディアム | 620 | 80 | 220 | 重・軽 | Hailstorm | 本番 | 最初から |
-| <img src="spec/img/b_lite.jpg" width="240"> | **Phantom**（`lite`） | ライト | 420 | 48 | 300 | 軽・軽 | Judgement | 本番 | 200 スクラップ |
-| <img src="spec/img/b_quad.jpg" width="240"> | **Legion**（`quad`） | ライト火力 | 540 | 72 | 190 | 軽・軽・軽・軽 | Sentry | 本番 | 200 スクラップ |
-| <img src="spec/img/b_fort.jpg" width="240"> | **EBB-13 Bastion**（`fort`） | タンク | 960 | 132 | 130 | 重・重 | Aegis | 本番 | 200 スクラップ |
-| <img src="spec/img/b_cerb.jpg" width="240"> | **Cerberus**（`cerb`） | ヘビー火力 | 700 | 116 | 150 | 左首：重・中首：重・右首：重 | Overload | 本番 | 200 スクラップ |
-| <img src="spec/img/b_chim.jpg" width="240"> | **Dragoon**（`chim`） | 可変 | 660 | 80 | 200 | 左腕：軽・右腕：軽・右肩：重 | Unfold | 本番 | 200 スクラップ |
-| <img src="spec/img/b_lanc.jpg" width="240"> | **Lancelot**（`lanc`） | ナイト | 680 | 92 | 210 | 右肩：重・右腕：軽 | Bulwark | 本番 | 200 スクラップ |
-| <img src="spec/img/b_rapt.jpg" width="240"> | **Raptor**（`rapt`） | 強襲 | 420 | 56 | 280 | 左前脚：軽・右前脚：軽・背部：軽 | Glare | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_turr.jpg" width="240"> | **Ironside**（`turr`） | 戦車砲塔 | 880 | 108 | 150 | 左上部：軽・右上部：軽 | Main Gun | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_surge.jpg" width="240"> | **Surge**（`surge`） | 電磁パルス | 640 | 84 | 215 | 重・軽 | EMP Burst | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_chron.jpg" width="240"> | **Chronos**（`chron`） | 時間遡行 | 600 | 82 | 215 | 重・軽 | Rewind | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_shep.jpg" width="240"> | **Shepherd**（`shep`） | 支援 | 640 | 90 | 210 | 重・軽 | Flock | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/b_kngt.jpg" width="240"> | **Gawain**（`kngt`） | 大型ナイト | 1050 | 148 | 120 | 左肩：軽・右腕：重・左腕：固 | Reaper Charge（固定武器：Chainsaw） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_std.jpg" width="240"> | **Vanguard**（`std`） | ミディアム | 62000 | 80 | 220 | 重・軽 | Hailstorm | 本番 | 最初から |
+| <img src="spec/img/b_lite.jpg" width="240"> | **Phantom**（`lite`） | ライト | 42000 | 48 | 300 | 軽・軽 | Judgement | 本番 | 200 スクラップ |
+| <img src="spec/img/b_quad.jpg" width="240"> | **Legion**（`quad`） | ライト火力 | 54000 | 72 | 190 | 軽・軽・軽・軽 | Sentry | 本番 | 200 スクラップ |
+| <img src="spec/img/b_fort.jpg" width="240"> | **EBB-13 Bastion**（`fort`） | タンク | 96000 | 132 | 130 | 重・重 | Aegis | 本番 | 200 スクラップ |
+| <img src="spec/img/b_cerb.jpg" width="240"> | **Cerberus**（`cerb`） | ヘビー火力 | 70000 | 116 | 150 | 左首：重・中首：重・右首：重 | Overload | 本番 | 200 スクラップ |
+| <img src="spec/img/b_chim.jpg" width="240"> | **Dragoon**（`chim`） | 可変 | 66000 | 80 | 200 | 左腕：軽・右腕：軽・右肩：重 | Unfold | 本番 | 200 スクラップ |
+| <img src="spec/img/b_lanc.jpg" width="240"> | **Lancelot**（`lanc`） | ナイト | 68000 | 92 | 210 | 右肩：重・右腕：軽 | Bulwark | 本番 | 200 スクラップ |
+| <img src="spec/img/b_rapt.jpg" width="240"> | **Raptor**（`rapt`） | 強襲 | 42000 | 56 | 280 | 左前脚：軽・右前脚：軽・背部：軽 | Glare | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_turr.jpg" width="240"> | **Ironside**（`turr`） | 戦車砲塔 | 88000 | 108 | 150 | 左上部：軽・右上部：軽 | Main Gun | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_surge.jpg" width="240"> | **Surge**（`surge`） | 電磁パルス | 64000 | 84 | 215 | 重・軽 | EMP Burst | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_chron.jpg" width="240"> | **Chronos**（`chron`） | 時間遡行 | 60000 | 82 | 215 | 重・軽 | Rewind | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_shep.jpg" width="240"> | **Shepherd**（`shep`） | 支援 | 64000 | 90 | 210 | 重・軽 | Flock | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/b_kngt.jpg" width="240"> | **Gawain**（`kngt`） | 大型ナイト | 105000 | 148 | 120 | 左肩：軽・右腕：重・左腕：固 | Reaper Charge（固定武器：Chainsaw） | テスト版だけ | 200 スクラップ |
 
 - **Vanguard**：ATLAS Corp が世界で最も多く作っている標準フレーム。どの戦場でも見かける。何でもこなせる標準フレーム。背中のポッドからミサイルを一斉発射する　スロット：重1・軽1
 - **Phantom**：ATLAS の宇宙軍需部門が作った軽量ボディ。上空のマザーシップから裁きの光を呼び寄せる　スロット：軽2
@@ -560,17 +632,17 @@ python3 -m http.server 8000
 
 | 画像 | ドライブ | 種類 | 速度 | 積載 | HP | 重さ | アビリティ（再使用秒・時間秒） | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/g_bip.jpg" width="240"> | **Strider**（`bip`） | ミディアム二脚 | 13.2 | 110 | 520 | 30 | Thruster（4） | 本番 | 最初から |
-| <img src="spec/img/g_rev.jpg" width="240"> | **Quake**（`rev`） | 逆関節ライト | 17.5 | 110 | 340 | 20 | Jump（9） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_tank.jpg" width="240"> | **EBD-5 Juggernaut**（`tank`） | キャタピラ | 7 | 175 | 1300 | 48 | Tackle（14・10） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_spider.jpg" width="240"> | **Tarantula**（`spider`） | 6脚 | 8 | 180 | 1050 | 42 | Anchor（2.5・切り替え） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_horse.jpg" width="240"> | **Chariot**（`horse`） | 4脚（馬型） | 15.5 | 120 | 560 | 38 | Gallop（9・3.5） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_rex.jpg" width="240"> | **Rex**（`rex`） | 恐竜脚 | 18.5 | 85 | 420 | 24 | Prowl（10・5） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_roll.jpg" width="240"> | **Rumble**（`roll`） | ロードローラー | 9 | 170 | 1150 | 52 | Full Throttle（12・4） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_skate.jpg" width="240"> | **Slider**（`skate`） | ホイール二脚 | 12.5 | 120 | 560 | 32 | Kneel Drive（1.5・切り替え） | 本番 | 200 スクラップ |
-| <img src="spec/img/g_uni.jpg" width="240"> | **Gyro**（`uni`） | 一輪 | 19 | 95 | 420 | 22 | Tackle（6・0.45） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_hvt.jpg" width="240"> | **Drifter**（`hvt`） | ホバー戦車 | 14.5 | 150 | 820 | 40 | Hover Dash（7・1.1） | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/g_drone.jpg" width="240"> | **Dragonfly**（`drone`） | ドローン | 18 | 65 | 300 | 18 | Flight（12・5） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_bip.jpg" width="240"> | **Strider**（`bip`） | ミディアム二脚 | 13.2 | 110 | 52000 | 30 | Thruster（6） | 本番 | 最初から |
+| <img src="spec/img/g_rev.jpg" width="240"> | **Quake**（`rev`） | 逆関節ライト | 17.5 | 110 | 34000 | 20 | Jump（9） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_tank.jpg" width="240"> | **EBD-5 Juggernaut**（`tank`） | キャタピラ | 7 | 175 | 130000 | 48 | Tackle（14・10） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_spider.jpg" width="240"> | **Tarantula**（`spider`） | 6脚 | 8 | 180 | 105000 | 42 | Anchor（2.5・切り替え） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_horse.jpg" width="240"> | **Chariot**（`horse`） | 4脚（馬型） | 15.5 | 120 | 56000 | 38 | Gallop（9・3.5） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_rex.jpg" width="240"> | **Rex**（`rex`） | 恐竜脚 | 18.5 | 85 | 42000 | 24 | Prowl（10・5） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_roll.jpg" width="240"> | **Rumble**（`roll`） | ロードローラー | 9 | 170 | 115000 | 52 | Full Throttle（12・4） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_skate.jpg" width="240"> | **Slider**（`skate`） | ホイール二脚 | 12.5 | 120 | 56000 | 32 | Kneel Drive（1.5・切り替え） | 本番 | 200 スクラップ |
+| <img src="spec/img/g_uni.jpg" width="240"> | **Gyro**（`uni`） | 一輪 | 19 | 95 | 42000 | 22 | Tackle（6・0.45） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_hvt.jpg" width="240"> | **Drifter**（`hvt`） | ホバー戦車 | 14.5 | 150 | 82000 | 40 | Hover Dash（7・1.1） | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/g_drone.jpg" width="240"> | **Dragonfly**（`drone`） | ドローン | 18 | 65 | 30000 | 18 | Flight（12・5） | 本番 | 200 スクラップ |
 
 - **Strider**：ATLAS の量産型ドライブ。バランス型。アビリティ：Thrusterで進行方向へ瞬間加速する
 - **Quake**：ATLAS が量産した Strider を、Valkyrja が前線で改造したもの。逆関節に組み替えて跳躍に特化した、殲滅・斥候用の軽量ドライブ。軽快だが打たれ弱い。アビリティ：Jumpで高く跳び、着地の衝撃波で周りの敵を吹き飛ばす。頂点を過ぎてからもう一度押すと急降下して、より強い踏みつけになる
@@ -590,39 +662,39 @@ python3 -m http.server 8000
 
 | 画像 | 武器 | 分類 | 重/軽 | 重さ | 弾種 | 数値 | 公開 | 入手 |
 |---|---|---|---|---|---|---|---|---|
-| <img src="spec/img/w_gat.jpg" width="240"> | **Tempest**（`gat`） | アサルト | 重 | 24 | AP | 威力 9.9、連射 14/秒、最大連射 40/秒、装弾 480、リロード 4.5秒、弾速 120、ばらつき 0.055、過熱まで 4.5秒、距離減衰 40/100/0.6 | 本番 | 最初から |
-| <img src="spec/img/w_cannon.jpg" width="240"> | **Behemoth**（`cannon`） | ミサイル | 重 | 22 | HE | 威力 270、連射 0.85/秒、装弾 6、リロード 2.8秒、爆発半径 6m、弾速 85、ばらつき 0.004 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_beam.jpg" width="240"> | **Seraph**（`beam`） | ビーム | 重 | 20 | EN | 威力/秒 420、チャージ 1.5秒、照射 2.6秒、待ち 2.4秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_melt.jpg" width="240"> | **Smelter**（`melt`） | ビーム | 重 | 17 | EN | 威力/秒 120、射程 200m、過熱まで 12秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_twin.jpg" width="240"> | **Gemini**（`twin`） | アサルト | 重 | 20 | HE | 威力 68、連射 3.2/秒、最大連射 5.5/秒、装弾 40、リロード 2.6秒、爆発半径 2.4m、射程 150m、弾速 95、ばらつき 0.016、過熱まで 4秒 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_burst.jpg" width="240"> | **Hammerhead**（`burst`） | 近距離 | 重 | 21 | AP | 威力 16.5、散弾 9粒、3連バースト、連射 0.95/秒、装弾 18、リロード 2.9秒、射程 80m、弾速 110、ばらつき 0.075、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_pod.jpg" width="240"> | **Trident**（`pod`） | ミサイル | 重 | 23 | HE | 威力 80、連射 5/秒、装弾 42、リロード 6.5秒、爆発半径 3m、射程 100m、ばらつき 0.035 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_dbl.jpg" width="240"> | **Talon**（`dbl`） | 近距離 | 軽 | 8 | AP | 威力 18、散弾 9粒、2連バースト、連射 2/秒、装弾 2、リロード 1.4秒、射程 60m、弾速 110、ばらつき 0.095、距離減衰 30/80/0.5 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_shot.jpg" width="240"> | **Breacher**（`shot`） | 近距離 | 軽 | 9 | AP | 威力 23、散弾 8粒、連射 1.7/秒、装弾 6、リロード 1.9秒、射程 70m、弾速 110、ばらつき 0.085、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_rkt.jpg" width="240"> | **Volley**（`rkt`） | ミサイル | 軽 | 9 | HE | 威力 130、連射 4/秒、装弾 8、リロード 5秒、爆発半径 4.2m、ばらつき 0.02 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_mini.jpg" width="240"> | **Squall**（`mini`） | アサルト | 軽 | 8 | AP | 威力 6.6、連射 14/秒、最大連射 36/秒、装弾 300、リロード 3.5秒、弾速 120、ばらつき 0.065、過熱まで 3秒、距離減衰 40/100/0.6 | 本番 | 最初から |
-| <img src="spec/img/w_msl.jpg" width="240"> | **Swarm**（`msl`） | 誘導 | 軽 | 9 | HE | 威力 64、連射 4/秒、装弾 12、リロード 3.8秒 | 本番 | 最初から |
-| <img src="spec/img/w_gauss.jpg" width="240"> | **Gauss**（`gauss`） | ビーム | 軽 | 11 | EN | 威力 120、連射 1/秒、装弾 6、リロード 2.4秒、爆発半径 2m、射程 150m、弾速 320、ばらつき 0.003 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_ion.jpg" width="240"> | **Ion**（`ion`） | アサルト | 軽 | 10 | EN | 威力 75、3連バースト、連射 0.9/秒、装弾 18、リロード 2.6秒、爆発半径 1.2m、射程 120m、弾速 75、ばらつき 0.012 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_cres.jpg" width="240"> | **Crescendo**（`cres`） | アサルト | 軽 | 9 | AP | 威力 17.6、5連バースト、連射 3.8/秒、装弾 100、リロード 2.6秒、射程 100m、弾速 130、ばらつき 0.025、距離減衰 40/100/0.6 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_zeus.jpg" width="240"> | **Zeus**（`zeus`） | ビーム | 重 | 21 | EN | 威力 800、連射 2/秒、装弾 1、リロード 5秒、射程 80m、連鎖 7 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_nova.jpg" width="240"> | **Nova**（`nova`） | アサルト | 重 | 23 | EN | 威力 45、連射 4/秒、最大連射 8/秒、装弾 80、リロード 4.6秒、爆発半径 0.8m、射程 120m、弾速 80、ばらつき 0.03、過熱まで 4秒 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_disc.jpg" width="240"> | **Ricochet**（`disc`） | 誘導 | 軽 | 10 | AP | 威力 200、連射 0.9/秒、装弾 6、リロード 2.6秒、射程 80m、弾速 55 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_harpoon.jpg" width="240"> | **Longinus**（`harpoon`） | 近距離 | 重 | 21 | AP | 威力 220、射程 20m、弾速 85、待ち 0.4秒 | テスト版だけ | 200 スクラップ |
-| <img src="spec/img/w_csaw.jpg" width="240"> | **Chainsaw**（`csaw`） | 近距離 | 固 | 0 | AP | 威力/秒 560、射程 9m | テスト版だけ | 最初から |
-| <img src="spec/img/w_flame.jpg" width="240"> | **Inferno**（`flame`） | 近距離 | 軽 | 10 | EN | 威力/秒 190、連射 16/秒、リロード 2.4秒、射程 80m、弾速 30、燃料 8秒、燃焼 45 | 本番 | 200 スクラップ |
-| <img src="spec/img/w_tesla.jpg" width="240"> | **Arc Chain**（`tesla`） | 近距離 | 軽 | 9 | EN | 威力 20、装弾 80、リロード 2.6秒、射程 30m、待ち 0.1秒、連鎖 3 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_gat.jpg" width="240"> | **Tempest**（`gat`） | アサルト | 重 | 24 | AP | 威力 990、連射 14/秒、最大連射 40/秒、装弾 480、リロード 4.5秒、射程 80m、弾速 120、ばらつき 0.055、過熱まで 4.5秒、距離減衰 40/100/0.6 | 本番 | 最初から |
+| <img src="spec/img/w_cannon.jpg" width="240"> | **Behemoth**（`cannon`） | ミサイル | 重 | 22 | HE | 威力 27000、連射 0.85/秒、装弾 6、リロード 2.8秒、爆発半径 9m、弾速 85、ばらつき 0.004 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_beam.jpg" width="240"> | **Seraph**（`beam`） | ビーム | 重 | 20 | EN | 威力/秒 42000、チャージ 1.5秒、照射 2.6秒、待ち 2.4秒 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_melt.jpg" width="240"> | **Smelter**（`melt`） | ビーム | 重 | 17 | EN | 威力/秒 12000、射程 200m、過熱まで 12秒 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_twin.jpg" width="240"> | **Gemini**（`twin`） | アサルト | 重 | 20 | HE | 威力 6800、連射 4.5/秒、装弾 50、リロード 2.6秒、爆発半径 2.4m、射程 150m、弾速 95、ばらつき 0.016、過熱まで 4秒 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_burst.jpg" width="240"> | **Hammerhead**（`burst`） | 近距離 | 重 | 21 | AP | 威力 1650、散弾 9粒、3連バースト、連射 0.95/秒、装弾 18、リロード 2.9秒、射程 60m、弾速 110、ばらつき 0.075、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_pod.jpg" width="240"> | **Trident**（`pod`） | ミサイル | 重 | 23 | HE | 威力 5000、連射 5/秒、装弾 42、リロード 6秒、爆発半径 4.5m、射程 100m、ばらつき 0.035 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_dbl.jpg" width="240"> | **Talon**（`dbl`） | 近距離 | 軽 | 8 | AP | 威力 1800、散弾 9粒、2連バースト、連射 2/秒、装弾 2、リロード 1.4秒、射程 60m、弾速 110、ばらつき 0.095、距離減衰 30/80/0.5 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_shot.jpg" width="240"> | **Breacher**（`shot`） | 近距離 | 軽 | 9 | AP | 威力 2300、散弾 8粒、連射 1.7/秒、装弾 6、リロード 1.9秒、射程 60m、弾速 110、ばらつき 0.085、距離減衰 40/100/0.6 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_rkt.jpg" width="240"> | **Volley**（`rkt`） | ミサイル | 軽 | 9 | HE | 威力 13000、連射 4/秒、装弾 8、リロード 5秒、爆発半径 6m、ばらつき 0.035 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_mini.jpg" width="240"> | **Squall**（`mini`） | アサルト | 軽 | 8 | AP | 威力 660、連射 14/秒、最大連射 36/秒、装弾 300、リロード 3.5秒、射程 80m、弾速 120、ばらつき 0.065、過熱まで 3秒、距離減衰 40/100/0.6 | 本番 | 最初から |
+| <img src="spec/img/w_msl.jpg" width="240"> | **Swarm**（`msl`） | 誘導 | 軽 | 9 | HE | 威力 6400、連射 4/秒、装弾 16、リロード 4.5秒 | 本番 | 最初から |
+| <img src="spec/img/w_gauss.jpg" width="240"> | **Gauss**（`gauss`） | ビーム | 軽 | 11 | EN | 威力 12000、連射 1/秒、装弾 6、リロード 2.4秒、爆発半径 2m、射程 150m、弾速 320、ばらつき 0.003 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_ion.jpg" width="240"> | **Ion**（`ion`） | アサルト | 軽 | 10 | EN | 威力 7500、3連バースト、連射 0.9/秒、装弾 18、リロード 2.6秒、爆発半径 1.2m、射程 120m、弾速 75、ばらつき 0.012 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_cres.jpg" width="240"> | **Crescendo**（`cres`） | アサルト | 軽 | 9 | AP | 威力 1760、5連バースト、連射 3.8/秒、装弾 100、リロード 2.6秒、射程 100m、弾速 130、ばらつき 0.025、距離減衰 40/100/0.6 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_zeus.jpg" width="240"> | **Zeus**（`zeus`） | ビーム | 重 | 21 | EN | 威力 80000、連射 2/秒、装弾 1、リロード 5秒、射程 80m、連鎖 7 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_nova.jpg" width="240"> | **Nova**（`nova`） | アサルト | 重 | 23 | EN | 威力 4500、連射 4/秒、最大連射 8/秒、装弾 80、リロード 4.6秒、爆発半径 0.8m、射程 120m、弾速 80、ばらつき 0.03、過熱まで 4秒 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_disc.jpg" width="240"> | **Ricochet**（`disc`） | 誘導 | 軽 | 10 | AP | 威力 20000、連射 0.9/秒、装弾 6、リロード 2.6秒、射程 80m、弾速 55 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_harpoon.jpg" width="240"> | **Longinus**（`harpoon`） | 近距離 | 重 | 21 | AP | 威力 22000、射程 20m、弾速 85、待ち 0.4秒 | テスト版だけ | 200 スクラップ |
+| <img src="spec/img/w_csaw.jpg" width="240"> | **Chainsaw**（`csaw`） | 近距離 | 固 | 0 | AP | 威力/秒 56000、射程 9m | テスト版だけ | 最初から |
+| <img src="spec/img/w_flame.jpg" width="240"> | **Inferno**（`flame`） | 近距離 | 軽 | 10 | EN | 威力/秒 19000、連射 16/秒、リロード 2.4秒、射程 80m、弾速 30、燃料 8秒、燃焼 4500 | 本番 | 200 スクラップ |
+| <img src="spec/img/w_tesla.jpg" width="240"> | **Arc Chain**（`tesla`） | 近距離 | 軽 | 9 | EN | 威力 2000、装弾 80、リロード 2.6秒、射程 30m、待ち 0.1秒、連鎖 3 | 本番 | 200 スクラップ |
 
 - **Tempest**：上下2連の重ガトリング。撃ち始めは遅いが、撃ち続けるほど連射が上がる。速くなるほど弾がばらけるので、遠くの敵には当たりにくい
 - **Behemoth**：榴弾砲。着弾地点で大爆発し、群れをまとめて吹き飛ばす。連射は遅い
 - **Seraph**：長押しでチャージ、離すとチャージした分だけビームを照射し続ける。照射中は砲身がほとんど動かないので、機体ごと向きを変える必要がある。撃った後は少し冷却が必要
 - **Smelter**：装甲を溶かす熱線。当て続けた敵にヒート効果（5段階）がたまり、オレンジ→赤→白と灼熱する。1段階ごとに全ての武器から受けるダメージ+12%（最大+60%）。撃ちっぱなしはオーバーヒートに注意
-- **Gemini**：交互に榴弾を発射する連装砲。撃ち続けると連射が上がり、着弾で小爆発する。撃つのをやめると弾が少しずつ自動で装填される
+- **Gemini**：交互に榴弾を発射する連装砲。着弾で小爆発する。撃つのをやめると弾が自動で装填され、装填し続けるほど速くなる。弾を撃ち切ると5.5秒撃てない
 - **Hammerhead**：1回で3連射するバースト式の重ショットガン。3つの銃口から散弾を叩き込む。近づくほど強い
-- **Trident**：ロケットポッド3基を束ねた重武装。直進するジェットロケット弾を撃ち出す。弾数は多いが、リロードは長い
+- **Trident**：ロケットポッド3基を束ねた重武装。押すとポッド1基ぶんのロケット弾を一斉に撃ち出す。3回撃つとリロード。リロードは長い
 - **Talon**：水平2連ショットガン。1回押すとバン、バンと2発続けて撃ち、撃つたびに折って2発を込め直す。近くでは強いが、射程は短い
 - **Breacher**：散弾をばらまく軽ショットガン。近距離では絶大な威力だが、遠いと散って弱い。リロードは素早い
-- **Volley**：直進するジェットロケット弾を素早く連射する。着弾で爆発し、群れをまとめて吹き飛ばす。撃ち切るとリロードは長め
+- **Volley**：押すと全部のロケット弾を続けて撃ち出す。着弾で爆発し、群れをまとめて吹き飛ばす。撃ち切るとリロードは長め
 - **Squall**：軽ガトリング。撃ち始めは遅いが、撃ち続けるほど連射が上がる。速くなるほど弾がばらけるので、遠くの敵には当たりにくい
 - **Swarm**：照準の近くの敵を複数同時にロックオンし、1回押すとロックした敵へ一斉に撃ち尽くす誘導ミサイル。ロックしていないと撃てない
 - **Gauss**：電磁加速で弾を撃ち出すレールガン。撃たずにいるあいだ砲身にチャージがたまり（5段階・約4.5秒で最大）、チャージが多いほど弾の威力と着弾地点の青い爆発が大きくなる。最大チャージで威力6倍
@@ -644,38 +716,38 @@ HP は1波目・難易度ノーマルの基本値（波が進むと ×(1+波×0.
 
 | 画像 | 名前 | 種類 | 出るマップ | HP | 速さ | 当たり半径 | 攻撃 |
 |---|---|---|---|---|---|---|---|
-| <img src="spec/img/e_drone.jpg" width="240"> | **Surtling**（`drone`） | 爆発虫 | DEAD CITY | 50 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 70 |
-| <img src="spec/img/e_shooter.jpg" width="240"> | **Draugr**（`shooter`） | 射撃型 | DEAD CITY | 160 | 6 | 2.5 | 酸弾 40（弾速16） |
-| <img src="spec/img/e_hound.jpg" width="240"> | **Garm**（`hound`） | 猟犬型 | DEAD CITY | 85 | 15（波ごとに +.3、最大 +5） | 2.7 | 飛びかかり 80、噛みつき 25 |
-| <img src="spec/img/e_flyer.jpg" width="240"> | **Huginn**（`flyer`） | 浮遊型 | DEAD CITY | 70 | 9 | 1.5 | 光弾 35（弾速14） |
-| <img src="spec/img/e_mortar.jpg" width="240"> | **Muspel**（`mortar`） | 迫撃型 | DEAD CITY | 240 | 3.5 | 2.9 | 迫撃弾 150（範囲5m） |
-| <img src="spec/img/e_sniper.jpg" width="240"> | **Ullr**（`sniper`） | 狙撃型 | DEAD CITY | 110 | 4.5 | 1.3 | 狙撃ビーム |
-| <img src="spec/img/e_guard.jpg" width="240"> | **Svalinn**（`guard`） | 装甲型 | DEAD CITY | 280 | 13 | 3.6 | 盾突進 85 |
-| <img src="spec/img/e_skoll.jpg" width="240"> | **Skoll**（`skoll`） | 砂蠍 | SCORCHED DUNES | 110 | 13（波ごとに +.3、最大 +5） | 1.7 | 突進 55、毒針 35 |
-| <img src="spec/img/e_logi.jpg" width="240"> | **Logi**（`logi`） | 火蜥蜴 | SCORCHED DUNES | 150 | 6 | 2.4 | 溶岩弾 95（範囲3.6m） |
-| <img src="spec/img/e_dvalin.jpg" width="240"> | **Dvalin**（`dvalin`） | 潜地獣 | SCORCHED DUNES | 300 | 15 | 3 | 奇襲 90、爪 35 |
-| <img src="spec/img/e_manta.jpg" width="240"> | **Rán**（`manta`） | 氷海鱝 | FROST HARBOR | 900 | 9 | 3.4 | 氷爆弾 120（範囲4m）、氷弾 45（弾速15） |
-| <img src="spec/img/e_kolga.jpg" width="240"> | **Kólga**（`kolga`） | 氷海天使 | FROST HARBOR | 620 | 3.5 | 1.8 | 突進 160 |
-| <img src="spec/img/e_drifa.jpg" width="240"> | **Drífa**（`drifa`） | 雪虫 | FROST HARBOR | 70 | 9 | 1 | 自爆 最大 75（中心から 6m で 0） |
-| <img src="spec/img/e_mjoll.jpg" width="240"> | **Mjöll**（`mjoll`） | 滑走鳥 | FROST HARBOR | 230 | 20 | 1.3 | ブレード 38 |
-| <img src="spec/img/e_brokkr.jpg" width="240"> | **Brokkr**（`brokkr`） | 大爆発虫 | RUST CANYON | 250 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 220、爆風 110 |
-| <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 600 | 6 | 3.8 | 体当たり 30 |
-| <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 260 | 7 | 2.7 | 噛みつき 30、転がり 70 |
-| <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 200 | 7 | 2.6 | 結晶の針 20（弾速38） |
-| <img src="spec/img/e_gatd.jpg" width="240"> | **ガトリングドローン**（`gatd`） | 大型ドローン | RUST CANYON | 2800 | 8 | 3.8 | ガトリング掃射 |
-| <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 55 | 13 | 1.4 | 集合体のビーム 70、突撃 140、集合体のレーザー 16（集合体 30） |
-| <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 300／秒、角突進 280（第2形態から 340）、肩砲 150（範囲5m） |
-| <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1.25 | 3.2 | — | 極太ビーム 480／秒 |
-| <img src="spec/img/e_boss_arma.jpg" width="240"> | **JORMUNGANDR**（`boss_arma`） | 装甲転獣 | DEAD CITY | ×1.5 | 3.2 | — | ローリング突進 380、高速回転突進 (e.phs||0)>=2?500:450 |
-| <img src="spec/img/e_boss_hrungnir.jpg" width="240"> | **HRUNGNIR**（`boss_hrungnir`） | 巨蠍 | SCORCHED DUNES | ×.95 | 3.2 | — | 突撃 300（第2形態から 340）、尾の回転 220（第2形態から 250）、尾撃 最大 200（中心から 8m で 0） |
-| （画像なし） | **NIDHOGG**（`boss_nidhogg`） | 大砂蟲 | SCORCHED DUNES | ×1.25 | 3.2 | — | 奇襲 最大 400（中心から 13m で 0）、流砂 160／秒、跳び移り 260（第2形態から 300）、潜り込み 最大 320（中心から 13m で 0）、溶岩弾 170（範囲5m）、岩石弾 120（範囲3.5m） |
-| <img src="spec/img/e_boss_turtle.jpg" width="240"> | **SURTR**（`boss_turtle`） | 火山甲獣 | SCORCHED DUNES | ×1.7 | 3.2 | — | 甲羅回転突撃 400（最後の形態 460）、大噴火 260（範囲7m）、溶岩弾 230（範囲6m） |
-| <img src="spec/img/e_boss_crab.jpg" width="240"> | **AEGIR**（`boss_crab`） | 氷殻蟹 | FROST HARBOR | ×1.6 | 3.2 | — | 叩きつけ 300（第2形態から 340）、跳びかかり 240（第2形態から 280）、横ばい突進 220（第2形態から 260）、氷弾 150（範囲4.5m） |
-| <img src="spec/img/e_boss_whale.jpg" width="240"> | **BALDR**（`boss_whale`） | 白鯨 | FROST HARBOR | ×1.6 | 3.2 | — | 突撃 340（第2形態から 400）、極大ビーム 26（第2形態から 32）、潮吹き 150（範囲4.5m）、氷弾 120（範囲4m）、爆撃 130（範囲4.2m）、側面砲 160（範囲4.6m） |
-| <img src="spec/img/e_boss_naglfar.jpg" width="240"> | **NAGLFAR**（`boss_naglfar`） | 寄生砕氷船 | FROST HARBOR | ×2 | 3.2 | — | 大型ミサイル 最大 420（中心から 14m で 0）、触手 260、触手なぎ払い 240、寄生体レーザー 90（第2形態から 110）、主砲 480／秒、艦砲 180（範囲5m） |
-| <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 120（範囲6.5m） |
-| <img src="spec/img/e_boss_grotti.jpg" width="240"> | **GRÓTTI**（`boss_grotti`） | 寄生採掘機 | RUST CANYON | ×1.6 | 3.2 | — | ダイナマイト 60（範囲2.5m）、ドリル突進 320、潜行ドリル 300、岩投げ 170（範囲5m）、落石 150（範囲6.5m）、岩 150（範囲4m） |
-| <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1.5 | 3.2 | — | 削岩レーザー 90（第2形態から 110）、叩きつけ 380 |
+| <img src="spec/img/e_drone.jpg" width="240"> | **Surtling**（`drone`） | 爆発虫 | DEAD CITY | 5000 | 10（波ごとに +.35、最大 +6） | 1.55 | 自爆 7000 |
+| <img src="spec/img/e_shooter.jpg" width="240"> | **Draugr**（`shooter`） | 射撃型 | DEAD CITY | 16000 | 6 | 2.5 | 酸弾 4000（弾速16） |
+| <img src="spec/img/e_hound.jpg" width="240"> | **Garm**（`hound`） | 猟犬型 | DEAD CITY | 8500 | 15（波ごとに +.3、最大 +5） | 2.7 | 飛びかかり 8000、噛みつき 2500 |
+| <img src="spec/img/e_flyer.jpg" width="240"> | **Huginn**（`flyer`） | 浮遊型 | DEAD CITY | 7000 | 9 | 1.5 | 電撃 3000、光弾 7000（弾速16） |
+| <img src="spec/img/e_mortar.jpg" width="240"> | **Muspel**（`mortar`） | 迫撃型 | DEAD CITY | 24000 | 3.5 | 2.9 | 迫撃弾 150（範囲5m） |
+| <img src="spec/img/e_sniper.jpg" width="240"> | **Ullr**（`sniper`） | 狙撃型 | DEAD CITY | 11000 | 4.5 | 1.3 | 狙撃ビーム |
+| <img src="spec/img/e_guard.jpg" width="240"> | **Svalinn**（`guard`） | 装甲型 | DEAD CITY | 28000 | 13 | 3.6 | 盾突進 8500 |
+| <img src="spec/img/e_skoll.jpg" width="240"> | **Skoll**（`skoll`） | 砂蠍 | SCORCHED DUNES | 11000 | 13（波ごとに +.3、最大 +5） | 1.7 | 突進 5500、毒針 3500 |
+| <img src="spec/img/e_logi.jpg" width="240"> | **Logi**（`logi`） | 火蜥蜴 | SCORCHED DUNES | 15000 | 6 | 2.4 | 溶岩弾 9500（範囲3.6m） |
+| <img src="spec/img/e_dvalin.jpg" width="240"> | **Dvalin**（`dvalin`） | 潜地獣 | SCORCHED DUNES | 30000 | 15 | 3 | 奇襲 9000、爪 3500 |
+| <img src="spec/img/e_manta.jpg" width="240"> | **Rán**（`manta`） | 氷海鱝 | FROST HARBOR | 90000 | 9 | 3.4 | 氷爆弾 12000（範囲4m）、氷弾 4500（弾速15） |
+| <img src="spec/img/e_kolga.jpg" width="240"> | **Kólga**（`kolga`） | 氷海天使 | FROST HARBOR | 62000 | 3.5 | 1.8 | 突進 16000 |
+| <img src="spec/img/e_drifa.jpg" width="240"> | **Drífa**（`drifa`） | 雪虫 | FROST HARBOR | 7000 | 9 | 1 | 自爆 最大 7500（中心から 6m で 0） |
+| <img src="spec/img/e_mjoll.jpg" width="240"> | **Mjöll**（`mjoll`） | 滑走鳥 | FROST HARBOR | 23000 | 20 | 1.3 | ブレード 3800 |
+| <img src="spec/img/e_brokkr.jpg" width="240"> | **Brokkr**（`brokkr`） | 大爆発虫 | RUST CANYON | 25000 | 10（波ごとに +.35、最大 +6） | 1.55 | 大自爆 |
+| <img src="spec/img/e_olva.jpg" width="240"> | **Ölvaldi**（`olva`） | 錆スライム | RUST CANYON | 60000 | 6 | 3.8 | 体当たり 3000 |
+| <img src="spec/img/e_galar.jpg" width="240"> | **Galar**（`galar`） | 岩甲虫 | RUST CANYON | 26000 | 7 | 2.7 | 噛みつき 3000、転がり 7000 |
+| <img src="spec/img/e_fjalar.jpg" width="240"> | **Fjalar**（`fjalar`） | 結晶蜥蜴 | RUST CANYON | 20000 | 7 | 2.6 | 結晶の針 2000（弾速38） |
+| <img src="spec/img/e_gatd.jpg" width="240"> | **ガトリングドローン**（`gatd`） | 大型ドローン | RUST CANYON | 280000 | 8 | 3.8 | ガトリング掃射 |
+| <img src="spec/img/e_motso.jpg" width="240"> | **Mótsognir**（`motso`） | 採掘ドローン | RUST CANYON | 5500 | 13 | 1.4 | 集合体のビーム 7000、突撃 14000、集合体のレーザー 1600（集合体 3000） |
+| <img src="spec/img/e_boss_quad.jpg" width="240"> | **FENRIR**（`boss_quad`） | 四足獣 | DEAD CITY | ×1 | 3.2 | — | 双砲ビーム 30000／秒、角突進 28000（第2形態から 34000）、肩砲 15000（範囲5m） |
+| <img src="spec/img/e_boss_spider.jpg" width="240"> | **NORN QUEEN**（`boss_spider`） | 女王蜘蛛 | DEAD CITY | ×1 | 3.2 | — | 極太ビーム 48000／秒 |
+| <img src="spec/img/e_boss_arma.jpg" width="240"> | **JORMUNGANDR**（`boss_arma`） | 装甲転獣 | DEAD CITY | ×1 | 3.2 | — | ローリング突進 38000、高速回転突進 (e.phs||0)>=2?50000:45000 |
+| <img src="spec/img/e_boss_hrungnir.jpg" width="240"> | **HRUNGNIR**（`boss_hrungnir`） | 巨蠍 | SCORCHED DUNES | ×1 | 3.2 | — | 突撃 30000（第2形態から 34000）、尾の回転 22000（第2形態から 25000）、尾撃 最大 20000（中心から 8m で 0） |
+| （画像なし） | **NIDHOGG**（`boss_nidhogg`） | 大砂蟲 | SCORCHED DUNES | ×1 | 3.2 | — | 奇襲 最大 40000（中心から 13m で 0）、流砂 16000／秒、跳び移り 26000（第2形態から 30000）、潜り込み 最大 32000（中心から 13m で 0）、溶岩弾 17000（範囲5m）、岩石弾 12000（範囲3.5m） |
+| <img src="spec/img/e_boss_turtle.jpg" width="240"> | **SURTR**（`boss_turtle`） | 火山甲獣 | SCORCHED DUNES | ×1 | 3.2 | — | 甲羅回転突撃 40000（最後の形態 46000）、大噴火 26000（範囲7m）、溶岩弾 23000（範囲6m） |
+| <img src="spec/img/e_boss_crab.jpg" width="240"> | **AEGIR**（`boss_crab`） | 氷殻蟹 | FROST HARBOR | ×1 | 3.2 | — | 叩きつけ 30000（第2形態から 34000）、跳びかかり 24000（第2形態から 28000）、横ばい突進 22000（第2形態から 26000）、氷弾 15000（範囲4.5m） |
+| <img src="spec/img/e_boss_whale.jpg" width="240"> | **BALDR**（`boss_whale`） | 白鯨 | FROST HARBOR | ×1 | 3.2 | — | 突撃 34000（第2形態から 40000）、極大ビーム 2600（第2形態から 3200）、潮吹き 15000（範囲4.5m）、氷弾 12000（範囲4m）、爆撃 13000（範囲4.2m）、側面砲 16000（範囲4.6m） |
+| <img src="spec/img/e_boss_naglfar.jpg" width="240"> | **NAGLFAR**（`boss_naglfar`） | 寄生砕氷船 | FROST HARBOR | ×1 | 3.2 | — | 大型ミサイル 最大 42000（中心から 14m で 0）、触手 26000、触手なぎ払い 24000、寄生体レーザー 9000（第2形態から 11000）、主砲 48000／秒、艦砲 18000（範囲5m） |
+| <img src="spec/img/e_boss_garma.jpg" width="240"> | **ORE JORMUNGANDR**（`boss_garma`） | 鉱脈転獣 | RUST CANYON | ×1.65 | 3.2 | — | 鉱石 12000（範囲6.5m） |
+| <img src="spec/img/e_boss_grotti.jpg" width="240"> | **GRÓTTI**（`boss_grotti`） | 寄生採掘機 | RUST CANYON | ×1 | 3.2 | — | ダイナマイト 6000（範囲2.5m）、ドリル突進 32000、潜行ドリル 30000、岩投げ 17000（範囲5m）、落石 15000（範囲6.5m）、岩 15000（範囲4m） |
+| <img src="spec/img/e_boss_colossus.jpg" width="240"> | **SWARM COLOSSUS**（`boss_colossus`） | 群体巨人 | RUST CANYON | ×1 | 3.2 | — | 削岩レーザー 9000（第2形態から 11000）、叩きつけ 38000 |
 
 - **Surtling**（攻撃：自爆）：群れで押し寄せ、取り付いて自爆する小型個体。とにかく数が多い。
 - **Draugr**（攻撃：酸弾）：中距離を保って酸弾を撃つ虫型エイリアン。
