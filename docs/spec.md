@@ -548,6 +548,7 @@ python3 -m http.server 8000
 | 2026-12-25 | WIDOW の光（`wdAnim` の `W.L`）：排熱・よろけの残り時間に比例（1.27→0.12、残り1.5秒から点滅）、腹の色も `W.dim` で暗く（1→0.28）。溜めは溜め具合の2乗、発射中は約1.5で、花びらを `W.gp`（溜め0.2・発射0.27rad）ゆるめる。花びらの材質 `wdPetalMat`（シェーダー `wpet`、`prewarm` で準備）：`uL` 内側の照り返し、`uE` ふちから漏れる光。増えたメッシュ 0、戦闘中のシェーダーの数 76→76（排熱）・75→75（ビームと連射） |
 | 2026-12-25 | 体液を敵ごとの色に（`GOOC` に blue・purple・red・yellow・pink・cyan、`FLUID_K`（ザコの type）・`FLUID_B`（ボスの kind、WIDOW は `vk`））。しずく・地面のしみを、色ごとのまとめ描き（しずく6＋しみ2＝8つ）から、1粒ずつ色を持つまとめ描き（インスタンスカラー）2つに。色を増やしても描画もシェーダーも増えない（シェーダーの数 58→58）。しみの画像は白1枚に色を付ける |
 | 2026-12-25 | 体液の色の対象を DEAD CITY の殲滅・β に出る敵だけに（`FLUID_K`：drone 黄・hound 青・flyer 紫・mortar 赤・sniper ピンク・brokkr 白・centi 橙・rockb 水色・oomole 紫・shellb 白・gullv 黄、`FLUID_B`：beetle 橙、WIDOW 青。`GOOC` に orange・white を追加。FENRIR・NORN QUEEN・JORMUNGANDR は緑に戻した） |
+| 2026-12-25 | 体液の色を4色にしぼった（橙 orange・水色 cyan・緑 bio・紫 purple。`FLUID_K`：drone・brokkr・centi 橙、hound・rockb・shellb 水色、flyer・sniper・oomole 紫、ほかは緑。RHINO 橙・WIDOW 水色） |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）

@@ -3777,8 +3777,9 @@ const GOOT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=12
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,128,128);g.globalCompositeOperation='source-over';return new THREE.CanvasTexture(cv)})();
 /* which fluid an enemy spills: oil for the machines; the aliens each their own colour; green for the rest */
 /* only the enemies of DEAD CITY's 殲滅 and β (the user 2026-12-25); the rest stay green */
-const FLUID_K={drone:'yellow',hound:'blue',flyer:'purple',mortar:'red',sniper:'pink',brokkr:'white',centi:'orange',rockb:'cyan',oomole:'purple',shellb:'white',gullv:'yellow'},FLUID_B={beetle:'orange'};
-const FLUID=e=>!e?'bio':e.type==='motso'||e.type==='motmid'||e.type==='andvari'||e.type==='gatd'||e.kind==='colossus'?'oil':/* half machine, half flesh: GRÓTTI (a mining robot) and NAGLFAR (the parasite's ship) spill both */e.type==='boss'&&(e.kind==='grotti'||e.kind==='naglfar')?(rnd()<.5?'oil':'bio'):e.vk==='widow'?'blue':e.type==='boss'?FLUID_B[e.kind]||'bio':FLUID_K[e.type]||'bio';
+/* four colours only: orange, cyan, green, purple (the user 2026-12-25: too colourful) */
+const FLUID_K={drone:'orange',hound:'cyan',flyer:'purple',sniper:'purple',brokkr:'orange',centi:'orange',rockb:'cyan',oomole:'purple',shellb:'cyan'},FLUID_B={beetle:'orange'};
+const FLUID=e=>!e?'bio':e.type==='motso'||e.type==='motmid'||e.type==='andvari'||e.type==='gatd'||e.kind==='colossus'?'oil':/* half machine, half flesh: GRÓTTI (a mining robot) and NAGLFAR (the parasite's ship) spill both */e.type==='boss'&&(e.kind==='grotti'||e.kind==='naglfar')?(rnd()<.5?'oil':'bio'):e.vk==='widow'?'cyan':e.type==='boss'?FLUID_B[e.kind]||'bio':FLUID_K[e.type]||'bio';
 function bioBurst(p,size,kind){kind=GOOC[kind]?kind:'bio';
   const C=GOOCC[kind],n=Math.min(80,Math.round(22+size*16));/* capped: a boss's death bursts several at once and the pool is shared */for(let k=0;k<n;k++){const o=GOO[gooI++%GOO.length];o.on=true;o.kind=kind;o.c=C[k%5===0?0:k%2?1:2];o.m.position.copy(p);
     const fine=k%4!==0;o.v.set(rnd()-.5,rnd()*.9+.3,rnd()-.5).normalize().multiplyScalar((fine?6+rnd()*13:3+rnd()*7)*Math.sqrt(size));o.s=(fine?.2+rnd()*.25:.45+Math.pow(rnd(),2)*.55)*Math.sqrt(size);o.m.scale.setScalar(o.s)}
