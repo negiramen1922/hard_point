@@ -8,6 +8,7 @@
 ## 未公開（テスト版にのみ反映）
 
 ### 公開すると本番にも出るもの
+- DEAD CITY（殲滅・β）の敵ごとに体液の色を変えた（前：全部緑 → BOMBER 黄・STALKER 青・DRIFTER 紫・HOWITZER 赤・LANCER ピンク・MEGATON 白・CONVOY 橙・BOULDER 水色・BURROWER 紫・CARAPACE 白・LOOTER 黄・RHINO 橙・WIDOW 青。Draugr・BULWARK とほかのマップの敵は緑のまま、機械は油のまま）
 - 図鑑に RHINO を追加（テスト版だけ。3Dモデル・研究記録・ミミのメモ・戦い方）。これまでに倒した数も入る。DEAD CITY の出撃ロード画面でも RHINO を紹介
 - 図鑑を最初に開いたとき、敵の絵がいくつか空のまま残っていたのを直した
 - RHINO の角の斬撃を大きく・オレンジ色にし、地面を削って進むようにした（大きさ 1倍→1.6倍、色 青白→オレンジ、通った跡に光る溝が残る。ダメージ 21000→24000）
