@@ -549,6 +549,7 @@ python3 -m http.server 8000
 | 2026-12-25 | 体液を敵ごとの色に（`GOOC` に blue・purple・red・yellow・pink・cyan、`FLUID_K`（ザコの type）・`FLUID_B`（ボスの kind、WIDOW は `vk`））。しずく・地面のしみを、色ごとのまとめ描き（しずく6＋しみ2＝8つ）から、1粒ずつ色を持つまとめ描き（インスタンスカラー）2つに。色を増やしても描画もシェーダーも増えない（シェーダーの数 58→58）。しみの画像は白1枚に色を付ける |
 | 2026-12-25 | 体液の色の対象を DEAD CITY の殲滅・β に出る敵だけに（`FLUID_K`：drone 黄・hound 青・flyer 紫・mortar 赤・sniper ピンク・brokkr 白・centi 橙・rockb 水色・oomole 紫・shellb 白・gullv 黄、`FLUID_B`：beetle 橙、WIDOW 青。`GOOC` に orange・white を追加。FENRIR・NORN QUEEN・JORMUNGANDR は緑に戻した） |
 | 2026-12-25 | 体液の色を4色にしぼった（橙 orange・水色 cyan・緑 bio・紫 purple。`FLUID_K`：drone・brokkr・centi 橙、hound・rockb・shellb 水色、flyer・sniper・oomole 紫、ほかは緑。RHINO 橙・WIDOW 水色） |
+| 2026-12-25 | 体液：sniper（LANCER）紫→水色、guard（BULWARK）緑→橙（爆発する仲間として BOMBER と同じ） |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
