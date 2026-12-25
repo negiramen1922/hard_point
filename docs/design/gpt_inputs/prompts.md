@@ -2182,3 +2182,42 @@ Avoid: any building, concrete, rubble or steel bars, a spiral shell, legs, claws
 
 Clean, even studio lighting, no strong shadows.
 ```
+
+## HELIX 体 v2 とコア（ユーザー：背中にコアを出させて、そこを弱点に）— 2026-12-25
+どちらも添付：`gemini/helix_body_v1_gpt.webp` の1枚だけ。コアは別に作ってゲームで背中のくぼみに置く（ビルが壊れると大きくせり上がる・脈打つ）。横の袋は暗くして、弱点と見まちがえないように（光るのは砲撃の前だけ）
+
+① 体 v2
+
+```
+Edit the attached concept art turnaround sheet of a giant alien snail. Keep EVERYTHING the same: the same 2x2 layout and views, the same scale, the same body, head, armor plates, eyes, skirt, tail and the same fingers on the back, the same colors and materials.
+
+Only change these two things:
+1. The back: in the exact middle of the flat back, between the fingers, add ONE large round EMPTY socket. It is a shallow bowl of dark flesh, about half as wide as the back, surrounded by one thick raised ring of flesh, like an empty eye socket or an empty nest. Nothing is inside it and it does not glow. The fingers stay outside the ring.
+2. The five sacs on each side: keep their shape, size and position, but they are now almost switched off. Dark, cloudy olive-green, like old bottle glass, with no bright center and no glow.
+
+The eyes keep their bright yellow-green glow. They are now the only bright thing on the creature.
+
+Avoid: a ball or any object in the socket, a building, extra parts, text, logos, a ground plate.
+
+Clean, even studio lighting, no strong shadows.
+```
+
+② コア
+
+```
+Use the attached concept art of a giant alien snail as the style and color reference. Draw ONLY one separate part of it: its CORE, the single vital organ that sits in the middle of its back. Do not draw the snail.
+
+2x2 grid on plain white background: front view (top-left), left side view (top-right), top view (bottom-left), 3/4 view from above (bottom-right). Same object, same scale in all four views, each with a clear white margin.
+
+- Shape: a tall egg-shaped organ standing upright, about 1.3 times as tall as it is wide, like a giant seed or a flame-shaped bud. The bottom is flat and slightly narrower, so it can sit in a round socket.
+- Surface: smooth, tight, translucent skin glowing bright yellow-green from the inside, brightest in the middle, with a few soft flowing veins of lighter light.
+- Holder: at the bottom, exactly FIVE short thick dark violet flesh petals hug the lower quarter of the organ. The upper three quarters are completely bare.
+
+It must read instantly as: "the heart of the monster, shoot here".
+
+Colors: bright toxic yellow-green for the organ, near-black violet and dark plum for the petals, exactly as in the attached image.
+
+Avoid: the snail, an eye or a pupil, a crystal or gemstone, metal, glass container, mechanical parts, slime, gore, spikes, clusters of small holes, a ground plate or base, text, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
