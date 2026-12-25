@@ -2132,3 +2132,31 @@ Leave a clear white margin; nothing touches the edge of the image or the neighbo
 
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
+
+## HELIX（仮名）3案（DEAD CITY のボス3体目。廃ビルを背負う巨大カタツムリ。A 装甲・B やわらかい・C 根のようにからみつく）— 2026-12-25
+添付：なし（文だけ）。ここで選ぶのは「体」。背負うビルはゲームの廃ビル `w_bd1`〜`w_bd3` をそのまま使う予定なので、決まったら体だけ（ビルなし）を描かせて Tripo へ
+
+```
+Concept art sheet with THREE different design options for the same boss: a giant alien SNAIL that carries a ruined city building on its back as its shell. It is for a sci-fi mech game where soldiers in walking mechs fight an alien invasion in a ruined, bombed-out city. The snail is about 20 meters long. Stylized, clean game-creature design (like a polished console action game): massive, slow and menacing, NOT cute and NOT horror.
+
+Layout: three creatures side by side on a plain white background, labeled only with small letters A, B, C. Each one is shown once, full body, in the same 3/4 front view slightly from above, at the same scale, with clear white space around it.
+
+Main idea (the same in all three): the building was a normal concrete apartment block. The snail crawled under it, tore it out of the ground and now lives in it. The building is about three times as tall as the snail's body and leans slightly backward. It must read instantly as "a real building from the street, now worn as a shell".
+
+- The building: a grey, weathered, bombed-out concrete block of five floors, with rows of empty dark windows, broken corners, bent steel bars at the torn bottom edge and a cracked flat roof. It has three clear sections, one above the other, separated by deep cracks, so that it could break apart section by section.
+- The grip: thick dark violet alien flesh grows up from the snail's back and holds the lowest floor like roots or fingers, and pushes out through a few of the lower windows.
+- The body: one long, heavy, muscular snail foot, flat on the ground, with a wavy skirt edge and a short tapered tail. NO legs.
+- The head: low and forward, with two long eye stalks, each ending in one glowing eye, and a wide armored upper lip.
+- The body is a living creature, nothing on it is mechanical. The only mechanical or man-made thing is the building.
+
+The three options differ in the BODY only:
+A - ARMORED: the head, neck and sides are covered with broad overlapping plates of hard shell, like the front of a battering ram. Heavy and strong, the lower lip looks like a shovel.
+B - SOFT: smooth, thick, wet-looking flesh with deep folds, almost no armor. A row of glowing sacs shines through the skin along each side. It looks vulnerable without its building.
+C - WILD: long whip-like eye stalks, two extra pairs of short feelers around the mouth, and thick root-like flesh that climbs high around the building up to the second floor, as if the building and the animal have grown together.
+
+Colors: near-black violet and dark plum skin and plates, slightly lighter violet on the raised edges. The only glowing color is toxic yellow-green: the eyes, the sacs and a few cracks between building and flesh. The building is plain grey concrete with dust and soot.
+
+Avoid: a round spiral snail shell, a cartoon face, a smile, legs, claws, mechanical parts on the creature, gore, clusters of small holes, a castle or fantasy tower, a clean new building, windows with lights, any ground plate, street or base, text other than the letters A, B, C, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
