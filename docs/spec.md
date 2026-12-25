@@ -551,6 +551,7 @@ python3 -m http.server 8000
 | 2026-12-25 | 体液の色の対象を DEAD CITY の殲滅・β に出る敵だけに（`FLUID_K`：drone 黄・hound 青・flyer 紫・mortar 赤・sniper ピンク・brokkr 白・centi 橙・rockb 水色・oomole 紫・shellb 白・gullv 黄、`FLUID_B`：beetle 橙、WIDOW 青。`GOOC` に orange・white を追加。FENRIR・NORN QUEEN・JORMUNGANDR は緑に戻した） |
 | 2026-12-25 | 体液の色を4色にしぼった（橙 orange・水色 cyan・緑 bio・紫 purple。`FLUID_K`：drone・brokkr・centi 橙、hound・rockb・shellb 水色、flyer・sniper・oomole 紫、ほかは緑。RHINO 橙・WIDOW 水色） |
 | 2026-12-25 | 体液：sniper（LANCER）紫→水色、guard（BULWARK）緑→橙（爆発する仲間として BOMBER と同じ） |
+| 2026-12-25 | DEAD CITY 2 を DEAD CITY にまとめた：`MAPS` の deadcity2 の名前を「DEAD CITY」に。`openMaps` はβモードでは deadcity を出さず deadcity2 を先頭に、ほかのモードでは deadcity2 を出さない（id・記録・ランキングは deadcity2 のまま） |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
