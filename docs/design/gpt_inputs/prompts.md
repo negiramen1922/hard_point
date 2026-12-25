@@ -2160,3 +2160,25 @@ Avoid: a round spiral snail shell, a cartoon face, a smile, legs, claws, mechani
 
 Clean, even studio lighting, no strong shadows.
 ```
+
+## HELIX 体だけ v1（3案の絵 `gemini/helix_options_v1_gpt.webp` をもとに：B の体＋A の頭の装甲＋C の指。ビルなし。ユーザーの選択待ち）— 2026-12-25
+添付：`gemini/helix_options_v1_gpt.webp` の1枚だけ。ビルはゲームの廃ビルのモデルを指の間に置く
+
+```
+Use the attached concept art as the reference. It shows three giant alien snails, A, B and C, each carrying a ruined building. Draw ONE new final creature that combines them, WITHOUT the building.
+
+2x2 grid on plain white background: front view (top-left), left side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same creature, same pose, same scale in all four views. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
+
+- Body: the body of B. Smooth, thick, heavy flesh with deep folds, a wavy skirt edge flat on the ground, a short tapered tail, and exactly FIVE large glowing yellow-green sacs in a row on each side.
+- Head: low and forward. The top of the head and the neck are covered with a few broad overlapping armor plates like A, forming a heavy brow and a shovel-like upper lip. The mouth is a wide dark slit under the plates, not a sad or human-looking mouth.
+- Eyes: two thick eye stalks like B, pointing up and forward, each ending in one glowing yellow-green eye half covered by a heavy armored lid, so that it looks angry and not surprised.
+- Back: where the building used to stand, the back is a broad, low, nearly FLAT saddle of flesh, about half as long as the body. Around its edge stand exactly EIGHT thick root-like fingers of flesh, as in C but shorter, three on each side, one in front and one at the back. They point straight up and curl slightly inward, as if they were gripping something square that is now gone. The space between them is completely empty.
+
+It must read instantly as: "the soft animal that was hiding under the building, now exposed".
+
+Colors and materials: exactly as in the attached image. Near-black violet and dark plum, slightly lighter violet on the raised edges, a satin sheen. The only glowing color is toxic yellow-green: the eyes and the side sacs.
+
+Avoid: any building, concrete, rubble or steel bars, a spiral shell, legs, claws, extra feelers, a cartoon face, a frown or a smile, mechanical parts, slime strings, gore, clusters of small holes, a ground plate or base, text, logos.
+
+Clean, even studio lighting, no strong shadows.
+```
