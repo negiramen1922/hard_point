@@ -2033,6 +2033,27 @@ Strong, simple silhouette: a small armored body on high arched legs carrying a g
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
+## WIDOW v2（ユーザー：砲身がお尻から伸びているようにしたい。溜めでお尻がふくらみ、そのまま前へ撃つ流れが見える）— 2026-12-25
+添付：`gemini/widow_v1_gpt.webp` の1枚だけ
+
+```
+Edit the attached concept art turnaround sheet of a giant alien spider. Keep EVERYTHING the same: the same 2x2 layout and views, the same scale, the same flower bud with the same petals and the same upward tilt, the same head, eyes and fangs, the same body plates, the same six legs in the same pose, the same colors and materials.
+
+Only change this: where the cannon comes from. Now it sits on the back of the body as a separate part. Instead, the cannon must grow directly OUT OF THE FLOWER BUD, as one connected organ with it.
+- The barrel comes out of the lower front of the bud, through a gap between the two front petals, and points straight FORWARD above the body and the head. The muzzle stays where it is now, with the same round glowing opening and the same pointed sepals around it.
+- The root of the barrel is thick, as wide as about a third of the bud, and tapers smoothly forward to the muzzle, like the neck of a bottle. The two front petals wrap tightly around the root like a collar.
+- The barrel is made of the same dark violet shell as the petals, in overlapping rings, with thin glowing icy-cyan rings between them.
+- The barrel does NOT touch or grow from the body: a clear narrow gap is visible between the underside of the barrel and the back plates. The back plates under it are complete and smooth.
+
+It must read instantly as: "the bud is the tank, the barrel is its nozzle; the bud swells and fires forward through it".
+
+In the back view the cannon stays hidden behind the bud. Exactly one cannon. Still exactly six legs. Leave a clear white margin; nothing touches the edge of the image or the neighboring view.
+
+Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
+（保留 2026-12-25：砲をお尻から生やす v2 が決まったら、①は体と脚だけ、③は青いお尻＋砲に書き直す。②はそのまま使える）
+
 ## WIDOW v1 の部品3つ（全身の絵 `gemini/widow_v1_gpt.webp` をもとに。Tripo で別々に3D化し、ゲームで組み立てる）— 2026-12-25
 
 ### ① 体・脚・砲（つぼみなし）
