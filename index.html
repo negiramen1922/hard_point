@@ -6649,23 +6649,25 @@ function fjCry(x,z,own){propBegin();for(let k=0;k<6;k++){const a=k/6*TAU+rnd()*.
 function fjCryGone(e){const i=enemies.indexOf(e);if(i>=0)enemies.splice(i,1);if(lockT===e)lockT=null;scene.remove(e.m);if(e.pr){e.pr.en=null;if(e.pr.alive)breakProp(e.pr)}if(e.own)e.own.rg=9;/* the big crystals grow back on its spine after 9 s */for(let k=0;k<12;k++)spark(t3.set(e.px+(rnd()-.5)*3,1+rnd()*4,e.pz+(rnd()-.5)*3),2,9);play('clankL',sp(e.m.position,1))}
 function makeFjCry(){const root=new THREE.Group();return{root,legs:[],cy:2.6,s:1}}
 // ORE JORMUNGANDR: the JORMUNGANDR body with clusters of glowing ore along its back
-/* WIDOW (test build, WIP.widow): NORN QUEEN with a soft blue heat core on the back of her abdomen under two shell halves; after the beam the halves swing open (vent) and only then she can be hurt (from anywhere but her front) */
+/* WIDOW (test build, WIP.widow): NORN QUEEN with a soft blue sac at the tip of her tail under a bud of petals; after the beam the petals open like a flower (vent) and only then she can be hurt (from anywhere but her front) */
 function widowBack(q){const B=q.mdl||q.body||q.root;q.root.updateMatrixWorld(true);const ws=1/B.getWorldScale(new V()).x;
-  /* the abdomen = the vertices the rig marks as abdomen (rig.z); box them in B's space */const ab=new THREE.Box3(),v=new V();let ms=null;q.root.traverse(m=>{if(m.isMesh&&m.geometry.attributes.rig&&!ms)ms=m});
-  if(ms){const pa=ms.geometry.attributes.position,rg=ms.geometry.attributes.rig;for(let i=0;i<pa.count;i++)if(rg.getZ(i)>.5){v.fromBufferAttribute(pa,i);ms.localToWorld(v);B.worldToLocal(v);ab.expandByPoint(v)}}
-  if(ab.isEmpty()){const bb=new THREE.Box3().setFromObject(q.root);ab.copy(bb);B.worldToLocal(ab.min);B.worldToLocal(ab.max)}
-  const sz=ab.getSize(new V()),c=ab.getCenter(new V()),RX=sz.x/2/ws,RY=sz.y/2/ws,RZ=sz.z/2/ws,R=Math.max(RX,RZ);
-  const g=new THREE.Group();g.position.copy(c);g.scale.setScalar(ws);B.add(g);
-  /* glow over the abdomen while open */const core=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshBasicMaterial({color:0x5fd0ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));core.scale.set(RX*1.03,RY*1.03,RZ*1.03);g.add(core);
-  const halo=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),new THREE.MeshBasicMaterial({color:0x9fe6ff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));halo.scale.set(RX*1.25,RY*1.25,RZ*1.25);g.add(halo);
-  const shM=new THREE.MeshStandardMaterial({color:0x2a1c30,roughness:.55,metalness:.35}),rimM=new THREE.MeshStandardMaterial({color:0x5a2a4a,roughness:.5,metalness:.4});
-  /* two shell halves over the top of the abdomen (left / right), hinged at their lower outer edge */
-  const halves=[];for(const sd of[-1,1]){const hg=new THREE.Group();hg.position.set(sd*RX*1.08,-RY*.05,0);g.add(hg);
-    const sh=new THREE.Mesh(new THREE.SphereGeometry(1,18,10,sd>0?Math.PI:0,Math.PI,0,Math.PI*.66),shM);sh.rotation.y=-Math.PI/2;sh.scale.set(RZ*1.1,RY*1.14,RX*1.1);sh.position.set(-sd*RX*1.08,0,0);hg.add(sh);
-    for(let k=0;k<4;k++){const a=(k+1)/5*Math.PI*.5,rb=new THREE.Mesh(new THREE.BoxGeometry(R*.08,R*.08,RZ*1.9*Math.cos((k-1.5)*.25)),rimM);rb.position.set(-sd*RX*1.08+sd*Math.cos(a)*RX*1.13,Math.sin(a)*RY*1.17,0);hg.add(rb)}
-    halves.push({hg,sd})}
-  q.root.userData.wd={g,core,halo,halves,o:0,R,y0:c.y,s:q.sc||1};q.vk='widow';return q}
-function wdSet(e,o){/* o: 0 closed .. 1 open */const W=e.m.userData.wd;if(!W)return;W.o=o;const k=o*o*(3-2*o);for(const h of W.halves)h.hg.rotation.z=-h.sd*k*1.75;W.core.material.opacity=.35*k+.1*k*Math.sin(now*12);W.halo.material.opacity=.14*k}
+  /* the tip of the tail (the end away from the muzzle, the thin end with the cyan ring): the model's centre-line vertices at that end, in B's space */const v=new V(),tz=q.muz&&q.muz.position.z>0?-1:1,pts=[];let W=0,zmin=1e9,zmax=-1e9;
+  q.root.traverse(m=>{if(!m.isMesh||!m.geometry.attributes.position)return;const pa=m.geometry.attributes.position;for(let i=0;i<pa.count;i+=2){v.fromBufferAttribute(pa,i);m.localToWorld(v);B.worldToLocal(v);pts.push(v.x,v.y,v.z);W=Math.max(W,Math.abs(v.x));zmin=Math.min(zmin,v.z);zmax=Math.max(zmax,v.z)}});
+  const L=zmax-zmin;let tip=tz<0?1e9:-1e9;for(let i=0;i<pts.length;i+=3)if(Math.abs(pts[i])<W*.14)tip=tz<0?Math.min(tip,pts[i+2]):Math.max(tip,pts[i+2]);
+  let sy=0,n=0;for(let i=0;i<pts.length;i+=3)if(Math.abs(pts[i])<W*.14&&Math.abs(pts[i+2]-tip)<L*.06){sy+=pts[i+1];n++}
+  const r=L*.07/ws,cy=n?sy/n:0;
+  const g=new THREE.Group();g.position.set(0,cy,tip+tz*L*.01);g.rotation.set(-.3,tz<0?Math.PI:0,0);g.scale.setScalar(ws);B.add(g);
+  const sacM=new THREE.MeshStandardMaterial({color:0x2a8cff,emissive:0x2aa8ff,emissiveIntensity:.6,roughness:.35,metalness:0});
+  const sac=new THREE.Mesh(new THREE.SphereGeometry(r*.7,20,14),sacM);sac.scale.set(1,1,1.15);sac.position.z=r*.25;g.add(sac);
+  const core=new THREE.Mesh(new THREE.SphereGeometry(r*.82,18,12),new THREE.MeshBasicMaterial({color:0x7fdcff,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}));core.position.z=r*.25;g.add(core);
+  const shM=new THREE.MeshStandardMaterial({color:0x4a2e60,roughness:.5,metalness:.3,side:THREE.DoubleSide}),rimM=new THREE.MeshStandardMaterial({color:0x1a3a4a,emissive:0x37c8ff,emissiveIntensity:.8,roughness:.5});
+  const petals=[],N=6,PL=r*2.3;for(let k=0;k<N;k++){const pv=new THREE.Group();pv.rotation.z=k/N*TAU;g.add(pv);const hg=new THREE.Group();hg.position.set(0,r*1.0,-r*.2);pv.add(hg);
+    /* a petal: a flat leaf (squashed sphere) along +z */const pt=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),shM);pt.scale.set(r*.62,r*.09,PL*.5);pt.position.z=PL*.5;hg.add(pt);
+    const rb=new THREE.Mesh(new THREE.BoxGeometry(r*.1,r*.1,PL*.9),rimM);rb.position.set(0,r*.08,PL*.48);hg.add(rb);petals.push(hg)}
+  q.root.userData.wd={g,sac,core,petals,o:0,R:r,y0:g.position.y,s:q.sc||1,sq:0};q.vk='widow';wdSet({m:q.root},0);return q}
+function wdSet(e,o){/* o: 0 closed (a bud over the sac) .. 1 open (a flower) */const W=e.m.userData.wd;if(!W)return;W.o=o;const k=o*o*(3-2*o);for(const h of W.petals)h.rotation.x=.46-k*2.1;W.core.material.opacity=.16*k+.06*k*Math.sin(now*12)}
+/* the sac swells while the beam charges (rig uK = charge 0..1) and squeezes flat the moment it fires */
+function wdSac(e,u,dt){const W=e.m.userData.wd;if(!W)return;if(e.bs==='fire'&&W.lb!=='fire')W.sq=1;W.lb=e.bs;W.sq=Math.max(0,W.sq-dt*.8);const f=1+(e.bs==='charge'?.55*u.uK.value:0)-.38*W.sq+(e.wv>0?.05*Math.sin(now*9):0);W.sac.scale.set(f,f,1.15*f);W.sac.material.emissiveIntensity=.6+(e.bs==='charge'?1.6*u.uK.value:0)+(e.wv>0?.8:0)}
 function wdFront(e){const p=e.m.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,l=Math.hypot(dx,dz)||1,y=e.m.rotation.y;return(Math.sin(y)*dx+Math.cos(y)*dz)/l>.57}
 const wdHit=e=>(e.wv>0||e.sst>0)&&!wdFront(e);
 function oreBack(q){const B=q.body||q.root;q.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(q.root),H=bb.max.y-bb.min.y,L=bb.max.z-bb.min.z,W=bb.max.x-bb.min.x,zc=(bb.max.z+bb.min.z)/2,ws=1/B.getWorldScale(new V()).x;
@@ -6943,14 +6945,14 @@ function rigStep(e,p,dt){const u=e.ru,K=RIG_K[e.kind]||RIG_K.drone;
     {const want=e.bs?1:0,pv=u.uP.value;u.uP.value=want?Math.min(1,pv+dt/.55):Math.max(0,pv-dt/.7);const k=u.uP.value*u.uP.value*(3-2*u.uP.value);
       if(want&&pv<1&&u.uP.value>=1){shake=Math.max(shake,.6);SFX.bossStep(p);for(let q=0;q<10;q++)puff(tv.set(p.x+(rnd()-.5)*12,.4,p.z+(rnd()-.5)*12),2,0x5a4a3a,.6)}
       const mz=e.muz,ud=mz.userData;if(ud&&ud.dy!=null){mz.position.y=ud.y0-ud.dy*k;if(e.glow)e.glow.position.y=mz.position.y}if(e.mdl)e.mdl.rotation.x=.05*k}
-    {const W=e.m.userData.wd;if(W)/* WIDOW's shell rides the body as the rig shader lowers it (crouch .14, cannon pose .30, in model units) */W.g.position.y=W.y0-W.s*(.14*u.uC.value+.30*u.uP.value)}
+    {const W=e.m.userData.wd;if(W)/* WIDOW's shell rides the body as the rig shader lowers it (crouch .14, cannon pose .30, in model units) */W.g.position.y=W.y0-W.s*(.14*u.uC.value+.30*u.uP.value);if(W)wdSac(e,u,dt)}
     u.uK.value=e.bs==='charge'?Math.min(1,e.bt/2.3):Math.max(0,u.uK.value-dt*2);u.uR.value=e.bs==='fire'?.6+Math.random()*.4:Math.max(0,u.uR.value-dt*4)}}
 function bossBeam(e,p,d,dt){
   if(bossPhase(e,p,dt))return true;
   if(e.kind!=='spider')return false;
-  /* WIDOW venting: stands still, the shell halves swing open (0.5 s), steam pours from the blue core, then they shut again */
+  /* WIDOW venting: stands still, the petals open (0.5 s), steam pours from the blue core, then they shut again */
   if(e.wv>0){e.wv-=dt;const el=e.wvT-e.wv;wdSet(e,Math.min(1,el/.5,Math.max(0,e.wv)/.5));if(e.ru){e.ru.uC.value=.3+Math.sin(now*3)*.05;e.ru.uP.value=0;e.ru.uK.value=0;e.ru.uR.value=0}
-    const W=e.m.userData.wd;if(W&&rnd()<dt*6){W.core.getWorldPosition(tv);puff(tv.set(tv.x+(rnd()-.5)*W.R,tv.y+W.R*.8,tv.z+(rnd()-.5)*W.R),1.2+rnd()*.8,0xcfe8ff,1.2)}
+    const W=e.m.userData.wd;if(W&&rnd()<dt*6){W.sac.getWorldPosition(tv);puff(tv.set(tv.x+(rnd()-.5)*W.R*2,tv.y+W.R*1.2,tv.z+(rnd()-.5)*W.R*2),1.2+rnd()*.8,0xcfe8ff,1.2)}
     if(e.wv<=0){e.wv=0;wdSet(e,0);e.bcd=Math.max(e.bcd||0,(e.phs||0)>=2?5:e.phs?7:9);play('clankL',{v:.9,rate:.7});bossVoice(e,p,1,0,1);bossCallTry(e)}return true}
   /* knocked off balance by a gas-tank blast: the beam is cut, the legs buckle and she reels in place */
   if(e.sst>0){if(e.vk==='widow')wdSet(e,Math.min(1,e.sst/.4));e.sst-=dt;const fw=new V(Math.sin(e.m.rotation.y),0,Math.cos(e.m.rotation.y));stunStars(e,fw);if(e.ru){e.ru.uC.value=.55+Math.sin(now*5)*.1;e.ru.uP.value=0;e.ru.uK.value=0;e.ru.uR.value=0}
