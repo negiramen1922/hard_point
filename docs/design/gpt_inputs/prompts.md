@@ -2000,7 +2000,9 @@ Strong, simple silhouette: a ball inside a ring with two sharp ears, recognizabl
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
-## WIDOW v1（DEAD CITY 2 のボス2体目。B 黒い蓮＋殻の装甲＝B2。閉じた姿の全身。図形 `widow_blockout.png` だけを付ける）— 2026-12-25
+## WIDOW v1（DEAD CITY 2 のボス2体目。B 黒い蓮＋殻の装甲＝B2。閉じた姿の全身。図形 `widow_blockout.png` は付けない。文だけ：図形を付けると金コア泥棒 v1 のように、そのままなぞった絵になる）— 2026-12-25
+添付：なし
+
 次の段階：この絵が決まったら、その絵をもとに ①体・脚・砲（お尻なし） ②花びら1枚 ③青いお尻 を描かせて、Tripo で別々に3D化する
 
 ```
@@ -2008,11 +2010,11 @@ Concept art turnaround sheet of a giant alien spider boss called WIDOW, for a sc
 
 2x2 grid on plain white background: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Same creature, same pose, same scale and same height in all four views. Every view has a clear white margin and does not touch the edge of the image or the neighboring view.
 
-The attached image is only a rough blockout made of simple shapes. Follow its layout, proportions and number of parts, but do NOT trace it: replace the simple shapes with a fully designed creature with rich, believable shell detail.
+Main idea: a black lotus in armor. A spider whose abdomen is a giant closed flower bud made of armored petals, like a queen in a ball gown of black steel-hard shell.
 
-Main idea: a black lotus in armor. Her abdomen is a giant closed flower bud made of armored petals.
+Proportions: low and wide. The legs spread about 1.3 times as wide as she is tall. The bud is about half of her total length and roughly three times as tall as her body; the knees rise to about three quarters of the bud's height. The body and head are small compared to the bud.
 
-Key layout (must match the blockout):
+What she is:
 - The bud (the most important part): the huge egg-shaped abdomen behind the body, about half of her total length and the widest and highest part. It is completely wrapped in exactly SIX long pointed petals that start where the abdomen joins the body, run backward and close tightly, their tips meeting at the tail. The bud is fully CLOSED; no inner part is visible.
 - Each petal is thick, hard armor: a strong raised ridge down its middle and three large overlapping V-shaped shell scales, each scale with a thick raised rim. It must read instantly as "sealed, cannot be hurt now".
 - Body: a small, low, narrow-waisted body in front of the bud, covered by three broad overlapping back plates with raised rims.
@@ -2020,11 +2022,11 @@ Key layout (must match the blockout):
 - Beam cannon: one organic cannon grows out of her back and points straight FORWARD above the head, like the stalk and heart of a flower. Three overlapping shell collars with a thin glowing ring between them, and a round glowing muzzle surrounded by five short pointed sepals. The muzzle is open and round, facing the front.
 - Exactly SIX legs, three on each side, evenly spaced. Each leg rises high from the body to a tall arched knee, then drops to a long needle-sharp foot. The thigh and the upper shin are covered by smooth armor shells, with one short spike on each knee; the lower part of the leg is slim and bare.
 
-Details to add: fine growth lines and layered edges on the shell, small overlapping plates at the leg joints, subtle flower-like curves on the rims, worn and chipped edges with light concrete dust on the feet. Keep large calm surfaces between the details.
+Design it like a finished boss character with a believable anatomy, not a collection of simple shapes: every shell plate has a flowing, sculpted outline of its own, thick at the root and sharp at the edge, and the plates overlap like the scales of an artichoke or a suit of ornate armor. Details: fine growth lines and layered edges on the shell, small overlapping plates at the leg joints, subtle flower-like curves on the rims, worn and chipped edges with light concrete dust on the feet. Keep large calm surfaces between the details.
 
 Colors: near-black violet shell, dark plum on the scales and leg armor, slightly lighter violet on the raised rims, with a soft satin sheen. The only glowing color is icy pale cyan: the eyes, the cannon rings and muzzle, and one small spot on top of each thigh. NO glow on the bud.
 
-Avoid: more or fewer than six legs, more or fewer than six petals, an open bud, mechanical parts (bolts, pipes, cables, rivets, flat metal panels), gore, slime, fur, webs, clusters of small holes, spikes all over the body, red markings, any ground plate or base.
+Avoid: plain balls, tubes and cones, a real black widow spider copied exactly, more or fewer than six legs, more or fewer than six petals, an open bud, mechanical parts (bolts, pipes, cables, rivets, flat metal panels), gore, slime, fur, webs, clusters of small holes, spikes all over the body, red markings, any ground plate or base.
 
 Strong, simple silhouette: a small armored body on high arched legs carrying a giant closed armored lotus bud.
 
