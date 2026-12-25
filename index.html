@@ -6759,7 +6759,8 @@ function hxCut(k){if(HXC[k])return HXC[k];const g=wpGeo(k,'body'),A=g.attributes
   for(let t=0;t<n;t++){const v=[0,1,2].map(q=>I?I.getX(t*3+q):t*3+q),y=(A.getY(v[0])+A.getY(v[1])+A.getY(v[2]))/3;L[Math.max(0,Math.min(2,Math.floor((y-y0)/H*3)))].push(...v)}
   const geo=L.map(l=>{const q=new THREE.BufferGeometry();for(const a in g.attributes)q.setAttribute(a,g.attributes[a]);q.setIndex(l);return q});
   const m=wpMat(k),mt=new THREE.MeshLambertMaterial({map:m.map});return HXC[k]={geo,mt,sx:9.6/(d.bmax[0]-d.bmin[0]),sz:10.5/(d.bmax[2]-d.bmin[2]),sy:HX_H*3/H,y0}}
-function hxWear(H,k){const C=hxCut(k);H.k=k;H.seg.forEach((m,i)=>{m.geometry=C.geo[i];m.material=C.mt;m.scale.set(C.sx,C.sy,C.sz);m.position.set(0,-C.y0*C.sy,0);m.rotation.set(0,0,0);m.visible=true});H.fall=null}
+/* k2: a second building stacked on top (the final form, the user 2026-12-25): pieces 3..5 */
+function hxWear(H,k,k2){const C=hxCut(k),C2=k2?hxCut(k2):null;H.k=k;H.n=C2?6:3;H.seg.forEach((m,i)=>{const c=i<3?C:C2;if(!c){m.visible=false;return}m.geometry=c.geo[i%3];m.material=c.mt;m.scale.set(c.sx,c.sy,c.sz);m.position.set(0,-c.y0*c.sy+(i<3?0:HX_H*3),0);m.rotation.set(0,0,0);m.visible=true});H.fall=null}
 function makeSnail(mt){const cy=9*HX_S,root=new THREE.Group(),mdl=new THREE.Group();mdl.position.y=-cy;mdl.scale.setScalar(HX_S);root.add(mdl);mt.color.setHex(0x4a2c50);
   const dk=new THREE.MeshLambertMaterial({color:0x2a1c34}),pl=new THREE.MeshLambertMaterial({color:0x3a2a48}),ey=new THREE.MeshBasicMaterial({color:0xd8f83a}),body=new THREE.Group();mdl.add(body);
   ell(body,dk,5.4,.9,10.6,0,.7,0);ell(body,mt,4.5,3.9,8,0,1.6,-.4);cone(body,mt,2.6,6,0,1,-9.4,-Math.PI/2);ell(body,mt,4.2,1,5.2,0,4.3,-.4);
@@ -6768,10 +6769,10 @@ function makeSnail(mt){const cy=9*HX_S,root=new THREE.Group(),mdl=new THREE.Grou
   /* the sacs light up from the tail forward before a volley: the warning, not the weak point */const sm=[];for(let k=0;k<5;k++){const m=new THREE.MeshBasicMaterial({color:0x3a4418});sm.push(m);for(const x of[-1,1])ell(body,m,.55,1.35,.85,x*4.15,2.5,-4.6+k*2.1)}
   for(let k=0;k<8;k++){const a=(k+.5)/8*TAU;cone(body,mt,.5,2.6,Math.sin(a)*4.3,HX_B+.7,Math.cos(a)*5-.4,Math.cos(a)*-.2,0,Math.sin(a)*.2)}
   const cm=new THREE.MeshBasicMaterial({color:0xc8ff3a}),core=new THREE.Group();core.position.set(0,HX_B,-.4);body.add(core);ell(core,cm,1.9,2.9,1.9,0,2.6,0);for(let k=0;k<5;k++){const a=k/5*TAU;cone(core,mt,.8,2.4,Math.sin(a)*1.8,.9,Math.cos(a)*1.8)}core.visible=false;
-  /* the building leans on its front lower edge when it topples */const piv=new THREE.Group();piv.position.set(0,HX_B,5);mdl.add(piv);const bg=new THREE.Group();bg.position.z=-5.4;piv.add(bg);const seg=[0,1,2].map(()=>{const m=new THREE.Mesh(sphG,dk);bg.add(m);return m});
-  const H={body,hd,sm,core,cm,piv,bg,seg,c:0,w:1,k:''},ks=CITYB.filter(k=>MD['w_'+k]);for(const k of ks)hxCut(k);if(ks.length)hxWear(H,ks[0]);else seg.forEach((m,i)=>{m.geometry=new THREE.BoxGeometry(9.6,HX_H,10.5);m.position.y=(i+.5)*HX_H});
+  /* the building leans on its front lower edge when it topples */const piv=new THREE.Group();piv.position.set(0,HX_B,5);mdl.add(piv);const bg=new THREE.Group();bg.position.z=-5.4;piv.add(bg);const seg=[0,1,2,3,4,5].map(()=>{const m=new THREE.Mesh(sphG,dk);m.visible=false;bg.add(m);return m});
+  const H={body,hd,sm,core,cm,piv,bg,seg,c:0,w:1,k:'',n:3},ks=CITYB.filter(k=>MD['w_'+k]);for(const k of ks)hxCut(k);if(ks.length)hxWear(H,ks[0]);else seg.forEach((m,i)=>{m.geometry=new THREE.BoxGeometry(9.6,HX_H,10.5);m.position.y=(i+.5)*HX_H;m.visible=i<3});
   return{root,legs:[],cy,s:1,kind:'snail',mdl,ex:H,rk:1}}
-const hxTopple=e=>(Math.max(1,e.sg)*HX_H+9)*HX_S;/* how far the building reaches when it comes down, from the snail's middle */
+const hxTopple=e=>(Math.min(4,Math.max(1,e.sg))*HX_H+9)*HX_S;/* two buildings stacked reach as four pieces would (not 6: it would cover the whole street) *//* how far the building reaches when it comes down, from the snail's middle */
 /* damage while it wears a building: called from dR for every hit, whatever the weapon */
 function hxTake(e,q){e.sdm=(e.sdm||0)+q;return 0}
 function hxDrop(e){dropFx(e.wl);e.wl=null;e.bs=null}
@@ -6784,13 +6785,13 @@ function hxTick(e,dt){const H=e.ex,p=e.m.position;if(e.sg==null){e.sg=3;e.smx=e.
   e.sfl=(e.sfl||0)-dt;const C=HXC[H.k];if(C)C.mt.emissive.setHex(e.sfl>0?0x4a4030:0);
   const bare=e.as==='bare'||e.as==='wear',c=e.as==='bare'?1:0;H.c+=(c-H.c)*Math.min(1,dt*(c?5:3));H.core.visible=H.c>.03;H.core.scale.setScalar(Math.max(.01,H.c*(1+.09*Math.sin(now*9))));H.cm.color.setHSL(.2,1,.52+.16*Math.sin(now*9));
   /* tucked in while the building is about to topple; crawls in waves */const tk=e.as==='fold'||e.as==='slam'?1:0;H.tk=(H.tk||0)+(tk-(H.tk||0))*Math.min(1,dt*6);const wv=Math.sin(now*(bare?9:3.2))*(bare?.06:.025);H.body.scale.set(1-.12*H.tk-wv*.5,1-.25*H.tk+wv,1-.4*H.tk+wv);H.hd.position.z=7-3.5*H.tk;
-  const h=(e.sg>0?[0,7.2,8,9][e.sg]:6.6)*HX_S,r=(e.sg>0?[0,6,7,8][e.sg]:5)*HX_S;e.y+=(h-e.y)*Math.min(1,dt*6);e.r=r;H.piv.rotation.x=e.rotB||0;H.mdlY=e.y;e.mdl.position.y=-e.y;
+  const h=(e.sg>0?(e.sg>3?9+(e.sg-3)*2.5:[0,7.2,8,9][e.sg]):6.6)*HX_S,r=(e.sg>0?[0,6,7,8,8,8,8][e.sg]:5)*HX_S;e.y+=(h-e.y)*Math.min(1,dt*6);e.r=r;H.piv.rotation.x=e.rotB||0;H.mdlY=e.y;e.mdl.position.y=-e.y;
   H.piv.position.y=HX_B-(1-H.w)*16-Math.max(0,Math.min(1,(e.rotB||0)/1.44))*(HX_B-.4)/* comes down flat on the street */;for(let k=0;k<5;k++){const on=e.as==='load'?Math.max(0,Math.min(1,e.at/e.lT*5-k)):0;H.sm[k].color.setRGB(.2+.65*on,.25+.73*on,.09+.14*on)}}
 function hxBreak(e){const H=e.ex,p=e.m.position;e.sg--;const over=e.shp;e.shp=e.sg>0?e.smx+Math.max(-e.smx*.5,over):0;const m=H.seg[e.sg];if(H.fall)H.fall.m.visible=false;H.fall={m,t:0,x:rnd()<.5?-1:1};
   const y=(HX_B+(e.sg+.5)*HX_H)*HX_S;for(let k=0;k<16;k++)puff(tv.set(p.x+(rnd()-.5)*16,y+(rnd()-.5)*7,p.z+(rnd()-.5)*16),2.4+rnd()*2,0x6a5a4a,1+rnd());
   for(let k=0;k<14;k++){const d=debris[dbi++%debris.length];d.m.position.set(p.x+(rnd()-.5)*9,y,p.z+(rnd()-.5)*9);d.v.set((rnd()-.5)*16,4+rnd()*8,(rnd()-.5)*16);d.av.set(rnd()*10,rnd()*10,rnd()*10);d.life=3+rnd();d.m.scale.set(.5+rnd()*1.2,.4+rnd()*.9,.5+rnd()*1.2);d.m.visible=true}
   play('boomBig',sp(p,1.2,.4));SFX.bossLand(p);shake=Math.max(shake,.9);
-  if(e.sg>0){mimi(e.sg===2?'ビルの上の階が崩れた！ このまま撃ち崩して':'ビルはあと1段！');return}
+  if(e.sg>0){if(e.sg===3&&H.n>3)mimi('上のビルが崩れた！ もう1つ');else if(e.sg<=2)mimi(e.sg===2?'ビルの上の階が崩れた！ このまま撃ち崩して':'ビルはあと1段！');return}
   hxDrop(e);e.as='bare';e.at=0;e.rotB=0;e.tg=null;e.hop=0;hstopT=Math.max(hstopT,.35);bossVoice(e,p,1.4,.3,1.3);mimi('ビルが崩れた！ 背中のコアを撃て！')}
 /* the building it runs for: the nearest standing one (the user 2026-12-25: break its building far from the others and it has a long way to crawl); one with others in the way counts as farther */
 function hxPick(p){let b=null,bs=1e9;for(const pr of props){if(!pr.alive||pr.kind!=='bld'||Math.hypot(pr.x,pr.z)>ARENA-8)continue;const dx=pr.x-p.x,dz=pr.z-p.z,L=Math.hypot(dx,dz)||1;let c=L;
@@ -6803,12 +6804,19 @@ function bossSnail(e,p,d,dt){if(e.kind!=='snail')return false;const ph=e.phs||0,
   if(!e.as){e.bcd-=dt;e.tcd-=dt;const df=turn(want,.8);if(d>17*HX_S)p.addScaledVector(t2.set(Math.sin(e.tyaw),0,Math.cos(e.tyaw)),(4+ph)*dt);
     if(e.tcd<=0&&df<.5&&d<hxTopple(e)+14+ph*10){e.as='fold';e.at=0;e.hop=1+ph;e.fT=1.5;e.bdir=new V(Math.sin(e.tyaw),0,Math.cos(e.tyaw));bossDanger(e);bossVoice(e,p,1.2,.4,.8);SFX.bossCrouch(p);mimi('ビルごと倒れてくる！ 赤い帯から離れて');return true}
     if(e.bcd<=0){e.as='load';e.at=0;e.lT=1.1;e.sn=0;bossVoice(e,p,.8,.3,1.1);return true}
+    /* from the second form: it digs in and charges, dragging its building, smashing the buildings in the way (the user 2026-12-25: a new move each form) */
+    if(ph>=1&&e.sg>0){if(e.dcd==null)e.dcd=4;e.dcd-=dt;if(e.dcd<=0&&df<.4&&d>16*HX_S&&e.tcd>2){e.as='drag';e.at=0;e.hit=0;e.dL=Math.min(70,d+14);e.bdir=new V(Math.sin(e.tyaw),0,Math.cos(e.tyaw));bossVoice(e,p,1,.4,.7);SFX.bossCrouch(p);return true}}
     return true}
   e.at+=dt;
   if(e.as==='load'){turn(want,.5);/* shells out of the windows: two a piece, plus the form */const n=e.sg*2+1+ph;if(e.at>e.lT+e.sn*.13&&e.sn<n){const k=e.sn++,s=H.seg[Math.min(e.sg-1,k%Math.max(1,e.sg))];const y=(HX_B+(k%Math.max(1,e.sg)+.5)*HX_H)*HX_S,x=(k%2?-1:1)*4.9*HX_S,cs=Math.cos(e.tyaw),sn=Math.sin(e.tyaw);
         t3.set(p.x+cs*x+sn*2*HX_S,y,p.z-sn*x+cs*2*HX_S);const L=new V(P.pos.x+P.vel.x*1.1,0,P.pos.z+P.vel.z*1.1);if(k){const a=k*2.4+e.at,r=5+k*1.5;L.x+=Math.sin(a)*r;L.z+=Math.cos(a)*r}const R=Math.hypot(L.x,L.z);if(R>ARENA-4)L.multiplyScalar((ARENA-4)/R);
         lobShell(t3.clone(),L,eName(e)+'の窓からの砲撃',{T:1.6,R:4.5,dmg:15000,h:22,sz:3.2});play('eMortar',sp(p,1,.3));puff(t3,1.4,0x6a5a4a,.8);spark(t3,4,8)}
     if(e.sn>=n&&e.at>e.lT+n*.13+.4){e.as=null;e.bcd=[4.6,3.8,3.2][ph]+rnd()}return true}
+  if(e.as==='drag'){const T=1.3;if(e.at<T){/* the warning: the red band, it rears its building back */if(e.at<T-.3)turn(want,.9);e.bdir.set(Math.sin(e.tyaw),0,Math.cos(e.tyaw));if(!e.wl)e.wl=makeLine(12*HX_S);const W=e.wl.userData;e.wl.position.set(p.x,.1,p.z);e.wl.rotation.y=e.tyaw;e.wl.scale.z=e.dL/140;W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*14));lineHot(e.wl,e.at/T);e.rotB=-.22*Math.min(1,e.at/T);if(rnd()<.4)puff(tv.set(p.x-e.bdir.x*8*HX_S,.5,p.z-e.bdir.z*8*HX_S),1.8,0x6a5a48,1);return true}
+    if(e.wl)hxDrop(e);const u=e.at-T,sp=26,go=Math.min(sp*dt,Math.max(0,e.dL-u*sp+sp*dt));e.rotB=-.22;if(go>0){p.addScaledVector(e.bdir,go);shake=Math.max(shake,.25);if(rnd()<.6)puff(tv.set(p.x+(rnd()-.5)*10,.5,p.z+(rnd()-.5)*10),2,0x6a5a48,1.2);
+      if(bossSmash(t3.set(p.x+e.bdir.x*(e.r+2),2,p.z+e.bdir.z*(e.r+2)),e.r*.8)){shake=Math.max(shake,.8);SFX.bossLand(p)}
+      if(!e.hit&&P.y<6&&Math.hypot(P.pos.x-p.x,P.pos.z-p.z)<e.r+3){e.hit=1;t2.set(p.x-P.pos.x,0,p.z-P.pos.z).normalize();damage([0,24000,28000][ph],t2,P.pos.clone().setY(2),eName(e)+'の突進',1);P.vel.addScaledVector(t2,-22);P.vy=Math.max(P.vy,7)}}
+    else{e.rotB=-.22*Math.max(0,1-(u-e.dL/sp)/.6);if(u-e.dL/sp>.9){e.rotB=0;e.as=null;e.dcd=[0,9,7][ph]+rnd()*2;e.bcd=Math.max(e.bcd,1.6)}}return true}
   if(e.as==='fold'){const T=e.fT,k=Math.min(1,e.at/T);if(e.at<T-.35)turn(want,1.1);e.bdir.set(Math.sin(e.tyaw),0,Math.cos(e.tyaw));if(!e.wl)e.wl=makeLine(12*HX_S);const L=hxTopple(e),W=e.wl.userData;e.wl.position.set(p.x,.1,p.z);e.wl.rotation.y=e.tyaw;e.wl.scale.z=L/140;W.fill.material.opacity=.15+.25*Math.abs(Math.sin(now*14));lineHot(e.wl,k);
     e.rotB=-.16*Math.sin(k*Math.PI*.5);shake=Math.max(shake,.12+.2*k);if(rnd()<.5)puff(tv.set(p.x+(rnd()-.5)*10,.5,p.z+(rnd()-.5)*10),1.8,0x6a5a48,1);
     if(e.at>=T){hxDrop(e);e.as='slam';e.at=0;e.hit=0;SFX.thrust(true)}return true}
@@ -6821,15 +6829,18 @@ function bossSnail(e,p,d,dt){if(e.kind!=='snail')return false;const ph=e.phs||0,
     if(u>=1){e.hop--;if(e.hop>0){e.as='fold';e.at=0;e.fT=.85}else{e.rotB=0;e.as=null;e.tcd=[11,10,8.5][ph]+rnd()*2;e.bcd=Math.max(e.bcd,1.4)}}return true}
   if(e.as==='bare'){e.rotB=0;if(e.at<1.5){/* stunned, the core rises out of its back */e.tlt={x:.03*Math.sin(now*22),y:0,z:.05*Math.sin(now*17)};return true}e.tlt=null;
     /* it must crawl all the way to a standing building to wear it again (the user 2026-12-25): with none left it stays bare. Re-picks if it has not got there in 15 s (stuck) */
-    if(!e.tg||!e.tg.alive||e.at-(e.tgT||0)>15){e.tg=hxPick(p);e.tgT=e.at}
+    if(!e.tg||!e.tg.alive||e.at-(e.tgT||0)>15){e.tg=hxPick(p);e.tgT=e.at;if(e.tg&&!e.tsay){e.tsay=1;mimi('別のビルを背負う気です！')}}
     const b=e.tg;if(b){const dx=b.x-p.x,dz=b.z-p.z,L=Math.hypot(dx,dz);turn(Math.atan2(dx,dz),3);p.addScaledVector(t2.set(dx/L,0,dz/L),(8+ph)*dt);if(rnd()<.35)puff(tv.set(p.x-Math.sin(e.tyaw)*8,.5,p.z-Math.cos(e.tyaw)*8),1.6,0x6a5a4a,.8);
-      if(L<Math.max(b.hw,b.hd)+e.r+2){H.nk=CITYB.find(k=>MD['w_'+k]&&b.ms[0]&&b.ms[0].userData.lod&&b.ms[0].userData.lod[0]===wpGeo(k,'body'))||X.k;breakBld(b);e.wx=b.x;e.wz=b.z;hxGrab(e)}}
+      if(L<Math.max(b.hw,b.hd)+e.r+2){H.nk=hxKey(b)||X.k;H.nk2=null;breakBld(b);e.wx=b.x;e.wz=b.z;
+        /* final form: it also pulls out the next nearest building (within 35 m) and stacks it on top */if(ph>=2){let b2=null,bd=35;for(const o of props){if(!o.alive||o.kind!=='bld')continue;const l=Math.hypot(o.x-b.x,o.z-b.z);if(l<bd){bd=l;b2=o}}if(b2){H.nk2=hxKey(b2)||H.nk;breakBld(b2);for(let k=0;k<10;k++)puff(tv.set(b2.x+(rnd()-.5)*10,2+rnd()*8,b2.z+(rnd()-.5)*10),2.6,0x6a5a4a,1.4)}}
+        hxGrab(e)}}
     else{/* no building left: bare for good, it creeps after the player */const dx=P.pos.x-p.x,dz=P.pos.z-p.z,L=Math.hypot(dx,dz)||1;turn(Math.atan2(dx,dz),1.2);if(L>14*HX_S)p.addScaledVector(t2.set(dx/L,0,dz/L),3*dt)}
     return true}
   if(e.as==='wear'){const T=1.5,u=Math.min(1,e.at/T);if(e.wx!=null){const dx=e.wx-p.x,dz=e.wz-p.z,L=Math.hypot(dx,dz);if(L>.5)p.addScaledVector(t2.set(dx/L,0,dz/L),Math.min(L/dt,12)*dt)}H.w=u*u*(3-2*u);shake=Math.max(shake,.3);if(rnd()<.8)puff(tv.set(p.x+(rnd()-.5)*13,.8+rnd()*3,p.z+(rnd()-.5)*13),2.6,0x6a5a4a,1.4);
-    if(u>=1){H.w=1;e.sg=3;e.shp=e.smx;e.sdm=0;e.as=null;e.at=0;e.tsay=0;e.bcd=2;e.tcd=Math.max(e.tcd,4);SFX.bossLand(p);shake=Math.max(shake,1);bossVoice(e,p,1.2,.3,.9);bossCallTry(e)}return true}
+    if(u>=1){H.w=1;e.sg=H.n||3;e.smx=e.max*.095*(e.sg>3?.6:1)/* stacked: 6 pieces at 60% each */;e.shp=e.smx;e.sdm=0;e.as=null;e.at=0;e.tsay=0;e.bcd=2;e.tcd=Math.max(e.tcd,4);SFX.bossLand(p);shake=Math.max(shake,1);bossVoice(e,p,1.2,.3,.9);bossCallTry(e)}return true}
   return true}
-function hxGrab(e){const H=e.ex;H.w=0;if(H.nk)hxWear(H,H.nk);e.as='wear';e.at=0;e.tg=null;SFX.bossCrouch(e.m.position)}
+const hxKey=b=>CITYB.find(k=>MD['w_'+k]&&b.ms[0]&&b.ms[0].userData.lod&&b.ms[0].userData.lod[0]===wpGeo(k,'body'));
+function hxGrab(e){const H=e.ex;H.w=0;if(H.nk)hxWear(H,H.nk,H.nk2);e.as='wear';e.at=0;e.tg=null;SFX.bossCrouch(e.m.position)}
 function wdFront(e){const p=e.m.position,dx=P.pos.x-p.x,dz=P.pos.z-p.z,l=Math.hypot(dx,dz)||1,y=e.m.rotation.y;return(Math.sin(y)*dx+Math.cos(y)*dz)/l>.57}
 const wdHit=e=>(e.wv>0||e.sst>0)&&!wdFront(e);
 function oreBack(q){const B=q.body||q.root;q.root.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(q.root),H=bb.max.y-bb.min.y,L=bb.max.z-bb.min.z,W=bb.max.x-bb.min.x,zc=(bb.max.z+bb.min.z)/2,ws=1/B.getWorldScale(new V()).x;
