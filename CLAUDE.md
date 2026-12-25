@@ -62,6 +62,8 @@
 
 ## ゲーム作りの参考（ユーザーが挙げたもの）
 
+- **モードごとのリスクとリターン（ゲームの基盤）**：`docs/game-requirements.md` の最後。殲滅＝ハイブへ近づくリスク→破壊・ヒール・補給、回収＝群れの中の金コアを取りに行く（重くて足がおそくなる）リスク→ノルマ・ヒール・補給。モード・敵・カードを直すときにくずさない
+
 - ゲーム制作の原則：桜井スキル（`sakurai`、kociden/sakurai-skill。クラウド環境 hard_point の設定スクリプトで毎回入る）。企画・手応え・演出の相談やレビューで使う
 - ゲーム性：サーモンラン（`docs/salmon-run-analysis.md`。オオモノの HP の比べは `docs/oomono-hp-balance.md`）、地球防衛軍（`docs/edf-analysis.md`）
 - 演出：アーマード・コア、War Robots、Mech Arena（メカリーナ）、Battle of Titans、Armor Attack（`docs/presentation-refs-analysis.md`）
