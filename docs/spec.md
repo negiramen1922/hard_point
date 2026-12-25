@@ -553,6 +553,7 @@ python3 -m http.server 8000
 | 2026-12-25 | 体液の色を4色にしぼった（橙 orange・水色 cyan・緑 bio・紫 purple。`FLUID_K`：drone・brokkr・centi 橙、hound・rockb・shellb 水色、flyer・sniper・oomole 紫、ほかは緑。RHINO 橙・WIDOW 水色） |
 | 2026-12-25 | 体液：sniper（LANCER）紫→水色、guard（BULWARK）緑→橙（爆発する仲間として BOMBER と同じ） |
 | 2026-12-25 | DEAD CITY 2 を DEAD CITY にまとめた：`MAPS` の deadcity2 の名前を「DEAD CITY」に。`openMaps` はβモードでは deadcity を出さず deadcity2 を先頭に、ほかのモードでは deadcity2 を出さない（id・記録・ランキングは deadcity2 のまま） |
+| 2026-12-25 | 回収 DEAD CITY のノルマ `DC_QUOTA=[4,6,8]`（`betaQuota`、`betaGot`＝そのウェーブに移送ポッドへ入れた数＋飛んでいる途中の数、`BETA.g0`）。時間切れで届かないと `B.end=3`・`P.qf`・`state='dead'`（爆発なし）→ 結果は MISSION FAILED。ノルマの数は試しの値 |
 
 - 火花（最大500個）・破片（最大110個）は1種類につき1回で描く（`imFlush`）
 - 煙（最大70個）も1回（1個ずつの透明度はシェーダーに渡す）。敵の弾は見た目（形×色）の種類ごとに1回（画面に向く板をシェーダーで作る）
