@@ -3766,7 +3766,8 @@ const GOO=[],GSPL=[];let gooI=0,gsI=0;const gooG=new THREE.SphereGeometry(.16,6,
    adding a colour costs no draw call and no shader (the user 2026-12-25: a fluid per alien, without getting heavier; was one batch per shade per fluid = 6 + 2) */
 const GOOC={bio:[0x86c840,0x4a9420,0x24520e,0x2c4a22],oil:[0xd89048,0xa65a22,0x50300f,0x4a3626],
   blue:[0x5ab0ff,0x2a6ad8,0x123a8a,0x1e3456],purple:[0xc070ff,0x7a34c8,0x3c1470,0x34204a],red:[0xff5040,0xb81e1a,0x5a0a0a,0x4a1a1a],
-  yellow:[0xffe040,0xc8a018,0x6a5008,0x4a4220],pink:[0xff70c8,0xc83090,0x6a1248,0x4a2040],cyan:[0x60fff0,0x1ec8c0,0x0a6a6a,0x1a4a4a]},GOOCC={};
+  yellow:[0xffe040,0xc8a018,0x6a5008,0x4a4220],pink:[0xff70c8,0xc83090,0x6a1248,0x4a2040],cyan:[0x60fff0,0x1ec8c0,0x0a6a6a,0x1a4a4a],
+  orange:[0xffa030,0xd06a10,0x6a3006,0x4a3018],white:[0xf4f4e8,0xc8c8b8,0x707068,0x4a4a44]},GOOCC={};
 for(const k in GOOC)GOOCC[k]=GOOC[k].slice(0,3).map(h=>new THREE.Color(h).multiplyScalar(1.3)/* stands in for the old 0.3 emissive glow */);
 /* the ground splat: one white lumpy blot (overlapping blobs, darker rim, a few satellite drops), tinted per splat */
 const GOOT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=128;const g=cv.getContext('2d'),A='rgba(255,255,255,';
@@ -3775,7 +3776,8 @@ const GOOT=(()=>{const cv=document.createElement('canvas');cv.width=cv.height=12
   for(let q=0;q<9;q++){const a=Math.random()*TAU,d=36+Math.random()*22;blob(64+Math.cos(a)*d,64+Math.sin(a)*d,2+Math.random()*5,.8)}
   g.globalCompositeOperation='source-atop';g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,128,128);g.globalCompositeOperation='source-over';return new THREE.CanvasTexture(cv)})();
 /* which fluid an enemy spills: oil for the machines; the aliens each their own colour; green for the rest */
-const FLUID_K={drone:'yellow',hound:'blue',flyer:'purple',mortar:'red',sniper:'pink'},FLUID_B={spider:'purple',quad:'red',arma:'yellow',beetle:'cyan'};
+/* only the enemies of DEAD CITY's 殲滅 and β (the user 2026-12-25); the rest stay green */
+const FLUID_K={drone:'yellow',hound:'blue',flyer:'purple',mortar:'red',sniper:'pink',brokkr:'white',centi:'orange',rockb:'cyan',oomole:'purple',shellb:'white',gullv:'yellow'},FLUID_B={beetle:'orange'};
 const FLUID=e=>!e?'bio':e.type==='motso'||e.type==='motmid'||e.type==='andvari'||e.type==='gatd'||e.kind==='colossus'?'oil':/* half machine, half flesh: GRÓTTI (a mining robot) and NAGLFAR (the parasite's ship) spill both */e.type==='boss'&&(e.kind==='grotti'||e.kind==='naglfar')?(rnd()<.5?'oil':'bio'):e.vk==='widow'?'blue':e.type==='boss'?FLUID_B[e.kind]||'bio':FLUID_K[e.type]||'bio';
 function bioBurst(p,size,kind){kind=GOOC[kind]?kind:'bio';
   const C=GOOCC[kind],n=Math.min(80,Math.round(22+size*16));/* capped: a boss's death bursts several at once and the pool is shared */for(let k=0;k<n;k++){const o=GOO[gooI++%GOO.length];o.on=true;o.kind=kind;o.c=C[k%5===0?0:k%2?1:2];o.m.position.copy(p);
