@@ -2070,6 +2070,27 @@ All six legs must be fully visible and complete in every view. Leave a clear whi
 Clean, even studio lighting, no strong shadows, no large text, no logos.
 ```
 
+### ①' 体と脚（描き直し。①は `gemini/widow_body_v1_gpt.webp`：つぼみが残って上に穴があき、脚も増えた → つぼみと砲を先に消した画像を付けて、足りない所だけ描かせる）
+添付：`widow_body_cut.png` の1枚だけ
+
+```
+The attached image is a turnaround sheet of a giant alien spider's body in four views: front view (top-left), right side view (top-right), back view (bottom-left), 3/4 front view slightly from above (bottom-right). Another part was cut out of it with scissors, so some edges on the top and the rear are rough, straight or unfinished.
+
+Finish the drawing cleanly. Keep everything that is there: the same 2x2 layout, the same views, the same scale and position, the same head, eyes and fangs, the same overlapping back plates, the same legs in the same pose, the same colors and glowing spots.
+
+Repair only the cut edges:
+- The back is a low, gently rounded shell of overlapping plates that runs from the head to a narrow, slightly tapered rear end. In the side view the body stays as low as it is now: nothing rises above the knees.
+- In the back view, draw the rear of this low body: small overlapping shell plates between the hips.
+- On top of the rear end, between the last pair of legs, there is a small, shallow, dark, round dent with a low rim of tiny plates, no higher than the back plates. Another part will be attached there later. Not glowing.
+- Complete the knees and thighs that are cut off, so that they match the other legs.
+
+There are exactly SIX legs: three on the left and three on the right. Do not add any legs.
+
+The white space above and behind the body is EMPTY AIR and must stay empty: no round abdomen, no bulb, no flower bud, no petals, no tube, no neck, no cannon, no tail.
+
+Leave a clear white margin; nothing touches the edge of the image or the neighboring view. Clean, even studio lighting, no strong shadows, no large text, no logos.
+```
+
 ### ② 花びら1枚
 添付：`gemini/widow_v2_gpt.webp` の1枚だけ
 
