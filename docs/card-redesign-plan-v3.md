@@ -111,7 +111,7 @@
 | 名前 | 区分 | 効き目 | 効く | 効かない | 最大Lv | もとのカード |
 | --- | --- | --- | --- | --- | --- | --- |
 | ドライブ冷却 | 新規 | ドライブ技のリキャスト-20% | Strider・Grasshopper・Juggernaut・Centaur・Dragonfly | Tarantula・Slider（切り替えるだけの技） | 3 | ― |
-| 予備ドライブ | 既存を広げる | ドライブ技を2回分ためておける | Strider・Grasshopper・Juggernaut・Centaur・Dragonfly | Tarantula・Slider | 1 | 予備スラスター |
+| 予備ドライブ | 既存を広げる | ドライブ技を2回分ためておける | Strider・Grasshopper・Juggernaut・Centaur・Dragonfly | Tarantula・Slider | 1 | 予備スラスター 2回貯蓄が強すぎるのがいくつかあるな |
 | ドライブ持続強化 | 既存を広げる | ドライブ技の持続・進む距離+30% | Strider・Juggernaut・Centaur・Dragonfly | Grasshopper・Tarantula・Slider | 3 | 大容量バッテリー・強化蹄鉄（持続の分） |
 | ドライブ威力強化 | 既存を広げる | ドライブ技のダメージ+40%（着地の衝撃波・Tackle・Gallop・この表の衝撃波） | Grasshopper・Juggernaut・Centaur（「ドライブ衝撃波」を取ったあとはドライブ全部） | Strider・Tarantula・Slider・Dragonfly（ドライブ衝撃波なしのとき） | 3 | 衝撃波ユニット・突撃ラム・強化蹄鉄（威力の分） |
 | 衝撃波範囲強化 | 既存を広げる | ドライブ技の衝撃波の範囲+35% | Grasshopper（「ドライブ衝撃波」を取ったあとはドライブ全部） | Grasshopper 以外（ドライブ衝撃波なしのとき） | 2 | 広域インパクト |
