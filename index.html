@@ -1901,7 +1901,7 @@ function dc3Where(x,z,y){for(const D of DECKS){if(y>=D.h-1.2&&Math.abs(x-D.x)<D.
 const rpFoot=q=>q.ax==='x'?[q.x-q.s*(q.hw+3),q.z]:[q.x,q.z-q.s*(q.hd+3)],rpTop=q=>q.ax==='x'?[q.x+q.s*(q.hw-1),q.z]:[q.x,q.z+q.s*(q.hd-1)],rpIn=(q,D)=>q.ax==='x'?[q.x+q.s*(q.hw-1.5),D.z]:[D.x,q.z+q.s*(q.hd-1.5)];/* straight across from the top end onto the roof */
 /* where a walker should head to reach the player up on a deck: the foot of the nearer ramp (round the deck's corner if the deck is in the way), up it, onto the roof. null = just go for the player */
 function dc3Nav(e,p){const PY=PYS!=null?PYS:P.y;/* the real height (P.y is relative while a climber thinks) */if(PY<1.5)return null;const pw=dc3Where(P.pos.x,P.pos.z,PY);if(!pw)return null;const g=e.gy||0,ew=dc3Where(p.x,p.z,g);
-  if(ew&&ew.D===pw.D){if(!ew.q||ew.q===pw.q)return null;return g>pw.D.h-1.6?rpIn(ew.q,pw.D):rpTop(ew.q)}
+  if(ew&&ew.D===pw.D){if(!ew.q||ew.q===pw.q)return null;return g>pw.D.h-.6?rpIn(ew.q,pw.D):rpTop(ew.q)}/* up to the top end first (stepping across lower walks it into the deck's side where a ramp runs along it) */
   if(g>1.5)return null;const D=pw.D;/* already in a ramp's lane (on its low end): straight up it */for(const q of D.r)if(Math.abs(p.x-q.x)<q.hw+1.5&&Math.abs(p.z-q.z)<q.hd+1.5&&(q.ax==='x'?Math.abs(p.z-q.z)<q.hd:Math.abs(p.x-q.x)<q.hw))return rpTop(q);
   let best=null,bd=1e9;for(const q of D.r){const f=rpFoot(q),dd=Math.hypot(f[0]-p.x,f[1]-p.z);if(dd<bd){bd=dd;best=q}}
   const f=rpFoot(best);if(bd<2.5)return rpTop(best);
