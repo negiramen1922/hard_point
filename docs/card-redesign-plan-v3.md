@@ -1,3 +1,5 @@
+> **【古い案】これは前の案です。いちばん新しいのは `docs/card-growth-table.md`（第4版。経緯は `docs/card-v4-history.md`）。**
+
 <!-- 第3版（共通寄せ）。資料: https://claude.ai/artifact/JaLphhCPhcvDUiFRkoRuCX 。第2版は docs/card-redesign-plan.md -->
 # 強化カードの作り直し案（第3版・共通寄せ）
 

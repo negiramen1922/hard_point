@@ -5,6 +5,7 @@
 - 評価表（ユーザーが★とコメントを付ける）：https://claude.ai/artifact/D8wwS2fc4QueEaH6Fywz3v （タブ「武器のカード」「その他のカード」）
 - 武器のカードの評価・コメントと設計の考え方：`docs/card-eval-weapons.md`
 - 武器以外のカードの評価・コメント：`docs/card-eval-others.md`
+- **作り直しの最新案（第4版）**：`docs/card-growth-table.md`、経緯と考え方：`docs/card-v4-history.md`
 - 分類（新しい効果・数字だけ・代償つき）の説明と、装備ごとの候補の数：`docs/card-review.md`
 
 ## 状態
